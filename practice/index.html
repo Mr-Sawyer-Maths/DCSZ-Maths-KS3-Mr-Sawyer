@@ -8,9 +8,9 @@
 <title>Maths Practice</title>
 <style>
 :root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
---k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--r:#1f7a78;--g:#2a7fc4;--gt:#eef6fd;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
+--k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--r:#1f7a78;--g:#2a7fc4;--gt:#eef6fd;--l:#4c55b5;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--r:#6cc6c0;--g:#a6d8ff;--gt:#1b2633;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--r:#6cc6c0;--g:#a6d8ff;--gt:#1b2633;--l:#b0b6f5;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -55,6 +55,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 #ans{position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0;pointer-events:none}
 .ansbox{display:flex;align-items:center;justify-content:center;gap:4px;min-height:64px;font-size:30px;padding:6px 10px;border:2px solid var(--accent);border-radius:12px;background:var(--panel);cursor:text}
 .ansbox .pre{color:var(--muted)}
+.ghead{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:20px 4px 6px}
 .ansbox .fr{font-size:.8em}.ansbox .fr span{min-width:1.1em;display:block}
 .caret{display:inline-block;width:2px;height:.95em;background:currentColor;vertical-align:middle;margin-left:1px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -439,7 +440,8 @@ const dstr = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) 
 const today = () => dstr();
 const dOff = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
 const nice = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}); };
-const fmt = s => esc(s).replace(/\{(?:(-?\d+) )?([^{}\/ ]+)\/([^{}\/ ]+)\}/g, (_, w, n, d) => `${w || ''}<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/\^□/g, '<sup><span class="box"></span></sup>').replace(/□/g, '<span class="box"></span>').replace(/\n/g, '<br>');
+const itl = h => h.replace(/_([A-Za-z])_/g, '<i>$1</i>');      // letters marked _x_ in question text show in italics (Algebra)
+const fmt = s => itl(esc(s).replace(/\{(?:(-?\d+) )?([^{}\/ ]+)\/([^{}\/ ]+)\}/g, (_, w, n, d) => `${w || ''}<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/\^□/g, '<sup><span class="box"></span></sup>').replace(/□/g, '<span class="box"></span>').replace(/\n/g, '<br>'));
 const q = (t, a, o = {}) => ({q: t, a, ...o});
 // Tells questions apart: by their text, and for drawn ones by their answer and labels too (many share their wording).
 const qKey = x => x.fig ? x.q + '|' + x.a + '|' + x.fig.el.map(e => e.lab || e.s || '').join(',') : x.q;
@@ -516,8 +518,9 @@ function ansHTML(Q) {
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = (Q.pre === '£' && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
-  return esc(Q.pre || '') + s + esc(Q.suf || '');
+  return preHTML(Q.pre) + s + esc(Q.suf || '');
 }
+const preHTML = p => esc(p || '').replace(/^([a-z]) = $/, '<i>$1</i> = ');      // 'x = ' before an equation's answer, with the letter in italics
 
 // ---------- skills ----------
 const SK = [];
@@ -1667,6 +1670,202 @@ const WTAGS = {
 for (const l in WP) WP[l].forEach((t, i) => { t[2] = WTAGS[l][i] || []; });
 const linkFns = t => Object.values(WP).flat().filter(x => x[2].includes(t)).map(x => x[1]);
 const WNAMES = ['One step: add or subtract', 'One step: multiply or divide', 'Two steps with whole numbers', 'Fractions, decimals and percentages in context', 'Several steps: percentages, fractions and ratio', 'GCSE-style problems'];
+// ===================== ALGEBRA: Equations (build 1, 30 Nov 2026; outline: section-algebra-outline.md) =====================
+/* Letters in question text are written _x_ and shown in italics (itl, used by fmt, tips and sheets). Helpers start with lg.
+   Algebra is a draft until Matt has seen it: its group and AN17 only appear with ?draft in the address. */
+const DRAFT_ON = /[?&]draft\b/.test(location.search);
+const lgV = () => pick(['x', 'x', 'x', 'y', 'a', 'n', 'p', 'm']);
+const lgI = v => `_${v}_`;
+const lgN = n => n < 0 ? '−' + Math.abs(n) : String(n);                              // a number with a proper minus sign
+const lgT = (a, v) => (a === 1 ? '' : a === -1 ? '−' : lgN(a)) + lgI(v);              // a term: 3x, x, −x, −2x
+const lgS = b => b === 0 ? '' : b > 0 ? ` + ${b}` : ` − ${-b}`;                       // + b or − b after a term
+const lgE = (a, v, b) => lgT(a, v) + lgS(b);                                          // ax + b
+const lgFr = (n, d) => fs(Math.abs(n), d).replace(/^/, n < 0 ? '−' : '');              // an exact answer: 5/2, −7/3, 4
+const lgAns = (n, d) => (n % d === 0 ? n / d : lgFr(n, d));                           // a whole number, or a fraction string
+const lgNote = (wrong, right, text) => (wrong !== right && Number.isFinite(wrong) && wrong > 0 && Number.isInteger(wrong) ? {[String(wrong)]: text} : undefined);
+
+// EQ1 Function machines. Forwards with two steps (50%), backwards with two steps (30%), one step either way (20%). Whole numbers 1 to 100.
+const LG_OPS = {'+': (v, n) => v + n, '−': (v, n) => v - n, '×': (v, n) => v * n, '÷': (v, n) => v / n};
+const LG_INV = {'+': '−', '−': '+', '×': '÷', '÷': '×'};
+function lgStep(v) {
+  for (;;) {
+    const op = pick(['+', '−', '×', '÷']), n = op === '+' ? ri(2, 12) : op === '−' ? ri(1, 12) : op === '×' ? ri(2, 6) : pick([2, 3, 4, 5, 10]), w = LG_OPS[op](v, n);
+    if (Number.isInteger(w) && w >= 1 && w <= 100) return [op, n];
+  }
+}
+function lgMachine(type, o = {}) {
+  const inp = o.inp ?? ri(1, 12), steps = o.steps || [];
+  if (!o.steps) { let v = inp; for (let i = 0; i < (type === 'one' ? 1 : 2); i++) { let s; do { s = lgStep(v); } while (i && s[1] === steps[0][1] && s[0] === LG_INV[steps[0][0]]); steps.push(s); v = LG_OPS[s[0]](v, s[1]); } }
+  const out = steps.reduce((v, [op, n]) => LG_OPS[op](v, n), inp), chain = steps.map(([op, n]) => `${op} ${n}`).join(' → ');
+  const back = o.back ?? (type === 'back' || (type === 'one' && Math.random() < .5));
+  if (!back) { let v = inp; return q(`What comes out?\n${inp} → ${chain} → □`, out, {qw: `What comes out? ${inp} → ${chain} → □`, show: steps.map(([op, n]) => { const w = LG_OPS[op](v, n), s = `${v} ${op} ${n} = ${w}`; v = w; return s; })}); }
+  let v = out; const show = ['Undo each step, starting from the end:'].concat(steps.slice().reverse().map(([op, n]) => { const w = LG_OPS[LG_INV[op]](v, n), s = `${v} ${LG_INV[op]} ${n} = ${w}`; v = w; return s; }));
+  return q(`What goes in?\n□ → ${chain} → ${out}`, inp, {qw: `What goes in? □ → ${chain} → ${out}`, show});
+}
+sk('EQ1', 'LE', 'Function machines', 'A function machine does its steps in order: 5 → × 3 → + 2 gives 15, then 17. To go backwards, undo each step in reverse order: if 20 comes out of × 3 → + 2, then 20 − 2 = 18 and 18 ÷ 3 = 6 went in.',
+  () => { const r = Math.random(); return lgMachine(r < .5 ? 'fwd' : r < .8 ? 'back' : 'one'); },
+  {pl: false, chain: () => { const steps = [['×', 3], ['+', 2]]; return [1, 2, 3, 10].map(inp => lgMachine('fwd', {inp, steps, back: false})); }});
+
+// EQ2 One-step equations. A quarter each of +, −, × and ÷. Whole positive answers. The letter is on the right a quarter of the time.
+function lgOne(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v); let x, lhs, c, show, notes;
+  if (type === '+') { x = o.x ?? ri(2, 20); const b = o.b ?? ri(2, 15); c = x + b; lhs = `${V} + ${b}`; show = [`Take ${b} from both sides: ${V} = ${c} − ${b} = ${x}`]; notes = lgNote(c + b, x, `To undo + ${b}, take ${b} away from both sides.`); }
+  else if (type === '−') { const b = o.b ?? ri(2, 15); x = o.x ?? b + ri(1, 15); c = x - b; lhs = `${V} − ${b}`; show = [`Add ${b} to both sides: ${V} = ${c} + ${b} = ${x}`]; notes = lgNote(c - b, x, `To undo − ${b}, add ${b} to both sides.`); }
+  else if (type === '×') { const a = o.a ?? ri(2, 12); x = o.x ?? ri(2, 12); c = a * x; lhs = lgT(a, v); show = [`${a}${V} means ${a} × ${V}. Divide both sides by ${a}: ${V} = ${c} ÷ ${a} = ${x}`]; notes = lgNote(c - a, x, `${a}${V} means ${a} × ${V}, so divide both sides by ${a}.`); }
+  else { const a = o.a ?? ri(2, 10), k = o.k ?? ri(2, 12); x = a * k; c = k; lhs = `{${V}/${a}}`; show = [`Multiply both sides by ${a}: ${V} = ${k} × ${a} = ${x}`]; notes = lgNote(k + a, x, `${V} ÷ ${a} = ${k}, so multiply both sides by ${a}.`); }
+  const flip = o.flip ?? Math.random() < .25, eq = flip ? `${c} = ${lhs}` : `${lhs} = ${c}`;
+  return q(`Solve ${eq}`, x, {pre: `${v} = `, show, ...(notes ? {notes} : {})});
+}
+sk('EQ2', 'LE', 'One-step equations', 'Do the same to both sides to get the letter on its own. Undo what has been done to it. _x_ + 7 = 12: take 7 from both sides, so _x_ = 5. 4_x_ = 28: divide both sides by 4, so _x_ = 7. _x_ ÷ 3 = 6: multiply both sides by 3, so _x_ = 18.',
+  () => lgOne(pick(['+', '−', '×', '÷'])),
+  {pl: false, chain: () => { const o = {v: 'x', flip: false}; return [lgOne('+', {...o, x: 8, b: 4}), lgOne('×', {...o, a: 4, x: 3}), lgOne('−', {...o, b: 4, x: 16}), lgOne('÷', {...o, a: 4, k: 12})]; }});
+
+// EQ3 Two-step equations (gate). ax + b = c, ax − b = c, x/a + b = c and c = ax + b. Whole answers from 1 to 12 (x/a: up to 50).
+function lgTwo(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v);
+  if (type === 'div') {
+    const a = o.a ?? ri(2, 5), k = o.k ?? ri(1, 10), b = o.b ?? ri(1, 12), x = a * k, c = k + b;
+    return q(`Solve {${V}/${a}} + ${b} = ${c}`, x, {pre: `${v} = `, show: [`Take ${b} from both sides: ${V} ÷ ${a} = ${k}`, `Multiply both sides by ${a}: ${V} = ${x}`], notes: lgNote((c - b) / a, x, `Multiply by ${a} to undo the ÷ ${a}.`)});
+  }
+  const a = o.a ?? ri(2, 9), x = o.x ?? ri(1, 12), minus = type === 'sub', b = o.b ?? (minus ? ri(1, Math.max(1, a * x - 1)) : ri(1, 20)), c = minus ? a * x - b : a * x + b;
+  const lhs = minus ? `${lgT(a, v)} − ${b}` : `${lgT(a, v)} + ${b}`, eq = type === 'flip' ? `${c} = ${lhs}` : `${lhs} = ${c}`;
+  const show = [minus ? `Add ${b} to both sides: ${a}${V} = ${c + b}` : `Take ${b} from both sides: ${a}${V} = ${c - b}`, `Divide both sides by ${a}: ${V} = ${x}`];
+  const wrong = minus ? (c - b) / a : (c + b) / a, notes = lgNote(wrong, x, minus ? `Undo the − ${b} first: add ${b} to both sides.` : `Undo the + ${b} first: take ${b} away from both sides.`);
+  return q(`Solve ${eq}`, x, {pre: `${v} = `, show, ...(notes ? {notes} : {})});
+}
+sk('EQ3', 'LE', 'Two-step equations', 'Undo the steps in reverse order, like a function machine backwards: first the + or −, then the × or ÷. 3_x_ + 4 = 19: take 4 from both sides, 3_x_ = 15; divide both sides by 3, _x_ = 5. Check: 3 × 5 + 4 = 19.',
+  () => { const r = Math.random(); return lgTwo(r < .35 ? 'add' : r < .65 ? 'sub' : r < .85 ? 'div' : 'flip'); },
+  {chain: () => { const o = {v: 'x'}; return [lgTwo('add', {...o, a: 2, x: 5, b: 1}), lgTwo('add', {...o, a: 2, x: 10, b: 1}), lgTwo('add', {...o, a: 4, x: 5, b: 1}), lgTwo('sub', {...o, a: 4, x: 6, b: 3})]; }});
+
+// EQ4 Negative and fraction answers. Negative whole answers (40%), halves, thirds and quarters (40%), a −x term (20%).
+function lgNegFrac(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v);
+  if (type === 'neg') {
+    const a = o.a ?? ri(2, 6), x = o.x ?? -ri(1, 9), minus = o.minus ?? Math.random() < .4, b = o.b ?? ri(3, 25), c = minus ? a * x - b : a * x + b;
+    return q(`Solve ${lgT(a, v)} ${minus ? '−' : '+'} ${b} = ${lgN(c)}`, x, {pre: `${v} = `, show: [`${minus ? `Add ${b} to` : `Take ${b} from`} both sides: ${a}${V} = ${lgN(minus ? c + b : c - b)}`, `Divide both sides by ${a}: ${V} = ${lgN(x)}`]});
+  }
+  if (type === 'frac') {
+    let a, n; do { a = o.a ?? pick([2, 2, 2, 3, 4]); n = o.n ?? ri(1, 4 * a) * (Math.random() < .25 ? -1 : 1); } while (n % a === 0);
+    const b = o.b ?? ri(1, 15), c = n + b, ans = lgFr(n, a);
+    return q(`Solve ${lgT(a, v)} + ${b} = ${lgN(c)}`, ans, {pre: `${v} = `, show: [`Take ${b} from both sides: ${a}${V} = ${lgN(n)}`, `Divide both sides by ${a}: ${V} = ${lgN(n)} ÷ ${a} = {${ans}}${a === 2 ? ` (or ${lgN(n / 2)})` : ''}`]});
+  }
+  const a = o.a ?? ri(2, 5), x = o.x ?? (Math.random() < .3 ? -ri(1, 6) : ri(1, 10)), b = o.b ?? ri(5, 30), c = b - a * x;
+  return q(`Solve ${b} − ${lgT(a, v)} = ${lgN(c)}`, x, {pre: `${v} = `, show: [`Take ${b} from both sides: −${a}${V} = ${lgN(c - b)}`, `Divide both sides by −${a}: ${V} = ${lgN(x)}`]});
+}
+sk('EQ4', 'LE', 'Equations with negative and fraction answers', 'The steps are the same. The answer just isn\'t a positive whole number. 2_x_ + 9 = 4: take 9, so 2_x_ = −5 and _x_ = −5/2 (or −2.5). 5 − 2_x_ = 13: take 5, so −2_x_ = 8 and _x_ = −4. Use the fraction key for fractions.',
+  () => { const r = Math.random(); return lgNegFrac(r < .4 ? 'neg' : r < .8 ? 'frac' : 'negx'); },
+  {pl: false, chain: () => { const o = {v: 'x'}; return [lgNegFrac('neg', {...o, a: 3, x: -2, b: 10, minus: false}), lgNegFrac('frac', {...o, a: 2, n: 5, b: 1}), lgNegFrac('frac', {...o, a: 2, n: -5, b: 1}), lgNegFrac('negx', {...o, a: 3, x: 2, b: 7})]; }});
+
+// EQ5 Equations with brackets. Whole positive answers (70%: a(x ± b), a(px ± d), a(b − x)), negative (20%), halves (10%).
+function lgBr(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v), a = o.a ?? ri(2, 6);
+  if (type === 'inner' || type === 'half') {
+    const p = type === 'half' ? 2 : o.p ?? ri(2, 4); let d, k, x;
+    if (type === 'half') { do { d = ri(-9, 9); k = ri(2, 12); } while (!d || (k - d) % 2 === 0 || k - d <= 0); x = lgFr(k - d, 2); }
+    else { x = o.x ?? ri(1, 8); d = o.d ?? ri(1, 9) * (Math.random() < .5 ? -1 : 1); k = p * x + d; if (k <= 0) { d = Math.abs(d); k = p * x + d; } }
+    const c = a * k;
+    return q(`Solve ${a}(${lgE(p, v, d)}) = ${c}`, x, {pre: `${v} = `, show: [`Divide both sides by ${a}: ${lgE(p, v, d)} = ${k}`, `${d > 0 ? `Take ${d} from` : `Add ${-d} to`} both sides: ${p}${V} = ${k - d}`, `Divide both sides by ${p}: ${V} = ${typeof x === 'number' ? x : `{${x}} (or ${lgN((k - d) / 2)})`}`]});
+  }
+  if (type === 'rev') {
+    const b = o.b ?? ri(2, 10); let x; do { x = o.x ?? ri(1, 15); } while (x === b); const c = a * (b - x);
+    return q(`Solve ${a}(${b} − ${V}) = ${lgN(c)}`, x, {pre: `${v} = `, show: [`Divide both sides by ${a}: ${b} − ${V} = ${lgN(b - x)}`, b - x < 0 ? `So ${V} = ${b} − (${lgN(b - x)}) = ${b} + ${x - b} = ${x}` : `So ${V} = ${b} − ${b - x} = ${x}`]});
+  }
+  const neg = type === 'neg', b = o.b ?? ri(1, 9) * (neg || Math.random() < .5 ? 1 : -1); let x;
+  if (neg) { x = o.x ?? -ri(1, 8); if (x + b === 0) x--; } else do { x = o.x ?? ri(1, 12); } while (x + b < 1);
+  const c = a * (x + b);
+  return q(`Solve ${a}(${lgE(1, v, b)}) = ${lgN(c)}`, x, {pre: `${v} = `, show: [`Divide both sides by ${a}: ${lgE(1, v, b)} = ${lgN(x + b)}`, `${b > 0 ? `Take ${b} from` : `Add ${-b} to`} both sides: ${V} = ${lgN(x)}`, `Or multiply out first: ${lgE(a, v, a * b)} = ${lgN(c)}.`]});
+}
+sk('EQ5', 'LE', 'Equations with brackets', 'Divide both sides by the number outside the bracket, or multiply the bracket out first. 3(_x_ − 2) = 15: divide by 3, so _x_ − 2 = 5 and _x_ = 7. Or multiply out: 3_x_ − 6 = 15, so 3_x_ = 21 and _x_ = 7.',
+  () => { const r = Math.random(); return lgBr(r < .4 ? 'plain' : r < .6 ? 'inner' : r < .7 ? 'rev' : r < .9 ? 'neg' : 'half'); },
+  {pl: false, chain: () => { const o = {v: 'x'}; return [lgBr('plain', {...o, a: 3, b: 2, x: 4}), lgBr('plain', {...o, a: 3, b: -2, x: 4}), lgBr('plain', {...o, a: 6, b: -2, x: 4}), lgBr('inner', {...o, a: 2, p: 3, d: -1, x: 4})]; }});
+
+// EQ6 Unknowns on both sides (gate). Whole answers (65%), negative (20%), a bracket (15%). The smaller letter term is taken from both sides.
+function lgBoth(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v), c = o.c ?? ri(1, 5), a = o.a ?? c + ri(1, 5);
+  if (type === 'br') {
+    const p = o.p ?? ri(2, 5), cc = o.c ?? ri(1, p - 1), b = o.b ?? ri(1, 6), x = o.x ?? ri(1, 10), d = p * (x + b) - cc * x;
+    return q(`Solve ${p}(${lgE(1, v, b)}) = ${lgE(cc, v, d)}`, x, {pre: `${v} = `, show: [`Multiply out: ${lgE(p, v, p * b)} = ${lgE(cc, v, d)}`, `Take ${lgT(cc, v)} from both sides: ${lgE(p - cc, v, p * b)} = ${lgN(d)}`, p - cc === 1 ? `Take ${p * b} from both sides: ${V} = ${x}` : `${p - cc}${V} = ${lgN(d - p * b)}, so ${V} = ${x}`]});
+  }
+  let x, b, d; do { x = o.x ?? (type === 'neg' ? -ri(1, 8) : ri(1, 12)); b = o.b ?? ri(-12, 15); d = a * x + b - c * x; } while (!b || !d);
+  const L = lgE(a, v, b), R = lgE(c, v, d), eq = o.swap ?? Math.random() < .4 ? `${R} = ${L}` : `${L} = ${R}`;
+  return q(`Solve ${eq}`, x, {pre: `${v} = `, show: [`Take ${lgT(c, v)} from both sides: ${lgE(a - c, v, b)} = ${lgN(d)}`, `${b > 0 ? `Take ${b} from` : `Add ${-b} to`} both sides: ${a - c === 1 ? V : (a - c) + V} = ${lgN(d - b)}`].concat(a - c === 1 ? [] : [`Divide both sides by ${a - c}: ${V} = ${lgN(x)}`])});
+}
+sk('EQ6', 'LE', 'Unknowns on both sides', 'Get the letters on one side first: take the smaller letter term from both sides. 5_x_ − 3 = 2_x_ + 12: take 2_x_ from both sides, 3_x_ − 3 = 12. Add 3: 3_x_ = 15. Divide by 3: _x_ = 5.',
+  () => { const r = Math.random(); return lgBoth(r < .65 ? 'whole' : r < .85 ? 'neg' : 'br'); },
+  {chain: () => { const o = {v: 'x', swap: false}; return [lgBoth('whole', {...o, a: 5, c: 2, b: -3, x: 5}), lgBoth('whole', {...o, a: 5, c: 2, b: 3, x: 5}), lgBoth('whole', {...o, a: 7, c: 2, b: 3, x: 5}), lgBoth('br', {...o, p: 3, c: 1, b: 2, x: 4})]; }});
+
+// EQ7 Forming and solving equations. Think of a number (30%), perimeters (30%), ages and shares (25%), angles (15%). Working check.
+function lgForm(type) {
+  const X = lgI('x');
+  if (type === 'think') {
+    const k = Math.random();
+    if (k < .5) { const a = ri(2, 9), x = ri(2, 15), b = ri(1, 20), sub = Math.random() < .4 && a * x > b, c = sub ? a * x - b : a * x + b;
+      return q(`I think of a number. I multiply it by ${a}, then ${sub ? `take away ${b}` : `add ${b}`}. I get ${c}. What was my number?`, x, {work: true, show: [`Call the number ${X}: ${lgE(a, 'x', sub ? -b : b)} = ${c}`, `${a}${X} = ${sub ? c + b : c - b}`, `${X} = ${x}`]}); }
+    if (k < .8) { const a = ri(2, 6), b = ri(1, 9), x = b + ri(1, 12), c = a * (x - b);
+      return q(`I think of a number. I take away ${b}, then multiply by ${a}. I get ${c}. What was my number?`, x, {work: true, show: [`Call the number ${X}: ${a}(${lgE(1, 'x', -b)}) = ${c}`, `${lgE(1, 'x', -b)} = ${c / a}`, `${X} = ${x}`]}); }
+    let a, cc, b, d, x; do { cc = ri(2, 4); a = cc + ri(1, 4); x = ri(2, 12); b = ri(1, 15); d = a * x - b - cc * x; } while (d <= 0);
+    return q(`I think of a number. Multiplying it by ${a} and taking away ${b} gives the same answer as multiplying it by ${cc} and adding ${d}. What is my number?`, x, {work: true, show: [`Call the number ${X}: ${lgE(a, 'x', -b)} = ${lgE(cc, 'x', d)}`, `${lgE(a - cc, 'x', -b)} = ${d}`, `${a - cc === 1 ? '' : a - cc}${X} = ${d + b}, so ${X} = ${x}`]});
+  }
+  if (type === 'per') {
+    if (Math.random() < .6) {
+      const p = ri(1, 3), qq = ri(1, 9), r = ri(1, 4), x = ri(2, 10), P = 2 * (p * x + qq) + 2 * r * x;
+      return q(`A rectangle has sides of (${lgE(p, 'x', qq)}) cm and ${lgT(r, 'x')} cm. Its perimeter is ${P} cm. Find ${X}.`, x, {pre: 'x = ', work: true, show: [`Perimeter: 2(${lgE(p, 'x', qq)}) + 2 × ${lgT(r, 'x')} = ${P}`, `${lgE(2 * p + 2 * r, 'x', 2 * qq)} = ${P}`, `${2 * p + 2 * r}${X} = ${P - 2 * qq}, so ${X} = ${x}`]});
+    }
+    let s, x; do { s = [[ri(1, 3), ri(1, 9)], [ri(1, 3), 0], [ri(1, 3), -ri(1, 5)]]; x = ri(3, 10); } while (s.some(([p, c]) => p * x + c < 2));
+    const sides = shuf(s), K = sides.reduce((t, [p]) => t + p, 0), R = sides.reduce((t, [, c]) => t + c, 0), P = K * x + R;
+    return q(`A triangle has sides ${sides.map(([p, c]) => c ? `(${lgE(p, 'x', c)})` : lgT(p, 'x')).join(' cm, ').replace(/, ([^,]*)$/, ' and $1')} cm. Its perimeter is ${P} cm. Find ${X}.`, x, {pre: 'x = ', work: true, show: [`Add the sides: ${sides.map(([p, c]) => c ? `(${lgE(p, 'x', c)})` : lgT(p, 'x')).join(' + ')} = ${P}`, `${lgE(K, 'x', R)} = ${P}`, `${K}${X} = ${P - R}, so ${X} = ${x}`]});
+  }
+  if (type === 'ages') {
+    const [A, B, C] = shuf(NAMES).slice(0, 3), m = pick([2, 3]), k = ri(2, 9);
+    if (Math.random() < .5) { const x = ri(4, 14), T = (2 + m) * x + k;
+      return q(`${A} is ${X} years old. ${B} is ${k} years older than ${A}. ${C} is ${m === 2 ? 'twice' : 'three times'} ${A}'s age. Their ages add up to ${T}. How old is ${A}?`, x, {suf: ' years', work: true, show: [`${A}: ${X}, ${B}: ${lgE(1, 'x', k)}, ${C}: ${lgT(m, 'x')}`, `${X} + ${lgE(1, 'x', k)} + ${lgT(m, 'x')} = ${T}`, `${lgE(2 + m, 'x', k)} = ${T}, so ${2 + m}${X} = ${T - k} and ${X} = ${x}`]}); }
+    const x = 5 * ri(1, 8), kk = 5 * ri(1, 4), T = (2 + m) * x + kk, cur = pick(['£', '$']);
+    return q(`${A}, ${B} and ${C} share ${cur}${T}. ${B} gets ${cur}${kk} more than ${A}. ${C} gets ${m === 2 ? 'twice' : 'three times'} as much as ${A}. How much does ${A} get?`, x, {pre: cur, work: true, show: [`Call ${A}'s share ${X}: ${X} + (${lgE(1, 'x', kk)}) + ${lgT(m, 'x')} = ${T}`, `${lgE(2 + m, 'x', kk)} = ${T}`, `${2 + m}${X} = ${T - kk}, so ${X} = ${x}: ${A} gets ${cur}${x}`]});
+  }
+  let p, r, x; do { p = ri(2, 4); r = 5 * ri(1, 8); x = ri(10, 40); } while ((180 - r) % (2 + p) !== 0 || (x = (180 - r) / (2 + p)) < 10 || p * x >= 150);
+  const tri = `${X}°, (${lgE(1, 'x', r)})° and ${p}${X}°`;
+  return q(`The angles in a triangle are ${tri}. Find ${X}.`, x, {pre: 'x = ', work: true, show: [`Angles in a triangle add up to 180°: ${X} + ${lgE(1, 'x', r)} + ${p}${X} = 180`, `${lgE(2 + p, 'x', r)} = 180`, `${2 + p}${X} = ${180 - r}, so ${X} = ${x}`]});
+}
+sk('EQ7', 'LE', 'Forming and solving equations', 'Call the unknown _x_, write the sentence as an equation, then solve it. "I think of a number, multiply it by 4 and add 7. I get 35." So 4_x_ + 7 = 35, 4_x_ = 28 and _x_ = 7.',
+  () => { const r = Math.random(); return lgForm(r < .3 ? 'think' : r < .6 ? 'per' : r < .85 ? 'ages' : 'ang'); }, {pl: false});
+
+// AN17 Algebra in angles (stretch, at the top of Angles). Sums on a line (35%), round a point (15%), in a triangle (15%),
+// equal vertically opposite angles (20%), the largest angle (15%). x whole, coefficients up to 5, every angle at least 20°. Working check.
+const lgLab = (p, r) => (r ? '(' : '') + (p === 1 ? '' : p) + 'x' + (r ? (r > 0 ? ' + ' : ' − ') + Math.abs(r) + ')' : '') + '°';
+const lgTerm = (p, r) => lgE(p, 'x', r);
+function lgSumParts(n, tot, lo, hi, o = {}) {      // n angles p·x + r adding to tot, each from lo to hi
+  for (;;) {
+    const x = o.x ?? ri(8, 40), ps = o.ps || Array.from({length: n}, () => ri(1, n === 2 ? 5 : 4)), rs = o.rs ? o.rs.slice() : Array.from({length: n - 1}, () => Math.random() < .4 ? 0 : 5 * ri(-8, 12));
+    if (!o.rs) rs.push(tot - x * ps.reduce((a, b) => a + b, 0) - rs.reduce((a, b) => a + b, 0));
+    const vals = ps.map((p, i) => p * x + rs[i]);
+    if (o.x && o.ps && o.rs) return {x, ps, rs, vals};
+    if (vals.every(v => v >= lo && v <= hi) && Math.abs(rs[n - 1]) <= 60 && rs[n - 1] % 5 === 0 && ps.reduce((a, b) => a + b, 0) <= 10 && new Set(vals).size === n && vals.every(v => Math.abs(v - 90) > 4) && rs.some(r => r) ) return {x, ps, rs, vals};
+  }
+}
+function lgAngQ(type, o = {}) {
+  const X = lgI('x');
+  if (type === 'vo') {
+    let p1, p2, r1, r2, x, t; do { p2 = ri(1, 4); p1 = p2 + ri(1, 3); x = ri(5, 30); r1 = 5 * ri(-6, 6); t = p1 * x + r1; r2 = t - p2 * x; } while (t < 30 || t > 150 || Math.abs(t - 90) < 8 || r1 === r2 || Math.abs(r2) > 60 || r2 % 5 !== 0);
+    const fig = agFan([t, 180 - t, t, 180 - t], [lgLab(p1, r1), '', lgLab(p2, r2), ''], {rot: o.rot ?? ri(0, 179)});
+    return q(`Two straight lines cross. Find ${X}.`, x, {pre: 'x = ', fig, work: true, qw: `Two straight lines cross. Opposite angles are ${lgLab(p1, r1)} and ${lgLab(p2, r2)}. Find x.`, show: [`Vertically opposite angles are equal: ${lgTerm(p1, r1)} = ${lgTerm(p2, r2)}`, `Take ${lgT(p2, 'x')} from both sides: ${lgE(p1 - p2, 'x', r1)} = ${lgN(r2)}`, p1 - p2 === 1 ? `${X} = ${lgN(r2)} ${r1 > 0 ? '−' : '+'} ${Math.abs(r1)} = ${x}` : `${p1 - p2}${X} = ${lgN(r2 - r1)}, so ${X} = ${x}`].filter(l => !(p1 - p2 === 1 && !r1 && l.startsWith(X + ' = ')))});
+  }
+  const where = type === 'big' ? pick(['line', 'tri']) : type, n = where === 'point' ? 3 : where === 'tri' ? 3 : o.n ?? (Math.random() < .7 ? 2 : 3);
+  const tot = where === 'point' ? 360 : 180, S = lgSumParts(n, tot, 20, where === 'point' ? 200 : where === 'tri' ? 130 : 160, o.S || {}), {x, ps, rs, vals} = S, labs = ps.map((p, i) => lgLab(p, rs[i]));
+  const fig = where === 'tri' ? agTri([vals[0], vals[1]], labs, {rot: o.rot ?? ri(0, 359)}) : agFan(vals, labs, {rot: o.rot ?? (where === 'point' ? ri(0, 359) : pick([0, 0, 180, ri(-30, 30)]))});
+  const fact = {line: 'Angles on a straight line add up to 180°', point: 'Angles round a point add up to 360°', tri: 'Angles in a triangle add up to 180°'}[where];
+  const K = ps.reduce((a, b) => a + b, 0), R = rs.reduce((a, b) => a + b, 0), lead = {line: 'The angles are on a straight line.', point: 'The angles are round a point.', tri: 'The angles are in a triangle.'}[where];
+  const show = [`${fact}: ${ps.map((p, i) => n > 1 && rs[i] ? `(${lgTerm(p, rs[i])})` : lgTerm(p, rs[i])).join(' + ')} = ${tot}`, `${lgE(K, 'x', R)} = ${tot}`, `${K}${X} = ${tot - R}, so ${X} = ${x}`];
+  const words = `${lead} They are ${labs.join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
+  if (type === 'big') { const big = Math.max(...vals), i = vals.indexOf(big);
+    return q(`${lead} Work out the size of the largest angle.`, big, {suf: '°', fig, work: true, qw: `${words} Work out the size of the largest angle.`, show: show.concat(`The largest angle is ${lgTerm(ps[i], rs[i])} = ${ps[i] === 1 ? '' : ps[i] + ' × '}${x}${lgS(rs[i])} = ${big}°`)}); }
+  return q(`${lead} Find ${X}.`, x, {pre: 'x = ', fig, work: true, qw: `${words} Find x.`, show});
+}
+if (DRAFT_ON) sk('AN17', 'GA', 'Algebra in angles', 'Write the angle fact as an equation, then solve it. Angles on a straight line 2_x_ and 3_x_ + 30: 2_x_ + 3_x_ + 30 = 180, so 5_x_ = 150 and _x_ = 30. Check: 60° and 120° make 180°.',
+  agClean(() => { const r = Math.random(); return lgAngQ(r < .35 ? 'line' : r < .5 ? 'point' : r < .65 ? 'tri' : r < .85 ? 'vo' : 'big'); }),
+  {pl: false, stretch: true, chain: () => [
+    lgAngQ('line', {rot: 0, S: {x: 60, ps: [1, 2], rs: [0, 0]}}), lgAngQ('line', {rot: 0, S: {x: 45, ps: [1, 3], rs: [0, 0]}}),
+    lgAngQ('line', {rot: 0, S: {x: 40, ps: [1, 3], rs: [0, 20]}}), lgAngQ('point', {rot: 0, S: {x: 50, ps: [1, 3, 2], rs: [0, 20, 40]}})]});
+
 const WTIP = 'Read it twice. Decide what it is asking for. Write each calculation in your book, then the answer with its units.';
 WNAMES.forEach((n, i) => sk('W' + (i + 1), 'W', n, WTIP, () => pick(WP[i + 1])[1](), {wl: i + 1}));
 
@@ -1676,29 +1875,32 @@ const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
    To add a level: write its sk(...) line above and put its id in a track here. To add an area: add a track. Never rename ids.
    seq: true means the tracks are meant to be done in order (addition first); otherwise the app suggests the least-done area. */
 const GROUPS = [
-  {id: 'K', name: 'Number facts', short: 'Facts', col: '--k', seq: true, tracks: [['A', 'Addition facts', famIds('A')], ['S', 'Subtraction facts', famIds('S')], ['X', 'Extending facts', ['X1', 'X2', 'X3', 'X4', 'N3', 'X5', 'N4', 'X6', 'N5']], ['M', 'Multiplication facts', famIds('M')], ['D', 'Division facts', [...famIds('D'), 'KX']]]},
-  {id: 'N', name: 'Number skills', short: 'Skills', col: '--n', tracks: [
+  {id: 'K', name: 'Number facts', short: 'Facts', col: '--k', head: 'Number', seq: true, tracks: [['A', 'Addition facts', famIds('A')], ['S', 'Subtraction facts', famIds('S')], ['X', 'Extending facts', ['X1', 'X2', 'X3', 'X4', 'N3', 'X5', 'N4', 'X6', 'N5']], ['M', 'Multiplication facts', famIds('M')], ['D', 'Division facts', [...famIds('D'), 'KX']]]},
+  {id: 'N', name: 'Number skills', short: 'Skills', col: '--n', head: 'Number', tracks: [
     ['NM', 'Mental methods', ['N22', 'N21', 'N12']],
     ['NP', 'Place value, rounding and estimating', ['N11', 'N16', 'N17', 'NE']],
     ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WM3', 'WM4', 'WD2', 'WD3']],
     ['NN', 'Negative numbers and order of operations', ['N13', 'N14', 'N15']],
     ['NX', 'Powers, roots, factors and primes', ['N18', 'N19', 'NX5', 'NX1', 'NX2', 'NX3', 'NX4']]]},
-  {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', tracks: [
+  {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
     ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F4', 'F10', 'F11', 'F12', 'F13', 'F14']],
     ['FD', 'Decimals', ['F5', 'F15', 'F16']],
     ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F9']],
     ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F18', 'F19', 'F20']]]},
-  {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', tracks: [
+  {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', head: 'Ratio and proportion', tracks: [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
     ['RP', 'Proportion', ['P1', 'P2', 'P3', 'P4'], {mixBook: 2}]]},
-  {id: 'G', name: 'Geometry', short: 'Geometry', col: '--g', tint: '--gt', tracks: [
-    ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16'], {mixBook: 2}]]},
-  {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', tracks: [['W', 'Word problems', ['W1', 'W2', 'W3', 'W4', 'W5', 'W6']]]},
+  {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Algebra', draft: true, tracks: [
+    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7'], {mixBook: 2}]]},
+  {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Geometry', col: '--g', tint: '--gt', tracks: [
+    ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', ...(DRAFT_ON ? ['AN17'] : [])], {mixBook: 2}]]},
+  {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Word problems', tracks: [['W', 'Word problems', ['W1', 'W2', 'W3', 'W4', 'W5', 'W6']]]},
 ];
 // A group marked draft is built but not on the home screen yet, unless the address has ?draft (for testing a section before it is finished).
-const SHOW_DRAFT = /[?&]draft\b/.test(location.search);
+const SHOW_DRAFT = DRAFT_ON;
 const shownGroups = () => GROUPS.filter(g => !g.draft || SHOW_DRAFT);
 // GCSE-stretch levels (stretch: true in their sk line) carry a chip. They are open to everyone; nothing else changes.
+const liveTracks = () => Object.keys(L).filter(t => !STR[t]?.g.draft || SHOW_DRAFT);      // areas students can see (drafts only with ?draft)
 const strChip = k => k.stretch ? '<span class="chip stretch">Stretch</span>' : '';
 const STR = {}, L = {};
 GROUPS.forEach(g => { g.t = g.tracks.map(x => x[0]); g.tracks.forEach(([t, name, ids, o]) => { STR[t] = {name, col: g.col, g, ...(o || {})}; L[t] = ids.map((id, i) => { const s_ = BY[id]; s_.st = t; s_.idx = i; return s_; }); }); });
@@ -1917,7 +2119,7 @@ function askHTML() {
     h += `<div class="fb ${A.cls}">${esc(A.fb)}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : ''}`;
     if (Q.kind === 'choice') h += `<div class="row" style="justify-content:center">${Q.opts.map((o, i) => `<button class="btn big" data-act="choice" data-i="${i}">${fmt(o)}</button>`).join('')}</div>`;
     else if (A.wlock) h += `<div class="wlock">${esc(A.val)}${esc(Q.suf || '')} ✓</div><input id="ans" type="hidden" value="${esc(A.val)}">${whyBtns(A)}<div style="max-width:420px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="submit">Check</button></div>`;
-    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${esc(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${Q.suf === '°' && !A.units ? '<span class="pre">°</span>' : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
+    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${Q.suf === '°' && !A.units ? '<span class="pre">°</span>' : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn sm ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}<button class="go wide" data-act="submit">Check</button></div>
@@ -2400,7 +2602,7 @@ function readCode(P) {
 }
 const sumDays = (days, n, i) => Object.keys(days).filter(d => d >= dOff(n - 1)).reduce((a, d) => a + days[d][i], 0);
 function overviewHTML(P) {
-  const ds_ = Object.keys(P.days).sort().reverse().slice(0, 14), tracks = P.light ? FC_ORDER : Object.keys(L).filter(t => !STR[t].g.draft || SHOW_DRAFT);
+  const ds_ = Object.keys(P.days).sort().reverse().slice(0, 14), tracks = P.light ? FC_ORDER : liveTracks();
   const lvl = t => { const i = posOf(t, P); return i >= L[t].length ? 'All secure' : `<b>${lvNum(L[t][i])}</b> of ${real(t).length}: ${esc(L[t][i].name)}`; };
   return (P.fc ? `<p>Fluency code: <b style="font-size:20px;letter-spacing:1px">${esc(P.fc)}</b> <span class="muted small">Type it into Sheets or Class on the teacher's device.</span></p>` : '') + (P.fcp != null ? `<p class="small">Fact cards: <b>${P.fcp}</b> fact${P.fcp === 1 ? '' : 's'} on the pile to learn.</p>` : '') +
   (P.light ? '<p class="muted small">Added from a fluency code, so only the number facts levels are known.</p>' : `<div class="row"><div class="card" style="flex:1;margin:4px 0"><div class="muted small">Active practice, last 7 days</div><b style="font-size:24px">${Math.round(sumDays(P.days, 7, 0) / 60)} min</b></div><div class="card" style="flex:1;margin:4px 0"><div class="muted small">Rounds, last 7 days</div><b style="font-size:24px">${sumDays(P.days, 7, 3)}</b></div><div class="card" style="flex:1;margin:4px 0"><div class="muted small">Last 28 days</div><b style="font-size:24px">${Math.round(sumDays(P.days, 28, 0) / 60)} min</b></div></div>`) +
@@ -2733,7 +2935,10 @@ function homeHTML() {
   <div class="row"><div class="seg" role="group" aria-label="Where are you working"><button class="${S.mode === 'class' ? 'on' : ''}" data-act="mode" data-m="class">In class</button><button class="${S.mode === 'home' ? 'on' : ''}" data-act="mode" data-m="home">At home</button></div><span class="muted small">${d ? `Today: ${Math.round(d.t / 60)} min, ${d.s} round${d.s === 1 ? '' : 's'}` : 'Nothing yet today'}</span></div>`;
   if (S.placed && factsStrong() && skillsUnchecked().length) h += `<div class="card" style="border-color:var(--accent);border-width:2px"><div class="row"><span><b>Your number facts are strong.</b> <span class="muted small">Find your level in the other areas so they don't start at level 1. About 10 minutes, no time goal.</span></span><span class="sp"></span><button class="btn pri" data-act="skillscheck">Find my level</button></div></div>`;
   if (!S.placed) h += `<div class="card"><b>Start with the Fluency challenge</b><p class="muted small">A timed check of your number facts: multiplication, subtraction, addition, then bigger facts like bonds to 100. It moves up quickly when you know things. Fractions, percentages and other skills have their own short checks later, with no time goal.</p><div class="row"><button class="btn pri" data-act="place">Start the challenge</button><button class="btn ghost" data-act="skipplace">Skip, I'll choose</button></div></div>`;
+  // Headings (Number, Ratio and proportion, Algebra, Geometry, Word problems) come in once Algebra makes seven cards.
+  const heads = shownGroups().length >= 7; let lastHead = '';
   for (const g of shownGroups()) {
+    if (heads && g.head && g.head !== lastHead) { h += `<h2 class="ghead">${esc(g.head)}</h2>`; lastHead = g.head; }
     const t = recTrack(g), k = rec(t), tot = gTot(g), got = gGot(g), multi = g.t.length > 1, all = got >= tot;
     const unchecked = S.placed && !['K', 'W'].includes(g.id) && g.t.some(x => !S.chk[x]);
     h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${g.name}</b><span class="sp"></span><span class="lvl">${multi ? `${got} of ${tot} levels` : `Level ${Math.min(got + 1, tot)} of ${tot}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / tot)}%"></i></div>
@@ -2786,7 +2991,7 @@ function sessHTML() {
     const typedLine = isFacts(k)
       ? `<div class="tline"><span class="chip">⏱ Timed</span><span class="small"><b>${tn} quick questions on screen.</b> Goal: each one straight away, without counting: under ${CONFIG.autoSecs} seconds for small numbers, longer for bigger ones.${k.old ? ' They mix these facts with ones from earlier levels.' : ''}${k.speedOK ? '' : ' Questions with decimals have no clock.'}</span></div>`
       : `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${tn} quick questions on screen.</b> No clock to beat; how long you take is noted for your teacher.${k.written ? ' Use your book for the working.' : ''}</span></div>`;
-    h += `<div class="card"><h2 style="margin-top:0">${wp ? 'Before you start' : 'Study this first'}${strChip(k)}</h2><p>${esc(k.tip)}</p>${ex ? `<div class="sol"><span class="muted small">Example</span>${ex.pic ? picHTML(ex.pic) : ''}${figHTML(ex)}<div style="font-size:26px;font-weight:700">${fmt(ex.q)}</div>${ex.tbl ? tblHTML(ex.tbl) : ''}<div style="font-size:22px">Answer: <b>${ansHTML(ex)}</b></div>${ex.show ? `<div class="small">${ex.show.map(fmt).join('<br>')}</div>` : ''}</div>` : ''}
+    h += `<div class="card"><h2 style="margin-top:0">${wp ? 'Before you start' : 'Study this first'}${strChip(k)}</h2><p>${itl(esc(k.tip))}</p>${ex ? `<div class="sol"><span class="muted small">Example</span>${ex.pic ? picHTML(ex.pic) : ''}${figHTML(ex)}<div style="font-size:26px;font-weight:700">${fmt(ex.q)}</div>${ex.tbl ? tblHTML(ex.tbl) : ''}<div style="font-size:22px">Answer: <b>${ansHTML(ex)}</b></div>${ex.show ? `<div class="small">${ex.show.map(fmt).join('<br>')}</div>` : ''}</div>` : ''}
     ${wp ? `<div class="tline"><span class="chip">Not timed</span><span class="small">3 problems. Do your working in your book, then type the final answer. You get two tries.</span></div>`
       : typedLine + `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${bn} questions in your book.</b> Take care with these.</span></div>`}<button class="btn pri big" data-act="typed">${wp ? 'Start' : 'Got it, start'}</button></div>`;
   } else if (V.phase === 'book' || V.phase === 'mark') {
@@ -2820,7 +3025,7 @@ function doneHTML() {
   const msg = k.bonus ? 'Bonus round done. Using a skill in a problem is how it sticks.' : R.slow ? 'Accurate, well done. Some answers took longer than the goal, so they are not automatic yet. Practise this level again, or try a speed round. This round did not count towards securing it.' : R.secured ? `You've secured this level.` : R.pass ? 'A strong round. One more good round on another day will secure this level.' : R.toughMiss ? `A good score. You said it felt tough, so this round needed ${Math.round(CONFIG.toughAcc * 100)}% to count. Have another go.` : R.acc >= .5 ? 'Good effort. This one needs a bit more practice, and that is normal.' : 'Good effort for sticking with it. This is a tough one right now.';
   let h = `<div class="card center"><div style="font-size:44px">${R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>Well done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on this round: ${mmss(R.secs)}</p></div>` + troHTML + fcSuggest();
   const others = shownGroups().filter(x => x.id !== g.id).map(x => rec(recTrack(x))), opts = [];
-  const nonW = Object.keys(L).filter(t => t !== 'W'), top = nonW.reduce((a, t) => a + pos(t), 0) / nonW.reduce((a, t) => a + L[t].length, 0) >= .85;
+  const nonW = liveTracks().filter(t => t !== 'W'), top = nonW.reduce((a, t) => a + pos(t), 0) / nonW.reduce((a, t) => a + L[t].length, 0) >= .85;
   const levelRound = !k.bonus && st !== 'W', link = levelRound && R.pass && linkFns(st).length >= 2, speed = levelRound && k.speedOK;
   const prev = k.idx > 0 ? L[st][k.idx - 1] : null;
   if (R.stepBack && prev && !prev.easy) opts.push([`Step back to build up: ${prev.name}`, prev.id, true]);
@@ -2865,7 +3070,7 @@ function teacherHTML() {
   if (t === 'over') h += `<div class="card"><label class="f"><span>Your name (the same on every page of the site)</span><input type="text" id="myname" maxlength="40" value="${esc(S.name)}"></label><p><button class="btn" data-act="myname">Save name</button></p></div>` + overviewHTML(snap()) + `<p class="row"><button class="btn" data-act="celebrate">Mark trophies as celebrated</button><button class="btn" data-act="setexp">Set expected levels to where they are now</button></p><p class="muted small">⭐ trophies are given for securing levels beyond the expected level, so resetting expected every few weeks keeps them meaningful.</p>
     <p class="muted small">Last backup of this device: ${S.lastBackup ? nice(S.lastBackup) : 'never'} (Tools tab).</p>
     <h3>Progress code</h3><p class="muted small">A snapshot of this screen that the student can send you. Paste it into the Class tab on your own device.</p><textarea readonly id="code">${esc(enc(snap()))}</textarea><p><button class="btn" data-act="copy" data-el="code">Copy code</button></p>`;
-  if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + Object.keys(L).map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st !== 'W' ? `<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button>` : ''}</div><table>${L[st].map(k => {
+  if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + liveTracks().map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st !== 'W' ? `<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button>` : ''}</div><table>${L[st].map(k => {
     const s = status(k), r = S.skills[k.id], tm = r?.times?.length ? r.times.map(x => (x.med / 1000).toFixed(1)).join(', ') + ' s' : '';
     return `<tr><td>${k.easy ? '·' : lvNum(k)}${k.id === S.exp[st] ? ' <span title="expected level">◆</span>' : ''}</td><td><b>${esc(k.name)}</b> <span class="muted small">${k.id}</span><br><span class="chip ${s}">${STLAB[s]}</span> <span class="muted small">${r?.rounds ? `${r.rounds} round${r.rounds > 1 ? 's' : ''}, last ${Math.round(r.last.acc * 100)}% (${esc(r.last.rate)})` : ''}${r?.auto ? ` · automatic ${r.auto.f}/${r.auto.n}, average ${secsTxt(r.auto.avg)}` : ''}${tm ? ` · typed: ${tm}` : ''}${r?.quizSecured ? ` · secured by quick quiz ${nice(r.quizSecured)}` : ''}${r?.place ? ` · level check: ${esc(r.place)}` : ''}</span></td><td>${k.easy ? '<span class="muted small">Mixed into later levels</span>' : `<button class="btn sm" data-act="tstart" data-id="${k.id}">Start here</button> <button class="btn sm" data-act="tsec" data-id="${k.id}">Secure</button> <button class="btn sm" data-act="tsup" data-id="${k.id}">Needs support</button> <button class="btn sm ghost" data-act="texp" data-id="${k.id}">Expected ◆</button>`}</td></tr>`; }).join('')}</table>`).join('');
   if (t === 'log') h += S.log.length || extLog().length ? `<table><tr><th>Day</th><th>Skill</th><th>Score</th><th>Felt</th><th>Time</th><th></th></tr>${S.log.concat(extLog()).sort((a, b) => (a.t || 0) - (b.t || 0)).reverse().slice(0, 60).map(l => `<tr><td>${nice(l.d)}${l.t ? `<br><span class="muted small">${new Date(l.t).toTimeString().slice(0, 5)}</span>` : ''}</td><td>${esc(l.nm || BY[l.id]?.name || l.id)}${l.speed ? ' ⚡ speed round' : ''}${l.quiz ? ' 📝 quick quiz' : ''}</td><td>${l.ext ? `<b>${esc(l.res)}</b>` : `${l.sc}/${l.n}`}${l.au ? `<br><span class="muted small">${l.au} automatic</span>` : ''}</td><td>${esc(l.ext ? (l.note ? '“' + l.note + '”' : '') : l.rate)}${extSub(l) ? `<br><span class="muted small">${esc(extSub(l))}</span>` : ''}</td><td>${l.cap ? '45 min+' : l.secs != null ? mmss(l.secs) : l.ext ? '' : (l.mins || 0) + ' min'}${l.tmed ? `<br><span class="muted small">typed ${secsTxt(l.tmed)} each</span>` : ''}${l.bsec ? `<br><span class="muted small">book ${mmss(l.bsec)}</span>` : ''}</td><td>${l.pass ? '<span class="chip secure">pass</span>' : ''}${l.above ? ' <span class="chip">above level</span>' : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No rounds yet.</p>';
@@ -2973,7 +3178,7 @@ function makeSheet(k, type, who) {
       : `<div class="sq${k.written ? ' tall' : ''}" style="grid-template-columns:repeat(${cols},1fr)">${s.qs.map(x => cell(x)).join('')}</div>`) + '</div>').join('');
   const title = k.name, sub = `${esc(STR[k.st].name)} · level ${lvNum(k)} (${k.id}) · ${SHEET_TYPES[type]}`;
   const page = `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>${esc(title)}</h2><div class="sub">${sub}</div></div><div>Name <span class="ln">${who ? esc(who) : ''}</span></div><div>Date <span class="ln sm"></span></div></div>
-    <div class="shd2"><span>Time started <span class="bx"></span></span><span class="stip">${esc(k.tip)}</span></div>${body}
+    <div class="shd2"><span>Time started <span class="bx"></span></span><span class="stip">${itl(esc(k.tip))}</span></div>${body}
     <div class="sft"><div><span>Time finished <span class="bx"></span></span> <span>Correct <span class="bx sm"></span> out of <b class="tot">00</b></span></div><div class="nxt">Next: mark it with the answer sheet. Then in the app, open <b>${esc(STR[k.st].name)}</b>, find <b>${esc(k.name)}</b> and tap <b>I did a sheet: quick quiz</b>. ${Math.round(CONFIG.quizN * CONFIG.quizPass)} out of ${CONFIG.quizN} secures the level.</div></div></div>`;
   // Measure: lay the page out at its printed width, then take questions off the end until it fits one side.
   const m = document.createElement('div'); m.style.cssText = 'position:absolute;left:-9999px;top:0;width:186mm'; m.innerHTML = page + '<div id="mmref" style="height:100mm"></div>'; document.body.appendChild(m);
@@ -2991,7 +3196,7 @@ function sheetSrc() {
   return {src, P, who: src === 'me' ? S.name : P ? P.n : ''};
 }
 function sheetLevel() {
-  const {src, P} = sheetSrc(), tracks = Object.keys(L).filter(t => t !== 'W' && (!P?.light || FC_ORDER.includes(t)));
+  const {src, P} = sheetSrc(), tracks = liveTracks().filter(t => t !== 'W' && (!P?.light || FC_ORDER.includes(t)));
   const nextUp = t => { const i = src === 'pick' ? 0 : posOf(t, src === 'me' ? null : P); let k = L[t][Math.min(i, L[t].length - 1)]; while (k.easy && L[t][k.idx + 1]) k = L[t][k.idx + 1]; return k; };
   const t = tracks.includes(V.shT) ? V.shT : (FC_ORDER.find(x => posOf(x, src === 'me' ? null : P) < L[x].length) || 'M');
   const k = BY[V.shK] && BY[V.shK].st === t && !BY[V.shK].easy ? BY[V.shK] : nextUp(t);
