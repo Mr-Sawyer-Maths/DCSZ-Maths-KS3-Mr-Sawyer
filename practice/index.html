@@ -406,7 +406,8 @@ const CONFIG = {
   pin: '6767',          // default teacher PIN for a fresh device
   typedN: 5,            // typed quick-check questions per round
   bookN: 8,             // written (in the book) questions per round
-  passAcc: 0.8,         // round counts as a pass at this accuracy (and not rated "tough")
+  passAcc: 0.8,         // round counts as a pass at this accuracy
+  toughAcc: 0.9,        // a round rated "tough" counts as a pass only at this accuracy (and never fast-tracks)
   gameSecs: 180,        // length of the reward game
   autoSecs: 3,          // whole-number fluency: an answer counts as automatic within this many seconds (small numbers; see autoLimit)
   autoShare: 0.8,       // share of typed fluency answers that must be automatic for a round to count towards securing the level
@@ -1916,7 +1917,7 @@ function askHTML() {
     h += `<div class="fb ${A.cls}">${esc(A.fb)}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : ''}`;
     if (Q.kind === 'choice') h += `<div class="row" style="justify-content:center">${Q.opts.map((o, i) => `<button class="btn big" data-act="choice" data-i="${i}">${fmt(o)}</button>`).join('')}</div>`;
     else if (A.wlock) h += `<div class="wlock">${esc(A.val)}${esc(Q.suf || '')} ✓</div><input id="ans" type="hidden" value="${esc(A.val)}">${whyBtns(A)}<div style="max-width:420px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="submit">Check</button></div>`;
-    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${esc(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span></div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
+    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${esc(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${Q.suf === '°' && !A.units ? '<span class="pre">°</span>' : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn sm ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}<button class="go wide" data-act="submit">Check</button></div>
@@ -2068,8 +2069,8 @@ function finishRound(rate) {
   if (V.book) { V.sc.n += V.book.length; V.sc.c += V.marks.filter(m => m === true).length; }
   const acc = V.sc.n ? V.sc.c / V.sc.n : 0, au = V.auto?.n ? V.auto : null;
   // On a fluency level, accurate is not enough: most clocked answers must also be automatic for the round to count towards securing it.
-  const accurate = acc >= CONFIG.passAcc && rate !== 'hard', fluent = !au || au.f / au.n >= CONFIG.autoShare, pass = accurate && fluent;
-  const R = {acc, pass, slow: accurate && !fluent, au, tro: [], secured: false, stepBack: false, secs, tmed: median(V.tt)};
+  const accurate = acc >= (rate === 'hard' ? CONFIG.toughAcc : CONFIG.passAcc), fluent = !au || au.f / au.n >= CONFIG.autoShare, pass = accurate && fluent;
+  const R = {acc, pass, toughMiss: rate === 'hard' && !accurate && acc >= CONFIG.passAcc, slow: accurate && !fluent, au, tro: [], secured: false, stepBack: false, secs, tmed: median(V.tt)};
   if (!k.bonus) {
     const s = ss(k.id), was = status(k);
     s.rounds++; s.last = {acc, rate, d};
@@ -2816,7 +2817,7 @@ function doneHTML() {
     return `<div class="card center"><div style="font-size:44px">${R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>Quiz done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on the quiz: ${mmss(R.secs)}</p></div>` + troHTML + fcSuggest() +
       (opts.length ? `<div class="card">${opts.map(btn).join('')}</div>` : '') + `<p class="center"><button class="btn big" data-act="up">Finish</button></p>`;
   }
-  const msg = k.bonus ? 'Bonus round done. Using a skill in a problem is how it sticks.' : R.slow ? 'Accurate, well done. Some answers took longer than the goal, so they are not automatic yet. Practise this level again, or try a speed round. This round did not count towards securing it.' : R.secured ? `You've secured this level.` : R.pass ? 'A strong round. One more good round on another day will secure this level.' : R.acc >= .5 ? 'Good effort. This one needs a bit more practice, and that is normal.' : 'Good effort for sticking with it. This is a tough one right now.';
+  const msg = k.bonus ? 'Bonus round done. Using a skill in a problem is how it sticks.' : R.slow ? 'Accurate, well done. Some answers took longer than the goal, so they are not automatic yet. Practise this level again, or try a speed round. This round did not count towards securing it.' : R.secured ? `You've secured this level.` : R.pass ? 'A strong round. One more good round on another day will secure this level.' : R.toughMiss ? `A good score. You said it felt tough, so this round needed ${Math.round(CONFIG.toughAcc * 100)}% to count. Have another go.` : R.acc >= .5 ? 'Good effort. This one needs a bit more practice, and that is normal.' : 'Good effort for sticking with it. This is a tough one right now.';
   let h = `<div class="card center"><div style="font-size:44px">${R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>Well done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on this round: ${mmss(R.secs)}</p></div>` + troHTML + fcSuggest();
   const others = shownGroups().filter(x => x.id !== g.id).map(x => rec(recTrack(x))), opts = [];
   const nonW = Object.keys(L).filter(t => t !== 'W'), top = nonW.reduce((a, t) => a + pos(t), 0) / nonW.reduce((a, t) => a + L[t].length, 0) >= .85;
