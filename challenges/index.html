@@ -532,7 +532,7 @@ function norm(it, topics){
   if(it.need) o.need = it.need;
   if(it.more && /^https?:\/\//.test(it.more)) o.more = it.more; // "learn more" link, shown only once Completed (Matt, 27 Nov)
   if(it.players) o.players = String(it.players).trim(); // "2 players": a game with another student (Matt, 25 Nov)
-  if(it.home) o.home = true; // uses YouTube, which isn't allowed in class time (Matt, 27 Nov)
+  if(it.home) o.home = true; // uses a video (YouTube, Vimeo or any other): not for class time (Matt, 27 and 29 Nov)
   if(o.more && it.moreText) o.moreText = String(it.moreText).trim(); // words on the after-Completed link
   const rl = Array.isArray(it.rules) ? it.rules : typeof it.rules === "string" ? it.rules.split(/\n/) : [];
   if(rl.map(x => String(x).trim()).filter(Boolean).length) o.rules = rl.map(x => String(x).trim()).filter(Boolean);
@@ -691,7 +691,7 @@ const needsPartner = it => !!(it.url && it.players && !/^1\b/.test(it.players));
 const partnerGate = it => '<div class="partner"><label class="tickrow"><input type="checkbox" data-act="partner" data-id="' + esc(it.id) + '"' + (ui.partner === it.id ? " checked" : "") + "> I have a partner who has finished their work</label>" +
   (ui.partner === it.id ? '<p class="small muted">' + esc(it.go || "The original is on another website.") + '</p><a class="btn primary" href="' + esc(it.url) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '">Open ' + esc(it.src || "the site") + " ↗</a>" + shotHint(it) : '<p class="small muted">Tick this and the link appears.</p>') + "</div>";
 const playersTag = it => it.players ? '<span class="tag players">👥 ' + esc(it.players) + "</span>" : "";
-const homeLine = it => it.home ? '<p class="pair">Do this one at home: YouTube isn\'t allowed in class time.</p>' : "";
+const homeLine = it => it.home ? '<p class="pair">Do this one at home: videos aren\'t for class time.</p>' : "";
 const pairLine = it => it.players ? '<p class="pair">' + (/^1\b/.test(it.players) ? "Play on your own against the computer, or with another student who has finished their work." : "Only with another student who has finished their work.") + "</p>" : "";
 const modeTags = it => '<span class="tag mode">' + MODE[it.mode] + "</span>" + homeTag(it) + (it.paper ? '<span class="tag">Ask for a copy</span>' : "");
 const homeTag = it => it.home ? '<span class="tag home">🏠 At home only</span>' : "";
@@ -929,7 +929,7 @@ function tQuests(){
       '<label>Score that opens the next rung (optional)<input type="number" id="f_pass" min="0" value="' + (it.pass != null ? it.pass : "") + '"></label>' +
       '<label>Where the work happens<select id="f_mode"><option value="paper">On paper</option><option value="screen"' + (it.mode === "screen" ? " selected" : "") + ">On screen</option></select></label>" +
       '<label class="inline"><input type="checkbox" id="f_paper"' + (it.paper ? " checked" : "") + "> Students ask me for a paper copy</label>" +
-      '<label class="inline"><input type="checkbox" id="f_home"' + (it.home ? " checked" : "") + "> At home only (uses YouTube)</label>" +
+      '<label class="inline"><input type="checkbox" id="f_home"' + (it.home ? " checked" : "") + "> At home only (uses a video)</label>" +
       '<div class="row full"><button class="btn primary">Save quest</button><button type="button" class="btn quiet" data-act="edit" data-id="">Cancel</button></div></form>';
   } else h += '<p class="lede">Found something good? Add it here. It gets a New tag for two weeks.</p><div><button class="btn primary" data-act="edit" data-id="new">Add a quest</button></div>';
   h += '</section><section class="panel"><h2>Import quests or resources</h2><p class="lede">Paste lines written for you (for example by Claude from a list of links), one per line. Anything with an id you already have is replaced.</p><form data-form="import" class="stack"><textarea id="imp" aria-label="Lines to import" placeholder=\'{"id":"...","title":"...","dir":"puzzle","topic":"any","pts":2, ...}\'></textarea><div class="row"><button class="btn primary">Import</button></div></form></section>';
