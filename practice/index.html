@@ -40,6 +40,9 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .blist .qtbl{margin:6px 0;font-size:18px}.sol .qtbl{font-size:18px}.sheet .qtbl{margin:1.5mm 0 0;font-size:15px}.sheet .qtbl th,.sheet .qtbl td{border:1px solid #000;padding:1mm 3mm;background:none}
 .wnote{font-size:14px;color:var(--muted);text-align:center;margin:4px 0 8px}.wcheck{display:flex;gap:10px;align-items:center;justify-content:center;font-size:17px;margin:10px 0;cursor:pointer}.wcheck input{width:24px;height:24px}
 .qfig{text-align:center;margin:4px auto 6px}.qfig svg.agfig{max-width:100%;height:auto;color:var(--ink);overflow:visible}.agfig path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.agfig path.arc{stroke-width:1.6}.agfig path.unk{stroke:var(--g)}.agfig text{font-size:16px;font-weight:600;fill:currentColor}.agfig text.unk{fill:var(--g);font-style:italic;font-family:Georgia,'Times New Roman',serif;font-size:19px}
+/* grid drawing (Algebra build 2): copy these rules with grDraw */
+.grfig{max-width:100%;height:auto;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}.grfig .grl{stroke:var(--line);stroke-width:1;fill:none}.grfig .gra{stroke:currentColor;stroke-width:2.2;fill:none}.grfig text{fill:currentColor;font-size:13px}.grfig .grn{fill:var(--muted)}.grfig .grv,.grfig .it{font-style:italic;font-weight:700;font-size:15px}.grfig .grlet{font-weight:700;font-size:15px}.grfig .grlab{font-weight:700;font-size:14px;fill:var(--l);paint-order:stroke;stroke:var(--panel);stroke-width:4px}.grfig .grline{stroke:var(--l);stroke-width:2.6;fill:none;stroke-linecap:round}.grfig .grdash{stroke-dasharray:6 5}.grfig .grjoin{stroke-width:2;opacity:.85}.grfig .grtri{stroke:var(--l);stroke-width:1.8;fill:none;stroke-dasharray:5 4}.grfig .grpt{fill:currentColor}.grfig .grring{fill:none;stroke:var(--warn);stroke-width:2.6}.grplot{cursor:crosshair}.qfig svg.grfig{width:min(100%,520px)}.blist .qfig svg.grfig{width:min(100%,340px)}.sheet .qfig svg.grfig{height:42mm;width:auto;max-width:60mm;color:#000}
+.xyc{position:relative;display:inline-block;padding-bottom:.6em}.xyc small{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:.55em;font-style:italic;color:var(--muted);font-weight:600;line-height:1}.pbx{position:relative;display:inline-block;min-width:1.8em;padding:0 4px;border-bottom:2px solid var(--line);text-align:center}.pbx small{position:absolute;left:50%;bottom:-1.25em;transform:translateX(-50%);font-size:12px;font-style:italic;color:var(--muted)}.pbx.on{border-color:var(--accent)}.grkey{font-size:14px;color:var(--muted);text-align:center;margin:2px 0 6px}.grctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px auto;max-width:460px}.grctl .btn{min-height:44px}.gchk{list-style:none;padding:0;margin:6px 0;font-size:15px}.gchk li{border:0;padding:2px 0;display:block}.gchk button{font-size:15px;min-height:40px;text-align:left;width:100%}.gchk button.on{background:var(--soft);border-color:var(--accent)}
 .fignote{font-size:12px;color:var(--muted);margin-top:2px}.farnote{font-size:14px;color:var(--warn);text-align:center;margin:6px 0}.blist .qfig{text-align:left}.blist .qfig svg.agfig{max-width:260px}
 .why{max-width:460px;margin:10px auto 4px}.why p{margin:4px 0}.wf{display:block;width:100%;text-align:left;margin:5px 0;font-size:16px;line-height:1.3;padding:8px 14px;min-height:40px}.wf.on{border:2px solid var(--accent);background:var(--soft);font-weight:600}.wf.on::before{content:'✓ '}.wlock{font-size:30px;font-weight:700;text-align:center;margin:6px 0}
 .qpic{max-width:420px;margin:4px auto 10px}.qpic>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.qpic svg{width:26px;height:26px}
@@ -68,7 +71,7 @@ p .ic{font-size:12px}p .ic .fr{font-size:11px}p .ic .sq{width:8px;height:8px}
 .pad button.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .fb{min-height:30px;text-align:center;font-weight:600;margin:8px 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}.fb.warn{color:var(--warn)}
 .sol{background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0}
-.blist{list-style:none;padding:0;margin:8px 0}
+.blist{list-style:none;padding:0;margin:8px 0}.blist li.gq{flex-wrap:wrap}.blist li.gq>.a{flex-basis:100%;order:3;font-size:18px}.blist li.gq>.a .qfig{text-align:center}.blist li.gq>.a svg.grfig{width:min(100%,380px)}.gchk{columns:2 240px}.blist li.gq>.mk{order:4;margin-left:auto}.blist .gchk li{border:0;padding:2px 0;display:block;break-inside:avoid}
 .blist li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:22px}
 .blist .n{color:var(--muted);font-size:15px;min-width:26px}
 .blist .a{margin-left:auto;font-weight:700;color:var(--accent)}
@@ -443,10 +446,12 @@ const today = () => dstr();
 const dOff = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
 const nice = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}); };
 const itl = h => h.replace(/_([A-Za-z])_/g, '<i>$1</i>');      // letters marked _x_ in question text show in italics (Algebra)
-const fmt = s => itl(esc(s).replace(/\{(?:(-?\d+) )?([^{}\/ ]+)\/([^{}\/ ]+)\}/g, (_, w, n, d) => `${w || ''}<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/\^□/g, '<sup><span class="box"></span></sup>').replace(/□/g, '<span class="box"></span>').replace(/\n/g, '<br>'));
+/* Coordinates written [[3,-2]] show as (3, −2) with a small x and y under the numbers (Algebra build 2, Matt: from the very start). */
+const xym = h => h.replace(/\[\[([−-]?[\d.]+), ?([−-]?[\d.]+)\]\]/g, (_, x, y) => `(<span class="xyc">${x.replace('-', '−')}<small>x</small></span>, <span class="xyc">${y.replace('-', '−')}<small>y</small></span>)`);
+const fmt = s => xym(itl(esc(s).replace(/\{(?:(-?\d+) )?([^{}\/ ]+)\/([^{}\/ ]+)\}/g, (_, w, n, d) => `${w || ''}<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/\^□/g, '<sup><span class="box"></span></sup>').replace(/□/g, '<span class="box"></span>').replace(/\n/g, '<br>')));
 const q = (t, a, o = {}) => ({q: t, a, ...o});
 // Tells questions apart: by their text, and for drawn ones by their answer and labels too (many share their wording).
-const qKey = x => x.fig ? x.q + '|' + x.a + '|' + x.fig.el.map(e => e.lab || e.s || '').join(',') : x.q;
+const qKey = x => x.fig ? x.q + '|' + x.a + '|' + (x.fig.el || []).map(e => e.lab || e.s || '').join(',') : x.q;
 const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sup = n => (n < 0 ? '⁻' : '') + String(Math.abs(n)).split('').map(d => SUPS[d]).join('');
 const mmss = x => { x = Math.round(x); return Math.floor(x / 60) + ':' + pad2(x % 60); };
@@ -498,6 +503,8 @@ function check(Q, inp) {
   return r;
 }
 function checkBase(Q, inp) {
+  if (Q.kind === 'pair') return checkPair(Q, inp);
+  if (Q.kind === 'plot') return checkPlot(Q, inp);
   if (isRatio(Q.a)) return checkRatio(Q, inp);
   const v = parseVal(inp); if (!v) return {bad: true};
   /* Estimates (Angles, 18 Nov 2026): Q.near accepts anything that close to the answer; Q.close marks a miss within that as close. */
@@ -506,6 +513,7 @@ function checkBase(Q, inp) {
   if (v.n * t.d !== t.n * v.d) return {ok: false};
   // Bearings: Q.a is a string of three figures ('070'). The right angle without the leading zero gets a second try.
   if (Q.form === 'bearing') return /^\d{3}$/.test(String(inp).trim().replace(/°$/, '')) ? {ok: true} : {retry: `Right. Bearings have three figures: ${Q.a}.`};
+  if (Q.form === 'grad') return v.form === 'frac' && !v.low || v.form === 'mixed' ? {retry: v.form === 'mixed' ? 'Right value. Write it as a fraction (top-heavy is fine) or a decimal.' : 'Right, now simplify it.'} : {ok: true};
   if (Q.form) {
     if (v.form === 'dec') return {retry: 'Right value. Write it as a fraction.'};
     if (Q.form === 'simplest' && v.form !== 'int' && !v.low) return {retry: 'Right value. Now simplify it.'};
@@ -516,6 +524,9 @@ function checkBase(Q, inp) {
 }
 function ansHTML(Q) {
   let s;
+  if (Q.kind === 'pair') { const [x, y] = grPair(Q.a); return Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`; }
+  if (Q.kind === 'plot' && Q.aTxt) return fmt(Q.aTxt);
+  if (Q.kind === 'plot') return grPts(Q.a).map(([x, y]) => Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`).join(', ');
   if (Q.kind === 'choice' || Q.self) s = fmt(Q.a);
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = (Q.pre === '£' && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
@@ -986,6 +997,135 @@ const nm = () => pick(NAMES);
 const two = () => shuf(NAMES).slice(0, 2);
 const mny = x => '£' + (Number.isInteger(x) ? x : x.toFixed(2));
 const W = (q_, a, steps, o = {}) => ({q: q_, a: +nstr(a), steps, ...o});
+/* ===== grid drawing (gr…): Algebra build 2, 30 Nov 2026. =====
+   Self-contained: it reads nothing else from this file, so it can be copied into another page (the Maths Games gradient guesser)
+   together with the CSS rules marked "grid drawing" in the style block. grDraw(g, aria) returns an SVG string.
+   g = {x: [lo, hi], y: [lo, hi], sx: 1, sy: 1 (units per square: 1, 2, 4, 5 …),
+        pts: [{p: [x, y], lab: 'A', ring: true}]   points (ring: drawn hollow, a student's wrong point),
+        lines: [{m: 2, c: 1} | {x: k} | {y: k} | {a: [x, y], b: [x, y], seg: true} | {pts: [[x, y] …], zig: true}]  (lab: shown near the end),
+        tri: {a: [x, y], b: [x, y]}                 a gradient triangle with its sides labelled,
+        axisOff: true                               the y-axis drawn drifting off its grid line (a "what's wrong?" fault),
+        skip: k                                     the x-axis numbers jump after the k-th square (an uneven scale, a fault),
+        plot: true                                  taps add points (the page handles taps with grHit)}.
+   Ranges must include 0. One square is GR_SQ units in the SVG; numbers sit at every crossing (every second one past 12 squares). */
+const GR_SQ = 30;
+const grNum = v => (v < 0 ? '−' : '') + String(+Math.abs(v).toFixed(4));
+function grBox(g) {
+  const sx = g.sx || 1, sy = g.sy || 1, nx = Math.round((g.x[1] - g.x[0]) / sx), ny = Math.round((g.y[1] - g.y[0]) / sy);
+  return {sx, sy, nx, ny, W: nx * GR_SQ, H: ny * GR_SQ, X: x => (x - g.x[0]) / sx * GR_SQ, Y: y => (g.y[1] - y) / sy * GR_SQ};
+}
+// Where a straight line meets the edges of the grid: [[x, y], [x, y]] in grid units, or null.
+function grClip(g, L) {
+  const [x0, x1] = g.x, [y0, y1] = g.y, ok = (x, y) => x >= x0 - 1e-9 && x <= x1 + 1e-9 && y >= y0 - 1e-9 && y <= y1 + 1e-9;
+  if (L.x != null) return [[L.x, y0], [L.x, y1]];
+  if (L.y != null) return [[x0, L.y], [x1, L.y]];
+  let m = L.m, c = L.c;
+  if (L.a) { if (L.a[0] === L.b[0]) return [[L.a[0], y0], [L.a[0], y1]]; m = (L.b[1] - L.a[1]) / (L.b[0] - L.a[0]); c = L.a[1] - m * L.a[0]; }
+  const cand = [[x0, m * x0 + c], [x1, m * x1 + c]];
+  if (m) cand.push([(y0 - c) / m, y0], [(y1 - c) / m, y1]);
+  const pts = cand.filter(p => ok(...p)).sort((p, q) => p[0] - q[0]);
+  return pts.length >= 2 ? [pts[0], pts[pts.length - 1]] : null;
+}
+function grDraw(g, aria) {
+  const B = grBox(g), {sx, sy, nx, ny, W, H, X, Y} = B, S = GR_SQ, f1 = n => +n.toFixed(1), out = [];
+  const ax = X(Math.min(Math.max(0, g.x[0]), g.x[1])), ay = Y(Math.min(Math.max(0, g.y[0]), g.y[1]));
+  let d = ''; for (let i = 0; i <= nx; i++) d += `M${i * S} 0V${H}`; for (let j = 0; j <= ny; j++) d += `M0 ${j * S}H${W}`;
+  out.push(`<path class="grl" d="${d}"/>`);
+  // axes: on the zero grid lines (or drifting off one, as a fault)
+  out.push(`<path class="gra" d="M0 ${f1(ay)}H${W}${g.axisOff ? `M${f1(ax + .42 * S)} ${H}L${f1(ax + .12 * S)} 0` : `M${f1(ax)} 0V${H}`}"/>`);
+  const every = nx > 12 || ny > 12 ? 2 : 1, txt = (x, y, s, cls = '', anc = 'middle') => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anc}" dominant-baseline="central"${cls ? ` class="${cls}"` : ''}>${s}</text>`;
+  for (let i = 0; i <= nx; i++) { const v = g.x[0] + (i + (g.skip != null && i > g.skip ? 1 : 0)) * sx; if (v === 0 && g.skip == null || i % every) continue; out.push(txt(i * S, ay + 13, grNum(v), 'grn')); }
+  for (let j = 0; j <= ny; j++) { const v = g.y[1] - j * sy; if (v === 0 || j % every) continue; out.push(txt(ax - 6, j * S, grNum(v), 'grn', 'end')); }
+  if (g.skip == null) out.push(txt(ax - 6, ay + 13, '0', 'grn', 'end'));
+  out.push(txt(W + 12, ay, 'x', 'grv'), txt(ax, -12, 'y', 'grv'));
+  // lines
+  (g.lines || []).forEach(L => {
+    let p;
+    if (L.join) { const P = L.pts.map(q => [X(q[0]), Y(q[1])]); out.push(`<path class="grline grjoin" d="M${P.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L')}"/>`); return; }
+    if (L.zig) { const P = L.pts.map(q => [X(q[0]), Y(q[1])]); let s = `M${f1(P[0][0])} ${f1(P[0][1])}`; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, L2 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, o = (i % 2 ? 7 : -7); s += `Q${f1(mx - (b[1] - a[1]) / L2 * o)} ${f1(my + (b[0] - a[0]) / L2 * o)} ${f1(b[0])} ${f1(b[1])}`; } out.push(`<path class="grline" d="${s}"/>`); p = L.pts[L.pts.length - 1]; }
+    else { const e = L.seg ? [L.a, L.b] : grClip(g, L); if (!e) return; out.push(`<path class="grline${L.dash ? ' grdash' : ''}" d="M${f1(X(e[0][0]))} ${f1(Y(e[0][1]))}L${f1(X(e[1][0]))} ${f1(Y(e[1][1]))}"/>`); p = e[1][1] >= e[0][1] ? e[1] : e[0]; }
+    if (L.lab) { const px = Math.min(Math.max(X(p[0]), 40), W - 40), py = Math.min(Math.max(Y(p[1]) + (Y(p[1]) < 20 ? 16 : -14), 10), H - 10); out.push(txt(px, py, L.lab.replace(/_([a-z])_/g, '<tspan class="it">$1</tspan>'), 'grlab')); }
+  });
+  // a gradient triangle: across from a, then up (or down) to b, sides labelled with the change in x and the change in y
+  if (g.tri) { const {a, b} = g.tri, A = [X(a[0]), Y(a[1])], C = [X(b[0]), Y(a[1])], Bp = [X(b[0]), Y(b[1])];
+    out.push(`<path class="grtri" d="M${f1(A[0])} ${f1(A[1])}L${f1(C[0])} ${f1(C[1])}L${f1(Bp[0])} ${f1(Bp[1])}"/>`);
+    const up = b[1] > a[1]; out.push(txt((A[0] + C[0]) / 2, A[1] + (up ? 13 : -13), grNum(b[0] - a[0]), 'grlab'), txt(C[0] + 8, (C[1] + Bp[1]) / 2, grNum(b[1] - a[1]), 'grlab', 'start')); }
+  // points: a dot, or a ring for a student's wrong one, with a letter
+  (g.pts || []).forEach(o => { const P = [X(o.p[0]), Y(o.p[1])]; out.push(o.ring ? `<circle class="grring" cx="${f1(P[0])}" cy="${f1(P[1])}" r="7"/>` : `<circle class="grpt" cx="${f1(P[0])}" cy="${f1(P[1])}" r="5"/>`); if (o.lab) out.push(txt(P[0] + 11, P[1] - 11, o.lab, 'grlet')); });
+  const vx = -34, vy = -26, vw = W + 58, vh = H + 50;
+  return `<svg class="grfig${g.plot ? ' grplot' : ''}" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" role="img" aria-label="${String(aria || '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c])}"${g.plot ? ' data-act="grtap"' : ''}>${out.join('')}</svg>`;
+}
+// A tap on a plotting grid: the nearest crossing, in grid units, or null if the tap is outside the grid.
+function grHit(svg, g, ev) {
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const m = svg.getScreenCTM(); if (!m) return null; const p = pt.matrixTransform(m.inverse()), B = grBox(g);
+  const i = Math.round(p.x / GR_SQ), j = Math.round(p.y / GR_SQ);
+  if (i < 0 || j < 0 || i > B.nx || j > B.ny || Math.hypot(p.x - i * GR_SQ, p.y - j * GR_SQ) > GR_SQ * .75) return null;
+  return [+(g.x[0] + i * B.sx).toFixed(4), +(g.y[1] - j * B.sy).toFixed(4)];
+}
+/* ===== end of the grid drawing ===== */
+
+/* ---- Coordinates and plotting answers (Algebra build 2, 30 Nov 2026; outline section 6, pieces 5 and 6).
+   A pair (kind: 'pair'): Q.a is '(3,-2)'; typed as x, the comma key, then y, into two boxes. x and y swapped gets a note.
+   A plot (kind: 'plot'): Q.a is the points to plot, '3,-2;1,4'; Q.fig is the grid ({grid: true, …} for grDraw). A tap puts a point on
+   the nearest crossing; tapping it again takes it off. Checked as a set, exactly: order doesn't matter, nothing is "nearly" right.
+   Q.on ({y: 3}, {x: -2} or {m, c}) with Q.n accepts any Q.n different points on that line. Q.line: once the points are right, the app
+   rules the line through them to the edges of the grid; if they aren't on one straight line, Check says so once before marking. ---- */
+const grPair = a => String(a).replace(/[()\s]/g, '').replace(/[−–]/g, '-').split(',').map(Number);
+const grPts = a => String(a || '').split(';').filter(Boolean).map(grPair);
+const grSer = ps => ps.map(p => p.join(',')).join(';');
+const grSame = (p, q) => near(p[0], q[0]) && near(p[1], q[1]);
+const grOnLine = (L, p) => L.x != null ? near(p[0], L.x) : L.y != null ? near(p[1], L.y) : near(p[1], L.m * p[0] + L.c);
+const grColl = ps => ps.length < 3 || ps.every(p => near((ps[1][0] - ps[0][0]) * (p[1] - ps[0][1]), (ps[1][1] - ps[0][1]) * (p[0] - ps[0][0])));
+const SWAP_NOTE = 'Across first, then up or down: the x number comes first.';
+function checkPair(Q, inp) {
+  const s = String(inp).replace(/[()\s]/g, '').replace(/[−–]/g, '-');
+  if (!s) return {bad: true, pair: true};
+  const ps = s.split(',');
+  if (ps.length < 2 || ps[1] === '') return {retry: 'Type the y number too: tap the comma key, then type it.'};
+  const v = ps.slice(0, 2).map(parseVal); if (v.some(x => !x)) return {bad: true, pair: true};
+  const [x, y] = v.map(t => t.n / t.d), [ax, ay] = grPair(Q.a);
+  if (near(x, ax) && near(y, ay)) return {ok: true};
+  return {ok: false, note: near(x, ay) && near(y, ax) ? SWAP_NOTE : ''};
+}
+function checkPlot(Q, inp) {
+  const mine = grPts(inp), want = Q.on ? null : grPts(Q.a), n = Q.n || want.length;
+  if (!mine.length) return {retry: 'Tap the grid to plot your point' + (n > 1 ? 's.' : '.')};
+  if (mine.length < n) return {retry: `Plot ${n} points: you have ${mine.length}.`};
+  if (Q.line && !grColl(mine)) return {retry: "These points aren't on one straight line. Check your table.", col: true};
+  if (Q.on) return {ok: mine.length === n && mine.every(p => grOnLine(Q.on, p))};
+  if (mine.length === want.length && want.every(p => mine.some(m => grSame(m, p)))) return {ok: true};
+  return {ok: false, note: mine.some(m => !want.some(p => grSame(m, p)) && want.some(p => grSame([m[1], m[0]], p) && !near(p[0], p[1]))) ? SWAP_NOTE : ''};
+}
+// The grid for a question: while plotting, the student's points; once answered, the right points (dots) and their wrong ones (rings).
+function grFig(Q, show) {
+  const A = V.ask && V.ask.q === Q ? V.ask : null, f = {...Q.fig, pts: (Q.fig.pts || []).slice(), lines: (Q.fig.lines || []).slice()};
+  let key = '';
+  if (Q.kind === 'plot') {
+    const right = Q.on ? null : grPts(Q.a), mine = A ? grPts(A.val) : [];
+    if (A && A.state === 'open') { f.plot = true; mine.forEach(p => f.pts.push({p})); if (Q.line && mine.length > 1) f.lines.push({pts: mine.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), join: true}); }
+    else if (A || show) {
+      const good = Q.on ? (A ? mine : grPts(Q.a)) : right;
+      good.forEach(p => f.pts.push({p}));
+      const wrong = A ? mine.filter(m => Q.on ? !grOnLine(Q.on, m) : !right.some(p => grSame(m, p))) : [];
+      wrong.forEach(p => f.pts.push({p, ring: true}));
+      if (Q.on && A && A.state === 'wrong') grPts(Q.a).forEach(p => f.pts.push({p}));
+      if (Q.line) { const L = Q.on || (right.length > 1 ? {a: right[0], b: right[1]} : null); if (L) f.lines.push({...L, lab: Q.lineLab}); }
+      if (wrong.length) key = '<div class="grkey">● the right point' + ((Q.on ? grPts(Q.a) : right).length > 1 ? 's' : '') + ' &nbsp; ○ ' + (wrong.length > 1 ? 'your wrong points' : 'your wrong point') + '</div>';
+    }
+  }
+  return `<div class="qfig">${grDraw(f, qText(Q))}${key}${Q.fig.note ? `<div class="fignote">${esc(Q.fig.note)}</div>` : ''}</div>`;
+}
+function grTap(el, ev) {
+  const A = V.ask; if (!A || A.state !== 'open' || A.q.kind !== 'plot') return;
+  const p = grHit(el, A.q.fig, ev); if (!p) return;
+  const mine = grPts(A.val), i = mine.findIndex(m => grSame(m, p));
+  if (i >= 0) mine.splice(i, 1); else mine.push(p);
+  A.val = grSer(mine); A.fb = ''; A.cls = ''; render();
+}
+const grCtl = A => { const n = A.q.n || (A.q.on ? 0 : grPts(A.q.a).length), m = grPts(A.val).length;
+  return `<p class="center small muted">${n > 1 ? `${m} of ${n} points plotted. ` : ''}Tap a crossing to plot a point. Tap it again to take it off.${A.q.line ? ' Your points are joined as you go: if they don’t make one straight line, check your table. When they’re right, the line is ruled to the edges.' : ''}</p><input id="ans" type="hidden" value="${esc(A.val)}"><div class="grctl"><button class="btn" data-act="grundo" ${m ? '' : 'disabled'}>Undo</button><button class="btn" data-act="grclear" ${m ? '' : 'disabled'}>Clear</button><button class="btn pri" data-act="submit" style="flex:1;min-width:140px">Check</button></div>`; };
+
 /* ---- Angles (group G, area GA). Plan: claude/section-angles-outline.md. Ids AN1 to AN17 are fixed by that outline; never rename them.
    Build 1 (18 Nov 2026): the engine pieces and three sample levels, AN2, AN8 and AN11. The group ships as a draft (?draft) until build 2.
    Diagrams: a level gives Q.fig, built here from the true angles, and the app draws it as inline SVG (agDraw). Early levels are drawn
@@ -1868,6 +2008,220 @@ sk('AN17', 'GA', 'Algebra in angles', 'Write the angle fact as an equation, then
     lgAngQ('line', {rot: 0, S: {x: 60, ps: [1, 2], rs: [0, 0]}}), lgAngQ('line', {rot: 0, S: {x: 45, ps: [1, 3], rs: [0, 0]}}),
     lgAngQ('line', {rot: 0, S: {x: 40, ps: [1, 3], rs: [0, 20]}}), lgAngQ('point', {rot: 0, S: {x: 50, ps: [1, 3, 2], rs: [0, 20, 40]}})]});
 
+/* ---- Straight-line graphs (area LG), build 2, 30 Nov 2026: GR1–GR4. Plan: claude/section-algebra-outline.md, section 3 ("Build 2
+   detail") and section 6 (pieces 4–8). Ids GR1–GR4 are fixed. Helpers start gx. Coordinates in model working are written [[x,y]],
+   so they show with a small x and y under the numbers (Matt, 30 Nov 2026). Every graph question in the book starts with drawing the
+   axes on the grid lines with a ruler, and is self-marked against a drawn model with the drawing checklist (GX_CHK): it is right only
+   if every box is ticked. How many full graphs a round grows with the level and with the check-in after each round (k.graphs). ---- */
+const GX_CHK = {
+  axes: 'Both axes sit exactly on grid lines, drawn with a ruler',
+  scale: 'Numbers at the crossings, going up evenly, axes labelled x and y',
+  pts: 'Every point on a crossing, in the right place (across, then up or down)',
+  tbl: "The table's y values are right",
+  line: 'One ruled line through every point, to the edges of the grid',
+  lab: 'The line labelled with its equation',
+  xy: 'x and y written under your coordinates',
+  tri: 'A gradient triangle drawn, and the gradient worked out as up ÷ across'};
+const gxGrid = (x0, x1, y0, y1, sx = 1, sy = 1) => ({grid: true, x: [x0, x1], y: [y0, y1], sx, sy});
+const gxS = n => lgN(n);                                                                   // −3 with a proper minus
+const gxPt = p => `(${gxS(p[0])}, ${gxS(p[1])})`;                                          // (3, −2) in a question
+const gxXY = p => `[[${p[0]},${p[1]}]]`;                                                   // (3, −2) with x and y under, in working
+const gxFr = (n, d) => { const g = gcd(Math.abs(n), Math.abs(d)) || 1; n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? String(n) : `${n}/${d}`; };
+const gxFrT = s => s.includes('/') ? (s[0] === '-' ? '−{' + s.slice(1) + '}' : `{${s}}`) : gxS(+s);   // a fraction answer for text
+// The right-hand side of y = mx + c, written as students see it: 2x + 1, x − 3, −x + 4, 4 − x, 1/2 x + 3, 3x
+function gxRhs(m, c, swap) {
+  const mt = m === 1 ? '_x_' : m === -1 ? '−_x_' : m === .5 ? '{1/2}_x_' : m === -.5 ? '−{1/2}_x_' : gxS(m) + '_x_';
+  if (!c) return mt;
+  if (swap) return `${c} ${m < 0 ? '−' : '+'} ${mt.replace('−', '')}`;
+  return `${mt} ${c < 0 ? '−' : '+'} ${Math.abs(c)}`;
+}
+const gxEq = (m, c, swap) => `_y_ = ${gxRhs(m, c, swap)}`;
+const gxLab = (m, c) => gxEq(m, c).replace(/_/g, '').replace(/\{1\/2\}/g, '½');
+// A grid that holds every point given, at least −5 to 5, with y in steps of sy.
+function gxFit(ps, sy = 1, sx = 1) {
+  const lo = (a, s) => Math.min(-5 * s, Math.floor((Math.min(...a) - s) / s) * s), hi = (a, s) => Math.max(5 * s, Math.ceil((Math.max(...a) + s) / s) * s);
+  return gxGrid(lo(ps.map(p => p[0]), sx), hi(ps.map(p => p[0]), sx), lo(ps.map(p => p[1]), sy), hi(ps.map(p => p[1]), sy), sx, sy);
+}
+const gxAxesTxt = g => `Draw the _x_ and _y_ axes on the grid lines with a ruler: _x_ from ${gxS(g.x[0])} to ${gxS(g.x[1])}, _y_ from ${gxS(g.y[0])} to ${gxS(g.y[1])}${g.sy > 1 ? `, going up in ${g.sy}s` : ''}.`;
+const gxBook = (text, a, afig, chk, o = {}) => q(text, a, {self: true, afig, chk, ...o});
+const LETS = ['A', 'B', 'C', 'D', 'E'];
+
+// GR1 Coordinates in four quadrants: read a point (a pair), plot one (tap), or pick the point.
+function gxCoordQ(type, o = {}) {
+  const s = o.s ?? (Math.random() < .2 ? 2 : 1), first = o.first ?? (s === 1 && Math.random() < .2), R = first ? [0, 10] : [-5, 5];
+  const g = first ? gxGrid(0, 10, 0, 10) : gxGrid(-5 * s, 5 * s, -5 * s, 5 * s, s, s);
+  const rv = () => ri(R[0] + (first ? 1 : 0), R[1] - (first ? 1 : 0)) * s;
+  let p = o.p; if (!p) do { p = [rv(), rv()]; if (!first && Math.random() < .2) p[ri(0, 1)] = 0; } while (p[0] === 0 && p[1] === 0 || p[0] === p[1] && Math.random() < .7);
+  const how = q_ => q_[0] === 0 ? `on the _y_-axis, ${Math.abs(q_[1])} ${q_[1] < 0 ? 'down' : 'up'}` : q_[1] === 0 ? `on the _x_-axis, ${Math.abs(q_[0])} ${q_[0] < 0 ? 'left' : 'right'}` : `${Math.abs(q_[0])} ${q_[0] < 0 ? 'left' : 'right'} and ${Math.abs(q_[1])} ${q_[1] < 0 ? 'down' : 'up'}`;
+  const show = [`${s > 1 ? 'Each square is 2. ' : ''}Across first, then up or down: ${how(p)}, so ${gxXY(p)}.`];
+  if (type === 'plot') return q(`Plot the point ${gxPt(p)}.`, p.join(','), {kind: 'plot', fig: g, show, qw: `Plot the point ${gxPt(p)}.`});
+  // other lettered points: the swap and sign flips of p where they fit, then random ones
+  const others = [[p[1], p[0]], [-p[0], p[1]], [p[0], -p[1]], [-p[1], -p[0]]].filter(c => c[0] >= R[0] * s && c[0] <= R[1] * s && c[1] >= R[0] * s && c[1] <= R[1] * s);
+  const used = [p]; for (const c of shuf(others)) if (used.length < 4 && !used.some(u => u[0] === c[0] && u[1] === c[1])) used.push(c);
+  while (used.length < 4) { const c = [rv(), rv()]; if (!used.some(u => Math.abs(u[0] - c[0]) + Math.abs(u[1] - c[1]) < 2 * s)) used.push(c); }
+  const order = shuf(used.map((u, i) => i)), lets = {}; order.forEach((ui, li) => { lets[ui] = LETS[li]; });
+  const fig = {...g, pts: used.map((u, i) => ({p: u, lab: lets[i]}))}, L = lets[0];
+  if (type === 'which') return q(`Which point is ${gxPt(p)}?`, L, {kind: 'choice', opts: LETS.slice(0, 4), fig, show, qw: `Which point on the grid is ${gxPt(p)}?`});
+  return q(`Write down the coordinates of ${L}.`, `(${p.join(',')})`, {kind: 'pair', fig, show, qw: `Write down the coordinates of ${L} (on a grid).`});
+}
+function gxCoordBook() {
+  if (Math.random() < .5) {
+    const ps = []; while (ps.length < 4) { const c = [ri(-5, 5), ri(-5, 5)]; if (!(c[0] === 0 && c[1] === 0) && !ps.some(u => Math.abs(u[0] - c[0]) + Math.abs(u[1] - c[1]) < 2)) ps.push(c); }
+    if (!ps.some(c => c[0] === 0 || c[1] === 0)) ps[3] = Math.random() < .5 ? [0, ps[3][1] || 4] : [ps[3][0] || 3, 0];
+    const g = gxGrid(-5, 5, -5, 5);
+    return gxBook(`${gxAxesTxt(g)} Plot and label ${ps.map((c, i) => LETS[i] + gxPt(c)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`, 'See the model graph.', {...g, pts: ps.map((c, i) => ({p: c, lab: LETS[i]}))}, ['axes', 'scale', 'pts'], {qw: 'Draw axes and plot four points.'});
+  }
+  const x1 = ri(-4, 1), y1 = ri(-4, 1), w = ri(2, 4), h = ri(2, 4), C = [[x1, y1], [x1, y1 + h], [x1 + w, y1 + h], [x1 + w, y1]], miss = ri(0, 3), g = gxGrid(-5, 5, -5, 5);
+  const give = C.filter((c, i) => i !== miss), names = LETS.slice(0, 4).filter((c, i) => i !== miss);
+  return gxBook(`${names.map((n, i) => n + gxPt(give[i])).join(', ').replace(/, ([^,]*)$/, ' and $1')} are three corners of a rectangle ABCD. ${gxAxesTxt(g)} Plot them, then find ${LETS[miss]}. Write its coordinates with _x_ and _y_ under them.`,
+    `${LETS[miss]} = ${gxXY(C[miss])}`, {...g, pts: C.map((c, i) => ({p: c, lab: LETS[i]})), lines: C.map((c, i) => ({a: c, b: C[(i + 1) % 4], seg: true, dash: true}))}, ['axes', 'scale', 'pts', 'xy'], {qw: 'Plot three corners of a rectangle and find the fourth.'});
+}
+
+// GR2 Tables of values and drawing lines correctly.
+function gxRule(o = {}) {
+  const r = Math.random(), m = o.m ?? (r < .3 ? 1 : r < .6 ? 2 : r < .7 ? 3 : r < .88 ? -1 : .5);
+  const c = o.c ?? (m === 3 ? ri(-2, 2) : ri(-4, 4)), half = Math.abs(m) === .5;
+  const xs = o.xs ?? (half ? [-4, -2, 0, 2, 4] : m === 3 ? [-2, -1, 0, 1, 2] : pick([[-2, -1, 0, 1, 2], [-3, -2, -1, 0, 1, 2, 3], [-1, 0, 1, 2, 3]]));
+  return {m, c, xs, ys: xs.map(x => m * x + c), swap: o.swap ?? (m === -1 && c > 0 && Math.random() < .6)};
+}
+const gxTbl = (R, gap) => [['_x_', ...R.xs.map(gxS)], ['_y_', ...R.ys.map((y, i) => gap === i || gap === 'all' ? '□' : gxS(y))]];
+const gxSub = (R, x) => `_x_ = ${gxS(x)}: _y_ = ${R.m === 1 ? '' : R.m === -1 ? '−' : R.m === .5 ? '½ × ' : gxS(R.m) + ' × '}${x < 0 ? `(${gxS(x)})` : x}${R.c ? ` ${R.c < 0 ? '−' : '+'} ${Math.abs(R.c)}` : ''} = ${gxS(R.m * x + R.c)}`;
+const GX_WRONG = {
+  axisOff: 'The y-axis is not on a grid line', between: 'A point is between the grid lines, not on a crossing', scale: 'The numbers on the x-axis don’t go up evenly',
+  stops: 'The line stops at the last point: it should go to the edges of the grid', zig: 'The points are joined dot to dot, not with one ruled line',
+  swap: 'A point is plotted with x and y swapped', wrongy: 'A point is in the wrong place: check its y value in the table', none: 'Nothing is wrong'};
+function gxWrongQ(fault) {
+  let R, pts, g, lines;
+  for (let t = 0; t < 40; t++) {
+    R = gxRule({m: pick([1, 2, -1]), xs: [-2, -1, 0, 1, 2]}); pts = R.xs.map((x, i) => [x, R.ys[i]]);
+    lines = [{m: R.m, c: R.c, lab: gxLab(R.m, R.c)}];
+    if (fault === 'swap') { const i = pts.findIndex(p => p[0] !== p[1] && Math.abs(p[1]) <= 5 && Math.abs(p[0]) <= 5 && !pts.some(u => u[0] === p[1] && u[1] === p[0])); if (i < 0) continue; pts[i] = [pts[i][1], pts[i][0]]; }
+    if (fault === 'wrongy') { const i = ri(0, 4); pts[i] = [pts[i][0], pts[i][1] + pick([-1, 1])]; }
+    break;
+  }
+  if (fault === 'between') { const i = ri(1, 3); pts[i] = [pts[i][0] + .5, pts[i][1] + R.m * .5]; }
+  if (fault === 'stops') lines = [{a: pts[0], b: pts[pts.length - 1], seg: true, lab: lines[0].lab}];
+  if (fault === 'zig') lines = [{pts, zig: true}];
+  g = gxFit(pts.map(p => [Math.round(p[0]), Math.round(p[1])]));
+  const fig = {...g, pts: pts.map(p => ({p})), lines, axisOff: fault === 'axisOff', skip: fault === 'scale' ? ri(6, 8) : undefined};
+  const a = GX_WRONG[fault], others = shuf(Object.values(GX_WRONG).filter(x => x !== a && x !== GX_WRONG.none)), opts = shuf([a, ...others.slice(0, fault === 'none' ? 3 : 2), ...(fault === 'none' ? [] : [GX_WRONG.none])]);
+  return q(`What's wrong with this graph of ${gxEq(R.m, R.c)}?`, a, {kind: 'choice', opts, fig, tbl: ['swap', 'wrongy'].includes(fault) ? gxTbl(R) : undefined, qw: `What's wrong with this graph of ${gxEq(R.m, R.c)}? (a drawn graph)`,
+    show: fault === 'none' ? ['The axes are on grid lines, the scale is even, every point is on a crossing and the ruled line goes to the edges.'] : undefined});
+}
+function gxTableQ(type, o = {}) {
+  const R = gxRule(o), eq = gxEq(R.m, R.c, R.swap), pts = R.xs.map((x, i) => [x, R.ys[i]]);
+  if (type === 'plot') {
+    const G = gxFit(pts, Math.max(...R.ys.map(Math.abs)) > 5 && pts.every(p => p[1] % 2 === 0) ? 2 : 1);
+    return q(`Plot the points from the table for ${eq}.`, grSer(pts), {kind: 'plot', fig: G, tbl: gxTbl(R), n: pts.length, line: true, lineLab: eq.replace(/_/g, '').replace(/\{1\/2\}/g, '½'), show: [`Each column is a point: ${pts.slice(0, 2).map(gxXY).join(', ')} …`], qw: `Plot the table for ${eq}.`});
+  }
+  const negs = R.xs.map((x, i) => i).filter(i => R.xs[i] < 0), gap = o.gap ?? (negs.length && Math.random() < 2 / 3 ? pick(negs) : ri(0, R.xs.length - 1)), x = R.xs[gap], y = R.ys[gap];
+  const notes = {};
+  if (x < 0 && R.m > 1) { const w = R.m * -x + R.c; if (w !== y) notes[nstr(w)] = `${gxS(R.m)} × ${gxS(x)} is ${gxS(R.m * x)}. Then ${R.c < 0 ? 'take away ' + -R.c : 'add ' + R.c}: ${gxS(y)}.`; }
+  if (x < 0 && R.m === -1) { const w = R.c + x; if (w !== y) notes[nstr(w)] = `Take away a negative: ${R.c} − (${gxS(x)}) = ${gxS(y)}.`; }
+  return q(`Complete the table for ${eq}. What goes in the gap?`, y, {tbl: gxTbl(R, gap), notes, show: [gxSub(R, x), `So the point is ${gxXY([x, y])}.`], qw: `Complete the table for ${eq} at _x_ = ${gxS(x)}.`});
+}
+function gxHVQ(o = {}) {
+  const v = o.v ?? pick([-4, -3, -2, 2, 3, 4]), hor = o.hor ?? Math.random() < .5, g = gxGrid(-5, 5, -5, 5), L = hor ? {y: v} : {x: v}, nm = hor ? `_y_ = ${gxS(v)}` : `_x_ = ${gxS(v)}`;
+  if (o.choose ?? Math.random() < .5) {
+    const ls = shuf([L, hor ? {x: v} : {y: v}, hor ? {y: -v} : {x: -v}, hor ? {x: -v} : {y: -v}]), lab = ls.map((l, i) => ({...l, lab: LETS[i]}));
+    return q(`Which line is ${nm}?`, LETS[ls.indexOf(L)], {kind: 'choice', opts: LETS.slice(0, 4), fig: {...g, lines: lab}, show: [hor ? `Every point on ${nm} has _y_ = ${gxS(v)}: a horizontal line through ${gxS(v)} on the _y_-axis.` : `Every point on ${nm} has _x_ = ${gxS(v)}: a vertical line through ${gxS(v)} on the _x_-axis.`], qw: `Which line on the grid is ${nm}?`});
+  }
+  const eg = [-3, 0, 3].map(t => hor ? [t, v] : [v, t]);
+  return q(`Plot three points on the line ${nm}.`, grSer(eg), {kind: 'plot', fig: g, on: L, n: 3, line: true, lineLab: nm.replace(/_/g, ''), aTxt: `any three points with ${nm}, such as ${eg.map(gxXY).join(', ')}`,
+    show: [(hor ? `On ${nm} every point has _y_ = ${gxS(v)}, whatever _x_ is` : `On ${nm} every point has _x_ = ${gxS(v)}, whatever _y_ is`) + `: ${eg.map(gxXY).join(', ')} …`], qw: `Plot three points on the line ${nm}.`});
+}
+function gxTableBook(o = {}) {
+  const R = gxRule(o), pts = R.xs.map((x, i) => [x, R.ys[i]]), g = gxFit(pts, Math.max(...R.ys.map(Math.abs)) > 5 && pts.every(p => p[1] % 2 === 0) ? 2 : 1), eq = gxEq(R.m, R.c, R.swap);
+  return gxBook(`${gxAxesTxt(g)} Complete the table for ${eq}, plot the points and draw the line. Label it.`, `_y_: ${R.ys.map(gxS).join(', ')}`,
+    {...g, pts: pts.map(p => ({p})), lines: [{m: R.m, c: R.c, lab: eq.replace(/_/g, '').replace(/\{1\/2\}/g, '½')}]}, ['axes', 'scale', 'tbl', 'pts', 'line', 'lab'], {tbl: gxTbl(R, 'all'), qw: `Draw the graph of ${eq}.`});
+}
+
+// GR3 Gradient and y-intercept from the equation.
+const gxM = m => Number.isInteger(m) ? gxS(m) : (m < 0 ? '−½' : '½');
+function gxMC() { const m = Math.random() < .1 ? pick([.5, -.5]) : pick([1, 2, 3, 4, 5, -1, -2, -3, -4, -5]), c = ri(-6, 6); return [m, c]; }
+function gxMCQ(type, o = {}) {
+  let [m, c] = o.mc || gxMC(); const r = o.form ?? Math.random(), ask = o.ask ?? (Math.random() < .5 ? 'm' : 'c');
+  if (Math.abs(m) === .5 && r >= .8) m = m * 2;
+  let eq, why = '', k = 2;
+  if (r < .5) eq = gxEq(m, c);
+  else if (r < .7) eq = gxEq(m, c || 3, true), c = c || 3;
+  else if (r < .8) eq = gxEq(m, 0), c = 0;
+  else if (r < .9) { k = pick([2, 3]); eq = `${k}_y_ = ${gxRhs(k * m, k * c)}`; why = `Divide everything by ${k}: ${gxEq(m, c)}.`; }
+  else { eq = `_y_ ${m < 0 ? '+' : '−'} ${Math.abs(m) === 1 ? '' : Math.abs(m)}_x_ = ${gxS(c)}`; why = `${m > 0 ? 'Add ' + gxRhs(m, 0) + ' to' : 'Take ' + gxRhs(-m, 0) + ' from'} both sides: ${gxEq(m, c)}.`; }
+  let mT = gxM(m); const show = [...(why ? [why] : []), `Gradient ${mT}; it crosses the _y_-axis at ${gxXY([0, c])}.`], notes = {};
+  if (type === 'eq') {
+    if (!Number.isInteger(m)) m *= 2;
+    const opts = shuf([gxEq(m, c), gxEq(c || 1, m), gxEq(m, -c || 2), gxEq(-m, c)].filter((x, i, a) => a.indexOf(x) === i)); while (opts.length < 4) opts.push(gxEq(m + opts.length, c));
+    mT = gxM(m);
+    return q(`A line has gradient ${mT} and crosses the _y_-axis at ${gxPt([0, c])}. Which is its equation?`, gxEq(m, c), {kind: 'choice', opts, show: [`_m_ = ${mT} and _c_ = ${gxS(c)}, so ${gxEq(m, c)}.`]});
+  }
+  if (type === 'c') return q(`${gxEq(m, c)} crosses the _y_-axis at ${gxPt([0, c])}. Write that as a number, _c_, ready to go into _y_ = _mx_ + _c_.`, c, {pre: 'c = ', show: [`The point ${gxXY([0, c])} has _y_ = ${gxS(c)}, so _c_ = ${gxS(c)}.`]});
+  if (ask === 'm') {
+    if (c && c !== m) notes[String(c)] = 'The gradient is the number with _x_, sign and all.'.replace(/_/g, '');
+    if (m < 0 && Number.isInteger(m)) notes[String(-m)] = `The sign goes with it: the gradient is ${gxS(m)}.`;
+    if (r >= .8 && r < .9 && Number.isInteger(k * m)) notes[String(k * m)] = `Get y on its own first: divide everything by ${k}.`;
+    return q(`What is the gradient of ${eq}?`, Number.isInteger(m) ? m : (m < 0 ? '-1/2' : '1/2'), {show, notes});
+  }
+  if (m !== c && Number.isInteger(m)) notes[String(m)] = 'c is the number on its own: where the line crosses the y-axis.';
+  if (r >= .8 && r < .9 && c) notes[String(k * c)] = `Get y on its own first: divide everything by ${k}.`;
+  return q(`Where does ${eq} cross the _y_-axis?`, c, {pre: '(0, ', suf: ')', show, notes});
+}
+function gxDrawMC(o = {}) {
+  const [m, c] = o.mc || [pick([1, 2, 3, -1, -2]), ri(-3, 3)], pts = [0, 1, 2].map(x => [x, m * x + c]), g = gxGrid(-5, 5, -6, 6);
+  return gxBook(`${gxAxesTxt(g)} Draw ${gxEq(m, c)} without a table: plot ${gxPt([0, c])}, then go 1 across and ${Math.abs(m)} ${m < 0 ? 'down' : 'up'}, again and again. Rule the line and label it.`,
+    `Start at ${gxXY([0, c])}, then ${gxXY(pts[1])}, ${gxXY(pts[2])} …`, {...g, pts: pts.map(p => ({p})), lines: [{m, c, lab: gxLab(m, c)}], tri: {a: pts[0], b: pts[1]}}, ['axes', 'scale', 'pts', 'line', 'lab'], {qw: `Draw ${gxEq(m, c)} from its gradient and y-intercept.`});
+}
+function gxWhichGraph() {
+  const m = pick([1, 2, 3, -1, -2]), c = pick([-3, -2, -1, 1, 2, 3]), sy = Math.random() < .5 ? 1 : 2, g = gxGrid(-5, 5, -5 * sy, 5 * sy, 1, sy);
+  const ls = shuf([[m, c], [m, -c], [-m, c], [c, m]].filter((x, i, a) => a.findIndex(y => y[0] === x[0] && y[1] === x[1]) === i)).slice(0, 4);
+  return q(`Which line is ${gxEq(m, c)}?`, LETS[ls.findIndex(l => l[0] === m && l[1] === c)], {kind: 'choice', opts: LETS.slice(0, ls.length), fig: {...g, lines: ls.map((l, i) => ({m: l[0], c: l[1], lab: LETS[i]}))},
+    show: [`It crosses the _y_-axis at ${gxXY([0, c])} and goes ${m > 0 ? 'up' : 'down'} ${Math.abs(m)} for every 1 across.`], qw: `Which line on the grid is ${gxEq(m, c)}?`});
+}
+
+// GR4 Gradient from two points or a graph.
+function gxGradQ(type, o = {}) {
+  const r = Math.random(), [p, d] = o.pd ?? (r < .6 ? [pick([1, 2, 3, 4, -1, -2, -3, -4]), 1] : pick([[1, 2], [2, 3], [3, 2], [-1, 3], [3, 4], [-2, 3], [-1, 2], [5, 2]]));
+  const gNotes = (n, dd) => { const o2 = {}, a = gxFr(n, dd); if (n !== 0 && Math.abs(n) !== Math.abs(dd)) o2[gxFr(dd, n)] = 'Up ÷ across: the change in y goes on top.'; if (n !== 0) o2[gxFr(-n, dd)] = n < 0 ? 'It goes down from left to right, so the gradient is negative.' : 'It goes up from left to right, so the gradient is positive.'; delete o2[a]; return o2; };
+  if (type === 'graph') {
+    const sy = o.sy ?? (Math.random() < .4 ? pick([2, 5, 4]) : 1);
+    let t = o.t ?? ri(1, 3); while (t > 1 && (d * t > 8 || Math.abs(p) * t > 8)) t--;
+    const dx = d * t, dy = p * t, ax = o.ax ?? ri(-4, 4 - dx), ay = o.ay ?? ri(Math.max(-4, -4 - dy), Math.min(4, 4 - dy));
+    const P1 = [ax, ay * sy], P2 = [ax + dx, (ay + dy) * sy], ans = gxFr(p * sy, d), notes = gNotes(p * sy, d);
+    if (sy > 1 && gxFr(p, d) !== ans) notes[gxFr(p, d)] = 'Count the numbers on the axes, not the squares.';
+    return q(`Find the gradient of the line.${sy > 1 ? ` The _y_-axis goes up in ${sy}s.` : ''}`, ans, {form: 'grad', fig: {...gxGrid(-5, 5, -5 * sy, 5 * sy, 1, sy), pts: [{p: P1}, {p: P2}], lines: [{a: P1, b: P2}]}, notes,
+      show: [`From ${gxXY(P1)} to ${gxXY(P2)}: across ${dx}, ${dy >= 0 ? 'up' : 'down'} ${Math.abs(dy * sy)}.`, `Gradient = ${gxS(dy * sy)} ÷ ${dx} = ${gxFrT(ans)}`], qw: 'Find the gradient of the line drawn on the grid.'});
+  }
+  const t = o.t ?? (d === 1 && p ? ri(1, 3) : 1), dx = d * t, dy = p * t, P1 = [o.x1 ?? ri(-4, 4), o.y1 ?? ri(-5, 5)], P2 = [P1[0] + dx, P1[1] + dy];
+  const [A, B] = o.x1 != null || Math.random() < .7 ? [P1, P2] : [P2, P1], ans = gxFr(p, d), br = v => v < 0 ? '(' + gxS(v) + ')' : v;
+  return q(`Find the gradient of the line through ${gxPt(A)} and ${gxPt(B)}.`, ans, {form: 'grad', notes: gNotes(p, d),
+    show: [`${gxXY(A)} to ${gxXY(B)}`, `Change in _y_: ${gxS(B[1])} − ${br(A[1])} = ${gxS(B[1] - A[1])}`, `Change in _x_: ${gxS(B[0])} − ${br(A[0])} = ${gxS(B[0] - A[0])}`, `Gradient = ${gxS(B[1] - A[1])} ÷ ${gxS(B[0] - A[0])} = ${gxFrT(ans)}`]});
+}
+function gxGradBook() {
+  const m = pick([1, 2, 3, -1, -2, .5]), x1 = pick([-3, -2]), x2 = pick([1, 2]), c = ri(-2, 2), P1 = [x1, m * x1 + c], P2 = [x2, m * x2 + c];
+  if (!Number.isInteger(P1[1]) || !Number.isInteger(P2[1])) return gxGradBook();
+  const g = gxFit([P1, P2]);
+  return gxBook(`${gxAxesTxt(g)} Plot ${gxPt(P1)} and ${gxPt(P2)}, rule the line through them to the edges of the grid, draw a gradient triangle and find the gradient.`,
+    `Across ${x2 - x1}, ${P2[1] >= P1[1] ? 'up' : 'down'} ${Math.abs(P2[1] - P1[1])}: gradient ${gxS(P2[1] - P1[1])} ÷ ${x2 - x1} = ${gxFrT(gxFr(P2[1] - P1[1], x2 - x1))}`,
+    {...g, pts: [{p: P1}, {p: P2}], lines: [{a: P1, b: P2}], tri: {a: P1, b: P2}}, ['axes', 'scale', 'pts', 'line', 'tri'], {qw: 'Plot two points, rule the line and find its gradient.'});
+}
+
+sk('GR1', 'LG', 'Coordinates in four quadrants', 'Across first, then up or down: (_x_, _y_). Start at the origin, (0, 0). [[3,-2]] is 3 right and 2 down. A negative _x_ goes left; a negative _y_ goes down. A point on an axis has a 0 in it: (0, 4) is on the _y_-axis.',
+  () => { const r = Math.random(); return gxCoordQ(r < .4 ? 'read' : r < .8 ? 'plot' : 'which'); },
+  {pl: false, graphs: [2, 4], graph: gxCoordBook, book: () => gxCoordQ(Math.random() < .7 ? 'read' : 'which'),
+   chain: () => [[2, 3], [3, 2], [-3, 2], [-3, -2]].map(p => gxCoordQ('read', {p, s: 1, first: false}))});
+sk('GR2', 'LG', 'Tables of values and drawing lines', 'Put each _x_ into the rule to get its _y_. For _y_ = 2_x_ + 1: _x_ = 3 gives _y_ = 7, and _x_ = −1 gives _y_ = −1. Plot each (_x_, _y_) on a crossing, then rule one straight line through every point, right to the edges of the grid. If one point is off the line, work its _y_ out again.',
+  () => { const r = Math.random(); return r < .35 ? gxTableQ('gap') : r < .65 ? gxTableQ('plot') : r < .8 ? gxHVQ() : gxWrongQ(pick(Object.keys(GX_WRONG))); },
+  {graphs: [2, 4], graph: gxTableBook, pgen: () => gxTableQ(Math.random() < .55 ? 'gap' : 'plot'), book: () => gxTableQ('gap'),
+   chain: () => [[1, 0], [1, 2], [2, 2], [2, -2]].map(([m, c]) => gxTableQ('gap', {m, c, xs: [-2, -1, 0, 1, 2], gap: 0, swap: false}))});
+sk('GR3', 'LG', 'Gradient and y-intercept from y = mx + c', 'In _y_ = _mx_ + _c_, _m_ is the gradient: how far the line goes up for every 1 across. _c_ is where it crosses the _y_-axis, at (0, _c_). _y_ = 3_x_ − 2 has gradient 3 and crosses at [[0,-2]]. Get _y_ on its own first: 2_y_ = 6_x_ + 8 is _y_ = 3_x_ + 4.',
+  () => { const r = Math.random(); return r < .4 ? gxMCQ('ask', {ask: 'm'}) : r < .8 ? gxMCQ('ask', {ask: 'c'}) : r < .9 ? gxMCQ('c') : gxMCQ('eq'); },
+  {graphs: [3, 4], graph: gxDrawMC, pgen: () => gxMCQ('ask'), book: () => { if (Math.random() < .3) return gxWhichGraph(); const [m, c] = gxMC(); return q(`Write down the gradient and the _y_-intercept of ${gxEq(m, c, c > 0 && Math.random() < .3)}.`, `gradient ${gxM(m)}, _y_-intercept ${gxXY([0, c])}`, {self: true}); },
+   chain: () => [[2, 5, 0], [2, 5, .6], [-2, 5, .6], [-2, 5, .85]].map(([m, c, f]) => { const eq = f === .85 ? '2_y_ = 10 − 4_x_' : gxEq(m, c, f === .6); return q(`Write down the gradient and the _y_-intercept of ${eq}.`, `gradient ${gxS(m)}, _y_-intercept ${gxXY([0, c])}`, {self: true}); })});
+sk('GR4', 'LG', 'Gradient from two points or a graph', 'Gradient = change in _y_ ÷ change in _x_ (up ÷ across). From [[1,2]] to [[4,11]]: up 9, across 3, so the gradient is 9 ÷ 3 = 3. A line going down from left to right has a negative gradient. On a graph, pick two points on crossings, far apart, and draw the triangle.',
+  () => { const r = Math.random(); return r < .5 ? gxGradQ('pts') : r < .9 ? gxGradQ('graph') : gxGradQ('pts', {pd: [0, 1], t: ri(2, 6)}); },
+  {pl: false, graphs: [3, 4], graph: gxGradBook,
+   chain: () => [[[3, 1], 2], [[-3, 1], 2], [[2, 1], 3], [[3, 2], 2]].map(([pd, t]) => gxGradQ('pts', {pd, t, x1: 1, y1: 2}))});
+
 const WTIP = 'Read it twice. Decide what it is asking for. Write each calculation in your book, then the answer with its units.';
 WNAMES.forEach((n, i) => sk('W' + (i + 1), 'W', n, WTIP, () => pick(WP[i + 1])[1](), {wl: i + 1}));
 
@@ -1893,7 +2247,8 @@ const GROUPS = [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
     ['RP', 'Proportion', ['P1', 'P2', 'P3', 'P4'], {mixBook: 2}]]},
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
-    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7'], {mixBook: 2}]]},
+    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7'], {mixBook: 2}],
+    ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR3', 'GR4'], {mixBook: 2}]]},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['W1', 'W2', 'W3', 'W4', 'W5', 'W6']]]},
@@ -2055,6 +2410,8 @@ function submitAns(val) {
   if (A.q.kind !== 'choice' && (/\/\s*$/.test(val) || /^-?\d+ \d*$/.test(val))) { A.val = val; A.fb = 'Finish the fraction: tap the fraction key, then type the bottom number.'; A.cls = 'warn'; return render(); }
   let r = A.q.kind === 'choice' ? {ok: val === A.q.a} : check(A.q, val);
   A.val = val;
+  if (r.bad && r.pair) { A.fb = 'Type the x number, tap the comma key, then type the y number.'; A.cls = 'warn'; return render(); }
+  if (r.retry && r.col) { if (A.colw) r = {ok: false}; else A.colw = true; }
   if (r.bad && r.ratio) { A.fb = 'Type the ratio: a number, tap the : key, then the next number.'; A.cls = 'warn'; return render(); }
   if (r.bad) { A.fb = 'Type a number. For a fraction, type the top, tap the fraction key, then type the bottom.'; A.cls = 'warn'; return render(); }
   if (A.units && A.unit === null) { A.fb = 'Choose the units as well.'; A.cls = 'warn'; return render(); }
@@ -2072,13 +2429,14 @@ function submitAns(val) {
     A.state = 'right'; A.cls = 'ok';
     A.fb = r.est ? `✓ Within ${A.q.near}${A.q.suf || ''}. It was ${nstr(A.q.a)}${A.q.suf || ''}.` : !A.lim || A.left < (A.q.tries || 1) ? '✓ Correct' : A.auto ? `✓ Correct · ${secsTxt(A.ms)}, automatic` : `✓ Correct · ${secsTxt(A.ms)}. Aim for under ${A.lim} s.`;
     if (whyOn(A) && A.q.why.mode === 'after') { A.state = 'why'; return render(); }
-    if (A.steps || (A.q.work && !A.quiet)) return render(); render(); setTimeout(() => { if (V.ask === A) nextAsk(); }, A.q.fig?.far && !A.quiet ? 2600 : r.est ? 1600 : A.lim && !A.auto ? 1300 : 700);
+    if (A.steps || (A.q.work && !A.quiet)) return render(); render(); setTimeout(() => { if (V.ask === A) nextAsk(); }, A.q.fig?.far && !A.quiet ? 2600 : A.q.kind === 'plot' ? 1800 : r.est ? 1600 : A.lim && !A.auto ? 1300 : 700);
   }
   else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = unitWrong ? 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!unitWrong) A.val = ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
 }
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
+  if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = b !== undefined; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
   if (v.includes(':')) return esc(ratioTxt(v)) + caret;
   const part = (x, on) => (x ? esc(x) : (on ? '' : box)) + (on ? caret : '');
   const m = v.match(/^(-?\d+) (\d*)(?:\/(\d*))?$/) || v.match(/^()(-?\d*)\/(\d*)$/);
@@ -2091,6 +2449,7 @@ function padKey(c) {
   const v = $('#ans')?.value ?? '';
   if (c === '⌫') return setAns(v.slice(0, -1));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
+  if (c === ',') { if (v.includes(',')) return; if (!/\d$/.test(v)) return hintAns('Type the x number first, then tap the comma key.'); return setAns(v + ','); }
   if (c === ':') { if (!/\d$/.test(v)) return hintAns('Type a number first, then tap the : key.'); if ((v.match(/:/g) || []).length >= 2) return; return setAns(v + ':'); }
   if (c === 'mixed') { if (!/^-?\d+$/.test(v)) return hintAns('Type the whole number first, then tap the mixed number key.'); return setAns(v + ' '); }
   setAns(v + c);
@@ -2120,12 +2479,13 @@ function askHTML() {
   if (A.state === 'open') {
     h += `<div class="fb ${A.cls}">${esc(A.fb)}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : ''}`;
     if (Q.kind === 'choice') h += `<div class="row" style="justify-content:center">${Q.opts.map((o, i) => `<button class="btn big" data-act="choice" data-i="${i}">${fmt(o)}</button>`).join('')}</div>`;
+    else if (Q.kind === 'plot') h += grCtl(A);
     else if (A.wlock) h += `<div class="wlock">${esc(A.val)}${esc(Q.suf || '')} ✓</div><input id="ans" type="hidden" value="${esc(A.val)}">${whyBtns(A)}<div style="max-width:420px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="submit">Check</button></div>`;
-    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${Q.suf === '°' && !A.units ? '<span class="pre">°</span>' : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
+    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')') && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn sm ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}<button class="go wide" data-act="submit">Check</button></div>
-      ${isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      ${isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
   } else if (A.state === 'why') {
     h += `<div class="fb ok">${esc(A.fb || '✓ Correct')}</div>${whyBtns(A)}<div class="fb warn">${esc(A.wfb || '')}</div><div style="max-width:460px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="whygo">Check the facts</button></div>`;
@@ -2146,7 +2506,7 @@ function askHTML() {
 const FRAC_IC = '<span class="fr"><span><i class="sq"></i></span><span><i class="sq"></i></span></span>';
 const MIXED_IC = '<i class="sq"></i>' + FRAC_IC;
 // Ratio answers swap the mixed-number key for the : key, so the keypad stays 4 by 4.
-const padKeys = Q => isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', 'Ratio colon'] : x) : PADKEYS;
+const padKeys = Q => Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
@@ -2156,9 +2516,9 @@ const picHTML = pic => `<div class="qpic" role="img" aria-label="${pic.map(([n, 
    Drawn under the question on screen, in the book list and on sheets. Give Q.qw too, a words version for the ladder and home card. */
 const tblHTML = t => `<table class="qtbl">${t.map(r => `<tr><th>${fmt(String(r[0]))}</th>${r.slice(1).map(c => `<td>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</table>`;
 // Drawn diagrams (Angles, 18 Nov 2026): Q.fig, drawn by agDraw with its words version (Q.qw) as the label for screen readers.
-const figHTML = Q => Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
+const figHTML = (Q, show) => Q.fig?.grid ? grFig(Q, show) : Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
 const farHTML = Q => Q.fig?.far ? `<p class="farnote">${esc(AG_FAR)}</p>` : '';
-const qHTML = (Q, wp) => (Q.pic ? picHTML(Q.pic) : '') + figHTML(Q) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '');
+const qHTML = (Q, wp) => Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + figHTML(Q) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '');
 // Model working (Q.show, a list of lines) shown after the answer. With Q.work the student must tick that they have checked their working against it.
 const showHTML = Q => Q.show?.length ? `<div class="sol"><b>Model working</b><br>${Q.show.map(fmt).join('<br>')}</div>` : '';
 const needsCheck = A => !!(A && (A.state === 'why' || (A.q.work && !A.quiet && A.state !== 'open' && !A.wok)));
@@ -2209,13 +2569,16 @@ function earlierQs(k, n) {
   for (let t = 0; out.length < n && t < 60; t++) { let r = Math.random() * pool.reduce((a, x) => a + x.idx + 1, 0), i = 0; while ((r -= pool[i].idx + 1) > 0) i++; const Q = bookGen(pool[i])(); if (!seen.has(qKey(Q))) { seen.add(qKey(Q)); out.push(Q); } }
   return out;
 }
+/* Graph levels (Algebra build 2): k.graph writes one full graph question for the book, k.graphs = [fewest, most]. How many a round
+   is the level's own number, S.skills[id].gn, which the graph check-in moves (finishRound). They come straight after the chain. */
+const graphN = k => k.graph ? Math.min(k.graphs[1], Math.max(k.graphs[0], S.skills[k.id]?.gn || k.graphs[0])) : 0;
 function bookQs(k, bn, ch) {
-  const od = earlierQs(k, STR[k.st].mixBook || 0), own = [], seen = new Set(ch.map(qKey)), g = bookGen(k);
-  for (let t = 0; own.length < bn - ch.length - od.length && t < 200; t++) { const x = g(); if (!seen.has(qKey(x))) { seen.add(qKey(x)); own.push(x); } }
+  const od = earlierQs(k, STR[k.st].mixBook || 0), own = [], seen = new Set(ch.map(qKey)), g = bookGen(k), gq = Array.from({length: graphN(k)}, () => k.graph());
+  for (let t = 0; own.length < bn - ch.length - od.length - gq.length && t < 200; t++) { const x = g(); if (!seen.has(qKey(x))) { seen.add(qKey(x)); own.push(x); } }
   V.earlierN = od.length; od.forEach(x => { x.early = true; });
   const gap = Math.max(1, Math.floor(own.length / (od.length + 1)));
   const mixed = own.slice(); od.forEach((x, i) => mixed.splice(Math.min(mixed.length, gap * (i + 1) + i), 0, x));
-  return [...ch, ...mixed];
+  return [...ch, ...gq, ...mixed];
 }
 /* Added questions (30 Nov 2026): the standard way to add a hand-written question to any level. extra.js holds window.MP_EXTRA,
    a list of {id, lvl, q, a, ...} entries (the routine is in the hub: student-site/docs/practice/add-question.md). Each round of
@@ -2230,12 +2593,19 @@ function withExtra(list, k, typed, at) {
   else { if (out.length === list.length) { let i = out.length - 1; while (i > at && out[i].early) i--; out.splice(Math.max(at, i), 1); } out.splice(Math.min(out.length, at + ri(0, Math.max(0, out.length - at))), 0, x); }
   return out;
 }
+/* Small x and y under the coordinate boxes (Matt, 30 Nov 2026): only in GR1, on the first half of a round's coordinate questions,
+   and never on all of them, so every round shows whether the student knows which number is which without the labels. */
+function xyBoxes(k, list) {
+  if (k.id !== 'GR1') return list;
+  const pr = list.filter(x => x.kind === 'pair'); pr.forEach((x, i) => { x.xyBox = i < Math.floor(pr.length / 2); });
+  return list;
+}
 function startTyped() {
   const k = V.sk;
   V.phase = 'typed';
   if (k.st === 'W') return runQ((k.items || wpSet(k.wl)).map((x, i) => ({q: x, tries: 2, steps: true, label: `Problem ${i + 1} of 3`, hint: 'Work it out in your book first, then type your final answer.'})), (it, first, fin) => { V.sc.n++; V.sc.c += first ? 1 : fin ? .5 : 0; }, () => { V.phase = 'rate'; render(); });
   const tn = k.tn || CONFIG.typedN, bn = k.bn || CONFIG.bookN;
-  runQ(withExtra(mixedQs(k, tn), k, true).map(x => ({q: x, label: 'Quick check', why: true, timed: showClock(k, x), hint: k.written ? 'Do the working in your book, then type the answer.' : ''})), (it, first, fin, items, auto) => {
+  runQ(xyBoxes(k, withExtra(mixedQs(k, tn), k, true)).map(x => ({q: x, label: 'Quick check', why: true, timed: showClock(k, x), hint: k.written ? 'Do the working in your book, then type the answer.' : ''})), (it, first, fin, items, auto) => {
     if (it.again) return; V.sc.n++; if (first) V.sc.c++; else if (!k.written) items.push({q: it.q, again: true, why: true, label: 'Try this one again', timed: it.timed});
     noteTime(it, auto);
   },
@@ -2281,6 +2651,37 @@ const extLog = () => XL.entries('practice').map(e => Object.assign({ext: true, x
 const extSub = l => !l.x ? '' : [l.kind ? XL.KIND[l.kind] : '', l.kind && l.kind !== 'site' ? (l.dated ? 'dated ✓' : 'not dated') : '', l.ok ? (l.photo ? '📷 photo' : 'not verified') : ''].filter(Boolean).join(' · ');
 
 function logRound(e) { e.t = Date.now(); e.w = e.w || e.nm || BY[e.id]?.name || e.id; S.log.push(e); if (S.log.length > 400) S.log = S.log.slice(-400); }
+/* The graph check-in (Algebra build 2, 30 Nov 2026; outline section 6, piece 7). A book graph question (Q.chk, the boxes of GX_CHK
+   that apply) is self-marked box by box against the drawn model (Q.afig): it can only be ticked right when every box is ticked, and a
+   cross keeps the unticked boxes as what went wrong. After the book, "My graphs were…": Neat and quick, Wonky, Slow (Wonky and Slow
+   can go together). The student is believed (Matt: a long book time can mean they were called away). Wonky or a missed box means the
+   round can't secure the level the fast way, the next round's study card shows the checklist and what went wrong, and the number of
+   graphs stays the same. Slow keeps the number the same and gives the order to work in. Two Neat-and-quick rounds in a row with every
+   box ticked add a graph next time, up to the level's most (k.graphs). It all goes in the round's record as gq. */
+const GFELT = {neat: 'Neat and quick', wonky: 'Wonky', slow: 'Slow'};
+const bookGraphs = () => (V.book || []).map((x, i) => x.chk ? i : -1).filter(i => i >= 0);
+function graphCheckin(k, s) {
+  const gi = bookGraphs(); if (!gi.length) return null;
+  const fail = [...new Set(gi.flatMap(i => V.marks[i] === true ? [] : x(i)))], felt = V.gfelt || [];
+  function x(i) { const t = V.gchk?.[i] || []; return V.book[i].chk.filter(b => !t.includes(b)); }
+  const ok = gi.filter(i => V.marks[i] === true).length, clean = felt.includes('neat') && ok === gi.length;
+  const gq = {n: gi.length, ok, fail, felt: felt.join(' '), gsec: V.bsec ? Math.round(V.bsec / gi.length) : undefined};
+  if (s) {
+    const n0 = graphN(k);
+    s.gok = clean ? (s.gok || 0) + 1 : 0;
+    s.gn = clean && s.gok >= 2 ? Math.min(k.graphs[1], n0 + 1) : n0;
+    if (clean && s.gok >= 2) s.gok = 0;
+    s.glast = {fail, felt: felt.join(' '), d: today()};
+  }
+  return gq;
+}
+function graphNote(k) {
+  const g = S.skills[k.id]?.glast; if (!k.graph || !g) return '';
+  const bad = g.fail.length || g.felt.includes('wonky'), slow = g.felt.includes('slow');
+  if (!bad && !slow) return '';
+  return `<div class="sol"><b>Last time${bad ? (g.fail.length ? ': ' + g.fail.map(b => GX_CHK[b].toLowerCase()).join('; ') + ' needed work.' : ': your graphs were wonky.') : ':'}</b>${slow ? ' Drawing took a while. Work in this order: the axes and numbers first, then the table, then the points, then the ruler.' : ''}${bad ? `<br>Check each box as you go:<ul class="small" style="margin:4px 0 0;padding-left:20px">${[...new Set(Array.from({length: 8}, () => k.graph().chk).flat())].map(b => `<li>${esc(GX_CHK[b])}</li>`).join('')}</ul>` : ''}</div>`;
+}
+const gchkHTML = (x, i) => `<div class="small" style="margin-top:6px"><b>Tick each box your graph gets right.</b> It's only right if every box is ticked.</div><ul class="gchk">${x.chk.map(b => { const on = (V.gchk?.[i] || []).includes(b); return `<li><button class="btn sm ${on ? 'on' : ''}" data-act="gtick" data-i="${i}" data-b="${b}" aria-pressed="${on}">${on ? '☑' : '☐'} ${esc(GX_CHK[b])}</button></li>`; }).join('')}</ul>`;
 function finishRound(rate) {
   const k = V.sk, d = today(), secs = Math.round((Date.now() - V.t0) / 1000);      // time from opening the round to finishing it
   if (V.book) { V.sc.n += V.book.length; V.sc.c += V.marks.filter(m => m === true).length; }
@@ -2288,8 +2689,10 @@ function finishRound(rate) {
   // On a fluency level, accurate is not enough: most clocked answers must also be automatic for the round to count towards securing it.
   const accurate = acc >= (rate === 'hard' ? CONFIG.toughAcc : CONFIG.passAcc), fluent = !au || au.f / au.n >= CONFIG.autoShare, pass = accurate && fluent;
   const R = {acc, pass, toughMiss: rate === 'hard' && !accurate && acc >= CONFIG.passAcc, slow: accurate && !fluent, au, tro: [], secured: false, stepBack: false, secs, tmed: median(V.tt)};
+  let gq = null;
   if (!k.bonus) {
     const s = ss(k.id), was = status(k);
+    gq = graphCheckin(k, s);
     s.rounds++; s.last = {acc, rate, d};
     if (au) s.auto = {f: au.f, n: au.n, avg: Math.round(au.ms / au.n), d};
     keepTimes(s, d);
@@ -2297,7 +2700,7 @@ function finishRound(rate) {
       if (!s.passes.includes(d)) s.passes.push(d);
       if (s.hadFail) { R.tro.push(trophy('🌱', 'Bounced back on ' + k.name)); s.hadFail = false; }
       s.fails = 0;
-      const fast = acc >= .9 && rate === 'easy';
+      const fast = acc >= .9 && rate === 'easy' && !(gq && (gq.fail.length || gq.felt.includes('wonky')));
       if (was !== 'secure' && (s.passes.length >= 2 || fast)) { s.st = 'secure'; s.wob = 0; s.fast = fast && s.passes.length < 2; R.secured = true; s.support = false; }
     } else if (acc < .5) { s.fails++; s.hadFail = true; if (s.fails >= 2 && k.idx > 0 && !L[k.st][k.idx - 1].easy) R.stepBack = true; }
     else s.fails = 0;
@@ -2306,7 +2709,7 @@ function finishRound(rate) {
   }
   const dd = day(); dd.q += V.sc.n; dd.c += V.sc.c;
   roundTrophies(R);
-  logRound({d, id: k.id, nm: k.bonus ? k.name : undefined, sc: +V.sc.c.toFixed(1), n: V.sc.n, rate, pass, above: V.above, secs, au: au ? `${au.f}/${au.n}` : undefined, tmed: R.tmed, tn: V.tt.length, bsec: V.bsec});
+  logRound({d, id: k.id, nm: k.bonus ? k.name : undefined, sc: +V.sc.c.toFixed(1), n: V.sc.n, rate, pass, above: V.above, secs, au: au ? `${au.f}/${au.n}` : undefined, tmed: R.tmed, tn: V.tt.length, bsec: V.bsec, gq: gq || undefined});
   if (S.set.games) S.tokens = Math.min(3, S.tokens + 1);
   V.res = R; V.phase = 'done'; V.rate = rate; save(); render();
 }
@@ -2440,7 +2843,7 @@ function nextProbe() {
   askPlace();
 }
 function askPlace() {
-  const p = V.pl, ceil = p.cur === 'ceil', k = ceil ? p.list[p.list.length - CEIL_N + p.qn] : p.list[p.cur], Q = k.gen(), timed = showClock(k, Q);
+  const p = V.pl, ceil = p.cur === 'ceil', k = ceil ? p.list[p.list.length - CEIL_N + p.qn] : p.list[p.cur], Q = (k.pgen || k.gen)(), timed = showClock(k, Q);
   ask(Q, {label: `Finding your level: ${STR[p.st].name}`, quiet: true, skip: true, timed, kind: k.kind, onDone: (first, fin, auto) => {
     const A = V.ask, d = day(); V.asked++; p.n++; d.q++; if (first) d.c++;
     const good = first && (!timed || auto);      // a fluency answer that is correct but slow isn't automatic yet
@@ -3006,7 +3409,7 @@ function sessHTML() {
     const typedLine = isFacts(k)
       ? `<div class="tline"><span class="chip">⏱ Timed</span><span class="small"><b>${tn} quick questions on screen.</b> Goal: each one straight away, without counting: under ${CONFIG.autoSecs} seconds for small numbers, longer for bigger ones.${k.old ? ' They mix these facts with ones from earlier levels.' : ''}${k.speedOK ? '' : ' Questions with decimals have no clock.'}</span></div>`
       : `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${tn} quick questions on screen.</b> No clock to beat; how long you take is noted for your teacher.${k.written ? ' Use your book for the working.' : ''}</span></div>`;
-    h += `<div class="card"><h2 style="margin-top:0">${wp ? 'Before you start' : 'Study this first'}${strChip(k)}</h2><p>${itl(esc(k.tip))}</p>${ex ? `<div class="sol"><span class="muted small">Example</span>${ex.pic ? picHTML(ex.pic) : ''}${figHTML(ex)}<div style="font-size:26px;font-weight:700">${fmt(ex.q)}</div>${ex.tbl ? tblHTML(ex.tbl) : ''}<div style="font-size:22px">Answer: <b>${ansHTML(ex)}</b></div>${ex.show ? `<div class="small">${ex.show.map(fmt).join('<br>')}</div>` : ''}</div>` : ''}
+    h += `<div class="card"><h2 style="margin-top:0">${wp ? 'Before you start' : 'Study this first'}${strChip(k)}</h2><p>${xym(itl(esc(k.tip)))}</p>${graphNote(k)}${ex ? `<div class="sol"><span class="muted small">Example</span>${ex.pic ? picHTML(ex.pic) : ''}${figHTML(ex, true)}<div style="font-size:26px;font-weight:700">${fmt(ex.q)}</div>${ex.tbl ? tblHTML(ex.tbl) : ''}<div style="font-size:22px">Answer: <b>${ansHTML(ex)}</b></div>${ex.show ? `<div class="small">${ex.show.map(fmt).join('<br>')}</div>` : ''}</div>` : ''}
     ${wp ? `<div class="tline"><span class="chip">Not timed</span><span class="small">3 problems. Do your working in your book, then type the final answer. You get two tries.</span></div>`
       : typedLine + `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${bn} questions in your book.</b> Take care with these.</span></div>`}<button class="btn pri big" data-act="typed">${wp ? 'Start' : 'Got it, start'}</button></div>`;
   } else if (V.phase === 'book' || V.phase === 'mark') {
@@ -3015,9 +3418,10 @@ function sessHTML() {
     ${!mk && V.chainN ? `<p class="small" style="color:var(--accent)">Questions 1 to ${V.chainN} change one thing at a time. Think about what changes before you work each one out.</p>` : ''}
     ${!mk && V.mixed ? `<p class="small" style="color:var(--accent)">These mix the new facts with ones from earlier levels.</p>` : ''}
     ${!mk && V.earlierN ? `<p class="small" style="color:var(--accent)">${V.earlierN === 1 ? 'One of these is' : V.earlierN + ' of these are'} from earlier levels, to keep them fresh.</p>` : ''}
-    <ul class="blist">${V.book.map((x, i) => `<li><span class="n">${i + 1}</span><span>${x.pic ? picHTML(x.pic) : ''}${figHTML(x)}${fmt(x.q)}${x.tbl ? tblHTML(x.tbl) : ''}</span>${mk ? `<span class="a">${ansHTML(x)}${x.fig?.far ? '<br><span class="small muted">The diagram was drawn far from true size.</span>' : ''}</span><span class="mk"><button class="y ${V.marks[i] === true ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="1" aria-label="Correct">✓</button><button class="x ${V.marks[i] === false ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="0" aria-label="Wrong">✗</button></span>` : ''}</li>`).join('')}</ul>
+    <ul class="blist">${V.book.map((x, i) => `<li${mk && x.chk ? ' class="gq"' : ''}><span class="n">${i + 1}</span><span>${x.pic ? picHTML(x.pic) : ''}${figHTML(x)}${fmt(x.q)}${x.tbl ? tblHTML(x.tbl) : ''}</span>${mk ? `<span class="a">${x.afig ? `<div class="qfig">${grDraw(x.afig, 'The model graph')}</div>` : ''}${ansHTML(x)}${x.chk ? gchkHTML(x, i) : ''}${x.fig?.far ? '<br><span class="small muted">The diagram was drawn far from true size.</span>' : ''}</span><span class="mk"><button class="y ${V.marks[i] === true ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="1" aria-label="Correct" ${x.chk && (V.gchk?.[i] || []).length < x.chk.length ? 'disabled' : ''}>✓</button><button class="x ${V.marks[i] === false ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="0" aria-label="Wrong">✗</button></span>` : ''}</li>`).join('')}</ul>
     ${mk ? `<button class="btn pri big" data-act="marked" ${V.marks.includes(null) ? 'disabled' : ''}>Done</button>` : `<button class="btn pri big" data-act="tomark">I've finished, show the answers</button>`}</div>`;
   } else if (V.phase === 'rate') {
+    if (bookGraphs().length) h += `<div class="card"><h2 style="margin-top:0">My graphs were…</h2><p class="muted small">Choose one, or both of Wonky and Slow. Be honest: it decides how many graphs you get next time.</p><div class="rate">${Object.entries(GFELT).map(([f, t]) => `<button class="btn ${(V.gfelt || []).includes(f) ? 'pri' : ''}" data-act="gfelt" data-f="${f}" aria-pressed="${(V.gfelt || []).includes(f)}">${{neat: '📐', wonky: '〰️', slow: '🐢'}[f]}<br>${t}</button>`).join('')}</div>${V.gwarn ? '<p class="fb warn">Choose how your graphs went first.</p>' : ''}</div>`;
     h += `<div class="card"><h2 style="margin-top:0">How did that feel?</h2><p class="muted small">Be honest. This helps choose what you practise next.</p><div class="rate"><button class="btn" data-act="rate" data-r="hard">😓<br>Tough</button><button class="btn" data-act="rate" data-r="ok">🙂<br>OK</button><button class="btn" data-act="rate" data-r="easy">😎<br>Easy</button></div></div>`;
   } else if (V.phase === 'done') h += doneHTML();
   return h;
@@ -3088,7 +3492,7 @@ function teacherHTML() {
   if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + liveTracks().map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st !== 'W' ? `<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button>` : ''}</div><table>${L[st].map(k => {
     const s = status(k), r = S.skills[k.id], tm = r?.times?.length ? r.times.map(x => (x.med / 1000).toFixed(1)).join(', ') + ' s' : '';
     return `<tr><td>${k.easy ? '·' : lvNum(k)}${k.id === S.exp[st] ? ' <span title="expected level">◆</span>' : ''}</td><td><b>${esc(k.name)}</b> <span class="muted small">${k.id}</span><br><span class="chip ${s}">${STLAB[s]}</span> <span class="muted small">${r?.rounds ? `${r.rounds} round${r.rounds > 1 ? 's' : ''}, last ${Math.round(r.last.acc * 100)}% (${esc(r.last.rate)})` : ''}${r?.auto ? ` · automatic ${r.auto.f}/${r.auto.n}, average ${secsTxt(r.auto.avg)}` : ''}${tm ? ` · typed: ${tm}` : ''}${r?.quizSecured ? ` · secured by quick quiz ${nice(r.quizSecured)}` : ''}${r?.place ? ` · level check: ${esc(r.place)}` : ''}</span></td><td>${k.easy ? '<span class="muted small">Mixed into later levels</span>' : `<button class="btn sm" data-act="tstart" data-id="${k.id}">Start here</button> <button class="btn sm" data-act="tsec" data-id="${k.id}">Secure</button> <button class="btn sm" data-act="tsup" data-id="${k.id}">Needs support</button> <button class="btn sm ghost" data-act="texp" data-id="${k.id}">Expected ◆</button>`}</td></tr>`; }).join('')}</table>`).join('');
-  if (t === 'log') h += S.log.length || extLog().length ? `<table><tr><th>Day</th><th>Skill</th><th>Score</th><th>Felt</th><th>Time</th><th></th></tr>${S.log.concat(extLog()).sort((a, b) => (a.t || 0) - (b.t || 0)).reverse().slice(0, 60).map(l => `<tr><td>${nice(l.d)}${l.t ? `<br><span class="muted small">${new Date(l.t).toTimeString().slice(0, 5)}</span>` : ''}</td><td>${esc(l.nm || BY[l.id]?.name || l.id)}${l.speed ? ' ⚡ speed round' : ''}${l.quiz ? ' 📝 quick quiz' : ''}</td><td>${l.ext ? `<b>${esc(l.res)}</b>` : `${l.sc}/${l.n}`}${l.au ? `<br><span class="muted small">${l.au} automatic</span>` : ''}</td><td>${esc(l.ext ? (l.note ? '“' + l.note + '”' : '') : l.rate)}${extSub(l) ? `<br><span class="muted small">${esc(extSub(l))}</span>` : ''}</td><td>${l.cap ? '45 min+' : l.secs != null ? mmss(l.secs) : l.ext ? '' : (l.mins || 0) + ' min'}${l.tmed ? `<br><span class="muted small">typed ${secsTxt(l.tmed)} each</span>` : ''}${l.bsec ? `<br><span class="muted small">book ${mmss(l.bsec)}</span>` : ''}</td><td>${l.pass ? '<span class="chip secure">pass</span>' : ''}${l.above ? ' <span class="chip">above level</span>' : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No rounds yet.</p>';
+  if (t === 'log') h += S.log.length || extLog().length ? `<table><tr><th>Day</th><th>Skill</th><th>Score</th><th>Felt</th><th>Time</th><th></th></tr>${S.log.concat(extLog()).sort((a, b) => (a.t || 0) - (b.t || 0)).reverse().slice(0, 60).map(l => `<tr><td>${nice(l.d)}${l.t ? `<br><span class="muted small">${new Date(l.t).toTimeString().slice(0, 5)}</span>` : ''}</td><td>${esc(l.nm || BY[l.id]?.name || l.id)}${l.speed ? ' ⚡ speed round' : ''}${l.quiz ? ' 📝 quick quiz' : ''}</td><td>${l.ext ? `<b>${esc(l.res)}</b>` : `${l.sc}/${l.n}`}${l.au ? `<br><span class="muted small">${l.au} automatic</span>` : ''}</td><td>${esc(l.ext ? (l.note ? '“' + l.note + '”' : '') : l.rate)}${extSub(l) ? `<br><span class="muted small">${esc(extSub(l))}</span>` : ''}</td><td>${l.cap ? '45 min+' : l.secs != null ? mmss(l.secs) : l.ext ? '' : (l.mins || 0) + ' min'}${l.tmed ? `<br><span class="muted small">typed ${secsTxt(l.tmed)} each</span>` : ''}${l.bsec ? `<br><span class="muted small">book ${mmss(l.bsec)}</span>` : ''}${l.gq ? `<br><span class="muted small">graphs ${l.gq.ok}/${l.gq.n} right${l.gq.felt ? ', ' + esc(l.gq.felt.split(' ').map(f => GFELT[f]).join(' and ').toLowerCase()) : ''}${l.gq.fail.length ? '; missed: ' + esc(l.gq.fail.join(', ')) : ''}${l.gq.gsec ? '; ' + mmss(l.gq.gsec) + ' each' : ''}</span>` : ''}</td><td>${l.pass ? '<span class="chip secure">pass</span>' : ''}${l.above ? ' <span class="chip">above level</span>' : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No rounds yet.</p>';
   if (t === 'sheets') h += sheetsHTML();
   if (t === 'cards') h += fcTeacherHTML();
   if (t === 'class') {
@@ -3185,15 +3589,15 @@ function sheetSections(k, type) {
 const eqs = s => /[=A-Za-z]/.test(s) ? fmt(s) : fmt(s) + ' =';
 function makeSheet(k, type, who) {
   const secs = sheetSections(k, type); if (!secs) return null;
-  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig), cols = figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
+  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig) || secs.some(c => (c.qs || []).slice(0, 20).some(x => x.fig && x.kind !== 'plot')), cols = figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
   let n = 0; const ans = [];
-  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig ? figHTML(x) + `<div class="sqt">${fmt(x.q)}</div>` : x.tbl ? fmt(x.q) + tblHTML(x.tbl) : eqs(qText(x))}</span></div>`; };
+  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? fmt(x.q) + tblHTML(x.tbl) : eqs(qText(x))}</span></div>`; };
   const body = secs.map(s => `<div class="sect">${s.h ? `<div class="sec">${esc(s.h)}</div>` : ''}${s.tip ? `<div class="stip">${esc(s.tip)}</div>` : ''}` +
     (s.pairs ? `<div class="sq" style="grid-template-columns:1fr 1fr">${s.pairs.map(p => `<div class="pair">${p.map((x, i) => cell(x, i < p.length - 1 ? 'known' : 'new')).join('')}</div>`).join('')}</div>`
       : `<div class="sq${k.written ? ' tall' : ''}" style="grid-template-columns:repeat(${cols},1fr)">${s.qs.map(x => cell(x)).join('')}</div>`) + '</div>').join('');
   const title = k.name, sub = `${esc(STR[k.st].name)} · level ${lvNum(k)} (${k.id}) · ${SHEET_TYPES[type]}`;
   const page = `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>${esc(title)}</h2><div class="sub">${sub}</div></div><div>Name <span class="ln">${who ? esc(who) : ''}</span></div><div>Date <span class="ln sm"></span></div></div>
-    <div class="shd2"><span>Time started <span class="bx"></span></span><span class="stip">${itl(esc(k.tip))}</span></div>${body}
+    <div class="shd2"><span>Time started <span class="bx"></span></span><span class="stip">${xym(itl(esc(k.tip)))}</span></div>${body}
     <div class="sft"><div><span>Time finished <span class="bx"></span></span> <span>Correct <span class="bx sm"></span> out of <b class="tot">00</b></span></div><div class="nxt">Next: mark it with the answer sheet. Then in the app, open <b>${esc(STR[k.st].name)}</b>, find <b>${esc(k.name)}</b> and tap <b>I did a sheet: quick quiz</b>. ${Math.round(CONFIG.quizN * CONFIG.quizPass)} out of ${CONFIG.quizN} secures the level.</div></div></div>`;
   // Measure: lay the page out at its printed width, then take questions off the end until it fits one side.
   const m = document.createElement('div'); m.style.cssText = 'position:absolute;left:-9999px;top:0;width:186mm'; m.innerHTML = page + '<div id="mmref" style="height:100mm"></div>'; document.body.appendChild(m);
@@ -3298,6 +3702,9 @@ document.addEventListener('click', e => {
     case 'unit': V.ask.val = $('#ans').value; V.ask.unit = el.dataset.u; render(); break;
     case 'typed': startTyped(); break;
     case 'key': padKey(el.dataset.k); break;
+    case 'grtap': grTap(el, e); break;
+    case 'grundo': if (V.ask) { V.ask.val = grSer(grPts(V.ask.val).slice(0, -1)); V.ask.fb = ''; render(); } break;
+    case 'grclear': if (V.ask) { V.ask.val = ''; V.ask.fb = ''; render(); } break;
     case 'focusans': $('#ans')?.focus(); break;
     case 'submit': submitAns($('#ans') ? $('#ans').value : V.ask.val); break;
     case 'wpick': whyPick(+el.dataset.i); break;
@@ -3308,8 +3715,10 @@ document.addEventListener('click', e => {
     case 'wchk': if (V.ask) { V.ask.wok = el.checked; render(); } break;
     case 'tomark': V.bsec = V.bt0 ? Math.round((Date.now() - V.bt0) / 1000) : undefined; V.phase = 'mark'; render(); window.scrollTo(0, 0); break;
     case 'mark': V.marks[+el.dataset.i] = el.dataset.v === '1'; render(); break;
+    case 'gtick': { const i = +el.dataset.i, b = el.dataset.b; V.gchk = V.gchk || {}; const t = V.gchk[i] = V.gchk[i] || []; const j = t.indexOf(b); if (j >= 0) t.splice(j, 1); else t.push(b); if (t.length < V.book[i].chk.length && V.marks[i] === true) V.marks[i] = null; render(); break; }
+    case 'gfelt': { const f = el.dataset.f; let g = V.gfelt || []; g = f === 'neat' ? (g.includes('neat') ? [] : ['neat']) : g.includes(f) ? g.filter(x => x !== f) : g.filter(x => x !== 'neat').concat(f); V.gfelt = g; V.gwarn = false; render(); break; }
     case 'marked': V.phase = 'rate'; render(); window.scrollTo(0, 0); break;
-    case 'rate': finishRound(el.dataset.r); window.scrollTo(0, 0); break;
+    case 'rate': if (bookGraphs().length && !(V.gfelt || []).length) { V.gwarn = true; render(); break; } finishRound(el.dataset.r); window.scrollTo(0, 0); break;
     case 'game': startGame(); break;
     case 'gt': gTap(+el.dataset.i); break;
     case 'gop': if (V.g.sel !== null) { V.g.op = V.g.op === el.dataset.o ? null : el.dataset.o; render(); } break;

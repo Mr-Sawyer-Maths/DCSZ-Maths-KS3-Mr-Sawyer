@@ -32,6 +32,11 @@ One entry: `{t, d, id, nm, ok, res, secs, note?}`
 - extras a section may add: games `sc`, `n`, `slips`, `fx` (which facts, or the emoji line for the Angle guesser); game ids so far `race`, `angle-round`, `angle-day`; challenges `v` (a score). Each record keeps its last 400.
 
 Practice entries keep their own fields (`sc`, `n`, `rate`, `pass`, `above`, `secs` …); the landing page maps them: `w` → name, `sc/n` → result, `pass` → ok.
+Rounds with graphs in the book (Straight-line graphs, from 30 Nov 2026) also keep `gq`: `{n, ok, fail, felt, gsec}`: how many graphs, how many marked right, which drawing-checklist boxes were missed (`axes`, `scale`, `pts`, `tbl`, `line`, `lab`, `xy`, `tri`), the student's "My graphs were…" (`neat`, `wonky`, `slow`) and the book time per graph.
+
+## The grid drawing (for other pages)
+
+`practice/index.html` draws coordinate grids with one self-contained block between the markers `grid drawing (gr…)` and `end of the grid drawing` (`grDraw`, `grClip`, `grBox`, `grHit`), and its CSS rules after the comment `grid drawing (Algebra build 2)`. It reads nothing else from the page except the colour variables `--ink`, `--line`, `--muted`, `--l`, `--panel` and `--warn`. To reuse it (the Maths Games gradient guesser), copy both and set those variables.
 
 ## Extension log (quests and stretch links, from 24 Nov 2026)
 
