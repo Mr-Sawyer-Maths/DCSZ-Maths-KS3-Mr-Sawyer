@@ -1672,7 +1672,7 @@ const linkFns = t => Object.values(WP).flat().filter(x => x[2].includes(t)).map(
 const WNAMES = ['One step: add or subtract', 'One step: multiply or divide', 'Two steps with whole numbers', 'Fractions, decimals and percentages in context', 'Several steps: percentages, fractions and ratio', 'GCSE-style problems'];
 // ===================== ALGEBRA: Equations (build 1, 30 Nov 2026; outline: section-algebra-outline.md) =====================
 /* Letters in question text are written _x_ and shown in italics (itl, used by fmt, tips and sheets). Helpers start with lg.
-   Algebra is a draft until Matt has seen it: its group and AN17 only appear with ?draft in the address. */
+   Build 1 went live on 30 Nov 2026 (Matt). */
 const DRAFT_ON = /[?&]draft\b/.test(location.search);
 const lgV = () => pick(['x', 'x', 'x', 'y', 'a', 'n', 'p', 'm']);
 const lgI = v => `_${v}_`;
@@ -1860,7 +1860,7 @@ function lgAngQ(type, o = {}) {
     return q(`${lead} Work out the size of the largest angle.`, big, {suf: '°', fig, work: true, qw: `${words} Work out the size of the largest angle.`, show: show.concat(`The largest angle is ${lgTerm(ps[i], rs[i])} = ${ps[i] === 1 ? '' : ps[i] + ' × '}${x}${lgS(rs[i])} = ${big}°`)}); }
   return q(`${lead} Find ${X}.`, x, {pre: 'x = ', fig, work: true, qw: `${words} Find x.`, show});
 }
-if (DRAFT_ON) sk('AN17', 'GA', 'Algebra in angles', 'Write the angle fact as an equation, then solve it. Angles on a straight line 2_x_ and 3_x_ + 30: 2_x_ + 3_x_ + 30 = 180, so 5_x_ = 150 and _x_ = 30. Check: 60° and 120° make 180°.',
+sk('AN17', 'GA', 'Algebra in angles', 'Write the angle fact as an equation, then solve it. Angles on a straight line 2_x_ and 3_x_ + 30: 2_x_ + 3_x_ + 30 = 180, so 5_x_ = 150 and _x_ = 30. Check: 60° and 120° make 180°.',
   agClean(() => { const r = Math.random(); return lgAngQ(r < .35 ? 'line' : r < .5 ? 'point' : r < .65 ? 'tri' : r < .85 ? 'vo' : 'big'); }),
   {pl: false, stretch: true, chain: () => [
     lgAngQ('line', {rot: 0, S: {x: 60, ps: [1, 2], rs: [0, 0]}}), lgAngQ('line', {rot: 0, S: {x: 45, ps: [1, 3], rs: [0, 0]}}),
@@ -1887,14 +1887,14 @@ const GROUPS = [
     ['FD', 'Decimals', ['F5', 'F15', 'F16']],
     ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F9']],
     ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F18', 'F19', 'F20']]]},
-  {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', head: 'Ratio and proportion', tracks: [
+  {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', head: 'Topics', tracks: [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
     ['RP', 'Proportion', ['P1', 'P2', 'P3', 'P4'], {mixBook: 2}]]},
-  {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Algebra', draft: true, tracks: [
+  {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
     ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7'], {mixBook: 2}]]},
-  {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Geometry', col: '--g', tint: '--gt', tracks: [
-    ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', ...(DRAFT_ON ? ['AN17'] : [])], {mixBook: 2}]]},
-  {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Word problems', tracks: [['W', 'Word problems', ['W1', 'W2', 'W3', 'W4', 'W5', 'W6']]]},
+  {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
+    ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
+  {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['W1', 'W2', 'W3', 'W4', 'W5', 'W6']]]},
 ];
 // A group marked draft is built but not on the home screen yet, unless the address has ?draft (for testing a section before it is finished).
 const SHOW_DRAFT = DRAFT_ON;
@@ -2935,8 +2935,8 @@ function homeHTML() {
   <div class="row"><div class="seg" role="group" aria-label="Where are you working"><button class="${S.mode === 'class' ? 'on' : ''}" data-act="mode" data-m="class">In class</button><button class="${S.mode === 'home' ? 'on' : ''}" data-act="mode" data-m="home">At home</button></div><span class="muted small">${d ? `Today: ${Math.round(d.t / 60)} min, ${d.s} round${d.s === 1 ? '' : 's'}` : 'Nothing yet today'}</span></div>`;
   if (S.placed && factsStrong() && skillsUnchecked().length) h += `<div class="card" style="border-color:var(--accent);border-width:2px"><div class="row"><span><b>Your number facts are strong.</b> <span class="muted small">Find your level in the other areas so they don't start at level 1. About 10 minutes, no time goal.</span></span><span class="sp"></span><button class="btn pri" data-act="skillscheck">Find my level</button></div></div>`;
   if (!S.placed) h += `<div class="card"><b>Start with the Fluency challenge</b><p class="muted small">A timed check of your number facts: multiplication, subtraction, addition, then bigger facts like bonds to 100. It moves up quickly when you know things. Fractions, percentages and other skills have their own short checks later, with no time goal.</p><div class="row"><button class="btn pri" data-act="place">Start the challenge</button><button class="btn ghost" data-act="skipplace">Skip, I'll choose</button></div></div>`;
-  // Headings (Number, Ratio and proportion, Algebra, Geometry, Word problems) come in once Algebra makes seven cards.
-  const heads = shownGroups().length >= 7; let lastHead = '';
+  // Two headings (Matt, 30 Nov 2026): Number over the number cards, Topics over the one-card sections.
+  const heads = true; let lastHead = '';
   for (const g of shownGroups()) {
     if (heads && g.head && g.head !== lastHead) { h += `<h2 class="ghead">${esc(g.head)}</h2>`; lastHead = g.head; }
     const t = recTrack(g), k = rec(t), tot = gTot(g), got = gGot(g), multi = g.t.length > 1, all = got >= tot;
@@ -3022,7 +3022,7 @@ function doneHTML() {
     return `<div class="card center"><div style="font-size:44px">${R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>Quiz done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on the quiz: ${mmss(R.secs)}</p></div>` + troHTML + fcSuggest() +
       (opts.length ? `<div class="card">${opts.map(btn).join('')}</div>` : '') + `<p class="center"><button class="btn big" data-act="up">Finish</button></p>`;
   }
-  const msg = k.bonus ? 'Bonus round done. Using a skill in a problem is how it sticks.' : R.slow ? 'Accurate, well done. Some answers took longer than the goal, so they are not automatic yet. Practise this level again, or try a speed round. This round did not count towards securing it.' : R.secured ? `You've secured this level.` : R.pass ? 'A strong round. One more good round on another day will secure this level.' : R.toughMiss ? `A good score. You said it felt tough, so this round needed ${Math.round(CONFIG.toughAcc * 100)}% to count. Have another go.` : R.acc >= .5 ? 'Good effort. This one needs a bit more practice, and that is normal.' : 'Good effort for sticking with it. This is a tough one right now.';
+  const msg = k.bonus ? 'Bonus round done. Using a skill in a problem is how it sticks.' : R.slow ? 'Accurate, well done. Some answers took longer than the goal, so they are not automatic yet. Practise this level again, or try a speed round. This round did not count towards securing it.' : R.secured ? `You've secured this level.` : R.pass ? 'A strong round. One more good round on another day will secure this level.' : R.toughMiss ? 'A good score. You said it felt tough, so let\'s practise it a bit more.' : R.acc >= .5 ? 'Good effort. This one needs a bit more practice, and that is normal.' : 'Good effort for sticking with it. This is a tough one right now.';
   let h = `<div class="card center"><div style="font-size:44px">${R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>Well done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on this round: ${mmss(R.secs)}</p></div>` + troHTML + fcSuggest();
   const others = shownGroups().filter(x => x.id !== g.id).map(x => rec(recTrack(x))), opts = [];
   const nonW = liveTracks().filter(t => t !== 'W'), top = nonW.reduce((a, t) => a + pos(t), 0) / nonW.reduce((a, t) => a + L[t].length, 0) >= .85;
