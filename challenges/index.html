@@ -87,6 +87,8 @@ label.inline{flex-direction:row;align-items:center;gap:6px;font-weight:400}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters .gap{flex:1 1 20px}
+.searchbar{display:flex;gap:8px;align-items:center}
+.searchbar input{flex:1 1 auto;font-size:1.05rem;padding:10px 12px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.875rem;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--kc)}
@@ -767,12 +769,18 @@ function todayHTML(){
   const set = todaySet(), n = set.filter(o => doneToday(o.q.id)).length, st = streak();
   return '<section class="week"><div class="head"><h2>Today</h2><span class="muted small">' + (n === set.length && set.length ? "All done for today. Nice work." : n + " of " + set.length + " done") + (st > 1 ? " · " + st + " days in a row" : "") + '</span></div><div class="grid">' + set.map(todayCard).join("") + "</div></section>";
 }
+/* Search (Matt, 1 Dec): every word must match the title, blurb, site, topic, kind, mode or players, so "algebra transum" or "ratio game" works. */
+const KIND_WORDS = {level:"level up practice exercise trophy", puzzle:"puzzle", explore:"explore investigation investigate", play:"play game games partner", create:"create make", report:"report project"};
+function searchText(it){
+  return [it.title, it.blurb, it.src, topicName(it.topic), it.topic, DIRS[it.dir] ? DIRS[it.dir].n : "", KIND_WORDS[it.dir] || "",
+    it.mode === "paper" ? "paper book" : it.mode === "screen" ? "screen online computer" : "", it.players || "", it.home ? "home video" : "class"].join(" ").toLowerCase();
+}
 function filtered(){
-  const q = ui.q.trim().toLowerCase();
+  const words = ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return questList().filter(it =>
     (ui.dir === "all" || it.dir === ui.dir) &&
     (!ui.todo || !done(it.id)) && (!ui.paper || it.mode === "paper") &&
-    (!q || (it.title + " " + it.blurb + " " + (it.src||"")).toLowerCase().includes(q)));
+    (!words.length || (t => words.every(w => t.includes(w)))(searchText(it))));
 }
 function listHTML(){ // grouped by topic: the class's current topic first, Any time last
   const list = filtered(), c = myClass(), now = c ? c.now : "";
@@ -781,7 +789,7 @@ function listHTML(){ // grouped by topic: the class's current topic first, Any t
   if(now) order.unshift(now); order.push("any");
   let h = "";
   order.forEach(tid => {
-    const qs = list.filter(x => x.topic === tid).sort((a,b) => DIR_ORDER.indexOf(a.dir) - DIR_ORDER.indexOf(b.dir) || a.pts - b.pts);
+    const qs = list.filter(x => x.topic === tid).sort((a,b) => !!a.home - !!b.home || DIR_ORDER.indexOf(a.dir) - DIR_ORDER.indexOf(b.dir) || a.pts - b.pts); // in-class first, Level up first, quick first
     if(!qs.length) return;
     const lv = questList().filter(x => x.topic === tid && x.dir === "level"), nudge = S().nudge && tid !== "any" && lv.length && !lv.some(x => done(x.id));
     h += '<section class="topic"><div class="th"><h3>' + esc(topicName(tid)) + "</h3>" + (tid === now ? '<span class="tag new">What we\'re doing now</span>' : "") + '<span class="muted small">' + qs.length + (qs.length === 1 ? " quest" : " quests") + "</span>" +
@@ -792,21 +800,30 @@ function listHTML(){ // grouped by topic: the class's current topic first, Any t
 function classPicker(){
   return '<div class="classline"><b>Which class are you in?</b>' + D().classes.map(c => '<button class="btn" data-act="pickcls" data-id="' + c.id + '">' + esc(c.name) + "</button>").join("") + (unlocked ? '<button class="btn quiet" data-act="pickcls" data-id="*">Everything (teacher view)</button>' : "") + "</div>";
 }
+function filtersHTML(){
+  let h = '<div class="filters"><button class="chip" data-act="dir" data-k="all" aria-pressed="' + (ui.dir === "all") + '">All</button>';
+  QUEST_DIRS.forEach(k => { h += '<button class="chip k-' + k + '" data-act="dir" data-k="' + k + '" aria-pressed="' + (ui.dir === k) + '"><span class="dot"></span>' + DIRS[k].n + "</button>"; });
+  h += '<a class="chip k-compete" href="#compete" style="text-decoration:none"><span class="dot"></span>Competition ladder →</a>';
+  h += '<span class="gap"></span><button class="chip" data-act="toggle" data-f="paper" aria-pressed="' + !!ui.paper + '">✎ On paper</button><button class="chip" data-act="toggle" data-f="todo" aria-pressed="' + ui.todo + '">Not done yet</button>';
+  return h + '<button class="btn gold" data-act="surprise">Surprise me</button></div>';
+}
 function viewQuests(){
   const c = myClass(), star = me.cls === "*", wasSet = me.cls && !c && !star && cls(me.cls);
   let h = '<div class="stack">';
   if(dirty()) h += '<p class="note">You are seeing changes on this device that are not published yet. Students see the last published file.</p>';
   if(!c && !star) h += '<div class="note plain">' + (wasSet ? "<p><b>A new school year has started.</b> Choose your class again.</p>" : "") + classPicker() + '<p class="small muted" style="margin-top:6px">Until you choose, you only see the quests that are open to everyone.</p></div>';
   else h += '<div class="classline"><b>' + (star ? "Everything (teacher view)" : esc(c.name)) + "</b>" + (c && c.now ? '<span class="muted">Now doing: ' + esc(topicName(c.now)) + "</span>" : "") + '<button class="btn quiet" data-act="pickcls" data-id="">Change class</button></div>';
-  const pk = picks(), lk = locked();
+  const pk = picks(), lk = locked(), searching = !!ui.q.trim();
+  h += '<div class="searchbar"><input type="search" id="q" placeholder="Search: algebra, Transum, game…" aria-label="Search quests" value="' + esc(ui.q) + '">' + (searching ? '<button class="btn quiet" data-act="clearq">Clear</button>' : "") + "</div>";
+  if(searching){
+    const n = filtered().length;
+    h += '<section class="sect stack"><div class="head"><h2>Search: ' + esc(ui.q.trim()) + '</h2><span class="muted small">' + n + (n === 1 ? " quest" : " quests") + ". In-class quests first, Level up first in each topic.</span></div>" + filtersHTML() + '<div class="stack" id="grid">' + listHTML() + "</div>";
+    if(lk) h += '<p class="note plain">' + lk + " more " + (lk === 1 ? "quest unlocks" : "quests unlock") + " as your class starts new topics. Search only shows quests your class can open.</p>";
+    return h + "</section></div>";
+  }
   h += todayHTML();
   h += '<section class="week"><div class="head"><h2>More to try this week</h2><span class="muted small">' + (pk.auto ? "Three fresh picks every Monday" : "Picked by " + esc(S().teacher)) + '</span></div><div class="grid">' + pk.list.map(it => cardHTML(it, true)).join("") + "</div></section>";
-  h += '<section class="sect stack"><div class="head"><h2>All quests</h2></div><div class="filters">';
-  h += '<button class="chip" data-act="dir" data-k="all" aria-pressed="' + (ui.dir === "all") + '">All</button>';
-  QUEST_DIRS.forEach(k => { h += '<button class="chip k-' + k + '" data-act="dir" data-k="' + k + '" aria-pressed="' + (ui.dir === k) + '"><span class="dot"></span>' + DIRS[k].n + "</button>"; });
-  h += '<a class="chip k-compete" href="#compete" style="text-decoration:none"><span class="dot"></span>Competition ladder →</a>';
-  h += '<span class="gap"></span><button class="chip" data-act="toggle" data-f="paper" aria-pressed="' + !!ui.paper + '">✎ On paper</button><button class="chip" data-act="toggle" data-f="todo" aria-pressed="' + ui.todo + '">Not done yet</button>';
-  h += '<input type="search" id="q" placeholder="Search" aria-label="Search quests" value="' + esc(ui.q) + '" style="width:150px"><button class="btn gold" data-act="surprise">Surprise me</button></div>';
+  h += '<section class="sect stack"><div class="head"><h2>All quests</h2></div>' + filtersHTML();
   h += ui.dir === "all" ? '<div class="tier"><span><b>Start:</b> Level up in each topic</span><span><b>Go further:</b> Puzzle, Explore, Play, Create</span><span><b>Stretch:</b> Report, and the <a href="#compete">Competition ladder</a></span></div>' : '<p class="small muted"><b>' + DIRS[ui.dir].n + ".</b> " + esc(DIRS[ui.dir].d.replace("your teacher", S().teacher)) + "</p>";
   h += '<div class="stack" id="grid">' + listHTML() + "</div>";
   if(lk) h += '<p class="note plain">' + lk + " more " + (lk === 1 ? "quest unlocks" : "quests unlock") + " as your class starts new topics.</p>";
@@ -1027,6 +1044,7 @@ document.addEventListener("click", ev => {
     case "partner": ui.partner = ui.partner === id ? null : id; break;
     case "part": { const k = +el.dataset.n; me.parts = me.parts || {}; me.parts[id] = (me.parts[id] || 0) >= k ? k - 1 : k; if(!me.parts[id]) delete me.parts[id]; saveMe(); break; }
     case "pickcls": me.cls = id; me.clsName = id && id !== "*" && cls(id) ? cls(id).name : ""; saveMe(); break;
+    case "clearq": ui.q = ""; break;
     case "surprise": { ui.q = ""; const pool = filtered().filter(it => !myState(it.id) && !OPEN_ENDED.includes(it.dir)); if(pool.length) ui.q = pool[Math.floor(Math.random()*pool.length)].title; break; }
     case "try": { const c = mine(id); if(c && c.s === "try") delete me.q[id]; else me.q[id] = {s:"try", d:today()}; saveMe(); break; }
     case "claim": { const it = item(id), raw = el.closest(".card").querySelector("input[type=number]").value, c = mine(id) || {}, v = raw === "" ? null : +raw;
@@ -1089,7 +1107,8 @@ document.addEventListener("submit", ev => {
   }
   render();
 });
-document.addEventListener("input", ev => { if(ev.target.id === "q"){ ui.q = ev.target.value; $("#grid").innerHTML = listHTML(); } });
+document.addEventListener("input", ev => { if(ev.target.id === "q"){ // re-draw the page (search mode changes the layout), keeping the cursor in the box
+  ui.q = ev.target.value; const at = ev.target.selectionStart; render(); const el = $("#q"); if(el){ el.focus(); try { el.setSelectionRange(at, at); } catch(e){} } } });
 document.addEventListener("change", ev => {
   const t = ev.target, ds = t.dataset;
   if(ds.rstage){ const sg = +t.value, c = mine(ds.rstage) || {};
