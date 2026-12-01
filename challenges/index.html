@@ -553,6 +553,15 @@ function normRes(r){
   o.kind = RKINDS[r.kind] ? r.kind : "site"; o.status = RSTAT[r.status] ? r.status : "add"; o.note = r.note || "";
   return o;
 }
+/* Course calendar (Matt, 1 Dec): c.cal = [{from:"2026-11-23", topic:"ratio"}, ...] from each class's scheme of work.
+   Every topic whose week has started is open, and "Doing now" is the latest one started. Topics ticked by hand stay open too. */
+function isoToday(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function calApply(c, iso){
+  const past = c.cal.filter(e => e && e.from && e.topic && e.from <= iso).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0);
+  past.forEach(e => { if(!c.open.includes(e.topic)) c.open.push(e.topic); });
+  if(past.length) c.now = past[past.length - 1].topic;
+  return c;
+}
 function fill(d){ // tolerate a hand-edited or older data file, and drop anything about students
   d = Object.assign({rev:0, published:"", topics:[], classes:[], spotlight:[], rungs:[], resources:[], quests:[]}, d);
   ["players","solves","records","reports","matches","shouts","hall","season","demo"].forEach(k => delete d[k]);
@@ -563,7 +572,7 @@ function fill(d){ // tolerate a hand-edited or older data file, and drop anythin
   delete s.firstBonus; d.settings = s;
   if(!d.topics.some(t => t.id === "any")) d.topics.unshift({id:"any", name:"Any time"});
   if(!d.rungs.length) d.rungs = clone(DEFAULT_RUNGS);
-  d.classes.forEach(c => { c.open = c.open || DEFAULT_OPEN.slice(); c.now = c.now || ""; });
+  d.classes.forEach(c => { c.open = c.open || DEFAULT_OPEN.slice(); c.now = c.now || ""; if(Array.isArray(c.cal)) calApply(c, isoToday()); });
   d.resources = d.resources.map(normRes);
   d.quests = d.quests.map(q => norm(q, d.topics));
   d.today = Object.assign({daily:["all-ten"]}, d.today);
