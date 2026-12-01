@@ -1,6 +1,6 @@
 /* Maths Challenges content. Publish next to index.html. It holds no student information. The Teacher tab writes this file: Setup and publish > Copy data.js. */
 window.SQ_DATA = {
- "rev": 323,
+ "rev": 324,
  "published": "2026-11-30",
  "settings": {
   "title": "Maths Challenges",
@@ -78,7 +78,7 @@ window.SQ_DATA = {
     "ratio"
    ],
    "now": "ratio",
-   "cal": [{"from": "2026-08-17", "topic": "number"}, {"from": "2026-08-31", "topic": "factors"}, {"from": "2026-09-07", "topic": "fdp"}, {"from": "2026-10-05", "topic": "number"}, {"from": "2026-10-12", "topic": "fdp"}, {"from": "2026-11-09", "topic": "powers"}, {"from": "2026-11-23", "topic": "ratio"}, {"from": "2027-02-15", "topic": "algebra"}, {"from": "2027-03-15", "topic": "stats"}, {"from": "2027-04-12", "topic": "graphs"}, {"from": "2027-05-17", "topic": "area"}]
+   "cal": [{"from": "2026-08-17", "topic": "number"}, {"from": "2026-08-31", "topic": "factors"}, {"from": "2026-09-07", "topic": "fdp"}, {"from": "2026-10-05", "topic": "number"}, {"from": "2026-10-12", "topic": "fdp"}, {"from": "2026-11-09", "topic": "powers"}, {"from": "2026-11-23", "topic": "ratio"}, {"from": "2027-02-15", "topic": "algebra"}, {"from": "2027-03-15", "topic": "stats"}, {"from": "2027-04-12", "topic": "graphs"}, {"from": "2027-05-17", "topic": "area"}, {"from": "2027-05-31", "topic": "angles"}]
   },
   {
    "id": "y8",
