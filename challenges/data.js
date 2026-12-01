@@ -1,7 +1,7 @@
 /* Maths Challenges content. Publish next to index.html. It holds no student information. The Teacher tab writes this file: Setup and publish > Copy data.js. */
 window.SQ_DATA = {
- "rev": 324,
- "published": "2026-11-30",
+ "rev": 325,
+ "published": "2026-12-01",
  "settings": {
   "title": "Maths Challenges",
   "teacher": "Mr Sawyer",
@@ -78,7 +78,7 @@ window.SQ_DATA = {
     "ratio"
    ],
    "now": "ratio",
-   "cal": [{"from": "2026-08-17", "topic": "number"}, {"from": "2026-08-31", "topic": "factors"}, {"from": "2026-09-07", "topic": "fdp"}, {"from": "2026-10-05", "topic": "number"}, {"from": "2026-10-12", "topic": "fdp"}, {"from": "2026-11-09", "topic": "powers"}, {"from": "2026-11-23", "topic": "ratio"}, {"from": "2027-02-15", "topic": "algebra"}, {"from": "2027-03-15", "topic": "stats"}, {"from": "2027-04-12", "topic": "graphs"}, {"from": "2027-05-17", "topic": "area"}, {"from": "2027-05-31", "topic": "angles"}]
+   "cal": [{"from": "2026-08-17", "topic": "number", "ok": true}, {"from": "2026-08-31", "topic": "factors", "ok": true}, {"from": "2026-09-07", "topic": "fdp", "ok": true}, {"from": "2026-10-05", "topic": "number", "ok": true}, {"from": "2026-10-12", "topic": "fdp", "ok": true}, {"from": "2026-11-09", "topic": "powers", "ok": true}, {"from": "2026-11-23", "topic": "ratio", "ok": true}, {"from": "2027-02-15", "topic": "algebra"}, {"from": "2027-03-15", "topic": "stats"}, {"from": "2027-04-12", "topic": "graphs"}, {"from": "2027-05-17", "topic": "area"}, {"from": "2027-05-31", "topic": "angles"}]
   },
   {
    "id": "y8",
@@ -93,7 +93,7 @@ window.SQ_DATA = {
     "pythag"
    ],
    "now": "angles",
-   "cal": [{"from": "2026-08-17", "topic": "number"}, {"from": "2026-08-24", "topic": "algebra"}, {"from": "2026-08-24", "topic": "powers"}, {"from": "2026-09-21", "topic": "sequences"}, {"from": "2026-10-12", "topic": "pythag"}, {"from": "2026-11-02", "topic": "angles"}, {"from": "2027-01-04", "topic": "graphs"}, {"from": "2027-01-25", "topic": "area"}, {"from": "2027-04-12", "topic": "fdp"}, {"from": "2027-04-26", "topic": "ratio"}, {"from": "2027-05-03", "topic": "probability"}]
+   "cal": [{"from": "2026-08-17", "topic": "number", "ok": true}, {"from": "2026-08-24", "topic": "algebra", "ok": true}, {"from": "2026-08-24", "topic": "powers", "ok": true}, {"from": "2026-09-21", "topic": "sequences", "ok": true}, {"from": "2026-10-12", "topic": "pythag", "ok": true}, {"from": "2026-11-02", "topic": "angles", "ok": true}, {"from": "2027-01-04", "topic": "graphs"}, {"from": "2027-01-25", "topic": "area"}, {"from": "2027-04-12", "topic": "fdp"}, {"from": "2027-04-26", "topic": "ratio"}, {"from": "2027-05-03", "topic": "probability"}]
   },
   {
    "id": "y9",
@@ -108,7 +108,7 @@ window.SQ_DATA = {
     "sequences"
    ],
    "now": "sequences",
-   "cal": [{"from": "2026-08-17", "topic": "number"}, {"from": "2026-08-24", "topic": "powers"}, {"from": "2026-08-31", "topic": "factors"}, {"from": "2026-08-31", "topic": "fdp"}, {"from": "2026-08-31", "topic": "ratio"}, {"from": "2026-09-21", "topic": "algebra"}, {"from": "2026-11-23", "topic": "sequences"}, {"from": "2026-11-30", "topic": "algebra"}, {"from": "2027-01-11", "topic": "graphs"}, {"from": "2027-02-15", "topic": "angles"}, {"from": "2027-03-01", "topic": "pythag"}, {"from": "2027-03-15", "topic": "angles"}, {"from": "2027-04-12", "topic": "area"}, {"from": "2027-04-26", "topic": "pythag"}, {"from": "2027-05-03", "topic": "probability"}]
+   "cal": [{"from": "2026-08-17", "topic": "number", "ok": true}, {"from": "2026-08-24", "topic": "powers", "ok": true}, {"from": "2026-08-31", "topic": "factors", "ok": true}, {"from": "2026-08-31", "topic": "fdp", "ok": true}, {"from": "2026-08-31", "topic": "ratio", "ok": true}, {"from": "2026-09-21", "topic": "algebra", "ok": true}, {"from": "2026-11-23", "topic": "sequences", "ok": true}, {"from": "2026-11-30", "topic": "algebra", "ok": true}, {"from": "2027-01-11", "topic": "graphs"}, {"from": "2027-02-15", "topic": "angles"}, {"from": "2027-03-01", "topic": "pythag"}, {"from": "2027-03-15", "topic": "angles"}, {"from": "2027-04-12", "topic": "area"}, {"from": "2027-04-26", "topic": "pythag"}, {"from": "2027-05-03", "topic": "probability"}]
   }
  ],
 

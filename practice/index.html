@@ -2436,7 +2436,7 @@ function submitAns(val) {
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
-  if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = b !== undefined; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
+  if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
   if (v.includes(':')) return esc(ratioTxt(v)) + caret;
   const part = (x, on) => (x ? esc(x) : (on ? '' : box)) + (on ? caret : '');
   const m = v.match(/^(-?\d+) (\d*)(?:\/(\d*))?$/) || v.match(/^()(-?\d*)\/(\d*)$/);
@@ -2444,9 +2444,20 @@ function ansView(v) {
   const [, w, n, d] = m, inDen = d !== undefined;
   return (w ? esc(w) + ' ' : '') + `<span class="fr"><span>${part(n, !inDen)}</span><span>${part(d || '', inDen)}</span></span>`;
 }
-function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); }
+/* Coordinate pairs (Matt, 1 Dec 2026): either box can be tapped to type in it. V.ask.pb is the lit box (0 is x, 1 is y); without it,
+   the y box is lit once there is a comma. The keypad types into the lit box; the native input's caret follows it. */
+const pairBox = v => V.ask && V.ask.pb != null ? V.ask.pb : String(v).includes(',') ? 1 : 0;
+function pairKey(c, v) {
+  let [a, b] = v.split(','); const pb = pairBox(v);
+  if (c === '⌫') { if (pb === 0) a = a.slice(0, -1); else if (!b) { b = undefined; V.ask.pb = 0; } else b = b.slice(0, -1); }
+  else if (c === ',') { if (pb === 1) return; if (!/\d$/.test(a)) return hintAns('Type the x number first, then tap the comma key.'); V.ask.pb = 1; if (b === undefined) b = ''; }
+  else if (pb === 0) a += c; else b = (b || '') + c;
+  setAns(b === undefined ? a : a + ',' + b);
+}
+function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
 function padKey(c) {
   const v = $('#ans')?.value ?? '';
+  if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
   if (c === '⌫') return setAns(v.slice(0, -1));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
   if (c === ',') { if (v.includes(',')) return; if (!/\d$/.test(v)) return hintAns('Type the x number first, then tap the comma key.'); return setAns(v + ','); }
@@ -2455,7 +2466,7 @@ function padKey(c) {
   setAns(v + c);
 }
 function hintAns(t) { if (!V.ask) return; V.ask.fb = t; V.ask.cls = 'warn'; V.ask.val = $('#ans')?.value ?? V.ask.val; render(); }
-document.addEventListener('input', e => { if (e.target.id === 'ans') setAns(e.target.value); });
+document.addEventListener('input', e => { if (e.target.id !== 'ans') return; const v = e.target.value; if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','); V.ask.pb = k >= 0 && e.target.selectionStart > k ? 1 : 0; } setAns(v); });
 function skipAns() { const A = V.ask; if (!A) return; if (A.lim && A.first === null) fcNote(A.q, false); A.first = false; A.skipped = true; A.state = 'wrong'; nextAsk(); }
 function whyPick(i) {
   const A = V.ask; if (!A || !whyOn(A) || A.wres !== null && A.state !== 'open') return;
@@ -3702,6 +3713,7 @@ document.addEventListener('click', e => {
     case 'unit': V.ask.val = $('#ans').value; V.ask.unit = el.dataset.u; render(); break;
     case 'typed': startTyped(); break;
     case 'key': padKey(el.dataset.k); break;
+    case 'pbox': if (V.ask && V.ask.state === 'open') { const v = $('#ans')?.value ?? V.ask.val; V.ask.pb = +el.dataset.b; setAns(V.ask.pb === 1 && !v.includes(',') ? v + ',' : v); } break;
     case 'grtap': grTap(el, e); break;
     case 'grundo': if (V.ask) { V.ask.val = grSer(grPts(V.ask.val).slice(0, -1)); V.ask.fb = ''; render(); } break;
     case 'grclear': if (V.ask) { V.ask.val = ''; V.ask.fb = ''; render(); } break;
