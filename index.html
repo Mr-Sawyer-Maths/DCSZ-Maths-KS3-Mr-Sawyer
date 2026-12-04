@@ -367,7 +367,7 @@ const ALL = [];
 function collect() {
 P = read('mathsPractice.v1'); C = read('mathsChallenges.mine.v1'); G = read('mathsGames.v1'); ALL.length = 0;
 (P?.log || []).forEach(l => l.ext ? ALL.push({s: 'p', ext: true, t: l.t || null, d: l.d, nm: l.nm + ' ↗', res: l.res, ok: l.ok, secs: l.secs, sub: l.note ? '“' + l.note + '”' : 'stretch link from Maths Practice'}) : ALL.push({s: 'p', t: l.t || null, d: l.d, nm: (l.w || l.nm || l.id) + (l.speed ? ' ⚡ speed round' : '') + (l.quiz ? ' 📝 quick quiz' : ''),
-  res: l.sc + '/' + l.n, ok: l.pass ? true : null, secs: l.secs ?? (l.mins ? l.mins * 60 : null), sub: [l.rate, l.pass ? 'level passed' : '', l.above ? 'above my level' : ''].filter(Boolean).join(' · ')}));
+  res: l.sc + '/' + l.n, ok: l.pass ? true : null, secs: l.secs ?? (l.mins ? l.mins * 60 : null), sub: [l.rate, l.nobook ? 'book questions not done' : '', l.pass ? 'level passed' : '', l.above ? 'above my level' : ''].filter(Boolean).join(' · ')}));
 (C?.log || []).forEach(e => ALL.push({s: 'c', t: e.t, d: e.d, nm: e.nm, res: e.res + (e.v != null ? ' (' + e.v + ')' : ''), ok: e.ok, secs: e.secs, sub: [e.note ? '“' + e.note + '”' : '', e.early ? 'before the record started' : ''].filter(Boolean).join(' · ')}));
 (G?.log || []).forEach(e => ALL.push({s: 'g', t: e.t, d: e.d, nm: e.nm, res: e.res, ok: e.ok, secs: e.secs, sub: [e.fx, e.n ? e.sc + '/' + e.n + ' right' + (e.slips ? ', ' + e.slips + ' slip' + (e.slips === 1 ? '' : 's') : '') : '', e.early ? 'before the record started' : ''].filter(Boolean).join(' · ')}));
 const XKIND = {site: 'website', book: 'in my book', both: 'website and book'};

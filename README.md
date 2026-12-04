@@ -32,6 +32,7 @@ One entry: `{t, d, id, nm, ok, res, secs, note?}`
 - extras a section may add: games `sc`, `n`, `slips`, `fx` (which facts, or the emoji line for the Angle guesser); game ids so far `race`, `angle-round`, `angle-day`; challenges `v` (a score). Each record keeps its last 400.
 
 Practice entries keep their own fields (`sc`, `n`, `rate`, `pass`, `above`, `secs` …); the landing page maps them: `w` → name, `sc/n` → result, `pass` → ok.
+A round where the student tapped "I didn't do them in my book" on the marking page (from 4 Dec 2026) keeps `nobook: true` and `bn` (how many book questions were skipped): `sc/n` is then the typed questions only, and `pass` is false. `back` counts the times they went from the answers back to the questions.
 Rounds with graphs in the book (Straight-line graphs, from 30 Nov 2026) also keep `gq`: `{n, ok, fail, felt, gsec}`: how many graphs, how many marked right, which drawing-checklist boxes were missed (`axes`, `scale`, `pts`, `tbl`, `line`, `lab`, `xy`, `tri`), the student's "My graphs were…" (`neat`, `wonky`, `slow`) and the book time per graph.
 
 ## The grid drawing (for other pages)
