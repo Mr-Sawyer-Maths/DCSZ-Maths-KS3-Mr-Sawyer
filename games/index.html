@@ -89,7 +89,7 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .nlopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:12px auto}.nlopts .btn{font-size:22px}
 .nlnear{margin:8px 0 0;text-align:center;font-size:17px}.nlqs{font-size:22px;font-weight:700}
 .nlwhy{max-width:520px;margin:6px auto 10px;font-size:15px}
-.seg.nlt button{font-size:14px;padding:7px 2px}.nlrounds{margin:8px 0}.nlrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.nlrow.lock b{color:var(--muted)}
+.seg.nlt button{font-size:13px;padding:7px 1px}.nltk{position:absolute;top:46px;width:2px;height:15px;margin-left:-1px;background:var(--ink)}.nlel.nlsm{font-size:12.5px}.nlqm{color:var(--accent);font-weight:700}.nlrounds{margin:8px 0}.nlrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.nlrow.lock b{color:var(--muted)}
 .nlclimb{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:4px 0 8px}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.05;margin:0 1px}
 .frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
@@ -953,7 +953,12 @@ const NL_TIERS = [
     {nm: 'Simple fractions', say: 'Thirds, quarters, fifths and sixths on 0 to 1.'},
     {nm: 'Close together', say: 'Sixths, eighths, tenths and twelfths.'},
     {nm: 'Past 1', say: '0 to 2 and 0 to 5, with improper fractions and mixed numbers.'},
-    {nm: 'Windows', say: 'Lines like ½ to 1, 1 to 2 and −1 to 1.'}]}];
+    {nm: 'Windows', say: 'Lines like ½ to 1, 1 to 2 and −1 to 1.'}]},
+  {id: 'scale', name: 'Scales', tab: 'Scales', say: 'Lines with an even scale: work out the number at the dot from the numbers you can see.', rounds: [
+    {nm: 'Fill the gap', say: 'Every number is there but one: count in 1s, 2s, 5s or 10s.'},
+    {nm: 'Every few ticks', say: 'Numbers on every 2nd or 5th tick, going up in 2s to 100s.'},
+    {nm: 'Two numbers', say: 'Only two numbers: work out the step first.'},
+    {nm: 'Across zero', say: 'Decimal and negative scales, with only two numbers.'}]}];
 const NL_T = Object.fromEntries(NL_TIERS.map(t => [t.id, t]));
 
 // Fractions: [numerator, denominator], always in lowest terms with a positive denominator.
@@ -1130,7 +1135,26 @@ function nlFrac(r, rng, S) {
   return [P(h, o, DW), P(h, o, DW), P(o, two, D12), P(o, two, D12), P(m1, o, DN), P(m1, o, DN), P(t1, t2, DT),
     Rd(h, o, DW), Rd(m1, o, DN), [nlNear(rng, one(h, o, DW), one(o, two, D12))]];
 }
-const NL_MAKE = {whole: nlWhole, neg: nlNeg, dec: nlDec, frac: nlFrac};
+/* Scales (Matt, 5 Dec 2026): a line with evenly spaced ticks, some of them labelled; the mark sits on a tick with no number,
+   and the student types the number. sc: {step, n (steps), lab: [labelled tick indexes]}. Every item is a read. */
+function nlScale(r, rng, S) {
+  const one = () => { for (let t = 0; t < 300; t++) {
+    let step, n, lo, lab;
+    if (r === 0) { step = [1, 2, 5, 10][rng.i(0, 3)]; n = 10; lo = step * rng.i(0, 10); }
+    else if (r === 1) { step = [2, 5, 10, 20, 25, 50, 100][rng.i(0, 6)]; const ev = [2, 5][rng.i(0, 1)]; n = 10; lo = step * ev * rng.i(0, 5); lab = Array.from({length: n + 1}, (_, i) => i).filter(i => i % ev === 0); }
+    else if (r === 2) { step = [0.2, 0.25, 0.5, 2.5, 4, 25, 40, 250][rng.i(0, 7)]; n = [8, 10, 12, 16][rng.i(0, 3)]; lo = +(step * rng.i(0, 20)).toFixed(6); }
+    else { step = [0.05, 0.1, 0.2, 0.25, 0.5, 2, 5][rng.i(0, 6)]; n = [10, 12, 16, 20][rng.i(0, 3)]; lo = +(-step * rng.i(1, n - 1)).toFixed(6); }
+    const m = rng.i(1, n - 1);
+    if (r === 0) lab = Array.from({length: n + 1}, (_, i) => i).filter(i => i !== m);
+    if (r >= 2) { let a, b; do { a = rng.i(0, n - 2); b = rng.i(a + 2, n); } while (a === m || b === m || (r === 2 && a === 0 && b === n)); lab = [a, b]; }
+    if (lab.includes(m) || (r >= 2 && Math.min(...lab.map(i => Math.abs(i - m))) > 5)) continue;   // never more than 5 steps from a number
+    const hi = +(lo + n * step).toFixed(6), v = +(lo + m * step).toFixed(6), k = nlKey(lo, hi, v);
+    if (S.has(k)) continue; S.add(k);
+    return [mk('read', lo, hi, v, {sc: {step, n, lab}})];
+  } throw new Error('Number line: no scale'); };
+  return Array.from({length: 10}, one);
+}
+const NL_MAKE = {whole: nlWhole, neg: nlNeg, dec: nlDec, frac: nlFrac, scale: nlScale};
 function nlBuild(seed, tier, r) {
   const rng = seeded(seed), u = NL_MAKE[tier](r, rng, new Set());
   return shuffled(u, rng).flat().concat(u.tail || []);
@@ -1142,6 +1166,7 @@ const nlRound = (seed, tier, r) => nlMids(nlBuild(seed, tier, r), r === 0);
 const NL_CLIMB = [[0, {place: 2}], [1, {place: 1, read: 1, near: 1}], [2, {place: 2, read: 1}], [3, {place: 2}]];
 function nlClimb(tier, d) {
   const out = [];
+  if (tier === 'scale') { [2, 3, 3, 2].forEach((k, r) => out.push(...nlBuild(`numline|climb|${tier}|${d}|${r}`, tier, r).slice(0, k))); return out; }
   NL_CLIMB.forEach(([r, want]) => {
     const its = nlBuild(`numline|climb|${tier}|${d}|${r}`, tier, r), tw = its.find(x => x.tw);
     ['place', 'read', 'near'].forEach(k => { if (!want[k]) return;
@@ -1173,6 +1198,7 @@ function nlWhy(it) {
   if (it.tw) return 'A million is a thousandth of a billion: so close to 0 you can hardly see the gap.';
   const say = it.say ? ' ' + it.say : '';
   if (it.fr) return nlWhyQ(it) + say;
+  if (it.sc) return nlWhyScale(it);
   const {lo, hi, v} = it, w = hi - lo, mid = (lo + hi) / 2, up = v > mid, T = nTxt;
   if (it.k === 'read') return `The middle is ${T(mid)}. The dot is ${up ? 'right' : 'left'} of it, so it's ${up ? 'more' : 'less'} than ${T(mid)}: it's ${T(v)}.`;
   let s = `${T(v)} is ${up ? 'more' : 'less'} than ${T(mid)}, the middle, so it's ${up ? 'past' : 'before'} halfway`;
@@ -1185,6 +1211,12 @@ function nlWhy(it) {
   else if (niceStep(step)) { const t = lo + Math.round(k) * step; s += Math.abs(t - mid) < 1e-9 ? `; it's just ${up ? 'past' : 'before'} the middle` : `; it's nearer ${T(t)}`; }
   else s += `; it's ${T(Math.abs(v - mid))} ${up ? 'past' : 'before'} the middle`;
   return s + '.' + say;
+}
+function nlWhyScale(it) {
+  const {step, lab} = it.sc, at = i => nTxt(it.lo + i * step), m = Math.round((it.v - it.lo) / step), [a, b] = lab;
+  const k = lab.reduce((x, y) => Math.abs(y - m) < Math.abs(x - m) ? y : x), d = m - k, st = Math.abs(d) === 1 ? 'step' : 'steps';
+  return (b - a === 1 ? `The scale goes up in ${nTxt(step)}s.` : `From ${at(a)} to ${at(b)} is ${b - a} steps, so each step is ${nTxt(step)}.`)
+    + ` The mark is ${Math.abs(d)} ${st} ${d > 0 ? 'on from' : 'back from'} ${at(k)}: it's ${nTxt(it.v)}.`;
 }
 function nlWhyQ(it) {
   const {lo, hi, v} = it.q, mid = qmid(lo, hi), up = qv(v) > qv(mid), M = qTxt(mid), tv = nlLab(it, 'v');
@@ -1206,9 +1238,13 @@ function nlWhyNear(it) {
 // Drawing the line in HTML, so fractions can stack. o: mid (the faint tick), midLab (label it), mark (the dot for reading),
 // you (a guess, dashed), truth (where it really is, with its label), place (the marker to drag), pos (the marker's place, 0-1).
 function nlLine(it, o = {}) {
-  const P = x => (Math.max(0, Math.min(1, (x - it.lo) / (it.hi - it.lo))) * 100).toFixed(3) + '%', out = ['<div class="nlbar"></div><i class="nlend" style="left:0"></i><i class="nlend" style="left:100%"></i>',
-    `<span class="nlel" style="left:0">${nlLab(it, 'lo', true)}</span><span class="nlel" style="left:100%">${nlLab(it, 'hi', true)}</span>`];
-  if (o.mid || o.midLab) out.push(`<i class="nlmid${o.midLab ? ' on' : ''}" style="left:50%"></i>${o.midLab ? `<span class="nlml" style="left:50%">${nlLab(it, 'mid', true)}</span>` : ''}`);
+  const P = x => (Math.max(0, Math.min(1, (x - it.lo) / (it.hi - it.lo))) * 100).toFixed(3) + '%', out = ['<div class="nlbar"></div><i class="nlend" style="left:0"></i><i class="nlend" style="left:100%"></i>'];
+  if (it.sc) { const {n, step, lab} = it.sc, m = Math.round((it.v - it.lo) / step), sm = lab.length > 6 ? ' nlsm' : '';   // a scale: every tick, only some numbered
+    for (let i = 1; i < n; i++) out.push(`<i class="nltk" style="left:${(i / n * 100).toFixed(3)}%"></i>`);
+    lab.forEach(i => out.push(`<span class="nlel${sm}" style="left:${(i / n * 100).toFixed(3)}%">${nTxt(it.lo + i * step)}</span>`));
+    if (!o.truth) out.push(`<span class="nlel nlqm${sm}" style="left:${(m / n * 100).toFixed(3)}%">?</span>`); }
+  else out.push(`<span class="nlel" style="left:0">${nlLab(it, 'lo', true)}</span><span class="nlel" style="left:100%">${nlLab(it, 'hi', true)}</span>`);
+  if (!it.sc && (o.mid || o.midLab)) out.push(`<i class="nlmid${o.midLab ? ' on' : ''}" style="left:50%"></i>${o.midLab ? `<span class="nlml" style="left:50%">${nlLab(it, 'mid', true)}</span>` : ''}`);
   if (o.mark != null) out.push(`<i class="nlpt" style="left:${P(o.mark)}"></i>`);
   if (o.you != null) out.push(`<i class="nlyou" style="left:${P(o.you)}"></i>`);
   if (o.truth) out.push(`<span class="nltrue" style="left:${P(it.v)}"><b>${nlLab(it, 'v', true)}</b></span>`);
@@ -1351,7 +1387,7 @@ function nlAskHTML(it, N) {
     <div class="row nlbtns"><button class="btn" data-act="nnudge" data-d="-1" aria-label="Move left" ${N.pos == null ? 'disabled' : ''}>‹</button><button class="btn pri big" data-act="ndone" ${N.pos == null ? 'disabled' : ''}>Done</button><button class="btn" data-act="nnudge" data-d="1" aria-label="Move right" ${N.pos == null ? 'disabled' : ''}>›</button></div>`;
   if (it.k === 'near') return `<p class="aq center">Which is nearer its end?</p>${[it.a, it.b].map((x, k) => `<p class="nlnear"><b>${'AB'[k]}</b> · <span class="nlqs">${nlLab(x, 'v', true)}</span> on this line</p>${nlLine(x, {sm: true})}`).join('')}
     <div class="row nlbtns">${[it.a, it.b].map((x, k) => `<button class="btn pri big" data-act="nnear" data-c="${k}">${'AB'[k]}: ${nlLab(x, 'v', true)}</button>`).join('')}</div>`;
-  const q = `<p class="aq center">What number is at the dot?</p>${nlLine(it, {mid: it.mid, mark: it.v})}`;
+  const q = `<p class="aq center">${it.sc ? 'What number goes at the dot?' : 'What number is at the dot?'}</p>${nlLine(it, {mid: it.mid, mark: it.v})}`;
   if (it.opts) return q + `<div class="nlopts">${it.opts.map((o, k) => `<button class="btn big" data-act="nchoice" data-c="${k}">${qHTML(o, it.imp)}</button>`).join('')}</div>`;
   return q + nlBox(N.val) + nlPad(nlNum(N.val) != null);
 }
@@ -1371,7 +1407,7 @@ function nlRoundHTML() {
   const top = nlTop(`${NL_T[N.tier].tab} · ${N.r === 'climb' ? "Today's climb" : 'Round ' + (N.r + 1)}`, `<span class="small" style="white-space:nowrap">${Math.min(N.i + 1, NL.round)} of ${NL.round}</span><span class="chip">${sc} pt${sc === 1 ? '' : 's'}</span>`);
   return top + (N.ph === 'q' ? nlAskHTML(it, N) : nlRevHTML(it, N.ans[N.i], N.i + 1 >= NL.round));
 }
-const nlItemTxt = it => it.k === 'near' ? `${nlLab(it.a, 'v')} or ${nlLab(it.b, 'v')}` : `${nlLab(it, 'v')} <span class="muted">on ${nlLab(it, 'lo')} to ${nlLab(it, 'hi')}</span>`;
+const nlItemTxt = it => it.k === 'near' ? `${nlLab(it.a, 'v')} or ${nlLab(it.b, 'v')}` : it.sc ? `${nlLab(it, 'v')} <span class="muted">going up in ${nTxt(it.sc.step)}s</span>` : `${nlLab(it, 'v')} <span class="muted">on ${nlLab(it, 'lo')} to ${nlLab(it, 'hi')}</span>`;
 function nlDoneHTML() {
   const N = V.n, D = nlData(), sc = nlScore(N.items, N.ans), best = D.best[N.tier + '|' + (N.r === 'climb' ? 'climb' : N.r)], tn = NL_T[N.tier].name;
   const note = N.mode === 'today' ? `Today's ${tn} climb. Everyone in this tier had these today.` : `${tn}, round ${N.r + 1}: ${NL_T[N.tier].rounds[N.r].nm}.`;
