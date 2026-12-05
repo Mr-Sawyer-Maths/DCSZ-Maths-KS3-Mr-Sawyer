@@ -120,9 +120,9 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 .sheet .sec{font-weight:700;font-size:13.5px;margin:3mm 0 0}
 .sheet .sq{display:grid;column-gap:6mm}
 .sheet .sq>div{display:flex;gap:2.5mm;align-items:baseline;padding:2.6mm 0;border-bottom:1px dotted #999;font-size:18px}
-.sheet .sq b{font-size:11px;color:#555;min-width:6mm;font-weight:600}
+.sheet .sq b{font-size:10px;color:#333;font-weight:600;flex:none;width:5.6mm;height:5.6mm;border:1px solid #666;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:center;line-height:1}.sheet .sq.tall b{align-self:flex-start}
 .sheet .sq.tall>div{min-height:36mm;align-items:flex-start}
-.sheet .sq>.pair{gap:3mm;align-items:center;font-size:16px}.sheet .pair>div{display:flex;gap:1.5mm;align-items:baseline;flex:1;white-space:nowrap}
+.sheet .sq>.bq{align-items:center}.sheet .pair{display:flex;gap:2mm;align-items:center;flex:1;font-size:16px}.sheet .pair>div{display:flex;gap:1.5mm;align-items:baseline;flex:1;white-space:nowrap}
 .sheet .pair>.known{border:1.5px dashed #666;border-radius:2mm;padding:1mm 2mm}
 .sheet .sft{margin-top:4mm;border-top:1.5px solid #000;padding-top:2mm;font-size:13px}.sheet .sft>div:first-child{display:flex;gap:8mm;align-items:center;margin-bottom:1.5mm}
 .sheet .ans{display:flex;flex-wrap:wrap;gap:1.5mm 7mm;font-size:13px;margin-top:3mm}
@@ -3597,7 +3597,7 @@ function sheetSections(k, type) {
   if (type === 'bridge' && BRIDGES[k.id]) {
     const B = BRIDGES[k.id];
     return [{h: `You know these (${B.from})`, qs: fillQs(knowns(B), 6)},
-      {h: 'Side by side: do the one in the box first, then use it', tip: B.tip, pairs: pairsOf(B, 6)},
+      {h: B.pair().length > 2 ? 'Side by side: do the ones in the boxes first, then use them' : 'Side by side: do the one in the box first, then use it', tip: B.tip, pairs: pairsOf(B, 6)},
       {h: 'New ones ★', qs: fillQs(k.gen, 6)},
       {h: 'Mixed', qs: (() => { const u = uniq(shuf([...fillQs(k.gen, 45), ...fillQs(knowns(B), 20), ...(k.olds?.length ? fillQs(weighted(k.olds), 25) : [])])); return u.length >= 30 ? u : shuf([...fillQs(k.gen, 45), ...fillQs(knowns(B), 20)]); })()}];
   }
@@ -3611,8 +3611,10 @@ function makeSheet(k, type, who) {
   const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig) || secs.some(c => (c.qs || []).slice(0, 20).some(x => x.fig && x.kind !== 'plot')), cols = figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
   let n = 0; const ans = [];
   const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? fmt(x.q) + tblHTML(x.tbl) : eqs(qText(x))}</span></div>`; };
+  // MP-1 (5 Dec 2026): a bridge pair is one question: its boxes and the fact they lead to share one number.
+  const pairCell = p => { n++; ans.push([n, p[p.length - 1], p.slice(0, -1)]); return `<div class="bq" data-n="${n}"><b>${n}</b><div class="pair">${p.map((x, i) => `<div class="${i < p.length - 1 ? 'known' : 'new'}"><span>${eqs(qText(x))}</span></div>`).join('')}</div></div>`; };
   const body = secs.map(s => `<div class="sect">${s.h ? `<div class="sec">${esc(s.h)}</div>` : ''}${s.tip ? `<div class="stip">${esc(s.tip)}</div>` : ''}` +
-    (s.pairs ? `<div class="sq" style="grid-template-columns:1fr 1fr">${s.pairs.map(p => `<div class="pair">${p.map((x, i) => cell(x, i < p.length - 1 ? 'known' : 'new')).join('')}</div>`).join('')}</div>`
+    (s.pairs ? `<div class="sq" style="grid-template-columns:1fr 1fr">${s.pairs.map(pairCell).join('')}</div>`
       : `<div class="sq${k.written ? ' tall' : ''}" style="grid-template-columns:repeat(${cols},1fr)">${s.qs.map(x => cell(x)).join('')}</div>`) + '</div>').join('');
   const title = k.name, sub = `${esc(STR[k.st].name)} · level ${lvNum(k)} (${k.id}) · ${SHEET_TYPES[type]}`;
   const page = `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>${esc(title)}</h2><div class="sub">${sub}</div></div><div>Name <span class="ln">${who ? esc(who) : ''}</span></div><div>Date <span class="ln sm"></span></div></div>
@@ -3626,7 +3628,7 @@ function makeSheet(k, type, who) {
   const lc = last(); if (lc && !lc.querySelector('.pair')) { const per = getComputedStyle(lc).gridTemplateColumns.split(' ').length; while (lastCells().length > per && lastCells().length % per) { const c = lastCells(); c[c.length - 1].remove(); } }
   const kept = pg.querySelectorAll('[data-n]').length; pg.querySelector('.tot').textContent = kept;
   const out = pg.outerHTML; m.remove();
-  const ansPage = `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>Answers: ${esc(title)}</h2><div class="sub">${sub}${who ? ' · ' + esc(who) : ''}</div></div></div><div class="ans">${ans.slice(0, kept).map(([i, x]) => `<span><b>${i}.</b> ${ansHTML(x)}${x.fig?.far ? ' (diagram far from true size)' : ''}</span>`).join('')}</div></div>`;
+  const ansPage = `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>Answers: ${esc(title)}</h2><div class="sub">${sub}${who ? ' · ' + esc(who) : ''}</div></div></div><div class="ans">${ans.slice(0, kept).map(([i, x, kn]) => `<span><b>${i}.</b> ${kn ? kn.map(ansHTML).join(', ') + ' → ' : ''}${ansHTML(x)}${x.fig?.far ? ' (diagram far from true size)' : ''}</span>`).join('')}</div></div>`;
   return {page: out, ans: ansPage, n: kept, title};
 }
 function sheetSrc() {
