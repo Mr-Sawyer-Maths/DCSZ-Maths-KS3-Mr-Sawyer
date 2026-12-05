@@ -65,6 +65,34 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .seg.tiers{display:flex}.seg.tiers button{flex:1 1 0;padding:7px 4px}
 .card.ask{border-color:var(--warn)}
 .frhow{margin:10px 0 0;padding:10px 12px;border:2px solid var(--accent);border-radius:12px;font-size:15px}.frhow ol{margin:6px 0 0;padding-left:22px}.frhow li{margin:3px 0}
+/* the Number line (5 Dec 2026): the line is the same length on every question, so it's proportion, not pixels */
+.nlw{max-width:600px;margin:0 auto;padding:0 34px}
+.nl{position:relative;height:124px;margin-top:-6px;touch-action:none;-webkit-user-select:none;user-select:none}.nl.sm{height:96px}
+.nlplace{cursor:pointer}.nlplace:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.nlbar{position:absolute;left:0;right:0;top:52px;height:3px;background:var(--ink);border-radius:2px}
+.nlend{position:absolute;top:42px;width:3px;height:23px;margin-left:-1.5px;background:var(--ink)}
+.nlel,.nlml{position:absolute;top:68px;transform:translateX(-50%);font-size:15px;font-weight:600;white-space:nowrap;line-height:1.1}
+.nlml{color:var(--muted);font-weight:500}
+.nlmid{position:absolute;top:46px;width:2px;height:15px;margin-left:-1px;background:var(--muted);opacity:.5}.nlmid.on{opacity:1}
+.nlpt{position:absolute;top:45px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:var(--accent);border:2px solid var(--panel)}
+.nlyou{position:absolute;top:40px;height:46px;border-left:3px dashed var(--w);margin-left:-1.5px}
+.nltrue{position:absolute;top:19px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:var(--accent);animation:nldrop .5s ease-out;pointer-events:none}
+.nltrue b{font-size:16px;white-space:nowrap;line-height:1.1}.nltrue::after{content:'';border:7px solid transparent;border-top:11px solid var(--accent);border-bottom:0;margin-top:2px}
+.nl.sm .nltrue b{font-size:14px}
+@keyframes nldrop{from{transform:translate(-50%,-14px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+@media (prefers-reduced-motion:reduce){.nltrue{animation:none}}
+.nlmk{position:absolute;top:24px;bottom:0;width:0;pointer-events:none}.nlmk[hidden]{display:none}
+.nlmk::before{content:'';position:absolute;left:-1.5px;top:0;height:76px;border-left:3px solid var(--w)}
+.nlmk i{position:absolute;left:-14px;top:70px;width:28px;height:28px;border-radius:50%;background:var(--w);border:3px solid var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.nlq{font-size:32px;font-weight:700;text-align:center;margin:0 0 2px;line-height:1.2}
+.nlbtns{justify-content:center;margin:8px 0}.nlbtns .btn{min-width:56px;font-size:19px}
+.nlopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:12px auto}.nlopts .btn{font-size:22px}
+.nlnear{margin:8px 0 0;text-align:center;font-size:17px}.nlqs{font-size:22px;font-weight:700}
+.nlwhy{max-width:520px;margin:6px auto 10px;font-size:15px}
+.seg.nlt button{font-size:14px;padding:7px 2px}.nlrounds{margin:8px 0}.nlrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.nlrow.lock b{color:var(--muted)}
+.nlclimb{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:4px 0 8px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.05;margin:0 1px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
 </style>
 </head>
 <body>
@@ -335,7 +363,7 @@ body:has(.xl-bar){padding-bottom:84px}
 /* ============================================================================
    MATHS GAMES  ·  one file, no server. Progress is saved in this browser only.
    Started 22 Nov 2026 (Matt): the games area of the student site. The race moved here from Maths Practice;
-   the guessing games are in claude/guessing-games-brief.md: the Angle guesser (23 Nov 2026), then Number line and Equation hunt.
+   the guessing games are in claude/guessing-games-brief.md: the Angle guesser (23 Nov 2026), the Number line (5 Dec 2026), then Equation hunt.
    If Maths Practice has been used in this browser (same site, so the same storage), the race reads its levels and
    typed times to set "my level" and where a first-time racer starts. It only reads them; it never changes them.
    ============================================================================ */
@@ -390,19 +418,23 @@ function fDone(f) { if (f.easy) return true; const r = P?.skills?.[f.id]; return
 const nextUp = op => real(op).find(f => !fDone(f));
 
 // ---------- saved data ----------
-/* mathsGames.v1 = {v: 1, race, rset, ang}
+/* mathsGames.v1 = {v: 1, race, rset, ang, nl}
    race: {st, best: {car index: {secs, right, slips, d, won}}, fr: {questions: best secs}}; missing = never raced.
      Copied once from Maths Practice's S.race (the race lived there 16-22 Nov 2026) if this page has none.
    rset: the facts in a race: ops (any of A S M D; default ['M']), scope ('level' | 'all' | 'pick'), fam (ids for 'pick').
    ang (Angle guesser, added 23 Nov 2026; missing = never played): {tier, daily: {date: {t, g: [guesses]}},
      today: {'tier|date': {a: [guesses], fin}} (kept two weeks), best: {tier: points}, played: {tier: rounds finished}}.
+   nl (Number line, added 5 Dec 2026; missing = never played): {tier, daily: {date: {v, lo, hi, g: [guesses]}},
+     today: {'tier|date': {a: [answers], fin}} (today's climb, kept two weeks), best: {'tier|round' or 'tier|climb': points},
+     played: {same keys: goes finished}, open: {tier: rounds open, 1-4}}. Answers are numbers on the line (place, read),
+     or 0/1 for A/B (nearer its end).
    Each later guessing game gets its own object here, the same way. */
 const KEY = 'mathsGames.v1';
 /* log (23 Nov 2026): the games record, one entry per game played, in the same shape as Maths Challenges' record so the
    landing page can show them together (see README, "Records"): {t: ms, d, id: game id, nm: words, ok: true won or finished |
    false lost or stopped early, res: words shown, secs, sc: right, n: questions, slips, fx: which facts or settings}. Last 400 kept.
    logFrom: the day the record started on this device. */
-const fresh = () => ({v: 1, race: null, rset: {ops: ['M'], scope: null, fam: []}, ang: null, log: []});
+const fresh = () => ({v: 1, race: null, rset: {ops: ['M'], scope: null, fam: []}, ang: null, nl: null, log: []});
 let G; try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { G = fresh(); }
 if (!G.race && P?.race?.best) G.race = {st: P.race.st || 0, best: P.race.best, fr: P.race.fr || {}};
 G.rset = Object.assign(fresh().rset, G.rset || {});
@@ -879,14 +911,503 @@ function angDailyHTML() {
 const angHTML = () => ({menu: angMenuHTML, q: angRoundHTML, rev: angRoundHTML, done: angDoneHTML, daily: angDailyHTML})[V.a.ph]();
 async function gCopy() {
   const el = $('#gline'); if (!el) return;
-  if (await copyText(el.textContent)) { V.a.copied = true; render(); }
+  if (await copyText(el.textContent)) { (V.view === 'numline' ? V.n : V.a).copied = true; render(); }
+}
+
+// ---------- the Number line ----------
+/* Built 5 Dec 2026 (FG-10). The design is in claude/guessing-games-brief.md, section 4, agreed with Matt on 30 Nov 2026.
+   Four tiers, each a run of 4 rounds getting harder. A round is 10 items: 7 "place it" (drag a marker to where the number
+   goes, then Done), 2 "read it" (type the number at the dot; in Fractions, pick from 4) and 1 "which is nearer its end?".
+   Only the ends are labelled. A faint middle tick shows on the first two items of round 1 and on the first two lines
+   that don't start at 0. Scored by bands of how far off, as a percent of the line's length; a round is out of 150.
+   Finishing a round (any score) opens the next. Today's climb, one per tier: 10 items from round 1 up to round 4, the same
+   for everyone today; one go counts, saved as it is played. Today's number (Angledle-style): a dot on a line, six guesses
+   at its value, each told its band and whether to go bigger or smaller.
+   NEVER change the round makers, nlClimb, nlOne or the seed strings once students have played (see the shared pieces). */
+const NL = {round: 10, guesses: 6};
+const NL_BANDS = [
+  {max: 1, pts: 15, word: 'Bullseye', em: '🎯'},
+  {max: 2.5, pts: 10, word: 'So close', em: '🟪'},
+  {max: 5, pts: 5, word: 'Hot', em: '🟧'},
+  {max: 10, pts: 1, word: 'Warm', em: '🟨'},
+  {max: Infinity, pts: 0, word: 'Cold', em: '⬜'}];
+const NL_MAX = NL.round * NL_BANDS[0].pts;
+const nlBand = pct => bandOf(pct, NL_BANDS);
+const NL_TIERS = [
+  {id: 'whole', name: 'Whole numbers', tab: 'Whole', say: 'Whole numbers, with the lines getting bigger round by round.', rounds: [
+    {nm: 'Small lines', say: '0 to 10, 0 to 20 and 0 to 100.'},
+    {nm: 'Ten times bigger', say: '0 to 100 and 0 to 1,000, with 0 to 200 and 0 to 500.'},
+    {nm: 'Thousands', say: 'Up to 100,000, and lines that start at 1,000.'},
+    {nm: 'Windows and giants', say: 'Lines that start part-way, up to millions, and one billion.'}]},
+  {id: 'neg', name: 'Negatives and awkward starts', tab: 'Negatives', say: 'Lines that cross zero, and lines that start at awkward numbers.', rounds: [
+    {nm: 'Across zero', say: '−10 to 10, −20 to 20 and −20 to 0.'},
+    {nm: 'Lopsided lines', say: 'Lines like −20 to 5, where zero isn\'t in the middle.'},
+    {nm: 'Awkward starts', say: 'Lines like 3,650 to 4,050.'},
+    {nm: 'Both at once', say: 'Awkward lines with negatives, like −340 to 60.'}]},
+  {id: 'dec', name: 'Decimals', tab: 'Decimals', say: 'Tenths and hundredths, then lines zoomed right in.', rounds: [
+    {nm: 'Tenths', say: '0 to 1 and 0 to 10.'},
+    {nm: 'Ten times smaller', say: '0 to 1 and 0 to 0.1, with hundredths.'},
+    {nm: 'Zoomed in', say: 'Lines like 2.3 to 2.4.'},
+    {nm: 'Awkward decimals', say: 'Lines like −1 to 1 and 1.85 to 2.05.'}]},
+  {id: 'frac', name: 'Fractions', tab: 'Fractions', say: 'Fractions on 0 to 1, then past 1, then lines that start part-way.', rounds: [
+    {nm: 'Simple fractions', say: 'Thirds, quarters, fifths and sixths on 0 to 1.'},
+    {nm: 'Close together', say: 'Sixths, eighths, tenths and twelfths.'},
+    {nm: 'Past 1', say: '0 to 2 and 0 to 5, with improper fractions and mixed numbers.'},
+    {nm: 'Windows', say: 'Lines like ½ to 1, 1 to 2 and −1 to 1.'}]}];
+const NL_T = Object.fromEntries(NL_TIERS.map(t => [t.id, t]));
+
+// Fractions: [numerator, denominator], always in lowest terms with a positive denominator.
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const Q = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return [n / g, d / g]; };
+const qv = q => q[0] / q[1];
+const qsub = (a, b) => Q(a[0] * b[1] - b[0] * a[1], a[1] * b[1]);
+const qmid = (a, b) => Q(a[0] * b[1] + b[0] * a[1], 2 * a[1] * b[1]);
+const VULG = {'1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '2/5': '⅖', '3/5': '⅗', '4/5': '⅘', '1/6': '⅙', '5/6': '⅚', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞'};
+// In words (sentences, the result table): −⅔, 5/3, 1⅔, 2 5/12. imp: keep an improper fraction as it is.
+function qTxt(q, imp) {
+  const [n, d] = q, s = n < 0 ? '−' : '', a = Math.abs(n);
+  if (d === 1) return s + a;
+  if (imp || a < d) { const k = a + '/' + d; return s + (a < d && VULG[k] || k); }
+  const k = (a % d) + '/' + d; return s + Math.floor(a / d) + (VULG[k] || ' ' + k);
+}
+// On screen: stacked fractions.
+function qHTML(q, imp) {
+  const [n, d] = q, s = n < 0 ? '−' : '', a = Math.abs(n), fr = (x, y) => `<span class="frac"><span>${x}</span><span>${y}</span></span>`;
+  if (d === 1) return s + a;
+  return s + (imp || a < d ? fr(a, d) : Math.floor(a / d) + fr(a % d, d));
+}
+// Numbers in words: 36,789 · −215 · 0.38
+function nTxt(x) {
+  x = +(+x).toFixed(6); const s = x < 0 ? '−' : '', [i, f] = String(Math.abs(x)).split('.');
+  return s + Number(i).toLocaleString('en-GB') + (f ? '.' + f : '');
+}
+// An item: k 'place' | 'read' | 'near'; the line lo to hi and the value v (numbers). Fractions also keep q: {lo, hi, v}.
+const mk = (k, lo, hi, v, o = {}) => Object.assign({k, lo, hi, v}, o);
+const mkq = (k, lo, hi, v, o = {}) => Object.assign({k, lo: qv(lo), hi: qv(hi), v: qv(v), fr: true, q: {lo, hi, v}}, o);
+// A label: x is 'lo', 'hi', 'v' or 'mid'; html for the stacked fractions on screen.
+function nlLab(it, x, html) {
+  if (it.labs && it.labs[x]) return it.labs[x];
+  if (it.fr) { const q = x === 'mid' ? qmid(it.q.lo, it.q.hi) : it.q[x]; return (html ? qHTML : qTxt)(q, x === 'v' && it.imp); }
+  return nTxt(x === 'mid' ? (it.lo + it.hi) / 2 : it[x]);
+}
+// Never on a benchmark (an end or the middle) in a scored item.
+const nlBench = p => p < .03 || p > .97 || Math.abs(p - .5) < .03;
+const nlKey = (lo, hi, v) => +lo.toFixed(6) + '|' + +hi.toFixed(6) + '|' + +v.toFixed(6);
+// A value: a multiple of step from lo, strictly inside the line, not a benchmark, not used already in this round.
+function pv(rng, lo, hi, step, S, ok) {
+  const n = Math.round((hi - lo) / step);
+  for (let t = 0; t < 500; t++) {
+    const v = +(lo + rng.i(1, n - 1) * step).toFixed(6), p = (v - lo) / (hi - lo);
+    if (nlBench(p) || S.has(nlKey(lo, hi, v)) || (ok && !ok(v))) continue;
+    S.add(nlKey(lo, hi, v)); return v;
+  }
+  throw new Error('Number line: no value on ' + lo + ' to ' + hi);
+}
+// A fraction with one of these denominators (in lowest terms), strictly inside the line, not a benchmark, not used.
+function nlFracs(lo, hi, dens) {
+  const out = [], seen = new Set();
+  dens.forEach(d => { for (let n = Math.ceil(qv(lo) * d); n <= Math.floor(qv(hi) * d); n++) { const q = Q(n, d), p = (qv(q) - qv(lo)) / (qv(hi) - qv(lo)), k = q.join('/');
+    if (q[1] === d && !nlBench(p) && !seen.has(k)) { seen.add(k); out.push(q); } } });
+  return out;
+}
+function pq(rng, lo, hi, dens, S, ok) {
+  const c = nlFracs(lo, hi, dens).filter(q => !S.has(nlKey(qv(lo), qv(hi), qv(q))) && (!ok || ok(q)));
+  if (!c.length) throw new Error('Number line: no fraction on ' + lo + ' to ' + hi);
+  const q = c[rng.i(0, c.length - 1)]; S.add(nlKey(qv(lo), qv(hi), qv(q))); return q;
+}
+// Four choices for reading a fraction: the answer and three of the six nearest others, smallest first.
+function nlChoices(rng, it, dens) {
+  const near = nlFracs(it.q.lo, it.q.hi, dens).filter(q => qv(q) !== it.v).sort((a, b) => Math.abs(qv(a) - it.v) - Math.abs(qv(b) - it.v)).slice(0, 6);
+  it.opts = shuffled(near, rng).slice(0, 3).concat([it.q.v]).sort((a, b) => qv(a) - qv(b)); return it;
+}
+// How far from its nearer end, as a share of the line.
+const endOff = it => Math.min(it.v - it.lo, it.hi - it.v) / (it.hi - it.lo);
+// "Which is nearer its end?": two numbers on lines, never close to a tie.
+function nlNear(rng, ga, gb) {
+  for (let t = 0; t < 200; t++) { const a = ga(), b = gb(); if (Math.abs(endOff(a) - endOff(b)) >= .04) return {k: 'near', a, b, ans: endOff(a) < endOff(b) ? 0 : 1, lo: 0, hi: 1, v: 0}; }
+  throw new Error('Number line: no pair');
+}
+// Places on a line in a pair or chain: shown one after another; the last one's reveal says what stayed the same.
+const nlChain = (items, S, say) => items.map((it, k) => { S.add(nlKey(it.lo, it.hi, it.v)); return Object.assign(it, {cn: k + 1}, k === items.length - 1 ? {say} : {}); });
+const twoDig = (rng, lo, hi) => { let x; do x = rng.i(lo, hi); while (x % 10 === 0 || Math.abs(x - 50) <= 3); return x; };
+const shareWords = p => { const h = Math.round(p * 100); return h % 10 ? `${h} hundredths` : `${h / 10} tenth${h === 10 ? '' : 's'}`; };
+const sameSpot = (p, way) => `Same spot every time, ${shareWords(p)} of the way along. The number and the line both got ten times ${way}.`;
+
+/* The round makers: (round 0-3, rng, used) -> a list of units (a unit is one item, or a chain kept together), shuffled into
+   the round; .tail goes at the end. Each round: 7 place, 2 read, 1 near. */
+function nlWhole(r, rng, S) {
+  const P = (lo, hi, st = 1, ok) => [mk('place', lo, hi, pv(rng, lo, hi, st, S, ok))], Rd = (lo, hi, st = 1) => [mk('read', lo, hi, pv(rng, lo, hi, st, S))];
+  const one = (lo, hi, st = 1) => () => mk('place', lo, hi, pv(rng, lo, hi, st, new Set()));
+  if (r === 0) {
+    let a, b;   // reversed digits, like 38 and 83 (Burns)
+    const ab = () => { do { a = rng.i(1, 9); b = rng.i(1, 9); } while (a === b || a === 5 || b === 5); return mk('place', 0, 100, 10 * a + b); };
+    return [P(0, 10), P(0, 10), P(0, 20), P(0, 20), P(0, 100, 1, v => v % 10 > 0), P(0, 100, 1, v => v % 10 > 0), P(0, 100), Rd(0, 20), Rd(0, 100),
+      [nlNear(rng, ab, () => mk('place', 0, 100, 10 * b + a))]];
+  }
+  if (r === 1) {
+    let x; do x = twoDig(rng, 31, 88); while (x >= 46 && x <= 54);
+    return [nlChain([mk('place', 0, 100, x), mk('place', 0, 1000, 10 * x), mk('place', 0, 1000, x)], S, `${x} on 0 to 1,000 sits ten times nearer 0 than ${x} on 0 to 100: the line got ten times bigger, but the number didn't.`),
+      P(0, 200), P(0, 500), P(0, 1000, 10), P(0, 100), Rd(0, 200, 5), Rd(0, 1000, 10), [nlNear(rng, one(0, 100), one(0, 1000, 10))]];
+  }
+  if (r === 2) {
+    const x = twoDig(rng, 12, 88);
+    return [nlChain([mk('place', 0, 1000, 10 * x), mk('place', 0, 10000, 100 * x), mk('place', 0, 100000, 1000 * x)], S, sameSpot(x / 100, 'bigger')),
+      P(0, 5000, 10), P(0, 10000), P(1000, 2000), P(0, 100000, 100), Rd(0, 5000, 50), Rd(1000, 2000, 10), [nlNear(rng, one(0, 5000, 50), one(1000, 2000, 10))]];
+  }
+  const u = [P(200, 300), P(30000, 40000), P(1e6, 2e6, 1000), P(0, 1e6, 1000), P(4000, 5000), P(700, 800), Rd(30000, 40000, 100), Rd(1e6, 2e6, 10000),
+    [nlNear(rng, one(200, 300), one(30000, 40000, 100))]];
+  u.tail = [mk('place', 0, 1e9, 1e6, {tw: true, labs: {lo: '0', hi: '1 billion', v: '1 million', mid: 'half a billion'}})];
+  return u;
+}
+// Awkward lines: a start that isn't a multiple of the length (3,650 to 4,050), and with negatives (−340 to 60).
+function nlAwk(rng, neg) {
+  if (!neg) { const r = [40, 50, 60, 80, 120, 200, 400][rng.i(0, 6)]; let lo;
+    do lo = r >= 200 ? 50 * rng.i(20, 100) : 5 * rng.i(10, 600); while (lo % r === 0); return [lo, lo + r]; }
+  const r = [80, 100, 120, 200, 400][rng.i(0, 4)]; let lo;
+  do lo = -(r >= 200 ? 10 * rng.i(2, 150) : 5 * rng.i(4, 300)); while (lo % r === 0 || lo + r === 0 || lo === -r / 2); return [lo, lo + r];
+}
+function nlNeg(r, rng, S) {
+  const P = (lo, hi, st = 1) => [mk('place', lo, hi, pv(rng, lo, hi, st, S))], Rd = (lo, hi, st = 1) => [mk('read', lo, hi, pv(rng, lo, hi, st, S))];
+  const one = (lo, hi, st = 1) => () => mk('place', lo, hi, pv(rng, lo, hi, st, new Set()));
+  if (r === 0) return [P(-10, 10), P(-10, 10), P(-10, 10), P(-20, 20), P(-20, 20), P(-20, 0), P(-20, 0), Rd(-10, 10), Rd(-20, 0), [nlNear(rng, one(-10, 10), one(-10, 10))]];
+  if (r === 1) {
+    const k = [2, 3, 4, 6, 7, 8][rng.i(0, 5)] * (rng.f() < .6 ? -1 : 1);
+    return [nlChain([mk('place', -10, 10, k), mk('place', -100, 100, 10 * k), mk('place', -1000, 1000, 100 * k)], S, sameSpot((k + 10) / 20, 'bigger')),
+      P(-20, 5), P(-50, 50), P(-100, 0), P(-30, 10), Rd(-50, 50, 5), Rd(-20, 5), [nlNear(rng, one(-20, 5), one(-50, 50))]];
+  }
+  const lines = [r === 2 ? [3650, 4050] : [-340, 60]]; while (lines.length < 11) lines.push(nlAwk(rng, r === 3));
+  const st = ([lo, hi]) => hi - lo >= 200 && r === 3 ? 5 : 1, rst = ([lo, hi]) => (hi - lo) >= 200 ? 5 : 2;
+  return lines.slice(0, 7).map(l => P(l[0], l[1], st(l))).concat([Rd(lines[7][0], lines[7][1], rst(lines[7])), Rd(lines[8][0], lines[8][1], rst(lines[8])),
+    [nlNear(rng, one(lines[9][0], lines[9][1]), one(lines[10][0], lines[10][1]))]]);
+}
+function nlDecAwk(rng) {
+  const r = [0.2, 0.4, 0.5, 0.8, 1.2, 2][rng.i(0, 5)], st = {0.2: .01, 0.4: .01, 0.5: .01, 0.8: .02, 1.2: .02, 2: .05}[r];
+  let lo; do lo = rng.f() < .35 ? -0.05 * rng.i(1, Math.round(r / .05) - 1) : 0.05 * rng.i(1, 160); while (Math.abs(lo / r - Math.round(lo / r)) < 1e-9 || Math.abs(lo + r / 2) < 1e-9);
+  lo = +lo.toFixed(2); return [lo, +(lo + r).toFixed(2), st];
+}
+function nlDec(r, rng, S) {
+  const P = (lo, hi, st, ok) => [mk('place', lo, hi, pv(rng, lo, hi, st, S, ok))], Rd = (lo, hi, st) => [mk('read', lo, hi, pv(rng, lo, hi, st, S))];
+  const one = (lo, hi, st) => () => mk('place', lo, hi, pv(rng, lo, hi, st, new Set()));
+  const notWhole = v => Math.abs(v - Math.round(v)) > 1e-9;
+  if (r === 0) return [P(0, 1, .1), P(0, 1, .1), P(0, 1, .05, v => Math.round(v * 100) % 10 === 5), P(0, 10, .1, notWhole), P(0, 10, .1, notWhole), P(0, 10, .1, notWhole), P(0, 10, .1, notWhole),
+    Rd(0, 1, .1), Rd(0, 10, .1), [nlNear(rng, one(0, 1, .1), one(0, 1, .1))]];
+  if (r === 1) {
+    const x = twoDig(rng, 12, 88);
+    return [nlChain([mk('place', 0, 100, x), mk('place', 0, 10, x / 10), mk('place', 0, 1, x / 100)], S, sameSpot(x / 100, 'smaller')),
+      P(0, .1, .005), P(0, .1, .005), P(0, 1, .01, v => v < .1), P(0, 1, .01, v => v > .1), Rd(0, 1, .05), Rd(0, .1, .01), [nlNear(rng, one(0, 1, .01), one(0, .1, .005))]];
+  }
+  if (r === 2) {
+    const w = rng.i(1, 8), d = [4, 6, 7, 8, 9][rng.i(0, 4)];
+    const tw = () => { const a = rng.i(0, 9), b = rng.i(0, 8), lo = +(a + b / 10).toFixed(1); return [lo, +(lo + .1).toFixed(1)]; };
+    const zb = rng.i(1, 8) / 10, L = [tw(), [zb, +(zb + .1).toFixed(1)], tw(), tw(), tw(), tw()], U = [rng.i(1, 9)], U2 = rng.i(1, 9);
+    return [nlChain([mk('place', w, w + 1, +(w + d / 100).toFixed(2)), mk('place', w, w + 1, +(w + d / 10).toFixed(1))], S,
+      `${w}.0${d} is only 0.0${d} past ${w}, right next to it. ${w}.${d} is ${d} tenths of the way along. The 0 makes the difference.`),
+      P(L[0][0], L[0][1], .01), P(L[1][0], L[1][1], .01), P(L[2][0], L[2][1], .01), P(L[3][0], L[3][1], .01), P(U[0], U[0] + 1, .01, v => Math.abs(v - w - d / 100) > 1e-9),
+      Rd(L[4][0], L[4][1], .01), Rd(U2, U2 + 1, .05), [nlNear(rng, one(L[5][0], L[5][1], .01), one(U2 === 9 ? 1 : U2 + 1, U2 === 9 ? 2 : U2 + 2, .01))]];
+  }
+  const lines = [[-1, 1, .05]]; while (lines.length < 11) lines.push(nlDecAwk(rng));
+  return lines.slice(0, 7).map(l => P(...l)).concat([Rd(...lines[7]), Rd(...lines[8]), [nlNear(rng, one(...lines[9]), one(...lines[10]))]]);
+}
+function nlFrac(r, rng, S) {
+  const z = Q(0), o = Q(1), P = (lo, hi, dens, imp) => [mkq('place', lo, hi, pq(rng, lo, hi, dens, S), {imp})];
+  const Rd = (lo, hi, dens, imp) => [nlChoices(rng, mkq('read', lo, hi, pq(rng, lo, hi, dens, S), {imp}), dens)];
+  const one = (lo, hi, dens, imp) => () => mkq('place', lo, hi, pq(rng, lo, hi, dens, new Set()), {imp});
+  if (r === 0) { const D = [3, 4, 5, 6];
+    return [P(z, o, D), P(z, o, D), P(z, o, D), P(z, o, D), P(z, o, D), P(z, o, D), P(z, o, D), Rd(z, o, D), Rd(z, o, D),
+      [nlNear(rng, () => mkq('place', z, o, pq(rng, z, Q(1, 2), D, new Set())), () => mkq('place', z, o, pq(rng, Q(1, 2), o, D, new Set())))]]; }
+  if (r === 1) { const D = [6, 8, 10, 12], pr = [[[3, 5], [5, 8]], [[2, 3], [5, 8]], [[3, 4], [7, 10]], [[5, 6], [7, 8]], [[2, 5], [3, 8]], [[1, 3], [3, 8]]][rng.i(0, 5)];
+    const [a, b] = pr, L = a[1] * b[1] / gcd(a[1], b[1]);
+    return [nlChain([mkq('place', z, o, a), mkq('place', z, o, b)], S, `${qTxt(a)} and ${qTxt(b)} are close together: ${qTxt(a)} is ${a[0] * L / a[1]}/${L} and ${qTxt(b)} is ${b[0] * L / b[1]}/${L}.`),
+      P(z, o, D), P(z, o, D), P(z, o, D), P(z, o, D), P(z, o, D), Rd(z, o, D), Rd(z, o, D),
+      [nlNear(rng, () => { const d = [6, 8, 10, 12][rng.i(0, 3)]; return mkq('place', z, o, rng.f() < .5 ? Q(1, d) : Q(d - 1, d)); }, () => { const d = [6, 8, 10, 12][rng.i(0, 3)]; return mkq('place', z, o, Q(d - 1, d)); })]]; }
+  if (r === 2) { const two = Q(2), three = Q(3), five = Q(5), D = [2, 3, 4, 5], past1 = q => qv(q) > 1;   // all past 1
+    const P = (lo, hi, dens, imp) => [mkq('place', lo, hi, pq(rng, lo, hi, dens, S, past1), {imp})];
+    const Rd = (lo, hi, dens, imp) => [nlChoices(rng, mkq('read', lo, hi, pq(rng, lo, hi, dens, S, past1), {imp}), dens)];
+    const one = (lo, hi, dens, imp) => () => mkq('place', lo, hi, pq(rng, lo, hi, dens, new Set(), past1), {imp});
+    return [P(z, two, D, true), P(z, two, D, true), P(z, two, D, true), P(z, three, [2, 3, 4], true), P(z, five, D), P(z, five, D), P(z, five, D),
+      Rd(z, two, D, true), Rd(z, five, D), [nlNear(rng, one(z, two, D, true), one(z, five, D))]]; }
+  const h = Q(1, 2), m1 = Q(-1), two = Q(2), t1 = Q(1, 3), t2 = Q(2, 3), DW = [6, 8, 10, 12], D12 = [3, 4, 5, 8], DN = [3, 4, 5], DT = [12, 9];
+  return [P(h, o, DW), P(h, o, DW), P(o, two, D12), P(o, two, D12), P(m1, o, DN), P(m1, o, DN), P(t1, t2, DT),
+    Rd(h, o, DW), Rd(m1, o, DN), [nlNear(rng, one(h, o, DW), one(o, two, D12))]];
+}
+const NL_MAKE = {whole: nlWhole, neg: nlNeg, dec: nlDec, frac: nlFrac};
+function nlBuild(seed, tier, r) {
+  const rng = seeded(seed), u = NL_MAKE[tier](r, rng, new Set());
+  return shuffled(u, rng).flat().concat(u.tail || []);
+}
+// The faint middle tick: the first two items of a round 1 (or a climb), and the first two lines that don't start at 0.
+function nlMids(items, first) { let n = 0; items.forEach((it, k) => { if (it.k === 'near') return; if ((first && k < 2) || (it.lo !== 0 && n++ < 2)) it.mid = true; }); return items; }
+const nlRound = (seed, tier, r) => nlMids(nlBuild(seed, tier, r), r === 0);
+// Today's climb: from each round's own seeded round, 2 + 3 + 3 + 2 items (7 place, 2 read, 1 near), no chains.
+const NL_CLIMB = [[0, {place: 2}], [1, {place: 1, read: 1, near: 1}], [2, {place: 2, read: 1}], [3, {place: 2}]];
+function nlClimb(tier, d) {
+  const out = [];
+  NL_CLIMB.forEach(([r, want]) => {
+    const its = nlBuild(`numline|climb|${tier}|${d}|${r}`, tier, r), tw = its.find(x => x.tw);
+    ['place', 'read', 'near'].forEach(k => { if (!want[k]) return;
+      out.push(...its.filter(x => x.k === k && !x.cn && !x.tw).slice(0, want[k] - (k === 'place' && tw ? 1 : 0)));
+      if (k === 'place' && tw) out.push(tw); });
+  });
+  return nlMids(out, true);
+}
+const nlTodaySeed = (tier, d) => `numline|climb|${tier}|${d}`;
+// Today's number: a dot on a line from the typed tiers (not round 1 of whole numbers, not fractions).
+const NL_DAILY = [['whole', 1], ['whole', 2], ['whole', 3], ['neg', 1], ['neg', 2], ['neg', 3], ['dec', 0], ['dec', 1], ['dec', 2], ['dec', 3]];
+function nlOne(seed) {
+  const rng = seeded(seed), [t, r] = NL_DAILY[rng.i(0, NL_DAILY.length - 1)];
+  return Object.assign({}, nlBuild(seed + '|' + t + '|' + r, t, r).find(x => x.k === 'read'), {mid: false});
+}
+const nlDailyItem = d => nlOne('numline|daily|' + d);
+
+// Scoring: how far off as a percent of the line (to 4 places, so the band edges are exact); near: right 15, wrong 0.
+const nlPct = (it, a) => Math.round(Math.abs(a - it.v) / (it.hi - it.lo) * 1e6) / 1e4;
+const nlPts = (it, a) => it.k === 'near' ? (a === it.ans ? NL_BANDS[0].pts : 0) : nlBand(nlPct(it, a)).pts;
+const nlEm = (it, a) => it.k === 'near' ? (a === it.ans ? NL_BANDS[0].em : NL_BANDS[4].em) : nlBand(nlPct(it, a)).em;
+const nlScore = (items, ans) => ans.reduce((s, a, k) => s + nlPts(items[k], a), 0);
+const pctTxt = p => p < .05 ? 'spot on' : (p < 10 ? +p.toFixed(1) : Math.round(p)) + '% of the line off';
+
+// The reveal's reason, in the step-by-step style Matt wants (brief, section 4).
+const niceStep = s => { const m = s / Math.pow(10, Math.floor(Math.log10(s) + 1e-9)); return [1, 2, 5].some(x => Math.abs(m - x) < 1e-6); };
+function nlWhy(it) {
+  if (it.k === 'near') return nlWhyNear(it);
+  if (it.tw) return 'A million is a thousandth of a billion: so close to 0 you can hardly see the gap.';
+  const say = it.say ? ' ' + it.say : '';
+  if (it.fr) return nlWhyQ(it) + say;
+  const {lo, hi, v} = it, w = hi - lo, mid = (lo + hi) / 2, up = v > mid, T = nTxt;
+  if (it.k === 'read') return `The middle is ${T(mid)}. The dot is ${up ? 'right' : 'left'} of it, so it's ${up ? 'more' : 'less'} than ${T(mid)}: it's ${T(v)}.`;
+  let s = `${T(v)} is ${up ? 'more' : 'less'} than ${T(mid)}, the middle, so it's ${up ? 'past' : 'before'} halfway`;
+  const dl = v - lo, dh = hi - v, e = Math.min(dl, dh) / w, step = w / 10, k = dl / step, onTick = Math.abs(k - Math.round(k)) < 1e-6;
+  const fromEnd = `${T(Math.min(dl, dh))} ${dl < dh ? 'past ' + T(lo) : 'short of ' + T(hi)}`;
+  if (e <= .1) s += `: only ${fromEnd}`;
+  else if (e <= .2) s += `; it's ${fromEnd}`;
+  else if (onTick && step >= 1 && niceStep(step)) s += `: ${fromEnd}`;
+  else if (onTick && step < 1 && Math.abs(Math.log10(step) - Math.round(Math.log10(step))) < 1e-9) s += `: ${Math.round(k)} of the 10 ${{'-1': 'tenths', '-2': 'hundredths', '-3': 'thousandths'}[Math.round(Math.log10(step))] || 'steps'} along`;
+  else if (niceStep(step)) { const t = lo + Math.round(k) * step; s += Math.abs(t - mid) < 1e-9 ? `; it's just ${up ? 'past' : 'before'} the middle` : `; it's nearer ${T(t)}`; }
+  else s += `; it's ${T(Math.abs(v - mid))} ${up ? 'past' : 'before'} the middle`;
+  return s + '.' + say;
+}
+function nlWhyQ(it) {
+  const {lo, hi, v} = it.q, mid = qmid(lo, hi), up = qv(v) > qv(mid), M = qTxt(mid), tv = nlLab(it, 'v');
+  let s;
+  if (it.k === 'read') s = `The middle is ${M}. The dot is ${up ? 'right' : 'left'} of it, so it's ${up ? 'more' : 'less'} than ${M}: it's ${tv}.`;
+  else { const mixed = it.imp && Math.abs(v[0]) > v[1]; s = (mixed ? `${tv} is ${qTxt(v)}. ` : '') + `${mixed ? qTxt(v) : tv} is ${up ? 'more' : 'less'} than ${M}, the middle, so it's ${up ? 'past' : 'before'} halfway.`; }
+  const w = Math.floor(qv(v)), k = Math.round((qv(v) - w) * v[1]);
+  return s + ` Split ${nTxt(w)} to ${nTxt(w + 1)} into ${v[1]} equal parts: it's ${k} of them along.`;
+}
+function nlWhyNear(it) {
+  const same = Math.abs((it.a.hi - it.a.lo) - (it.b.hi - it.b.lo)) < 1e-9;
+  const one = x => { const dl = x.v - x.lo, dh = x.hi - x.v, lo = dl <= dh;
+    const d = x.fr ? qTxt(lo ? qsub(x.q.v, x.q.lo) : qsub(x.q.hi, x.q.v)) : nTxt(lo ? dl : dh);
+    return `${nlLab(x, 'v')} is ${d} from ${nlLab(x, lo ? 'lo' : 'hi')}${same ? '' : ` (${Math.round(endOff(x) * 100)}% of its line)`}`; };
+  const win = it.ans ? it.b : it.a;
+  return `${one(it.a)}; ${one(it.b)}. ${nlLab(win, 'v')} is nearer its end.`;
+}
+
+// Drawing the line in HTML, so fractions can stack. o: mid (the faint tick), midLab (label it), mark (the dot for reading),
+// you (a guess, dashed), truth (where it really is, with its label), place (the marker to drag), pos (the marker's place, 0-1).
+function nlLine(it, o = {}) {
+  const P = x => (Math.max(0, Math.min(1, (x - it.lo) / (it.hi - it.lo))) * 100).toFixed(3) + '%', out = ['<div class="nlbar"></div><i class="nlend" style="left:0"></i><i class="nlend" style="left:100%"></i>',
+    `<span class="nlel" style="left:0">${nlLab(it, 'lo', true)}</span><span class="nlel" style="left:100%">${nlLab(it, 'hi', true)}</span>`];
+  if (o.mid || o.midLab) out.push(`<i class="nlmid${o.midLab ? ' on' : ''}" style="left:50%"></i>${o.midLab ? `<span class="nlml" style="left:50%">${nlLab(it, 'mid', true)}</span>` : ''}`);
+  if (o.mark != null) out.push(`<i class="nlpt" style="left:${P(o.mark)}"></i>`);
+  if (o.you != null) out.push(`<i class="nlyou" style="left:${P(o.you)}"></i>`);
+  if (o.truth) out.push(`<span class="nltrue" style="left:${P(it.v)}"><b>${nlLab(it, 'v', true)}</b></span>`);
+  if (o.place) out.push(`<span class="nlmk" id="nlmk" style="left:${o.pos == null ? 50 : o.pos * 100}%"${o.pos == null ? ' hidden' : ''}><i></i></span>`);
+  return `<div class="nlw"><div class="nl${o.place ? ' nlplace' : ''}${o.sm ? ' sm' : ''}"${o.place ? ' role="slider" tabindex="0" aria-label="Where the number goes" aria-valuemin="0" aria-valuemax="100"' : ''}>${out.join('')}</div></div>`;
+}
+
+// Saved data for the Number line (G.nl): see the note on saved data above.
+function nlData() {
+  const N = G.nl = Object.assign({tier: 'whole', daily: {}, today: {}, best: {}, played: {}, open: {}}, G.nl || {});
+  const cut = dayOf(gClock() - 14 * 864e5);
+  Object.keys(N.today).forEach(k => { if (k.split('|')[1] < cut) delete N.today[k]; });   // today's climbs are kept two weeks
+  return N;
+}
+const nlOpen = tier => Math.min(4, Math.max(1, (G.nl && G.nl.open[tier]) || 1));
+const nlDSolved = (g, it) => g.some(x => nlPct(it, x) <= NL_BANDS[0].max);
+const nlDDone = (g, it) => g.length >= NL.guesses || nlDSolved(g, it);
+function nlStats() {
+  const N = nlData(), D = N.daily, done = d => D[d] && nlDDone(D[d].g, D[d]), days = Object.keys(D).filter(done).sort();
+  let cur = 0, d = gToday(); if (!done(d)) d = prevDay(d); while (done(d)) { cur++; d = prevDay(d); }
+  let best = 0, run = 0; days.forEach((x, i) => { run = i && prevDay(x) === days[i - 1] ? run + 1 : 1; best = Math.max(best, run); });
+  return {played: days.length, solved: days.filter(x => nlDSolved(D[x].g, D[x])).length, cur, best};
+}
+const nlRName = N => N.r === 'climb' ? 'climb' : 'round ' + (N.r + 1);
+const nlLine1 = N => {
+  if (N.ph === 'done') { const em = N.ans.map((a, k) => nlEm(N.items[k], a)).join(''), sc = nlScore(N.items, N.ans), tn = NL_T[N.tier].name;
+    return N.mode === 'today' ? `Number line ${dayLabel(N.key.split('|')[1])} · ${tn} climb · ${sc}/${NL_MAX} · ${em}` : `Number line · ${tn} ${nlRName(N)} practice · ${sc}/${NL_MAX} · ${em}`; }
+  const sol = nlDSolved(N.g, N.it), em = N.g.map(g => nlBand(nlPct(N.it, g)).em).join('');
+  return `Number line ${N.mode === 'today' ? dayLabel(N.date) : 'practice'} · ${sol ? N.g.length : 'X'}/${NL.guesses} · ${em}`;
+};
+function nlMenu() { nlData(); V = {view: 'numline', n: {ph: 'menu'}}; render(); window.scrollTo(0, 0); }
+function nlStart(mode, r) {
+  const N = nlData(), td = gToday(), tier = N.tier;
+  if (mode === 'today') {
+    const key = tier + '|' + td, rec = N.today[key] || (N.today[key] = {a: []}); save();
+    V = {view: 'numline', n: {ph: 'q', mode, tier, r: 'climb', key, items: nlClimb(tier, td), ans: rec.a.slice(), i: rec.a.length, val: '', pos: null, t0: Date.now()}};
+    if (V.n.i >= NL.round) return nlFinish();
+  } else {
+    if (r >= nlOpen(tier)) return;
+    V = {view: 'numline', n: {ph: 'q', mode, tier, r, items: nlRound('numline|practice|' + Math.random(), tier, r), ans: [], i: 0, val: '', pos: null, t0: Date.now()}};
+  }
+  render(); window.scrollTo(0, 0);
+}
+function nlDailyStart(mode) {
+  const N = nlData(), td = gToday(), it = mode === 'today' ? nlDailyItem(td) : nlOne('numline|practice|' + Math.random());
+  V = {view: 'numline', n: {ph: 'daily', mode, date: td, it, g: mode === 'today' && N.daily[td] ? N.daily[td].g.slice() : [], val: '', t0: Date.now()}};
+  render(); window.scrollTo(0, 0);
+}
+// Typing a number: digits, one − at the start, one decimal point.
+const nlTyping = () => { const N = V.n; return V.view === 'numline' && ((N.ph === 'q' && N.items[N.i].k === 'read' && !N.items[N.i].opts) || (N.ph === 'daily' && !nlDDone(N.g, N.it))); };
+const nlNum = s => /^−?(\d+\.?\d*|\.\d+)$/.test(s) ? +s.replace('−', '-') : null;
+const nlShow = s => { const m = s.match(/^(−?)(\d*)(\.?\d*)$/); return m ? m[1] + (m[2] ? Number(m[2]).toLocaleString('en-GB') : '') + m[3] : esc(s); };
+function nlKeyIn(k) {
+  const N = V.n; if (!nlTyping()) return;
+  if (k === 'ok') return nlCheck();
+  let v = N.val;
+  if (k === '⌫') v = v.slice(0, -1);
+  else if (k === '−') v = v.startsWith('−') ? v.slice(1) : '−' + v;
+  else if (k === '.') { if (!v.includes('.')) v += (/\d$/.test(v) ? '' : '0') + '.'; }
+  else if (/^\d$/.test(k)) { v = /^−?0$/.test(v) ? v.slice(0, -1) + k : v + k; }
+  if (v.replace(/\D/g, '').length > 10) return;
+  N.val = v;
+  const box = $('#nv'), ok = $('[data-act=nkey][data-k=ok]');
+  if (box) box.innerHTML = v ? nlShow(v) : '<span class="muted">?</span>';
+  if (ok) ok.disabled = nlNum(v) == null;
+}
+function nlAnswer(a) {
+  const N = V.n; if (N.ph !== 'q') return;
+  N.ans.push(a); if (N.key) { G.nl.today[N.key].a = N.ans.slice(); save(); }
+  N.ph = 'rev'; N.pos = null; N.val = ''; render();
+}
+function nlCheck() {
+  const N = V.n, g = nlNum(N.val); if (g == null) return; N.val = '';
+  if (N.ph === 'q') return nlAnswer(g);
+  N.g.push(g); if (N.mode === 'today') G.nl.daily[N.date] = {v: N.it.v, lo: N.it.lo, hi: N.it.hi, g: N.g.slice()};
+  if (nlDDone(N.g, N.it)) { const sol = nlDSolved(N.g, N.it);
+    addRec({id: 'numline-day', nm: N.mode === 'today' ? "Number line: today's number" : 'Number line: one number (practice)', ok: sol, res: sol ? `Found in ${N.g.length}` : `Not found in ${NL.guesses}`, secs: nlSecs(N), fx: N.g.map(x => nlBand(nlPct(N.it, x)).em).join('')}); }
+  save(); render();
+}
+// The marker: drag or tap anywhere on the line's strip; ‹ › nudge it half a percent; the arrow keys too.
+let nlDrag = null;
+function nlSetPos(p) {
+  const N = V.n; if (V.view !== 'numline' || N.ph !== 'q' || N.items[N.i].k !== 'place') return;
+  N.pos = Math.round(Math.max(0, Math.min(1, p)) * 1e5) / 1e5;
+  const m = $('#nlmk'); if (m) { m.style.left = (N.pos * 100) + '%'; m.hidden = false; }
+  document.querySelectorAll('[data-act=ndone],[data-act=nnudge]').forEach(b => { b.disabled = false; });
+}
+const nlFromPos = (it, p) => +(it.lo + p * (it.hi - it.lo)).toPrecision(12);
+function nlDone() { const N = V.n, it = N.items[N.i]; if (N.ph === 'q' && it.k === 'place' && N.pos != null) nlAnswer(nlFromPos(it, N.pos)); }
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.nlplace'); if (!el) return;
+  nlDrag = el; try { el.setPointerCapture(e.pointerId); } catch (x) {}
+  const r = el.getBoundingClientRect(); nlSetPos((e.clientX - r.left) / r.width); e.preventDefault();
+});
+document.addEventListener('pointermove', e => { if (!nlDrag || !nlDrag.isConnected) return; const r = nlDrag.getBoundingClientRect(); nlSetPos((e.clientX - r.left) / r.width); });
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { nlDrag = null; }));
+function nlNext() { const N = V.n; if (N.ph !== 'rev') return; N.i++; if (N.i >= NL.round) return nlFinish(); N.ph = 'q'; render(); window.scrollTo(0, 0); }
+const nlSecs = N => N.t0 ? Math.round((Date.now() - N.t0) / 1000) : null;
+function nlFinish() {
+  const N = V.n, D = nlData(), sc = nlScore(N.items, N.ans), rec = N.key && D.today[N.key], bk = N.tier + '|' + (N.r === 'climb' ? 'climb' : N.r);
+  N.prevBest = D.best[bk] ?? null; N.opened = false;
+  if (!rec || !rec.fin) {
+    D.played[bk] = (D.played[bk] || 0) + 1; D.best[bk] = Math.max(sc, D.best[bk] ?? 0); if (rec) rec.fin = true;
+    if (N.r !== 'climb' && N.r + 1 < 4 && nlOpen(N.tier) < N.r + 2) { D.open[N.tier] = N.r + 2; N.opened = true; }
+    addRec({id: 'numline-round', nm: `Number line: ${NL_T[N.tier].name} ${N.r === 'climb' ? "(today's climb)" : `round ${N.r + 1} (practice)`}`, ok: true, res: `${sc}/${NL_MAX}`, secs: nlSecs(N), fx: N.ans.map((a, k) => nlEm(N.items[k], a)).join('')}); save();
+  }
+  N.ph = 'done'; N.score = sc; render(); window.scrollTo(0, 0);
+}
+// Leaving a practice go part-way asks first (principle 17); today's goes are saved as they are played.
+const nlAsk = () => { const N = V.n; return N.mode === 'practice' && ((N.ph === 'q' || N.ph === 'rev') ? N.ans.length > 0 : N.ph === 'daily' && N.g.length > 0 && !nlDDone(N.g, N.it)); };
+const nlTop = (t, right) => `<div class="top"><button class="btn sm ghost" data-act="up" aria-label="Back">✕</button><b class="ttl">${t}</b><span class="sp"></span>${right}</div>`
+  + (V.n.ask ? `<div class="card ask"><b>Leave this practice?</b> <span class="muted">Your answers won't be kept.</span><div class="row" style="margin-top:8px"><button class="btn pri" data-act="nleave">Leave</button><button class="btn" data-act="nstay">Keep playing</button></div></div>` : '');
+const nlPad = ok => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '−', '0', '.'].map(c => `<button data-act="nkey" data-k="${c}" aria-label="${c === '−' ? 'Minus' : c === '.' ? 'Point' : c}">${c}</button>`).join('')}<button data-act="nkey" data-k="⌫" aria-label="Delete">⌫</button><button class="ok" data-act="nkey" data-k="ok" style="grid-column:span 2" ${ok ? '' : 'disabled'}>Check</button></div>`;
+const nlBox = v => `<div id="nv" class="rv">${v ? nlShow(v) : '<span class="muted">?</span>'}</div>`;
+const nlChip = b => `<span class="band">${b.em} ${b.word}</span>`;
+function nlMenuHTML() {
+  const N = nlData(), td = gToday(), dr = N.daily[td], dIt = nlDailyItem(td), st = nlStats(), tier = N.tier, T = NL_T[tier], open = nlOpen(tier);
+  const dDone = dr && nlDDone(dr.g, dr), rec = N.today[tier + '|' + td], rn = rec ? rec.a.length : 0;
+  const ptsLine = NL_BANDS.slice(0, -1).map(b => `${b.em} within ${b.max === 2.5 ? '2½' : b.max}%: <b>${b.pts}</b>`).join(' · ');
+  const climbSc = () => nlScore(nlClimb(tier, td), rec.a);
+  return head('Number line') + `<div class="card"><div class="row"><b style="font-size:19px">Today's number</b><span class="sp"></span><span class="chip">${dayLabel(td)}</span></div>
+    <p class="small">A dot on a number line, six guesses at its number. Each guess is told how close it is and whether to go bigger or smaller. Get within 1% of the line to solve it. Everyone gets the same one today.</p>
+    ${dDone ? `<p style="margin:8px 0 4px"><b>${nlDSolved(dr.g, dr) ? `Solved in ${dr.g.length}` : `Not solved: it was ${nTxt(dr.v)}`}</b>. A new number tomorrow.</p>${shareHTML(nlLine1({ph: 'daily', mode: 'today', date: td, it: dIt, g: dr.g}), V.n.copied)}` : ''}
+    <div class="row" style="margin-top:8px">${dDone ? `<button class="btn" data-act="ndaily">See it</button>` : `<button class="btn pri" data-act="ndaily">${dr && dr.g.length ? `Carry on (${dr.g.length} of ${NL.guesses} used)` : "Play today's number"}</button>`}<button class="btn" data-act="ndprac">Practice number</button></div></div>
+  <div class="card"><b style="font-size:19px">Rounds of 10</b>
+    <div class="seg tiers nlt" role="group" aria-label="Tier" style="margin:8px 0 4px">${NL_TIERS.map(t => `<button class="${t.id === tier ? 'on' : ''}" data-act="ntier" data-t="${t.id}">${t.tab}</button>`).join('')}</div>
+    <p class="small" style="margin-top:4px"><b>${T.name}.</b> <span class="muted">${T.say}</span></p>
+    <div class="nlrounds">${T.rounds.map((x, r) => { const b = N.best[tier + '|' + r], lock = r >= open;
+      return `<div class="nlrow${lock ? ' lock' : ''}"><div><b>${r + 1}. ${x.nm}</b><br><span class="small muted">${lock ? `🔒 Finish round ${r} to open it.` : x.say}</span></div><span class="sp"></span>${b != null ? `<span class="chip">Best ${b}</span>` : ''}<button class="btn${!lock && r === open - 1 ? ' pri' : ''}" data-act="nround" data-r="${r}" ${lock ? 'disabled' : ''}>${lock ? 'Locked' : 'Play'}</button></div>`; }).join('')}</div>
+    <div class="nlclimb"><div class="row"><b>Today's climb</b><span class="sp"></span>${rn >= NL.round ? `<button class="btn" data-act="nclimb">Today's climb: ${climbSc()}/${NL_MAX}</button>` : `<button class="btn pri" data-act="nclimb">${rn ? `Carry on (${rn} of ${NL.round})` : 'Climb'}</button>`}</div>
+    <p class="small muted" style="margin:4px 0 0">10 items from round 1 up to round 4, the same for everyone in this tier today. Only your first go counts.</p></div>
+    <p class="small" style="margin-bottom:0">Points for each one: ${ptsLine} of the line. A round is out of ${NL_MAX}.</p></div>
+  <div class="card"><b>Your stats</b>
+    <p class="small" style="margin:6px 0">Today's number: played ${st.played}, solved ${st.solved}. Streak: <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b>${st.best > st.cur ? ` (best ${st.best})` : ''}.</p>
+    <table class="stats small"><tr><th></th><th>Rounds</th><th>Best</th><th>Climb</th></tr>${NL_TIERS.map(t => { const keys = [0, 1, 2, 3].map(r => t.id + '|' + r), pl = keys.reduce((s, k) => s + (N.played[k] || 0), 0), bs = keys.map(k => N.best[k]).filter(x => x != null), r = N.today[t.id + '|' + td];
+      return `<tr><td>${t.tab}</td><td>${pl}</td><td>${bs.length ? Math.max(...bs) + '/' + NL_MAX : '–'}</td><td>${r && r.a.length >= NL.round ? nlScore(nlClimb(t.id, td), r.a) + '/' + NL_MAX : r && r.a.length ? r.a.length + ' of ' + NL.round : '–'}</td></tr>`; }).join('')}</table></div>`;
+}
+function nlAskHTML(it, N) {
+  if (it.k === 'place') return `<p class="center small muted" style="margin:2px 0">Where does it go? Tap or drag on the line, then Done.</p><div class="nlq">${nlLab(it, 'v', true)}</div>${nlLine(it, {mid: it.mid, place: true, pos: N.pos})}
+    <div class="row nlbtns"><button class="btn" data-act="nnudge" data-d="-1" aria-label="Move left" ${N.pos == null ? 'disabled' : ''}>‹</button><button class="btn pri big" data-act="ndone" ${N.pos == null ? 'disabled' : ''}>Done</button><button class="btn" data-act="nnudge" data-d="1" aria-label="Move right" ${N.pos == null ? 'disabled' : ''}>›</button></div>`;
+  if (it.k === 'near') return `<p class="aq center">Which is nearer its end?</p>${[it.a, it.b].map((x, k) => `<p class="nlnear"><b>${'AB'[k]}</b> · <span class="nlqs">${nlLab(x, 'v', true)}</span> on this line</p>${nlLine(x, {sm: true})}`).join('')}
+    <div class="row nlbtns">${[it.a, it.b].map((x, k) => `<button class="btn pri big" data-act="nnear" data-c="${k}">${'AB'[k]}: ${nlLab(x, 'v', true)}</button>`).join('')}</div>`;
+  const q = `<p class="aq center">What number is at the dot?</p>${nlLine(it, {mid: it.mid, mark: it.v})}`;
+  if (it.opts) return q + `<div class="nlopts">${it.opts.map((o, k) => `<button class="btn big" data-act="nchoice" data-c="${k}">${qHTML(o, it.imp)}</button>`).join('')}</div>`;
+  return q + nlBox(N.val) + nlPad(nlNum(N.val) != null);
+}
+function nlRevHTML(it, a, last) {
+  const next = `<button class="btn pri big" data-act="nnext">${last ? 'See your score' : 'Next'}</button>`;
+  if (it.k === 'near') { const ok = a === it.ans;
+    return `${[it.a, it.b].map((x, k) => `<p class="nlnear"><b>${'AB'[k]}</b>${k === a ? ' <span class="muted small">(your pick)</span>' : ''}</p>${nlLine(x, {sm: true, truth: true})}`).join('')}
+      <div class="center"><p class="fbband">${ok ? `${NL_BANDS[0].em} <b>Yes</b> +${NL_BANDS[0].pts}` : `${NL_BANDS[4].em} <b>Not this time</b> +0`}</p><p class="nlwhy">${esc(nlWhy(it))}</p>${next}</div>`; }
+  const p = nlPct(it, a), b = nlBand(p);
+  const said = it.k === 'place' ? `Your mark: ${pctTxt(p)}.` : `It's <span class="acc">${nlLab(it, 'v', true)}</span>. You ${it.opts ? 'picked' : 'said'} ${it.opts ? qHTML(it.opts.find(o => Math.abs(qv(o) - a) < 1e-9) || Q(0), it.imp) : esc(nTxt(a))}: ${pctTxt(p)}.`;
+  return `${nlLine(it, {midLab: true, you: a, truth: true, mark: it.k === 'read' ? it.v : null})}
+    <div class="row small muted" style="justify-content:center;gap:14px;margin:0 0 2px"><span><i class="rkey" style="background:var(--accent)"></i>${it.k === 'read' ? 'The dot' : 'The number'}</span><span><i class="rkey dash"></i>${it.k === 'read' ? 'Your answer' : 'Your mark'}</span></div>
+    <div class="center"><p class="aq" style="margin:4px 0 2px">${said}</p><p class="fbband">${b.em} <b>${b.word}</b> +${b.pts}</p><p class="nlwhy">${esc(nlWhy(it))}</p>${next}</div>`;
+}
+function nlRoundHTML() {
+  const N = V.n, it = N.items[N.i], sc = nlScore(N.items, N.ans.slice(0, N.ph === 'rev' ? N.i + 1 : N.i));
+  const top = nlTop(`${NL_T[N.tier].tab} · ${N.r === 'climb' ? "Today's climb" : 'Round ' + (N.r + 1)}`, `<span class="small" style="white-space:nowrap">${Math.min(N.i + 1, NL.round)} of ${NL.round}</span><span class="chip">${sc} pt${sc === 1 ? '' : 's'}</span>`);
+  return top + (N.ph === 'q' ? nlAskHTML(it, N) : nlRevHTML(it, N.ans[N.i], N.i + 1 >= NL.round));
+}
+const nlItemTxt = it => it.k === 'near' ? `${nlLab(it.a, 'v')} or ${nlLab(it.b, 'v')}` : `${nlLab(it, 'v')} <span class="muted">on ${nlLab(it, 'lo')} to ${nlLab(it, 'hi')}</span>`;
+function nlDoneHTML() {
+  const N = V.n, D = nlData(), sc = nlScore(N.items, N.ans), best = D.best[N.tier + '|' + (N.r === 'climb' ? 'climb' : N.r)], tn = NL_T[N.tier].name;
+  const note = N.mode === 'today' ? `Today's ${tn} climb. Everyone in this tier had these today.` : `${tn}, round ${N.r + 1}: ${NL_T[N.tier].rounds[N.r].nm}.`;
+  const bestTxt = N.prevBest == null ? (N.r === 'climb' ? '' : 'Your first go at this round.') : sc > N.prevBest ? `A new best! It was ${N.prevBest}.` : `Your best: ${best}.`;
+  return head('Number line') + `<div class="card center"><div style="font-size:40px">📏</div><h2 style="margin:4px 0">${sc} out of ${NL_MAX}</h2>
+    <p class="emrow">${N.ans.map((a, k) => nlEm(N.items[k], a)).join('')}</p><p class="small">${note}</p>${bestTxt ? `<p class="muted small">${bestTxt}</p>` : ''}
+    ${N.opened ? `<p class="small"><b>Round ${N.r + 2} is open.</b></p>` : ''}
+    ${shareHTML(nlLine1(N), N.copied)}
+    <div style="overflow-x:auto"><table class="stats small" style="margin:10px auto;text-align:left"><tr><th></th><th>Number</th><th>Off</th><th>Points</th></tr>${N.items.map((it, k) => { const a = N.ans[k];
+      return `<tr><td>${k + 1}</td><td>${it.k === 'near' ? 'Nearer its end: ' : it.k === 'read' ? 'Read: ' : ''}${nlItemTxt(it)}</td><td>${it.k === 'near' ? (a === it.ans ? '✓' : '✗') : (+nlPct(it, a).toFixed(1)) + '%'}</td><td>${nlEm(it, a)} ${nlPts(it, a)}</td></tr>`; }).join('')}</table></div>
+    <div class="row" style="justify-content:center">${N.r !== 'climb' ? `<button class="btn${N.opened ? '' : ' pri'}" data-act="nround" data-r="${N.r}">Again</button>${N.opened ? `<button class="btn pri" data-act="nround" data-r="${N.r + 1}">Round ${N.r + 2}</button>` : ''}` : ''}<button class="btn" data-act="nmenu">All number line games</button></div></div>`;
+}
+function nlDailyHTML() {
+  const N = V.n, it = N.it, done = nlDDone(N.g, it), sol = nlDSolved(N.g, it);
+  const rows = N.g.map((g, k) => { const b = nlBand(nlPct(it, g)); return `<div class="grow"><span class="gn">${k + 1}</span><b>${nTxt(g)}</b>${nlChip(b)}<span class="sp"></span><span class="muted small">${b === NL_BANDS[0] ? '' : g < it.v ? 'Go bigger ↑' : 'Go smaller ↓'}</span></div>`; }).join('');
+  const top = nlTop(N.mode === 'today' ? `Today's number · ${dayLabel(N.date)}` : 'Practice number', `<span class="chip">${N.g.length} of ${NL.guesses}</span>`);
+  if (!done) return top + `${nlLine(it, {mark: it.v})}${rows ? `<div class="glist">${rows}</div>` : ''}
+    <p class="center aq">${N.g.length ? 'Next guess?' : 'What number is at the dot?'}</p>${nlBox(N.val)}${nlPad(nlNum(N.val) != null)}`;
+  const st = nlStats();
+  return top + `${nlLine(it, {mark: it.v, truth: true, midLab: true, you: N.g[N.g.length - 1]})}
+    <div class="center"><p class="aq" style="margin:4px 0 2px">${sol ? `Found it in ${N.g.length}! It's <span class="acc">${nTxt(it.v)}</span>.` : `Not this time. It was <span class="acc">${nTxt(it.v)}</span>.`}</p><p class="nlwhy">${esc(nlWhy(it))}</p></div>
+    <div class="glist">${rows}</div>${shareHTML(nlLine1(N), N.copied)}
+    ${N.mode === 'today' ? `<p class="small center">Streak: <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b>. A new number tomorrow.</p>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn pri" data-act="ndprac">${N.mode === 'today' ? 'Practice number' : 'Another practice number'}</button><button class="btn" data-act="nmenu">All number line games</button></div>`;
+}
+const nlHTML = () => ({menu: nlMenuHTML, q: nlRoundHTML, rev: nlRoundHTML, done: nlDoneHTML, daily: nlDailyHTML})[V.n.ph]();
+function nlHome() {
+  const r = G.nl?.daily?.[gToday()]; if (!r || !nlDDone(r.g, r)) return G.nl ? ' <span class="muted">Today\'s number is waiting.</span>' : '';
+  return ` <span class="muted">Today's number: ${nlDSolved(r.g, r) ? r.g.length : 'X'}/${NL.guesses}.</span>`;
 }
 
 // ---------- the games list ----------
 const GAMES = [
   {id: 'race', ic: '🏁', name: 'Race', col: '--accent', blurb: 'Number facts against the clock. Beat a car to unlock a faster one, or race a friend on another device.'},
   {id: 'angles', ic: '📐', name: 'Angle guesser', col: '--k', blurb: 'Estimate the size of an angle, then see how close you were. A new angle to find every day.'},
-  {id: 'numline', ic: '📏', name: 'Number line', col: '--n', blurb: 'Where does the number sit on the line? Whole numbers, negatives, decimals and fractions.', soon: true},
+  {id: 'numline', ic: '📏', name: 'Number line', col: '--n', blurb: 'Where does the number sit on the line? Whole numbers, negatives, decimals and fractions. A new number to find every day.'},
   {id: 'equation', ic: '🟩', name: 'Equation hunt', col: '--f', blurb: 'Find the hidden equation in six guesses.', soon: true},
 ];
 function angHome() {
@@ -898,7 +1419,7 @@ function homeHTML() {
   const won = G.race ? RC.opp.filter((_, i) => G.race.best[i]?.won).length : 0;
   return `<div class="row" style="gap:0"><a class="homelink" href="../">← Mr Sawyer's Maths</a>${fromP ? '<a class="homelink" href="../practice/">← Maths Practice</a>' : ''}<span class="sp"></span>${XL.name() ? `<span class="muted small" style="margin-right:8px">${esc(XL.name())}</span>` : ''}<button class="btn sm ghost" data-act="rec">📋 My games record${G.log.length ? ` (${G.log.length})` : ''}</button></div><h1>Maths Games</h1>
   <p class="muted">Games that are still maths. Everything you do here is saved on this device only.</p>
-  ${GAMES.map(g => `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px">${g.ic}</span><b style="font-size:19px">${g.name}</b><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><p class="small" style="margin-bottom:0">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}</p></div>`).join('')}
+  ${GAMES.map(g => `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px">${g.ic}</span><b style="font-size:19px">${g.name}</b><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><p class="small" style="margin-bottom:0">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}</p></div>`).join('')}
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}`;
 }
 
@@ -917,12 +1438,13 @@ const dAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.g
 
 // ---------- navigation and events ----------
 /* ✕ and the device's Back gesture go up one step: a race to the list of cars, the list to the games list;
-   an angle round or puzzle to the Angle guesser's menu (a practice go part-way asks first), the menu to the games list.
+   an angle round or puzzle to the Angle guesser's menu (a practice go part-way asks first), the menu to the games list;
+   the Number line the same way.
    The page keeps one extra history entry while inside a game, so Back never leaves the page by accident. */
 let V = {view: 'home'};
 XL.onChange = () => { try { render(); } catch (e) {} };   // the shared extension log (SI-1): the name, set once for the whole site
 function render() {
-  $('#app').innerHTML = ({home: homeHTML, race: raceHTML, angles: angHTML, record: recordHTML})[V.view]();
+  $('#app').innerHTML = ({home: homeHTML, race: raceHTML, angles: angHTML, numline: nlHTML, record: recordHTML})[V.view]();
   if (V.view === 'angles') angAfter();
   const atHome = V.view === 'home', extra = history.state && history.state.mg;
   try { if (!atHome && !extra) history.pushState({mg: 1}, ''); else if (atHome && extra) history.back(); } catch (e) {}
@@ -932,6 +1454,7 @@ function backBtn() {
     addRec({id: 'race', nm: o ? 'Race: the ' + o.nm : `Race: ${R.N} questions`, ok: false, res: 'Stopped early', secs: +((rClock() - R.t0) / 1000).toFixed(1), sc: R.right, n: R.N, slips: R.slips, fx: factsTag()}); save(); }
   if (V.view === 'race' && V.r.ph !== 'pick') { V.r = racePick(); render(); window.scrollTo(0, 0); return; }
   if (V.view === 'angles' && V.a.ph !== 'menu') { if (angAsk() && !V.a.ask) { V.a.ask = true; render(); window.scrollTo(0, 0); return; } angMenu(); return; }
+  if (V.view === 'numline' && V.n.ph !== 'menu') { if (nlAsk() && !V.n.ask) { V.n.ask = true; render(); window.scrollTo(0, 0); return; } nlMenu(); return; }
   V = {view: 'home'}; render(); window.scrollTo(0, 0);
 }
 addEventListener('popstate', () => { if (V.view !== 'home') backBtn(); });
@@ -961,6 +1484,21 @@ document.addEventListener('click', e => {
     case 'akey': angKey(el.dataset.k); break;
     case 'anext': angNext(); break;
     case 'gcopy': gCopy(); break;
+    case 'numline': case 'nmenu': nlMenu(); break;
+    case 'ntier': G.nl.tier = el.dataset.t; save(); render(); break;
+    case 'nround': nlStart('practice', +el.dataset.r); break;
+    case 'nclimb': nlStart('today'); break;
+    case 'ndaily': nlDailyStart('today'); break;
+    case 'ndprac': nlDailyStart('practice'); break;
+    case 'nkey': nlKeyIn(el.dataset.k); break;
+    case 'nnudge': nlSetPos((V.n.pos ?? .5) + .005 * +el.dataset.d); break;
+    case 'ndone': nlDone(); break;
+    case 'nchoice': { const it = V.n.items[V.n.i]; if (V.n.ph === 'q' && it.opts) nlAnswer(qv(it.opts[+el.dataset.c])); break; }
+    case 'nnear': if (V.n.ph === 'q') nlAnswer(+el.dataset.c); break;
+    case 'nnext': nlNext(); break;
+    case 'nstay': V.n.ask = false; render(); break;
+    case 'nleave': { const N = V.n; if (N.ph === 'daily') addRec({id: 'numline-day', nm: 'Number line: one number (practice)', ok: false, res: 'Stopped early', secs: nlSecs(N)});
+      else addRec({id: 'numline-round', nm: `Number line: ${NL_T[N.tier].name} round ${N.r + 1} (practice)`, ok: false, res: `Stopped early (${N.ans.length} of ${NL.round})`, secs: nlSecs(N)}); save(); nlMenu(); break; }
   }
 });
 document.addEventListener('keydown', e => {
@@ -968,6 +1506,12 @@ document.addEventListener('keydown', e => {
   if (V.view === 'angles') {
     if (/^\d$/.test(e.key)) angKey(e.key); else if (e.key === 'Backspace') angKey('⌫');
     else if (e.key === 'Enter') { e.preventDefault(); if (V.a.ph === 'rev') angNext(); else angKey('ok'); }
+  }
+  if (V.view === 'numline') { const N = V.n, it = N.ph === 'q' ? N.items[N.i] : null;
+    if (nlTyping()) { if (/^\d$/.test(e.key)) nlKeyIn(e.key); else if (e.key === '-' || e.key === '−') nlKeyIn('−'); else if (e.key === '.') nlKeyIn('.'); else if (e.key === 'Backspace') nlKeyIn('⌫'); else if (e.key === 'Enter') { e.preventDefault(); nlKeyIn('ok'); } }
+    else if (it && it.k === 'place' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); nlSetPos((N.pos ?? .5) + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? .02 : .005)); }
+    else if (it && it.k === 'place' && e.key === 'Enter') { e.preventDefault(); nlDone(); }
+    else if (N.ph === 'rev' && e.key === 'Enter') { e.preventDefault(); nlNext(); }
   }
 });
 addEventListener('pagehide', save);
