@@ -173,6 +173,15 @@ tr.me td{background:var(--gold-soft);font-weight:700}
 .tier{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.875rem;color:var(--muted)}
 .tier b{color:var(--ink)}
 .tag.mode{font-weight:600}
+.tag.ask{border-color:var(--gold,#e0a400)}
+.askpop{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));z-index:1000;background:var(--card);color:var(--ink);border:3px solid var(--gold,#e0a400);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.askpop[hidden]{display:none}
+.askpop h3{margin:0 0 4px;font-size:1.05rem}
+.askpop p{margin:0 0 6px}
+.askpop label.tickrow{flex-direction:row;align-items:center;gap:12px;font-weight:700;font-size:1.05rem;min-height:44px;padding:6px 0;cursor:pointer}
+.askpop label.tickrow input{width:26px;height:26px;flex:none}
+.askpop .row{display:flex;justify-content:flex-end}
+@media (prefers-reduced-motion:no-preference){.askpop.nudge{animation:asknudge .45s}@keyframes asknudge{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 8px))}75%{transform:translateX(calc(-50% + 8px))}}}
 .tag.players{font-weight:800;font-size:.95rem;border:2px solid currentColor;padding:2px 9px}
 .tag.home{font-weight:700}
 .partner{border:2px solid var(--gold);border-radius:10px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -386,7 +395,7 @@ body:has(.xl-bar){padding-bottom:84px}
     if (box.photo) { const P = get(KP, []); P.push({t, d: e.d, data: box.photo}); if (put(KP, prune(P))) e.photo = true; else { e.photo = false; msg = "Your photo couldn't be saved: this device is full. Everything else is saved."; } }
     else e.photo = false;
     const o = get(KE, {log: []}); if (!Array.isArray(o.log)) o.log = []; o.log.push(e); if (o.log.length > 400) o.log = o.log.slice(-400);
-    if (!put(KE, o)) msg = "This browser isn't saving. Ask Mr Sawyer.";
+    if (!put(KE, o)) msg = "This browser isn't saving. Ask your teacher.";
     try { localStorage.removeItem(KV); } catch (er) {}
     close();
     if (XL.onLog) try { XL.onLog(e); } catch (er) {}
@@ -532,6 +541,7 @@ function norm(it, topics){
   o.blurb = it.blurb || ""; o.how = it.how || "";
   if(it.task) o.task = String(it.task).trim(); // the problem itself, shown once the quest is started (MC-13)
   if(it.need) o.need = it.need;
+  if(it.ask) o.ask = String(it.ask).trim(); // what students get from the teacher first ("a pack of cards"): the ask pop-up (Matt, 5 Dec)
   if(it.more && /^https?:\/\//.test(it.more)) o.more = it.more; // "learn more" link, shown only once Completed (Matt, 27 Nov)
   if(it.players) o.players = String(it.players).trim(); // "2 players": a game with another student (Matt, 25 Nov)
   if(it.home) o.home = true; // uses a video (YouTube, Vimeo or any other): not for class time (Matt, 27 and 29 Nov)
@@ -599,6 +609,50 @@ let unlocked = false, checking = false;      // Teacher tab unlocked; teacher ch
 const ui = {view:"quests", dir:"all", q:"", todo:false, claiming:null, tsub:"classes", edit:null, flash:"", code:"", restore:false};
 
 function saveMe(){ const cut = iso(new Date(Date.now() - 400 * 864e5)); Object.keys(me.days).forEach(k => { if(k < cut) delete me.days[k]; }); if(!store.set(KEY_ME, me)) ui.flash = "This browser isn't saving progress. Ask your teacher."; }
+/* Ask your teacher (Matt, 5 Dec): a quest that needs something from the teacher (cards, a sheet, a paper copy) shows a pop-up
+   with a tick box the first time a student presses Start, Open or Done that day. Start and Open still go through, so the
+   instructions are never hidden; finishing (Done it, Done today, New best, I've stopped) waits for the tick. The tick lasts
+   for the day, kept on this device in me.asked. No name: the wording says "your teacher" so the site can be shared. */
+const askFor = it => it ? (it.ask || (it.paper ? "a paper copy" : "")) : "";
+const askedToday = id => !!(me.asked && me.asked[id] === isoToday());
+let askHeld = null; // a finish waiting for the tick
+function askPop(it, held){
+  let el = document.getElementById("askpop");
+  if(!el){ el = document.createElement("div"); el.id = "askpop"; el.className = "askpop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "assertive"); document.body.appendChild(el); }
+  askHeld = held ? {id:it.id, how:held} : (askHeld && askHeld.id === it.id ? askHeld : null);
+  el.innerHTML = '<h3>✋ Ask your teacher first</h3><p>For <b>' + esc(it.title) + "</b> you need " + esc(askFor(it)) + " from your teacher." + (held ? " Tick this before you finish." : "") + "</p>" +
+    '<label class="tickrow"><input type="checkbox" data-ask="' + esc(it.id) + '"> I\'ve got ' + esc(askFor(it)) + "</label>" +
+    '<div class="row"><button class="btn quiet" data-askclose="1">Not yet</button></div>';
+  el.hidden = false; askPlace(el);
+  if(!held) setTimeout(() => { // once Start has drawn the instructions, bring them up above the pop-up
+    if(el.hidden) return; askPlace(el); const task = document.querySelector("#app .task, #app .rules"); if(!task) return;
+    const t = task.getBoundingClientRect(), top = el.getBoundingClientRect().top; if(t.bottom > top - 8) scrollBy(0, Math.min(t.top - 70, t.bottom - top + 16));
+  }, 80);
+  el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge");
+}
+function askPlace(el){ // above the clock bar when it shows, and the page can always scroll clear of it
+  const bar = document.querySelector("#xl .xl-bar"), r = bar ? bar.getBoundingClientRect() : null;
+  el.style.bottom = r && r.height ? (innerHeight - r.top + 10) + "px" : "";
+  document.body.style.paddingBottom = (innerHeight - el.getBoundingClientRect().top + 20) + "px";
+}
+function askClose(){ const el = document.getElementById("askpop"); if(el) el.hidden = true; document.body.style.paddingBottom = ""; askHeld = null; }
+window.addEventListener("click", ev => {
+  if(ev.target.closest("#askpop")) return;
+  const s = ev.target.closest("[data-xstart]"), a = ev.target.closest("a[data-away]"), stop = ev.target.closest('[data-xl="stop"]');
+  const run = stop && XL.visit ? XL.visit() : null, f = ev.target.closest("[data-xdone]") || (run && run.src === "challenges" ? stop : null);
+  const id = s ? s.dataset.xstart : f ? (f === stop ? run.id : f.dataset.xdone) : a ? a.dataset.away : "";
+  const it = id && (D().quests || []).find(q => q.id === id);
+  if(!it || !askFor(it) || askedToday(id) || checking) return;
+  if(f){ ev.preventDefault(); ev.stopPropagation(); askPop(it, f === stop ? "bar" : "done"); return; } // finishing (here or in the clock bar) waits for the tick
+  askPop(it, false); // Start and Open carry on underneath, so the instructions still show
+}, true);
+document.addEventListener("change", ev => {
+  const t = ev.target.closest("[data-ask]"); if(!t || !t.checked) return;
+  const id = t.dataset.ask; me.asked = me.asked || {}; me.asked[id] = isoToday(); saveMe();
+  const held = askHeld && askHeld.id === id ? askHeld.how : ""; askClose();
+  if(held === "bar") XL.showBox(true); else if(held) XL.finish(XL.describe(id));
+});
+document.addEventListener("click", ev => { if(ev.target.closest("[data-askclose]")) askClose(); });
 function addRec(e){ me.log.push(Object.assign({t:Date.now(), d:today()}, e)); if(me.log.length > 400) me.log = me.log.slice(-400); }
 function unRec(id){ for(let i = me.log.length - 1; i >= 0; i--) if(me.log[i].id === id && me.log[i].ok){ me.log.splice(i, 1); return; } } // Undo / Remove takes back the last "Completed"
 /* The site a quest is on, shown after its name ("Ratio · Transum"). Not shown when the name already says it, or for classics. (24 Nov 2026) */
@@ -707,7 +761,7 @@ const partnerGate = it => '<div class="partner"><label class="tickrow"><input ty
 const playersTag = it => it.players ? '<span class="tag players">👥 ' + esc(it.players) + "</span>" : "";
 const homeLine = it => it.home ? '<p class="pair">Do this one at home: videos aren\'t for class time.</p>' : "";
 const pairLine = it => it.players ? '<p class="pair">' + (/^1\b/.test(it.players) ? "Play on your own against the computer, or with another student who has finished their work." : "Only with another student who has finished their work.") + "</p>" : "";
-const modeTags = it => '<span class="tag mode">' + MODE[it.mode] + "</span>" + homeTag(it) + (it.paper ? '<span class="tag">Ask for a copy</span>' : "");
+const modeTags = it => '<span class="tag mode">' + MODE[it.mode] + "</span>" + homeTag(it) + (askFor(it) ? '<span class="tag ask">✋ Ask your teacher</span>' : "");
 const homeTag = it => it.home ? '<span class="tag home">🏠 At home only</span>' : "";
 const shotHint = it => it.url && it.mode === "screen" ? '<p class="shot small muted">📸 ' + esc(XL.SHOT) + "</p>" : "";
 const rulesLabel = it => it.dir === "play" ? "How to play →" : "How it works →";
@@ -961,6 +1015,7 @@ function tQuests(){
       '<label class="full">The task, for a quest with no link (students see it after Start)<textarea id="f_task">' + esc(it.task || "") + "</textarea></label>" +
       '<label class="full">What do they do or show you to finish?<input type="text" id="f_how" value="' + esc(it.how) + '"></label>' +
       '<label class="full">What they need (optional)<input type="text" id="f_need" value="' + esc(it.need) + '" placeholder="e.g. One dice, paper"></label>' +
+      '<label class="full">What students ask you for first, if anything (shows the "Ask your teacher" tick)<input type="text" id="f_ask" value="' + esc(it.ask || "") + '" placeholder="e.g. a pack of cards"></label>' +
       '<label>Players, for a game with another student (e.g. 2 players)<input id="f_players" value="' + esc(it.players || "") + '"></label>' +
       '<label>Learn more link, shown only after Completed (optional)<input id="f_more" value="' + esc(it.more || "") + '"></label>' +
       '<label>Words on that link (optional)<input id="f_moreText" value="' + esc(it.moreText || "") + '" placeholder="Solved it? Learn more about it"></label>' +
@@ -971,7 +1026,7 @@ function tQuests(){
       '<label>Competition rung (Competition quests only)<select id="f_rung">' + T.rungs.slice().sort((a,b) => a.n - b.n).map(r => '<option value="' + r.n + '"' + ((it.rung || 0) === r.n ? " selected" : "") + ">" + (r.n ? "Rung " + r.n + ": " : "") + esc(r.name) + "</option>").join("") + "</select></label>" +
       '<label>Score that opens the next rung (optional)<input type="number" id="f_pass" min="0" value="' + (it.pass != null ? it.pass : "") + '"></label>' +
       '<label>Where the work happens<select id="f_mode"><option value="paper">On paper</option><option value="screen"' + (it.mode === "screen" ? " selected" : "") + ">On screen</option></select></label>" +
-      '<label class="inline"><input type="checkbox" id="f_paper"' + (it.paper ? " checked" : "") + "> Students ask me for a paper copy</label>" +
+      '<label class="inline"><input type="checkbox" id="f_paper"' + (it.paper ? " checked" : "") + "> Students ask me for a paper copy (the same tick, for a copy)</label>" +
       '<label class="inline"><input type="checkbox" id="f_home"' + (it.home ? " checked" : "") + "> At home only (uses a video)</label>" +
       '<div class="row full"><button class="btn primary">Save quest</button><button type="button" class="btn quiet" data-act="edit" data-id="">Cancel</button></div></form>';
   } else h += '<p class="lede">Found something good? Add it here. It gets a New tag for two weeks.</p><div><button class="btn primary" data-act="edit" data-id="new">Add a quest</button></div>';
@@ -1098,7 +1153,7 @@ document.addEventListener("submit", ev => {
   if(f === "quest"){
     const isNewQ = ui.edit === "new", old = isNewQ ? null : item(ui.edit);
     let id = old ? old.id : slug(v("f_title")); if(isNewQ){ let n = 2, base = id; while(item(id)) id = base + "-" + n++; }
-    const q = norm({id, title:v("f_title"), url:v("f_url"), dir:v("f_dir"), topic:v("f_topic"), pts:+v("f_pts"), src:v("f_src"), paper:$("#f_paper").checked, mode:v("f_mode"), blurb:v("f_blurb"), task:v("f_task"), how:v("f_how"), need:v("f_need"), players:v("f_players"), more:v("f_more"), moreText:v("f_moreText"), home:$("#f_home").checked, rules:$("#f_rules").value, go:v("f_go"),
+    const q = norm({id, title:v("f_title"), url:v("f_url"), dir:v("f_dir"), topic:v("f_topic"), pts:+v("f_pts"), src:v("f_src"), paper:$("#f_paper").checked, mode:v("f_mode"), blurb:v("f_blurb"), task:v("f_task"), how:v("f_how"), need:v("f_need"), ask:v("f_ask"), players:v("f_players"), more:v("f_more"), moreText:v("f_moreText"), home:$("#f_home").checked, rules:$("#f_rules").value, go:v("f_go"),
       record:v("f_rec") ? {label:v("f_rec"), best:v("f_best")} : null, rung:+v("f_rung") || 0, pass:v("f_pass"), added:old ? old.added : today(), hidden:old ? old.hidden : false}, T.topics);
     const i = T.quests.findIndex(x => x.id === q.id); if(i >= 0) T.quests[i] = q; else T.quests.push(q);
     saveT(); ui.edit = null; ui.flash = "Saved on this device. Publish data.js to share it.";

@@ -305,7 +305,7 @@ body:has(.xl-bar){padding-bottom:84px}
     if (box.photo) { const P = get(KP, []); P.push({t, d: e.d, data: box.photo}); if (put(KP, prune(P))) e.photo = true; else { e.photo = false; msg = "Your photo couldn't be saved: this device is full. Everything else is saved."; } }
     else e.photo = false;
     const o = get(KE, {log: []}); if (!Array.isArray(o.log)) o.log = []; o.log.push(e); if (o.log.length > 400) o.log = o.log.slice(-400);
-    if (!put(KE, o)) msg = "This browser isn't saving. Ask Mr Sawyer.";
+    if (!put(KE, o)) msg = "This browser isn't saving. Ask your teacher.";
     try { localStorage.removeItem(KV); } catch (er) {}
     close();
     if (XL.onLog) try { XL.onLog(e); } catch (er) {}
