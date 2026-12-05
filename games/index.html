@@ -64,6 +64,7 @@ svg.ang{display:block;width:100%;height:auto;max-height:var(--mh,40vh);margin:0 
 table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{padding:3px 10px 3px 0;text-align:left}table.stats th{color:var(--muted);font-weight:600}
 .seg.tiers{display:flex}.seg.tiers button{flex:1 1 0;padding:7px 4px}
 .card.ask{border-color:var(--warn)}
+.frhow{margin:10px 0 0;padding:10px 12px;border:2px solid var(--accent);border-radius:12px;font-size:15px}.frhow ol{margin:6px 0 0;padding-left:22px}.frhow li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -594,7 +595,7 @@ function raceHTML() {
     const grp = (t, f) => `<div class="card"><b>${t}</b>${RC.opp.map((o, i) => f(o) ? row(o, i) : '').join('')}</div>`;
     return head('Race') + `<div class="card"><p style="margin-top:0">Answer number facts as fast as you can. Each right answer moves your car on. <b>A wrong answer shows the right one and holds your car for 2 seconds</b>, so think before you tap. A lap is 10 questions.</p><p class="muted small">Beat a car to unlock the next one.</p>
       <div class="seg" role="group" aria-label="Who are you racing"><button class="${R.friend ? '' : 'on'}" data-act="rfriend" data-f="0">On my own</button><button class="${R.friend ? 'on' : ''}" data-act="rfriend" data-f="1">With a friend</button></div>
-      ${R.friend ? `<p class="small">Sit next to your friend. You both choose the same race and tap it at about the same time. <b>Both screens count down to the same moment</b> and show the start time, so check they match. Compare your times at the end.</p>` : ''}
+      ${R.friend ? `<div class="frhow"><b>How to race a friend</b><ol><li>Both choose the same race and the same facts.</li><li><b>Tap Race at the same time.</b> Within a few seconds is fine: you don't need to be exact.</li><li>Both screens count down and <b>start you together</b>. Check the start times match.</li><li>Compare your times at the end.</li></ol></div>` : ''}
       ${p ? `<p class="muted small">Your recent pace in Maths Practice: about ${p.toFixed(1)} seconds a question.</p>` : ''}</div>
       ${factsCard()}
       ${R.friend ? `<div class="card"><b>Just you and your friend, no computer car</b><div class="row" style="margin-top:6px">${[20, 30, 60].map(n => `<button class="btn" data-act="rgo" data-i="-1" data-n="${n}" ${ok ? '' : 'disabled'}>${n} questions</button>`).join('')}</div>${Object.keys(D.fr).length ? `<p class="muted small">Your best: ${Object.entries(D.fr).map(([n, s]) => `${n} in ${tSecs(s, 1)}`).join(', ')}</p>` : ''}</div>` : ''}
@@ -614,7 +615,7 @@ function raceHTML() {
   return `<div class="top"><button class="btn sm ghost" data-act="up" aria-label="Back">✕</button><b>${o ? esc(o.nm) : R.N + ' questions'}</b><span class="sp"></span><span id="rlap" class="small" style="white-space:nowrap">Lap 1 of ${R.N / RC.lap}</span><span id="rclk" class="chip">0:00.0</span></div>
   <canvas id="rcv" class="rcv" width="${R.w}" height="${RH}" aria-label="The race track"></canvas>
   <div class="row small muted" style="justify-content:center;gap:14px;margin:4px 0"><span><i class="rkey" style="background:var(--accent)"></i>You</span>${o ? `<span><i class="rkey" style="background:var(${OPP_COL[R.i % 6]})"></i>The ${esc(o.nm)}: ${o.q} in ${tSecs(o.s)}</span>` : ''}</div>
-  ${R.friend && R.ph === 'count' ? `<p class="center small">Starts at <b>${pad2(at.getHours())}:${pad2(at.getMinutes())}:${pad2(at.getSeconds())}</b>. Check your friend's screen says the same.</p>` : ''}
+  ${R.friend && R.ph === 'count' ? `<p class="center small">Wait here: you and your friend start together. Starts at <b>${pad2(at.getHours())}:${pad2(at.getMinutes())}:${pad2(at.getSeconds())}</b>. Check your friend's screen says the same.</p>` : ''}
   <div class="qbig" id="rq">${R.ph === 'count' ? 'Get ready' : fmt(R.cur.q)}</div><div id="rv" class="rv"></div>
   <div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(c => `<button data-act="rkey" data-k="${c}">${c}</button>`).join('')}</div>`;
 }
