@@ -1,6 +1,6 @@
 /* Maths Challenges content. Publish next to index.html. It holds no student information. The Teacher tab writes this file: Setup and publish > Copy data.js. */
 window.SQ_DATA = {
- "rev": 327,
+ "rev": 328,
  "published": "2026-12-05",
  "settings": {
   "title": "Maths Challenges",
@@ -113,12 +113,12 @@ window.SQ_DATA = {
  ],
 
  "spotlight": [
-  "enclose-horse",
-  "scopa",
-  "class-duels-negatives",
-  "digital-darts",
-  "superior",
-  "make-24"
+  {"id": "enclose-horse", "until": "2026-12-12"},
+  {"id": "scopa", "until": "2026-12-12"},
+  {"id": "class-duels-negatives", "until": "2026-12-12"},
+  {"id": "digital-darts", "until": "2026-12-12"},
+  {"id": "superior", "until": "2026-12-12"},
+  {"id": "make-24", "until": "2026-12-12"}
  ],
  "today": {
   "daily": [

@@ -620,7 +620,7 @@ function askPop(it, held){
   let el = document.getElementById("askpop");
   if(!el){ el = document.createElement("div"); el.id = "askpop"; el.className = "askpop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "assertive"); document.body.appendChild(el); }
   askHeld = held ? {id:it.id, how:held} : (askHeld && askHeld.id === it.id ? askHeld : null);
-  el.innerHTML = '<h3>✋ Ask your teacher first</h3><p>For <b>' + esc(it.title) + "</b> you need " + esc(askFor(it)) + " from your teacher." + (held ? " Tick this before you finish." : "") + "</p>" +
+  el.innerHTML = '<h3>Ask your teacher first</h3><p>For <b>' + esc(it.title) + "</b> you need " + esc(askFor(it)) + " from your teacher." + (held ? " Tick this before you finish." : "") + "</p>" +
     '<label class="tickrow"><input type="checkbox" data-ask="' + esc(it.id) + '"> I\'ve got ' + esc(askFor(it)) + "</label>" +
     '<div class="row"><button class="btn quiet" data-askclose="1">Not yet</button></div>';
   el.hidden = false; askPlace(el);
@@ -685,10 +685,18 @@ function ladder(){ return D().rungs.filter(r => r.n > 0).slice().sort((a,b) => a
 function rungOpen(n){ if(me.cls === "*") return true; if(me.rung) return n <= me.rung; const L = ladder(), i = L.findIndex(r => r.n === n); return i <= 0 || rungDone(L[i-1].n); }
 function topRung(){ let t = 0; ladder().forEach(r => { if(rungDone(r.n)) t = Math.max(t, r.n); }); return t; }
 
+/* Pins end by themselves (Matt, 5 Dec): a pin is {id, until}. It shows until the day before `until` and is off from that
+   day. A new pin runs to the Saturday that ends its school week (pinned Sat or Sun: the coming week). The Teacher tab can move
+   the date for a longer focus. A plain id (older data) never ends. */
+const pinId = p => typeof p === "string" ? p : p && p.id;
+const pinLive = p => !!pinId(p) && !(p.until && isoToday() >= p.until);
+const livePins = () => (D().spotlight || []).filter(pinLive).map(pinId);
+function pinEnd(from){ const d = from ? new Date(from + "T12:00") : new Date(), k = d.getDay(); d.setDate(d.getDate() + (k === 6 ? 7 : 6 - k)); return iso(d); }
+function lastDay(until){ const d = new Date(until + "T12:00"); d.setDate(d.getDate() - 1); return d.toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"}); }
 function picks(){ // this week: pinned first, then an automatic choice that changes each Monday and leans to the class's current topic
   const ts = todaySet().map(o => o.q.id), c = myClass(), now = c ? c.now : "";
   const vis = questList().filter(q => !OPEN_ENDED.includes(q.dir) && !ts.includes(q.id));
-  const pinned = D().spotlight.map(id => vis.find(x => x.id === id)).filter(Boolean);
+  const pinned = livePins().map(id => vis.find(x => x.id === id)).filter(Boolean);
   const out = pinned.slice(0, PICKS);
   if(out.length < PICKS){
     const d = new Date(), week = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1970,0,5)) / 6048e5);
@@ -697,7 +705,8 @@ function picks(){ // this week: pinned first, then an automatic choice that chan
     for(const x of pool){ if(out.length >= PICKS) break; if(!out.some(o => o.dir === x.dir)) out.push(x); }
     for(const x of pool){ if(out.length >= PICKS) break; if(!out.includes(x)) out.push(x); }
   }
-  return {list:out, auto:pinned.length === 0};
+  const ends = (D().spotlight || []).filter(pinLive).map(p => p.until).filter(Boolean).sort();
+  return {list:out, auto:pinned.length === 0, until:ends.length ? ends[ends.length - 1] : ""};
 }
 const OPEN_ENDED = ["create", "report"]; // suggested last: never in Today, This week or Surprise me
 function dayIndex(){ const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1970,0,1)) / 864e5); }
@@ -761,7 +770,7 @@ const partnerGate = it => '<div class="partner"><label class="tickrow"><input ty
 const playersTag = it => it.players ? '<span class="tag players">👥 ' + esc(it.players) + "</span>" : "";
 const homeLine = it => it.home ? '<p class="pair">Do this one at home: videos aren\'t for class time.</p>' : "";
 const pairLine = it => it.players ? '<p class="pair">' + (/^1\b/.test(it.players) ? "Play on your own against the computer, or with another student who has finished their work." : "Only with another student who has finished their work.") + "</p>" : "";
-const modeTags = it => '<span class="tag mode">' + MODE[it.mode] + "</span>" + homeTag(it) + (askFor(it) ? '<span class="tag ask">✋ Ask your teacher</span>' : "");
+const modeTags = it => '<span class="tag mode">' + MODE[it.mode] + "</span>" + homeTag(it) + (askFor(it) ? '<span class="tag ask">Ask your teacher</span>' : "");
 const homeTag = it => it.home ? '<span class="tag home">🏠 At home only</span>' : "";
 const shotHint = it => it.url && it.mode === "screen" ? '<p class="shot small muted">📸 ' + esc(XL.SHOT) + "</p>" : "";
 const rulesLabel = it => it.dir === "play" ? "How to play →" : "How it works →";
@@ -887,7 +896,7 @@ function viewQuests(){
     return h + "</section></div>";
   }
   h += todayHTML();
-  h += '<section class="week"><div class="head"><h2>More to try this week</h2><span class="muted small">' + (pk.auto ? "Three fresh picks every Monday" : "Picked by " + esc(S().teacher)) + '</span></div><div class="grid">' + pk.list.map(it => cardHTML(it, true)).join("") + "</div></section>";
+  h += '<section class="week"><div class="head"><h2>' + (pk.auto ? "More to try this week" : "Teacher's picks") + '</h2><span class="muted small">' + (pk.auto ? "Three fresh picks every Monday" : pk.until ? "Until " + esc(lastDay(pk.until)) : "This week's focus") + '</span></div><div class="grid">' + pk.list.map(it => cardHTML(it, true)).join("") + "</div></section>";
   h += '<section class="sect stack"><div class="head"><h2>All quests</h2></div>' + filtersHTML();
   h += ui.dir === "all" ? '<div class="tier"><span><b>Start:</b> Level up in each topic</span><span><b>Go further:</b> Puzzle, Explore, Play, Create</span><span><b>Stretch:</b> Report, and the <a href="#compete">Competition ladder</a></span></div>' : '<p class="small muted"><b>' + DIRS[ui.dir].n + ".</b> " + esc(DIRS[ui.dir].d.replace("your teacher", S().teacher)) + "</p>";
   h += '<div class="stack" id="grid">' + listHTML() + "</div>";
@@ -1002,7 +1011,7 @@ function tClasses(){
   return h;
 }
 function tQuests(){
-  const pinned = T.spotlight, e = ui.edit;
+  const pinned = T.spotlight.filter(pinLive).map(pinId), e = ui.edit;
   let h = '<section class="panel"><h2>' + (e && e !== "new" ? "Edit quest" : "Add a quest") + "</h2>";
   if(e){
     const it = e === "new" ? {dir:"puzzle", topic:"any", pts:2, mode:"paper"} : item(e);
@@ -1033,10 +1042,10 @@ function tQuests(){
   h += '</section><section class="panel"><h2>Import quests or resources</h2><p class="lede">Paste lines written for you (for example by Claude from a list of links), one per line. Anything with an id you already have is replaced.</p><form data-form="import" class="stack"><textarea id="imp" aria-label="Lines to import" placeholder=\'{"id":"...","title":"...","dir":"puzzle","topic":"any","pts":2, ...}\'></textarea><div class="row"><button class="btn primary">Import</button></div></form></section>';
   const ts = todaySet();
   h += '<section class="panel"><h2>Today</h2><p class="lede">The first thing students see. <b>Daily puzzle:</b> every quest marked Daily (All Ten by default). <b>Game of the week:</b> the next game in the rota each Monday. <b>Quick win:</b> a Level up quest from the class\'s open topics, changing daily, favouring the topic they are doing now and ones not yet done. Open-ended quests (Create and Report) are never suggested here, in "More to try this week" or by Surprise me; students find them in the full list. Mark quests in the table below.</p><p class="small">Right now, for the class you are viewing: ' + ts.map(o => "<b>" + o.slot + ":</b> " + esc(o.q.title)).join(" · ") + "</p><p class=\"small muted\">Game rota order: " + T.today.games.map(id => esc((item(id) || {title:id}).title)).join(", ") + "</p></section>";
-  h += '<section class="panel"><h2>All quests</h2><p class="lede">Pin a quest to make it one of "More to try this week" for every class it is open to. With nothing pinned, three are picked automatically each Monday.</p><div class="tw"><table><thead><tr><th>Quest</th><th>Direction</th><th>Topic</th><th class="num">Pts</th><th></th></tr></thead><tbody>';
+  h += '<section class="panel"><h2>All quests</h2><p class="lede">Pin a quest to make it one of the "Teacher\'s picks" for every class it is open to. A pin ends by itself on the Saturday after its school week; change the date beside it for a longer focus. With nothing pinned, three are picked automatically each Monday.</p><div class="tw"><table><thead><tr><th>Quest</th><th>Direction</th><th>Topic</th><th class="num">Pts</th><th></th></tr></thead><tbody>';
   T.topics.forEach(t => T.quests.filter(q => q.topic === t.id).forEach(it => {
     const pin = pinned.includes(it.id);
-    h += "<tr><td>" + esc(it.title) + (it.hidden ? ' <span class="tag hid">Hidden</span>' : "") + (it.dir === "compete" ? ' <span class="muted small">' + (it.rung ? "rung " + it.rung : "team") + "</span>" : "") + '</td><td class="small">' + DIRS[it.dir].n + '<br><span class="muted">' + MODE[it.mode] + '</span></td><td class="small">' + esc(t.name) + '</td><td class="num">' + it.pts + '</td><td style="white-space:nowrap">' + (it.dir === "compete" ? "" : '<button class="btn quiet' + (T.today.daily.includes(it.id) ? " on" : "") + '" data-act="tdaily" data-id="' + it.id + '">Daily</button>') + (it.dir === "play" ? '<button class="btn quiet' + (T.today.games.includes(it.id) ? " on" : "") + '" data-act="tgame" data-id="' + it.id + '">Game rota</button>' : "") + '<button class="btn quiet' + (pin ? " on" : "") + '" data-act="pin" data-id="' + it.id + '">' + (pin ? "Pinned" : "Pin") + '</button><button class="btn quiet" data-act="hide" data-id="' + it.id + '">' + (it.hidden ? "Show" : "Hide") + '</button><button class="btn quiet" data-act="edit" data-id="' + it.id + '">Edit</button></td></tr>';
+    h += "<tr><td>" + esc(it.title) + (it.hidden ? ' <span class="tag hid">Hidden</span>' : "") + (it.dir === "compete" ? ' <span class="muted small">' + (it.rung ? "rung " + it.rung : "team") + "</span>" : "") + '</td><td class="small">' + DIRS[it.dir].n + '<br><span class="muted">' + MODE[it.mode] + '</span></td><td class="small">' + esc(t.name) + '</td><td class="num">' + it.pts + '</td><td style="white-space:nowrap">' + (it.dir === "compete" ? "" : '<button class="btn quiet' + (T.today.daily.includes(it.id) ? " on" : "") + '" data-act="tdaily" data-id="' + it.id + '">Daily</button>') + (it.dir === "play" ? '<button class="btn quiet' + (T.today.games.includes(it.id) ? " on" : "") + '" data-act="tgame" data-id="' + it.id + '">Game rota</button>' : "") + '<button class="btn quiet' + (pin ? " on" : "") + '" data-act="pin" data-id="' + it.id + '">' + (pin ? "Pinned" : "Pin") + '</button>' + (pin ? '<label class="inline small" title="The pin is off from this day">Off from <input type="date" data-pinuntil="' + it.id + '" value="' + esc((T.spotlight.find(p => pinId(p) === it.id && pinLive(p)) || {}).until || "") + '"></label>' : "") + '<button class="btn quiet" data-act="hide" data-id="' + it.id + '">' + (it.hidden ? "Show" : "Hide") + '</button><button class="btn quiet" data-act="edit" data-id="' + it.id + '">Edit</button></td></tr>';
   }));
   return h + "</tbody></table></div></section>";
 }
@@ -1131,7 +1140,7 @@ document.addEventListener("click", ev => {
     case "edit": ui.edit = id || null; break;
     case "tdaily": { const a = T.today.daily, i = a.indexOf(id); if(i >= 0) a.splice(i,1); else a.push(id); saveT(); break; }
     case "tgame": { const a = T.today.games, i = a.indexOf(id); if(i >= 0) a.splice(i,1); else a.push(id); saveT(); break; }
-    case "pin": { const i = T.spotlight.indexOf(id); if(i >= 0) T.spotlight.splice(i,1); else T.spotlight.push(id); saveT(); break; }
+    case "pin": { const live = T.spotlight.some(p => pinId(p) === id && pinLive(p)); T.spotlight = T.spotlight.filter(p => pinId(p) !== id); if(!live) T.spotlight.push({id, until:pinEnd()}); saveT(); break; }
     case "hide": { const it = item(id); if(it.hidden) delete it.hidden; else it.hidden = true; saveT(); break; }
     case "delclass": T.classes = T.classes.filter(c => c.id !== id); saveT(); break;
     case "delres": T.resources = T.resources.filter(r => r.id !== id); saveT(); break;
@@ -1186,6 +1195,7 @@ document.addEventListener("change", ev => {
   else if(t.id === "setrung"){ if(checking){ me.rung = +t.value || 0; saveMe(); render(); } }
   else if(ds.open){ const [c, tp] = ds.open.split("|"), k = cls(c); if(t.checked){ if(!k.open.includes(tp)) k.open.push(tp); } else { k.open = k.open.filter(x => x !== tp); if(k.now === tp) k.now = ""; } saveT(); render(); }
   else if(ds.now){ cls(ds.now).now = t.value; saveT(); }
+  else if(ds.pinuntil){ const p = T.spotlight.find(x => pinId(x) === ds.pinuntil); if(p && /^\d{4}-\d{2}-\d{2}$/.test(t.value)){ const i = T.spotlight.indexOf(p); T.spotlight[i] = {id:pinId(p), until:t.value}; saveT(); render(); } }
   else if(ds.cname){ const n = t.value.trim(); if(n){ cls(ds.cname).name = n; saveT(); } }
   else if(ds.rstat){ const r = T.resources.find(x => x.id === ds.rstat); r.status = t.value; saveT(); render(); }
 });
