@@ -957,8 +957,8 @@ const NL_TIERS = [
   {id: 'scale', name: 'Scales', tab: 'Scales', say: 'Lines with an even scale: work out the number at the dot from the numbers you can see.', rounds: [
     {nm: 'Fill the gap', say: 'Every number is there but one: count in 1s, 2s, 5s or 10s.'},
     {nm: 'Every few ticks', say: 'Numbers on every 2nd or 5th tick, going up in 2s to 100s.'},
-    {nm: 'Two numbers', say: 'Only two numbers: work out the step first.'},
-    {nm: 'Across zero', say: 'Decimal and negative scales, with only two numbers.'}]}];
+    {nm: 'Two numbers', say: 'Only two numbers, not always the ends: work out the step first.'},
+    {nm: 'Decimal scales', say: 'Like 4.2 to 5.6 with 5 marks: work out the step, then the dot.'}]}];
 const NL_T = Object.fromEntries(NL_TIERS.map(t => [t.id, t]));
 
 // Fractions: [numerator, denominator], always in lowest terms with a positive denominator.
@@ -1021,9 +1021,26 @@ function pq(rng, lo, hi, dens, S, ok) {
   const q = c[rng.i(0, c.length - 1)]; S.add(nlKey(qv(lo), qv(hi), qv(q))); return q;
 }
 // Four choices for reading a fraction: the answer and three of the six nearest others, smallest first.
+/* Four choices for reading a fraction (Matt, 6 Dec 2026; principle 22: every wrong option is a real misconception).
+   One is the nearest other fraction (a close estimate); two show a misunderstanding, in this order of preference:
+   counted from the wrong end; the whole line taken as 0 to 1 (lines like 0 to 2); parts of the wrong size (fifths read
+   as quarters or sixths). Kept as written (3/6 stays 3/6). it.optWhy says what each wrong one shows; the reveal uses it.
+   rng is not used (kept in the signature). */
 function nlChoices(rng, it, dens) {
-  const near = nlFracs(it.q.lo, it.q.hi, dens).filter(q => qv(q) !== it.v).sort((a, b) => Math.abs(qv(a) - it.v) - Math.abs(qv(b) - it.v)).slice(0, 6);
-  it.opts = shuffled(near, rng).slice(0, 3).concat([it.q.v]).sort((a, b) => qv(a) - qv(b)); return it;
+  const {lo, hi, v} = it.q, V = qv(v), ok = q => qv(q) > qv(lo) + 1e-9 && qv(q) < qv(hi) - 1e-9 && Math.abs(qv(q) - V) > 1e-9;
+  const PART = {2: 'halves', 3: 'thirds', 4: 'quarters', 5: 'fifths', 6: 'sixths', 7: 'sevenths', 8: 'eighths', 9: 'ninths', 10: 'tenths', 11: 'elevenths', 12: 'twelfths', 13: 'thirteenths'};
+  const w = Math.floor(V), d = v[1], n = v[0] - w * d, T = q => qTxt(q, it.imp);
+  const out = [], same = q => out.some(o => Math.abs(qv(o[0]) - qv(q)) < 1e-9), add = (q, why) => { if (ok(q) && !same(q) && out.length < 3) out.push([q, why(T(q))]); };
+  const near = nlFracs(lo, hi, dens).filter(ok).sort((a, b) => Math.abs(qv(a) - V) - Math.abs(qv(b) - V));
+  if (near[0]) add(near[0], x => `${x} is close, but the dot is a little ${qv(near[0]) < V ? 'past' : 'before'} it.`);
+  const diag = [];
+  diag.push([qsub(Q(lo[0] * hi[1] + hi[0] * lo[1], lo[1] * hi[1]), v), x => `${x} is counted from the wrong end: start from ${qTxt(lo)}.`]);
+  if (qv(lo) === 0 && qv(hi) !== 1 && Q(v[0], v[1] * hi[0])[1] <= 12) diag.push([Q(v[0], v[1] * hi[0]), x => `${x} is how far along the line the dot is, as if the line went from 0 to 1. This line goes from 0 to ${qTxt(hi)}.`]);
+  [d - 1, d + 1].forEach(e => { if (e >= 2 && n < e && PART[e] && PART[d]) diag.push([[w * e + n, e], x => `${x} uses ${PART[e]}, not ${PART[d]}: the dot is ${n} ${n === 1 ? PART[d].replace(/s$/, '').replace(/ve$/, 'f') : PART[d]}${w ? ' past ' + nTxt(w) : ' along'}.`]); });
+  diag.forEach(([q, why]) => add(q, why));
+  near.slice(1).forEach(q => add(q, x => `${x} is close, but the dot is a little ${qv(q) < V ? 'past' : 'before'} it.`));
+  const all = out.concat([[v, null]]).sort((a, b) => qv(a[0]) - qv(b[0]));
+  it.opts = all.map(o => o[0]); it.optWhy = all.map(o => o[1]); return it;
 }
 // How far from its nearer end, as a share of the line.
 const endOff = it => Math.min(it.v - it.lo, it.hi - it.v) / (it.hi - it.lo);
@@ -1142,11 +1159,18 @@ function nlScale(r, rng, S) {
     let step, n, lo, lab;
     if (r === 0) { step = [1, 2, 5, 10][rng.i(0, 3)]; n = 10; lo = step * rng.i(0, 10); }
     else if (r === 1) { step = [2, 5, 10, 20, 25, 50, 100][rng.i(0, 6)]; const ev = [2, 5][rng.i(0, 1)]; n = 10; lo = step * ev * rng.i(0, 5); lab = Array.from({length: n + 1}, (_, i) => i).filter(i => i % ev === 0); }
-    else if (r === 2) { step = [0.2, 0.25, 0.5, 2.5, 4, 25, 40, 250][rng.i(0, 7)]; n = [8, 10, 12, 16][rng.i(0, 3)]; lo = +(step * rng.i(0, 20)).toFixed(6); }
-    else { step = [0.05, 0.1, 0.2, 0.25, 0.5, 2, 5][rng.i(0, 6)]; n = [10, 12, 16, 20][rng.i(0, 3)]; lo = +(-step * rng.i(1, n - 1)).toFixed(6); }
-    const m = rng.i(1, n - 1);
+    /* Rounds 3 and 4 (Matt, 6 Dec 2026): 5 to 9 marks and only two numbers, so the step is worked out first, in the head:
+       the two ends (4.2 and 5.6 with 5 marks: the third mark?), the bottom and one in the middle (3.4 and 4.1: the top?),
+       or two in the middle. The dot can be an end. Round 3 whole numbers, round 4 decimals (some below zero).
+       The steps are ones a student can find by dividing in their head, and the dot is never more than 5 steps from a number. */
+    else if (r === 2) { step = [2, 3, 4, 5, 20, 25, 30, 40, 50, 250][rng.i(0, 9)]; n = rng.i(4, 8); lo = step * rng.i(0, 15); }
+    else { step = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5][rng.i(0, 8)]; n = rng.i(4, 8); lo = +(0.1 * rng.i(-30, 90)).toFixed(1); }
+    let m;
+    if (r <= 1) m = rng.i(1, n - 1);
     if (r === 0) lab = Array.from({length: n + 1}, (_, i) => i).filter(i => i !== m);
-    if (r >= 2) { let a, b; do { a = rng.i(0, n - 2); b = rng.i(a + 2, n); } while (a === m || b === m || (r === 2 && a === 0 && b === n)); lab = [a, b]; }
+    if (r >= 2) { const kind = rng.i(0, 2), a = kind === 2 ? rng.i(0, n - 2) : 0, b = kind === 0 ? n : rng.i(a + 2, kind === 1 ? n - 1 : n);
+      if (b - a < 2 || b - a > 6) continue;
+      lab = [a, b]; m = kind === 0 ? rng.i(1, n - 1) : rng.i(0, n); }
     if (lab.includes(m) || (r >= 2 && Math.min(...lab.map(i => Math.abs(i - m))) > 5)) continue;   // never more than 5 steps from a number
     const hi = +(lo + n * step).toFixed(6), v = +(lo + m * step).toFixed(6), k = nlKey(lo, hi, v);
     if (S.has(k)) continue; S.add(k);
@@ -1396,11 +1420,11 @@ function nlRevHTML(it, a, last) {
   if (it.k === 'near') { const ok = a === it.ans;
     return `${[it.a, it.b].map((x, k) => `<p class="nlnear"><b>${'AB'[k]}</b>${k === a ? ' <span class="muted small">(your pick)</span>' : ''}</p>${nlLine(x, {sm: true, truth: true})}`).join('')}
       <div class="center"><p class="fbband">${ok ? `${NL_BANDS[0].em} <b>Yes</b> +${NL_BANDS[0].pts}` : `${NL_BANDS[4].em} <b>Not this time</b> +0`}</p><p class="nlwhy">${esc(nlWhy(it))}</p>${next}</div>`; }
-  const p = nlPct(it, a), b = nlBand(p);
+  const p = nlPct(it, a), b = nlBand(p), oi = it.opts ? it.opts.findIndex(o => Math.abs(qv(o) - a) < 1e-9) : -1, ow = oi >= 0 ? it.optWhy[oi] : null;
   const said = it.k === 'place' ? `Your mark: ${pctTxt(p)}.` : `It's <span class="acc">${nlLab(it, 'v', true)}</span>. You ${it.opts ? 'picked' : 'said'} ${it.opts ? qHTML(it.opts.find(o => Math.abs(qv(o) - a) < 1e-9) || Q(0), it.imp) : esc(nTxt(a))}: ${pctTxt(p)}.`;
   return `${nlLine(it, {midLab: true, you: a, truth: true, mark: it.k === 'read' ? it.v : null})}
     <div class="row small muted" style="justify-content:center;gap:14px;margin:0 0 2px"><span><i class="rkey" style="background:var(--accent)"></i>${it.k === 'read' ? 'The dot' : 'The number'}</span><span><i class="rkey dash"></i>${it.k === 'read' ? 'Your answer' : 'Your mark'}</span></div>
-    <div class="center"><p class="aq" style="margin:4px 0 2px">${said}</p><p class="fbband">${b.em} <b>${b.word}</b> +${b.pts}</p><p class="nlwhy">${esc(nlWhy(it))}</p>${next}</div>`;
+    <div class="center"><p class="aq" style="margin:4px 0 2px">${said}</p><p class="fbband">${b.em} <b>${b.word}</b> +${b.pts}</p>${ow ? `<p class="nlwhy"><b>${esc(ow)}</b></p>` : ''}<p class="nlwhy">${esc(nlWhy(it))}</p>${next}</div>`;
 }
 function nlRoundHTML() {
   const N = V.n, it = N.items[N.i], sc = nlScore(N.items, N.ans.slice(0, N.ph === 'rev' ? N.i + 1 : N.i));
