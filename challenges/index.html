@@ -735,7 +735,10 @@ function totals(){
 }
 
 /* backup code: stays with the student */
-function backupCode(){ return "MC1." + btoa(unescape(encodeURIComponent(JSON.stringify(me)))); }
+/* SI-4 (7 Dec 2026): the code also carries the shared extension record and name (all four pages use them), not the photos */
+const XK = ["mathsSite.ext.v1", "mathsSite.name.v1"];
+function backupCode(){ const x = Object.assign({}, me), sh = {}; try { XK.forEach(k => { const t = localStorage.getItem(k); if(t) sh[k] = t; }); } catch(_){} if(Object.keys(sh).length) x._shared = sh; return "MC1." + btoa(unescape(encodeURIComponent(JSON.stringify(x)))); }
+function restoreShared(o){ const sh = o._shared; delete o._shared; if(!sh || typeof sh !== "object") return; try { XK.forEach(k => { if(typeof sh[k] === "string" && !localStorage.getItem(k)) localStorage.setItem(k, sh[k]); }); } catch(_){} }
 function readBackup(txt){ const m = /MC1\.([A-Za-z0-9+/=]+)/.exec(txt || ""); if(!m) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return o && typeof o.q === "object" ? o : null; } catch(e){ return null; } }
 
 /* ---------- student views ---------- */
@@ -944,7 +947,7 @@ function viewMine(){
   else h += '<p class="lede">Mark finished work as checked, remove anything that wasn\'t really done, or put this student on a ladder rung. Students move up the ladder by themselves when set to automatic.</p><div class="row"><label>Competition ladder<select id="setrung"><option value="0">Automatic</option>' + ladder().map(r => '<option value="' + r.n + '"' + (me.rung === r.n ? " selected" : "") + ">Rung " + r.n + ": " + esc(r.name) + "</option>").join("") + '</select></label><button class="btn quiet" data-act="lockcheck">Lock</button></div>';
   h += "</section>";
   // backup
-  h += '<section class="panel"><h2>Backup</h2><p class="lede">Your progress lives in this browser. To keep a copy, make a backup code and save it somewhere of your own, like your notes. Paste it back here on a new device. The code isn\'t sent anywhere.</p><div class="row"><button class="btn" data-act="mkcode">Make a backup code</button><button class="btn quiet" data-act="showrestore">Restore from a code</button></div>';
+  h += '<section class="panel"><h2>Backup</h2><p class="lede">Your progress lives in this browser. To keep a copy, make a backup code and save it somewhere of your own, like your notes. Paste it back here on a new device. It also keeps your extension log for every page (not photos). The code isn\'t sent anywhere.</p><div class="row"><button class="btn" data-act="mkcode">Make a backup code</button><button class="btn quiet" data-act="showrestore">Restore from a code</button></div>';
   if(ui.code) h += '<textarea id="codeout" readonly aria-label="Backup code">' + esc(ui.code) + '</textarea><div class="row"><button class="btn primary" data-act="copy" data-t="codeout">Copy</button></div>';
   if(ui.restore) h += '<form data-form="restore" class="stack"><textarea id="codein" aria-label="Backup code to restore" placeholder="MC1. …"></textarea><div class="row"><button class="btn primary">Restore (replaces what is on this device)</button></div></form>';
   return h + "</section></div>";
@@ -1154,7 +1157,7 @@ document.addEventListener("submit", ev => {
   const f = ev.target.dataset.form, v = id => ($("#" + id).value || "").trim();
   if(f === "pin"){ if(hash(v("pin")) === PUB.settings.pinHash || (T && hash(v("pin")) === T.settings.pinHash)){ unlocked = true; if(!T){ T = clone(PUB); store.set(KEY_T, T); } } else ui.flash = "That PIN isn't right."; }
   if(f === "checkpin"){ if(hash(v("cpin")) === PUB.settings.pinHash) checking = true; else ui.flash = "That PIN isn't right."; }
-  if(f === "restore"){ const o = readBackup(v("codein")); if(o){ me = Object.assign({cls:"", clsName:"", q:{}, rung:0, days:{}, log:[]}, o); if(!Array.isArray(me.log)) me.log = []; saveMe(); ui.restore = false; ui.flash = "Progress restored."; } else ui.flash = "That doesn't look like a backup code. It should start with MC1."; }
+  if(f === "restore"){ const o = readBackup(v("codein")); if(o){ const hadShared = !!o._shared; restoreShared(o); me = Object.assign({cls:"", clsName:"", q:{}, rung:0, days:{}, log:[]}, o); if(!Array.isArray(me.log)) me.log = []; saveMe(); ui.restore = false; ui.flash = "Progress restored."; if(hadShared) setTimeout(() => location.reload(), 900); } else ui.flash = "That doesn't look like a backup code. It should start with MC1."; }
   if(f === "addclass"){ const n = v("nc"); let id = slug(n), k = 2; while(cls(id)) id = slug(n) + "-" + k++; T.classes.push({id, name:n, open:DEFAULT_OPEN.slice(), now:""}); saveT(); }
   if(f === "addtopic"){ const n = v("nt"); let id = slug(n), k = 2; while(T.topics.some(t => t.id === id)) id = slug(n) + "-" + k++; T.topics.push({id, name:n}); saveT(); }
   if(f === "addres"){ const n = v("r_name"); let id = slug(n), k = 2; while(T.resources.some(r => r.id === id)) id = slug(n) + "-" + k++; T.resources.push(normRes({id, name:n, url:v("r_url"), kind:v("r_kind"), status:v("r_status"), note:v("r_note")})); saveT(); }
