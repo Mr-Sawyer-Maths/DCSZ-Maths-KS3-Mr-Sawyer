@@ -2571,10 +2571,10 @@ function lgbFrac(type) {
     let n, d; do { n = ri(1, 6); d = pick([1, 1, ri(2, 5)]); } while (gcd(n, d) > 1 || (n === 1 && d === 1 && p === r));
     return lgbQ(`Simplify {${lgbT(n * m, [[v, p]])}/${lgbT(d * m, [[v, r]])}}`, lgbFrA(n, d, p > r ? [[v, p - r]] : []), {need: 'simplify'});
   }
-  if (type === 'add') return lgbAdd(ri(1, 3), pick([2, 3, 4, 5, 6]), ri(1, 3), null, Math.random() < .5 ? 1 : -1);
+  if (type === 'add') { let c1, a, c2, b; do { c1 = ri(1, 3); a = pick([2, 3, 4, 5, 6]); c2 = ri(1, 3); b = pick([2, 3, 4, 5, 6]); } while (a === b || gcd(c1, a) > 1 || gcd(c2, b) > 1); return lgbAdd(c1, a, c2, b, Math.random() < .5 ? 1 : -1); }
   const v = 'x', X = lgI(v);
   if (Math.random() < .6) {
-    let p, qq, r, s, w; do { qq = ri(2, 5); s = ri(2, 5); w = ri(1, 6); p = pick([1, 2, 3, 4, 5, 6].filter(x => w * qq * s % x === 0)); r = w * qq * s / p; } while (r > 12);
+    let p, qq, r, s, w; do { qq = ri(2, 5); s = ri(2, 5); w = ri(1, 6); p = pick([1, 2, 3, 4, 5, 6].filter(x => w * qq * s % x === 0)); r = w * qq * s / p; } while (r > 12 || gcd(p, qq) > 1 || gcd(r, s) > 1);
     return lgbQ(`Simplify {${lgbT(p, [[v, 1]])}/${qq}} × {${r}/${lgbT(s, [[v, 1]])}}`, String(w), {need: 'simplify', show: [`Tops: ${lgbT(p, [[v, 1]])} × ${r} = ${lgbT(p * r, [[v, 1]])}. Bottoms: ${qq} × ${lgbT(s, [[v, 1]])} = ${lgbT(qq * s, [[v, 1]])}.`, `{${lgbT(p * r, [[v, 1]])}/${lgbT(qq * s, [[v, 1]])}} = ${w}`]});
   }
   let p, qq, r, s; do { p = ri(1, 5); qq = ri(2, 6); r = ri(1, 5); s = ri(2, 6); } while (gcd(p, qq) > 1 || gcd(r, s) > 1 || (gcd(p * r, qq * s) === 1 && Math.random() < .5));
