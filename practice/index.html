@@ -64,7 +64,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 @keyframes blink{50%{opacity:0}}
 .ic{display:inline-flex;align-items:center;gap:3px;font-size:16px;vertical-align:middle}.ic .fr{font-size:15px}.ic .fr span{border-color:currentColor}.ic .sq{display:inline-block;width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px}
 p .ic{font-size:12px}p .ic .fr{font-size:11px}p .ic .sq{width:8px;height:8px}
-.pad .wide{grid-column:span 4}
+.pad .wide{grid-column:span 4}.pad.alg{grid-template-columns:repeat(6,1fr);gap:6px}.pad.alg .wide{grid-column:span 6}.pad.alg button{font-size:21px;min-height:48px;padding:8px 0}.pw{display:inline-flex;align-items:flex-start}.pw .sq+.sq{transform:scale(.6) translateY(-45%);transform-origin:left top;margin-left:1px}
 .tline{display:flex;gap:10px;align-items:center;margin:6px 0}.tline .chip{white-space:nowrap}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;max-width:420px;margin-left:auto;margin-right:auto}
 .pad button{font-size:22px;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:50px}
@@ -446,7 +446,7 @@ const dstr = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) 
 const today = () => dstr();
 const dOff = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
 const nice = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}); };
-const itl = h => h.replace(/_([A-Za-z])_/g, '<i>$1</i>');      // letters marked _x_ in question text show in italics (Algebra)
+const itl = h => h.replace(/_([A-Za-z]+)_/g, '<i>$1</i>');      // letters marked _x_ (or a run, _mx_) in question text show in italics (Algebra)
 /* Coordinates written [[3,-2]] show as (3, −2) with a small x and y under the numbers (Algebra build 2, Matt: from the very start). */
 const xym = h => h.replace(/\[\[([−-]?[\d.]+), ?([−-]?[\d.]+)\]\]/g, (_, x, y) => `(<span class="xyc">${x.replace('-', '−')}<small>x</small></span>, <span class="xyc">${y.replace('-', '−')}<small>y</small></span>)`);
 const fmt = s => xym(itl(esc(s).replace(/\{(?:(-?\d+) )?([^{}\/ ]+)\/([^{}\/ ]+)\}/g, (_, w, n, d) => `${w || ''}<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/\^□/g, '<sup><span class="box"></span></sup>').replace(/□/g, '<span class="box"></span>').replace(/\n/g, '<br>')));
@@ -504,6 +504,7 @@ function check(Q, inp) {
   return r;
 }
 function checkBase(Q, inp) {
+  if (Q.ex) return checkExpr(Q, inp);
   if (Q.kind === 'pair') return checkPair(Q, inp);
   if (Q.kind === 'plot') return checkPlot(Q, inp);
   if (isRatio(Q.a)) return checkRatio(Q, inp);
@@ -525,6 +526,8 @@ function checkBase(Q, inp) {
 }
 function ansHTML(Q) {
   let s;
+  if (Q.ex) return preHTML(Q.pre) + exAnsHTML(Q);
+  if (Q.kind === 'pair' && Q.lab) { const [x, y] = grPair(Q.a); return `<i>${Q.lab[0]}</i> = ${grNum(x)}, <i>${Q.lab[1]}</i> = ${grNum(y)}`; }
   if (Q.kind === 'pair') { const [x, y] = grPair(Q.a); return Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`; }
   if (Q.kind === 'plot' && Q.aTxt) return fmt(Q.aTxt);
   if (Q.kind === 'plot') return grPts(Q.a).map(([x, y]) => Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`).join(', ');
@@ -535,6 +538,207 @@ function ansHTML(Q) {
   return preHTML(Q.pre) + s + esc(Q.suf || '');
 }
 const preHTML = p => esc(p || '').replace(/^([a-z]) = $/, '<i>$1</i> = ');      // 'x = ' before an equation's answer, with the letter in italics
+
+/* ---- Expressions: the algebra pad and checker (Algebra build 3, 7 Dec 2026; outline section 5).
+   An expression answer (Q.ex) is a string as it is typed: '2a+7b', '3x^2-1', '5x/6', '2(a-4)'. Q.alts are other standard forms
+   (AL1's bracket form). Letters are one character each; x^2 is a power; one / per term splits it into a top and a bottom, and the top
+   is everything in that term before the line (5x/6 is five x over 6). Checked by value: random numbers go into every letter of both,
+   six times. Same value every time means the same expression.
+   - The usual form (any order of terms): ✓.
+   - The right value in another form: ✓ with a note, "The usual way to write it is 4n", and a Got it box (Matt, 7 Dec 2026).
+   - Except where the question asks for a form, Q.need: 'collect' (like terms collected, also in multiplying: x × x is x²),
+     'power' (one number, then each letter once with its power) or 'simplify' (both, fractions in lowest terms, nothing left to
+     cancel). Not in that form is a miss, with a note.
+   - Equations (Q.a 'y=3x-11'): the letter on its own, then a matching expression. 3x − 11 = y is ✓ with a note; any other
+     rearrangement of the right equation gets a second try ("write it as y = …"). Engine only until build 4. ---- */
+const EXT = s => (String(s).replace(/[−–]/g, '-').replace(/×/g, '*').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[a-zA-Z]|[-+=*/^()]/g) || []);
+// The typed text as nested groups: tokens and {g: [...], shut} for brackets. Unclosed brackets stay open (for the live view).
+function exTree(tk) {
+  const top = [], st = [top]; let bad = false;
+  for (const t of tk) {
+    if (t === '(') { const g = {g: [], shut: false}; st[st.length - 1].push(g); st.push(g.g); }
+    else if (t === ')') { if (st.length < 2) { bad = true; continue; } st.pop(); const par = st[st.length - 1]; par[par.length - 1].shut = true; }
+    else st[st.length - 1].push(t);
+  }
+  return {items: top, bad: bad || st.length > 1};
+}
+const exOp = t => t === '+' || t === '-' || t === '=';
+// Splits a list into terms at + − = (not inside brackets): [{op, items}]. A leading sign belongs to the first term.
+function exTerms(items) {
+  const out = []; let cur = {op: '', items: []};
+  items.forEach((t, i) => {
+    if (typeof t === 'string' && exOp(t)) { if (i === 0 && t !== '=') cur.op = t; else { out.push(cur); cur = {op: t, items: []}; } }
+    else cur.items.push(t);
+  });
+  out.push(cur); return out;
+}
+// Strict reading into a tree: {sum: [{s: ±1, num: [f], den: [f]|null}]}, factors {k: 'n'|'v'|'g', v, name, sum, pow}. null if unfinished.
+function exParse(s) {
+  if (/[^\d.a-zA-Z+\-−–=*×/^()\s]/.test(String(s))) return null;
+  const T = exTree(EXT(s)); if (T.bad || !T.items.length) return null;
+  const sum = items => {
+    const ts = exTerms(items); if (ts.some(t => t.op === '=')) return null;
+    const out = [];
+    for (const t of ts) {
+      if (!t.items.length) return null;
+      const k = t.items.indexOf('/'); if (k >= 0 && t.items.indexOf('/', k + 1) >= 0) return null;
+      const num = facs(k >= 0 ? t.items.slice(0, k) : t.items), den = k >= 0 ? facs(t.items.slice(k + 1)) : null;
+      if (!num || (k >= 0 && !den)) return null;
+      out.push({s: t.op === '-' ? -1 : 1, num, den, star: t.items.includes('*')});
+    }
+    return out;
+  };
+  const facs = items => {
+    if (!items.length) return null; const out = [];
+    for (let i = 0; i < items.length; i++) {
+      const t = items[i];
+      if (t === '*') { if (!out.length || i === items.length - 1) return null; continue; }
+      if (t === '^') { const n = items[i + 1]; if (!out.length || typeof n !== 'string' || !/^\d+$/.test(n) || out[out.length - 1].pow != null) return null; out[out.length - 1].pow = +n; i++; continue; }
+      if (typeof t === 'object') { const g = sum(t.g); if (!g) return null; out.push({k: 'g', sum: g}); continue; }
+      if (/^[a-zA-Z]$/.test(t)) { out.push({k: 'v', name: t}); continue; }
+      if (/^(\d+\.?\d*|\.\d+)$/.test(t) && !t.endsWith('.')) { out.push({k: 'n', v: +t, txt: t}); continue; }
+      return null;
+    }
+    return out;
+  };
+  const ts = exTerms(T.items);
+  if (!ts.some(t => t.op === '=')) { const r = sum(T.items); return r && {sum: r}; }
+  if (ts.filter(t => t.op === '=').length > 1) return null;
+  const i = T.items.indexOf('='), L = sum(T.items.slice(0, i)), R = sum(T.items.slice(i + 1));
+  return L && R && {eq: [L, R]};
+}
+const exEvS = (sum, env) => sum.reduce((a, t) => a + t.s * exEvF(t.num, env) / (t.den ? exEvF(t.den, env) : 1), 0);
+const exEvF = (fs, env) => fs.reduce((a, f) => a * ((f.k === 'n' ? f.v : f.k === 'v' ? env[f.name] : exEvS(f.sum, env)) ** (f.pow == null ? 1 : f.pow)), 1);
+const exVars = (sum, set = new Set()) => { sum.forEach(t => [...t.num, ...(t.den || [])].forEach(f => f.k === 'v' ? set.add(f.name) : f.k === 'g' && exVars(f.sum, set))); return set; };
+// The same expression: equal at six sets of random numbers. ratio: a fixed multiple (for rearranged equations).
+function exSame(A, B, ratio) {
+  const vs = [...new Set([...exVars(A), ...exVars(B)])]; let k = null, used = 0;
+  for (let i = 0; i < 12 && used < 6; i++) {
+    const env = Object.fromEntries(vs.map(v => [v, (Math.random() < .5 ? -1 : 1) * (0.6 + Math.random() * 2.7)]));
+    const a = exEvS(A, env), b = exEvS(B, env); if (!Number.isFinite(a) || !Number.isFinite(b)) continue; used++;
+    if (!ratio) { if (Math.abs(a - b) > 1e-7 * Math.max(1, Math.abs(a), Math.abs(b))) return false; continue; }
+    if (Math.abs(b) < 1e-9) { if (Math.abs(a) > 1e-9) return false; continue; }
+    const r = a / b; if (k === null) k = r; else if (Math.abs(r - k) > 1e-7 * Math.max(1, Math.abs(k))) return false;
+  }
+  return used >= 3 && (!ratio || (k !== null && Math.abs(k) > 1e-9));
+}
+/* One term as a monomial: {c: number, sig: 'a1b1x2', nums, dnums, rep (a letter written twice), grp (brackets in it)}. */
+function exMono(t) {
+  const m = {nums: [], dnums: [], pw: {}, rep: false, grp: false, npow: false};
+  const add = (fs, sgn, nums) => fs.forEach(f => {
+    if (f.k === 'g') { m.grp = true; return; }
+    if (f.k === 'n') { nums.push(f.v); if (f.pow != null) m.npow = true; return; }
+    if ((f.name in m.pw)) m.rep = true; m.pw[f.name] = (m.pw[f.name] || 0) + sgn * (f.pow == null ? 1 : f.pow);
+  });
+  add(t.num, 1, m.nums); if (t.den) add(t.den, -1, m.dnums);
+  if (t.den && t.den.some(f => f.k === 'v') && t.num.some(f => f.k === 'v' && t.den.some(g => g.k === 'v' && g.name === f.name))) m.rep = true;
+  m.sig = Object.keys(m.pw).filter(v => m.pw[v]).sort().map(v => v + m.pw[v]).join('');
+  m.c = t.s * m.nums.reduce((a, x) => a * x, 1) / m.dnums.reduce((a, x) => a * x, 1);
+  return m;
+}
+// Does the typed expression meet the form the question asks for? Returns '' or the note for the miss.
+function exNeed(P, need, A) {
+  if (!need) return '';
+  const ms = P.sum.map(exMono), sigs = ms.map(m => m.sig);
+  const collected = ms.every(m => !m.grp && !m.rep && !m.npow && m.nums.length <= 1 && Math.abs(m.c) > 1e-12) && new Set(sigs).size === sigs.length;
+  if (need === 'collect' && !collected) return 'The value is right, but the like terms aren\'t all collected. The question asks you to collect them.';
+  if (need === 'power' && !(ms.every(m => !m.grp && !m.rep && !m.npow && m.nums.length <= 1 && m.dnums.length <= 1) && new Set(sigs).size === sigs.length))
+    return 'The value is right, but it isn\'t in power form. Multiply the numbers, then write each letter once with its power.';
+  if (need === 'simplify') {
+    const low = ms.every(m => m.dnums.length <= 1 && !(m.nums.length === 1 && m.dnums.length === 1 && Number.isInteger(m.nums[0]) && Number.isInteger(m.dnums[0]) && gcd(m.nums[0], m.dnums[0]) > 1) && !m.dnums.includes(1));
+    if (!collected || !low || P.sum.length > A.sum.length) return 'The value is right, but it isn\'t fully simplified.';
+  }
+  return '';
+}
+// The usual way of writing a term, as a key: '+12ab', '-x^2', '+5x/6'; anything with brackets is kept as typed.
+function exKey(t) {
+  const m = exMono(t), raw = (t.s < 0 ? '-' : '+') + exRaw(t);
+  if (m.grp || m.rep || m.npow || m.nums.length > 1 || m.dnums.length > 1 || m.dnums.includes(1)) return raw;
+  const tl = t.num.filter(f => f.k === 'v').map(f => f.name);
+  if (t.star || (t.num[0]?.k === 'v' && m.nums.length) || tl.join('') !== tl.slice().sort().join('')) return raw + '#';      // n4, 12ba, 3 × a: ✓ with a note
+  const lets = Object.keys(m.pw).filter(v => m.pw[v] > 0).sort(), dl = Object.keys(m.pw).filter(v => m.pw[v] < 0).sort();
+  const lt = v => v + (Math.abs(m.pw[v]) === 1 ? '' : '^' + Math.abs(m.pw[v]));
+  const n = m.nums.length ? m.nums[0] : 1, d = m.dnums.length ? m.dnums[0] : 1;
+  const top = (n === 1 && lets.length ? '' : String(n)) + lets.map(lt).join(''), bot = (d === 1 && dl.length ? '' : d === 1 ? '' : String(d)) + dl.map(lt).join('');
+  return (t.s < 0 ? '-' : '+') + (top || '1') + (bot ? '/' + bot : '');
+}
+const exRaw = t => exRawF(t.num) + (t.den ? '/' + exRawF(t.den) : '');
+const exRawF = fs => fs.map(f => (f.k === 'n' ? f.txt : f.k === 'v' ? f.name : '(' + f.sum.map((t, i) => (t.s < 0 ? '-' : i ? '+' : '') + exRaw(t)).join('') + ')') + (f.pow == null ? '' : '^' + f.pow)).join('');
+const exKeys = sum => sum.map(exKey).sort().join(' ');
+const exStd = (P, F) => exKeys(P.sum) === exKeys(F.sum) && !P.sum.some(t => exKey(t).endsWith('#'));
+// The answer as it is shown: '5x/6' as a stacked fraction, letters in italics, powers raised; Q.alts after "or".
+const exAnsHTML = Q => [Q.a, ...(Q.alts || [])].map(s => exView(String(s), false)).join(' <span class="muted">or</span> ');
+function checkExpr(Q, inp) {
+  const P = exParse(inp); if (!P) return {bad: true, ex: true};
+  const forms = [Q.a, ...(Q.alts || [])].map(s => exParse(String(s)));
+  if (forms[0].eq) return checkEqn(Q, P, forms);
+  if (P.eq) return {ok: false};
+  if (!exSame(P.sum, forms[0].sum)) return {ok: false};
+  if (forms.some(F => exStd(P, F))) return {ok: true};
+  const miss = exNeed(P, Q.need, forms[0]); if (miss) return {ok: false, note: miss};
+  return {ok: true, style: 'usual'};
+}
+function checkEqn(Q, P, forms) {
+  const [AL, AR] = forms[0].eq, v = AL[0].num[0].name;
+  if (!P.eq) return {retry: `Write the whole equation, starting ${v} = …`};
+  const [L, R] = P.eq, lone = S => S.length === 1 && S[0].s === 1 && !S[0].den && S[0].num.length === 1 && S[0].num[0].k === 'v' && S[0].num[0].name === v && S[0].num[0].pow == null;
+  if (lone(L) && exSame(R, AR)) { const sub = {...Q, a: Q.a.split('=')[1], alts: (Q.alts || []).map(s => s.split('=')[1])}; const r = checkExpr(sub, exRawSum(R)); return r; }
+  if (lone(R) && exSame(L, AR)) return {ok: true, style: 'eqfirst'};
+  if (exHolds(P.eq, AR, v)) return {retry: `Right, but write it as ${v} = …`};
+  return {ok: false};
+}
+// A rearranged equation: true when it holds wherever the answer does (v worked out from the answer), and only there.
+function exHolds([L, R], AR, v) {
+  const vs = [...new Set([...exVars(L), ...exVars(R), ...exVars(AR)])].filter(x => x !== v); let used = 0;
+  for (let i = 0; i < 12 && used < 6; i++) {
+    const env = Object.fromEntries(vs.map(x => [x, (Math.random() < .5 ? -1 : 1) * (0.6 + Math.random() * 2.7)])); env[v] = exEvS(AR, env);
+    const d = exEvS(L, env) - exEvS(R, env); if (!Number.isFinite(d)) continue; used++;
+    if (Math.abs(d) > 1e-7 * Math.max(1, Math.abs(exEvS(L, env)))) return false;
+    env[v] += 1 + Math.random(); const e = exEvS(L, env) - exEvS(R, env); if (Number.isFinite(e) && Math.abs(e) < 1e-9) return false;
+  }
+  return used >= 3;
+}
+const exRawSum = S => S.map((t, i) => (t.s < 0 ? '-' : i ? '+' : '') + exRaw(t)).join('');
+const exNoteHTML = (code, Q) => (code === 'eqfirst' ? 'Equations are usually written with the letter on its own first: ' : 'The usual way to write it is ') + exView(String(Q.a), false) + '.';
+/* The live view of what is typed (and answers): fractions stacked per term, powers raised, letters in italics. caret: show the caret
+   where the next key goes. */
+function exView(s, caret = true) {
+  const C = '<i class="caret"></i>', BOX = '<span class="box"></span>', T = exTree(EXT(s));
+  const items = (list, end) => {
+    const ts = exTerms(list); let h = '';
+    ts.forEach((t, i) => {
+      const e = end && i === ts.length - 1;
+      h += i === 0 ? (t.op === '-' ? '−' : t.op === '+' ? '+' : '') : ` ${t.op === '-' ? '−' : t.op} `;
+      if (t.items.length) h += term(t.items, e); else if (e && caret) h += C;
+    });
+    return h;
+  };
+  const term = (list, end) => {
+    const k = list.indexOf('/');
+    if (k < 0) return facs(list, end);
+    return `<span class="fr"><span>${k ? facs(list.slice(0, k), false) : BOX}</span><span>${list.length > k + 1 ? facs(list.slice(k + 1), end) : end && caret ? C : BOX}</span></span>`;
+  };
+  const facs = (list, end) => {
+    let h = '', inside = false;
+    list.forEach((t, i) => {
+      const last = i === list.length - 1;
+      if (t === '^') { const n = list[i + 1], has = typeof n === 'string' && /^\d+$/.test(n), tail = end && (last || (has && i + 1 === list.length - 1)); h += `<sup>${has ? n : tail ? '' : BOX}${tail && caret ? C : ''}</sup>`; if (tail) inside = true; return; }
+      if (list[i - 1] === '^' && /^\d+$/.test(t)) return;
+      if (typeof t === 'object') { const open = end && last && !t.shut; h += '(' + items(t.g, open) + (t.shut ? ')' : ''); if (open) inside = true; return; }
+      h += t === '*' ? ' × ' : /^[a-zA-Z]$/.test(t) ? `<i>${t}</i>` : esc(t);
+    });
+    return h + (end && caret && !inside ? C : '');
+  };
+  const h = items(T.items, true);
+  return h || (caret ? C : '');
+}
+// Which letters go on the pad: the question's letters, topped up from x, y, a, b, c (Matt, 7 Dec 2026), in alphabetical order.
+function exLetters(Q, n) {
+  const got = new Set(); (String(Q.q).match(/_([A-Za-z]+)_/g) || []).forEach(m => m.slice(1, -1).split('').forEach(c => got.add(c)));
+  String(Q.a).replace(/[^a-zA-Z]/g, '').split('').forEach(c => got.add(c));
+  for (const c of 'xyabcnpm') { if (got.size >= n) break; got.add(c); }
+  return [...got].slice(0, n).sort();
+}
 
 // ---------- skills ----------
 const SK = [];
@@ -1087,7 +1291,7 @@ function checkPair(Q, inp) {
   const v = ps.slice(0, 2).map(parseVal); if (v.some(x => !x)) return {bad: true, pair: true};
   const [x, y] = v.map(t => t.n / t.d), [ax, ay] = grPair(Q.a);
   if (near(x, ax) && near(y, ay)) return {ok: true};
-  return {ok: false, note: near(x, ay) && near(y, ax) ? SWAP_NOTE : ''};
+  return {ok: false, note: near(x, ay) && near(y, ax) ? (Q.lab ? `Check which number goes with ${Q.lab[0]} and which with ${Q.lab[1]}.` : SWAP_NOTE) : ''};
 }
 function checkPlot(Q, inp) {
   const mine = grPts(inp), want = Q.on ? null : grPts(Q.a), n = Q.n || want.length;
@@ -2226,6 +2430,186 @@ sk('GR4', 'LG', 'Gradient from two points or a graph', 'Gradient = change in _y_
 const WTIP = 'Read it twice. Decide what it is asking for. Write each calculation in your book, then the answer with its units.';
 WNAMES.forEach((n, i) => sk('W' + (i + 1), 'W', n, WTIP, () => pick(WP[i + 1])[1](), {wl: i + 1}));
 
+/* ---- Algebra basics (LN): AL1-AL8, Algebra build 3 (7 Dec 2026; outline section 3, "Algebra basics"). Expression answers use the
+   checker above (Q.ex); Q.need is the form a question asks for. lgb… helpers build a term both ways: as question text (_x_, powers
+   raised) and as an answer string (x^2). A term is [c, [[letter, power], …]]. ---- */
+const lgbT = (c, ls = []) => (ls.length ? (c === 1 ? '' : c === -1 ? '−' : lgN(c)) : lgN(c)) + ls.map(([v, p]) => lgI(v) + (p > 1 ? sup(p) : '')).join('');
+const lgbA = (c, ls = []) => (ls.length ? (c === 1 ? '' : c === -1 ? '-' : String(c)) : String(c)) + ls.map(([v, p]) => v + (p > 1 ? '^' + p : '')).join('');
+const lgbSumT = ts => ts.map(([c, ls], i) => (i === 0 ? lgbT(c, ls) : (c < 0 ? ' − ' : ' + ') + lgbT(Math.abs(c), ls))).join('');
+const lgbSumA = ts => ts.filter(([c]) => c !== 0).map(([c, ls], i) => (i && c > 0 ? '+' : '') + lgbA(c, ls)).join('') || '0';
+const lgbFrA = (n, d, ls) => { const g = gcd(n, d); n /= g; d /= g; return d === 1 ? lgbA(n, ls) : (n === 1 ? '' : n === -1 ? '-' : String(n)) + (ls.length ? lgbA(1, ls) : Math.abs(n) === 1 ? '1' : '') + '/' + d; };
+const lgbFrT = (n, d, ls) => `${n < 0 ? '−' : ''}{${lgbT(Math.abs(n), ls)}/${d}}`;
+const lgbQ = (t, a, o = {}) => q(t, a, {ex: true, ...o});
+const lgbPair = () => pick([['a', 'b'], ['a', 'b'], ['x', 'y'], ['x', 'y'], ['m', 'n'], ['p', 'q']]);
+const lgbNum = (wrong, right, text) => (wrong !== right && Number.isFinite(wrong) ? {[nstr(wrong)]: text} : undefined);
+
+// AL1 Writing expressions
+function lgbWrite(type) {
+  const v = lgV(), X = lgI(v), k = ri(2, 9), m = ri(2, 6);
+  if (type === 'one') {
+    const t = pick(['more', 'more', 'inc', 'less', 'less', 'take', 'times', 'lots', 'ktimes', 'div']);
+    if (t === 'more') return lgbQ(`Write an expression for ${k} more than ${X}.`, `${v}+${k}`);
+    if (t === 'inc') return lgbQ(`Write an expression for ${X} increased by ${k}.`, `${v}+${k}`);
+    const lessNote = {[`${k}-${v}`]: `"${k} less than ${v}" starts with ${v} and takes ${k} away: ${v} − ${k}.`};
+    if (t === 'less') return lgbQ(`Write an expression for ${k} less than ${X}.`, `${v}-${k}`, {notes: lessNote});
+    if (t === 'take') return lgbQ(`Write an expression for ${X} with ${k} taken away.`, `${v}-${k}`, {notes: lessNote});
+    if (t === 'times') return lgbQ(`Write an expression for ${X} multiplied by ${k}.`, `${k}${v}`);
+    if (t === 'lots') return lgbQ(`Write an expression for ${X} lots of ${k}.`, `${k}${v}`);
+    if (t === 'ktimes') return lgbQ(`Write an expression for ${k} times ${X}.`, `${k}${v}`);
+    return lgbQ(`Write an expression for ${X} divided by ${k}.`, `${v}/${k}`, {notes: {[`${k}/${v}`]: `${v} is divided by ${k}, so ${v} goes on top: ${v}/${k}.`}});
+  }
+  const t = pick(['mulAdd', 'mulSub', 'addMul', 'addMul', 'subMul', 'divAdd']);
+  if (t === 'mulAdd') return lgbQ(`Write an expression. Start with ${X}, multiply by ${m}, then add ${k}.`, `${m}${v}+${k}`, {notes: {[`${m}(${v}+${k})`]: `The multiplying comes first, so only ${v} is multiplied: ${m}${v} + ${k}.`}});
+  if (t === 'mulSub') return lgbQ(`Write an expression. Start with ${X}, multiply by ${m}, then take away ${k}.`, `${m}${v}-${k}`);
+  if (t === 'addMul') return lgbQ(`Write an expression. Start with ${X}, add ${k}, then multiply by ${m}.`, `${m}${v}+${m * k}`, {alts: [`${m}(${v}+${k})`], notes: {[`${m}${v}+${k}`]: `The adding comes first, so all of ${v} + ${k} is multiplied by ${m}: ${m}(${v} + ${k}), which is ${m}${v} + ${m * k}.`}});
+  if (t === 'subMul') return lgbQ(`Write an expression. Start with ${X}, take away ${k}, then ${m === 2 ? 'double it' : `multiply by ${m}`}.`, `${m}${v}-${m * k}`, {alts: [`${m}(${v}-${k})`], notes: {[`${m}${v}-${k}`]: `The taking away comes first, so all of ${v} − ${k} is multiplied by ${m}: ${m}(${v} − ${k}), which is ${m}${v} − ${m * k}.`}});
+  return lgbQ(`Write an expression. Start with ${X}, divide by ${m}, then add ${k}.`, `${v}/${m}+${k}`);
+}
+sk('AL1', 'LN', 'Writing expressions', 'Write the steps with letters. 3 more than _n_ is _n_ + 3. _n_ lots of 4 is 4_n_: the number first, no × sign. _n_ divided by 2 is _n_/2. 5 less than _n_ is _n_ − 5, not 5 − _n_. When the adding comes before the multiplying, the whole thing is multiplied: add 1, then multiply by 4 is 4_n_ + 4, or 4(_n_ + 1).',
+  () => lgbWrite(Math.random() < .6 ? 'one' : 'two'),
+  {pl: false, chain: () => [lgbQ('Write an expression for 4 more than _n_.', 'n+4'), lgbQ('Write an expression for _n_ multiplied by 4.', '4n'),
+    lgbQ('Write an expression. Start with _n_, multiply by 4, then add 1.', '4n+1'), lgbQ('Write an expression. Start with _n_, add 1, then multiply by 4.', '4n+4', {alts: ['4(n+1)']})]});
+
+// AL2 Substituting positive whole numbers
+function lgbSub(type, o = {}) {
+  const v = o.v || lgV(), X = lgI(v), a = o.a || ri(1, 12), p = o.p || ri(2, 9), w = `when ${X} = ${a}`;
+  if (type === 'pa+q') { const qq = o.q ?? ri(1, 20), r = p * a + qq; return q(`Find the value of ${p}${X}${qq ? ' + ' + qq : ''} ${w}.`, r, {show: [`${p} × ${a}${qq ? ' + ' + qq : ''} = ${p * a}${qq ? ' + ' + qq + ' = ' + r : ''}`], notes: lgbNum(+(`${p}${a}`) + qq, r, `${p}${v} means ${p} × ${v}, so ${p} × ${a} = ${p * a}.`)}); }
+  if (type === 'pa-q') { const qq = ri(1, p * a - 1 || 1), r = p * a - qq; if (r <= 0) return lgbSub('pa+q', o); return q(`Find the value of ${p}${X} − ${qq} ${w}.`, r, {show: [`${p} × ${a} − ${qq} = ${p * a} − ${qq} = ${r}`], notes: lgbNum(+(`${p}${a}`) - qq, r, `${p}${v} means ${p} × ${v}, so ${p} × ${a} = ${p * a}.`)}); }
+  if (type === 'p(a+q)') { const pp = o.p || ri(2, 6), qq = o.q ?? ri(1, 9), r = pp * (a + qq); return q(`Find the value of ${pp}(${X} + ${qq}) ${w}.`, r, {show: [`${pp} × (${a} + ${qq}) = ${pp} × ${a + qq} = ${r}`], notes: lgbNum(pp * a + qq, r, `Work out the bracket first: ${a} + ${qq} = ${a + qq}. Then multiply by ${pp}.`)}); }
+  if (type === 'a2+q') { const aa = ri(2, 10), qq = ri(1, 20), r = aa * aa + qq; return q(`Find the value of ${X}² + ${qq} when ${X} = ${aa}.`, r, {show: [`${aa}² + ${qq} = ${aa} × ${aa} + ${qq} = ${aa * aa} + ${qq} = ${r}`], notes: lgbNum(2 * aa + qq, r, `${v}² means ${v} × ${v}, not 2 × ${v}: ${aa} × ${aa} = ${aa * aa}.`)}); }
+  const pp = ri(2, 5), tt = ri(1, 10), aa = pp * tt, qq = ri(1, 15), r = tt + qq;
+  return q(`Find the value of {${X}/${pp}} + ${qq} when ${X} = ${aa}.`, r, {show: [`${aa} ÷ ${pp} + ${qq} = ${tt} + ${qq} = ${r}`]});
+}
+sk('AL2', 'LN', 'Substituting positive whole numbers', 'Replace the letter with its number. 3_a_ means 3 × _a_, so when _a_ = 4, 3_a_ + 2 = 12 + 2 = 14. _a_² means _a_ × _a_. Do powers first, then × and ÷, then + and −. Work out a bracket before multiplying it.',
+  () => lgbSub(pick(['pa+q', 'pa+q', 'pa-q', 'p(a+q)', 'a2+q', 'a/p+q'])),
+  {chain: () => [lgbSub('pa+q', {v: 'a', a: 2, p: 3, q: 0}), lgbSub('pa+q', {v: 'a', a: 2, p: 3, q: 1}), lgbSub('pa+q', {v: 'a', a: 5, p: 3, q: 1}), lgbSub('p(a+q)', {v: 'a', a: 5, p: 3, q: 1})]});
+
+// AL3 Substituting negatives, decimals and two letters
+const lgbB = n => (n < 0 ? `(${lgN(n)})` : String(n));      // a number put in for a letter: (−3)
+function lgbSub2(type) {
+  const nz = (lo, hi) => { let n; do { n = ri(lo, hi); } while (!n); return n; };
+  if (type === 'two') {
+    const [u, w] = pick([['x', 'y'], ['a', 'b'], ['p', 'q'], ['m', 'n']]), U = lgI(u), W = lgI(w), a = nz(-6, 6), b = nz(-6, 6), p = ri(2, 5), t = ri(0, 3), wh = `when ${U} = ${lgN(a)} and ${W} = ${lgN(b)}`;
+    if (t === 0) { const r = p * a + b; return q(`Find the value of ${p}${U} + ${W} ${wh}.`, r, {show: [`${p} × ${lgbB(a)} + ${lgbB(b)} = ${lgN(p * a)} + ${lgbB(b)} = ${lgN(r)}`]}); }
+    if (t === 1) { const r = a * a - b; return q(`Find the value of ${U}² − ${W} ${wh}.`, r, {show: [`${lgbB(a)}² − ${lgbB(b)} = ${a * a} − ${lgbB(b)} = ${lgN(r)}`], notes: lgbNum(-a * a - b, r, `${lgbB(a)}² = ${lgbB(a)} × ${lgbB(a)} = ${a * a}: a negative times a negative is positive.`)}); }
+    if (t === 2) { const r = a * b; return q(`Find the value of ${U}${W} ${wh}.`, r, {show: [`${U}${W} means ${U} × ${W}: ${lgbB(a)} × ${lgbB(b)} = ${lgN(r)}`]}); }
+    const qq = ri(2, 5), r = p * a - qq * b; return q(`Find the value of ${p}${U} − ${qq}${W} ${wh}.`, r, {show: [`${p} × ${lgbB(a)} − ${qq} × ${lgbB(b)} = ${lgN(p * a)} − ${lgbB(qq * b)} = ${lgN(r)}`]});
+  }
+  if (type === 'neg') {
+    const v = lgV(), X = lgI(v), a = -ri(1, 6), t = ri(0, 3), wh = `when ${X} = ${lgN(a)}`;
+    if (t === 0) { const r = a * a; return q(`Find the value of ${X}² ${wh}.`, r, {show: [`${lgbB(a)}² = ${lgbB(a)} × ${lgbB(a)} = ${r}`], notes: lgbNum(-r, r, `${lgbB(a)}² = ${lgbB(a)} × ${lgbB(a)} = ${r}: a negative times a negative is positive.`)}); }
+    if (t === 1) { const p = ri(2, 6), qq = ri(1, 15), r = p * a + qq; return q(`Find the value of ${p}${X} + ${qq} ${wh}.`, r, {show: [`${p} × ${lgbB(a)} + ${qq} = ${lgN(p * a)} + ${qq} = ${lgN(r)}`]}); }
+    if (t === 2) { const qq = ri(1, 12), r = qq - a; return q(`Find the value of ${qq} − ${X} ${wh}.`, r, {show: [`${qq} − ${lgbB(a)} = ${qq} + ${-a} = ${r}`], notes: lgbNum(qq + a, r, `Taking away a negative is adding: ${qq} − ${lgbB(a)} = ${qq} + ${-a}.`)}); }
+    const p = ri(2, 4), r = a * a + p * a; return q(`Find the value of ${X}² + ${p}${X} ${wh}.`, r, {show: [`${lgbB(a)}² + ${p} × ${lgbB(a)} = ${a * a} + ${lgbB(p * a)} = ${lgN(r)}`]});
+  }
+  const v = pick(['m', 'x', 't', 'h']), X = lgI(v), d = pick([0.5, 1.5, 2.5, 3.5, 0.2, 1.2, 0.3]), t = ri(0, 1);
+  const p = d * 10 % 5 === 0 ? pick([2, 4, 6, 8]) : pick([5, 10]);
+  if (t === 0) { const r = +(p * d).toFixed(6); return q(`Find the value of ${p}${X} when ${X} = ${d}.`, r, {show: [`${p} × ${d} = ${nstr(r)}`]}); }
+  const qq = ri(1, 9), r = +(p * d + qq).toFixed(6); return q(`Find the value of ${p}${X} + ${qq} when ${X} = ${d}.`, r, {show: [`${p} × ${d} + ${qq} = ${nstr(p * d)} + ${qq} = ${nstr(r)}`]});
+}
+sk('AL3', 'LN', 'Substituting negatives, decimals and two letters', 'Put a negative number in brackets. If _x_ = −3, then _x_² = (−3)² = 9 and 2_x_ = 2 × (−3) = −6. With two letters, replace both: 4_p_ − _q_ when _p_ = 2 and _q_ = −5 is 8 − (−5) = 13.',
+  () => { const r = Math.random(); return lgbSub2(r < .4 ? 'two' : r < .8 ? 'neg' : 'dec'); },
+  {pl: false, chain: () => { const a = -ri(2, 5); return [q(`Find the value of 2_x_ when _x_ = ${-a}.`, -2 * a), q(`Find the value of 2_x_ when _x_ = ${lgN(a)}.`, 2 * a), q(`Find the value of _x_² when _x_ = ${lgN(a)}.`, a * a), q(`Find the value of _x_² − 2_x_ when _x_ = ${lgN(a)}.`, a * a - 2 * a)]; }});
+
+// AL4 Collecting like terms
+const lgbSplit = (A, n) => { for (let g = 0; g < 200; g++) { const parts = Array.from({length: n - 1}, () => (Math.random() < .3 ? -1 : 1) * ri(1, 9)); const last = A - parts.reduce((s, x) => s + x, 0); if (last && Math.abs(last) <= 9) return shuf(parts.concat(last)); } return null; };
+function lgbCollect(type) {
+  const nz = (lo, hi) => { let n; do { n = ri(lo, hi); } while (!n || n === 1 && Math.random() < .5); return n; };
+  const neg = Math.random() < .3;
+  let groups;      // [[letters, final coefficient]]
+  if (type === 'one') { const v = lgV(); groups = [[[[v, 1]], neg ? -ri(1, 6) : ri(1, 12)]]; }
+  else if (type === 'two') { const [u, w] = lgbPair(); groups = [[[[u, 1]], nz(neg ? -6 : 1, 12)], [[[w, 1]], nz(neg ? -6 : 1, 12)]]; }
+  else groups = [[[['x', 2]], nz(neg ? -5 : 1, 9)], [[['x', 1]], nz(neg ? -5 : 1, 9)]];
+  const n = type === 'one' ? 3 : 2;
+  for (let g = 0; g < 50; g++) {
+    const terms = [];
+    for (const [ls, A] of groups) { const ps = lgbSplit(A, n); if (!ps) break; ps.forEach(c => terms.push([c, ls])); }
+    if (terms.length !== groups.length * n) continue;
+    const ord = type === 'one' ? terms : shuf(terms); if (ord[0][0] < 0) continue;
+    const ans = lgbSumA(groups.map(([ls, A]) => [A, ls]));
+    const show = groups.map(([ls, A]) => { const ts = ord.filter(t => t[1] === ls); return `${lgbSumT(ts)} = ${lgbT(A, ls)}`; });
+    return lgbQ(`Simplify ${lgbSumT(ord)}`, ans, {need: 'collect', show});
+  }
+  return lgbCollect(type);
+}
+sk('AL4', 'LN', 'Collecting like terms', 'Only like terms collect: the same letters with the same powers. 3_a_ + 5_b_ − _a_ + 2_b_ = 2_a_ + 7_b_. The sign in front of a term belongs to it. _x_² and _x_ are not like terms.',
+  () => { const r = Math.random(); return lgbCollect(r < .3 ? 'one' : r < .8 ? 'two' : 'sq'); },
+  {chain: () => [lgbQ('Simplify 3_a_ + 2_a_', '5a', {need: 'collect'}), lgbQ('Simplify 3_a_ + 2_a_ + 4_b_', '5a+4b', {need: 'collect'}), lgbQ('Simplify 3_a_ + 2_a_ + 4_b_ − _b_', '5a+3b', {need: 'collect'}), lgbQ('Simplify 3_a_ − 2_a_ + 4_b_ − _b_', 'a+3b', {need: 'collect'})]});
+
+// AL5 Multiplying terms and the multiplication index law
+function lgbMul(type) {
+  if (type === 'num') { const v = lgV(), k = ri(2, 9), m = ri(2, 9), t = lgbT(k, [[v, 1]]); return lgbQ(`Simplify ${Math.random() < .5 ? `${t} × ${m}` : `${m} × ${t}`}`, lgbA(k * m, [[v, 1]]), {need: 'power'}); }
+  if (type === 'two') { const [u, w] = lgbPair(), k = pick([1, ri(2, 9)]), m = ri(2, 9); return lgbQ(`Simplify ${lgbT(k, [[u, 1]])} × ${lgbT(m, [[w, 1]])}`, lgbA(k * m, [[u, 1], [w, 1]]), {need: 'power', show: [`${k} × ${m} = ${k * m}, then the letters: ${lgbT(k * m, [[u, 1], [w, 1]])}`]}); }
+  const v = pick(['x', 'x', 'y', 'a', 'n']), pure = Math.random() < .35, k = pure ? 1 : ri(1, 6), m = pure ? 1 : ri(2, 6);
+  let p = ri(1, 5), r = ri(1, 5); if (pure && p + r < 4) { p = ri(2, 5); r = ri(2, 5); }
+  const notes = {}; if (p * r !== p + r) notes[lgbA(k * m, [[v, p * r]])] = `Add the powers when you multiply: ${lgI(v)}${sup(p)} × ${lgI(v)}${sup(r)} = ${lgI(v)}${sup(p + r)}.`.replace(/_/g, '');
+  if (p === 1 && r === 1 && k * m === 1) notes['2' + v] = `${v} × ${v} is ${v}², not 2${v}. 2${v} is ${v} + ${v}.`;
+  return lgbQ(`Simplify ${lgbT(k, [[v, p]])} × ${lgbT(m, [[v, r]])}`, lgbA(k * m, [[v, p + r]]), {need: 'power', notes, show: [`${k} × ${m} = ${k * m}, and ${p} + ${r} = ${p + r}: ${lgbT(k * m, [[v, p + r]])}`]});
+}
+sk('AL5', 'LN', 'Multiplying terms', 'Multiply the numbers, then the letters. 3_a_ × 4_b_ = 12_ab_. With the same letter, add the powers: _x_³ × _x_⁴ = _x_⁷, because that is 3 + 4 = 7 _x_s multiplied together. 2_x_² × 3_x_³ = 6_x_⁵.',
+  () => { const r = Math.random(); return lgbMul(r < .25 ? 'num' : r < .6 ? 'two' : 'pow'); },
+  {pl: false, chain: () => [lgbQ('Simplify 2_x_ × 3', '6x', {need: 'power'}), lgbQ('Simplify 2_x_ × 3_y_', '6xy', {need: 'power'}), lgbQ('Simplify 2_x_ × 3_x_', '6x^2', {need: 'power'}), lgbQ('Simplify 2_x_² × 3_x_³', '6x^5', {need: 'power'})]});
+
+// AL6 Dividing terms and the division index law
+function lgbDiv(type) {
+  const fr = Math.random() < .5, Q = (top, bot, a, o) => lgbQ(fr ? `Simplify {${top}/${bot}}` : `Simplify ${top} ÷ ${bot}`, a, {need: 'simplify', ...o});
+  if (type === 'num') { const v = lgV(), c = ri(2, 9), m = ri(2, 6); return Q(lgbT(c * m, [[v, 1]]), String(m), lgbA(c, [[v, 1]])); }
+  if (type === 'two') { const [u, w] = lgbPair(), c = ri(2, 6), m = pick([1, ri(2, 5)]), keep = Math.random() < .5; return Q(lgbT(c * m, [[u, 1], [w, 1]]), lgbT(m, [[keep ? w : u, 1]]), lgbA(c, [[keep ? u : w, 1]])); }
+  const v = pick(['x', 'x', 'y', 'a', 'n']), c = ri(1, 6), m = pick([1, 1, ri(2, 5)]), p = ri(2, 8), r = ri(1, p - 1);
+  const notes = {}; if (p % r === 0 && p / r !== p - r) notes[lgbA(c, [[v, p / r]])] = `Take away the powers when you divide: ${v}${sup(p)} ÷ ${v}${sup(r)} = ${v}${sup(p - r)}.`;
+  return Q(lgbT(c * m, [[v, p]]), lgbT(m, [[v, r]]), lgbA(c, [[v, p - r]]), {notes, show: [`${c * m} ÷ ${m} = ${c}, and ${p} − ${r} = ${p - r}: ${lgbT(c, [[v, p - r]])}`]});
+}
+sk('AL6', 'LN', 'Dividing terms', 'Divide the numbers, then the letters. With the same letter, take away the powers: _x_⁷ ÷ _x_² = _x_⁵. 12_x_² ÷ 3_x_ = 4_x_. 15_xy_ ÷ 3_y_ = 5_x_. A division can also be written as a fraction, with the dividing number on the bottom.',
+  () => { const r = Math.random(); return lgbDiv(r < .25 ? 'num' : r < .5 ? 'two' : 'pow'); },
+  {pl: false, chain: () => [lgbQ('Simplify 12_x_ ÷ 3', '4x', {need: 'simplify'}), lgbQ('Simplify 12_x_² ÷ 3_x_', '4x', {need: 'simplify'}), lgbQ('Simplify 12_x_⁵ ÷ 3_x_²', '4x^3', {need: 'simplify'}), lgbQ('Simplify 12_x_⁵ ÷ 4_x_²', '3x^3', {need: 'simplify'})]});
+
+// AL7 Simple algebraic fractions
+const lgbLcm = (a, b) => a * b / gcd(a, b);
+function lgbFrac(type) {
+  if (type === 'simp') {
+    const v = pick(['x', 'x', 'y', 'a']), p = ri(1, 4), r = ri(1, p), m = ri(2, 5);
+    let n, d; do { n = ri(1, 6); d = pick([1, 1, ri(2, 5)]); } while (gcd(n, d) > 1 || (n === 1 && d === 1 && p === r));
+    return lgbQ(`Simplify {${lgbT(n * m, [[v, p]])}/${lgbT(d * m, [[v, r]])}}`, lgbFrA(n, d, p > r ? [[v, p - r]] : []), {need: 'simplify'});
+  }
+  if (type === 'add') return lgbAdd(ri(1, 3), pick([2, 3, 4, 5, 6]), ri(1, 3), null, Math.random() < .5 ? 1 : -1);
+  const v = 'x', X = lgI(v);
+  if (Math.random() < .6) {
+    let p, qq, r, s, w; do { qq = ri(2, 5); s = ri(2, 5); w = ri(1, 6); p = pick([1, 2, 3, 4, 5, 6].filter(x => w * qq * s % x === 0)); r = w * qq * s / p; } while (r > 12);
+    return lgbQ(`Simplify {${lgbT(p, [[v, 1]])}/${qq}} × {${r}/${lgbT(s, [[v, 1]])}}`, String(w), {need: 'simplify', show: [`Tops: ${lgbT(p, [[v, 1]])} × ${r} = ${lgbT(p * r, [[v, 1]])}. Bottoms: ${qq} × ${lgbT(s, [[v, 1]])} = ${lgbT(qq * s, [[v, 1]])}.`, `{${lgbT(p * r, [[v, 1]])}/${lgbT(qq * s, [[v, 1]])}} = ${w}`]});
+  }
+  let p, qq, r, s; do { p = ri(1, 5); qq = ri(2, 6); r = ri(1, 5); s = ri(2, 6); } while (gcd(p, qq) > 1 || gcd(r, s) > 1 || (gcd(p * r, qq * s) === 1 && Math.random() < .5));
+  return lgbQ(`Simplify ${lgbFrT(p, qq, [[v, 1]])} × {${r}/${s}}`, lgbFrA(p * r, qq * s, [[v, 1]]), {need: 'simplify'});
+}
+function lgbAdd(c1, a, c2, b, sg) {
+  if (b == null) do { b = pick([2, 3, 4, 5, 6]); } while (b === a);
+  const L = lgbLcm(a, b), n = c1 * L / a + sg * c2 * L / b; if (!n) return lgbAdd(c1 + 1, a, c2, b, sg);
+  const ls = [['x', 1]], ans = lgbFrA(n, L, ls);
+  return lgbQ(`Simplify ${lgbFrT(c1, a, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2, b, ls)}`, ans, {need: 'simplify', show: [`The common denominator is ${L}: ${lgbFrT(c1 * L / a, L, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2 * L / b, L, ls)} = ${lgbFrT(n, L, ls)}${gcd(Math.abs(n), L) > 1 ? ' = ' + exAnsT(ans) : ''}`]});
+}
+const exAnsT = a => { const m = String(a).match(/^(-?)(\d*)([a-z])\/(\d+)$/); return m ? `${m[1] ? '−' : ''}{${m[2]}${lgI(m[3])}/${m[4]}}` : String(a).replace(/-/g, '−').replace(/([a-z])/g, '_$1_').replace(/\^(\d+)/g, (_, d) => sup(+d)); };
+sk('AL7', 'LN', 'Simple algebraic fractions', 'Simplify like a number fraction: 6_x_² over 3_x_ is 2_x_. To add or take away, use a common denominator: _x_/2 + _x_/3 = 3_x_/6 + 2_x_/6 = 5_x_/6. To multiply, multiply the tops and the bottoms, then simplify.',
+  () => { const r = Math.random(); return lgbFrac(r < .4 ? 'simp' : r < .8 ? 'add' : 'mul'); },
+  {pl: false, chain: () => [lgbAdd(1, 2, 1, 3, 1), lgbAdd(1, 2, 1, 4, 1), lgbAdd(1, 2, 1, 4, -1), lgbAdd(3, 2, 1, 4, -1)]});
+
+// AL8 Powers of terms and mixed index laws (stretch)
+function lgbPow(type) {
+  if (type === 'one') {
+    const v = pick(['x', 'x', 'y', 'a']), n = ri(2, 3), k = pick(n === 2 ? [1, 2, 3, 4, 5] : [1, 2, 3]), p = k === 1 ? ri(2, 4) : ri(1, 4), notes = {};
+    const a = lgbA(k ** n, [[v, p * n]]);
+    if (p > 1 && p + n !== p * n) notes[lgbA(k ** n, [[v, p + n]])] = `Multiply the powers: (${v}${sup(p)})${sup(n)} = ${v}${sup(p * n)}.`;
+    if (k > 1) notes[lgbA(k, [[v, p * n]])] = `Raise the number to the power too: ${k}${sup(n)} = ${k ** n}.`;
+    if (k > 1 && k * n !== k ** n) notes[lgbA(k * n, [[v, p * n]])] = `${k}${sup(n)} means ${Array(n).fill(k).join(' × ')}, which is ${k ** n}.`;
+    return lgbQ(`Simplify (${lgbT(k, [[v, p]])})${sup(n)}`, a, {need: 'simplify', notes});
+  }
+  if (type === 'two') { const [u, w] = lgbPair(), n = ri(2, 3), k = pick(n === 2 ? [2, 3, 4] : [2, 3]), p = ri(1, 3), r = ri(1, 2); return lgbQ(`Simplify (${lgbT(k, [[u, p], [w, r]])})${sup(n)}`, lgbA(k ** n, [[u, p * n], [w, r * n]]), {need: 'simplify'}); }
+  const v = pick(['x', 'a', 'y']); let k1, k2, k3, c, p, r, s, e;
+  for (;;) { k3 = ri(2, 6); c = ri(1, 5); const t = c * k3, ds = [2, 3, 4, 5, 6].filter(x => t % x === 0 && t / x <= 9 && t / x >= 2); if (!ds.length) continue; k1 = pick(ds); k2 = t / k1; p = ri(1, 6); r = ri(1, 5); s = ri(1, p + r - 1); e = p + r - s; break; }
+  return lgbQ(`Simplify ${lgbT(k1, [[v, p]])} × ${lgbT(k2, [[v, r]])} ÷ ${lgbT(k3, [[v, s]])}`, lgbA(c, [[v, e]]), {need: 'simplify', show: [`${k1} × ${k2} ÷ ${k3} = ${c}, and ${p} + ${r} − ${s} = ${e}: ${lgbT(c, [[v, e]])}`]});
+}
+sk('AL8', 'LN', 'Powers of terms and mixed index laws', 'Raise every part of the term to the power: (2_x_³)² = 2² × (_x_³)² = 4_x_⁶. A power of a power: multiply the powers. Then use the rules together: multiply the numbers and add the powers, divide the numbers and take away the powers.',
+  () => { const r = Math.random(); return lgbPow(r < .45 ? 'one' : r < .7 ? 'two' : 'mix'); },
+  {pl: false, stretch: true, chain: () => [lgbQ('Simplify (_x_³)²', 'x^6', {need: 'simplify'}), lgbQ('Simplify (2_x_³)²', '4x^6', {need: 'simplify'}), lgbQ('Simplify (2_x_³)³', '8x^9', {need: 'simplify'}), lgbQ('Simplify (3_x_³)³', '27x^9', {need: 'simplify'})]});
+
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
 /* The home screen shows one card per GROUP. Each group holds one or more TRACKS (areas), and each track is an ordered list of levels.
@@ -2248,6 +2632,7 @@ const GROUPS = [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
     ['RP', 'Proportion', ['P1', 'P2', 'P3', 'P4'], {mixBook: 2}]]},
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
+    ['LN', 'Algebra basics', ['AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
     ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7'], {mixBook: 2}],
     ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR3', 'GR4'], {mixBook: 2}]]},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
@@ -2263,6 +2648,8 @@ const strChip = k => k.stretch ? '<span class="chip stretch">Stretch</span>' : '
 const STR = {}, L = {};
 GROUPS.forEach(g => { g.t = g.tracks.map(x => x[0]); g.tracks.forEach(([t, name, ids, o]) => { STR[t] = {name, col: g.col, g, ...(o || {})}; L[t] = ids.map((id, i) => { const s_ = BY[id]; s_.st = t; s_.idx = i; return s_; }); }); });
 SK.forEach(s_ => { if (!STR[s_.st]) console.error('Skill not placed in a track: ' + s_.id); });
+// Every typed Algebra question gets the algebra pad (Matt, 7 Dec 2026): its levels' questions are marked alg as they are made.
+SK.filter(k => STR[k.st]?.g.id === 'L').forEach(k => ['gen', 'chain', 'book', 'pgen'].forEach(f => { const fn = k[f]; if (typeof fn !== 'function') return; k[f] = (...a) => { const r = fn(...a); (Array.isArray(r) ? r : [r]).forEach(x => { if (x && typeof x === 'object') x.alg = true; }); return r; }; }));
 // The simplest families (+1, +0, take away all or nothing, ×0 and ×1, ÷1) are never practised on their own: they are mixed into every later level.
 ['A1', 'A3', 'S3', 'M01', 'D01'].forEach(id => { BY[id].easy = true; });
 // Typed and book questions on a facts level mix the new family with earlier families of the same operation.
@@ -2414,6 +2801,7 @@ function submitAns(val) {
   if (r.bad && r.pair) { A.fb = 'Type the x number, tap the comma key, then type the y number.'; A.cls = 'warn'; return render(); }
   if (r.retry && r.col) { if (A.colw) r = {ok: false}; else A.colw = true; }
   if (r.bad && r.ratio) { A.fb = 'Type the ratio: a number, tap the : key, then the next number.'; A.cls = 'warn'; return render(); }
+  if (r.bad && r.ex) { A.fb = 'Finish the expression: check for a missing number, power, fraction bottom or bracket.'; A.cls = 'warn'; return render(); }
   if (r.bad) { A.fb = 'Type a number. For a fraction, type the top, tap the fraction key, then type the bottom.'; A.cls = 'warn'; return render(); }
   if (A.units && A.unit === null) { A.fb = 'Choose the units as well.'; A.cls = 'warn'; return render(); }
   if (r.retry) { A.fb = r.retry; A.cls = 'warn'; return render(); }
@@ -2427,16 +2815,18 @@ function submitAns(val) {
   if (unitWrong) r = {ok: false};
   if (A.first === null) { A.first = r.ok; A.ms = Date.now() - A.t0; A.auto = r.ok && A.ms <= A.lim * 1000; if (A.lim) fcNote(A.q, r.ok, A.ms, A.lim); }
   if (r.ok) {
-    A.state = 'right'; A.cls = 'ok';
+    A.state = 'right'; A.cls = 'ok'; A.snote = r.style && !A.quiet ? r.style : '';
     A.fb = r.est ? `✓ Within ${A.q.near}${A.q.suf || ''}. It was ${nstr(A.q.a)}${A.q.suf || ''}.` : !A.lim || A.left < (A.q.tries || 1) ? '✓ Correct' : A.auto ? `✓ Correct · ${secsTxt(A.ms)}, automatic` : `✓ Correct · ${secsTxt(A.ms)}. Aim for under ${A.lim} s.`;
     if (whyOn(A) && A.q.why.mode === 'after') { A.state = 'why'; return render(); }
-    if (A.steps || (A.q.work && !A.quiet)) return render(); render(); setTimeout(() => { if (V.ask === A) nextAsk(); }, A.q.fig?.far && !A.quiet ? 2600 : A.q.kind === 'plot' ? 1800 : r.est ? 1600 : A.lim && !A.auto ? 1300 : 700);
+    if (A.steps || A.snote || (A.q.work && !A.quiet)) return render(); render(); setTimeout(() => { if (V.ask === A) nextAsk(); }, A.q.fig?.far && !A.quiet ? 2600 : A.q.kind === 'plot' ? 1800 : r.est ? 1600 : A.lim && !A.auto ? 1300 : 700);
   }
   else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = unitWrong ? 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!unitWrong) A.val = ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
 }
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
+  if (V.ask?.q.ex) return exView(v);
+  if (V.ask?.q.kind === 'pair' && V.ask.q.lab) { const [a, b] = v.split(','), two = pairBox(v) === 1, L = V.ask.q.lab; return `<i>${L[0]}</i> = <span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The ${L[0]} box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <i>${L[1]}</i> = <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The ${L[1]} box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
   if (v.includes(':')) return esc(ratioTxt(v)) + caret;
   const part = (x, on) => (x ? esc(x) : (on ? '' : box)) + (on ? caret : '');
@@ -2458,6 +2848,7 @@ function pairKey(c, v) {
 function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
 function padKey(c) {
   const v = $('#ans')?.value ?? '';
+  if (V.ask && V.ask.q.ex) return algKey(c, v);
   if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
   if (c === '⌫') return setAns(v.slice(0, -1));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
@@ -2496,8 +2887,8 @@ function askHTML() {
     else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')') && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn sm ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
-      <div class="pad">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}<button class="go wide" data-act="submit">Check</button></div>
-      ${isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}<button class="go wide" data-act="submit">Check</button></div>
+      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom.</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
   } else if (A.state === 'why') {
     h += `<div class="fb ok">${esc(A.fb || '✓ Correct')}</div>${whyBtns(A)}<div class="fb warn">${esc(A.wfb || '')}</div><div style="max-width:460px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="whygo">Check the facts</button></div>`;
@@ -2509,8 +2900,9 @@ function askHTML() {
     if (!A.quiet) h += farHTML(Q);
     if (A.steps && Q.steps?.length) h += `<div class="sol"><b>Worked solution</b><br>${Q.steps.map(fmt).join('<br>')}<br><b>Answer: ${ansHTML(Q)}</b></div><p class="muted small">Compare this with the working in your book. Fix anything that is different.</p>`;
     if (!A.steps) h += showHTML(Q);
+    if (A.snote && A.state === 'right') h += `<p class="center small">${exNoteHTML(A.snote, Q)}</p><label class="wcheck"><input type="checkbox" data-act="schk" ${A.sok ? 'checked' : ''}> Got it</label>`;
     if (Q.work && !A.quiet) h += `<label class="wcheck"><input type="checkbox" data-act="wchk" ${A.wok ? 'checked' : ''}> I've checked my working against this</label>`;
-    if (A.state === 'wrong' || A.steps || (Q.work && !A.quiet) || A.wres === false || (Q.fig?.far && !A.quiet)) h += `<p class="center"><button class="btn pri big" data-act="next" ${needsCheck(A) ? 'disabled' : ''}>Next</button></p>`;
+    if (A.state === 'wrong' || A.steps || A.snote || (Q.work && !A.quiet) || A.wres === false || (Q.fig?.far && !A.quiet)) h += `<p class="center"><button class="btn pri big" data-act="next" ${needsCheck(A) ? 'disabled' : ''}>Next</button></p>`;
   }
   return h;
 }
@@ -2518,7 +2910,29 @@ function askHTML() {
 const FRAC_IC = '<span class="fr"><span><i class="sq"></i></span><span><i class="sq"></i></span></span>';
 const MIXED_IC = '<i class="sq"></i>' + FRAC_IC;
 // Ratio answers swap the mixed-number key for the : key, so the keypad stays 4 by 4.
-const padKeys = Q => Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', 'Ratio colon'] : x) : PADKEYS;
+/* The algebra pad (build 3, 7 Dec 2026): every Algebra question that is typed (not pairs, plots or choices) gets it. Six across: + and −,
+   brackets, the fraction key, the power key, and letters (the question's, topped up from x, y, a, b, c); = only for equations. */
+const isAlgPad = Q => !!(Q && (Q.alg || Q.ex) && !['pair', 'plot', 'choice'].includes(Q.kind));
+const POW_IC = '<span class="ic pw"><i class="sq"></i><i class="sq"></i></span>';      // the power key: a box with a small raised box
+function algPadKeys(Q) {
+  const eq = String(Q.a).includes('='), lets = exLetters(Q, eq ? 5 : 6);
+  return [['7', '7'], ['8', '8'], ['9', '9'], ['+', '+', 'Plus'], ['−', '−', 'Minus'], ['⌫', '⌫', 'Delete'],
+    ['4', '4'], ['5', '5'], ['6', '6'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket'], ['frac', `<span class="ic">${FRAC_IC}</span>`, 'Fraction'],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0'], ['.', '.', 'Decimal point'], ['^', POW_IC, 'Power'],
+    ...lets.map(c => [c, `<i>${c}</i>`, 'Letter ' + c]), ...(eq ? [['=', '=', 'Equals']] : [])];
+}
+function algKey(c, v) {
+  const last = v.slice(-1), afterPow = /\^\d*$/.test(v);
+  if (c === '⌫') return setAns(v.slice(0, -1));
+  if (c === 'frac') {
+    let d = 0; for (let i = v.length - 1; i >= 0; i--) { const ch = v[i]; if (ch === ')') d++; else if (ch === '(') { if (!d) break; d--; } else if (!d && /[-+=−]/.test(ch) && i > 0) break; else if (!d && ch === '/') return hintAns('This part already has a fraction line. Tap + or − to start a new part.'); }
+    if (!/[\da-zA-Z)]/.test(last)) return hintAns('Type the top first, then tap the fraction key.');
+    return setAns(v + '/');
+  }
+  if (c === '^') { if (!/[\da-zA-Z)]/.test(last) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return setAns(v + '^'); }
+  setAns(v + c);
+}
+const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
@@ -2533,7 +2947,7 @@ const farHTML = Q => Q.fig?.far ? `<p class="farnote">${esc(AG_FAR)}</p>` : '';
 const qHTML = (Q, wp) => Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + figHTML(Q) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '');
 // Model working (Q.show, a list of lines) shown after the answer. With Q.work the student must tick that they have checked their working against it.
 const showHTML = Q => Q.show?.length ? `<div class="sol"><b>Model working</b><br>${Q.show.map(fmt).join('<br>')}</div>` : '';
-const needsCheck = A => !!(A && (A.state === 'why' || (A.q.work && !A.quiet && A.state !== 'open' && !A.wok)));
+const needsCheck = A => !!(A && (A.state === 'why' || (A.snote && A.state === 'right' && !A.sok) || (A.q.work && !A.quiet && A.state !== 'open' && !A.wok)));
 const PADKEYS = [['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '−', 'Minus'], ['1', '1'], ['2', '2'], ['3', '3'], ['%', '%', 'Percent'],
   ['0', '0'], ['.', '.', 'Decimal point'], ['frac', `<span class="ic">${FRAC_IC}</span>`, 'Fraction'], ['mixed', `<span class="ic">${MIXED_IC}</span>`, 'Mixed number']];
 
@@ -3735,6 +4149,7 @@ document.addEventListener('click', e => {
     case 'skip': skipAns(); break;
     case 'next': if (!needsCheck(V.ask)) nextAsk(); break;
     case 'wchk': if (V.ask) { V.ask.wok = el.checked; render(); } break;
+    case 'schk': if (V.ask) { V.ask.sok = el.checked; render(); } break;
     case 'tomark': if (V.bt0) { V.bms = (V.bms || 0) + Date.now() - V.bt0; V.bsec = Math.round(V.bms / 1000); V.bt0 = null; } V.phase = 'mark'; V.nbAsk = false; render(); window.scrollTo(0, 0); break;
     // MP-12 (4 Dec 2026): back from the answers to the questions, and "I didn't do them in my book"
     case 'tobook': V.phase = 'book'; V.bt0 = Date.now(); V.backN = (V.backN || 0) + 1; V.nbAsk = false; render(); window.scrollTo(0, 0); break;
