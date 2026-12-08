@@ -193,6 +193,23 @@ tr.me td{background:var(--gold-soft);font-weight:700}
 details.help{font-size:.875rem;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--paper)}
 details.help summary{cursor:pointer;font-weight:700}
 details.help ol{margin:6px 0;padding-left:1.3em;display:flex;flex-direction:column;gap:3px}
+/* the competition guide and Going further: olympiads (MC-23, 8 Dec): cards that open and close at the top of the Competitions tab */
+.cstart{font-size:1.05rem;border-left:5px solid var(--gold)}
+.cstart p{margin:0}
+details.guide{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 16px;min-width:0}
+details.guide>summary{cursor:pointer;font-weight:800;font-size:1.1rem;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.guide>summary::-webkit-details-marker{display:none}
+details.guide>summary::before{content:"▸";font-size:.9em;color:var(--muted)}
+details.guide[open]>summary::before{content:"▾"}
+details.guide>summary .muted{font-weight:400;font-size:.875rem}
+details.guide .gbody{padding:0 0 14px;display:flex;flex-direction:column;gap:10px;font-size:.95rem}
+details.guide h3{margin:6px 0 0;font-size:1rem}
+details.guide ul,details.guide ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+details.guide p{margin:0}
+details.guide a{overflow-wrap:anywhere}
+.nextup{margin:8px 0 0}
+.fillpop ol{margin:4px 0 8px;padding-left:1.3em;display:flex;flex-direction:column;gap:3px;font-size:.95rem}
+.fillpop .row{gap:8px;flex-wrap:wrap}
 .res td{vertical-align:top}
 .res td.rnote{min-width:220px;color:var(--muted);font-size:.875rem}
 /* my progress */
@@ -541,6 +558,7 @@ function norm(it, topics){
   o.blurb = it.blurb || ""; o.how = it.how || "";
   if(it.task) o.task = String(it.task).trim(); // the problem itself, shown once the quest is started (MC-13)
   if(it.need) o.need = it.need;
+  if(it.fill){ const fl = (Array.isArray(it.fill) ? it.fill : String(it.fill).split(/\n/)).map(x => String(x).trim()).filter(Boolean); if(fl.length && o.url) o.fill = fl; } // what to fill in on the site: a pop-up before the link (MC-24, 8 Dec)
   if(it.ask) o.ask = String(it.ask).trim(); // what students get from the teacher first ("a pack of cards"): the ask pop-up (Matt, 5 Dec)
   if(it.more && /^https?:\/\//.test(it.more)) o.more = it.more; // "learn more" link, shown only once Completed (Matt, 27 Nov)
   if(it.players) o.players = String(it.players).trim(); // "2 players": a game with another student (Matt, 25 Nov)
@@ -606,7 +624,7 @@ if(!Array.isArray(me.log)){ // first visit since the record started: what was al
 let T = PUB ? store.get(KEY_T, null) : null; // the teacher's working copy of the content; used only while the Teacher tab is unlocked
 if(T) T = fill(T);
 let unlocked = false, checking = false;      // Teacher tab unlocked; teacher checking a student's progress on this device
-const ui = {view:"quests", dir:"all", q:"", todo:false, claiming:null, tsub:"classes", edit:null, flash:"", code:"", restore:false};
+const ui = {view:"quests", dir:"all", q:"", todo:false, claiming:null, tsub:"classes", edit:null, flash:"", code:"", restore:false, opened:{}};
 
 function saveMe(){ const cut = iso(new Date(Date.now() - 400 * 864e5)); Object.keys(me.days).forEach(k => { if(k < cut) delete me.days[k]; }); if(!store.set(KEY_ME, me)) ui.flash = "This browser isn't saving progress. Ask your teacher."; }
 /* Ask your teacher (Matt, 5 Dec): a quest that needs something from the teacher (cards, a sheet, a paper copy) shows a pop-up
@@ -636,6 +654,30 @@ function askPlace(el){ // above the clock bar when it shows, and the page can al
   document.body.style.paddingBottom = (innerHeight - el.getBoundingClientRect().top + 20) + "px";
 }
 function askClose(){ const el = document.getElementById("askpop"); if(el) el.hidden = true; document.body.style.paddingBottom = ""; askHeld = null; }
+/* What to fill in (MC-24, Matt 8 Dec): a quest whose site opens on a form (the Problem Set Generator) shows what to choose first,
+   with a tick "I know what I'm filling in"; the link to the site appears once it is ticked. The tick lasts for the day (me.filled). */
+const fillOK = id => !!(me.filled && me.filled[id] === isoToday());
+const boldText = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function fillPop(it){
+  let el = document.getElementById("fillpop");
+  if(!el){ el = document.createElement("div"); el.id = "fillpop"; el.className = "askpop fillpop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  const ok = fillOK(it.id);
+  el.innerHTML = "<h3>Before you go: what to fill in</h3><p>For <b>" + esc(it.title) + "</b>, the site opens on a form. Choose:</p><ol>" + it.fill.map(l => "<li>" + boldText(l) + "</li>").join("") + "</ol>" +
+    '<label class="tickrow"><input type="checkbox" data-filled="' + esc(it.id) + '"' + (ok ? " checked" : "") + "> I know what I'm filling in</label>" +
+    '<div class="row">' + (ok ? '<a class="btn primary" href="' + esc(it.url) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '" data-fillgo="1">Take me there ↗</a>' : "") + '<button class="btn quiet" data-fillclose="1">Not yet</button></div>';
+  el.hidden = false; askPlace(el);
+}
+function fillClose(){ const el = document.getElementById("fillpop"); if(el) el.hidden = true; document.body.style.paddingBottom = ""; }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-fill]"); if(b){ const it = item(b.dataset.fill); if(it) fillPop(it); return; }
+  if(ev.target.closest("[data-fillclose]")) fillClose();
+  if(ev.target.closest("[data-fillgo]")) setTimeout(() => { fillClose(); render(); }, 0); // the link itself opens the site and starts the clock
+});
+document.addEventListener("change", ev => {
+  const t = ev.target.closest("[data-filled]"); if(!t) return;
+  me.filled = me.filled || {}; if(t.checked) me.filled[t.dataset.filled] = isoToday(); else delete me.filled[t.dataset.filled]; saveMe();
+  const it = item(t.dataset.filled); if(it) fillPop(it);
+});
 window.addEventListener("click", ev => {
   if(ev.target.closest("#askpop")) return;
   const s = ev.target.closest("[data-xstart]"), a = ev.target.closest("a[data-away]"), stop = ev.target.closest('[data-xl="stop"]');
@@ -779,6 +821,7 @@ const shotHint = it => it.url && it.mode === "screen" ? '<p class="shot small mu
 const rulesLabel = it => it.dir === "play" ? "How to play →" : "How it works →";
 function goBtn(it){ // a quest with rules opens its own page first; the outside site is at the bottom of that page
   if(it.rules) return '<a class="btn primary" href="#q/' + esc(it.id) + '">' + rulesLabel(it) + "</a>";
+  if(it.url && it.fill && !fillOK(it.id)) return '<button class="btn primary" data-fill="' + esc(it.id) + '">Open ↗</button>'; // what to fill in first (MC-24)
   if(it.url) return '<a class="btn primary" href="' + esc(it.url) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '">Open ↗</a>';
   return "";
 }
@@ -861,18 +904,19 @@ function filtered(){
     (!words.length || (t => words.every(w => t.includes(w)))(searchText(it))));
 }
 /* Search reaches the competition ladder too (Matt, 8 Dec): papers that match are listed with their rung, and link to it; a locked rung stays locked. */
-const COMP_WORDS = /compet|contest|olymp|ladder|ukmt|kangaroo|mathcounts|amc|gauss|cemc/;
+const COMP_WORDS = /compet|contest|olymp|ladder|ukmt|kangaroo|mathcounts|amc|gauss|cemc|bmo|aime|aops|alcumus/;
+const OLY_WORDS = /olymp|bmo|aime|aops|alcumus|cayley|hamilton|maclaurin|art of problem/; // search reaches Going further: olympiads (MC-23)
 function qWords(){ return ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
 function ladderMatches(){ const w = qWords(); return w.length ? D().quests.filter(q => q.dir === "compete" && !q.hidden && (t => w.every(x => t.includes(x)))(searchText(q))) : []; }
 function ladderHitsHTML(){
-  const qs = ladderMatches().sort((a,b) => (a.rung || 99) - (b.rung || 99) || a.title.localeCompare(b.title)), asked = COMP_WORDS.test(ui.q.toLowerCase());
+  const qs = ladderMatches().sort((a,b) => (a.rung || 99) - (b.rung || 99) || a.title.localeCompare(b.title)), asked = COMP_WORDS.test(ui.q.toLowerCase()) || OLY_WORDS.test(ui.q.toLowerCase());
   if(!qs.length && !asked) return "";
   let h = '<section class="panel ladderhits"><h2>On the competition ladder</h2>';
   if(qs.length) h += '<ul class="list">' + qs.map(q => { const r = q.rung || 0, o = !r || rungOpen(r), dn = r && rungDone(r);
     return '<li><a href="#compete/' + r + '"><b>' + esc(q.title) + "</b></a>" + siteTag(q) + '<br><span class="muted small">' + (r ? "Rung " + r : "Team rounds") + " · " +
       (dn ? "Rung done ✓" : o ? "Open to you" : "🔒 Locked for now") + "</span></li>"; }).join("") + "</ul>";
   else h += '<p class="lede">No papers match those words, but the ladder has real competition papers, one rung at a time.</p>';
-  return h + '<p><a class="btn" href="#compete">Go to the competition ladder →</a></p></section>';
+  return h + '<p><a class="btn" href="#compete">Go to the competition ladder →</a>' + (OLY_WORDS.test(ui.q.toLowerCase()) ? ' <a class="btn" href="#olympiads">Going further: olympiads →</a>' : "") + "</p></section>";
 }
 function listHTML(){ // grouped by topic: the class's current topic first, Any time last
   const list = filtered(), c = myClass(), now = c ? c.now : "";
@@ -921,15 +965,59 @@ function viewQuests(){
   if(lk) h += '<p class="note plain">' + lk + " more " + (lk === 1 ? "quest unlocks" : "quests unlock") + " as your class starts new topics.</p>";
   return h + "</section></div>";
 }
+/* The competition guide and Going further: olympiads (MC-23, Matt 8 Dec). Never says who they are for: anyone who wants to go further.
+   Outside links here are information (papers, books, advice), so they carry no data-away. */
+const ext = (u, t) => '<a href="' + u + '" target="_blank" rel="noopener">' + t + " ↗</a>";
+function guideHTML(){
+  return '<details class="guide" id="guide"' + (ui.opened.guide ? " open" : "") + '><summary>Competition guide <span class="muted">how to practise, careless mistakes</span></summary><div class="gbody">' +
+    "<h3>How the ladder works</h3><p>Seven rungs, from short problems to olympiad papers. Finish a quest on a rung with the score it asks for, and the next rung opens. The team rounds are always open.</p>" +
+    "<h3>How to practise</h3><ol>" +
+      "<li>Pick problems a bit too hard for you. If you get everything right, move up.</li>" +
+      "<li>Have a proper go before you look at any solution: at least 20 minutes on a hard problem, up to an hour on an olympiad one. Stuck? Try small cases, draw a big diagram, or leave it and come back.</li>" +
+      "<li>Then read the solution, even if you got it right. There's often a quicker way.</li>" +
+      "<li>Write the main idea in your book in a sentence or two. That's what you'll remember next time.</li>" +
+      "<li>No clock on rungs 1 and 2. Time yourself from rung 3.</li></ol>" +
+    "<h3>Careless mistakes</h3><ul>" +
+      "<li>Read the question twice, and again when you have an answer. Did you answer what it asked?</li>" +
+      "<li>Keep your working neat: a box for each problem, big diagrams, one line through a mistake.</li>" +
+      "<li>Copy numbers carefully from the question, and into your answer.</li>" +
+      "<li>Leave a few minutes to check your answers match your working.</li></ul>" +
+    "<p>More: " + ext("https://artofproblemsolving.com/news/articles/stop-making-stupid-mistakes", "Stop making careless mistakes") + " (Art of Problem Solving)</p>" +
+    "<h3>Writing a full solution (rung 7)</h3><p>Say what each letter stands for, go step by step from the start, explain each step, and finish with a clear answer. " + ext("https://artofproblemsolving.com/news/articles/how-to-write-a-solution", "How to write a solution") + " (Art of Problem Solving)</p>" +
+    "<h3>Which competitions can I enter?</h3><p>Check Teams or ask your teacher for this year's list.</p>" +
+    '<p><a href="#olympiads">After rung 7: Going further: olympiads →</a></p></div></details>';
+}
+function olyHTML(){
+  return '<details class="guide" id="olympiads"' + (ui.opened.olympiads ? " open" : "") + '><summary>Going further: olympiads <span class="muted">past papers, books, practice</span></summary><div class="gbody">' +
+    "<p>Olympiads are the top of competition maths: a few hard problems, lots of time to think, and every answer explained. You can start practising today.</p>" +
+    "<h3>The route up</h3><ol>" +
+      "<li>Rungs 5 to 7 of the ladder. Rung 7 is olympiad style already.</li>" +
+      "<li>UK papers: the Junior Mathematical Olympiad, then the Cayley Olympiad (then Hamilton and Maclaurin), then the British Mathematical Olympiad (BMO) Round 1.</li>" +
+      "<li>US papers: the AMC 10, then the AIME.</li></ol>" +
+    "<h3>Past papers with solutions (free)</h3><ul>" +
+      "<li>" + ext("https://ukmt.org.uk/competition-papers/jsf/jet-engine:free-past-papers/tax/challenge-type:69/#free-past-paper-anchor", "UKMT Junior Mathematical Olympiad") + ": papers and solutions back to 2015.</li>" +
+      "<li>" + ext("https://ukmt.org.uk/competition-papers/jsf/jet-engine:free-past-papers/tax/challenge-type:73/#free-past-paper-anchor", "UKMT Cayley Olympiad") + ", then " + ext("https://ukmt.org.uk/competition-papers/jsf/jet-engine:free-past-papers/tax/challenge-type:74/#free-past-paper-anchor", "Hamilton") + " and " + ext("https://ukmt.org.uk/competition-papers/jsf/jet-engine:free-past-papers/tax/challenge-type:75/#free-past-paper-anchor", "Maclaurin") + ": papers and solutions.</li>" +
+      "<li>" + ext("https://bmos.ukmt.org.uk/home/bmo.shtml", "BMO Round 1") + ": every paper since 1973. The markers' reports (from 2016) have written solutions, and there are " + ext("https://bmos.ukmt.org.uk/solutions/", "video solutions") + ". Question 1 is the way in.</li>" +
+      "<li>" + ext("https://artofproblemsolving.com/wiki/index.php/AMC_10_Problems_and_Solutions", "AMC 10") + " and " + ext("https://artofproblemsolving.com/wiki/index.php/AIME_Problems_and_Solutions", "AIME") + " papers on the Art of Problem Solving (AoPS) wiki.</li>" +
+      "<li>" + ext("https://artofproblemsolving.com/community/c13_contests", "AoPS contest collections") + ": a forum thread for each problem, often with several solutions. Usually better than the wiki's.</li>" +
+      "<li>" + ext("https://pythagoras.eisatopon.gr/", "National olympiads bank") + ": over 60,000 olympiad problems from 84 countries. No solutions there: look a problem up on the AoPS forum.</li></ul>" +
+    "<h3>Learn the maths behind them</h3><ul>" +
+      "<li>Books to look for, from AoPS: <i>Prealgebra</i>, then the <i>Introduction</i> books (Algebra, Number Theory, Counting &amp; Probability, Geometry), and <i>The Art of Problem Solving, Volume 1</i> for contest problems.</li>" +
+      "<li>" + ext("https://artofproblemsolving.com/alcumus", "Alcumus") + ": free practice from AoPS that adapts to you, with many problems from real competitions. You need a free AoPS account; if you're under 13, ask at home first.</li>" +
+      "<li>" + ext("https://web.evanchen.cc/wherestart.html", "Evan Chen's “Where to start”") + ": advice from a US olympiad coach, for when olympiad problems start to feel possible.</li></ul>" +
+    "<h3>How to practise</h3><p>The same as the competition guide, with harder problems: a proper go first (up to an hour, with breaks to try another), then the solution, then the main idea in your book. Now and then, write a full solution and show your teacher. Nobody solves olympiad problems quickly at first. That's normal.</p>" +
+    "</div></details>";
+}
 function viewCompete(){
   const b = D(), T_ = esc(S().teacher), L = ladder();
   let here = null;
   if(me.rung && !rungDone(me.rung)) here = me.rung; else for(const r of L){ if(r.n > (me.rung || 0) && rungOpen(r.n) && !rungDone(r.n)){ here = r.n; break; } }
-  let h = '<div class="stack"><section class="stack"><h2>Competition ladder</h2><p class="note plain">Competition maths is a ladder. Finish any quest on a rung, with the score it asks for, to open the next rung. Mark your own paper from the solutions, then show ' + T_ + '. Never look at the solutions until you have finished.</p>' + (me.cls === "*" ? '<p class="note">Teacher view: every rung is open.</p>' : me.rung ? '<p class="note">' + T_ + " has put you on rung " + me.rung + ".</p>" : "") + "</section>";
+  let h = '<div class="stack"><section class="stack"><h2>Competition ladder</h2><div class="note plain cstart"><p><b>Start here:</b> begin at rung 1. Do the problems in your book, mark them yourself from the solutions, and show your teacher for credit! Don\'t look at a solution until you\'ve had a proper go.</p></div>' + guideHTML() + olyHTML() + (me.cls === "*" ? '<p class="note">Teacher view: every rung is open.</p>' : me.rung ? '<p class="note">' + T_ + " has put you on rung " + me.rung + ".</p>" : "") + "</section>";
   L.forEach((r, i) => {
     const qs = compQuests(r.n).sort((a,c) => a.pts - c.pts || a.title.localeCompare(c.title)), o = rungOpen(r.n), dn = rungDone(r.n);
     h += '<section class="topic rung' + (o ? "" : " locked") + '" id="rung-' + r.n + '"><div class="th"><h3>' + (o ? "" : "🔒 ") + "Rung " + r.n + ": " + esc(r.name) + "</h3>" + (dn ? '<span class="status ok">Done ✓</span>' : r.n === here ? '<span class="tag new">You are here</span>' : "") + '<span class="muted small">' + esc(r.d) + "</span></div>";
     h += o ? '<div class="grid">' + qs.map(q => cardHTML(q)).join("") + "</div>" : '<p class="lock">Opens when you finish a quest on rung ' + L[i-1].n + ". Waiting here: " + qs.map(q => esc(q.title)).join(", ") + ".</p>";
+    if(i === L.length - 1) h += '<p class="nextup"><a class="btn" href="#olympiads">Next: Going further: olympiads ↑</a></p>'; // open to everyone: it never says who it is for
     h += "</section>";
   });
   const team = compQuests(0), tr = b.rungs.find(r => r.n === 0) || DEFAULT_RUNGS[0];
@@ -1043,6 +1131,7 @@ function tQuests(){
       '<label class="full">What do they do or show you to finish?<input type="text" id="f_how" value="' + esc(it.how) + '"></label>' +
       '<label class="full">What they need (optional)<input type="text" id="f_need" value="' + esc(it.need) + '" placeholder="e.g. One dice, paper"></label>' +
       '<label class="full">What students ask you for first, if anything (shows the "Ask your teacher" tick)<input type="text" id="f_ask" value="' + esc(it.ask || "") + '" placeholder="e.g. a pack of cards"></label>' +
+      '<label class="full">What to fill in on the site, one per line (a pop-up before the link; **bold** works)<textarea id="f_fill">' + esc((it.fill || []).join("\n")) + "</textarea></label>" +
       '<label>Players, for a game with another student (e.g. 2 players)<input id="f_players" value="' + esc(it.players || "") + '"></label>' +
       '<label>Learn more link, shown only after Completed (optional)<input id="f_more" value="' + esc(it.more || "") + '"></label>' +
       '<label>Words on that link (optional)<input id="f_moreText" value="' + esc(it.moreText || "") + '" placeholder="Solved it? Learn more about it"></label>' +
@@ -1119,12 +1208,14 @@ function route(){
   const back = !!ui.page; ui.page = null; ui.fromApp = false;
   const rg = /^compete\/(\d+)$/.exec(v); // a ladder link from search: open the tab at that rung
   if(rg){ ui.page = null; ui.fromApp = false; ui.view = "compete"; render(); setTimeout(() => { const s = $("#rung-" + rg[1]); if(s) s.scrollIntoView(); }, 50); return; }
+  if(v === "olympiads" || v === "guide"){ ui.view = "compete"; ui.opened[v] = true; history.replaceState(null, "", "#compete"); render(); setTimeout(() => { const s = $("#" + v); if(s) s.scrollIntoView(); }, 50); return; } // opens that card (MC-23)
   if(v === "paper"){ ui.paper = true; ui.dir = "all"; history.replaceState(null, "", "#quests"); }
   ui.view = ["quests","compete","mine","teacher"].includes(v) ? v : v === "boards" ? "mine" : "quests"; render();
   if(v === "paper") setTimeout(() => { const g = $("#grid"); if(g) g.scrollIntoView(); }, 50);
   if(back) window.scrollTo(0, ui.y || 0);
 }
 window.addEventListener("hashchange", route);
+document.addEventListener("toggle", ev => { const d = ev.target; if(d.matches && d.matches("details.guide")) ui.opened[d.id] = d.open; }, true); // the guide cards stay open or shut across redraws
 function better(it, a, b){ if(a == null) return b; return it.record.best === "low" ? Math.min(a, b) : Math.max(a, b); }
 
 let armed = null;
@@ -1182,7 +1273,7 @@ document.addEventListener("submit", ev => {
   if(f === "quest"){
     const isNewQ = ui.edit === "new", old = isNewQ ? null : item(ui.edit);
     let id = old ? old.id : slug(v("f_title")); if(isNewQ){ let n = 2, base = id; while(item(id)) id = base + "-" + n++; }
-    const q = norm({id, title:v("f_title"), url:v("f_url"), dir:v("f_dir"), topic:v("f_topic"), pts:+v("f_pts"), src:v("f_src"), paper:$("#f_paper").checked, mode:v("f_mode"), blurb:v("f_blurb"), task:v("f_task"), how:v("f_how"), need:v("f_need"), ask:v("f_ask"), players:v("f_players"), more:v("f_more"), moreText:v("f_moreText"), home:$("#f_home").checked, rules:$("#f_rules").value, go:v("f_go"),
+    const q = norm({id, title:v("f_title"), url:v("f_url"), dir:v("f_dir"), topic:v("f_topic"), pts:+v("f_pts"), src:v("f_src"), paper:$("#f_paper").checked, mode:v("f_mode"), blurb:v("f_blurb"), task:v("f_task"), how:v("f_how"), need:v("f_need"), ask:v("f_ask"), fill:$("#f_fill").value, players:v("f_players"), more:v("f_more"), moreText:v("f_moreText"), home:$("#f_home").checked, rules:$("#f_rules").value, go:v("f_go"),
       record:v("f_rec") ? {label:v("f_rec"), best:v("f_best")} : null, rung:+v("f_rung") || 0, pass:v("f_pass"), added:old ? old.added : today(), hidden:old ? old.hidden : false}, T.topics);
     const i = T.quests.findIndex(x => x.id === q.id); if(i >= 0) T.quests[i] = q; else T.quests.push(q);
     saveT(); ui.edit = null; ui.flash = "Saved on this device. Publish data.js to share it.";
