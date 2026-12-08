@@ -208,6 +208,13 @@ details.guide ul,details.guide ol{margin:0;padding-left:1.3em;display:flex;flex-
 details.guide p{margin:0}
 details.guide a{overflow-wrap:anywhere}
 .nextup{margin:8px 0 0}
+/* bank quests (MC-28, 8 Dec): pick which paper or topic, see the ones done */
+.bank{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;font-size:.9rem;background:var(--paper)}
+.bank label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.bank select{min-height:44px;width:100%}
+.bank p{margin:0}
+.bank .bdone{color:var(--muted)}
+.bank .bdone b{color:var(--ink)}
 .fillpop ol{margin:4px 0 8px;padding-left:1.3em;display:flex;flex-direction:column;gap:3px;font-size:.95rem}
 .fillpop .row{gap:8px;flex-wrap:wrap}
 .res td{vertical-align:top}
@@ -559,7 +566,12 @@ function norm(it, topics){
   if(it.task) o.task = String(it.task).trim(); // the problem itself, shown once the quest is started (MC-13)
   if(it.need) o.need = it.need;
   if(it.fill){ const fl = (Array.isArray(it.fill) ? it.fill : String(it.fill).split(/\n/)).map(x => String(x).trim()).filter(Boolean); if(fl.length && o.url) o.fill = fl; } // what to fill in on the site: a pop-up before the link (MC-24, 8 Dec)
-  if(it.ask) o.ask = String(it.ask).trim(); // what students get from the teacher first ("a pack of cards"): the ask pop-up (Matt, 5 Dec)
+  if(it.ask) o.ask = String(it.ask).trim();
+  if(it.bank && Array.isArray(it.bank.items)){ // a quest from a big bank: the student picks which paper or topic, and each one done is kept (MC-28, 8 Dec)
+    const bi = it.bank.items.map(x => x && String(x.t || "").trim() ? {k:String(x.k || x.t).trim(), t:String(x.t).trim(), url:/^https?:\/\//.test(x.url || "") ? x.url : "", sol:/^https?:\/\//.test(x.sol || "") ? x.sol : "", topic:topics.some(t => t.id === x.topic) ? x.topic : ""} : null).filter(Boolean)
+      .map(x => { Object.keys(x).forEach(k => { if(x[k] === "") delete x[k]; }); return x; });
+    if(bi.length && (o.url || bi.every(x => x.url))) o.bank = {word:String(it.bank.word || "paper").trim().toLowerCase(), items:bi};
+  } // what students get from the teacher first ("a pack of cards"): the ask pop-up (Matt, 5 Dec)
   if(it.more && /^https?:\/\//.test(it.more)) o.more = it.more; // "learn more" link, shown only once Completed (Matt, 27 Nov)
   if(it.players) o.players = String(it.players).trim(); // "2 players": a game with another student (Matt, 25 Nov)
   if(it.home) o.home = true; // uses a video (YouTube, Vimeo or any other): not for class time (Matt, 27 and 29 Nov)
@@ -657,15 +669,45 @@ function askClose(){ const el = document.getElementById("askpop"); if(el) el.hid
 /* What to fill in (MC-24, Matt 8 Dec): a quest whose site opens on a form (the Problem Set Generator) shows what to choose first,
    with a tick "I know what I'm filling in"; the link to the site appears once it is ticked. The tick lasts for the day (me.filled). */
 const fillOK = id => !!(me.filled && me.filled[id] === isoToday());
+const fillWith = (it, l) => { if(!it.bank) return l; const t = bankCur(it).t, ps = t.split(/:\s*/); return l.replace(/\{item\}/g, t).replace(/\{1\}/g, ps[0]).replace(/\{2\}/g, ps[1] || ps[0]); }; // {item}, {1}, {2}: the chosen bank item ("Number Sense: Fractions/Ratios")
 const boldText = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 function fillPop(it){
   let el = document.getElementById("fillpop");
   if(!el){ el = document.createElement("div"); el.id = "fillpop"; el.className = "askpop fillpop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
   const ok = fillOK(it.id);
-  el.innerHTML = "<h3>Before you go: what to fill in</h3><p>For <b>" + esc(it.title) + "</b>, the site opens on a form. Choose:</p><ol>" + it.fill.map(l => "<li>" + boldText(l) + "</li>").join("") + "</ol>" +
+  el.innerHTML = "<h3>Before you go: what to fill in</h3><p>For <b>" + esc(it.title) + "</b>, the site opens on a form. Choose:</p><ol>" + it.fill.map(l => "<li>" + boldText(fillWith(it, l)) + "</li>").join("") + "</ol>" +
     '<label class="tickrow"><input type="checkbox" data-filled="' + esc(it.id) + '"' + (ok ? " checked" : "") + "> I know what I'm filling in</label>" +
-    '<div class="row">' + (ok ? '<a class="btn primary" href="' + esc(it.url) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '" data-fillgo="1">Take me there ↗</a>' : "") + '<button class="btn quiet" data-fillclose="1">Not yet</button></div>';
+    '<div class="row">' + (ok ? '<a class="btn primary" href="' + esc(itemUrl(it)) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '" data-fillgo="1">Take me there ↗</a>' : "") + '<button class="btn quiet" data-fillclose="1">Not yet</button></div>';
   el.hidden = false; askPlace(el);
+}
+/* Bank quests (MC-28, Matt 8 Dec; the class's current topic first): one quest stands for a whole bank (every Gauss 7 paper, every topic in the Problem Set
+   Generator). The student picks which one ("Which paper"); the link opens that one; when they finish, that one is kept as done
+   (me.bank[id].done[k] = {d, v, t}) and the next one not done is picked for them, favouring topics their class has started.
+   Each one finished is a fresh go: a good score on any of them opens the next rung. */
+const bankMe = id => { me.bank = me.bank || {}; return me.bank[id] = me.bank[id] || {cur:"", done:{}}; };
+const bankDone = (it, k) => !!(me.bank && me.bank[it.id] && me.bank[it.id].done[k]);
+const bankOpenTopic = x => !x.topic || openTopics().includes(x.topic);
+function bankNext(it){ const xs = it.bank.items, c = myClass(), now = c ? c.now : ""; return (now && xs.find(x => !bankDone(it, x.k) && x.topic === now)) || xs.find(x => !bankDone(it, x.k) && bankOpenTopic(x)) || xs.find(x => !bankDone(it, x.k)) || xs[0]; }
+function bankCur(it){ const b = me.bank && me.bank[it.id], k = b && b.cur; return (k && it.bank.items.find(x => x.k === k)) || bankNext(it); }
+const itemUrl = it => it.bank ? (bankCur(it).url || it.url) : it.url;
+const bankWord = (it, n) => it.bank.word + (n === 1 ? "" : "s");
+function bankHTML(it){
+  if(!it.bank) return "";
+  const cur = bankCur(it), dn = it.bank.items.filter(x => bankDone(it, x.k)), W = it.bank.word.replace(/^./, c => c.toUpperCase());
+  const opt = x => '<option value="' + esc(x.k) + '"' + (x.k === cur.k ? " selected" : "") + ">" + esc(x.t) + (bankDone(it, x.k) ? " ✓ done" : !bankOpenTopic(x) ? " (not started in class yet)" : "") + "</option>";
+  return '<div class="bank"><label>Which ' + esc(it.bank.word) + '<select data-bank="' + esc(it.id) + '">' + it.bank.items.map(opt).join("") + "</select></label>" +
+    '<p class="bdone">' + (dn.length ? "<b>" + W + "s done (" + dn.length + " of " + it.bank.items.length + "):</b> " + dn.map(x => { const r = me.bank[it.id].done[x.k]; return esc(x.t) + (r.v != null ? " (" + esc(r.v) + ")" : ""); }).join(", ") + (dn.length === it.bank.items.length ? ". You've done them all!" : ". Each new one counts.") : "None done yet. Pick one, then Open.") + "</p>" +
+    (cur.sol ? '<p class="small muted">When you\'ve finished: <a href="' + esc(cur.sol) + '" target="_blank" rel="noopener">solutions for ' + esc(cur.t) + " ↗</a></p>" : "") + "</div>";
+}
+document.addEventListener("change", ev => {
+  const s = ev.target.closest("[data-bank]"); if(!s) return;
+  bankMe(s.dataset.bank).cur = s.value; saveMe(); render();
+});
+function bankFromForm(old){ // "label | link | topic | solutions" lines; keeps each line's key when its label is unchanged, so students' ticks stay
+  const lines = ($("#f_bank").value || "").split(/\n/).map(l => l.split("|").map(x => x.trim())).filter(p => p[0]);
+  if(!lines.length) return null;
+  const was = (old && old.bank && old.bank.items) || [];
+  return {word:($("#f_bankword").value || "").trim() || "paper", items:lines.map(p => { const o = was.find(x => x.t === p[0]); return {k:o ? o.k : slug(p[0]), t:p[0], url:p[1] || "", topic:p[2] || "", sol:p[3] || ""}; })};
 }
 function fillClose(){ const el = document.getElementById("fillpop"); if(el) el.hidden = true; document.body.style.paddingBottom = ""; }
 document.addEventListener("click", ev => {
@@ -796,7 +838,7 @@ function cardHTML(it, pick){
     '<p class="blurb">' + esc(it.blurb) + "</p>" + pairLine(it) + homeLine(it) + taskHTML(it) + moreHTML(it) +
     (it.need ? '<p class="how"><b>You need:</b> ' + esc(it.need) + "</p>" : "") +
     (it.how ? '<p class="how"><b>To finish:</b> ' + esc(it.how) + (it.pass != null ? " Move up a rung with " + it.pass + " or more." : "") + "</p>" : "") +
-    (isRep ? reportHelp() : "") +
+    (isRep ? reportHelp() : "") + bankHTML(it) +
     (mineLine(it) ? '<div class="social">' + mineLine(it) + "</div>" : "") +
     '<div class="acts">' + goBtn(it) + stateActs(it) + "</div>" + (it.rules ? "" : shotHint(it)) + "</article>";
 }
@@ -805,6 +847,7 @@ function mineLine(it){
   let h = "";
   if(st === "done") h += '<span class="chk">Done ' + nice(c.d) + "</span>" + (c.chk ? ' · <span class="chk">Checked by ' + esc(S().teacher) + "</span>" : "");
   if(it.record && c && c.v != null) h += (h ? " · " : "") + "<b>Your best:</b> " + esc(c.v);
+  if(it.bank && me.bank && me.bank[it.id]){ const n = Object.keys(me.bank[it.id].done).length; if(n) h += (h ? " · " : "") + n + " " + bankWord(it, n) + " done"; }
   return h;
 }
 /* Games with another student: a big "2 players" tag, and a line saying it is only with another student who has finished. */
@@ -821,8 +864,8 @@ const shotHint = it => it.url && it.mode === "screen" ? '<p class="shot small mu
 const rulesLabel = it => it.dir === "play" ? "How to play →" : "How it works →";
 function goBtn(it){ // a quest with rules opens its own page first; the outside site is at the bottom of that page
   if(it.rules) return '<a class="btn primary" href="#q/' + esc(it.id) + '">' + rulesLabel(it) + "</a>";
-  if(it.url && it.fill && !fillOK(it.id)) return '<button class="btn primary" data-fill="' + esc(it.id) + '">Open ↗</button>'; // what to fill in first (MC-24)
-  if(it.url) return '<a class="btn primary" href="' + esc(it.url) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '">Open ↗</a>';
+  if(itemUrl(it) && it.fill && !fillOK(it.id)) return '<button class="btn primary" data-fill="' + esc(it.id) + '">Open ↗</button>'; // what to fill in first (MC-24)
+  if(it.url || it.bank) return '<a class="btn primary" href="' + esc(itemUrl(it)) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '">Open' + (it.bank ? " " + esc(bankCur(it).t) : "") + " ↗</a>";
   return "";
 }
 /* A quest needs Start when its card or page would give the task away (Matt, 25 Nov): no link (the task is here), or rules
@@ -855,9 +898,9 @@ function stateActs(it){
   } else if(openHere(it.id)){ const v = openHere(it.id);
     acts += '<span class="status wait">' + (v.untimed ? "Open" : "On it since " + hhmm(v.t)) + '</span><button class="btn gold" data-xdone="' + it.id + '">' + (it.url ? "Tell me how it went" : "I\'ve stopped") + "</button>";
   } else if(st === "done"){
-    acts += (it.record && !needsStart(it) ? '<button class="btn" data-xdone="' + it.id + '">New best</button>' : "") + (needsStart(it) ? startBtn(it, "Again") : "") + '<button class="btn quiet" data-act="undo" data-id="' + it.id + '" data-confirm="1">Undo</button>';
+    acts += (it.bank ? '<button class="btn gold" data-xdone="' + it.id + '">Done ' + esc(bankCur(it).t) + "</button>" : it.record && !needsStart(it) ? '<button class="btn" data-xdone="' + it.id + '">New best</button>' : "") + (needsStart(it) ? startBtn(it, "Again") : "") + '<button class="btn quiet" data-act="undo" data-id="' + it.id + '" data-confirm="1">Undo</button>';
   } else {
-    acts += (needsStart(it) ? startBtn(it) : "") + '<button class="btn' + (st === "try" ? " on" : "") + '" data-act="try" data-id="' + it.id + '" aria-pressed="' + (st === "try") + '">' + (st === "try" ? "On my list" : "Add to my list") + '</button>' + (needsStart(it) ? "" : '<button class="btn gold" data-xdone="' + it.id + '">Done it</button>');   // Start first where the card would give it away, so it is always timed (Matt, 25 Nov)
+    acts += (needsStart(it) ? startBtn(it) : "") + '<button class="btn' + (st === "try" ? " on" : "") + '" data-act="try" data-id="' + it.id + '" aria-pressed="' + (st === "try") + '">' + (st === "try" ? "On my list" : "Add to my list") + '</button>' + (needsStart(it) ? "" : '<button class="btn gold" data-xdone="' + it.id + '">Done ' + (it.bank ? esc(bankCur(it).t) : "it") + "</button>");   // Start first where the card would give it away, so it is always timed (Matt, 25 Nov)
   }
   return acts;
 }
@@ -871,11 +914,11 @@ function viewPage(it){ // rules first, the outside site last
   if(it.rules && openHere(it.id)) h += "<h3>" + (it.dir === "play" ? "How to play" : "What to do") + '</h3><ol class="rules">' + it.rules.map(r => "<li>" + esc(r) + "</li>").join("") + "</ol>";
   else if(it.rules) h += '<p class="need muted">' + (it.dir === "play" ? "How to play" : "What to do") + " shows here when you press Start.</p>";
   if(needsPartner(it) && openHere(it.id)) h += partnerGate(it);
-  h += partsHTML(it);
+  h += partsHTML(it) + bankHTML(it);
   if(it.how) h += '<p class="fin"><b>To finish:</b> ' + esc(it.how) + (it.pass != null ? " Move up a rung with " + it.pass + " or more." : "") + "</p>";
   if(ml) h += '<div class="social">' + ml + "</div>";
   h += '<div class="acts">' + (inToday && !openHere(it.id) ? (doneToday(it.id) ? '<span class="status ok">Done today ✓</span>' : (needsStart(it) ? startBtn(it) : '<button class="btn gold" data-xdone="' + it.id + '">Done today</button>')) : stateActs(it)) + "</div>";
-  if(it.url && !needsPartner(it) && (!it.rules || openHere(it.id))) h += '<div class="away"><span class="small muted">' + esc(it.go || "The original is on another website.") + '</span><a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '">Go to the site ↗</a>' + shotHint(it) + "</div>";
+  if(it.url && !needsPartner(it) && (!it.rules || openHere(it.id))) h += '<div class="away"><span class="small muted">' + esc(it.go || "The original is on another website.") + '</span><a class="btn" href="' + esc(itemUrl(it)) + '" target="_blank" rel="noopener" data-away="' + esc(it.id) + '">Go to the site ↗</a>' + shotHint(it) + "</div>";
   return h + "</article></div>";
 }
 function todayCard(o){
@@ -1073,7 +1116,7 @@ function recHTML(){
    Answers go in mathsSite.ext.v1; this page applies its own quests' answers to me.q (done, best score, the day) and shows
    them in My record next to me.log, which keeps everything from before. */
 const MODE = {paper:"✎ On paper", screen:"▭ On screen"};
-XL.describe = id => { const it = PUB && item(id); return it ? {src:"challenges", id:it.id, nm:label(it), mode:it.mode, url:it.url, how:it.how, rec:it.record ? {label:it.record.label} : null} : null; };
+XL.describe = id => { const it = PUB && item(id); return it ? {src:"challenges", id:it.id, nm:label(it) + (it.bank ? " · " + bankCur(it).t : ""), mode:it.mode, url:itemUrl(it), how:it.how, rec:it.record ? {label:it.record.label} : null} : null; };
 XL.onChange = () => { applyExt(); render(); };
 XL.onLog = () => applyExt();
 XL.showPaper = () => { ui.paper = true; ui.dir = "all"; ui.q = ""; if(location.hash !== "#quests") location.hash = "quests"; else render(); setTimeout(() => { const g = $("#grid"); if(g) g.scrollIntoView(); }, 50); };
@@ -1084,7 +1127,8 @@ function applyExt(){ // answers from any page: done, best score, the day; each a
     if(e.t <= (me.xt || 0)) return; const it = PUB && item(e.id); me.xt = e.t; n++; if(!it) return;
     const c = mine(e.id) || {};
     if(e.ok){ me.q[e.id] = Object.assign(c, {s:"done", d:c.s === "done" ? c.d : e.d}, it.dir === "report" ? {st:3} : {}, it.record && e.v != null ? {v:better(it, c.v, e.v)} : {});
-      me.days[e.d] = me.days[e.d] || []; if(!me.days[e.d].includes(e.id)) me.days[e.d].push(e.id); }
+      me.days[e.d] = me.days[e.d] || []; if(!me.days[e.d].includes(e.id)) me.days[e.d].push(e.id);
+      if(it.bank){ const x = it.bank.items.find(x => (e.nm || "").endsWith(" · " + x.t)) || bankCur(it), b = bankMe(it.id); b.done[x.k] = {d:e.d, v:e.v != null ? e.v : null, t:e.t}; b.cur = bankNext(it).k; } } // MC-28: that one is done; pick the next
     else if(!c.s) me.q[e.id] = {s:"try", d:e.d};
   });
   if(n) saveMe();
@@ -1131,6 +1175,8 @@ function tQuests(){
       '<label class="full">What do they do or show you to finish?<input type="text" id="f_how" value="' + esc(it.how) + '"></label>' +
       '<label class="full">What they need (optional)<input type="text" id="f_need" value="' + esc(it.need) + '" placeholder="e.g. One dice, paper"></label>' +
       '<label class="full">What students ask you for first, if anything (shows the "Ask your teacher" tick)<input type="text" id="f_ask" value="' + esc(it.ask || "") + '" placeholder="e.g. a pack of cards"></label>' +
+      '<label class="full">A bank: one paper or topic per line, as "label | link | topic id | solutions link" (all but the label optional; MC-28)<textarea id="f_bank">' + esc(((it.bank && it.bank.items) || []).map(x => [x.t, x.url || "", x.topic || "", x.sol || ""].join(" | ").replace(/( \|\s*)+$/, "")).join("\n")) + "</textarea></label>" +
+      '<label>Bank word (paper, topic, set)<input type="text" id="f_bankword" value="' + esc((it.bank && it.bank.word) || "") + '"></label>' +
       '<label class="full">What to fill in on the site, one per line (a pop-up before the link; **bold** works)<textarea id="f_fill">' + esc((it.fill || []).join("\n")) + "</textarea></label>" +
       '<label>Players, for a game with another student (e.g. 2 players)<input id="f_players" value="' + esc(it.players || "") + '"></label>' +
       '<label>Learn more link, shown only after Completed (optional)<input id="f_more" value="' + esc(it.more || "") + '"></label>' +
@@ -1237,7 +1283,8 @@ document.addEventListener("click", ev => {
     case "claim": { const it = item(id), raw = el.closest(".card").querySelector("input[type=number]").value, c = mine(id) || {}, v = raw === "" ? null : +raw;
       me.q[id] = Object.assign(c, {s:"done", d:c.s === "done" ? c.d : today(), v: v == null ? (c.v == null ? null : c.v) : better(it, c.v, v)}); logDay(id); doneRec(it, v == null ? null : {v}); ui.claiming = null; saveMe(); break; }
     case "cancelclaim": ui.claiming = null; break;
-    case "undo": delete me.q[id]; if(!XL.unlog("challenges", id)) unRec(id); saveMe(); break;
+    case "undo": { const it = item(id), b = me.bank && me.bank[id]; if(it && it.bank && b){ const ks = Object.keys(b.done).sort((x, y) => (b.done[y].t || 0) - (b.done[x].t || 0)); if(ks.length){ b.cur = ks[0]; delete b.done[ks[0]]; } if(Object.keys(b.done).length){ saveMe(); break; } } } // a bank quest takes back its latest one first
+      delete me.q[id]; if(!XL.unlog("challenges", id)) unRec(id); saveMe(); break;
     case "recall": ui.recAll = !ui.recAll; break;
     case "chk": { const c = mine(id); if(checking && c){ if(c.chk) delete c.chk; else c.chk = today(); saveMe(); } break; }
     case "lockcheck": checking = false; break;
@@ -1273,7 +1320,7 @@ document.addEventListener("submit", ev => {
   if(f === "quest"){
     const isNewQ = ui.edit === "new", old = isNewQ ? null : item(ui.edit);
     let id = old ? old.id : slug(v("f_title")); if(isNewQ){ let n = 2, base = id; while(item(id)) id = base + "-" + n++; }
-    const q = norm({id, title:v("f_title"), url:v("f_url"), dir:v("f_dir"), topic:v("f_topic"), pts:+v("f_pts"), src:v("f_src"), paper:$("#f_paper").checked, mode:v("f_mode"), blurb:v("f_blurb"), task:v("f_task"), how:v("f_how"), need:v("f_need"), ask:v("f_ask"), fill:$("#f_fill").value, players:v("f_players"), more:v("f_more"), moreText:v("f_moreText"), home:$("#f_home").checked, rules:$("#f_rules").value, go:v("f_go"),
+    const q = norm({id, title:v("f_title"), url:v("f_url"), dir:v("f_dir"), topic:v("f_topic"), pts:+v("f_pts"), src:v("f_src"), paper:$("#f_paper").checked, mode:v("f_mode"), blurb:v("f_blurb"), task:v("f_task"), how:v("f_how"), need:v("f_need"), ask:v("f_ask"), fill:$("#f_fill").value, bank:bankFromForm(old), players:v("f_players"), more:v("f_more"), moreText:v("f_moreText"), home:$("#f_home").checked, rules:$("#f_rules").value, go:v("f_go"),
       record:v("f_rec") ? {label:v("f_rec"), best:v("f_best")} : null, rung:+v("f_rung") || 0, pass:v("f_pass"), added:old ? old.added : today(), hidden:old ? old.hidden : false}, T.topics);
     const i = T.quests.findIndex(x => x.id === q.id); if(i >= 0) T.quests[i] = q; else T.quests.push(q);
     saveT(); ui.edit = null; ui.flash = "Saved on this device. Publish data.js to share it.";
