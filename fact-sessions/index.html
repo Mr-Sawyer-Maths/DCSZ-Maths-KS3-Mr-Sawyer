@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Fact Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -36,6 +37,7 @@ p{margin:6px 0}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.panel.retired{border:2px solid var(--accent, #5b7bd5);margin-bottom:14px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer}
@@ -381,118 +383,9 @@ function knownPool(stu, sid, pos, targets) {
 }
 
 // ---------- sheets ----------
-const SHEET_TYPES = {
-  practice: {label: 'Practice', desc: 'The everyday sheet. Follows each strand’s current stage (new family only, or new family mixed with old ones), with each student’s targets repeated.'},
-  check: {label: 'Weekly check', desc: 'Mixed questions from everything learned so far, plus a couple from the next family. No study strip. Log what they circle.'},
-  bridge: {label: 'Bridge (new ×/÷ family)', desc: 'Count up and down the new family first, then practise it. Use on the first day of a hard family.'},
-  placement: {label: 'Starting check', desc: 'A few questions from every family, easiest first. Use once at the start to find where each strand should begin.'},
-};
-function buildPart(g, stu, sid, type, n, r) {
-  const st = STRANDS[sid], pos = g.pos[sid], fam = st.families[pos.fam];
-  const W = f => STAT_W[statOf(stu, f.key)];
-  const inst = f => ({...f.make(r), key: f.key});
-  const part = {sid, title: st.name, fam: pos.fam, famLabel: fam.label, eg: fam.eg, tip: fam.tip, stage: pos.stage, type, targets: [], chains: [], items: [], ladder: null};
-  if (type === 'practice' || type === 'bridge') {
-    const tg = pickTargets(stu, sid, pos, 3);
-    part.targets = tg.map(f => f.show);
-    let need = n;
-    if (type === 'bridge' && fam.n) { part.ladder = fam.n; }
-    if (pos.stage === 'blocked' && fam.chains && type === 'practice') {
-      const cf = tg.length ? tg : [pickW(fam.facts, W, r)];
-      for (let i = 0; i < 3; i++) { const f = cf[i % cf.length].chain ? cf[i % cf.length] : pickW(fam.facts, W, r); part.chains.push(f.chain(r)); }
-      need = Math.max(4, n - 9);
-    }
-    const earlier = st.families.slice(0, pos.fam).flatMap(f => f.facts);
-    const mixed = pos.stage === 'mixed' && type === 'practice' && earlier.length > 0;
-    const slots = Array.from({length: need}, (_, i) => mixed && i % 2 === 1 ? 'old' : 'cur');
-    const nCur = slots.filter(s => s === 'cur').length;
-    const reps = tg.length ? Math.min(3, Math.floor(nCur * 0.6 / tg.length)) : 0;
-    let curList = [];
-    tg.forEach(f => { for (let i = 0; i < reps; i++) curList.push(f); });
-    const tk = new Set(tg.map(f => f.key));
-    const drawCur = bagDrawer(fam.facts.filter(f => !tk.has(f.key)).length ? fam.facts.filter(f => !tk.has(f.key)) : fam.facts, W, r);
-    while (curList.length < nCur) curList.push(drawCur());
-    curList = spread(shuffle(curList, r), r);
-    const drawOld = earlier.length ? bagDrawer(earlier, W, r) : null;
-    const oldList = spread(slots.filter(s => s === 'old').map(() => drawOld()), r);
-    let ci = 0, oi = 0;
-    part.items = slots.map(s => inst(s === 'cur' ? curList[ci++] : oldList[oi++]));
-  } else if (type === 'check') {
-    const pool = st.families.slice(0, pos.fam + 1).flatMap(f => f.facts);
-    const next = st.families[pos.fam + 1];
-    const nNext = next ? 2 : 0;
-    const uniq = [...new Map(pool.map(f => [f.key, f])).values()];
-    let chosen = [];
-    const avail = uniq.slice();
-    while (chosen.length < n - nNext && avail.length) { const f = pickW(avail, x => W(x) + 1, r); chosen.push(f); avail.splice(avail.indexOf(f), 1); }
-    while (chosen.length < n - nNext) chosen.push(pickW(uniq, W, r));
-    for (let i = 0; i < nNext; i++) chosen.push(next.facts[Math.floor(r() * next.facts.length)]);
-    part.items = spread(shuffle(chosen, r), r).map(inst);
-  } else if (type === 'placement') {
-    const nf = st.families.length, per = Math.max(2, Math.floor(n / nf));
-    let items = [];
-    st.families.forEach(fam2 => { shuffle(fam2.facts.filter(f => countable(f.key)), r).slice(0, per).forEach(f => items.push(inst(f))); });
-    part.items = items.slice(0, Math.max(n, nf * 2));
-  }
-  return part;
-}
-function bagDrawer(facts, W, r) { // weighted, without replacement until the bag is empty — so a sheet covers the family
-  const uniq = [...new Map(facts.map(f => [f.key, f])).values()];
-  let bag = [];
-  return () => {
-    if (!bag.length) { const left = uniq.slice(); while (left.length) { const f = pickW(left, W, r); bag.push(f); left.splice(left.indexOf(f), 1); } }
-    return bag.shift();
-  };
-}
-function spread(list, r) { // avoid the same fact twice in a row
-  const a = list.slice();
-  for (let i = 1; i < a.length; i++) if (a[i] && a[i - 1] && a[i].key === a[i - 1].key) { for (let j = i + 1; j < a.length; j++) if (a[j].key !== a[i - 1].key && (!a[j + 1] || a[j + 1].key !== a[i].key)) { [a[i], a[j]] = [a[j], a[i]]; break; } }
-  return a;
-}
-function buildSheet(g, type, seq = 0) {
-  const date = todayStr();
-  const sheet = {id: uid(), date, type, seq, logged: false, students: []};
-  const n = S.settings.perPart || 16;
-  for (const stu of g.students) {
-    const r = rngFrom(`${sheet.id}|${stu.id}|${seq}`);
-    const parts = strandsOf(g).map(sid => buildPart(g, stu, sid, (type === 'bridge' && !STRANDS[sid].families[g.pos[sid].fam].n) ? 'practice' : type, n, r));
-    sheet.students.push({sid: stu.id, name: stu.name, parts});
-  }
-  return sheet;
-}
+// Sheets moved to Maths Practice's fact check (FS-3, 7 Dec 2026). The names stay so sheets printed before then can still be logged.
+const SHEET_TYPES = {practice: {label: 'Practice'}, check: {label: 'Weekly check'}, bridge: {label: 'Bridge (new ×/÷ family)'}, placement: {label: 'Starting check'}};
 const partItems = p => [...p.chains.flat(), ...p.items];
-const qHTML = q => esc(q).replace(/□/g, '<span class="bx sm"></span>');
-function sheetPageHTML(sheet, s, g) {
-  const tLabel = SHEET_TYPES[sheet.type].label;
-  const letters = 'ABCD';
-  let num = 0;
-  const parts = s.parts.map((p, pi) => {
-    const stageTxt = p.type === 'placement' ? 'every family, easiest first' : p.type === 'check' ? 'check' : (p.stage === 'mixed' ? 'mixed with earlier facts' : 'new facts');
-    let h = `<div class="part"><h2><span>Part ${letters[pi]} · ${esc(p.title)}${p.type === 'placement' ? '' : ` — ${esc(p.famLabel)}`}</span><small>${esc(stageTxt)}</small></h2>`;
-    if (p.targets.length) {
-      h += `<div class="study"><b>Study first</b>${p.targets.map(t => `<span class="sf">${esc(t)}</span>`).join('')}<span class="stip">${esc(p.tip)} Read them, say them, then fold this strip back.</span></div><div class="fold">fold here</div>`;
-    }
-    if (p.ladder) {
-      const n = p.ladder;
-      h += `<div class="lad"><span class="lab">Count up in ${n}s</span>${n} ${Array.from({length: 9}, () => '<span class="bx"></span>').join(' ')}</div>`;
-      h += `<div class="lad"><span class="lab">Count back</span>${n * 10} ${Array.from({length: 9}, () => '<span class="bx"></span>').join(' ')}</div>`;
-    }
-    p.chains.forEach(ch => { h += `<div class="chainrow">${ch.map(it => `<span class="qi"><span class="n">${++num}</span>${qHTML(it.q)}${it.blank ? '' : ' = <span class="bx"></span>'}</span>`).join('<span class="arr">→</span>')}</div>`; });
-    h += `<div class="qs${p.items.length <= 9 ? ' c3' : ''}">${p.items.map(it => `<div class="qi"><span class="n">${++num}</span>${qHTML(it.q)}${it.blank ? '' : ' = <span class="bx"></span>'}</div>`).join('')}</div></div>`;
-    return h;
-  }).join('');
-  const rule = sheet.type === 'placement' ? 'Answer what you can. If you have to count or work it out slowly, <b>circle the question</b>. It’s fine to skip ones you don’t know.' : 'Answer from memory. If you have to count, <b>circle the question</b> and keep going.';
-  return `<div class="sheet"><div class="sh-head"><div><div class="sh-title">${esc(tLabel)} sheet</div><div class="sh-name">${esc(s.name)}</div></div><div class="sh-meta">${esc(g.name)}<br>${fmtLong(sheet.date)}${sheet.seq ? ' · #' + (sheet.seq + 1) : ''}<br>Date done: ________</div></div><p class="rule">${rule}</p>${parts}<div class="sh-foot"><span>How many did you circle? ______</span><span>Teacher ✓ ______</span></div></div>`;
-}
-function answerKeyHTML(sheets, g) {
-  const blocks = sheets.flatMap(sh => sh.students.map(s => {
-    let num = 0;
-    const parts = s.parts.map(p => `<div class="keygrid">${partItems(p).map(it => `<span><b>${++num}.</b> ${it.a}</span>`).join('')}</div>`).join('');
-    return `<div class="keyblock"><h3>${esc(s.name)} — ${esc(SHEET_TYPES[sh.type].label)}${sh.seq ? ' #' + (sh.seq + 1) : ''}</h3>${parts}</div>`;
-  })).join('');
-  return `<div class="sheet"><div class="sh-head"><div class="sh-title">Answers</div><div class="sh-meta">${esc(g.name)} · ${fmtLong(todayStr())}</div></div>${blocks}</div>`;
-}
-
 // ---------- printing ----------
 function printHTML(html) {
   const p = $('#print'); p.innerHTML = html;
@@ -542,7 +435,8 @@ function homeHTML() {
       <div class="small muted">Last session: ${last ? fmtDate(last) : 'none yet'} · this week: ${wk}</div>
       <div class="row" style="margin-top:10px"><button class="btn primary" data-act="open" data-gid="${g.id}" data-tab="session">Start session</button><button class="btn" data-act="open" data-gid="${g.id}" data-tab="sheets">Sheets</button><button class="btn" data-act="open" data-gid="${g.id}" data-tab="maps">Fact maps</button></div></div>`;
   }).join('');
-  return `<h1>Your groups</h1><p class="muted">One group per class: the one or two students who are working through fact families together.</p>
+  return `<div class="panel retired"><b>Retired on 7 December 2026.</b> Fact cards in Maths Practice now do this job, and sheets come from its fact check (see the Sheets tab in any group). Sessions, fact maps and parent reports still work here. This page is kept until a review in March 2027.</div>
+  <h1>Your groups</h1><p class="muted">One group per class: the one or two students who are working through fact families together.</p>
     <div class="grid2" style="margin-top:14px">${cards}<div class="panel" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px"><button class="btn primary" data-act="newgroup">+ Add a group</button>${S.groups.length ? '' : '<button class="btn" data-act="demo">Try it with example students</button><span class="small muted">The example group has made-up data so you can see the maps and sheets. Delete it any time.</span>'}</div></div>
     <div style="margin-top:20px">${how}</div>`;
 }
@@ -697,7 +591,7 @@ function wrapStepHTML(g) {
   let h = `<div class="panel"><h2 style="margin-top:0">Wrap-up</h2>${SESS.results.length ? `<table class="sumtab"><tr><th>Student</th><th>Strand</th><th>✓ / slow / ✗</th><th>Missed or slow</th></tr>${rows}</table>` : '<p class="muted">No questions marked yet.</p>'}
     <label class="fld"><span>Note (optional, shows in recent sessions)</span><input type="text" id="sessnote" value="${esc(SESS.note)}" placeholder="e.g. A was much quicker on ×4 today"></label>
     ${SESS.saved ? '<p class="ok"><b>Saved.</b> Fact maps updated.</p>' : `<div class="row"><button class="btn primary big" data-act="savesess" ${SESS.results.length ? '' : 'disabled'}>Save session</button><span class="small muted">Say: “Good work. Your sheet next lesson has the same targets — study strip first.”</span></div>`}</div>`;
-  if (SESS.saved) h += `<h2>Ready to move on?</h2>` + progressionHTML(g) + `<div class="row" style="margin-top:12px"><button class="btn" data-act="tab" data-tab="sheets">Print next sheets →</button><button class="btn" data-act="endsess">Close session</button></div>`;
+  if (SESS.saved) h += `<h2>Ready to move on?</h2>` + progressionHTML(g) + `<div class="row" style="margin-top:12px"><button class="btn" data-act="tab" data-tab="sheets">Sheets (Maths Practice) →</button><button class="btn" data-act="endsess">Close session</button></div>`;
   return h;
 }
 function saveSession(g) {
@@ -741,30 +635,20 @@ function progress(g, sid, what) {
 }
 
 // ---------- sheets tab ----------
+const PRACTICE = '../practice/';
 function sheetsHTML(g) {
-  const types = Object.entries(SHEET_TYPES).filter(([k]) => k !== 'bridge' || strandsOf(g).some(sid => STRANDS[sid].families[g.pos[sid].fam].n));
-  if (!types.find(([k]) => k === UI.sheetType)) UI.sheetType = 'practice';
-  const sheets = UI.preview && UI.preview.gid === g.id ? UI.preview.sheets : null;
-  return `<div class="grid2" style="grid-template-columns:minmax(260px,340px) 1fr;align-items:start">
-    <div class="panel"><h3 style="margin-top:0">Sheet type</h3>${types.map(([k, t]) => `<label style="display:block;margin:8px 0;cursor:pointer"><input type="radio" name="stype" value="${k}" ${UI.sheetType === k ? 'checked' : ''} data-act="stype"> <b>${t.label}</b><br><span class="small muted">${t.desc}</span></label>`).join('')}
-      <label class="fld"><span>How many each (one per lesson)</span><select id="scount" data-act="scount">${[1, 2, 3, 4, 5].map(n => `<option ${UI.sheetCount === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="fld"><span>Questions per part</span><select id="perpart" data-act="perpart">${[10, 12, 16, 20, 24].map(n => `<option ${S.settings.perPart === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label style="display:block;margin:8px 0"><input type="checkbox" id="withkey" ${UI.withKey ? 'checked' : ''} data-act="withkey"> Add an answer page for me</label>
-      <div class="row" style="margin-top:10px"><button class="btn" data-act="makesheets">Preview</button><button class="btn primary" data-act="printsheets">Print</button></div>
-      <p class="small muted" style="margin-top:10px">Printing saves the sheets here so you can log them later. Each student’s sheet uses their own targets for this week.</p>
-      <h3>Currently</h3><div class="small">${strandsOf(g).map(sid => `<div><b>${STRANDS[sid].name}:</b> ${famName(g, sid)}</div>`).join('')}</div></div>
-    <div class="preview">${sheets ? sheets.map(sh => sh.students.map(s => sheetPageHTML(sh, s, g)).join('')).join('') + (UI.withKey ? answerKeyHTML(sheets, g) : '') : '<p class="muted" style="padding:20px">Press Preview to see the sheets.</p>'}</div></div>`;
-}
-function makeSheets(g) {
-  const sheets = Array.from({length: UI.sheetCount}, (_, i) => buildSheet(g, UI.sheetType, UI.sheetCount > 1 ? i : 0));
-  UI.preview = {gid: g.id, sheets};
-  return sheets;
+  return `<div class="panel"><h2 style="margin-top:0">Sheets are in Maths Practice now</h2>
+    <p>From 7 December 2026 practice sheets come from <b>Maths Practice</b>: the <b>fact check</b>, a weekly one-page check made from each student's fact cards, with an answer page. You can print 1–3 at once (one for class, one for home).</p>
+    <ul><li>On the student's device: <b>Learn with fact cards → Fact check sheets</b> (or ⚙ → Overview). No PIN. Families can print it there too.</li>
+    <li>On yours: the student taps <b>Copy the link</b> there and sends it to you (a Teams message is fine). The link opens their check on your device, ready to print, and changes nothing on it.</li></ul>
+    <p><a class="btn primary" href="${PRACTICE}" target="_blank" rel="noopener">Open Maths Practice ↗</a></p>
+    <p class="small muted">Sheets printed here before then can still be logged in the Log sheet tab.</p></div>`;
 }
 
 // ---------- log tab ----------
 function logHTML(g) {
   const list = g.sheets.slice().reverse();
-  if (!list.length) return `<div class="panel"><p>No printed sheets yet. Print from the Sheets tab, then come back here to log what they circled.</p><p class="small muted">Logging is quickest for the weekly check, but you can log any sheet.</p></div>`;
+  if (!list.length) return `<div class="panel"><p>No sheets printed here. Sheets now come from Maths Practice’s fact check (Sheets tab), so there is nothing to log.</p><p class="small muted">Logging is quickest for the weekly check, but you can log any sheet.</p></div>`;
   const cur = UI.logSheet ? g.sheets.find(s => s.id === UI.logSheet) : null;
   const picker = `<div class="panel"><h3 style="margin-top:0">Printed sheets</h3><table class="sumtab"><tr><th>Printed</th><th>Type</th><th></th><th></th></tr>${list.slice(0, 15).map(s => `<tr><td>${fmtDate(s.date)}</td><td>${SHEET_TYPES[s.type].label}${s.seq ? ' #' + (s.seq + 1) : ''}</td><td>${s.logged ? '<span class="ok">logged ' + fmtDate(s.logged) + '</span>' : '<span class="muted">not logged</span>'}</td><td><button class="btn small" data-act="logopen" data-id="${s.id}">${s.logged ? 'View' : 'Log'}</button></td></tr>`).join('')}</table>
     ${list.length > 15 ? `<p class="small muted">Showing the latest 15.</p>` : ''}<p class="small muted">Not every sheet needs logging. Logging the weekly check is enough to keep the maps honest.</p></div>`;
@@ -872,7 +756,6 @@ function settingsHTML() {
     <div class="panel"><h2 style="margin-top:0">Backup</h2><p>Everything is saved in <b>this browser on this computer</b>. Clearing browser data, switching browsers, or moving this file to another computer will start you fresh — so back up now and then.</p>
       <div class="row"><button class="btn primary" data-act="export">Export backup (.json)</button><button class="btn" data-act="import">Import backup…</button></div>
       <p class="small muted">Last backup: ${S.lastBackup ? fmtLong(S.lastBackup) : 'never'}. Importing replaces what’s here.</p></div>
-    <div class="panel"><h2 style="margin-top:0">Sheets</h2><label class="fld"><span>Questions per part (default)</span><select data-act="perpart">${[10, 12, 16, 20, 24].map(n => `<option ${S.settings.perPart === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label><p class="small muted">16 per part (32 per sheet) is about 5 minutes for most students in this group.</p></div>
     <div class="panel"><h2 style="margin-top:0">Fact families</h2>${STRAND_ORDER.map(sid => `<p><b>${STRANDS[sid].name}:</b> ${STRANDS[sid].families.map(f => esc(f.label)).join(' → ')}</p>`).join('')}<p class="small muted">Multiplication follows Dylan Kane’s order. To add another strand later (e.g. ×/÷ by 10, 100, 1000), it’s one build function in the code, registered in STRANDS.</p></div>
     <div class="panel"><h2 style="margin-top:0">Where the routine comes from</h2><ul class="small">
       <li>Burns et al. (2019), incremental rehearsal vs traditional drill — new facts in small sets, interleaved with known ones.</li>
@@ -957,15 +840,6 @@ document.addEventListener('click', e => {
     case 'savesess': saveSession(g); break;
     case 'endsess': if (SESS.saved || !SESS.results.length || confirm('Discard this session without saving?')) { SESS = null; stopTimer(); render(); } break;
     case 'prog': progress(g, el.dataset.sid, el.dataset.do); break;
-    case 'makesheets': makeSheets(g); render(); break;
-    case 'printsheets': {
-      const sheets = (UI.preview && UI.preview.gid === g.id) ? UI.preview.sheets : makeSheets(g);
-      sheets.forEach(sh => { if (!g.sheets.find(x => x.id === sh.id)) g.sheets.push(sh); });
-      if (g.sheets.length > 80) g.sheets = g.sheets.slice(-80);
-      save(); render();
-      printHTML(sheets.map(sh => sh.students.map(s => sheetPageHTML(sh, s, g)).join('')).join('') + (UI.withKey ? answerKeyHTML(sheets, g) : ''));
-      break;
-    }
     case 'logopen': UI.logSheet = el.dataset.id; UI.logMarks = {}; render(); break;
     case 'logclose': UI.logSheet = null; render(); break;
     case 'logmark': { const order = ['ok', 'slow', 'wrong', 'skip']; const k = el.dataset.k; const cur = g.sheets.find(s => s.id === UI.logSheet); if (cur?.logged) break; UI.logMarks[k] = order[(order.indexOf(UI.logMarks[k] || 'ok') + 1) % 4]; render(); break; }
@@ -979,11 +853,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target, a = el.dataset.act, g = UI.gid ? G(UI.gid) : null;
-  if (a === 'stype') { UI.sheetType = el.value; UI.preview = null; render(); }
-  else if (a === 'scount') { UI.sheetCount = +el.value; UI.preview = null; render(); }
-  else if (a === 'perpart') { S.settings.perPart = +el.value; save(); UI.preview = null; render(); }
-  else if (a === 'withkey') { UI.withKey = el.checked; render(); }
-  else if (a === 'rnote' && g) { const stu = g.students.find(s => s.id === UI.reportSid); stu.note = el.value; save(); render(); }
+  if (a === 'rnote' && g) { const stu = g.students.find(s => s.id === UI.reportSid); stu.note = el.value; save(); render(); }
 });
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.fam')) UI.openFam[d.dataset.ok] = d.open; }, true);
 document.addEventListener('keydown', e => {

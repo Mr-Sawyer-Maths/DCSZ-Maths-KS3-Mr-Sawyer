@@ -3562,7 +3562,8 @@ function fcHomeCard() {
 }
 function fcMenuHTML() {
   return head('Learn with fact cards') + `<p class="muted small">Pick a set. Each time you learn <b>3 new facts</b>, mixed in with ones you already know. Facts you learn come back over the next few days until they stick.</p>` +
-    Object.keys(FCD).map(d => { const c = fcCounts(d), D = FCD[d]; return `<div class="card"><div class="row"><b>${D.name}</b><span class="eg">${fmt(D.eg)}</span><span class="sp"></span><span class="muted small">${c.pile} to learn${c.due ? ` · ${c.due} due today` : ''}${c.hard ? ` · ${c.hard} marked hard` : ''}</span></div><div class="row" style="margin-top:8px"><button class="btn pri" data-act="fcdeck" data-d="${d}">Choose</button></div></div>`; }).join('');
+    Object.keys(FCD).map(d => { const c = fcCounts(d), D = FCD[d]; return `<div class="card"><div class="row"><b>${D.name}</b><span class="eg">${fmt(D.eg)}</span><span class="sp"></span><span class="muted small">${c.pile} to learn${c.due ? ` · ${c.due} due today` : ''}${c.hard ? ` · ${c.hard} marked hard` : ''}</span></div><div class="row" style="margin-top:8px"><button class="btn pri" data-act="fcdeck" data-d="${d}">Choose</button></div></div>`; }).join('') +
+    `<div class="card"><div class="row"><b>Fact check sheets</b><span class="sp"></span><button class="btn" data-act="fcsheet">Print or send</button></div><p class="muted small">A paper check of your fact cards to print at home, or a link to send your teacher.</p></div>`;
 }
 function fcDeckHTML() {
   const d = V.d, D = FCD[d], tg = fcTargets(d), c = fcCounts(d);
@@ -3570,7 +3571,8 @@ function fcDeckHTML() {
     ${c.due ? `<p class="small">Plus <b>${c.due}</b> from earlier days to check.</p>` : ''}
     <p class="muted small">1. <b>Look through your cards</b> (optional): take off the ones you know, and mark any you aren't happy with as hard. Hard ones become your next new facts.</p>
     <p class="muted small">2. <b>Practise</b>: study the new facts, type them, then a quick mix. If you don't answer in time, the card turns over and shows you. That's fine: it comes back soon.</p>
-    <div class="row"><button class="btn" data-act="fcstudy">Look through your cards</button><button class="btn pri" data-act="fcstart">${tg.length ? 'Practise' : 'Practise a mix anyway'}</button></div></div>`;
+    <div class="row"><button class="btn" data-act="fcstudy">Look through your cards</button><button class="btn pri" data-act="fcstart">${tg.length ? 'Practise' : 'Practise a mix anyway'}</button></div></div>
+    <p class="center"><button class="btn" data-act="fcsheet" data-d="${d}">Fact check sheet (paper)</button></p>`;
 }
 function fcStudyHTML() {
   const d = V.d, hid = V.hid || [], cards = fcCards(d).filter(f => !hid.includes(f.k));
@@ -3762,7 +3764,7 @@ addEventListener('popstate', () => { if (V.view === 'home' || V.view === 'welcom
 // ---------- screens ----------
 function render() {
   const app = $('#app');
-  const views = {home: homeHTML, welcome: welcomeHTML, placed: placedHTML, place: placeHTML, placeintro: placeIntroHTML, sess: sessHTML, ladder: ladderHTML, me: meHTML, teacher: teacherHTML, game: gameHTML, group: groupHTML, fc: fcMenuHTML, fcdeck: fcDeckHTML, fcstudy: fcStudyHTML, fcs: fcSessHTML, fcdone: fcDoneHTML, speed: speedHTML, speeddone: speedDoneHTML, gameover: () => head('Time is up') + `<div class="card center"><div style="font-size:48px">🎯</div><h2>${V.n} solved</h2><p class="muted">Your best is ${S.best}.</p><button class="btn pri big" data-act="up">Back to practice</button></div>`};
+  const views = {home: homeHTML, welcome: welcomeHTML, placed: placedHTML, place: placeHTML, placeintro: placeIntroHTML, sess: sessHTML, ladder: ladderHTML, me: meHTML, teacher: teacherHTML, game: gameHTML, group: groupHTML, fc: fcMenuHTML, fcdeck: fcDeckHTML, fcstudy: fcStudyHTML, fcs: fcSessHTML, fcdone: fcDoneHTML, fcsheet: fcSheetHTML, speed: speedHTML, speeddone: speedDoneHTML, gameover: () => head('Time is up') + `<div class="card center"><div style="font-size:48px">🎯</div><h2>${V.n} solved</h2><p class="muted">Your best is ${S.best}.</p><button class="btn pri big" data-act="up">Back to practice</button></div>`};
   if (!S.name && V.view === 'home') V.view = 'welcome';
   const m = V.modal;
   app.innerHTML = (views[V.view] || homeHTML)() + (m ? `<div class="modal"><div class="card"><p><b>${esc(m.msg)}</b></p>${m.pin ? `<label class="f"><span>Teacher PIN</span><input type="password" id="mpin" inputmode="numeric" autocomplete="off"></label>` : ''}<div class="fb no">${esc(m.err)}</div><div class="row"><button class="btn pri" data-act="myes">${m.pin ? 'Confirm' : 'Yes'}</button><button class="btn" data-act="mno">Cancel</button></div></div></div>` : '');
@@ -3921,6 +3923,7 @@ function teacherHTML() {
   let h = head('Progress: ' + S.name) + `<div class="tabs">${tabs.map(x => `<button class="${t === x[0] ? 'on' : ''}" data-act="ttab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   if (t === 'over') h += `<div class="card"><label class="f"><span>Your name (the same on every page of the site)</span><input type="text" id="myname" maxlength="40" value="${esc(S.name)}"></label><p><button class="btn" data-act="myname">Save name</button></p></div>` + overviewHTML(snap()) + `<p class="row"><button class="btn" data-act="celebrate">Mark trophies as celebrated</button><button class="btn" data-act="setexp">Set expected levels to where they are now</button></p><p class="muted small">⭐ trophies are given for securing levels beyond the expected level, so resetting expected every few weeks keeps them meaningful.</p>
     <p class="muted small">Last backup of this device: ${S.lastBackup ? nice(S.lastBackup) : 'never'} (Tools tab).</p>
+    <h3>Fact check sheets</h3><p class="muted small">A paper check of the fact cards on this device, to print here or send to the teacher as a link. No PIN needed.</p><p><button class="btn" data-act="fcsheet">Fact check sheets</button></p>
     <h3>Progress code</h3><p class="muted small">A snapshot of this screen that the student can send you. Paste it into the Class tab on your own device.</p><textarea readonly id="code">${esc(enc(snap()))}</textarea><p><button class="btn" data-act="copy" data-el="code">Copy code</button></p>`;
   if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + liveTracks().map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st !== 'W' ? `<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button>` : ''}</div><table>${L[st].map(k => {
     const s = status(k), r = S.skills[k.id], tm = r?.times?.length ? r.times.map(x => (x.med / 1000).toFixed(1)).join(', ') + ' s' : '';
@@ -4060,7 +4063,8 @@ function sheetLevel() {
 function sheetsHTML() {
   const {src, who} = sheetSrc(), {tracks, t, k, type, nextUp} = sheetLevel(), nu = nextUp(t);
   const help = {level: `Questions on ${esc(k.name)}${isFacts(k) && k.olds?.length ? ', mixed with facts from earlier levels' : ''}.`, known: `Questions from the levels before ${esc(k.name)} in ${esc(STR[t].name.toLowerCase())}, recent ones more often: keeping known facts fresh.`, bridge: BRIDGES[k.id] ? `Starts from ${esc(BRIDGES[k.id].from)}, puts each known fact in a box next to the new one, then the new facts, then a mixed section.` : ''};
-  return `<p class="muted small">One A4 page for the book-work half of practice, with an answer page. The student writes the time they start and finish, marks it, then takes the level's <b>quick quiz</b> in the app to secure it. You can still move them on yourself in the Levels tab.</p>
+  return `<div class="card"><b>Fact check (weekly, from fact cards)</b><p class="muted small">For a student on fact cards: open the fact check link they send you (they make it in Learn with fact cards, or ⚙ Overview). For this device's own cards: <button class="btn sm" data-act="fcsheet">Fact check sheets</button></p></div>
+  <p class="muted small">One A4 page for the book-work half of practice, with an answer page. The student writes the time they start and finish, marks it, then takes the level's <b>quick quiz</b> in the app to secure it. You can still move them on yourself in the Levels tab.</p>
   <div class="card"><label class="f"><span>Student</span><select id="shsrc"><option value="me" ${src === 'me' ? 'selected' : ''}>This device: ${esc(S.name)}</option>${Object.keys(S.cls).sort().map(n => `<option value="cls:${esc(n)}" ${src === 'cls:' + n ? 'selected' : ''}>Class list: ${esc(n)}${S.cls[n].light ? ' (fluency code)' : ''}</option>`).join('')}<option value="pick" ${src === 'pick' ? 'selected' : ''}>No student: choose a level by hand</option></select></label>
   <div class="row"><label class="f" style="flex:1;min-width:160px"><span>Area</span><select id="sht">${tracks.map(x => `<option value="${x}" ${x === t ? 'selected' : ''}>${esc(STR[x].name)}</option>`).join('')}</select></label>
   <label class="f" style="flex:2;min-width:200px"><span>Level</span><select id="shk">${real(t).map(x => `<option value="${x.id}" ${x === k ? 'selected' : ''}>${lvNum(x)}. ${esc(x.name)}${src !== 'pick' && x === nu ? ' (next up)' : ''}</option>`).join('')}</select></label></div>
@@ -4068,6 +4072,99 @@ function sheetsHTML() {
   <p class="muted small">${help[type]}</p>
   <div class="row"><button class="btn pri" data-act="shmake">${V.sheet ? 'New questions' : 'Make the sheet'}</button>${V.sheet ? '<button class="btn" data-act="shprint">Print sheet and answers</button>' : ''}</div><div class="fb no">${esc(V.sherr || '')}</div></div>
   ${V.sheet ? `<p class="muted small">${V.sheet.n} questions on one side. The answers print on a second page.</p><div class="shprev">${V.sheet.page}</div>` : ''}`;
+}
+
+// ---------- fact check sheets (FS-3, 7 Dec 2026) ----------
+/* The weekly paper check of a student's fact cards, replacing the fact-sessions sheets. One fact card set a page:
+   facts on the pile three times each, facts learned in the last two weeks twice, two from the next family (★), then known
+   facts, recent families more often. Answer from memory and circle any that needed counting; the footer sends missed or
+   circled facts back to fact cards as Hard. No PIN: students and families print it from fact cards or ⚙ Overview.
+   The link (#fc=…) carries each fact's state, so the teacher can print the same check on any device; opening it reads
+   nothing from and saves nothing to that device. Link: v1~date~fluency code~A.<base64url> …, 2 bits a fact in FCL order:
+   0 not reached, 1 known, 2 on the pile, 3 learned recently. */
+const FCS_RECENT = 14;            // days a learned fact counts as recent
+function fcState(f) {
+  const r = S.fc[f.k];
+  if (r?.s === 'learn') return 2;
+  if (r?.s === 'got') return (r.days || []).some(x => x >= dOff(FCS_RECENT)) || (r.at || '') >= dOff(FCS_RECENT) ? 3 : 1;
+  return fcKnown(f) ? 1 : 0;
+}
+const fcsPack = st => { let s = ''; for (let i = 0; i < st.length; i += 4) s += String.fromCharCode(st.slice(i, i + 4).reduce((a, x, j) => a | (x << (2 * j)), 0)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const fcsUnpack = (b, n) => { const s = atob(b.replace(/-/g, '+').replace(/_/g, '/')), out = []; for (let i = 0; i < n; i++) out.push((s.charCodeAt(i >> 2) >> (2 * (i & 3))) & 3); return out; };
+function fcsMine() { const o = {}; for (const d of Object.keys(FCD)) o[d] = FCL[d].map(fcState); return {d: today(), code: fluencyCode(), st: o}; }
+function fcsLink(m) {
+  const sets = Object.keys(FCD).filter(d => m.st[d].some(x => x)).map(d => d + '.' + fcsPack(m.st[d]));
+  return location.href.split('#')[0].split('?')[0] + '#fc=' + ['v1', m.d, m.code.replace(/\*/g, '_').replace(/ /g, '-'), ...sets].join('~');
+}
+function fcsRead(h) {
+  try {
+    const p = decodeURIComponent(h.replace(/^#?fc=/, '')).split('~'); if (p[0] !== 'v1' || !/^\d{4}-\d\d-\d\d$/.test(p[1])) return null;
+    const st = {}; for (const d of Object.keys(FCD)) st[d] = FCL[d].map(() => 0);
+    p.slice(3).forEach(x => { const [d, b] = x.split('.'); if (FCD[d] && b) st[d] = fcsUnpack(b, FCL[d].length); });
+    return {d: p[1], code: (p[2] || '').replace(/_/g, '*').replace(/-/g, ' '), st, link: true};
+  } catch (e) { return null; }
+}
+const fcsFam = lv => { const k = BY[lv]; return k ? k.name.replace(/^(Addition|Subtraction|Multiplication|Division): /, '') : lv; };
+const fcsFams = fs => [...new Set(fs.sort((x, y) => levelIdx(x) - levelIdx(y)).map(f => f.lv))].map(fcsFam).join(', ');
+// Which set a sheet starts on: the most on the pile, then the set the student is working through.
+function fcsDefault(m) {
+  const ds = Object.keys(FCD), pile = d => m.st[d].filter(x => x === 2).length, best = ds.slice().sort((a, b) => pile(b) - pile(a))[0];
+  if (pile(best)) return best;
+  const t = FC_ORDER.find(x => !m.code.split(' ').includes(x + '*'));
+  return t ? FC_OF_TRACK[t] : 'M';
+}
+function fcsParts(d, st) {
+  const all = FCL[d], by = n => all.filter((f, i) => st[i] === n);
+  let pile = by(2), recent = by(3), known = by(1);
+  const ahead = by(0).sort((x, y) => levelIdx(x) - levelIdx(y)), nlv = ahead.length ? ahead[0].lv : null;
+  let next = ahead.filter(f => f.lv === nlv);
+  if (!pile.length && !recent.length && !known.length) { pile = next.slice(); next = []; }     // nothing yet: the first family is what they're learning
+  return {pile: shuf(pile).slice(0, 12), recent: shuf(recent).slice(0, 12), known, next: shuf(next).slice(0, 2)};
+}
+function fcsQs(d, st, N) {
+  const P = fcsParts(d, st), mk = (f, star) => { const t = f.sym && f.alt && Math.random() < .5 ? f.alt : f.q; return q(t, f.a, {k: f.k, star}); };
+  let items = [];
+  P.pile.forEach(f => { for (let i = 0; i < 3; i++) items.push(mk(f)); });
+  P.recent.forEach(f => { items.push(mk(f)); items.push(mk(f)); });
+  if (P.known.length) { const w = P.known.map(f => levelIdx(f) + 1), tot = w.reduce((a, b) => a + b, 0); for (let t = 0; items.length < N - P.next.length && t < N * 4; t++) { let r = Math.random() * tot, i = 0; while ((r -= w[i]) > 0 && i < w.length - 1) i++; items.push(mk(P.known[i])); } }
+  while (items.length < N - P.next.length && (P.pile.length || P.recent.length)) items.push(mk(pick(P.pile.concat(P.recent))));
+  items = shuf(items);
+  P.next.forEach((f, i) => items.splice(Math.min(items.length, 10 + 15 * i), 0, mk(f, true)));     // early enough that the page keeps them
+  for (let i = 1; i < items.length; i++) if (items[i].k === items[i - 1].k) { const j = items.findIndex((x, jj) => jj > i && x.k !== items[i].k && x.k !== items[i - 1].k && (!items[jj + 1] || items[jj + 1].k !== items[i].k)); if (j > 0) [items[i], items[j]] = [items[j], items[i]]; }
+  return {items, P};
+}
+function fcsSheet(d, m, i, n) {
+  const {items, P} = fcsQs(d, m.st[d], 90), D = FCD[d];
+  const sub = [P.pile.length ? 'Learning: ' + fcsFams(P.pile.slice()) : '', P.recent.length ? 'Just learned: ' + fcsFams(P.recent.slice()) : '', P.next.length ? '★ New: ' + fcsFams(P.next.slice()) : ''].filter(Boolean).join(' · ') || 'Facts you know';
+  let num = 0; const ans = [];
+  const cells = items.map(x => { num++; ans.push([num, x]); return `<div data-n="${num}"><b>${num}</b><span>${x.star ? '★ ' : ''}${eqs(x.q)}</span></div>`; }).join('');
+  const page = `<div class="pg sheet fcsheet"><div class="shd"><div style="flex:1"><h2>Fact check: ${esc(D.name)}</h2><div class="sub">${esc(sub)}</div></div><div>Date <span class="ln sm"></span></div></div>
+    <div class="shd2"><span>Time started <span class="bx"></span></span><span class="stip">Answer from memory. If you had to count or work it out, <b>circle the question</b> and keep going.${P.next.length ? ' ★ facts are new: have a go.' : ''}</span></div>
+    <div class="sect"><div class="sq" style="grid-template-columns:repeat(3,1fr)">${cells}</div></div>
+    <div class="sft"><div><span>Time finished <span class="bx"></span></span> <span>Correct <span class="bx sm"></span> out of <b class="tot">00</b></span> <span>Circled <span class="bx sm"></span></span></div><div class="nxt">Next: mark it with the answers. Then in Maths Practice open <b>Learn with fact cards</b>, choose <b>${esc(D.name)}</b>, tap <b>Look through your cards</b> and mark the ones you got wrong or circled as <b>Hard</b>.${n > 1 ? ` <span style="float:right">Sheet ${i} of ${n}</span>` : ''}</div></div></div>`;
+  const mm = document.createElement('div'); mm.style.cssText = 'position:absolute;left:-9999px;top:0;width:186mm'; mm.innerHTML = page + '<div id="mmref" style="height:100mm"></div>'; document.body.appendChild(mm);
+  const pg = mm.querySelector('.pg'), lim = PAGE_MM * mm.querySelector('#mmref').offsetHeight / 100, grid = pg.querySelector('.sq'), cs = () => grid.querySelectorAll(':scope > div');
+  while (pg.offsetHeight > lim && cs().length) cs()[cs().length - 1].remove();
+  while (cs().length > 3 && cs().length % 3) cs()[cs().length - 1].remove();
+  const kept = cs().length; pg.querySelector('.tot').textContent = kept;
+  const out = pg.outerHTML; mm.remove();
+  const ansBlock = `${n > 1 ? `<div class="sec">Sheet ${i} of ${n}</div>` : ''}<div class="ans">${ans.slice(0, kept).map(([j, x]) => `<span><b>${j}.</b> ${x.star ? '★ ' : ''}${x.a}</span>`).join('')}</div>`;
+  return {page: out, ans: ansBlock, sub, n: kept};
+}
+// One answer page for all the sheets made together.
+const fcsAnswers = sh => `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>Answers: fact check, ${esc(FCD[V.d].name)}</h2><div class="sub">${esc(sh[0].sub)}</div></div></div>${sh.map(x => x.ans).join('')}</div>`;
+function fcsOpen(m, d) { V = {view: 'fcsheet', m: m || fcsMine(), d: null, n: V.fcsN || 1, sheets: null, back: V.view === 'fcsheet' ? V.back : {view: V.view, d: V.d, tab: V.tab, unlocked: V.unlocked, back: V.back}}; V.d = d && FCD[d] ? d : fcsDefault(V.m); render(); window.scrollTo(0, 0); }
+function fcsMake() { V.sheets = Array.from({length: V.n}, (_, i) => fcsSheet(V.d, V.m, i + 1, V.n)); render(); }
+function fcSheetHTML() {
+  const m = V.m, d = V.d, sets = Object.keys(FCD).filter(x => m.st[x].some(y => y) || x === d), c = s => m.st[s].filter(y => y === 2).length;
+  let h = head('Fact check sheets') + (m.link ? `<div class="card"><b>From a link made on ${nice(m.d)}</b><p class="muted small">This shows that student's fact cards as they were then. Nothing on this device is read or changed.${m.code ? ` Fluency code: <b>${esc(m.code)}</b>.` : ''}</p></div>` : '') +
+    `<p class="muted small">A one-page check of ${m.link ? 'the' : 'your'} fact cards, with an answer page. Do one in class and take one home. Facts on the pile come up most, then ones just learned, then facts already known, and two new ★ ones.</p>
+    <div class="card"><div class="row"><label class="f" style="flex:2;min-width:180px"><span>Fact card set</span><select id="fcsd">${sets.map(x => `<option value="${x}" ${x === d ? 'selected' : ''}>${FCD[x].name}${c(x) ? ` (${c(x)} on the pile)` : ''}</option>`).join('')}</select></label>
+    <label class="f" style="flex:1;min-width:120px"><span>How many sheets</span><select id="fcsn">${[1, 2, 3].map(n => `<option ${V.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <div class="row"><button class="btn pri" data-act="fcsmake">${V.sheets ? 'New questions' : 'Make the sheets'}</button>${V.sheets ? '<button class="btn" data-act="fcsprint">Print sheets and answers</button>' : ''}</div></div>`;
+  if (!m.link) h += `<div class="card"><b>Send it to your teacher</b><p class="muted small">This link opens the same fact check on your teacher's device, ready to print. It holds your fact cards as they are today, and no name.</p><textarea readonly id="fcslink" style="min-height:60px">${esc(fcsLink(m))}</textarea><div class="row">${navigator.share ? '<button class="btn" data-act="fcsshare">Share the link</button>' : ''}<button class="btn" data-act="copy" data-el="fcslink">Copy the link</button></div></div>`;
+  if (V.sheets) h += `<p class="muted small">${V.sheets.map(s => s.n).join(' and ')} questions on one side${V.sheets.length > 1 ? ' each' : ''}. The answers for all of them print on one page after the sheets.</p>${V.sheets.map(s => `<div class="shprev">${s.page}</div>`).join('')}`;
+  return h;
 }
 
 // ---------- events ----------
@@ -4105,6 +4202,10 @@ document.addEventListener('click', e => {
     case 'skipplace': S.placed = true; save(); render(); break;
     case 'go': startSkill(k); window.scrollTo(0, 0); break;
     case 'quiz': startQuiz(k); window.scrollTo(0, 0); break;
+    case 'fcsheet': V.fcsN = 1; fcsOpen(null, el.dataset.d); break;
+    case 'fcsmake': fcsMake(); break;
+    case 'fcsprint': if (V.sheets) { $('#print').innerHTML = V.sheets.map(x => x.page).join('') + fcsAnswers(V.sheets); setTimeout(() => window.print(), 60); } break;
+    case 'fcsshare': navigator.share({title: 'Fact check', url: fcsLink(V.m)}).catch(() => {}); break;
     case 'fchome': clearInterval(fcTimer); V = {view: 'fc', back: V.view === 'fcdone' ? V.back : fromHere()}; render(); window.scrollTo(0, 0); break;
     case 'fcdeck': V = {view: 'fcdeck', d: el.dataset.d, back: V.view === 'fc' ? {view: 'fc', back: V.back} : fromHere()}; render(); window.scrollTo(0, 0); break;
     case 'fcstudy': fcStudy(V.d); break;
@@ -4202,6 +4303,8 @@ document.addEventListener('change', e => {
   else if (id === 'shsrc') { Object.assign(V, {shSrc: v, shT: null, shK: null, sheet: null, sherr: ''}); render(); }
   else if (id === 'sht') { Object.assign(V, {shT: v, shK: null, sheet: null, sherr: ''}); render(); }
   else if (id === 'shk') { Object.assign(V, {shK: v, sheet: null, sherr: ''}); render(); }
+  else if (id === 'fcsd') { Object.assign(V, {d: v, sheets: null}); render(); }
+  else if (id === 'fcsn') { Object.assign(V, {n: +v || 1, sheets: null}); render(); }
   else if (id === 'shtype') { Object.assign(V, {shType: v, sheet: null, sherr: ''}); render(); }
   else if (id === 'rfile' && e.target.files[0]) restore(e.target.files[0]);
 });
@@ -4217,6 +4320,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+if (/^#fc=/.test(location.hash)) { const m = fcsRead(location.hash); if (m) { V = {view: 'fcsheet', m, d: fcsDefault(m), n: 1, sheets: null, back: null}; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
 render();
 </script>
 </body>
