@@ -29,7 +29,7 @@ One entry: `{t, d, id, nm, ok, res, secs, note?}`
 - `id` the quest, game or level; `nm` its name in words (so the landing page never needs the section's own lists)
 - `ok` `true` completed / won / passed, `false` not completed / lost / stopped early, `null` no answer or not applicable
 - `res` the result in words, as the student sees it; `secs` time spent, or `null`; `note` the student's own words
-- extras a section may add: games `sc`, `n`, `slips`, `fx` (which facts, or the emoji line for the Angle guesser); game ids so far `race`, `angle-round`, `angle-day`, `numline-round` (a Number line round or today's climb), `numline-day` (today's number); challenges `v` (a score). Each record keeps its last 400.
+- extras a section may add: games `sc`, `n`, `slips`, `fx` (which facts, or the emoji line for the Angle guesser); game ids so far `race`, `angle-round`, `angle-day`, `numline-round` (a Number line round or today's climb), `numline-day` (today's number), `gradient-round` (a Gradient guesser round or today's round), `gradient-day` (today's line); challenges `v` (a score). Each record keeps its last 400.
 
 Practice entries keep their own fields (`sc`, `n`, `rate`, `pass`, `above`, `secs` …); the landing page maps them: `w` → name, `sc/n` → result, `pass` → ok.
 A round where the student tapped "I didn't do them in my book" on the marking page (from 4 Dec 2026) keeps `nobook: true` and `bn` (how many book questions were skipped): `sc/n` is then the typed questions only, and `pass` is false. `back` counts the times they went from the answers back to the questions.
@@ -37,7 +37,7 @@ Rounds with graphs in the book (Straight-line graphs, from 30 Nov 2026) also kee
 
 ## The grid drawing (for other pages)
 
-`practice/index.html` draws coordinate grids with one self-contained block between the markers `grid drawing (gr…)` and `end of the grid drawing` (`grDraw`, `grClip`, `grBox`, `grHit`), and its CSS rules after the comment `grid drawing (Algebra build 2)`. It reads nothing else from the page except the colour variables `--ink`, `--line`, `--muted`, `--l`, `--panel` and `--warn`. To reuse it (the Maths Games gradient guesser), copy both and set those variables.
+`practice/index.html` draws coordinate grids with one self-contained block between the markers `grid drawing (gr…)` and `end of the grid drawing` (`grDraw`, `grClip`, `grBox`, `grHit`), and its CSS rules after the comment `grid drawing (Algebra build 2)`. It reads nothing else from the page except the colour variables `--ink`, `--line`, `--muted`, `--l`, `--panel` and `--warn`. To reuse it, copy both and set those variables. The Maths Games Gradient guesser does (7 Dec 2026): a copy of the block sits just after its header comment, the CSS rules after the comment `the Gradient guesser`, and `--l` is set on `.ggfig`. If the Practice copy changes, copy it across again; `ggSvg` takes parts away from what `grDraw` draws (grid lines, axes, numbers), so keep its markup the same.
 
 ## Extension log (quests and stretch links, from 24 Nov 2026)
 
