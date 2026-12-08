@@ -6,12 +6,14 @@ https://mr-sawyer-maths.github.io/DCSZ-Maths-KS3-Mr-Sawyer/ (repo: Mr-Sawyer-Mat
 | Folder | What it is | Who it's for |
 |---|---|---|
 | `/` | Landing page with links, and **My record**: practice, challenges and games done on this device, together, by day | Students, and the teacher looking at a student's screen |
-| `practice/` | Maths Practice: levelled practice in number facts, number skills, fractions/decimals/percentages and word problems. The ⚙ screen (teacher PIN) also prints one-page practice sheets and makes backups | Students, and the teacher |
+| `practice/` | Maths Practice: levelled practice in seven groups: number facts, number skills, fractions/decimals/percentages, ratio and proportion, algebra, geometry and word problems. The ⚙ screen (teacher PIN) also prints one-page practice sheets and makes backups | Students, and the teacher |
 | `practice/#fc=…` | A fact check link: opens Maths Practice's fact check sheets for the fact cards it carries (each fact's state, 2 bits a fact, and the fluency code; no name). Made on the student's device, opened on the teacher's; it reads and saves nothing on the device that opens it | Teacher, families |
 | `practice/packs.js` | Extra word problems (optional; the app works without it) | Students |
 | `practice/extra.js` | Added questions for any level, `window.MP_EXTRA` (optional; format at the top of the file). Each round of a level uses one of its added questions | Students |
 | `challenges/` | Maths Challenges: extension quests by topic, a competition ladder and reports; each student's progress is logged on their own device | Students who want more |
 | `challenges/data.js` | The content Mr Sawyer controls in Maths Challenges: classes and open topics, quests, ladder rungs, resources. No student information. Written by its Teacher tab (Setup and publish > Copy data.js), then pasted here | Students |
+| `games/` | Maths Games: the race and the guessing games (Angle guesser, Number line, Gradient guesser), each with today's round; a record of games played | Students |
+| `wordbank/` | Word problem batches (`wp-batch-N-….js`, each with a `-samples.md` preview) for the word problems ladder still to be built. Not loaded by any page yet | Data for a later build |
 | `fact-sessions/` | Retired 7 Dec 2026 and unused: nothing links to it and search engines are asked not to list it. Kept only for a review in March 2027 (then deleted if nothing in it is still wanted). Its sheets became Maths Practice's **fact check** (Learn with fact cards → Fact check sheets, or ⚙ Overview; no PIN) | Teacher |
 
 ## Records
@@ -55,7 +57,7 @@ One block of code, the same in all four pages (`index.html`, `practice/`, `chall
 - **The box.** "What did you do?" shows on any page of the site they open next, or when they come back to the tab, and stays until they choose Completed it / Not completed. It asks what kind of work (website, book, both), has a date tick for book work, an optional note and an optional photo, and a score for quests that keep one. "Done it" and "Done today" (`[data-xdone]`) open the same box; if the quest wasn't started first, it is "not timed". Quests with no link have Start only, with no "Done it" until started, so they are always timed.
 - **Time** runs from the start until they answer, and stops at 45 minutes ("45 min+"). There is no cut-off: however late, they are asked.
 - **Taking turns.** After a screen quest: "Next one on paper. Write today's date first." Starting a screen quest straight after a screen one: "Try a paper one?" with paper quests and Go anyway. `challenges/#paper` opens the list filtered to paper quests.
-- **Paper or screen** is the `mode` field on each quest in `challenges/data.js` (`"paper"` or `"screen"`), set in the Teacher tab ("Where the work happens"). Screen only when the answer goes in on the website; anything recorded off the site (Visual patterns, Four-colour maps) is paper. Stretch links are screen. The older `paper: true` still means "ask Mr Sawyer for a copy".
+- **Paper or screen** is the `mode` field on each quest in `challenges/data.js` (`"paper"` or `"screen"`), set in the Teacher tab ("Where the work happens"). Screen only when the answer goes in on the website; anything recorded off the site (Visual patterns, Four-colour maps) is paper. Stretch links are screen. What students need from the teacher first is the `ask` field ("a pack of cards"), shown as the ask pop-up, which says "ask your teacher". The older `paper: true` (2 quests) still works and asks for "a paper copy".
 
 One entry: the shared shape `{t, d, id, nm, ok, res, secs, note?}` plus `src` (`challenges` / `practice`), `mode` (`paper` / `screen`), `kind` (`site` / `book` / `both`), `dated` (the date tick; book work only), `photo` (true if one was added, even after it has been pruned), `start` (ms), `cap` (time reached 45 min), `untimed`, `v` (a score). Completed with `photo: false` shows as "not verified".
 
