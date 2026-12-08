@@ -847,10 +847,11 @@ function todayHTML(){
   return '<section class="week"><div class="head"><h2>Today</h2><span class="muted small">' + (n === set.length && set.length ? "All done for today. Nice work." : n + " of " + set.length + " done") + (st > 1 ? " · " + st + " days in a row" : "") + '</span></div><div class="grid">' + set.map(todayCard).join("") + "</div></section>";
 }
 /* Search (Matt, 1 Dec): every word must match the title, blurb, site, topic, kind, mode or players, so "algebra transum" or "ratio game" works. */
-const KIND_WORDS = {level:"level up practice exercise trophy", puzzle:"puzzle", explore:"explore investigation investigate", play:"play game games partner", create:"create make", report:"report project"};
+const KIND_WORDS = {compete:"competition contest olympiad ladder rung exam", level:"level up practice exercise trophy", puzzle:"puzzle", explore:"explore investigation investigate", play:"play game games partner", create:"create make", report:"report project"};
 function searchText(it){
   return [it.title, it.blurb, it.src, topicName(it.topic), it.topic, DIRS[it.dir] ? DIRS[it.dir].n : "", KIND_WORDS[it.dir] || "",
-    it.mode === "paper" ? "paper book" : it.mode === "screen" ? "screen online computer" : "", it.players || "", it.home ? "home video" : "class"].join(" ").toLowerCase();
+    it.mode === "paper" ? "paper book" : it.mode === "screen" ? "screen online computer" : "", it.players || "", it.home ? "home video" : "class",
+    /competition/i.test(it.blurb || "") ? "contest olympiad" : ""].join(" ").toLowerCase();
 }
 function filtered(){
   const words = ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -858,6 +859,20 @@ function filtered(){
     (ui.dir === "all" || it.dir === ui.dir) &&
     (!ui.todo || !done(it.id)) && (!ui.paper || it.mode === "paper") &&
     (!words.length || (t => words.every(w => t.includes(w)))(searchText(it))));
+}
+/* Search reaches the competition ladder too (Matt, 8 Dec): papers that match are listed with their rung, and link to it; a locked rung stays locked. */
+const COMP_WORDS = /compet|contest|olymp|ladder|ukmt|kangaroo|mathcounts|amc|gauss|cemc/;
+function qWords(){ return ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
+function ladderMatches(){ const w = qWords(); return w.length ? D().quests.filter(q => q.dir === "compete" && !q.hidden && (t => w.every(x => t.includes(x)))(searchText(q))) : []; }
+function ladderHitsHTML(){
+  const qs = ladderMatches().sort((a,b) => (a.rung || 99) - (b.rung || 99) || a.title.localeCompare(b.title)), asked = COMP_WORDS.test(ui.q.toLowerCase());
+  if(!qs.length && !asked) return "";
+  let h = '<section class="panel ladderhits"><h2>On the competition ladder</h2>';
+  if(qs.length) h += '<ul class="list">' + qs.map(q => { const r = q.rung || 0, o = !r || rungOpen(r), dn = r && rungDone(r);
+    return '<li><a href="#compete/' + r + '"><b>' + esc(q.title) + "</b></a>" + siteTag(q) + '<br><span class="muted small">' + (r ? "Rung " + r : "Team rounds") + " · " +
+      (dn ? "Rung done ✓" : o ? "Open to you" : "🔒 Locked for now") + "</span></li>"; }).join("") + "</ul>";
+  else h += '<p class="lede">No papers match those words, but the ladder has real competition papers, one rung at a time.</p>';
+  return h + '<p><a class="btn" href="#compete">Go to the competition ladder →</a></p></section>';
 }
 function listHTML(){ // grouped by topic: the class's current topic first, Any time last
   const list = filtered(), c = myClass(), now = c ? c.now : "";
@@ -894,7 +909,7 @@ function viewQuests(){
   h += '<div class="searchbar"><input type="search" id="q" placeholder="Search: algebra, Transum, game…" aria-label="Search quests" value="' + esc(ui.q) + '">' + (searching ? '<button class="btn quiet" data-act="clearq">Clear</button>' : "") + "</div>";
   if(searching){
     const n = filtered().length;
-    h += '<section class="sect stack"><div class="head"><h2>Search: ' + esc(ui.q.trim()) + '</h2><span class="muted small">' + n + (n === 1 ? " quest" : " quests") + ". In-class quests first, Level up first in each topic.</span></div>" + filtersHTML() + '<div class="stack" id="grid">' + listHTML() + "</div>";
+    h += '<section class="sect stack"><div class="head"><h2>Search: ' + esc(ui.q.trim()) + '</h2><span class="muted small">' + n + (n === 1 ? " quest" : " quests") + ". In-class quests first, Level up first in each topic.</span></div>" + filtersHTML() + '<div class="stack" id="grid">' + (n || !ladderMatches().length ? listHTML() : "") + "</div>" + ladderHitsHTML();
     if(lk) h += '<p class="note plain">' + lk + " more " + (lk === 1 ? "quest unlocks" : "quests unlock") + " as your class starts new topics. Search only shows quests your class can open.</p>";
     return h + "</section></div>";
   }
@@ -913,12 +928,12 @@ function viewCompete(){
   let h = '<div class="stack"><section class="stack"><h2>Competition ladder</h2><p class="note plain">Competition maths is a ladder. Finish any quest on a rung, with the score it asks for, to open the next rung. Mark your own paper from the solutions, then show ' + T_ + '. Never look at the solutions until you have finished.</p>' + (me.cls === "*" ? '<p class="note">Teacher view: every rung is open.</p>' : me.rung ? '<p class="note">' + T_ + " has put you on rung " + me.rung + ".</p>" : "") + "</section>";
   L.forEach((r, i) => {
     const qs = compQuests(r.n).sort((a,c) => a.pts - c.pts || a.title.localeCompare(c.title)), o = rungOpen(r.n), dn = rungDone(r.n);
-    h += '<section class="topic rung' + (o ? "" : " locked") + '"><div class="th"><h3>' + (o ? "" : "🔒 ") + "Rung " + r.n + ": " + esc(r.name) + "</h3>" + (dn ? '<span class="status ok">Done ✓</span>' : r.n === here ? '<span class="tag new">You are here</span>' : "") + '<span class="muted small">' + esc(r.d) + "</span></div>";
+    h += '<section class="topic rung' + (o ? "" : " locked") + '" id="rung-' + r.n + '"><div class="th"><h3>' + (o ? "" : "🔒 ") + "Rung " + r.n + ": " + esc(r.name) + "</h3>" + (dn ? '<span class="status ok">Done ✓</span>' : r.n === here ? '<span class="tag new">You are here</span>' : "") + '<span class="muted small">' + esc(r.d) + "</span></div>";
     h += o ? '<div class="grid">' + qs.map(q => cardHTML(q)).join("") + "</div>" : '<p class="lock">Opens when you finish a quest on rung ' + L[i-1].n + ". Waiting here: " + qs.map(q => esc(q.title)).join(", ") + ".</p>";
     h += "</section>";
   });
   const team = compQuests(0), tr = b.rungs.find(r => r.n === 0) || DEFAULT_RUNGS[0];
-  if(team.length) h += '<section class="topic"><div class="th"><h3>' + esc(tr.name) + '</h3><span class="muted small">' + esc(tr.d) + '</span></div><div class="grid">' + team.map(q => cardHTML(q)).join("") + "</div></section>";
+  if(team.length) h += '<section class="topic" id="rung-0"><div class="th"><h3>' + esc(tr.name) + '</h3><span class="muted small">' + esc(tr.d) + '</span></div><div class="grid">' + team.map(q => cardHTML(q)).join("") + "</div></section>";
   const ev = b.resources.filter(r => r.kind === "event" && r.status === "using");
   if(ev.length) h += '<section class="panel"><h2>Real competitions</h2><p class="lede">Ask ' + T_ + ' about entering. Your highest rung is a good guide to which one suits you.</p><ul class="list">' + ev.map(r => "<li>" + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener"><b>' + esc(r.name) + "</b></a>" : "<b>" + esc(r.name) + "</b>") + ' <span class="muted small">' + esc(r.note) + "</span></li>").join("") + "</ul></section>";
   return h + "</div>";
@@ -1102,6 +1117,8 @@ function route(){
   const v = decodeURIComponent(location.hash.replace("#",""));
   if(v.startsWith("q/")){ if(!ui.page){ ui.y = window.scrollY; ui.fromApp = true; } ui.page = v.slice(2); render(); window.scrollTo(0, 0); return; }
   const back = !!ui.page; ui.page = null; ui.fromApp = false;
+  const rg = /^compete\/(\d+)$/.exec(v); // a ladder link from search: open the tab at that rung
+  if(rg){ ui.page = null; ui.fromApp = false; ui.view = "compete"; render(); setTimeout(() => { const s = $("#rung-" + rg[1]); if(s) s.scrollIntoView(); }, 50); return; }
   if(v === "paper"){ ui.paper = true; ui.dir = "all"; history.replaceState(null, "", "#quests"); }
   ui.view = ["quests","compete","mine","teacher"].includes(v) ? v : v === "boards" ? "mine" : "quests"; render();
   if(v === "paper") setTimeout(() => { const g = $("#grid"); if(g) g.scrollIntoView(); }, 50);
