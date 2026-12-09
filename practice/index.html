@@ -3303,7 +3303,9 @@ function askPlace() {
 }
 function areaStart(p) { return p.lo < 0 ? 0 : Math.min(L[p.st].length - 1, p.list[p.lo].idx + 1); }
 function applyStart(st, start) {
-  setStart(st, start);
+  // A student's own check (the Fluency challenge, taken again, or Find my level after some practice) only ever moves them up,
+  // keeping secure levels (Matt, 9 Dec 2026). The teacher's Recheck (V.single) sets the start wherever the check finds it.
+  if (V.single) setStart(st, start); else if (start > pos(st)) setStart(st, start, true);
   if (!S.exp[st]) S.exp[st] = L[st][Math.min(L[st].length - 1, start + 1)].id;      // the teacher's expected level is never overwritten
   S.chk[st] = today(); syncMax();
 }
@@ -3324,15 +3326,15 @@ function endPlacement(stopped) {
     if (V.pl && V.pl.n) { applyStart(V.pl.st, areaStart(V.pl)); V.done = (V.done || []).concat(V.pl.st); }
     S.placeStopped = today();
   }
-  wordStart();
+  // wordStart() is not called (Matt, 9 Dec 2026): word problems start at level 1 until the word problems build (WP-8) decides their check.
   if (V.single) { V = {view: 'teacher', tab: 'levels', unlocked: true}; save(); return render(); }
   if (V.mode === 'fluency') S.placed = true;
   V.ask = null; V.view = 'placed'; V.stopped = !!stopped; save(); render();
 }
 function placeIntroHTML() {
   if (V.mode === 'skills') {
-    const g = GROUPS.find(x => x.t.includes(V.areas[0]));
-    return head('Find your level: ' + g.name) + `<div class="card"><p>A short check of each area in ${esc(g.name.toLowerCase())}, about 2 minutes each. It stops in each area as soon as it finds where you should start.</p>
+    const g = GROUPS.find(x => x.t.includes(V.areas[0])), more = V.areas.some(t => !g.t.includes(t)), n = V.areas.length;
+    return head('Find your level: ' + g.name + (more ? ' and more' : '')) + `<div class="card"><p>${more ? `A short check of each area you haven't checked yet: ${n} areas, in ${esc(g.name.toLowerCase())} and the other topics. About 2 minutes each, and you can stop part way.` : `A short check of each area in ${esc(g.name.toLowerCase())}, about 2 minutes each.`} It stops in each area as soon as it finds where you should start.</p>
     <div class="tline"><span class="chip">No time goal</span><span>Take your time and use your book for working if you need it. Type only the final answer. Your time is recorded for your teacher, but there is no clock to beat.</span></div>
     ${g.t.includes('NM') ? `<div class="tline"><span class="chip">⏱ Timed</span><span>Except mental methods with whole numbers, which show a clock like the number facts.</span></div>` : ''}
     <p>If you haven't learned something yet, tap <b>"I haven't learned this yet"</b>. That is useful information, not a fail.</p>
@@ -3360,7 +3362,7 @@ function placedHTML() {
   return head(V.mode === 'fluency' ? 'Your starting levels' : 'Your levels', false) + `<div class="card">${done_.map(t => { const p = pos(t), n = real(t).length; return `<p><b style="color:var(${STR[t].col})">${STR[t].name}</b><br>${p >= L[t].length ? 'Every level is secure already.' : p === L[t].length - 1 && p > 0 ? `Top level: ${esc(L[t][p].name)}. Secure it to earn the trophy.` : `Level ${lvNum(L[t][p])} of ${n}: ${esc(L[t][p].name)}`}</p>`; }).join('')}
   ${V.skipD ? `<p><b style="color:var(--k)">Division facts</b><br>Not checked yet. Division joins once your multiplication reaches ${esc(BY[CONFIG.divAfter].name.replace('Multiplication: ', ''))}. Until then, it starts at the beginning.</p>` : ''}
   ${notDone.length ? `<p class="small">Not checked: ${notDone.map(t => esc(STR[t].name)).join(', ')}. You can check ${notDone.length > 1 ? 'these' : 'this'} later from the home screen, or just start practising.</p>` : ''}
-  ${V.mode === 'fluency' && factsStrong() && skillsUnchecked().length ? `<div class="card" style="border-color:var(--accent);border-width:2px"><b>Your number facts are strong.</b><p class="small">Find your level in Number skills and Fractions, decimals, percentages now, so you don't start at level 1. No time goal, about 10 minutes, and you can stop part way.</p><button class="btn pri" data-act="skillscheck">Find my level in the other areas</button></div>` : V.mode === 'fluency' ? '<p class="small">Fractions, percentages and other skills have their own short checks, on the home screen, with no time goal.</p>' : ''}
+  ${V.mode === 'fluency' && factsStrong() && skillsUnchecked().length ? `<div class="card" style="border-color:var(--accent);border-width:2px"><b>Your number facts are strong.</b><p class="small">Find your level in Number skills and the other topics now, so you don't start at level 1. ${skillsUnchecked().length} short checks, about 2 minutes each, no time goal. You can stop part way.</p><button class="btn pri" data-act="skillscheck">Find my level in the other areas</button></div>` : V.mode === 'fluency' ? '<p class="small">Fractions, percentages and other skills have their own short checks, on the home screen, with no time goal.</p>' : ''}
   <p class="muted small">These are a starting point. You can pick any level, and your teacher can change them.</p><button class="btn pri big" data-act="up">Let's go</button></div>`;
 }
 
@@ -3780,17 +3782,17 @@ function homeHTML() {
   const wob = SK.filter(k => (S.skills[k.id]?.wob || 0) >= 2);
   let h = `<a class="homelink" href="../">← Mr Sawyer's Maths</a><div class="top"><h1 style="margin:0">Hi ${esc(S.name)}</h1><span class="sp"></span><button class="btn sm" data-act="me">🏆 ${S.trophies.length}</button><button class="btn sm" data-act="prog" aria-label="Progress and options">⚙</button></div>
   <div class="row"><div class="seg" role="group" aria-label="Where are you working"><button class="${S.mode === 'class' ? 'on' : ''}" data-act="mode" data-m="class">In class</button><button class="${S.mode === 'home' ? 'on' : ''}" data-act="mode" data-m="home">At home</button></div><span class="muted small">${d ? `Today: ${Math.round(d.t / 60)} min, ${d.s} round${d.s === 1 ? '' : 's'}` : 'Nothing yet today'}</span></div>`;
-  if (S.placed && factsStrong() && skillsUnchecked().length) h += `<div class="card" style="border-color:var(--accent);border-width:2px"><div class="row"><span><b>Your number facts are strong.</b> <span class="muted small">Find your level in the other areas so they don't start at level 1. About 10 minutes, no time goal.</span></span><span class="sp"></span><button class="btn pri" data-act="skillscheck">Find my level</button></div></div>`;
+  if (S.placed && factsStrong() && skillsUnchecked().length) h += `<div class="card" style="border-color:var(--accent);border-width:2px"><div class="row"><span><b>Your number facts are strong.</b> <span class="muted small">Find your level in the other areas so they don't start at level 1. ${skillsUnchecked().length} short checks, about 2 minutes each, no time goal. You can stop part way.</span></span><span class="sp"></span><button class="btn pri" data-act="skillscheck">Find my level</button></div></div>`;
   if (!S.placed) h += `<div class="card"><b>Start with the Fluency challenge</b><p class="muted small">A timed check of your number facts: multiplication, subtraction, addition, then bigger facts like bonds to 100. It moves up quickly when you know things. Fractions, percentages and other skills have their own short checks later, with no time goal.</p><div class="row"><button class="btn pri" data-act="place">Start the challenge</button><button class="btn ghost" data-act="skipplace">Skip, I'll choose</button></div></div>`;
   // Two headings (Matt, 30 Nov 2026): Number over the number cards, Topics over the one-card sections.
   const heads = true; let lastHead = '';
   for (const g of shownGroups()) {
     if (heads && g.head && g.head !== lastHead) { h += `<h2 class="ghead">${esc(g.head)}</h2>`; lastHead = g.head; }
     const t = recTrack(g), k = rec(t), tot = gTot(g), got = gGot(g), multi = g.t.length > 1, all = got >= tot;
-    const unchecked = S.placed && !['K', 'W'].includes(g.id) && g.t.some(x => !S.chk[x]);
-    h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${g.name}</b><span class="sp"></span><span class="lvl">${multi ? `${got} of ${tot} levels` : `Level ${Math.min(got + 1, tot)} of ${tot}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / tot)}%"></i></div>
+    const unchecked = S.placed && !['K', 'W'].includes(g.id) && g.t.some(x => !S.chk[x] && pos(x) < L[x].length);
+    h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${g.name}</b><span class="sp"></span><span class="lvl">${multi ? `${got} of ${tot} levels` : all ? '🏆 Trophy earned' : `Level ${Math.min(got + 1, tot)} of ${tot}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / tot)}%"></i></div>
     <p>${all ? 'Every level is secure. Keep it fresh:' : 'Next up:'} ${multi ? `<span class="muted">${STR[t].name}:</span> ` : ''}<b>${esc(k.name)}</b>${strChip(k)}${k.eg ? `<span class="eg">${fmt(k.eg)}</span>` : ''}</p>
-    <div class="row"><button class="btn pri" data-act="go" data-id="${k.id}">Practise</button>${multi ? `<button class="btn" data-act="group" data-g="${g.id}">Choose an area</button>` : `<button class="btn" data-act="ladder" data-st="${t}">All levels</button>`}${unchecked ? `<button class="btn ghost" data-act="gcheck" data-g="${g.id}">Find my level</button>` : ''}</div></div>`;
+    <div class="row"><button class="btn pri" data-act="go" data-id="${k.id}">Practise</button>${multi ? `<button class="btn" data-act="group" data-g="${g.id}">All levels</button>` : `<button class="btn" data-act="ladder" data-st="${t}">All levels</button>`}${unchecked ? `<button class="btn ghost" data-act="gcheck" data-g="${g.id}">Find my level</button>` : ''}</div></div>`;
     if (g.id === 'K') h += fcHomeCard();
   }
   if (wob.length) h += `<div class="card"><b>Worth another look</b><p class="muted small">These slipped in your warm-ups.</p>${wob.map(k => `<div class="row" style="margin:6px 0"><span>${esc(k.name)}</span><span class="sp"></span><button class="btn sm" data-act="go" data-id="${k.id}">Practise</button></div>`).join('')}</div>`;
@@ -3802,6 +3804,8 @@ function homeHTML() {
 function groupHTML() {
   const g = GROUPS.find(x => x.id === V.g), r = recTrack(g);
   let h = head(g.name) + `<p class="muted small">${g.seq ? 'Each area has its own trophy. If you are still building your facts, start with addition and work down the list.' : 'Pick any area. The app suggests the one you have done least of.'}</p>`;
+  // Number facts (Matt, 9 Dec 2026): fact cards from the start, and the Fluency challenge can be taken again (it never moves anyone down).
+  if (g.id === 'K') h += `<div class="card"><div class="row"><span><b>Fluency challenge</b> <span class="muted small">${S.chk.M ? 'Too easy or too hard? Take it again. It never moves you down.' : 'A timed check to find where you start.'}</span></span><span class="sp"></span><button class="btn" data-act="place">${S.chk.M ? 'Take it again' : 'Start the challenge'}</button></div></div>` + fcHomeCard();
   g.t.forEach(t => {
     const p = pos(t), n = real(t).length, k = rec(t), fin = p >= L[t].length, got = realBefore(t, p);
     h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${STR[t].name}</b>${t === r && !fin ? '<span class="chip learning">Suggested</span>' : ''}<span class="sp"></span><span class="lvl">${fin ? '🏆 Trophy earned' : `Level ${lvNum(k)} of ${n}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / n)}%"></i></div>
@@ -3812,8 +3816,8 @@ function groupHTML() {
 }
 function ladderHTML() {
   const st = V.st, p = pos(st), lf = st !== 'W' ? linkFns(st) : [];
-  let h = head(STR[st].name) + `<p class="muted small">Pick any level. The app suggests the one marked "next up".${st !== 'W' ? ' Done a printed sheet? The <b>quick quiz</b> on that level can secure it.' : ''}</p>`;
-  if (!S.chk[st] && st !== 'W' && p < L[st].length) h += `<div class="card"><div class="row"><span><b>Not sure where to start?</b> <span class="muted small">A short check of this area.</span></span><span class="sp"></span><button class="btn" data-act="tcheck" data-st="${st}">Find my level</button></div></div>`;
+  let h = head(STR[st].name) + `<p class="muted small">Pick any level. The app suggests the one marked "next up".${st !== 'W' ? ' Done a printed sheet? The <b>quick quiz</b> on that level can secure it.' : ' There is no level check for word problems: start with the one-step problems and work up.'}</p>`;
+  if (!S.chk[st] && st !== 'W' && p < L[st].length) h += `<div class="card"><div class="row"><span><b>Not sure where to start?</b> <span class="muted small">A short check of this area.</span> <span class="chip">${isFluencyArea(st) ? '⏱ Timed' : 'No time goal'}</span></span><span class="sp"></span><button class="btn" data-act="tcheck" data-st="${st}">Find my level</button></div></div>`;
   if (FC_OF_TRACK[st]) h += `<div class="card"><div class="row"><span><b>Learn with fact cards</b> <span class="muted small">for the ones you don't know by heart yet</span></span><span class="sp"></span><button class="btn" data-act="fcdeck" data-d="${FC_OF_TRACK[st]}">${FCD[FC_OF_TRACK[st]].name} cards</button></div></div>`;
   if (lf.length >= 2) h += `<div class="card strand" style="--c:var(--w)"><div class="row"><b>In context</b><span class="sp"></span><span class="muted small">${lf.length} kinds of word problem use this area</span></div><p class="muted small">Using a skill in a problem is how it sticks. A bonus: it doesn't change your levels.</p><button class="btn" data-act="linked" data-id="${rec(st).id}">Word problems with ${esc(STR[st].name.toLowerCase())}</button></div>`;
   return h + L[st].map(k => {
@@ -4193,7 +4197,7 @@ document.addEventListener('click', e => {
     case 'mode': S.mode = el.dataset.m; save(); render(); break;
     case 'place': placeIntro('fluency', FLUENCY_ORDER); break;
     case 'skillscheck': placeIntro('skills', skillsUnchecked()); break;
-    case 'gcheck': { const g = GROUPS.find(x => x.id === el.dataset.g); placeIntro('skills', g.t.filter(t => !S.chk[t])); break; }
+    case 'gcheck': { const g = GROUPS.find(x => x.id === el.dataset.g); placeIntro('skills', g.t.filter(t => !S.chk[t] && pos(t) < L[t].length)); break; }
     case 'tcheck': startPlacement([el.dataset.st], 'area'); break;
     case 'placego': startPlacement(V.areas || FLUENCY_ORDER, V.mode || 'fluency'); break;
     case 'plcont': V.inter = null; nextProbe(); break;
