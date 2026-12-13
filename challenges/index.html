@@ -88,6 +88,8 @@ label.inline{flex-direction:row;align-items:center;gap:6px;font-weight:400}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters .gap{flex:1 1 20px}
 .searchbar{display:flex;gap:8px;align-items:center}
+.qchips{display:none;flex-wrap:wrap;gap:6px;margin-top:8px} .searchwrap.open .qchips,.qchips.always{display:flex} /* search ideas: shown while the empty box is in use, and when a search finds nothing (Matt, 13 Dec) */
+.qchips .chip{min-height:40px}
 .searchbar input{flex:1 1 auto;font-size:1.05rem;padding:10px 12px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.875rem;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -961,9 +963,14 @@ function ladderHitsHTML(){
   else h += '<p class="lede">No papers match those words, but the ladder has real competition papers, one rung at a time.</p>';
   return h + '<p><a class="btn" href="#compete">Go to the competition ladder →</a>' + (OLY_WORDS.test(ui.q.toLowerCase()) ? ' <a class="btn" href="#olympiads">Going further: olympiads →</a>' : "") + "</p></section>";
 }
+function qChipsHTML(always){ // kinds of work, competitions, paper, then this class's topics that have quests
+  const ql = questList(), ch = [["Competition", "competition"]].concat(QUEST_DIRS.filter(k => ql.some(q => q.dir === k)).map(k => [DIRS[k].n, {level:"level up", play:"game"}[k] || k]), [["On paper", "paper"]],
+    openTopics().filter(tid => tid !== "any" && ql.some(q => q.topic === tid)).map(tid => [topicName(tid), topicName(tid).toLowerCase()]));
+  return '<div class="qchips' + (always ? " always" : "") + '" role="group" aria-label="Search ideas">' + ch.map(([n, w]) => '<button class="chip" type="button" data-act="qchip" data-id="' + esc(w) + '">' + esc(n) + "</button>").join("") + "</div>";
+}
 function listHTML(){ // grouped by topic: the class's current topic first, Any time last
   const list = filtered(), c = myClass(), now = c ? c.now : "";
-  if(!list.length) return '<p class="note plain">Nothing matches. Clear a filter to see more.</p>';
+  if(!list.length) return ui.q.trim() ? '<div class="note plain"><p>Nothing matches “' + esc(ui.q.trim()) + '”. Try one of these' + (ui.dir !== "all" || ui.paper || ui.todo ? ", or clear a filter" : "") + ":</p>" + qChipsHTML(true) + "</div>" : '<p class="note plain">Nothing matches. Clear a filter to see more.</p>';
   const order = D().topics.map(t => t.id).filter(t => t !== "any" && t !== now);
   if(now) order.unshift(now); order.push("any");
   let h = "";
@@ -991,9 +998,11 @@ function viewQuests(){
   let h = '<div class="stack">';
   if(dirty()) h += '<p class="note">You are seeing changes on this device that are not published yet. Students see the last published file.</p>';
   if(!c && !star) h += '<div class="note plain">' + (wasSet ? "<p><b>A new school year has started.</b> Choose your class again.</p>" : "") + classPicker() + '<p class="small muted" style="margin-top:6px">Until you choose, you only see the quests that are open to everyone.</p></div>';
+  else if(unlocked) h += '<div class="classline seeas"><b>See as:</b>' + D().classes.map(k => '<button class="btn' + (me.cls === k.id ? "" : " quiet") + '" data-act="pickcls" data-id="' + k.id + '" aria-pressed="' + (me.cls === k.id) + '">' + esc(k.name) + "</button>").join("") +
+    '<button class="btn' + (star ? "" : " quiet") + '" data-act="pickcls" data-id="*" aria-pressed="' + star + '">Everything</button>' + (c && c.now ? '<span class="muted">Now doing: ' + esc(topicName(c.now)) + "</span>" : "") + "</div>"; // one tap to see what each class sees (Matt, 13 Dec)
   else h += '<div class="classline"><b>' + (star ? "Everything (teacher view)" : esc(c.name)) + "</b>" + (c && c.now ? '<span class="muted">Now doing: ' + esc(topicName(c.now)) + "</span>" : "") + '<button class="btn quiet" data-act="pickcls" data-id="">Change class</button></div>';
   const pk = picks(), lk = locked(), searching = !!ui.q.trim();
-  h += '<div class="searchbar"><input type="search" id="q" placeholder="Search: algebra, Transum, game…" aria-label="Search quests" value="' + esc(ui.q) + '">' + (searching ? '<button class="btn quiet" data-act="clearq">Clear</button>' : "") + "</div>";
+  h += '<div class="searchwrap' + (ui.qOpen && !searching ? " open" : "") + '"><div class="searchbar"><input type="search" id="q" placeholder="Search: algebra, Transum, game…" aria-label="Search quests" value="' + esc(ui.q) + '">' + (searching ? '<button class="btn quiet" data-act="clearq">Clear</button>' : "") + "</div>" + qChipsHTML(false) + "</div>";
   if(searching){
     const n = filtered().length;
     h += '<section class="sect stack"><div class="head"><h2>Search: ' + esc(ui.q.trim()) + '</h2><span class="muted small">' + n + (n === 1 ? " quest" : " quests") + ". In-class quests first, Level up first in each topic.</span></div>" + filtersHTML() + '<div class="stack" id="grid">' + (n || !ladderMatches().length ? listHTML() : "") + "</div>" + ladderHitsHTML();
@@ -1278,6 +1287,7 @@ document.addEventListener("click", ev => {
     case "part": { const k = +el.dataset.n; me.parts = me.parts || {}; me.parts[id] = (me.parts[id] || 0) >= k ? k - 1 : k; if(!me.parts[id]) delete me.parts[id]; saveMe(); break; }
     case "pickcls": me.cls = id; me.clsName = id && id !== "*" && cls(id) ? cls(id).name : ""; saveMe(); break;
     case "clearq": ui.q = ""; break;
+    case "qchip": ui.q = id; break;
     case "surprise": { ui.q = ""; const pool = filtered().filter(it => !myState(it.id) && !OPEN_ENDED.includes(it.dir)); if(pool.length) ui.q = pool[Math.floor(Math.random()*pool.length)].title; break; }
     case "try": { const c = mine(id); if(c && c.s === "try") delete me.q[id]; else me.q[id] = {s:"try", d:today()}; saveMe(); break; }
     case "claim": { const it = item(id), raw = el.closest(".card").querySelector("input[type=number]").value, c = mine(id) || {}, v = raw === "" ? null : +raw;
@@ -1341,6 +1351,11 @@ document.addEventListener("submit", ev => {
   }
   render();
 });
+/* Search ideas open when the box is tapped into while empty, and close a moment after focus leaves the search area,
+   so a tap on a chip or a card lands before the page moves. Typing hides them: the results take their place. */
+function qOpenSync(){ const w = $(".searchwrap"); if(w) w.classList.toggle("open", !!ui.qOpen && !ui.q.trim()); }
+document.addEventListener("focusin", ev => { if(ev.target.closest && ev.target.closest(".searchwrap")){ ui.qOpen = true; qOpenSync(); } });
+document.addEventListener("focusout", ev => { if(ev.target.closest && ev.target.closest(".searchwrap")) setTimeout(() => { const a = document.activeElement; if(!(a && a.closest && a.closest(".searchwrap"))){ ui.qOpen = false; qOpenSync(); } }, 300); });
 document.addEventListener("input", ev => { if(ev.target.id === "q"){ // re-draw the page (search mode changes the layout), keeping the cursor in the box
   ui.q = ev.target.value; const at = ev.target.selectionStart; render(); const el = $("#q"); if(el){ el.focus(); try { el.setSelectionRange(at, at); } catch(e){} } } });
 document.addEventListener("change", ev => {
