@@ -107,6 +107,26 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .ggbox{display:inline-flex;flex-direction:column;align-items:center;min-width:88px;min-height:54px;padding:4px 8px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-size:24px;line-height:1.2}
 .ggbox.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.ggbox small{font-size:12px;color:var(--muted);font-style:italic;line-height:1}
 @media (max-width:500px){.ggday svg.grfig{max-height:var(--gh,30vh)}.grow.ggrow{font-size:15px;min-height:28px}}.ggpt{white-space:nowrap}.rkey.ring{background:none;border:2px solid var(--warn);border-radius:50%}.grow.ggrow{flex-wrap:nowrap;gap:4px}.ggrow .small{font-size:13px;text-align:right;line-height:1.2}.ggrow .band{margin-left:4px;padding:1px 5px;white-space:nowrap;flex-shrink:0}.ggrow b{white-space:nowrap}.ggkey{justify-content:center;gap:14px;margin:2px 0}
+/* Equation hunt (14 Dec 2026): green ✓ right place, purple ↔ in it somewhere else, grey · not in it; the symbols carry it too */
+:root{--ehR:#2f8a53;--ehE:#8a5a9e;--ehX:#7c8391}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ehR:#2e8a55;--ehE:#8b5ca3;--ehX:#4b5261}}
+.ehb{display:grid;gap:5px;max-width:calc(var(--n) * 54px);margin:6px auto 4px}
+.ehrow{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px}
+.eht{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:8px;background:var(--panel);font-size:clamp(17px,4.9vw,27px);font-weight:700;line-height:1;min-width:0}
+.ehrow.now .eht{border-color:var(--muted)}.eht.fill,.ehrow.now .eht.fill{border-color:var(--ink)}
+.eht.R{background:var(--ehR);border-color:var(--ehR);color:#fff}.eht.E{background:var(--ehE);border-color:var(--ehE);color:#fff}.eht.x{background:var(--ehX);border-color:var(--ehX);color:#fff}
+.eht i,.ehpad button i{position:absolute;bottom:1px;right:3px;font-size:10px;font-style:normal;font-weight:700;line-height:1}
+.ehrow.shake{animation:ehshake .35s}
+@keyframes ehshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.ehrow.shake{animation:none}}
+.ehpad{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:560px;margin:4px auto 0}
+.ehpad button{position:relative;min-height:48px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:20px;font-weight:600;cursor:pointer;touch-action:manipulation;padding:0;min-width:0}
+.ehpad button.sg{font-size:23px}.ehpad button.ok{grid-column:span 4;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:18px}.ehpad button:disabled{opacity:.45}
+.ehpad button.R{background:var(--ehR);border-color:var(--ehR);color:#fff}.ehpad button.E{background:var(--ehE);border-color:var(--ehE);color:#fff}.ehpad button.x{background:var(--soft);color:var(--muted)}
+.ehsw{display:inline-block;width:18px;height:18px;border-radius:4px;color:#fff;font-style:normal;font-size:11px;text-align:center;line-height:18px;margin-right:4px;font-weight:700;vertical-align:-3px}.ehsw.R{background:var(--ehR)}.ehsw.E{background:var(--ehE)}.ehsw.x{background:var(--ehX)}
+.ehmsg{min-height:22px;margin:2px 0;font-size:15px}.ehkey{justify-content:center;gap:2px 12px;margin:2px 0}.ehhint{font-weight:600;margin:0 0 4px}
+.ehrules{padding-left:20px;margin:6px 0}.ehrules li{margin:3px 0}.ehrules b{white-space:nowrap}details.card summary{cursor:pointer;min-height:30px}.ehex{max-width:340px;margin:4px 0}
+.share code{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -377,7 +397,8 @@ body:has(.xl-bar){padding-bottom:84px}
 /* ============================================================================
    MATHS GAMES  ·  one file, no server. Progress is saved in this browser only.
    Started 22 Nov 2026 (Matt): the games area of the student site. The race moved here from Maths Practice;
-   the guessing games are in claude/guessing-games-brief.md: the Angle guesser (23 Nov 2026), the Number line (5 Dec 2026), then Equation hunt.
+   the guessing games are in claude/guessing-games-brief.md: the Angle guesser (23 Nov 2026), the Number line (5 Dec 2026),
+   the Gradient guesser (7 Dec 2026) and Equation hunt (14 Dec 2026).
    If Maths Practice has been used in this browser (same site, so the same storage), the race reads its levels and
    typed times to set "my level" and where a first-time racer starts. It only reads them; it never changes them.
    ============================================================================ */
@@ -442,6 +463,7 @@ const nextUp = op => real(op).find(f => !fDone(f));
      today: {'tier|date': {a: [answers], fin}} (today's climb, kept two weeks), best: {'tier|round' or 'tier|climb': points},
      played: {same keys: goes finished}, open: {tier: rounds open, 1-4}}. Answers are numbers on the line (place, read),
      or 0/1 for A/B (nearer its end).
+   gg (Gradient guesser, 7 Dec 2026) and eh (Equation hunt, 14 Dec 2026): see each game's "Saved data" note.
    Each later guessing game gets its own object here, the same way. */
 const KEY = 'mathsGames.v1';
 /* log (23 Nov 2026): the games record, one entry per game played, in the same shape as Maths Challenges' record so the
@@ -925,7 +947,7 @@ function angDailyHTML() {
 const angHTML = () => ({menu: angMenuHTML, q: angRoundHTML, rev: angRoundHTML, done: angDoneHTML, daily: angDailyHTML})[V.a.ph]();
 async function gCopy() {
   const el = $('#gline'); if (!el) return;
-  if (await copyText(el.textContent)) { (V.view === 'numline' ? V.n : V.view === 'gradient' ? V.q : V.a).copied = true; render(); }
+  if (await copyText(el.textContent)) { (V.view === 'numline' ? V.n : V.view === 'gradient' ? V.q : V.view === 'equation' ? V.e : V.a).copied = true; render(); }
 }
 
 // ---------- the Number line ----------
@@ -2041,13 +2063,338 @@ function ggHome() {
   return ` <span class="muted">Today's line: ${ggDSolved(r.g, r) ? r.g.length : 'X'}/${GG.guesses}.</span>`;
 }
 
+// ---------- Equation hunt ----------
+/* Built 14 Dec 2026 (FG-8). Design: claude/guessing-games-brief.md, section 5, agreed with Matt on 13 and 14 Dec 2026.
+   A hidden true equation in a row of tiles: Mini 6 tiles, Classic 8. Six guesses, each a true equation. Every tile is marked
+   right place (green ✓), in it but somewhere else (purple ↔) or not in it (grey ·), repeats marked Wordle's way: exact matches
+   first, then left to right while copies are left. A turnaround (the same × factors, and the same added and taken-away terms
+   with their signs, in another order) is the same equation, so it counts as found (Matt: it's identical mathematically).
+   Today's puzzles: one Mini and one Classic for everyone, from the frozen lists below by the number of days since EH_START.
+   Practice (Matt, 14 Dec): never a puzzle that is a daily within the next few months. Classic practice never uses the daily list
+   at all; Mini has only 160, so Mini practice uses the ones whose next turn as a daily is more than EH_AHEAD days away.
+   Hard (Classic only; Matt, 14 Dec): hidden equations that use 0 or 1 to keep things the same or zero them out, or pass through
+   a fraction on the way (2÷4×14=7), and some past daily puzzles. Hard guesses may be any true equation.
+   Normal rules for guesses: every step whole, never below zero on the way, no 0 on the left, no ×1, 1× or ÷1.
+   Hint (once a puzzle): names a sign in it that hasn't been found yet, or where the = is; 💡 in the result line.
+   NEVER change EH_MINI, EH_CLASSIC or EH_START once students have played: that changes a date's puzzle. */
+const EH_START = '2026-12-14', EH_AHEAD = 90, EH = {guesses: 6, size: {mini: 6, classic: 8}};
+const EH_MINI = '16/4=4 4+7=11 28/7=4 11-4=7 45/9=5 10-4=6 42/7=6 11-2=9 48/8=6 2*5=10 63/7=9 15-7=8 25/5=5 2*8=16 32/4=8 2*9=18 21/3=7 3*4=12 32/8=4 7*8=56 48/6=8 16-7=9 27/9=3 10-5=5 16/2=8 11-3=8 2+8=10 5*7=35 5+8=13 10-6=4 63/9=7 10-2=8 9+9=18 10-7=3 42/6=7 12-7=5 4*8=32 13-4=9 8*9=72 12-3=9 14/2=7 15-8=7 7+8=15 54/6=9 9*9=81 12/3=4 12-8=4 8+9=17 13-8=5 3*8=24 21/7=3 1+9=10 56/8=7 3*9=27 18/9=2 5+6=11 10/5=2 5*9=45 5+5=10 13-7=6 3+8=11 4*4=16 10-9=1 24/6=4 8*8=64 7+9=16 12/2=6 5+9=14 3*6=18 7+7=14 13-9=4 40/8=5 6*8=48 18/2=9 12-5=7 49/7=7 17-8=9 7*9=63 64/8=8 10-1=9 36/4=9 18-9=9 81/9=9 4*7=28 30/6=5 5*6=30 18/3=6 3+7=10 4*9=36 10-8=2 6+7=13 10-3=7 36/6=6 6+9=15 14-9=5 35/5=7 6*9=54 14-8=6 72/8=9 17-9=8 24/8=3 14-7=7 28/4=7 4+8=12 20/4=5 4+9=13 45/5=9 6+6=12 13-6=7 14/7=2 15-9=6 6+8=14 13-5=8 40/5=8 11-7=4 30/5=6 5+7=12 36/9=4 5*8=40 16/8=2 14-5=9 18/6=3 2*7=14 27/3=9 15-6=9 24/4=6 11-9=2 7*7=49 12-6=6 6*7=42 12-4=8 8+8=16 14-6=8 4*5=20 12-9=3 15/5=3 16-8=8 35/7=5 11-8=3 12/4=3 11-6=5 4+6=10 6*6=36 20/5=4 2*6=12 12/6=2 3*5=15 15/3=5 16-9=7 54/9=6 4*6=24 24/3=8 5*5=25 56/7=8 3*7=21 2+9=11 11-5=6 3+9=12 72/9=8 10/2=5'.split(' ');
+const EH_CLASSIC = '9+9-4=14 10+65=75 4+18/9=6 2*5/10=1 31+60=91 45/3/5=3 3*8-2=22 70/7-1=9 32+49=81 1+24/6=5 8*13=104 6*12/8=9 39-4*9=3 62-26=36 6*6/2=18 150/6=25 6*8-5=43 72/4/6=3 53-27=26 6*6-29=7 60-34=26 150/25=6 77-67=10 144/9=16 80-56=24 2+2*6=14 60/3/4=5 15-3-6=6 24/3-3=5 8*9-64=8 71-57=14 116/4=29 9+9-8=10 104/13=8 5*25=125 16-6-7=3 48/4-3=9 4+4*9=40 3*38=114 4*8-24=8 144/2=72 12+78=90 54/2/3=9 3+9-1=11 6*2*6=72 2*7-2=12 30+58=88 94-26=68 21+48=69 19-3-7=9 1+18/3=7 2*10/5=4 22-6-7=9 96/8-3=9 78-68=10 7-27/9=4 99-16=83 48/4/6=2 132/22=6 30/3-7=3 102/17=6 5*5-19=6 8+9-10=7 63/9-2=5 8+8-1=15 45/3-6=9 4+2*9=22 72/6-6=6 100/50=2 6*7-2=40 7+2*3=13 32-5*6=2 6*33=198 120/5=24 2+12-5=9 77/7-8=3 57-14=43 8*9/2=36 53-26=27 104/8=13 95-47=48 4*5/10=2 93-10=83 7*28=196 133/19=7 96-53=43 9*16=144 86-27=59 6*12/9=8 20-2-9=9 59-6*9=5 144/48=3 60-44=16 65/5-9=4 80/4/5=4 8*22=176 3+4+7=14 2*9-5=13 18+41=59 9*15=135 28/4-1=6 7*7-42=7 6-15/5=3 1+11-5=7 108/9=12 69-20=49 108/4=27 81-8*9=9 6*6-31=5 9-12/4=6 60/6-7=3 64-49=15 2*69=138 60-13=47 26+48=74 5*8/20=2 14/2-3=4 4*25=100 104/26=4 2*76=152 97-67=30 6*22=132 2*8-14=2 46-11=35 11+19=30 4+7*7=53 26+26=52 4*31=124 3+7*7=52 135/3=45 23-2*7=9 115/23=5 90-62=28 6*9-50=4 50-15=35 15-2-5=8 93-26=67 11-4-5=2 99-76=23 2*5*6=60 89-56=33 8+4*4=24 5*6-1=29 5*8/10=4 10-3-6=1 4-27/9=1 7*25=175 63-42=21 4*47=188 12+16=28 8+3*7=29 18-5-8=5 2+36/9=6 6-20/5=2 2+18/6=5 4-10/5=2 7*23=161 6*7/3=14 138/2=69 4*18/8=9 80/5-8=8 2*3*5=30 1+15-8=8 150/50=3 4+4+9=17 8-27/9=5 4+14/7=6 3+13-7=9 56/7-7=1 35-18=17 53-6*8=5 2+3*6=20 3*44=132 8*9-3=69 31-4*6=7 8*9/12=6 40/4-9=1 72/2/9=4 48/8-1=5 111/3=37 60/5-9=3 102-97=5 35/5/7=1 3+4*5=23 2*73=146 6*8-3=45 3*21/7=9 92-54=38 138/6=23 11+30=41 36/3-7=5 85-55=30 20-7-9=4 96/4/6=4 30+67=97 39/3-9=4 5*34=170 72/4/9=2 5*6-9=21 15/3/5=1 38-5*7=3 36/2/6=3 6*24=144 30/2/3=5 3+5*5=28 84/7-8=4 8+8*9=80 95-13=82 148/2=74 2*52=104 4+12-7=9 2*58=116 8+5*7=43 5*37=185 3*6-12=6 12-4-4=4 7*8-52=4 40/5-7=1 5-12/3=1 74-18=56 12-6/2=9 2*9-8=10 35+61=96 5-36/9=1 18/9-1=1 66-46=20 3+4*8=35 40-30=10 3+6*8=51 110/22=5 8+2*6=20 85-70=15 1+21/7=4 6+9-10=5 120/60=2 4*4-4=12 71-28=43 18/3-2=4 6-16/8=4 29-10=19 105/21=5 2*16/4=8 9*18=162 20-2*6=8 17+72=89 3+14-9=8 16-1-9=6 1+4*9=37 77/7-3=8 4*5-19=1 36-25=11 20/4-4=1 6+2*9=24 42/6-5=2 12/2/6=1 26-8-9=9 5+11-9=7 72-8*8=8 49-32=17 5*5-9=16 49/7-1=6 17+25=42 71-20=51 3*5-13=2 50/2/5=5 19+55=74 29-3*7=8 2*8-10=6 120/24=5 1+5+5=11 86-45=41 35+39=74 3*4*5=60 4+10-7=7 124/4=31 5*9-8=37 6*8/12=4 5+6*8=53 3*10/6=5 11-4-4=3 3-16/8=1 4*6-9=15 19-2-9=8 80/2/5=8 10+73=83 52-6*8=4 3+5*7=38 2*92=184 2*7-13=1 5*21=105 54-27=27 32/4-1=7 15-6-6=3 2*20/8=5 5-20/5=1 5*8/40=1 59-25=34 114/57=2 75-62=13 20/2/5=2 5*8/2=20 108/12=9 7*9/63=1 102/34=3 94-58=36 5+12/6=7 52/4-7=6 6*7/14=3 90/6-7=8 8-48/8=2 63/7-2=7 59-45=14 3+42/7=9 8*9/18=4 42/6-4=3 6*17=102 60-14=46 99/9-6=5 1+28/4=8 4*4*6=96 9+2*7=23 89-42=47 3+35/7=8 70-49=21 11-3-5=3 35-5*6=5 14-1-9=4 4*30=120 78/6-9=4 8*16=128 112/14=8 9-12/6=7 3+10-6=7 83-10=73 2*79=158 15+19=34 4*38=152 15-7-7=1 5*9-44=1 125/25=5 4+30/6=9 76-50=26 42/6-3=4 7+3*7=28 7*9-1=62 63-7*8=7 60/6-9=1 10-8/4=8 6*6-7=29 4*46=184 80/8-9=1 1+2*7=15 104/4=26 43-21=22 7*22=154 12-2-6=4 9-16/4=5 16/4-3=1 97-23=74 33/3-2=9 4*18/9=8 7*9-57=6 120/30=4 9+9-6=12 23-8-9=6 25-4*6=1 13-5-5=3 132/66=2 11+21=32 80/5/8=2 71-22=49 30-3*8=6 8+9/3=11 15-5-6=4 84/6-9=5 10-1-2=7 4*9-28=8 89-71=18 3*9-20=7 16-3-5=8 2*9-14=4 14+73=87 13-3*4=1 15+69=84 4*6-7=17 3*6/18=1 4*9-7=29 9+4*5=29 102/3=34 59-22=37 120/6=20 66/6-2=9 2*86=172 39/3-4=9 98-11=87 32/4-5=3 78-63=15 2*70=140 31-19=12 56/8-4=3 78-11=67 9-10/5=7 69-42=27 4*5-2=18 17-3*5=2 30-12=18 2+4*4=18 129/43=3 12+48=60 5*9-42=3 3*46=138 20+64=84 2*3*8=48 7*8-5=51 2*24/8=6 80/8-8=2 9*14=126 138/69=2 66-7*9=3 4*42=168 60/4-9=6 9+8/4=11 2*77=154 65/5-6=7 10+26=36 8+9-4=13 36+36=72 2*81=162 28/7-1=3 54-24=30 6+7-1=12 86-63=23 34-5*6=4 1+5*5=26 3*5-14=1 6*27=162 14-3-4=7 3+9-11=1 80/8-7=3 2*72=144 16/2-2=6 19+47=66 2+2*7=16 5+7-2=10 3*18/9=6 2+11-9=4 11+43=54 9+4*4=25 6*8/16=3 144/24=6 24/4/6=1 28+64=92 86-51=35 3*4-2=10 14-2-6=6 28+28=56 17-7-9=1 4+6+7=17 11-2*4=3 16-5-6=5 6+6*8=54 4-18/9=2 64/4/8=2 22-3*6=4 102-5=97 102/2=51 85-26=59 42/7-3=3 106/53=2 2+13-7=8 6*9/18=3 5+4*8=37 8*9-71=1 85/5-9=8 82-42=40 4*9/18=2 140/28=5 6*7-36=6 128/8=16 8*9-68=4 4+6*6=40 136/17=8 88-57=31 7+4*5=27 5*5-23=2 18+39=57 80-12=68 21+41=62 2+4+8=14 4+9*9=85 2*8-11=5 6+9-3=12 7*9-54=9 128/16=8 76-8*9=4 10-4-4=2 71-42=29 147/7=21 17-6-9=2 5*5-8=17 36/6-1=5 36-5*7=1 5+2*6=17 14-2*5=4 16+57=73 98/7-6=8 8+2*9=26 18/2-2=7 6+4*4=22 2*55=110 5+3*8=29 17-5-7=5 8+8-6=10 4*34=136 2+12/2=8 76-64=12 34/2-9=8 40-6*6=4 68-51=17 90-9*9=9 6+3*4=18 1+3+9=13 39/3-7=6 4*3*4=48 30/2-7=8 9*9-74=7 6*23=138 5+18/6=8 4*6-17=7 6+4*8=38 3*6-16=2 21-3*6=3 124/62=2 95-68=27 70-7*9=7 60/6-5=5 8*14=112 4*5/20=1 7*17=119 4*7/2=14 2*74=148 41+43=84 5*30=150 83-51=32 2*65=130 3*27/9=9 8-15/3=3 30/6-4=1 2+6+7=15 126/14=9 2+2*8=18 77-41=36 33-4*6=9 7*7-45=4 2+2*4=10 42/6-2=5 5*7-33=2 108/27=4 9+5*8=49 3*9-21=6 142/2=71 8*8-1=63 126/2=63 3+4+9=16 9-16/8=7 144/72=2 5*6-24=6 32/8-2=2 82-49=33 14+14=28 66-47=19 81/9-5=4 39+40=79 57-6*8=9 90/5/6=3 3+12-7=8 3+14/7=5 29+54=83 5+3*7=26 2+9-10=1 6*8-8=40 9-24/8=6 93-80=13 8*25=200 4+10-8=6 2*60=120 114/38=3 9-16/2=1 87-10=77 15-4-8=3 18-2*7=4 116/29=4 6*7-8=34 15+35=50 5*27=135 15-5-8=2 3*64=192 9*9-4=77 4*32=128 42/7-1=5 24/2/6=2 44/4-6=5 97-11=86 7*9-55=8 91-58=33 100/5=20 2*7-10=4 6-10/2=1 2*8-6=10 145/29=5 79-67=12 25-3*7=4 84/2/6=7 82-23=59 3+40/8=8 42/3-5=9 3*39=117 8+8-11=5 51/3-9=8 6+9-1=14 2*6-1=11 92-52=40 9+3*5=24 4*6-4=20 5*31=155 60/6-6=4 10/2/5=1 138/46=3 2+54/9=8 128/64=2 76-46=30 148/37=4 40-25=15 15+80=95 26-3*6=8 2+35/7=7 138/3=46 2+6*8=50 12+81=93 126/63=2 3*3*6=54 66-25=41 9+2*3=15 2+12-8=6 1+20/5=5 6*8-39=9 22-7-7=8 6*8-6=42 7*21=147 9*9-77=4 126/21=6 6*9-7=47 4*27=108 116/58=2 4*9-27=9 5*26=130 18+80=98 3*18/6=9 117/9=13 54-35=19 8*9-6=66 147/3=49 4*9-31=5 11-6/2=8 75-33=42 16-3*5=1 4*28=112 15/3-1=4 2+21/3=9 42/3-9=5 146/73=2 8*8-61=3 102/6=17 4+32/8=8 77-43=34 3+3+4=10 106/2=53 4*7-2=26 4-12/4=1 77-31=46 100/25=4 4*7-26=2 27/3/9=1 40/8-2=3 2*82=164 3+10-8=5 5+7*8=61 1+10-6=5 6*20=120 72/8-6=3 4-16/8=2 18+35=53 2*53=106 44/4-4=7 4*39=156 4*4-5=11 60-39=21 36/3-4=8 5*6-8=22 48/3-9=7 6*8-42=6 3+8+9=20 97-15=82 3+9-2=10 31+49=80 6+9-13=2 60/6-2=8 7*7-47=2 5-21/7=2 134/67=2 50-18=32 42/3/7=2 9*9-6=75 125/5=25 9+9-17=1 8*8-7=57 7*8/56=1 54/9-3=3 9*22=198 3*8-21=3 9*17=153 5*7-34=1 3*16/6=8 8*8-56=8 5+32/8=9 8*9-2=70 5*3*5=75 64/4-8=8 4-14/7=2 2+30/5=8'.split(' ');
+const EH_SHOW = {'*': '×', '/': '÷', '-': '−', '+': '+', '=': '='};
+const ehShow = s => s.replace(/[-*/]/g, c => EH_SHOW[c]);
+const ehDayN = d => { const [y, m, dd] = d.split('-').map(Number), [y0, m0, d0] = EH_START.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, dd) - Date.UTC(y0, m0 - 1, d0)) / 864e5); };
+const ehMod = (a, n) => ((a % n) + n) % n;
+const ehDaily = (size, d) => { const L = size === 'mini' ? EH_MINI : EH_CLASSIC; return L[ehMod(ehDayN(d), L.length)]; };
+const ehGcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const ehFr = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = ehGcd(n, d); return [n / g, d / g]; };
+
+// Reading a row of tiles. Returns {nums, ops, rhs} or {err}. Tiles use + - * / = and digits.
+function ehParse(s) {
+  if ((s.match(/=/g) || []).length !== 1) return {err: (s.includes('=') ? 'Only one = sign.' : 'It needs an = sign.')};
+  const [l, r] = s.split('=');
+  if (!r) return {err: 'Put a number after the = sign.'};
+  if (!/^\d+$/.test(r)) return {err: 'The right of the = must be just a number.'};
+  if (r.length > 1 && r[0] === '0') return {err: 'No numbers starting with 0.'};
+  if (!l) return {err: 'Start with a number.'};
+  if (!/^\d/.test(l)) return {err: 'Start with a number: no sign at the start.'};
+  if (!/\d$/.test(l)) return {err: 'The left side ends with a sign.'};
+  if (/[-+*/]{2}/.test(l)) return {err: 'Two signs together.'};
+  const t = l.match(/\d+|[-+*/]/g), nums = t.filter((_, i) => i % 2 === 0), ops = t.filter((_, i) => i % 2 === 1);
+  if (!ops.length) return {err: 'The left side needs at least one sign.'};
+  if (nums.some(n => n.length > 1 && n[0] === '0')) return {err: 'No numbers starting with 0.'};
+  return {nums: nums.map(Number), ops, rhs: +r, rs: r};
+}
+// The left side as terms: [sign, [first and × factors], [÷ divisors]]; and its exact value as a fraction.
+function ehTerms(P) {
+  const T = [['+', [P.nums[0]], []]];
+  P.ops.forEach((o, i) => { const b = P.nums[i + 1]; if (o === '+' || o === '-') T.push([o, [b], []]); else T[T.length - 1][o === '*' ? 1 : 2].push(b); });
+  return T;
+}
+function ehValue(P) {
+  let tot = [0, 1];
+  for (const [s, num, den] of ehTerms(P)) {
+    let v = [1, 1];
+    for (const x of num) v = ehFr(v[0] * x, v[1]);
+    for (const x of den) { if (x === 0) return null; v = ehFr(v[0], v[1] * x); }
+    tot = ehFr(tot[0] * v[1] + (s === '+' ? 1 : -1) * v[0] * tot[1], tot[1] * v[1]);
+  }
+  return tot;
+}
+// The running total, term by term in the order written: does it go below zero on the way?
+function ehSteps(P) {
+  let tot = [0, 1], below = false;
+  for (const [s, num, den] of ehTerms(P)) {
+    let v = [1, 1]; num.forEach(x => v = ehFr(v[0] * x, v[1])); den.forEach(x => v = ehFr(v[0], v[1] * (x || 1)));
+    tot = ehFr(tot[0] * v[1] + (s === '+' ? 1 : -1) * v[0] * tot[1], tot[1] * v[1]); if (tot[0] < 0) below = true;
+  }
+  return {below};
+}
+// In the order the signs are written (×÷ grouped into their term), the first division that isn't whole, for the message.
+function ehFracStep(P) {
+  let v = P.nums[0], out = '';
+  P.ops.forEach((o, i) => { const b = P.nums[i + 1];
+    if (o === '+' || o === '-') v = b; else if (o === '*') v *= b; else { if (!out && b && v % b) out = `${v} ÷ ${b}`; v = b ? v / b : v; } });
+  return out;
+}
+const ehSpecial = P => P.nums.includes(0) || P.ops.some((o, i) => (o === '*' && (P.nums[i] === 1 || P.nums[i + 1] === 1)) || (o === '/' && P.nums[i + 1] === 1));
+const ehFrTxt = v => v[1] === 1 ? String(v[0]) : (Math.abs(v[0]) > v[1] ? `${Math.trunc(v[0] / v[1])} ${Math.abs(v[0]) % v[1]}/${v[1]}` : `${v[0]}/${v[1]}`);
+// Is this guess allowed? hard: any true equation. Normal: also whole steps, never below zero, no 0 on the left, no ×1 or ÷1.
+function ehCheck(s, len, hard) {
+  if (s.length < len) return {err: `Fill all ${len} tiles.`};
+  const P = ehParse(s); if (P.err) return P;
+  if (P.ops.some((o, i) => o === '/' && P.nums[i + 1] === 0)) return {err: 'You can’t divide by 0.'};
+  const v = ehValue(P), L = ehShow(s.split('=')[0]);
+  if (v[0] !== P.rhs * v[1]) return {err: `Not true: ${L} makes ${ehFrTxt(v)}, not ${P.rhs}.`};
+  if (!hard) {
+    if (P.nums.includes(0)) return {err: 'No 0 on the left in this mode (it’s allowed in Hard).'};
+    if (ehSpecial(P)) return {err: 'No ×1 or ÷1 in this mode (they’re allowed in Hard).'};
+    const st = ehSteps(P), fs = ehFracStep(P);
+    if (fs) return {err: `${fs} isn’t a whole number: every step must be whole here (Hard allows fractions).`};
+    if (st.below) return {err: 'It goes below zero on the way. Try the terms in another order.'};
+  }
+  return {ok: true, P};
+}
+// Turnarounds: the same terms with the same signs, and the same factors and divisors in each term, in any order.
+function ehCanon(s) {
+  const P = ehParse(s); if (P.err) return s;
+  return ehTerms(P).map(([sg, n, d]) => sg + n.slice().sort((a, b) => a - b).join('*') + (d.length ? '/' + d.slice().sort((a, b) => a - b).join('/') : '')).sort().join(' ') + '=' + P.rs;
+}
+// Marking, Wordle's way: exact matches first; then left to right, each tile takes a copy still left over, else it's not in it.
+function ehMark(g, a) {
+  const m = Array(g.length).fill('x'), left = {};
+  for (let i = 0; i < g.length; i++) { if (g[i] === a[i]) m[i] = 'R'; else left[a[i]] = (left[a[i]] || 0) + 1; }
+  for (let i = 0; i < g.length; i++) if (m[i] !== 'R' && left[g[i]] > 0) { m[i] = 'E'; left[g[i]]--; }
+  return m.join('');
+}
+const ehFound = (g, a) => g === a || ehCanon(g) === ehCanon(a);
+const ehMarks = (g, a) => ehFound(g, a) ? 'R'.repeat(g.length) : ehMark(g, a);
+const ehSolved = (G6, a) => G6.some(g => ehFound(g, a));
+const ehDone = (G6, a) => G6.length >= EH.guesses || ehSolved(G6, a);
+
+// The rule for a good hidden equation (checked by the script that froze the lists; practice uses it too):
+// no 0, no ×1 or ÷1, every step whole and the running total above zero, no ×4÷4 or +5−5, products at most 200
+// with a factor at most 12, nothing over 150 divided.
+function ehGood(s) {
+  const P = ehParse(s); if (P.err || !P.ops.length || P.nums.includes(0)) return false;
+  const {nums, ops} = P;
+  for (let i = 0; i < ops.length; i++) { const o = ops[i], a = nums[i], b = nums[i + 1];
+    if ((o === '*' || o === '/') && (b === 1 || (o === '*' && a === 1))) return false; }
+  let v = nums[0];
+  for (let i = 0; i < ops.length; i++) { const o = ops[i], b = nums[i + 1];
+    if (o === '*') v *= b; else if (o === '/') { if (v % b) return false; v /= b; } else v = b; }
+  let tot = 0;
+  for (const [sg, num, den] of ehTerms(P)) { let w = 1; num.forEach(x => w *= x); den.forEach(x => w /= x); tot += sg === '+' ? w : -w; if (tot <= 0) return false; }
+  if (ops.length === 2 && /[*/]/.test(ops[0]) && /[*/]/.test(ops[1]) && nums[1] === nums[2]) return false;
+  if (ops.length === 2 && /[-+]/.test(ops[0]) && /[-+]/.test(ops[1]) && nums[1] === nums[2] && ops[0] !== ops[1]) return false;
+  for (const [, num, den] of ehTerms(P)) { const p = num.reduce((x, y) => x * y, 1);
+    if (num.length > 1 && (p > 200 || Math.min(...num) > 12)) return false; if (den.length && num[0] > 150) return false; }
+  const val = ehValue(P); return val[1] === 1 && val[0] > 0 && val[0] === P.rhs;
+}
+// A hard one: still true with an answer above 0, 1 or 2 signs, never below zero on the way, but it uses 0, ×1 or ÷1,
+// or a fraction on the way (dividing by 12 or less). Not used for a good normal one.
+function ehHardKind(s) {
+  const P = ehParse(s); if (P.err) return null;
+  const v = ehValue(P); if (!v || v[1] !== 1 || v[0] !== P.rhs || P.rhs < 1) return null;
+  if (P.nums.filter(x => x === 0).length > 1 || ehSteps(P).below || ehGood(s)) return null;
+  for (const [, num, den] of ehTerms(P)) { const p = num.reduce((x, y) => x * y, 1); if (num.length > 1 && p > 200) return null; if (den.length && num[0] > 150) return null; }
+  const fs = ehFracStep(P);
+  if (fs) return P.nums.includes(0) || P.ops.some((o, i) => o === '/' && P.nums[i + 1] > 12) ? null : 'frac';
+  return P.nums.includes(0) ? 'zero' : ehSpecial(P) ? 'one' : null;
+}
+// The kind of a Classic: A mixes ×÷ with +−, B1 two of +−, B2 two of ×÷, C one × or ÷, D one + or −.
+const ehCat = s => { const o = s.split('=')[0].replace(/\d/g, ''); return o.length === 1 ? (/[*/]/.test(o) ? 'C' : 'D') : (/[*/]/.test(o[0]) !== /[*/]/.test(o[1]) ? 'A' : /[*/]/.test(o) ? 'B2' : 'B1'); };
+const EH_WANT = {A: .4, B1: .1, B2: .1, C: .2, D: .2};
+const EH_OPS = {A: [['*', '/'], ['+', '-']], B1: [['+', '-'], ['+', '-']], B2: [['*', '/'], ['*', '/']], C: [['*', '/']], D: [['+', '-']]};
+let ehDailySet = null;
+const ehIsDaily = e => (ehDailySet || (ehDailySet = new Set(EH_CLASSIC.map(ehCanon)))).has(ehCanon(e));
+// One random 8-tile try of a kind: signs from the kind (either order for A), then the number lengths, then the numbers.
+function ehTry(cat, rng, zero) {
+  let ops = EH_OPS[cat].map(o => o[Math.floor(rng() * 2)]); if (cat === 'A' && rng() < .5) ops.reverse();
+  const n = ops.length + 1, rl = 1 + Math.floor(rng() * 3), dig = 8 - 1 - rl - ops.length;
+  const lens = Array(n).fill(1); let extra = dig - n; if (extra < 0) return null;
+  while (extra > 0) { const k = Math.floor(rng() * n); if (lens[k] < 3) { lens[k]++; extra--; } else if (lens.every(x => x === 3)) return null; }
+  const nums = lens.map(k => { const lo = k > 1 ? 10 ** (k - 1) : (zero ? 0 : 1); return lo + Math.floor(rng() * (10 ** k - lo)); });
+  if (zero && rng() < .5) { const k = Math.floor(rng() * n); if (lens[k] === 1) nums[k] = rng() < .5 ? 0 : 1; }
+  const l = nums.map((x, i) => (i ? ops[i - 1] : '') + x).join(''), P = ehParse(l + '=0'); if (P.err) return null;
+  const v = ehValue(P); if (!v || v[1] !== 1 || v[0] < 0 || String(v[0]).length !== rl) return null;
+  const e = l + '=' + v[0]; return e.length === 8 ? e : null;
+}
+// Mini practice: the Minis whose next turn as a daily is more than EH_AHEAD days away (so ones seen as a daily lately).
+function ehMiniPool(d) { const n = ehDayN(d), L = EH_MINI.length; return EH_MINI.filter((_, i) => ehMod(i - n, L) > EH_AHEAD); }
+const ehPick = (a, rng) => a[Math.floor(rng() * a.length)];
+// A practice puzzle (mode mini, classic or hard). recent: canon keys of this device's last practice puzzles, not served again.
+// Classic: a good one of a kind picked by EH_WANT that is never a daily. Hard: a quarter are past Classic dailies.
+function ehPractice(mode, d, recent = [], rng = Math.random) {
+  const R = new Set(recent), fresh = e => e && !R.has(ehCanon(e));
+  if (mode === 'mini') { const P = ehMiniPool(d), ok = P.filter(fresh); return ehPick(ok.length ? ok : P, rng); }
+  if (mode === 'hard') { const n = ehDayN(d), past = n > 0 ? EH_CLASSIC.slice(0, Math.min(n, EH_CLASSIC.length)).filter(fresh) : [];
+    if (past.length && rng() < .25) return ehPick(past, rng); }
+  let cat = 'A', r = rng(); for (const k in EH_WANT) { if ((r -= EH_WANT[k]) < 0) { cat = k; break; } }
+  const want = mode === 'hard' ? ehPick(['frac', 'zero', 'one'], rng) : null;
+  for (let t = 0; t < 400000; t++) {
+    const e = ehTry(mode === 'hard' ? ehPick(['A', 'A', 'B2', 'B1', 'C'], rng) : cat, rng, mode === 'hard');
+    if (!e || !fresh(e)) continue;
+    if (mode === 'hard' ? ehHardKind(e) === want : ehGood(e) && !ehIsDaily(e)) return e;
+  }
+  return mode === 'hard' ? '7*0+5=5' : EH_CLASSIC[0];
+}
+// Saved data (G.eh): daily {date: {mini|classic: {a, g: [guesses], h: hint words or ''}}}, pr {mini|classic|hard: {n, s}},
+// recent {mini|classic|hard: [canon keys of the last practice puzzles]}.
+function ehData() {
+  const E = G.eh = Object.assign({daily: {}, pr: {}, recent: {}}, G.eh || {});
+  ['mini', 'classic', 'hard'].forEach(k => { E.pr[k] = E.pr[k] || {n: 0, s: 0}; E.recent[k] = E.recent[k] || []; });
+  return E;
+}
+const EH_NAME = {mini: 'Mini', classic: 'Classic'};
+const ehLen = E => EH.size[E.size];
+const ehKindName = E => E.mode === 'today' ? `today's ${EH_NAME[E.size]}` : E.hard ? 'Hard practice' : `${EH_NAME[E.size]} practice`;
+function ehStats(size) {
+  const D = ehData().daily, done = d => D[d] && D[d][size] && ehDone(D[d][size].g, D[d][size].a), days = Object.keys(D).filter(done).sort();
+  let cur = 0, d = gToday(); if (!done(d)) d = prevDay(d); while (done(d)) { cur++; d = prevDay(d); }
+  let best = 0, run = 0; days.forEach((x, i) => { run = i && prevDay(x) === days[i - 1] ? run + 1 : 1; best = Math.max(best, run); });
+  return {played: days.length, solved: days.filter(x => ehSolved(D[x][size].g, D[x][size].a)).length, cur, best};
+}
+const EH_EM = {R: '🟩', E: '🟪', x: '⬜'}, EH_SYM = {R: '✓', E: '↔', x: ''}, EH_SAY = {R: 'right place', E: 'in it, somewhere else', x: 'not in it'};
+const ehEmRows = E => E.g.map(g => ehMarks(g, E.a).split('').map(m => EH_EM[m]).join(''));
+function ehLine(E) {
+  const sol = ehSolved(E.g, E.a), head = E.mode === 'today' ? `Equation hunt ${dayLabel(E.date)} · ${EH_NAME[E.size]}` : `Equation hunt · ${E.hard ? 'Hard' : EH_NAME[E.size]} practice`;
+  return `${head} · ${sol ? E.g.length : 'X'}/${EH.guesses}${E.hint ? ' 💡' : ''}\n` + ehEmRows(E).join('\n');
+}
+// What each key is known to be so far: right place beats somewhere else beats not in it.
+function ehKeys(E) {
+  const K = {}, rank = {R: 3, E: 2, x: 1};
+  E.g.forEach(g => { const m = ehMark(g, E.a); g.split('').forEach((c, i) => { if (!K[c] || rank[m[i]] > rank[K[c]]) K[c] = m[i]; }); });
+  return K;
+}
+// The hint: a sign in the hidden equation not yet found (first in the order written); once every sign is found,
+// where a sign not yet in its right place goes (the = last); nothing once every sign and the = are in place.
+function ehHintFor(E) {
+  const K = ehKeys(E), signs = [...new Set(E.a.split('=')[0].replace(/\d/g, ''))];
+  const s = signs.find(c => !K[c] || K[c] === 'x'); if (s) return `There's a ${EH_SHOW[s]} in it.`;
+  const placed = i => E.g.some(g => g[i] === E.a[i]);
+  for (let i = 0; i < E.a.length; i++) if (/[-+*/]/.test(E.a[i]) && !placed(i)) return `The ${EH_SHOW[E.a[i]]} is tile ${i + 1}.`;
+  const q = E.a.indexOf('='); return placed(q) ? '' : `The = is tile ${q + 1}.`;
+}
+function ehMenu() { ehData(); V = {view: 'equation', e: {ph: 'menu'}}; render(); window.scrollTo(0, 0); }
+const ehSecs = E => E.t0 ? Math.round((Date.now() - E.t0) / 1000) : null;
+function ehStart(mode, size) {
+  const D = ehData(), td = gToday();
+  let E;
+  if (mode === 'today') { const r = (D.daily[td] = D.daily[td] || {})[size] || (D.daily[td][size] = {a: ehDaily(size, td), g: [], h: ''});
+    E = {ph: 'play', mode, size, hard: false, date: td, a: r.a, g: r.g.slice(), hint: r.h || '', cur: '', msg: '', t0: Date.now()}; save(); }
+  else { const hard = mode === 'hard', key = hard ? 'hard' : size, a = ehPractice(key, td, D.recent[key]);
+    D.recent[key] = D.recent[key].concat(ehCanon(a)).slice(-40); save();
+    E = {ph: 'play', mode: 'practice', size: hard ? 'classic' : size, hard, date: td, a, g: [], hint: '', cur: '', msg: '', t0: Date.now()}; }
+  V = {view: 'equation', e: E}; render(); window.scrollTo(0, 0);
+}
+const ehPlaying = () => V.view === 'equation' && V.e.ph === 'play' && !ehDone(V.e.g, V.e.a);
+function ehKey(k) {
+  const E = V.e; if (!ehPlaying()) return;
+  if (k === 'ok') return ehGo();
+  if (k === '⌫') E.cur = E.cur.slice(0, -1);
+  else if (E.cur.length < ehLen(E) && /^[\d+\-*/=]$/.test(k)) E.cur += k;
+  E.msg = ''; E.shake = false; ehPaint();
+}
+// Redraw only the row being typed and the message, so typing is quick and the page doesn't jump.
+function ehPaint() {
+  const E = V.e, row = $('#ehcur'), fb = $('#ehmsg'), ok = $('[data-act=ekey][data-k=ok]');
+  if (!row) return render();
+  row.outerHTML = ehRowHTML(E.cur, null, E, true); if (fb) fb.textContent = E.msg; if (ok) ok.disabled = E.cur.length < ehLen(E);
+}
+function ehGo() {
+  const E = V.e, c = ehCheck(E.cur, ehLen(E), E.hard);
+  if (c.err) { E.msg = c.err; E.shake = true; render(); return; }
+  E.g.push(E.cur); E.cur = ''; E.msg = ''; E.shake = false;
+  if (E.mode === 'today') { const r = G.eh.daily[E.date][E.size]; r.g = E.g.slice(); }
+  if (ehDone(E.g, E.a)) ehFinish(); else save();
+  render();
+}
+function ehFinish() {
+  const E = V.e, sol = ehSolved(E.g, E.a), D = ehData();
+  if (E.mode !== 'today') { const p = D.pr[E.hard ? 'hard' : E.size]; p.n++; if (sol) p.s++; }
+  addRec({id: 'equation-day', nm: `Equation hunt: ${ehKindName(E)}`, ok: sol, res: sol ? `Found in ${E.g.length}` : `Not found in ${EH.guesses}`, secs: ehSecs(E), fx: ehEmRows(E).join(' ') + (E.hint ? ' 💡' : '')});
+  save();
+}
+function ehHint() {
+  const E = V.e; if (!ehPlaying() || E.hint) return; const h = ehHintFor(E); if (!h) return;
+  E.hint = h; if (E.mode === 'today') G.eh.daily[E.date][E.size].h = h; save(); render();
+}
+const ehAsk = () => { const E = V.e; return E.ph === 'play' && E.mode === 'practice' && E.g.length > 0 && !ehDone(E.g, E.a); };
+const ehTop = (t, right) => `<div class="top"><button class="btn sm ghost" data-act="up" aria-label="Back">✕</button><b class="ttl">${t}</b><span class="sp"></span>${right}</div>`
+  + (V.e.ask ? `<div class="card ask"><b>Leave this practice?</b> <span class="muted">Your guesses won't be kept.</span><div class="row" style="margin-top:8px"><button class="btn pri" data-act="eleave">Leave</button><button class="btn" data-act="estay">Keep playing</button></div></div>` : '');
+// One row of tiles. marks: a string of R, E, x (a checked guess) or null (being typed, or still to come).
+function ehRowHTML(s, marks, E, cur) {
+  const n = ehLen(E), t = [];
+  for (let i = 0; i < n; i++) { const c = s[i] || '', m = marks ? marks[i] : '';
+    t.push(`<span class="eht${m ? ' ' + m : c ? ' fill' : ''}"${m ? ` aria-label="${esc(EH_SHOW[c] || c)}: ${EH_SAY[m]}"` : ''}>${c ? `<b>${esc(EH_SHOW[c] || c)}</b>` : ''}${m && EH_SYM[m] ? `<i aria-hidden="true">${EH_SYM[m]}</i>` : ''}</span>`); }
+  return `<div class="ehrow${cur ? ' now' + (E.shake ? ' shake' : '') : ''}"${cur ? ' id="ehcur"' : ''}>${t.join('')}</div>`;
+}
+function ehBoard(E) {
+  const rows = E.g.map(g => ehRowHTML(g, ehMarks(g, E.a), E)), done = ehDone(E.g, E.a);
+  if (!done) rows.push(ehRowHTML(E.cur, null, E, true));
+  while (rows.length < EH.guesses) rows.push(ehRowHTML('', null, E));
+  return `<div class="ehb" style="--n:${ehLen(E)}" aria-label="Your guesses">${rows.join('')}</div>`;
+}
+function ehPad(E) {
+  const K = ehKeys(E), key = (c, lab, cls = '') => `<button class="${cls}${K[c] ? ' ' + K[c] : ''}" data-act="ekey" data-k="${c}" aria-label="${lab}${K[c] ? ', ' + EH_SAY[K[c]] : ''}">${EH_SHOW[c] || c}${K[c] && EH_SYM[K[c]] ? `<i aria-hidden="true">${EH_SYM[K[c]]}</i>` : ''}</button>`;
+  return `<div class="ehpad">${'1234567890'.split('').map(c => key(c, c)).join('')}
+    ${[['+', 'Plus'], ['-', 'Minus'], ['*', 'Times'], ['/', 'Divide'], ['=', 'Equals']].map(([c, l]) => key(c, l, 'sg')).join('')}<button data-act="ekey" data-k="⌫" aria-label="Delete">⌫</button><button class="ok" data-act="ekey" data-k="ok" ${E.cur.length < ehLen(E) ? 'disabled' : ''}>Check</button></div>`;
+}
+const ehKeyLine = () => `<div class="row small muted ehkey"><span><i class="ehsw R">✓</i>Right place</span><span><i class="ehsw E">↔</i>Somewhere else</span><span><i class="ehsw x"></i>Not in it</span></div>`;
+function ehPlayHTML() {
+  const E = V.e, done = ehDone(E.g, E.a), sol = ehSolved(E.g, E.a), last = E.g[E.g.length - 1];
+  const title = E.mode === 'today' ? `Today's ${EH_NAME[E.size]} · ${dayLabel(E.date)}` : E.hard ? 'Hard practice' : `${EH_NAME[E.size]} practice`;
+  let h = ehTop(title, `<span class="chip">${E.g.length} of ${EH.guesses}</span>`) + ehBoard(E) + ehKeyLine();
+  if (!done) return h + `<p class="fb warn ehmsg" id="ehmsg" role="status">${esc(E.msg)}</p>
+    ${E.hint ? `<p class="center ehhint">💡 ${esc(E.hint)}</p>` : `<div class="center" style="margin:-4px 0 2px">${ehHintFor(E) ? '<button class="btn sm ghost" data-act="ehint">💡 Hint: name a sign</button>' : '<span class="small muted">💡 No hint left: every sign is in its place.</span>'}</div>`}${ehPad(E)}`;
+  const st = E.mode === 'today' ? ehStats(E.size) : null, same = sol && last !== E.a;
+  return h + `<div class="center"><p class="aq" style="margin:10px 0 2px">${sol ? `Found it in ${E.g.length}!` : `Not this time. It was <span class="acc">${esc(ehShow(E.a))}</span>.`}</p>
+    ${same ? `<p class="small" style="margin:0">The puzzle had it as <b>${esc(ehShow(E.a))}</b>: the same equation.</p>` : ''}${E.hint ? `<p class="small muted" style="margin:2px 0">💡 ${esc(E.hint)}</p>` : ''}</div>
+    ${shareHTML(ehLine(E), E.copied)}
+    ${st ? `<p class="small center">Streak: <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b>. A new ${EH_NAME[E.size]} tomorrow.</p>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn pri" data-act="eprac" data-m="${E.hard ? 'hard' : E.size}">${E.mode === 'today' ? `${E.hard ? 'Hard' : EH_NAME[E.size]} practice` : 'Another one'}</button><button class="btn" data-act="emenu">All equation games</button></div>`;
+}
+function ehMenuHTML() {
+  const D = ehData(), td = gToday(), any = Object.keys(D.daily).length || D.pr.mini.n + D.pr.classic.n + D.pr.hard.n;
+  const today = size => { const r = D.daily[td] && D.daily[td][size], dn = r && ehDone(r.g, r.a), n = EH.size[size];
+    return `<div class="nlrow"><div><b>${EH_NAME[size]}</b> <span class="muted small">${n} tiles</span><br><span class="small muted">${dn ? (ehSolved(r.g, r.a) ? `Found in ${r.g.length}${r.h ? ' 💡' : ''}.` : `Not found: it was ${esc(ehShow(r.a))}.`) : r && r.g.length ? `${r.g.length} of ${EH.guesses} guesses used.` : size === 'mini' ? 'One sign: a quick one.' : 'One or two signs: mind the order of operations.'}</span></div><span class="sp"></span><button class="btn${dn ? '' : ' pri'}" data-act="etoday" data-s="${size}">${dn ? 'See it' : r && r.g.length ? 'Carry on' : 'Play'}</button></div>`; };
+  const ex = '2+2*4=10', exA = '3*8-2=22';
+  const stat = size => { const s = ehStats(size); return `<tr><td>${EH_NAME[size]}</td><td>${s.played}</td><td>${s.solved}</td><td>${s.cur}</td><td>${s.best}</td></tr>`; };
+  const pr = k => D.pr[k].n ? `${D.pr[k].s} of ${D.pr[k].n}` : '–';
+  return head('Equation hunt') + `<div class="card"><div class="row"><b style="font-size:19px">Today's puzzles</b><span class="sp"></span><span class="chip">${dayLabel(td)}</span></div>
+    <p class="small" style="margin-bottom:2px">Find the hidden equation in six guesses. Every guess must be a true equation. Everyone gets the same two today.</p>
+    <div class="nlrounds">${today('mini')}${today('classic')}</div></div>
+  <details class="card"${any ? '' : ' open'}><summary><b style="font-size:19px">How to play</b></summary>
+    <ul class="small ehrules"><li>Type an equation that is true, like <b>12 ÷ 3 = 4</b>, using every tile. The answer goes on the right of the =, on its own.</li>
+    <li>Multiplying and dividing come before adding and subtracting: <b>2 + 2 × 4</b> makes 10.</li>
+    <li>After each guess every tile is marked. If a number or sign is there twice in your guess but once in the hidden one, only one of them is marked as in it.</li>
+    <li>Swapping the order still counts: <b>8 × 3 − 2 = 22</b> finds <b>3 × 8 − 2 = 22</b>.</li>
+    <li>💡 Hint names a sign that's in it, once a puzzle. It shows in your result.</li></ul>
+    <p class="small" style="margin:6px 0 2px">If the hidden one were 3 × 8 − 2 = 22, this guess would show:</p>
+    <div class="ehb ehex" style="--n:8">${ehRowHTML(ex, ehMark(ex, exA), {size: 'classic'})}</div>${ehKeyLine()}</details>
+  <div class="card"><b style="font-size:19px">Practice</b>
+    <p class="small muted" style="margin:4px 0 8px">As many as you like. Never one that's coming up as a daily puzzle soon.</p>
+    <div class="row"><button class="btn" data-act="eprac" data-m="mini">Mini</button><button class="btn" data-act="eprac" data-m="classic">Classic</button><button class="btn" data-act="eprac" data-m="hard">Hard</button></div>
+    <p class="small" style="margin:8px 0 0"><b>Hard</b> <span class="muted">(8 tiles): ×1, ÷1 and 0 are allowed, to keep things the same or make a part 0 (7 × 0 + 5 = 5), and steps can go through fractions (2 ÷ 4 × 14 = 7). Some are past daily puzzles.</span></p></div>
+  <div class="card"><b>Your stats</b>
+    <table class="stats small"><tr><th>Today's</th><th>Played</th><th>Found</th><th>Streak</th><th>Best</th></tr>${stat('mini')}${stat('classic')}</table>
+    <p class="small" style="margin:6px 0 0">Practice found: Mini ${pr('mini')} · Classic ${pr('classic')} · Hard ${pr('hard')}.</p></div>`;
+}
+const ehHTML = () => V.e.ph === 'menu' ? ehMenuHTML() : ehPlayHTML();
+function ehHome() {
+  const r = G.eh?.daily?.[gToday()], bit = size => { const x = r && r[size]; return x && ehDone(x.g, x.a) ? `${EH_NAME[size]} ${ehSolved(x.g, x.a) ? x.g.length : 'X'}/${EH.guesses}` : null; };
+  const m = bit('mini'), c = bit('classic');
+  if (!m && !c) return G.eh ? ' <span class="muted">Today\'s puzzles are waiting.</span>' : '';
+  return ` <span class="muted">Today: ${[m || 'Mini waiting', c || 'Classic waiting'].join(', ')}.</span>`;
+}
+
 // ---------- the games list ----------
 const GAMES = [
   {id: 'race', ic: '🏁', name: 'Race', col: '--accent', blurb: 'Number facts against the clock. Beat a car to unlock a faster one, or race a friend on another device.'},
   {id: 'angles', ic: '📐', name: 'Angle guesser', col: '--k', blurb: 'Estimate the size of an angle, then see how close you were. A new angle to find every day.'},
   {id: 'numline', ic: '📏', name: 'Number line', col: '--n', blurb: 'Where does the number sit on the line? Whole numbers, negatives, decimals and fractions. A new number to find every day.'},
   {id: 'gradient', ic: '📈', name: 'Gradient guesser', col: '--w', blurb: 'How steep is the line, and where does it cross? Gradients, intercepts and equations of straight lines. A new line to find every day.'},
-  {id: 'equation', ic: '🟩', name: 'Equation hunt', col: '--f', blurb: 'Find the hidden equation in six guesses.', soon: true},
+  {id: 'equation', ic: '🟩', name: 'Equation hunt', col: '--f', blurb: 'Find the hidden equation in six guesses. Every guess must be a true equation. A Mini and a Classic to find every day.'},
 ];
 function angHome() {
   const r = G.ang?.daily?.[gToday()]; if (!r || !angDDone(r.g, r.t)) return G.ang ? ' <span class="muted">Today\'s angle is waiting.</span>' : '';
@@ -2058,7 +2405,7 @@ function homeHTML() {
   const won = G.race ? RC.opp.filter((_, i) => G.race.best[i]?.won).length : 0;
   return `<div class="row" style="gap:0"><a class="homelink" href="../">← Mr Sawyer's Maths</a>${fromP ? '<a class="homelink" href="../practice/">← Maths Practice</a>' : ''}<span class="sp"></span>${XL.name() ? `<span class="muted small" style="margin-right:8px">${esc(XL.name())}</span>` : ''}<button class="btn sm ghost" data-act="rec">📋 My games record${G.log.length ? ` (${G.log.length})` : ''}</button></div><h1>Maths Games</h1>
   <p class="muted">Games that are still maths. Everything you do here is saved on this device only.</p>
-  ${GAMES.map(g => `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px">${g.ic}</span><b style="font-size:19px">${g.name}</b><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><p class="small" style="margin-bottom:0">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}</p></div>`).join('')}
+  ${GAMES.map(g => `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px">${g.ic}</span><b style="font-size:19px">${g.name}</b><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><p class="small" style="margin-bottom:0">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}</p></div>`).join('')}
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}`;
 }
 
@@ -2078,12 +2425,12 @@ const dAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.g
 // ---------- navigation and events ----------
 /* ✕ and the device's Back gesture go up one step: a race to the list of cars, the list to the games list;
    an angle round or puzzle to the Angle guesser's menu (a practice go part-way asks first), the menu to the games list;
-   the Number line and the Gradient guesser the same way.
+   the Number line, the Gradient guesser and Equation hunt the same way.
    The page keeps one extra history entry while inside a game, so Back never leaves the page by accident. */
 let V = {view: 'home'};
 XL.onChange = () => { try { render(); } catch (e) {} };   // the shared extension log (SI-1): the name, set once for the whole site
 function render() {
-  $('#app').innerHTML = ({home: homeHTML, race: raceHTML, angles: angHTML, numline: nlHTML, gradient: ggHTML, record: recordHTML})[V.view]();
+  $('#app').innerHTML = ({home: homeHTML, race: raceHTML, angles: angHTML, numline: nlHTML, gradient: ggHTML, equation: ehHTML, record: recordHTML})[V.view]();
   if (V.view === 'angles') angAfter();
   const atHome = V.view === 'home', extra = history.state && history.state.mg;
   try { if (!atHome && !extra) history.pushState({mg: 1}, ''); else if (atHome && extra) history.back(); } catch (e) {}
@@ -2095,6 +2442,7 @@ function backBtn() {
   if (V.view === 'angles' && V.a.ph !== 'menu') { if (angAsk() && !V.a.ask) { V.a.ask = true; render(); window.scrollTo(0, 0); return; } angMenu(); return; }
   if (V.view === 'numline' && V.n.ph !== 'menu') { if (nlAsk() && !V.n.ask) { V.n.ask = true; render(); window.scrollTo(0, 0); return; } nlMenu(); return; }
   if (V.view === 'gradient' && V.q.ph !== 'menu') { if (ggAsk() && !V.q.ask) { V.q.ask = true; render(); window.scrollTo(0, 0); return; } ggMenu(); return; }
+  if (V.view === 'equation' && V.e.ph !== 'menu') { if (ehAsk() && !V.e.ask) { V.e.ask = true; render(); window.scrollTo(0, 0); return; } ehMenu(); return; }
   V = {view: 'home'}; render(); window.scrollTo(0, 0);
 }
 addEventListener('popstate', () => { if (V.view !== 'home') backBtn(); });
@@ -2155,6 +2503,13 @@ document.addEventListener('click', e => {
     case 'gstay': V.q.ask = false; render(); break;
     case 'gleave': { const N = V.q; if (N.ph === 'daily') addRec({id: 'gradient-day', nm: 'Gradient guesser: one line (practice)', ok: false, res: 'Stopped early', secs: ggSecs(N)});
       else addRec({id: 'gradient-round', nm: `Gradient guesser: ${GG_T[N.tier].name} round ${N.r + 1} (practice)`, ok: false, res: `Stopped early (${N.ans.length} of ${GG.round})`, secs: ggSecs(N)}); save(); ggMenu(); break; }
+    case 'equation': case 'emenu': ehMenu(); break;
+    case 'etoday': ehStart('today', el.dataset.s); break;
+    case 'eprac': ehStart(el.dataset.m === 'hard' ? 'hard' : 'practice', el.dataset.m === 'hard' ? 'classic' : el.dataset.m); break;
+    case 'ekey': ehKey(el.dataset.k); break;
+    case 'ehint': ehHint(); break;
+    case 'estay': V.e.ask = false; render(); break;
+    case 'eleave': { const E = V.e; addRec({id: 'equation-day', nm: `Equation hunt: ${ehKindName(E)}`, ok: false, res: 'Stopped early', secs: ehSecs(E), fx: ehEmRows(E).join(' ')}); save(); ehMenu(); break; }
   }
 });
 document.addEventListener('keydown', e => {
@@ -2176,6 +2531,8 @@ document.addEventListener('keydown', e => {
     else if (it && it.k === 'draw' && e.key === 'Enter' && N.pts.length === 2) { e.preventDefault(); ggAnswer(N.pts.map(p => p.slice())); }
     else if (N.ph === 'rev' && e.key === 'Enter') { e.preventDefault(); ggNext(); }
   }
+  if (ehPlaying() && !e.metaKey && !e.ctrlKey && !e.altKey) { const k = {'−': '-', 'x': '*', 'X': '*', '×': '*', '÷': '/', 'Backspace': '⌫', 'Enter': 'ok'}[e.key] || e.key;
+    if (/^[\d+\-*/=]$/.test(k) || k === '⌫' || k === 'ok') { e.preventDefault(); ehKey(k); } }
 });
 addEventListener('pagehide', save);
 render();
