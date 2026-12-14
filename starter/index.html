@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Starter</title>
+<style>
+:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#5d6573;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;--soft:#eef2f7;--warn:#9a6410;
+--w1:#2f6f8f;--w2:#8a5a9e;--w3:#b4682a;--w4:#274c77;--w5:#6b7a2e;--w6:#a04f72;
+--font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#a3abb8;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--warn:#e6b455}}
+:root[data-theme=dark]{--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#a3abb8;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--warn:#e6b455}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+@media (min-width:900px){html,body{font-size:21px}}
+button,input,select,textarea{font:inherit;color:inherit}
+main{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
+h1{font-size:1.5em;margin:0}h2{font-size:1.15em;margin:0 0 8px}
+p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:.8em}
+a{color:var(--accent)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}.sp{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 16px;cursor:pointer;min-height:44px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.huge{font-size:1.45em;padding:14px 26px;min-height:72px;border-radius:16px}
+.btn.sm{font-size:.85em;padding:6px 12px}
+.btn[aria-pressed=true]{background:var(--soft);border-color:var(--accent);font-weight:600}
+.num{display:inline-flex;width:1.6em;height:1.6em;border-radius:50%;background:var(--accent);color:var(--accent-ink);align-items:center;justify-content:center;font-weight:700;font-size:.85em;margin-right:6px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.04em}
+.rules{font-size:1.25em;line-height:1.5;margin:10px 0 4px;padding:12px 16px;border-left:6px solid var(--accent);background:var(--soft);border-radius:8px;white-space:pre-line}
+.step{font-size:1.05em;margin:6px 0 10px}
+.chip{display:inline-block;border-radius:99px;padding:2px 12px;font-size:.8em;font-weight:600;background:var(--soft);border:1px solid var(--line)}
+.note{color:var(--warn);font-weight:600;font-size:.85em}
+.banner{background:var(--soft);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin:8px 0}
+.datebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.datebar b{min-width:8.5em;text-align:center}
+#wheelBox{text-align:center}
+canvas#wheel{width:min(420px,80vw);height:auto;aspect-ratio:1;display:block;margin:8px auto}
+.pointer{font-size:2em;line-height:1;margin-bottom:-14px}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:.9em;z-index:50;max-width:90vw}
+/* settings */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;overflow:auto;padding:16px}
+.sheet{max-width:760px;margin:0 auto;background:var(--bg);border-radius:16px;padding:16px;font-size:17px}
+.sheet h3{margin:16px 0 6px;font-size:1.05em}
+.lrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.lrow .nm{flex:1;min-width:8em}
+input[type=text],input[type=url],input[type=date],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
+textarea{width:100%;min-height:6em}
+label.fld{display:block;margin:6px 0}label.fld span{display:block;font-size:.85em;color:var(--muted)}
+.copybox{width:100%;min-height:8em;font-family:ui-monospace,Menlo,monospace;font-size:.8em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Starter</h1>
+    <div id="classBtns" class="row"></div>
+    <span class="sp"></span>
+    <span id="unpub" class="note hidden">Settings not published</span>
+    <button class="btn" id="gear" aria-label="Settings">⚙</button>
+  </div>
+
+  <div id="shared" class="banner hidden"></div>
+
+  <div class="datebar">
+    <button class="btn sm" id="dPrev" aria-label="Day before">◀</button>
+    <b id="dTxt"></b>
+    <button class="btn sm" id="dNext" aria-label="Day after">▶</button>
+    <button class="btn sm" id="dToday">Today</button>
+    <span class="sp"></span>
+    <button class="btn sm" id="share">Copy this starter's link</button>
+    <button class="btn sm" id="teams">Copy for Teams</button>
+  </div>
+
+  <section class="card" id="warm">
+    <h2><span class="num">1</span>Warm-up</h2>
+    <div class="row">
+      <a class="btn pri huge" id="p20" target="_blank" rel="noopener"></a>
+    </div>
+    <p id="p20code" class="muted"></p>
+    <div class="row">
+      <button class="btn sm" id="lvPrev" aria-label="Previous level">◀ Level</button>
+      <button class="btn sm" id="lvNext" aria-label="Next level">Level ▶</button>
+      <button class="btn sm" id="same" aria-pressed="false">Same level next lesson</button>
+      <button class="btn sm" id="copyP20">Copy link</button>
+    </div>
+    <p id="nextTxt" class="muted small"></p>
+  </section>
+
+  <section class="card" id="game">
+    <h2><span class="num">2</span>Game</h2>
+    <div id="gameBody"></div>
+  </section>
+</main>
+
+<div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet" id="sheet"></div></div>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+"use strict";
+var KEY = 'mathsSite.starter.v1';
+var KEEN = 'https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/keen.html';
+var HEAD = "/* Starter section settings (the teacher's page at starter/).\n   How to change this file: open starter/ on the laptop, tap ⚙, make the changes, tap \"Copy data.js\",\n   then paste it over this file on GitHub (or ask a chat to). No student information goes in here.\n\n   classes:  id, name, rotation (Plenty in 20 levels in order; a level can appear twice),\n             wheel (ids of the games on this class's wheel), training ({game, from: \"YYYY-MM-DD\", weeks: 1-4} or null)\n   games:    id, name, url (optional), rules (shown on the board), print (true if it needs a printed sheet),\n             keen (for Keen/KenKen: the puzzle type, e.g. \"4de\" = 4x4 Easy), train (the training plan: one line per week,\n             each with the step and, for Keen, the puzzle types to open that week)\n   Plenty in 20 levels are Barton's: Quartz, Opal, Amber, Jade, Topaz, Ruby, Sapphire, Emerald, Pearl, Amethyst, Onyx, Garnet, Diamond. */\n";
+
+/* ─── Plenty in 20 set codes: a port of Barton's engine v3.0 (Dec 2026). "Today's set" for a date is a code,
+   and a code link (#c=RU-XXXXX) opens those 20 questions on any device, on any day. ─── */
+var P20 = (function () {
+  var GEMS = [['Quartz','QU','plenty-in-20-quartz'],['Opal','OP','plenty-in-20-opal'],['Amber','AM','plenty-in-20-amber'],['Jade','JA','plenty-in-20-jade'],['Topaz','TO','plenty-in-20-topaz'],['Ruby','RU','plenty-in-20-ruby'],['Sapphire','SA','plenty-in-20-sapphire'],['Emerald','EM','plenty-in-20-emerald'],['Pearl','PE','plenty-in-20-pearl'],['Amethyst','AT','plenty-in-20-amethyst'],['Onyx','ON','plenty-in-20-onyx'],['Garnet','GA','plenty-in-20-garnet'],['Diamond','DI','plenty-in-20-diamond']];
+  var CA = '123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function mix(a, b, c) { var h = Math.imul((a + 0x9E3779B9) ^ Math.imul(b + 0x85EBCA6B, 0xC2B2AE35) ^ Math.imul(c + 0x27D4EB2F, 0x165667B1), 0x27D4EB2F) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D) >>> 0; return (h ^ (h >>> 12)) >>> 0; }
+  function gi(name) { for (var i = 0; i < GEMS.length; i++) if (GEMS[i][0].toLowerCase() === String(name).toLowerCase()) return i; return -1; }
+  function seedFor(g, ymd) { var k = +ymd.slice(0, 4) * 10000 + +ymd.slice(5, 7) * 100 + +ymd.slice(8, 10); return (mix(k, g + 77, 13) % 65535) + 1; }
+  function code(g, seed) { var d = [], n = seed * 8, k; for (k = 3; k >= 0; k--) { d[k] = n % 31; n = Math.floor(n / 31); } var c = g + 1; for (k = 0; k < d.length; k++) c += (k + 2) * d[k]; return GEMS[g][1] + '-' + d.map(function (x) { return CA.charAt(x); }).join('') + CA.charAt(c % 31); }
+  function page(g) { return 'https://mrbartonmaths.com/' + GEMS[g][2] + '/'; }
+  return {
+    levels: GEMS.map(function (x) { return x[0]; }),
+    code: function (name, ymd) { var g = gi(name); return g < 0 ? '' : code(g, seedFor(g, ymd)); },
+    link: function (name, ymd) { var g = gi(name); return g < 0 ? '' : page(g) + '#c=' + code(g, seedFor(g, ymd)); }
+  };
+})();
+
+/* ─── Small helpers ─── */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function fromYmd(s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); }
+function addDays(s, n) { var d = fromYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+function nice(s) { var d = fromYmd(s); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; }
+function isYmd(s) { return /^\d{4}-\d\d-\d\d$/.test(s || ''); }
+function todayYmd() { return ymd(new Date()); }
+var tT = null;
+function toast(t) { var e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(tT); tT = setTimeout(function () { e.classList.add('hidden'); }, 2600); }
+function copy(text, what) {
+  var done = function () { toast(what + ' copied'); };
+  var fallback = function () { showCopyBox(text, what); };
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); } catch (e) { fallback(); }
+}
+function showCopyBox(text, what) {
+  openSheet('<h2>' + esc(what) + '</h2><p class="muted">Select it all and copy.</p><textarea class="copybox" id="cbox" readonly>' + esc(text) + '</textarea><div class="row"><button class="btn pri" data-close>Done</button></div>');
+  var b = $('cbox'); b.focus(); b.select();
+}
+
+/* ─── Settings: published data.js, or the laptop's draft from ⚙ ─── */
+var PUB = clone(window.STARTER_DATA || { classes: [], games: [] });
+var store = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+if (!store.cls) store.cls = {};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* fine: the page still works */ } }
+function D() { return store.draft || PUB; }
+function draft() { if (!store.draft) store.draft = clone(PUB); return store.draft; }
+function unpublished() { return !!store.draft && JSON.stringify(store.draft) !== JSON.stringify(PUB); }
+function game(id) { var g = D().games; for (var i = 0; i < g.length; i++) if (g[i].id === id) return g[i]; return null; }
+
+/* ─── State of the page ─── */
+var view = { cls: null, date: todayYmd(), shared: null };
+(function readHash() {
+  var h = (location.hash || '').replace(/^#/, ''); if (!h) return;
+  var o = {}; h.split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) o[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
+  if (o.c && isYmd(o.d)) { view.shared = { c: o.c, d: o.d, l: o.l || '', g: o.g || '' }; view.cls = o.c; view.date = o.d; }
+})();
+function C() { var cs = D().classes; for (var i = 0; i < cs.length; i++) if (cs[i].id === view.cls) return cs[i]; return cs[0] || null; }
+function cs() { var c = C(); if (!store.cls[c.id]) store.cls[c.id] = { pos: 0, day: {}, spin: {} }; var s = store.cls[c.id]; if (!s.day) s.day = {}; if (!s.spin) s.spin = {}; var n = c.rotation.length || 1; s.pos = ((s.pos || 0) % n + n) % n; return s; }
+function trim(m) { var k = Object.keys(m).sort(); while (k.length > 40) delete m[k.shift()]; }
+
+/* Rotation: the level for a date, opening moves the rotation on once a day */
+function levelIdx(dt) { var s = cs(), c = C(), n = c.rotation.length; var d = s.day[dt]; return d && d.i < n ? d.i : s.pos; }
+function level(dt) { var c = C(); if (view.shared && view.shared.l) return view.shared.l; return c.rotation[levelIdx(dt)] || c.rotation[0] || 'Ruby'; }
+function advance(dt) {
+  var s = cs(), c = C(), n = c.rotation.length; if (!n || view.shared || dt !== todayYmd()) return;
+  var d = s.day[dt]; if (d && d.adv) return;
+  var i = levelIdx(dt); s.day[dt] = { i: i, adv: true };
+  s.pos = s.same ? i : (i + 1) % n; s.same = false; trim(s.day); save();
+}
+function stepLevel(by) {
+  var s = cs(), c = C(), n = c.rotation.length; if (!n) return; var dt = view.date;
+  var i = ((levelIdx(dt) + by) % n + n) % n, d = s.day[dt];
+  if (d && d.adv) { d.i = i; s.pos = s.same ? i : (i + 1) % n; } else s.day[dt] = { i: i, adv: false };
+  trim(s.day); save(); render();
+}
+function nextLevelText() {
+  var s = cs(), c = C(), n = c.rotation.length, dt = view.date, d = s.day[dt];
+  if (!n) return '';
+  if (d && d.adv) return 'Next lesson: ' + c.rotation[s.pos] + (s.pos === d.i ? ' again' : '');
+  return 'Next lesson after this one: ' + (s.same ? c.rotation[levelIdx(dt)] + ' again' : c.rotation[(levelIdx(dt) + 1) % n]);
+}
+
+/* Games */
+function keenLink(type, dt) { var ci = Math.max(0, D().classes.indexOf(C())); return KEEN + '#' + type + '%23' + dt.replace(/-/g, '') + ci; }
+function keenName(t) { var m = /^(\d)d([entxu])(m?)/.exec(t || ''); if (!m) return t; return m[1] + '×' + m[1] + ' ' + { e: 'Easy', n: 'Normal', t: 'Tricky', x: 'Extreme', u: 'Unreasonable' }[m[2]] + (m[3] ? ', × only' : ''); }
+function trainWeek(tr, dt) { var a = fromYmd(tr.from), b = fromYmd(dt); var mon = function (d) { var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }; return Math.floor(Math.round((mon(b) - mon(a)) / 864e5) / 7) + 1; }
+function gameLinks(g, dt, types) {
+  if (g.keen) return (types && types.length ? types : [g.keen]).map(function (t) { var td = dt === todayYmd(); return { label: 'Open ' + (td ? 'today’s ' : '') + keenName(t) + (td ? '' : ' for ' + nice(dt)), url: keenLink(t, dt), copy: g.name + ' ' + keenName(t) }; });
+  if (g.url) return [{ label: 'Open ' + g.name, url: g.url, copy: g.name }];
+  return [];
+}
+function linksHTML(ls) {
+  return ls.map(function (l, i) { return '<a class="btn pri" style="font-size:1.15em;min-height:56px;margin:4px 0" target="_blank" rel="noopener" href="' + esc(l.url) + '" data-glink>' + esc(l.label) + '</a> <button class="btn sm" data-copy="' + esc(l.url) + '" data-what="Link">Copy link</button>'; }).join('<br>');
+}
+function rulesHTML(g) { return '<div class="rules">' + esc(g.rules || '') + '</div>' + (g.print ? '<p class="note">Print the sheets before the lesson.</p>' : '') + (g.keen ? '<p class="muted small">Keen opens on the puzzle for this date, the same on any device. Drag the grid’s corner to make it bigger.</p>' : ''); }
+var curGameLinks = [];
+function renderGame() {
+  var c = C(), dt = view.date, body = $('gameBody'), tr = c.training, g = tr && game(tr.game), html = '';
+  curGameLinks = [];
+  var sharedG = view.shared && view.shared.g ? game(view.shared.g) : null;
+  if (g && !sharedG) {
+    var w = trainWeek(tr, dt), weeks = tr.weeks || 1;
+    if (w < 1) { html += '<p class="muted">Training ' + esc(g.name) + ' starts ' + esc(nice(tr.from)) + '.</p>'; g = null; }
+    else if (w > weeks && !view.shared) {
+      html += '<p><span class="chip">Training ' + esc(g.name) + ': done</span></p><p class="step">' + esc(g.name) + ' has had its ' + weeks + ' week' + (weeks > 1 ? 's' : '') + '. On the wheel now?</p>' +
+        '<div class="row"><button class="btn pri" id="toWheel">Yes, put it on the wheel</button><button class="btn" id="moreWeek">Train one more week</button></div>';
+      g = null;
+    } else {
+      var plan = (g.train || [])[Math.min(w, (g.train || []).length) - 1];
+      html += '<p><span class="chip">Training: week ' + Math.min(w, weeks) + ' of ' + weeks + '</span></p><h2 style="font-size:1.6em">' + esc(g.name) + '</h2>' +
+        (plan ? '<p class="step">' + esc(plan.step) + '</p>' : '');
+      curGameLinks = gameLinks(g, dt, plan && plan.keen);
+      html += '<div>' + linksHTML(curGameLinks) + '</div>' + rulesHTML(g);
+      body.innerHTML = html; return;
+    }
+  }
+  // the wheel
+  var ids = (c.wheel || []).filter(game), s = cs(), got = sharedG ? sharedG.id : (s.spin[dt] || '');
+  if (!ids.length && !sharedG) { body.innerHTML = html + '<p class="muted">No games on the wheel yet. Tick some in ⚙.</p>'; return; }
+  html += '<div id="wheelBox"><div class="pointer" aria-hidden="true">▼</div><canvas id="wheel" width="840" height="840" aria-hidden="true"></canvas>' +
+    (view.shared ? '' : '<button class="btn pri huge" id="spin">' + (got ? 'Spin again' : 'Spin') + '</button>') + '</div><div id="spinRes"></div>';
+  body.innerHTML = html;
+  drawWheel(ids.length ? ids : [got], got ? (ids.indexOf(got) > -1 ? ids.indexOf(got) : 0) : -1, null);
+  if (got) showResult(game(got));
+}
+function showResult(g) {
+  if (!g) return;
+  curGameLinks = gameLinks(g, view.date);
+  $('spinRes').innerHTML = '<h2 style="font-size:1.6em;text-align:center;margin-top:10px">' + esc(g.name) + '</h2>' +
+    (curGameLinks.length ? '<div style="text-align:center">' + linksHTML(curGameLinks) + '</div>' : '<p class="muted" style="text-align:center">No website: the rules are on the board.</p>') + rulesHTML(g);
+}
+var COLS = ['--w1', '--w2', '--w3', '--w4', '--w5', '--w6'];
+var wheelAngle = 0;
+function drawWheel(ids, land, ang) {
+  var cv = $('wheel'); if (!cv) return; var x = cv.getContext('2d'), n = ids.length, R = 400, cx = 420, cy = 420, cs2 = getComputedStyle(document.documentElement);
+  if (ang == null) ang = land < 0 ? wheelAngle : -Math.PI / 2 - (land + 0.5) * 2 * Math.PI / n;
+  wheelAngle = ang;
+  x.clearRect(0, 0, 840, 840);
+  for (var i = 0; i < n; i++) {
+    var a0 = ang + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
+    x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, a0, a1); x.closePath();
+    x.fillStyle = cs2.getPropertyValue(COLS[i % COLS.length]).trim() || '#274c77'; x.fill();
+    x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke();
+    var mid = (a0 + a1) / 2, nm = (game(ids[i]) || {}).name || ids[i], fs = n > 6 ? 30 : 38, room = R - 24 - 56;
+    x.save(); x.translate(cx, cy); x.fillStyle = '#fff'; x.textBaseline = 'middle';
+    x.font = '700 ' + fs + 'px system-ui,sans-serif'; var w = x.measureText(nm).width; if (w > room) { fs = Math.max(18, Math.floor(fs * room / w)); x.font = '700 ' + fs + 'px system-ui,sans-serif'; }
+    var c = Math.cos(mid) < -0.01;   // left half: turn the words round so they read the right way up
+    x.rotate(c ? mid + Math.PI : mid); x.textAlign = c ? 'left' : 'right';
+    x.fillText(nm, c ? -(R - 24) : R - 24, 0); x.restore();
+  }
+  x.beginPath(); x.arc(cx, cy, 36, 0, 2 * Math.PI); x.fillStyle = '#fff'; x.fill();
+}
+function spin() {
+  var c = C(), ids = (c.wheel || []).filter(game), s = cs(), last = s.last || '';
+  var pool = ids.length > 1 ? ids.filter(function (id) { return id !== last; }) : ids;
+  var pick = pool[Math.floor(Math.random() * pool.length)], k = ids.indexOf(pick), n = ids.length;
+  s.spin[view.date] = pick; s.last = pick; trim(s.spin); save();
+  var target = -Math.PI / 2 - (k + 0.5) * 2 * Math.PI / n, start = wheelAngle, turns = 4 * 2 * Math.PI;
+  var end = target - Math.ceil((target - start) / (2 * Math.PI)) * 2 * Math.PI - turns;
+  $('spinRes').innerHTML = ''; $('spin').disabled = true;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = null, dur = reduce ? 0 : 2600;
+  function frame(t) {
+    if (t0 === null) t0 = t; var p = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - p, 3);
+    drawWheel(ids, -1, start + (end - start) * e);
+    if (p < 1) requestAnimationFrame(frame); else { $('spin').disabled = false; $('spin').textContent = 'Spin again'; showResult(game(pick)); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ─── Sharing ─── */
+function shareLink() { var g = cs().spin[view.date]; var c = C(); var tr = c.training; return location.href.split('#')[0] + '#c=' + encodeURIComponent(c.id) + '&d=' + view.date + '&l=' + encodeURIComponent(level(view.date)) + (g && !(tr && game(tr.game) && trainWeek(tr, view.date) >= 1 && trainWeek(tr, view.date) <= (tr.weeks || 1)) ? '&g=' + encodeURIComponent(g) : ''); }
+function teamsText() {
+  var t = 'Starter, ' + nice(view.date) + '\nPlenty in 20 (' + level(view.date) + '): ' + P20.link(level(view.date), view.date);
+  curGameLinks.forEach(function (l) { t += '\n' + l.copy + ': ' + l.url; });
+  return t;
+}
+
+/* ─── Render ─── */
+function render() {
+  var c = C(); if (!c) { $('gameBody').textContent = 'No classes in data.js.'; return; }
+  view.cls = c.id;
+  $('classBtns').innerHTML = D().classes.length > 1 ? D().classes.map(function (k) { return '<button class="btn sm" data-cls="' + esc(k.id) + '" aria-pressed="' + (k.id === c.id) + '">' + esc(k.name) + '</button>'; }).join('') : '<span class="chip">' + esc(c.name) + '</span>';
+  $('unpub').classList.toggle('hidden', !unpublished());
+  var sh = view.shared;
+  $('shared').classList.toggle('hidden', !sh);
+  if (sh) $('shared').innerHTML = 'Shared starter for <b>' + esc(nice(sh.d)) + '</b>. The links open the same questions and puzzle as on the teacher’s laptop. <a href="' + esc(location.href.split('#')[0]) + '">Open my own starter page</a>';
+  ['dPrev', 'dNext', 'dToday', 'lvPrev', 'lvNext', 'same'].forEach(function (id) { $(id).classList.toggle('hidden', !!sh); });
+  $('gear').classList.toggle('hidden', !!sh);
+  $('dTxt').textContent = nice(view.date) + (view.date === todayYmd() ? ' (today)' : '');
+  var lv = level(view.date), link = P20.link(lv, view.date);
+  $('p20').textContent = 'Plenty in 20: ' + lv; $('p20').href = link;
+  $('p20code').innerHTML = (view.date === todayYmd() ? 'Today’s set' : 'The set for ' + esc(nice(view.date))) + ', code <span class="code">' + esc(P20.code(lv, view.date)) + '</span>: the same 20 questions on any device, any day.';
+  var s = cs();
+  $('same').setAttribute('aria-pressed', String(!!s.same || (!!s.day[view.date] && s.day[view.date].adv && s.pos === s.day[view.date].i)));
+  $('nextTxt').textContent = sh ? '' : nextLevelText();
+  renderGame();
+}
+
+/* ─── Settings sheet (⚙) ─── */
+function openSheet(html) { $('sheet').innerHTML = html; $('ov').classList.remove('hidden'); }
+function closeSheet() { $('ov').classList.add('hidden'); render(); }
+function settingsHTML() {
+  var d = D(), c = C(), opts = function (sel) { return P20.levels.map(function (l) { return '<option' + (l === sel ? ' selected' : '') + '>' + l + '</option>'; }).join(''); };
+  var h = '<div class="row"><h2 style="margin:0">Settings: ' + esc(c.name) + '</h2><span class="sp"></span><button class="btn pri" data-close>Done</button></div>' +
+    '<p class="muted small">Changes stay on this laptop until you publish them (Copy data.js, then paste it over <span class="code">starter/data.js</span> on GitHub).</p>';
+  h += '<h3>Plenty in 20 rotation</h3>' + c.rotation.map(function (l, i) {
+    return '<div class="lrow"><span class="nm">' + (i + 1) + '. ' + esc(l) + (i === cs().pos ? ' <span class="chip">next</span>' : '') + '</span><button class="btn sm" data-rup="' + i + '" aria-label="Move up">↑</button><button class="btn sm" data-rdown="' + i + '" aria-label="Move down">↓</button><button class="btn sm" data-rdel="' + i + '" aria-label="Remove ' + esc(l) + '">✕</button></div>';
+  }).join('') + '<div class="lrow"><select id="addLv" aria-label="Level to add">' + opts('Ruby') + '</select><button class="btn sm" id="addLvB">Add level</button></div>';
+  var tr = c.training || {};
+  h += '<h3>Training game</h3><div class="lrow"><select id="trG" aria-label="Training game"><option value="">None: use the wheel</option>' + d.games.map(function (g) { return '<option value="' + esc(g.id) + '"' + (g.id === tr.game ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>' +
+    '<label>From <input type="date" id="trFrom" value="' + esc(tr.from || view.date) + '"></label><label>Weeks <select id="trW">' + [1, 2, 3, 4].map(function (n) { return '<option' + (n === (tr.weeks || 3) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
+    '<p class="muted small">Weeks count from the Monday of the start date. After a holiday, move the start date on.</p>';
+  h += '<h3>Games</h3><p class="muted small">Tick a game to put it on ' + esc(c.name) + '’s wheel.</p>' + d.games.map(function (g, i) {
+    var on = (c.wheel || []).indexOf(g.id) > -1;
+    return '<div class="lrow"><button class="btn sm" data-tick="' + esc(g.id) + '" aria-pressed="' + on + '">' + (on ? '✓ On' : 'Off') + '</button><span class="nm">' + esc(g.name) + (g.url ? '' : g.keen ? ' <span class="muted small">(Keen)</span>' : ' <span class="muted small">(rules card)</span>') + '</span><button class="btn sm" data-edit="' + i + '">Edit</button></div>';
+  }).join('') + '<div class="lrow"><button class="btn sm" id="addG">Add a game</button></div>';
+  h += '<h3>Publish</h3><div class="row"><button class="btn pri" id="copyData">Copy data.js</button><button class="btn" id="usePub"' + (store.draft ? '' : ' disabled') + '>Undo my changes (use the published settings)</button></div>';
+  return h;
+}
+function editHTML(i) {
+  var g = D().games[i];
+  return '<h2>Edit game</h2><label class="fld"><span>Name</span><input type="text" id="eName" value="' + esc(g.name) + '"></label>' +
+    (g.keen ? '<p class="muted small">Opens Keen (no adverts) on a puzzle made from the date, so every device gets the same one.</p>' : '<label class="fld"><span>Link (leave empty for a rules card only)</span><input type="url" id="eUrl" value="' + esc(g.url || '') + '" style="width:100%"></label>') +
+    '<label class="fld"><span>Rules card, shown on the board (one line each)</span><textarea id="eRules">' + esc(g.rules || '') + '</textarea></label>' +
+    '<label class="fld"><input type="checkbox" id="ePrint"' + (g.print ? ' checked' : '') + '> Needs a printed sheet</label>' +
+    '<div class="row"><button class="btn pri" id="eSave" data-i="' + i + '">Save</button><button class="btn" id="eBack">Back</button><span class="sp"></span><button class="btn" id="eDel" data-i="' + i + '">Remove game</button></div>';
+}
+function setRot(fn) { var c = dc(); fn(c.rotation); var s = cs(); if (s.pos >= c.rotation.length) s.pos = 0; save(); openSheet(settingsHTML()); }
+function dc() { var d = draft(); for (var i = 0; i < d.classes.length; i++) if (d.classes[i].id === view.cls) return d.classes[i]; return d.classes[0]; }
+function dataText() { return HEAD + 'window.STARTER_DATA = ' + JSON.stringify(D(), null, 2) + ';\n'; }
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button,a'); if (!t) return;
+  if (t.id === 'p20') { advance(view.date); setTimeout(render, 50); return; }
+  if (t.hasAttribute('data-copy')) { copy(t.getAttribute('data-copy'), t.getAttribute('data-what') || 'Link'); return; }
+  if (t.hasAttribute('data-cls')) { view.cls = t.getAttribute('data-cls'); render(); return; }
+  if (t.hasAttribute('data-close')) { closeSheet(); return; }
+  switch (t.id) {
+    case 'dPrev': view.date = addDays(view.date, -1); render(); return;
+    case 'dNext': view.date = addDays(view.date, 1); render(); return;
+    case 'dToday': view.date = todayYmd(); render(); return;
+    case 'lvPrev': stepLevel(-1); return;
+    case 'lvNext': stepLevel(1); return;
+    case 'same': (function () { var s = cs(), d = s.day[view.date], c = C(), n = c.rotation.length; if (d && d.adv) { s.pos = s.pos === d.i ? (d.i + 1) % n : d.i; s.same = false; } else s.same = !s.same; save(); render(); })(); return;
+    case 'copyP20': copy(P20.link(level(view.date), view.date), 'Plenty in 20 link'); return;
+    case 'share': copy(shareLink(), 'Starter link'); return;
+    case 'teams': copy(teamsText(), 'Starter for Teams'); return;
+    case 'spin': spin(); return;
+    case 'toWheel': (function () { var c = dc(); if (c.wheel.indexOf(c.training.game) < 0) c.wheel.push(c.training.game); c.training = null; save(); render(); toast('On the wheel. Publish when ready (⚙)'); })(); return;
+    case 'moreWeek': (function () { var c = dc(), w = c.training.weeks = Math.min(4, (c.training.weeks || 1) + 1); if (trainWeek(c.training, view.date) > w) { var m = fromYmd(view.date); m.setDate(m.getDate() - ((m.getDay() + 6) % 7) - (w - 1) * 7); c.training.from = ymd(m); } save(); render(); })(); return;
+    case 'gear': openSheet(settingsHTML()); return;
+    case 'addLvB': setRot(function (r) { r.push($('addLv').value); }); return;
+    case 'addG': (function () { var d = draft(); var id = 'game' + Date.now().toString(36); d.games.push({ id: id, name: 'New game', url: '', rules: '' }); save(); openSheet(editHTML(d.games.length - 1)); })(); return;
+    case 'copyData': copy(dataText(), 'data.js'); return;
+    case 'usePub': if (confirm('Undo all the changes on this laptop and use the published settings?')) { delete store.draft; save(); openSheet(settingsHTML()); } return;
+    case 'eBack': openSheet(settingsHTML()); return;
+    case 'eSave': (function () { var g = draft().games[+t.getAttribute('data-i')]; g.name = $('eName').value.trim() || g.name; if ($('eUrl')) { var u = $('eUrl').value.trim(); if (u) g.url = u; else delete g.url; } g.rules = $('eRules').value.replace(/\r/g, '').trim(); if ($('ePrint').checked) g.print = true; else delete g.print; save(); openSheet(settingsHTML()); })(); return;
+    case 'eDel': (function () { var d = draft(), i = +t.getAttribute('data-i'), g = d.games[i]; if (!confirm('Remove ' + g.name + ' from the list?')) return; d.games.splice(i, 1); d.classes.forEach(function (c) { c.wheel = (c.wheel || []).filter(function (x) { return x !== g.id; }); if (c.training && c.training.game === g.id) c.training = null; }); save(); openSheet(settingsHTML()); })(); return;
+  }
+  if (t.hasAttribute('data-rup')) { var i = +t.getAttribute('data-rup'); if (i > 0) setRot(function (r) { r.splice(i - 1, 0, r.splice(i, 1)[0]); }); return; }
+  if (t.hasAttribute('data-rdown')) { var j = +t.getAttribute('data-rdown'); setRot(function (r) { if (j < r.length - 1) r.splice(j + 1, 0, r.splice(j, 1)[0]); }); return; }
+  if (t.hasAttribute('data-rdel')) { var k = +t.getAttribute('data-rdel'); if (dc().rotation.length < 2) { toast('Keep at least one level'); return; } setRot(function (r) { r.splice(k, 1); }); return; }
+  if (t.hasAttribute('data-tick')) { var id = t.getAttribute('data-tick'), c = dc(); if (!c.wheel) c.wheel = []; var p = c.wheel.indexOf(id); if (p > -1) c.wheel.splice(p, 1); else c.wheel.push(id); save(); openSheet(settingsHTML()); return; }
+  if (t.hasAttribute('data-edit')) { openSheet(editHTML(+t.getAttribute('data-edit'))); return; }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t.id || ['trG', 'trFrom', 'trW'].indexOf(t.id) < 0) return;
+  var c = dc(), g = $('trG').value;
+  c.training = g ? { game: g, from: isYmd($('trFrom').value) ? $('trFrom').value : view.date, weeks: +$('trW').value || 3 } : null;
+  save();
+});
+$('ov').addEventListener('click', function (e) { if (e.target === $('ov')) closeSheet(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ov').classList.contains('hidden')) closeSheet(); });
+window.addEventListener('hashchange', function () { location.reload(); });
+window.STARTER = { P20: P20, keenLink: keenLink, trainWeek: trainWeek, dataText: dataText };   // for the tests
+render();
+})();
+</script>
+</body>
+</html>
