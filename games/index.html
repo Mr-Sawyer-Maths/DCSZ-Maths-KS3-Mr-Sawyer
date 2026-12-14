@@ -7,9 +7,9 @@
 <title>Maths Games</title>
 <style>
 :root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
---k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
+--k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--ac:#1f7a78;--g:#2a7fc4;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--ac:#6cc6c0;--g:#a6d8ff;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
@@ -127,6 +127,22 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .ehmsg{min-height:22px;margin:2px 0;font-size:15px}.ehkey{justify-content:center;gap:2px 12px;margin:2px 0}.ehhint{font-weight:600;margin:0 0 4px}
 .ehrules{padding-left:20px;margin:6px 0}.ehrules li{margin:3px 0}.ehrules b{white-space:nowrap}details.card summary{cursor:pointer;min-height:30px}.ehex{max-width:340px;margin:4px 0}
 .share code{white-space:pre-line}
+/* Angle chase (14 Dec 2026). The diagram rules (.agfig, .fignote, .farnote) are copied from Maths Practice with its angle drawing */
+.agfig path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.agfig path.arc{stroke-width:1.6}.agfig path.unk{stroke:var(--g)}.agfig text{font-size:16px;font-weight:600;fill:currentColor}.agfig text.unk{fill:var(--g);font-style:italic;font-family:Georgia,'Times New Roman',serif;font-size:19px}
+.fignote{font-size:12px;color:var(--muted);margin-top:2px}.farnote{font-size:14px;color:var(--warn);text-align:center;margin:6px 0}
+.acfig{text-align:center;margin:0 auto}.acfig svg.agfig{width:min(100%,420px);height:auto;max-height:min(36vh,330px);color:var(--ink);overflow:visible}
+.acq{text-align:center;margin:2px 0;font-size:16px}.chip.acok{background:var(--ac);color:var(--panel)}
+.acans{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;margin:2px 0}.acans i{font-family:Georgia,'Times New Roman',serif;font-weight:700;color:var(--g)}
+.rv.acrv{display:inline-block;margin:0;min-width:96px;font-size:24px;min-height:44px;padding:2px 12px;border-color:var(--accent)}
+.acroute{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;max-width:520px;margin:6px auto;padding:4px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:46px}
+.acstep{display:inline-flex;align-items:center;gap:3px;background:var(--soft);border-radius:8px;padding:2px 7px;font-size:13.5px;font-weight:600}.acstep small{color:var(--muted);font-weight:700}
+.acrt{margin:4px 0 0;padding-left:24px;font-size:15px}
+.acfacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-width:520px;margin:8px auto 0}
+.acfact{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 8px;min-height:44px;cursor:pointer;font-size:14.5px;font-weight:600;line-height:1.2;touch-action:manipulation}
+.acfact:active{border-color:var(--accent)}
+.pad.acpad{margin-top:8px;grid-template-columns:repeat(4,1fr);max-width:520px}.pad.acpad button{min-height:44px;padding:4px 0}
+.acwork ol{margin:6px 0 0;padding-left:22px;font-size:15px}.acwork li{margin:3px 0}.acwork .acrt{display:inline-block;vertical-align:top;margin:0}
+@media (max-width:500px){.acfig svg.agfig{max-height:31vh}.acfw.r1 svg.agfig{max-height:34vh}.acwo{display:none}.acfw.r2 svg.agfig{max-height:27vh}.acfig .fignote{margin-top:0;font-size:11px}.acq{font-size:14.5px}.acfacts{grid-template-columns:repeat(3,1fr);gap:5px}.acfact{font-size:12.5px;padding:3px 4px}.acrt{font-size:14px}.pad.acpad{gap:6px;margin-top:6px}}
 </style>
 </head>
 <body>
@@ -398,7 +414,7 @@ body:has(.xl-bar){padding-bottom:84px}
    MATHS GAMES  ·  one file, no server. Progress is saved in this browser only.
    Started 22 Nov 2026 (Matt): the games area of the student site. The race moved here from Maths Practice;
    the guessing games are in claude/guessing-games-brief.md: the Angle guesser (23 Nov 2026), the Number line (5 Dec 2026),
-   the Gradient guesser (7 Dec 2026) and Equation hunt (14 Dec 2026).
+   the Gradient guesser (7 Dec 2026), Equation hunt (14 Dec 2026) and Angle chase (14 Dec 2026).
    If Maths Practice has been used in this browser (same site, so the same storage), the race reads its levels and
    typed times to set "my level" and where a first-time racer starts. It only reads them; it never changes them.
    ============================================================================ */
@@ -463,7 +479,7 @@ const nextUp = op => real(op).find(f => !fDone(f));
      today: {'tier|date': {a: [answers], fin}} (today's climb, kept two weeks), best: {'tier|round' or 'tier|climb': points},
      played: {same keys: goes finished}, open: {tier: rounds open, 1-4}}. Answers are numbers on the line (place, read),
      or 0/1 for A/B (nearer its end).
-   gg (Gradient guesser, 7 Dec 2026) and eh (Equation hunt, 14 Dec 2026): see each game's "Saved data" note.
+   gg (Gradient guesser, 7 Dec 2026), eh (Equation hunt, 14 Dec 2026) and ac (Angle chase, 14 Dec 2026): see each game's "Saved data" note.
    Each later guessing game gets its own object here, the same way. */
 const KEY = 'mathsGames.v1';
 /* log (23 Nov 2026): the games record, one entry per game played, in the same shape as Maths Challenges' record so the
@@ -947,7 +963,7 @@ function angDailyHTML() {
 const angHTML = () => ({menu: angMenuHTML, q: angRoundHTML, rev: angRoundHTML, done: angDoneHTML, daily: angDailyHTML})[V.a.ph]();
 async function gCopy() {
   const el = $('#gline'); if (!el) return;
-  if (await copyText(el.textContent)) { (V.view === 'numline' ? V.n : V.view === 'gradient' ? V.q : V.view === 'equation' ? V.e : V.a).copied = true; render(); }
+  if (await copyText(el.textContent)) { (V.view === 'numline' ? V.n : V.view === 'gradient' ? V.q : V.view === 'equation' ? V.e : V.view === 'chase' ? V.c : V.a).copied = true; render(); }
 }
 
 // ---------- the Number line ----------
@@ -2388,6 +2404,1302 @@ function ehHome() {
   return ` <span class="muted">Today: ${[m || 'Mini waiting', c || 'Classic waiting'].join(', ')}.</span>`;
 }
 
+/* ===== angle drawing and question makers (ag…), copied from Maths Practice on 14 Dec 2026 for Angle chase =====
+   The block between "Angles (group G, area GA)" and "AN16 Bearings in diagrams" in practice/index.html, copied whole and
+   unchanged (site README, "The angle drawing"). Practice's helpers it leans on are given here: q (a question with its
+   options), shuf and a do-nothing sk (Practice's level list). esc, ri and pick are this page's own, the same as Practice's.
+   Don't edit inside it; if Practice's copy changes, copy it across again only before students have played that day's
+   round, because today's round runs these makers with a seeded Math.random. */
+const AGP = (() => {
+const q = (t, a, o = {}) => ({q: t, a, ...o});
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sk = () => {};
+/* ---- Angles (group G, area GA). Plan: claude/section-angles-outline.md. Ids AN1 to AN17 are fixed by that outline; never rename them.
+   Build 1 (18 Nov 2026): the engine pieces and three sample levels, AN2, AN8 and AN11. The group ships as a draft (?draft) until build 2.
+   Diagrams: a level gives Q.fig, built here from the true angles, and the app draws it as inline SVG (agDraw). Early levels are drawn
+   true size; later ones are sometimes distorted, each angle staying in its own 90° band (Matt, 18 Nov 2026), and Q.fig.far says when
+   a diagram is far from true size, so the answer can say so. Reasons: Q.why (see the engine, "Reasons" in submitAns).
+   Helpers start with ag so they can't clash with the rest of the file. ---- */
+const agR = d => d * Math.PI / 180;
+const agP = (a, r = 1, c = [0, 0]) => [c[0] + r * Math.cos(agR(a)), c[1] + r * Math.sin(agR(a))];
+const agDir = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+const agLet = () => pick(['x', 'x', 'x', 'y', 'a', 'b']);
+const agFind = L => `Work out the size of angle ${L}.`;
+// The facts, in exam wording. Reason questions offer some of these.
+const AG_FACT = {line: 'Angles on a straight line add up to 180°', point: 'Angles round a point add up to 360°', vo: 'Vertically opposite angles are equal',
+  tri: 'Angles in a triangle add up to 180°', iso: 'Base angles of an isosceles triangle are equal', quad: 'Angles in a quadrilateral add up to 360°',
+  corr: 'Corresponding angles are equal', alt: 'Alternate angles are equal', coint: 'Co-interior angles add up to 180°'};
+// A reason question: opts are fact keys, ok the sets of facts that are right (any one of them), mode 'after' or 'with'.
+const agWhy = (opts, ok, mode) => ({opts: shuf(opts).map(f => AG_FACT[f]), ok: ok.map(s => s.map(f => AG_FACT[f])), n: ok[0].length, mode});
+// An angle size for a question: half the time a multiple of 5, never within 5° of a right angle.
+function agPickA(lo, hi) { for (;;) { const a = Math.random() < .5 ? 5 * ri(Math.ceil(lo / 5), Math.floor(hi / 5)) : ri(lo, hi); if (Math.abs(a - 90) > 5) return a; } }
+
+/* Distortion. A drawn angle stays in the true angle's 90° band (acute stays acute, obtuse stays obtuse), at least 8° from the band's
+   edges (so it never looks like a right angle or a straight line), and right angles are drawn exactly. ts are the true angles of
+   one figure that must keep their total (a straight line, a triangle); share is how often to distort, max how far. */
+function agBandOk(t, d) {
+  if (t % 90 === 0) return Math.abs(d - t) < 1e-9;
+  const lo = 90 * Math.floor(t / 90), m = Math.min(8, t - lo, lo + 90 - t);
+  return d >= lo + m && d <= lo + 90 - m && d >= Math.min(10, t);
+}
+function agDistort(ts, share, max, extra) {
+  const same = {d: ts.slice(), far: false};
+  if (!share || Math.random() >= share) return same;
+  const sum = ts.reduce((a, b) => a + b, 0), free = ts.map(t => t % 90 !== 0), nf = free.filter(Boolean).length;
+  if (nf < 2) return same;
+  for (let k = 0; k < 120; k++) {
+    let d = ts.map((t, i) => free[i] ? t + (Math.random() * 2 - 1) * max : t);
+    const off = (sum - d.reduce((a, b) => a + b, 0)) / nf; d = d.map((x, i) => free[i] ? x + off : x);
+    const dev = Math.max(...d.map((x, i) => Math.abs(x - ts[i])));
+    if (dev <= max && dev >= max * .45 && d.every((x, i) => agBandOk(ts[i], x)) && (!extra || extra(d))) return {d, far: dev > 25};
+  }
+  return same;
+}
+
+/* The shortest routes from one angle to another through a figure's facts. edges: [angle, angle, fact]. Returns the length, every
+   set of facts a shortest route uses (for reason questions: any of them is right) and one route (for the model working). */
+function agRoutes(edges, from, to) {
+  let best = 9, sets = [], path = null;
+  const go = (n, seen, facts, pth) => {
+    if (facts.length > Math.min(best, 3)) return;
+    if (n === to) { if (facts.length < best) { best = facts.length; sets = []; path = pth; } const s = [...new Set(facts)].sort().join('|'); if (!sets.includes(s)) sets.push(s); return; }
+    edges.forEach(([a, b, f]) => { const m = a === n ? b : b === n ? a : null; if (m && !seen.includes(m)) go(m, [...seen, m], [...facts, f], [...pth, [m, f]]); });
+  };
+  go(from, [from], [], []);
+  return {n: best, sets: sets.map(s => s.split('|')), path};
+}
+
+/* Drawing. A figure is {el, rot, mir, note, far}: el lists the parts in plain coordinates (y up), rot turns the whole figure,
+   mir mirrors it. Parts: {t: 'seg', a, b}; {t: 'arc', c, a1, a2, lab, right} (the angle at c from direction a1 anticlockwise to a2;
+   lab is '65°' or a letter; right draws the square corner); {t: 'tick', a, b, n} (equal-side dashes); {t: 'par', a, b, n, at}
+   (parallel arrows); {t: 'txt', p, s}. Lines use the text colour, so it works in dark mode and in print; unknown angles are in
+   the group's blue and always carry a letter, so nothing depends on colour alone. */
+function agDraw(f, aria) {
+  const rot = f.rot || 0, mir = f.mir ? -1 : 1, c = Math.cos(agR(rot)), s = Math.sin(agR(rot));
+  const tp = p => { const x = p[0] * mir, y = p[1]; return [x * c - y * s, x * s + y * c]; };
+  const ta = a => (mir < 0 ? 180 - a : a) + rot;
+  const pts = []; f.el.forEach(e => ['a', 'b', 'c', 'p'].forEach(k => { if (e[k]) pts.push(tp(e[k])); }));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const w = Math.max(x1 - x0, .3 * (y1 - y0), 1e-6), h = Math.max(y1 - y0, .3 * (x1 - x0), 1e-6), sc = Math.min(260 / w, 220 / h);
+  const P = p => { const q = tp(p); return [(q[0] - x0) * sc, (y1 - q[1]) * sc]; };
+  const U = a => [Math.cos(agR(a)), -Math.sin(agR(a))];      // a direction on screen (y down)
+  const add = (p, u, r) => [p[0] + u[0] * r, p[1] + u[1] * r];
+  const f1 = n => +n.toFixed(1), xy = p => f1(p[0]) + ' ' + f1(p[1]);
+  const box = [[0, 0], [(x1 - x0) * sc, (y1 - y0) * sc]], out = [], labs = [];
+  const isLet = t => /^[a-z]$/.test(t);
+  const txt = (p, t, unk) => { const hw = t.length * (unk ? 5.5 : 4.8) + 2; labs.push([p[0] - hw, p[1] - 9, p[0] + hw, p[1] + 9]); box.push([p[0] - hw - 4, p[1] - 12], [p[0] + hw + 4, p[1] + 12]); return `<text x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="middle" dominant-baseline="central"${unk ? ' class="unk"' : ''}>${esc(t)}</text>`; };
+  f.el.forEach(e => {
+    if (e.t === 'seg') out.push(`<path${e.thin ? ' class="arc"' : ''} d="M${xy(P(e.a))}L${xy(P(e.b))}"/>`);
+    else if (e.t === 'arc') {
+      const v = P(e.c); let [b1, b2] = mir < 0 ? [ta(e.a2), ta(e.a1)] : [ta(e.a1), ta(e.a2)];
+      const span = ((b2 - b1) % 360 + 360) % 360, unk = isLet(e.lab || '');
+      if (e.right) { const r = 12, p1 = add(v, U(b1), r), p2 = add(v, U(b2), r), p3 = add(p1, U(b2), r); out.push(`<path class="arc" d="M${xy(p1)}L${xy(p3)}L${xy(p2)}"/>`); }
+      else if (e.lab) {
+        const r = e.r || (span < 35 ? 30 : 21), p1 = add(v, U(b1), r), p2 = add(v, U(b2), r);
+        if (!e.bare) out.push(`<path class="arc${unk ? ' unk' : ''}" d="M${xy(p1)}A${r} ${r} 0 ${span > 180 ? 1 : 0} 0 ${xy(p2)}"/>`);
+        // The label sits on the bisector, far enough out that it clears both arms of a narrow angle.
+        const half = Math.hypot(e.lab.length * (unk ? 5.5 : 4.8), 9) + 5, d = Math.min(95, Math.max(r + 13, span < 180 ? half / Math.sin(agR(span / 2)) : 0)), bis = b1 + span / 2;
+        out.push(txt(add(v, U(bis), d), e.lab, unk));
+      }
+    } else if (e.t === 'tick') {
+      const a = P(e.a), b = P(e.b), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]];
+      for (let i = 0; i < (e.n || 1); i++) { const o = add(m, d, (i - ((e.n || 1) - 1) / 2) * 5); out.push(`<path d="M${xy(add(o, n, -6))}L${xy(add(o, n, 6))}"/>`); }
+    } else if (e.t === 'par') {
+      const a = P(e.a), b = P(e.b), L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]], q = add(a, d, L * (e.at || .8));
+      for (let i = 0; i < (e.n || 1); i++) { const tip = add(q, d, i * 7 + 4); out.push(`<path d="M${xy(add(add(tip, d, -7), n, -5))}L${xy(tip)}L${xy(add(add(tip, d, -7), n, 5))}"/>`); }
+    } else if (e.t === 'txt') out.push(txt(add(P(e.p), e.off || [0, 0], 1), e.s, false));
+  });
+  // Labels that overlap each other are counted (agDraw.clash), so the tests can catch crowded diagrams.
+  agDraw.clash = labs.filter((a, i) => labs.some((b, j) => j > i && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3])).length;
+  const bx = box.map(p => p[0]), by = box.map(p => p[1]), vx = Math.min(...bx) - 6, vy = Math.min(...by) - 6, vw = Math.max(...bx) - vx + 6, vh = Math.max(...by) - vy + 6;
+  return `<svg class="agfig" viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" width="${Math.round(vw)}" role="img" aria-label="${esc(aria || '')}">${out.join('')}</svg>`;
+}
+const AG_NOTE = 'Not drawn accurately', AG_FAR = 'This diagram was drawn far from true size. Work from the facts, not the look.';
+
+/* Angles at a point: rays from the centre in the directions given, with an arc between each ray and the next.
+   parts are the true angles, anticlockwise from direction 0; labs the label for each ('65°', a letter, 'R' for a square corner, '' for none). */
+function agFan(parts, labs, o = {}) {
+  const {d, far} = agDistort(parts, ...(o.dist || [0, 0])), dirs = [0];
+  d.forEach(x => dirs.push(dirs[dirs.length - 1] + x));
+  const O = [0, 0], el = dirs.map(a => ({t: 'seg', a: O, b: agP(a)}));
+  parts.forEach((_, i) => { if (labs[i]) el.push({t: 'arc', c: O, a1: dirs[i], a2: dirs[i + 1], lab: labs[i] === 'R' ? '' : labs[i], right: labs[i] === 'R'}); });
+  return {el, rot: o.rot || 0, mir: !!o.mir, note: AG_NOTE, far};
+}
+
+/* A triangle from its true angles at A (bottom left), B (bottom right) and C. drawn: the drawn angles at A and B (from a distortion).
+   labs: labels at A, B, C. ticks: pairs of vertices with equal sides. */
+function agTri(drawn, labs, o = {}) {
+  const [a, b] = drawn, A = [0, 0], B = [1, 0], t = Math.sin(agR(b)) / Math.sin(agR(a + b)), C = agP(a, t), V = {A, B, C};
+  const el = [{t: 'seg', a: A, b: B}, {t: 'seg', a: B, b: C}, {t: 'seg', a: C, b: A}];
+  const at = (v, p, q, lab) => { if (!lab) return; let a1 = agDir(v, p), a2 = agDir(v, q); if (((a2 - a1) % 360 + 360) % 360 > 180) [a1, a2] = [a2, a1]; el.push({t: 'arc', c: v, a1, a2, lab: lab === 'R' ? '' : lab, right: lab === 'R'}); };
+  at(A, B, C, labs[0]); at(B, C, A, labs[1]); at(C, A, B, labs[2]);
+  (o.ticks || []).forEach(([p, q]) => el.push({t: 'tick', a: V[p], b: V[q], n: 1}));
+  return {el, rot: o.rot || 0, mir: !!o.mir, note: AG_NOTE, far: !!o.far};
+}
+
+/* Two parallel lines crossed by a third. Angles are named by line (T top, B bottom) and position: ur (above the line, right of the
+   crossing line), ul, ll, lr. ur and ll are the crossing angle t; ul and lr are 180° − t. labs: {Tur: '65°', Bll: 'x'}. */
+const AG_POS = ['ur', 'ul', 'll', 'lr'];
+const agParVal = (t, p) => p.endsWith('ur') || p.endsWith('ll') ? t : 180 - t;
+const AG_PAR_EDGES = (() => { const e = [];
+  ['T', 'B'].forEach(L => { AG_POS.forEach((p, i) => e.push([L + p, L + AG_POS[(i + 1) % 4], 'line'])); e.push([L + 'ur', L + 'll', 'vo'], [L + 'ul', L + 'lr', 'vo']); });
+  AG_POS.forEach(p => e.push(['T' + p, 'B' + p, 'corr']));
+  e.push(['Tll', 'Bur', 'alt'], ['Tlr', 'Bul', 'alt'], ['Tll', 'Bul', 'coint'], ['Tlr', 'Bur', 'coint']);
+  return e; })();
+function agPar(td, labs, o = {}) {
+  const cx = Math.cos(agR(td)) / Math.sin(agR(td)), Bp = [0, 0], Tp = [cx, 1], xa = Math.min(0, cx) - .85, xb = Math.max(0, cx) + .85, u = agP(td);
+  const el = [{t: 'seg', a: [xa, 0], b: [xb, 0]}, {t: 'seg', a: [xa, 1], b: [xb, 1]}, {t: 'seg', a: [-.8 * u[0], -.8 * u[1]], b: [cx + .8 * u[0], 1 + .8 * u[1]]},
+    {t: 'par', a: [xa, 0], b: [xb, 0], n: 1, at: .86}, {t: 'par', a: [xa, 1], b: [xb, 1], n: 1, at: .86}];
+  const span = {ur: [0, td], ul: [td, 180], ll: [180, 180 + td], lr: [180 + td, 360]};
+  Object.entries(labs).forEach(([k, lab]) => { if (lab) el.push({t: 'arc', c: k[0] === 'T' ? Tp : Bp, a1: span[k.slice(1)][0], a2: span[k.slice(1)][1], lab, bare: !!o.bare, r: o.bare ? 8 : 0}); });
+  return {el, rot: o.rot || 0, mir: !!o.mir, note: AG_NOTE, far: !!o.far};
+}
+// Model working from a route: one line per step, naming the fact.
+function agSteps(route, start, val, L, from) {
+  let v = start; const out = [];
+  route.path.forEach(([pos, f], i) => {
+    const nv = val(pos), last = i === route.path.length - 1, sum = ['line', 'coint'].includes(f);
+    out.push(`${AG_FACT[f]}: ${last ? L + ' = ' : 'the next angle is '}${sum ? `180° − ${v}° = ${nv}°` : nv + '°'}.`);
+    v = nv;
+  });
+  return out;
+}
+
+// AN2 Angles on a straight line. Types: two angles (60%), three (25%), a right angle split in two (15%). Drawn true size.
+function agLineQ(type, o = {}) {
+  const L = o.L || agLet(), rot = o.rot ?? pick([0, 0, 0, 180, ri(-35, 35)]);
+  if (type === 'two') {
+    const g = o.g ?? agPickA(20, 160), x = 180 - g, left = o.left ?? Math.random() < .5, parts = left ? [g, x] : [x, g], labs = left ? [g + '°', L] : [L, g + '°'];
+    return q(agFind(L), x, {suf: '°', L, fig: agFan(parts, labs, {rot}), qw: `A straight line is split into two angles, ${g}° and ${L}. ${agFind(L)}`, show: ['Angles on a straight line add up to 180°.', `${L} = 180° − ${g}° = ${x}°`]});
+  }
+  if (type === 'three') {
+    let g1, g2; if (o.gs) [g1, g2] = o.gs; else do { g1 = agPickA(20, 120); g2 = agPickA(20, 120); } while (g1 + g2 > 160 || g1 === g2);
+    const x = 180 - g1 - g2, i = o.i ?? ri(0, 2), vals = [g1, g2]; vals.splice(i, 0, x);
+    const labs = vals.map((v, j) => j === i ? L : v === 90 ? 'R' : v + '°');
+    const gTxt = `${g1}°, ${g2}°`;
+    return q(agFind(L), x, {suf: '°', L, fig: agFan(vals, labs, {rot}), qw: `A straight line is split into three angles: ${gTxt} and ${L}. ${agFind(L)}`, show: ['Angles on a straight line add up to 180°.', `${L} = 180° − ${g1}° − ${g2}° = ${x}°`]});
+  }
+  const g = o.g ?? agPickA(15, 75), x = 90 - g, first = Math.random() < .5, parts = first ? [g, x, 90] : [x, g, 90], labs = first ? [g + '°', L, 'R'] : [L, g + '°', 'R'];
+  return q(agFind(L), x, {suf: '°', L, fig: agFan(parts, labs, {rot, mir: Math.random() < .5}), qw: `Two angles, ${g}° and ${L}, make a right angle. ${agFind(L)}`, show: ['The square corner shows a right angle, so the two angles add up to 90°.', `${L} = 90° − ${g}° = ${x}°`]});
+}
+sk('AN2', 'GA', 'Angles on a straight line', 'Angles on a straight line add up to 180°. If one angle is 125°, the other is 180° − 125° = 55°. A square corner is 90°, so two angles that make a right angle add up to 90°.',
+  () => { const r = Math.random(); return agLineQ(r < .6 ? 'two' : r < .85 ? 'three' : 'right'); },
+  {pl: false, chain: () => { const g = pick([110, 120, 140]), a = pick([30, 40, 50]), o = {L: 'x', rot: 0};
+    return [agLineQ('two', {...o, g, left: false}), agLineQ('two', {...o, g: g + 10, left: false}), agLineQ('two', {...o, g: g + 10, left: true}), agLineQ('three', {...o, gs: [a, 90], i: 2})]; }});
+
+// AN8 Isosceles and equilateral triangles (gate). The top angle (between the equal sides) or a base angle given. A third of diagrams are distorted, by up to 20°.
+function agIsoQ(type, o = {}) {
+  const L = o.L || agLet(), rot = o.rot ?? (Math.random() < .5 ? ri(0, 359) : pick([0, 0, 180, ri(-25, 25)]));
+  if (type === 'eq') return q(`All three sides are equal. ${agFind(L)}`, 60, {suf: '°', L, fig: agTri([60, 60], [L, '', ''], {rot, ticks: [['A', 'B'], ['B', 'C'], ['C', 'A']]}), qw: `A triangle has three equal sides. ${L} is one of its angles. ${agFind(L)}`, show: ['An equilateral triangle has three equal angles.', `${L} = 180° ÷ 3 = 60°`]});
+  let b; if (o.b) b = o.b; else do { b = ri(20, 80); } while (b === 60 || Math.abs(180 - 2 * b - 90) < 6);
+  const top = 180 - 2 * b, rot2 = top > 100 && o.rot == null ? pick([0, 180, ri(-30, 30), 180 + ri(-30, 30)]) : rot, dist = o.dist ?? [1 / 3, 20], bOk = d => agBandOk(b, (180 - d[0]) / 2);
+  const {d, far} = agDistort([top, 180 - top], ...dist, bOk), bd = (180 - d[0]) / 2, side = Math.random() < .5;
+  const labsAt = (gv, xv) => type === 'top' ? (side ? [xv, '', gv] : ['', xv, gv]) : (side ? [gv, '', xv] : ['', gv, xv]);
+  const fig = agTri([bd, bd], labsAt(type === 'top' ? top + '°' : b + '°', L), {rot: rot2, far, ticks: [['C', 'A'], ['C', 'B']]});
+  const why = agWhy(['iso', 'tri', 'line', 'vo'], [['iso', 'tri']], 'after');
+  if (type === 'top') return q(`The dashes show equal sides. ${agFind(L)}`, b, {suf: '°', L, fig, why, qw: `An isosceles triangle: the angle between the two equal sides is ${top}°. ${L} is one of the other two angles. ${agFind(L)}`,
+    show: ['Base angles of an isosceles triangle are equal.', 'Angles in a triangle add up to 180°.', `${L} = (180° − ${top}°) ÷ 2 = ${b}°`], notes: {[2 * b]: "That's both base angles together. Halve it."}});
+  return q(`The dashes show equal sides. ${agFind(L)}`, top, {suf: '°', L, fig, why, qw: `An isosceles triangle: one of the two equal base angles is ${b}°. ${L} is the angle between the two equal sides. ${agFind(L)}`,
+    show: ['Base angles of an isosceles triangle are equal, so the other base angle is also ' + b + '°.', 'Angles in a triangle add up to 180°.', `${L} = 180° − ${b}° − ${b}° = ${top}°`], notes: {[180 - b]: 'That uses only one base angle. The two base angles are equal, so take away both.'}});
+}
+// A book question asking for the reasons too (self-marked against the model answer).
+const agReasonQ = (Q, why) => q(Q.q + ' Give a reason for each step.', `${Q.L} = ${Q.a}°. ${why}`, {fig: Q.fig, qw: Q.qw + ' Give a reason for each step.', self: true});
+sk('AN8', 'GA', 'Isosceles and equilateral triangles', 'An isosceles triangle has two equal sides, marked with dashes. The two angles at the bottom of those sides (the base angles) are equal. If the top angle is 40°, the other two share 140°, so each is 70°. An equilateral triangle has all three sides equal, so every angle is 60°.',
+  () => { const r = Math.random(); return agIsoQ(r < .45 ? 'top' : r < .9 ? 'base' : 'eq'); },
+  {chain: () => { const s = pick([30, 40]), o = {L: 'x', rot: 0, dist: [0, 0]};
+    return [agIsoQ('top', {...o, b: (180 - s) / 2}), agIsoQ('top', {...o, b: (160 - s) / 2}), agIsoQ('top', {...o, b: (140 - s) / 2}), agIsoQ('base', {...o, b: s + 40})]; },
+   book: () => { const Q = agIsoQ(Math.random() < .5 ? 'top' : 'base'); return Math.random() < .25 ? agReasonQ(Q, 'Base angles of an isosceles triangle are equal, and angles in a triangle add up to 180°.') : Q; }});
+
+// AN11 Parallel lines: corresponding and alternate angles. Corresponding (40%), alternate (40%), one of them and another fact (20%). Half of diagrams distorted.
+const AG11_FACTS = ['corr', 'alt', 'vo', 'line'];
+function agParQ(type, o = {}) {
+  const L = o.L || agLet(), rot = o.rot ?? pick([0, 0, ri(-30, 30), ri(0, 179)]), edges = AG_PAR_EDGES.filter(e => AG11_FACTS.includes(e[2]));
+  let from, to, rt;
+  for (let k = 0; k < 50; k++) {
+    from = o.from || (type === 'alt' ? pick(['Tll', 'Tlr', 'Bul', 'Bur']) : pick(['T', 'B']) + pick(AG_POS));
+    to = o.to || (type === 'corr' ? (from[0] === 'T' ? 'B' : 'T') + from.slice(1) : type === 'alt' ? {Tll: 'Bur', Bur: 'Tll', Tlr: 'Bul', Bul: 'Tlr'}[from] : pick(['T', 'B']) + pick(AG_POS));
+    rt = agRoutes(edges, from, to);
+    if (type !== 'two' || (rt.n === 2 && rt.sets.every(s => s.length === 2))) break;
+  }
+  let g = o.g; if (!g) do { g = agPickA(35, 145); } while (Math.abs(g - 90) < 10);
+  const t = from.endsWith('ur') || from.endsWith('ll') ? g : 180 - g, x = agParVal(t, to), val = p => agParVal(t, p);
+  const {d, far} = agDistort([t, 180 - t], ...(o.dist || [.5, 50]), d => d[0] >= 32 && d[0] <= 148), fig = agPar(d[0], {[from]: g + '°', [to]: L}, {rot, far});
+  const why = agWhy(AG11_FACTS, rt.sets, 'with');
+  return q(`The arrows show parallel lines. ${agFind(L)}`, x, {suf: '°', L, fig, why, qw: `Two parallel lines are crossed by a third line. One angle is ${g}°. ${agFind(L)}`, show: agSteps(rt, g, val, L)});
+}
+sk('AN11', 'GA', 'Parallel lines: corresponding and alternate angles', 'Parallel lines are marked with arrows. A line crossing them makes equal angles in matching positions (corresponding, an F shape) and equal angles on opposite sides between the lines (alternate, a Z shape). Both are equal: if one is 65°, so is the other.',
+  () => { const r = Math.random(); return agParQ(r < .4 ? 'corr' : r < .8 ? 'alt' : 'two'); },
+  {pl: false, chain: () => { const g = pick([55, 60, 65, 70]), o = {L: 'x', rot: 0, dist: [0, 0], g, from: 'Bur'};
+    const all = {Tur: 'a', Tul: 'b', Tll: 'c', Tlr: 'd', Bul: 'e', Bll: 'f', Blr: 'g'}, h = g + 5;
+    return [agParQ('corr', {...o, to: 'Tur'}), agParQ('alt', {...o, to: 'Tll'}), agParQ('two', {...o, to: 'Tlr'}),
+      q('The arrows show parallel lines. Work out every angle marked with a letter. Give a reason for each.', `a = ${h}° (corresponding), b = ${180 - h}° (corresponding with e), c = ${h}° (alternate), d = ${180 - h}° (alternate with e), e = ${180 - h}° (straight line), f = ${h}° (vertically opposite), g = ${180 - h}° (straight line)`,
+        {self: true, fig: agPar(h, {Bur: h + '°', ...all}, {bare: true}), qw: `Two parallel lines are crossed by a third line, making eight angles. One is ${h}°. Work out the other seven and give a reason for each.`})]; },
+   book: () => { const Q = agParQ(pick(['corr', 'alt', 'alt', 'two'])); return Math.random() < .25 ? agReasonQ(Q, Q.show.map(s => s.split(':')[0]).join(', then ') + '.') : Q; }});
+
+/* ---- Angles build 2 (18 Nov 2026): AN1, AN3, AN4, AN5, AN6, AN7, AN9. ---- */
+const AG_ACC = 'Drawn accurately';
+// Makes another question when a diagram's labels would overlap (very flat shapes), so every diagram the student sees is clear.
+const agClean = f => (...a) => { let Q; for (let k = 0; k < 12; k++) { Q = f(...a); if (!Q.fig) return Q; agDraw(Q.fig, ''); if (!agDraw.clash) return Q; } return Q; };
+const ag5 = (lo, hi) => Math.random() < .7 ? 5 * ri(Math.ceil(lo / 5), Math.floor(hi / 5)) : ri(lo, hi);
+// A polygon from its corners, anticlockwise: arcs inside each labelled corner, reflex ones too. labs: one per corner.
+function agPoly(pts, labs, o = {}) {
+  const n = pts.length, el = pts.map((p, i) => ({t: 'seg', a: p, b: pts[(i + 1) % n]}));
+  pts.forEach((v, i) => { const lab = labs[i]; if (!lab) return; el.push({t: 'arc', c: v, a1: agDir(v, pts[(i + 1) % n]), a2: agDir(v, pts[(i + n - 1) % n]), lab: lab === 'R' ? '' : lab, right: lab === 'R'}); });
+  (o.extra || []).forEach(e => el.push(e));
+  return {el, rot: o.rot || 0, mir: !!o.mir, note: AG_NOTE, far: !!o.far};
+}
+// The corners of a quadrilateral with these interior angles (anticlockwise from the bottom left), or null if it can't be drawn simply.
+function agQuadPts(ang) {
+  const [a, b, c] = ang, phi = 360 - b - c, u1 = agP(180 - b), u2 = agP(phi);
+  for (let k = 0; k < 40; k++) {
+    const pl = .45 + Math.random() * .7, rhs = [pl * Math.cos(agR(a)) - 1, pl * Math.sin(agR(a))];
+    const det = u1[0] * u2[1] - u2[0] * u1[1]; if (Math.abs(det) < 1e-6) continue;
+    const qq = (rhs[0] * u2[1] - u2[0] * rhs[1]) / det, t = (u1[0] * rhs[1] - rhs[0] * u1[1]) / det;
+    if (qq < .35 || t < .3 || qq > 1.6 || t > 1.8) continue;
+    const P = [[0, 0], [1, 0], [1 + qq * u1[0], qq * u1[1]], agP(a, pl)];
+    const X = (p, q, r, s) => { const d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0]); if (Math.abs(d) < 1e-9) return false; const ta = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d, tb = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d; return ta > 0 && ta < 1 && tb > 0 && tb < 1; };
+    if (X(P[0], P[1], P[2], P[3]) || X(P[1], P[2], P[3], P[0])) continue;
+    return P;
+  }
+  return null;
+}
+
+// AN1 Estimating and naming angles. Drawn accurately, the one level where the picture is the information.
+function agOne(a, L, o = {}) {
+  const r0 = o.r0 ?? ri(0, 359), O = [0, 0];
+  const el = [{t: 'seg', a: O, b: agP(r0)}, {t: 'seg', a: O, b: agP(r0 + a)}, {t: 'arc', c: O, a1: r0, a2: r0 + a, lab: a === 90 ? '' : L, right: a === 90}];
+  return {el, rot: 0, note: AG_ACC, far: false};
+}
+const AG_TYPES = ['Acute', 'Right angle', 'Obtuse', 'Reflex'];
+const agType = a => a < 90 ? 'Acute' : a === 90 ? 'Right angle' : a < 180 ? 'Obtuse' : 'Reflex';
+function agEstQ(o = {}) {
+  let a = o.a; if (!a) do { a = Math.random() < .25 ? ri(190, 350) : ri(10, 170); } while ([90, 180, 270].some(x => Math.abs(a - x) < 6));
+  const L = o.L || agLet();
+  return q(`Estimate the size of angle ${L}.`, a, {suf: '°', near: 15, close: 30, L, fig: agOne(a, L, o), qw: `Estimate the size of the angle marked ${L} in the diagram.`});
+}
+function agTypeQ() {
+  const a = Math.random() < .15 ? 90 : Math.random() < .3 ? ri(195, 345) : ri(15, 165), L = agLet();
+  if ([90, 180].some(x => a !== 90 && Math.abs(a - x) < 8)) return agTypeQ();
+  return q(`What type of angle is ${a === 90 ? 'this' : L}?`, agType(a), {kind: 'choice', opts: AG_TYPES, fig: agOne(a, L), qw: 'What type of angle is shown in the diagram?'});
+}
+sk('AN1', 'GA', 'Estimating and naming angles', 'Compare with the angles you know. A right angle is a square corner, 90°. A straight line is 180°. Half a right angle is 45°. An angle a bit more than a right angle might be about 110°. Acute is less than 90°, obtuse is between 90° and 180°, reflex is more than 180°.',
+  () => Math.random() < .6 ? agEstQ() : agTypeQ(),
+  {pl: false, chain: () => { const r0 = ri(0, 359), o = {L: 'x', r0}; return [agEstQ({...o, a: 40}), agEstQ({...o, a: 80}), agEstQ({...o, a: 140}), agEstQ({...o, a: 220})]; },
+   book: () => { if (Math.random() < .4) { const Q = agTypeQ(); return q(`${Q.q.replace('?', '')}: acute, a right angle, obtuse or reflex?`, Q.a, {fig: Q.fig, qw: Q.qw, self: true}); }
+     const Q = agEstQ(); return q(Q.q, `About ${Q.a}° (anything from ${Q.a - 15}° to ${Q.a + 15}° is a good estimate)`, {fig: Q.fig, qw: Q.qw, self: true}); }});
+
+// AN3 Angles round a point. Three angles (50%), four (30%, one may be a square corner), two with one reflex (20%). True size.
+function agPointQ(type, o = {}) {
+  const L = o.L || agLet(), rot = o.rot ?? ri(0, 359);
+  let gs;
+  if (o.gs) gs = o.gs;
+  else if (type === 'three') do { gs = [ag5(40, 170), ag5(40, 170)]; } while (360 - gs[0] - gs[1] < 40 || 360 - gs[0] - gs[1] > 200 || gs.includes(180));
+  else if (type === 'four') do { gs = [Math.random() < .5 ? 90 : ag5(40, 130), ag5(40, 130), ag5(40, 130)]; } while (360 - gs.reduce((a, b) => a + b) < 35 || 360 - gs.reduce((a, b) => a + b) > 150);
+  else gs = [ag5(200, 320)];
+  const x = 360 - gs.reduce((a, b) => a + b, 0), vals = gs.slice(), i = o.i ?? ri(0, gs.length); vals.splice(i, 0, x);
+  const labs = vals.map((v, j) => j === i ? L : v === 90 ? 'R' : v + '°');
+  const gTxt = gs.map(v => v + '°').join(', ');
+  return q(agFind(L), x, {suf: '°', L, fig: agFan(vals, labs, {rot}), qw: `Angles round a point: ${gTxt} and ${L}. ${agFind(L)}`, show: ['Angles round a point add up to 360°.', `${L} = 360° − ${gs.map(v => v + '°').join(' − ')} = ${x}°`]});
+}
+sk('AN3', 'GA', 'Angles round a point', 'Angles round a point add up to 360°, a full turn. If three angles are 100°, 120° and x, then x = 360° − 220° = 140°.',
+  () => { const r = Math.random(); return agPointQ(r < .5 ? 'three' : r < .8 ? 'four' : 'two'); },
+  {pl: false, chain: () => { const o = {L: 'x', rot: 0}; return [agPointQ('three', {...o, gs: [100, 120], i: 2}), agPointQ('three', {...o, gs: [100, 130], i: 2}), agPointQ('four', {...o, L: 'y', gs: [100, 130, 90], i: 2}), agPointQ('two', {...o, L: 'z', gs: [250], i: 1})]; }});
+
+// AN4 Crossing lines: vertically opposite angles (gate). Opposite (40%), next to (40%), three lines through a point (20%). Reason after the answer.
+function agCrossQ(type, o = {}) {
+  const L = o.L || agLet(), rot = o.rot ?? ri(0, 179);
+  if (type === 'three') {
+    let p, qv; do { p = ag5(30, 100); qv = ag5(30, 100); } while (180 - p - qv < 30);
+    const r = 180 - p - qv, labs = [p + '°', qv + '°', '', '', '', L];
+    return q(agFind(L), r, {suf: '°', L, fig: agFan([p, qv, r, p, qv, r], labs, {rot}), qw: `Three straight lines cross at a point, making angles of ${p}° and ${qv}° next to each other. ${L} is opposite the angle next to them. ${agFind(L)}`,
+      why: agWhy(['vo', 'line', 'point', 'tri'], [['line', 'vo']], 'after'), show: ['Angles on a straight line add up to 180°: the third angle on the line is 180° − ' + p + '° − ' + qv + '° = ' + r + '°.', `Vertically opposite angles are equal: ${L} = ${r}°.`]});
+  }
+  let g = o.g; if (!g) g = agPickA(30, 150);
+  const i = o.i ?? ri(0, 3), j = type === 'opp' ? (i + 2) % 4 : (i + pick([1, 3])) % 4, t = i % 2 ? 180 - g : g, parts = [t, 180 - t, t, 180 - t], x = parts[j];
+  const labs = ['', '', '', '']; labs[i] = g + '°'; labs[j] = L;
+  const f = type === 'opp' ? 'vo' : 'line';
+  return q(agFind(L), x, {suf: '°', L, fig: agFan(parts, labs, {rot}), qw: `Two straight lines cross. One angle is ${g}°. ${L} is ${type === 'opp' ? 'opposite it' : 'next to it'}. ${agFind(L)}`,
+    why: agWhy(['vo', 'line', 'point'], [[f]], 'after'), show: [f === 'vo' ? `Vertically opposite angles are equal: ${L} = ${g}°.` : `Angles on a straight line add up to 180°: ${L} = 180° − ${g}° = ${x}°.`]});
+}
+sk('AN4', 'GA', 'Crossing lines: vertically opposite angles', 'Where two straight lines cross, opposite angles are equal: they are called vertically opposite. The angles next to each other are on a straight line, so they add to 180°. If one angle is 70°, the opposite one is 70° and the other two are 110°.',
+  () => { const r = Math.random(); return agCrossQ(r < .4 ? 'opp' : r < .8 ? 'next' : 'three'); },
+  {chain: () => { const g = pick([65, 70, 75]), o = {L: 'x', rot: 20, g, i: 0}, h = g - 5;
+    return [agCrossQ('opp', o), agCrossQ('next', {...o, i: 0}), q(agFind('x'), 180 - g, {suf: '°', L: 'x', fig: agFan([g, 180 - g, g, 180 - g], [g + '°', '', '', 'x'], {rot: 20}), qw: `Two straight lines cross. One angle is ${g}°. x is diagonally across from the angle next to it. ${agFind('x')}`}),
+      q('Work out all three missing angles. Give a reason for each.', `a = ${180 - h}° (angles on a straight line), b = ${h}° (vertically opposite), c = ${180 - h}° (vertically opposite to a)`, {self: true, fig: agFan([h, 180 - h, h, 180 - h], [h + '°', 'a', 'b', 'c'], {rot: 20}), qw: `Two straight lines cross. One angle is ${h}°. Work out the other three and give a reason for each.`})]; },
+   book: () => { const Q = agCrossQ(pick(['opp', 'next', 'next', 'three'])); return Math.random() < .25 ? agReasonQ(Q, Q.show.map(s => s.split(':')[0]).join(', then ') + '.') : Q; }});
+
+// AN5 Compass directions and turns. Drawn accurately, north always up.
+const AG_PTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const AG_PNAME = {N: 'north', E: 'east', S: 'south', W: 'west'};
+function agRose(arrows) {      // a compass with arrows on the bearings given
+  const O = [0, 0], el = [];
+  ['N', 'E', 'S', 'W'].forEach((d, i) => { const th = 90 - 90 * i; el.push({t: 'seg', a: O, b: agP(th, 1), thin: true}, {t: 'txt', p: agP(th, 1.14), s: d}); });
+  arrows.forEach(b => { const e = agP(90 - b, .8); el.push({t: 'seg', a: O, b: e}, {t: 'par', a: O, b: e, n: 1, at: .97}); });
+  return {el, rot: 0, note: AG_ACC, far: false};
+}
+const agPtB = p => AG_PTS.indexOf(p) * 22.5;
+function agCompassQ(type, o = {}) {
+  if (type === 'est') {
+    const sixteen = o.sixteen ?? Math.random() < 1 / 3, step = sixteen ? 1 : 2, i = step * ri(0, 16 / step - 1), b = i * 22.5 + (Math.random() * 2 - 1) * (sixteen ? 5 : 8);
+    const opts = [-step, 0, step].map(k => AG_PTS[(i + k + 16) % 16]);
+    return q('Which direction is the arrow closest to?', AG_PTS[i], {kind: 'choice', opts, fig: agRose([b]), qw: 'An arrow is drawn on a compass. Which direction is it closest to?'});
+  }
+  if (type === 'turn') {
+    const s = pick(['N', 'E', 'S', 'W', 'NE', 'SE', 'SW', 'NW']), t = pick([90, 90, 180, 270, 45, 135]), cw = Math.random() < .5, who = nm();
+    const end = AG_PTS[((agPtB(s) + (cw ? t : -t)) / 22.5 % 16 + 16) % 16], wrong = AG_PTS[((agPtB(s) + (cw ? -t : t)) / 22.5 % 16 + 16) % 16];
+    const others = AG_PTS.filter((p, k) => k % 2 === 0 && p !== end && p !== wrong && p !== s), opts = shuf([end, wrong === end ? pick(others) : wrong, pick(others)]);
+    return q(`${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`, end, {kind: 'choice', opts: [...new Set(opts)].length === 3 ? opts : shuf([end, ...others.slice(0, 2)]), fig: agRose([agPtB(s)]), qw: `${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`});
+  }
+  let a, b; do { a = pick(AG_PTS.filter((p, k) => k % 2 === 0)); b = pick(AG_PTS.filter((p, k) => k % 2 === 0)); } while (a === b);
+  if (o.a) [a, b] = [o.a, o.b];
+  const cwq = o.cw ?? Math.random() < .4, d = ((agPtB(b) - agPtB(a)) % 360 + 360) % 360, x = cwq ? d : Math.min(d, 360 - d);
+  return q(cwq ? `How many degrees is a clockwise turn from ${a} to ${b}?` : `What is the smaller angle between ${a} and ${b}?`, x, {suf: '°', fig: agRose([agPtB(a), agPtB(b)]), qw: cwq ? `A clockwise turn from ${a} to ${b}: how many degrees?` : `What is the smaller angle between the directions ${a} and ${b}?`,
+    show: [`From one direction to the next of the eight (N, NE, E…) is 45°.`, `${cwq ? 'Clockwise from' : 'From'} ${a} to ${b} is ${x / 45} steps: ${x / 45} × 45° = ${x}°.`]});
+}
+sk('AN5', 'GA', 'Compass directions and turns', 'The four main directions are N, E, S and W, clockwise. Halfway between them are NE, SE, SW and NW. Between those are NNE, ENE and so on: NNW is between N and NW. From one direction to the next main direction is a quarter turn, 90°. N to NE is 45°.',
+  () => { const r = Math.random(); return agCompassQ(r < .4 ? 'est' : r < .7 ? 'turn' : 'between'); },
+  {pl: false, chain: () => [['E'], ['SE'], ['S'], ['SW']].map(([b]) => agCompassQ('between', {a: 'N', b, cw: true})),
+   book: () => { const Q = agCompassQ(pick(['est', 'turn', 'between', 'between'])); return Q.kind === 'choice' ? q(`${Q.q} (${Q.opts.join(', ')})`, Q.a, {fig: Q.fig, qw: Q.qw, self: true}) : Q; }});
+
+// AN6 Three-figure bearings (gate). The clockwise angle given (35%), the angle anticlockwise from north (35%), the angle from south, east or west (30%).
+// Where to write A: the direction from A furthest from B's line, north and the reference line.
+const agAway = (th, ref) => { const used = [th, 90, ...(ref ? [90 - {S: 180, E: 90, W: 270}[ref]] : [])]; let best = 0, bd = -1; for (let a = 0; a < 360; a += 15) { const d = Math.min(...used.map(u => Math.abs(((a - u) % 360 + 540) % 360 - 180))); if (d > bd) { bd = d; best = a; } } return agP(best, .17); };
+const agB3 = b => String(Math.round(b)).padStart(3, '0');
+function agBearQ(type, o = {}) {
+  let b, g, ref = null, arc;
+  if (type === 'cw') { g = o.g ?? (Math.random() < .5 ? ri(15, 99) : ri(100, 175)); b = g; arc = [90 - b, 90]; }
+  else if (type === 'acw') { g = o.g ?? ri(15, 165); b = 360 - g; arc = [90, 90 + g]; }
+  else {
+    g = ri(15, 75); const k = pick(['S-W', 'S-E', 'E-S', 'E-N', 'W-N', 'W-S']), base = {S: 180, E: 90, W: 270}[k[0]], tw = k[2];
+    const sign = (base + 90) % 360 === {N: 0, E: 90, S: 180, W: 270}[tw] || (base === 270 && tw === 'N') ? 1 : -1;
+    b = (base + sign * g + 360) % 360; ref = k[0];
+    const rm = 90 - base, bm = 90 - b; arc = sign > 0 ? [bm, rm] : [rm, bm];      // clockwise in bearings is anticlockwise reversed in maths angles
+  }
+  const A = [0, 0], th = 90 - b, B = agP(th, 1);
+  const el = [{t: 'seg', a: A, b: [0, .85]}, {t: 'par', a: A, b: [0, .85], n: 1, at: .97}, {t: 'txt', p: [0, 1.0], s: 'N'}, {t: 'seg', a: A, b: B}, {t: 'txt', p: agP(th, 1.13), s: 'B'}, {t: 'txt', p: agAway(th, ref), s: 'A'},
+    {t: 'arc', c: A, a1: arc[0], a2: arc[1], lab: g + '°'}];
+  if (ref) { const rm = 90 - {S: 180, E: 90, W: 270}[ref]; el.push({t: 'seg', a: A, b: agP(rm, .7)}, {t: 'txt', p: agP(rm, .84), s: ref}); }
+  const ans = agB3(b), how = type === 'cw' ? [`The angle is measured clockwise from north, so the bearing is ${g}°, written with three figures: ${ans}°.`]
+    : type === 'acw' ? [`The angle is ${g}° anticlockwise from north, so clockwise it is 360° − ${g}° = ${b}°.`] : [`${ref} is a bearing of ${agB3({S: 180, E: 90, W: 270}[ref])}°. B is ${g}° from it, so the bearing is ${b}°, written ${ans}°.`];
+  return q('Find the bearing of B from A.', ans, {suf: '°', form: 'bearing', fig: {el, rot: 0, note: AG_NOTE, far: false}, qw: type === 'cw' ? `B is ${g}° clockwise from north at A. Find the bearing of B from A.` : type === 'acw' ? `B is ${g}° anticlockwise from north at A. Find the bearing of B from A.` : `From A, B is ${g}° round from ${AG_PNAME[ref]}. Find the bearing of B from A.`, show: how});
+}
+sk('AN6', 'GA', 'Three-figure bearings', 'A bearing is an angle measured clockwise from north, written with three figures. East is 090°. A bearing of 70° is written 070°. To find the bearing of B from A, stand at A, face north and turn clockwise until you face B.',
+  () => { const r = Math.random(); return agClean(agBearQ)(r < .35 ? 'cw' : r < .7 ? 'acw' : 'ref'); },
+  {chain: () => [agBearQ('cw', {g: 70}), agBearQ('acw', {g: 70}), agBearQ('cw', {g: 110}), agBearQ('acw', {g: 110})]});
+
+// AN7 Angles in a triangle. Any (50%), right-angled (25%), obtuse (25%). A third of diagrams distorted, by up to 20°.
+function agTriQ(type, o = {}) {
+  const L = o.L || agLet(); let ang = o.ang;
+  if (!ang) do { ang = type === 'right' ? [90, ri(20, 70)] : type === 'obtuse' ? [ri(100, 140), ri(20, 50)] : [ri(35, 85), ri(35, 85)]; ang.push(180 - ang[0] - ang[1]); } while (ang[2] < 15 || ang.some(a => a !== 90 && Math.abs(a - 90) < 6) || (type === 'any' && ang[2] >= 90));
+  ang = o.ang ? ang : shuf(ang);
+  const xi = o.xi ?? pick([0, 1, 2].filter(i => ang[i] !== 90)), {d, far} = agDistort(ang, ...(o.dist || [1 / 3, 20])), labs = ang.map((a, i) => i === xi ? L : a === 90 ? 'R' : a + '°');
+  const gs = ang.filter((a, i) => i !== xi);
+  return q(agFind(L), ang[xi], {suf: '°', L, fig: agTri([d[0], d[1]], labs, {rot: o.rot ?? ri(0, 359), far}), qw: `A triangle has angles of ${gs.map(a => a + '°').join(' and ')}${gs.includes(90) ? ' (a right angle)' : ''}. ${L} is the third angle. ${agFind(L)}`,
+    show: ['Angles in a triangle add up to 180°.', `${L} = 180° − ${gs[0]}° − ${gs[1]}° = ${ang[xi]}°`]});
+}
+sk('AN7', 'GA', 'Angles in a triangle', 'The angles in a triangle add up to 180°. If two angles are 50° and 70°, the third is 180° − 120° = 60°.',
+  () => { const r = Math.random(); return agClean(agTriQ)(r < .5 ? 'any' : r < .75 ? 'right' : 'obtuse'); },
+  {pl: false, chain: () => [70, 80, 90, 100].map(b => agTriQ('any', {L: 'x', ang: [50, b, 130 - b], xi: 2, rot: 0, dist: [0, 0]})),
+   book: () => { const Q = agClean(agTriQ)(pick(['any', 'right', 'obtuse'])); return Math.random() < .25 ? agReasonQ(Q, 'Angles in a triangle add up to 180°.') : Q; }});
+
+// AN9 Angles in a quadrilateral. Three angles given (55%), with right angles (30%), an arrowhead with one reflex angle (15%). A third distorted, by up to 20°.
+function agQuadQ(type, o = {}) {
+  const L = o.L || agLet();
+  for (let k = 0; k < 60; k++) {
+    let ang = o.ang;
+    if (!ang) {
+      if (type === 'arrow') { const r = ag5(200, 250), a = ri(25, 55), b = ri(25, 55); ang = [a, b, 360 - r - a - b, r]; if (ang[2] < 20 || ang[2] > 80) continue; ang = [ang[0], ang[1], ang[3], ang[2]]; }
+      else if (type === 'right') { const two = Math.random() < .5; ang = two ? [90, 90, ri(55, 125)] : [90, ri(60, 130), ri(60, 130)]; ang.push(360 - ang.reduce((x, y) => x + y)); ang = shuf(ang); }
+      else { ang = [ri(60, 130), ri(60, 130), ri(60, 130)]; ang.push(360 - ang.reduce((x, y) => x + y)); ang = shuf(ang); }
+      if (ang.filter(a => a === 90).length > 2 || ang.some(a => a < 20 || (a !== 90 && Math.abs(a - 90) < 6) || (a > 175 && a < 185) || a >= 270)) continue;
+      if (type !== 'arrow' && ang.some(a => a >= 180)) continue;
+    }
+    const {d, far} = agDistort(ang, ...(o.dist || [1 / 3, 20])), P = agQuadPts(d); if (!P) continue;
+    const xi = o.xi ?? pick([0, 1, 2, 3].filter(i => ang[i] !== 90 && ang[i] < 180)), labs = ang.map((a, i) => i === xi ? L : a === 90 ? 'R' : a + '°'), gs = ang.filter((a, i) => i !== xi);
+    const fig = agPoly(P, labs, {rot: o.rot ?? ri(0, 359), mir: o.mir ?? Math.random() < .5, far, extra: o.diag ? [{t: 'seg', a: P[0], b: P[2]}] : []});
+    return q(agFind(L), ang[xi], {suf: '°', L, fig, qw: `A quadrilateral has angles of ${gs.map(a => a + '°').join(', ')} and ${L}. ${agFind(L)}`, show: ['Angles in a quadrilateral add up to 360°.', `${L} = 360° − ${gs.map(a => a + '°').join(' − ')} = ${ang[xi]}°`]});
+  }
+  return agQuadQ('any', {L, dist: [0, 0], ang: [80, 95, 110, 75]});
+}
+sk('AN9', 'GA', 'Angles in a quadrilateral', 'The angles in a quadrilateral add up to 360°, because it splits into two triangles. If three angles are 80°, 95° and 110°, the fourth is 360° − 285° = 75°.',
+  () => { const r = Math.random(); return agClean(agQuadQ)(r < .55 ? 'any' : r < .85 ? 'right' : 'arrow'); },
+  {pl: false, chain: () => { const o = {L: 'x', xi: 3, rot: 0, mir: false, dist: [0, 0]};
+    const D = agQuadQ('any', {...o, ang: [80, 95, 110, 75], diag: true});
+    return [agQuadQ('any', {...o, ang: [80, 95, 110, 75]}), agQuadQ('any', {...o, ang: [80, 95, 120, 65]}), agQuadQ('any', {...o, ang: [90, 90, 120, 60]}),
+      q('The diagonal splits the quadrilateral into two triangles. Use this to show that the angles of a quadrilateral add up to 360°.', 'Each triangle\'s angles add up to 180°, and together they make the four corners: 2 × 180° = 360°.', {self: true, fig: D.fig, qw: 'A quadrilateral with a diagonal drawn, splitting it into two triangles. Show that its angles add up to 360°.'})]; },
+   book: () => { const Q = agClean(agQuadQ)(pick(['any', 'right', 'arrow'])); return Math.random() < .25 ? agReasonQ(Q, 'Angles in a quadrilateral add up to 360°.') : Q; }});
+
+/* ---- Angles build 3 (18 Nov 2026): AN10, AN12, AN13, AN14, AN15 (stretch), AN16 (stretch). ---- */
+// A reason question's choices: the right facts and others to make up the number shown.
+const agOpts = (ok, n = 5) => [...new Set([...ok, ...shuf(['line', 'tri', 'vo', 'iso', 'quad', 'point', 'alt', 'corr'].filter(f => !ok.includes(f)))])].slice(0, n);
+/* A triangle A (bottom left), B (bottom right), C with extras for angle chases. ang: true angles at A, B, C. labs: inside labels at A, B, C.
+   o.extB: label for the outside angle at B (AB carried on past B); o.vo: label for the angle opposite C between AC and BC carried on past C;
+   o.iso: the triangle is isosceles with C the top (only the top angle is distorted); o.ticks. */
+function agTriFig(ang, labs, o = {}) {
+  let d, far;
+  if (o.iso) { const r = agDistort([ang[2], 180 - ang[2]], ...(o.dist || [0, 0]), x => agBandOk(ang[0], (180 - x[0]) / 2)); d = [(180 - r.d[0]) / 2, (180 - r.d[0]) / 2]; far = r.far; }
+  else { const r = agDistort(ang, ...(o.dist || [0, 0])); d = r.d; far = r.far; }
+  const f = agTri([d[0], d[1]], labs, {rot: o.rot ?? ri(-25, 25), far, ticks: o.ticks});
+  const t = Math.sin(agR(d[1])) / Math.sin(agR(d[0] + d[1])), C = agP(d[0], t), B = [1, 0];
+  if (o.extB) f.el.push({t: 'seg', a: B, b: [1.55, 0]}, {t: 'arc', c: B, a1: 0, a2: 180 - d[1], lab: o.extB});
+  if (o.extA) f.el.push({t: 'seg', a: [0, 0], b: [-.55, 0]});
+  if (o.vo) { const e1 = agP(d[0], .5, C), e2 = agP(180 - d[1], .5, C); f.el.push({t: 'seg', a: C, b: e1}, {t: 'seg', a: C, b: e2}, {t: 'arc', c: C, a1: d[0], a2: 180 - d[1], lab: o.vo}); }
+  return f;
+}
+const agWhyWith = ok => agWhy(agOpts(ok), [ok], 'with');
+
+// AN10 Two-step angle chases. Five layouts, each two facts; reasons with the answer. Half of diagrams distorted.
+function agChaseQ(type, o = {}) {
+  const L = o.L || agLet(), dist = o.dist || [.5, 30];
+  if (type === 'triout') {      // two inside angles, the outside angle at B: triangle, then straight line
+    const a = o.a ?? ri(30, 80), c = o.c ?? ri(30, 80), b = 180 - a - c; if (b < 25 || Math.abs(b - 90) < 6) return agChaseQ(type, o);
+    return q(agFind(L), 180 - b, {suf: '°', L, fig: agTriFig([a, b, c], [a + '°', '', c + '°'], {dist, extB: L, rot: o.rot}), why: agWhyWith(['tri', 'line']), qw: `A triangle has angles of ${a}° and ${c}°. The side through the third corner is carried on, making an outside angle ${L}. ${agFind(L)}`,
+      show: [`Angles in a triangle add up to 180°: the third angle is 180° − ${a}° − ${c}° = ${b}°.`, `Angles on a straight line add up to 180°: ${L} = 180° − ${b}° = ${180 - b}°.`]});
+  }
+  if (type === 'isoout') {      // the outside angle at a base corner, the other base angle: straight line, then isosceles
+    let bse; do { bse = ri(35, 80); } while (Math.abs(180 - 2 * bse - 90) < 6 || bse === 60);
+    const g = 180 - bse;
+    return q(`The dashes show equal sides. ${agFind(L)}`, bse, {suf: '°', L, fig: agTriFig([bse, bse, 180 - 2 * bse], [L, '', ''], {dist, iso: true, extB: g + '°', ticks: [['C', 'A'], ['C', 'B']], rot: o.rot}), why: agWhyWith(['line', 'iso']), qw: `An isosceles triangle has its base carried on past one corner, making an outside angle of ${g}°. ${L} is the other base angle. ${agFind(L)}`,
+      show: [`Angles on a straight line add up to 180°: the base angle next to ${g}° is ${bse}°.`, `Base angles of an isosceles triangle are equal: ${L} = ${bse}°.`]});
+  }
+  if (type === 'vo') {      // vertically opposite at the top, then the triangle
+    const g = ri(35, 80), h = ri(35, 80), x = 180 - g - h; if (x < 25 || Math.abs(x - 90) < 6 || Math.abs(g - 90) < 6) return agChaseQ(type, o);
+    return q(agFind(L), x, {suf: '°', L, fig: agTriFig([x, h, g], [L, h + '°', ''], {dist, vo: g + '°', rot: o.rot}), why: agWhyWith(['vo', 'tri']), qw: `Two sides of a triangle are carried on past their corner, making an angle of ${g}° opposite the triangle. Another angle of the triangle is ${h}°. ${agFind(L)}`,
+      show: [`Vertically opposite angles are equal: the triangle's top angle is ${g}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${g}° − ${h}° = ${x}°.`]});
+  }
+  if (type === 'lineout') {      // the outside angle at B, then the triangle
+    const b = ri(40, 130), a = ri(30, 75), c = 180 - a - b; if (c < 25 || [a, b, c].some(v => Math.abs(v - 90) < 6)) return agChaseQ(type, o);
+    return q(agFind(L), c, {suf: '°', L, fig: agTriFig([a, b, c], [a + '°', '', L], {dist, extB: (180 - b) + '°', rot: o.rot}), why: agWhyWith(['line', 'tri']), qw: `A triangle has one angle of ${a}°. The side through another corner is carried on, making an outside angle of ${180 - b}°. ${L} is the third angle. ${agFind(L)}`,
+      show: [`Angles on a straight line add up to 180°: the angle inside the triangle is 180° − ${180 - b}° = ${b}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${a}° − ${b}° = ${c}°.`]});
+  }
+  // quadout: three angles of a quadrilateral, the outside angle at B
+  for (let k = 0; k < 40; k++) {
+    const ang = [ri(65, 125), ri(65, 125), ri(65, 125)]; ang.splice(1, 0, 360 - ang.reduce((x, y) => x + y)); const b = ang[1];
+    if (b < 60 || b > 130 || ang.some(v => Math.abs(v - 90) < 6)) continue;
+    const {d, far} = agDistort(ang, ...dist), P = agQuadPts(d); if (!P) continue;
+    const fig = agPoly(P, [ang[0] + '°', '', ang[2] + '°', ang[3] + '°'], {rot: o.rot ?? ri(-20, 20), far, extra: [{t: 'seg', a: P[1], b: [1.55, 0]}, {t: 'arc', c: P[1], a1: 0, a2: agDir(P[1], P[2]), lab: L}]});
+    return q(agFind(L), 180 - b, {suf: '°', L, fig, why: agWhyWith(['quad', 'line']), qw: `A quadrilateral has angles of ${ang[0]}°, ${ang[2]}° and ${ang[3]}°. One side is carried on past the fourth corner, making an outside angle ${L}. ${agFind(L)}`,
+      show: [`Angles in a quadrilateral add up to 360°: the fourth angle is 360° − ${ang[0]}° − ${ang[2]}° − ${ang[3]}° = ${b}°.`, `Angles on a straight line add up to 180°: ${L} = 180° − ${b}° = ${180 - b}°.`]});
+  }
+  return agChaseQ('triout', o);
+}
+sk('AN10', 'GA', 'Two-step angle chases', 'Sometimes the angle you want needs another angle first. Find the angle you can, write it on the diagram, then use it. Say which fact you used at each step.',
+  () => agClean(agChaseQ)(pick(['triout', 'isoout', 'vo', 'lineout', 'quadout'])),
+  {pl: false, chain: () => { const o = {L: 'x', rot: 0, dist: [0, 0]};
+    const inside = q(agFind('x'), 75, {suf: '°', L: 'x', fig: agTriFig([65, 75, 40], ['65°', 'x', '40°'], {rot: 0}), qw: 'A triangle has angles of 65° and 40°. x is the third angle. ' + agFind('x')});
+    return [inside, agChaseQ('triout', {...o, a: 65, c: 40}), agChaseQ('triout', {...o, a: 65, c: 50}),
+      q('Work out x straight from 65° and 50°. What do you notice?', 'x = 115°, which is 65° + 50°: the outside angle of a triangle equals the two inside angles opposite it added together.', {self: true, fig: agTriFig([65, 65, 50], ['65°', '', '50°'], {rot: 0, extB: 'x'}), qw: 'A triangle has angles of 65° and 50°, and an outside angle x at the third corner. Work out x straight from 65° and 50°. What do you notice?'})]; },
+   book: () => { const Q = agClean(agChaseQ)(pick(['triout', 'isoout', 'vo', 'lineout', 'quadout'])); return Math.random() < .25 ? agReasonQ(Q, Q.show.map(s => s.split(':')[0]).join(', then ') + '.') : Q; }});
+
+// AN12 Parallel lines: co-interior angles (gate). Co-interior (50%), any of the three facts (50%); reasons with the answer.
+const AG12_FACTS = ['corr', 'alt', 'coint', 'line'];
+function agCoQ(type, o = {}) {
+  const L = o.L || agLet(), rot = o.rot ?? pick([0, 0, ri(-30, 30), ri(0, 179)]), edges = AG_PAR_EDGES.filter(e => AG12_FACTS.includes(e[2]) || e[2] === 'vo');
+  const from = o.from || (type === 'co' ? pick(['Tll', 'Tlr', 'Bul', 'Bur']) : pick(['T', 'B']) + pick(AG_POS));
+  const to = o.to || (type === 'co' ? {Tll: 'Bul', Bul: 'Tll', Tlr: 'Bur', Bur: 'Tlr'}[from] : pick(edges.filter(e => ['corr', 'alt', 'coint'].includes(e[2]) && (e[0] === from || e[1] === from)).map(e => e[0] === from ? e[1] : e[0])));
+  let g = o.g; if (!g) do { g = agPickA(35, 145); } while (Math.abs(g - 90) < 10);
+  const t = from.endsWith('ur') || from.endsWith('ll') ? g : 180 - g, x = agParVal(t, to), rt = agRoutes(edges, from, to);
+  const {d, far} = agDistort([t, 180 - t], ...(o.dist || [.5, 50]), d => d[0] >= 32 && d[0] <= 148);
+  return q(`The arrows show parallel lines. ${agFind(L)}`, x, {suf: '°', L, fig: agPar(d[0], {[from]: g + '°', [to]: L}, {rot, far}), why: agWhy(AG12_FACTS, rt.sets, 'with'),
+    qw: `Two parallel lines are crossed by a third line. One angle is ${g}°. ${agFind(L)}`, show: agSteps(rt, g, p => agParVal(t, p), L),
+    notes: x !== g && rt.sets.some(s => s.includes('coint')) ? {[g]: "Co-interior angles add up to 180°. They aren't equal."} : undefined});
+}
+sk('AN12', 'GA', 'Parallel lines: co-interior angles', "Between two parallel lines, on the same side of the crossing line, the two angles add up to 180°: they're co-interior (a C or U shape). If one is 65°, the other is 115°. They're not equal: that's the mistake to look for.",
+  () => agCoQ(Math.random() < .5 ? 'co' : 'one'),
+  {chain: () => { const o = {L: 'x', rot: 0, dist: [0, 0], from: 'Bur'}; return [agCoQ('co', {...o, g: 65, to: 'Tlr'}), agCoQ('co', {...o, g: 75, to: 'Tlr'}), agCoQ('one', {...o, g: 75, to: 'Tll'}), agCoQ('one', {...o, g: 75, to: 'Tur'})]; },
+   book: () => { const Q = agCoQ(Math.random() < .5 ? 'co' : 'one'); return Math.random() < .25 ? agReasonQ(Q, Q.show.map(s => s.split(':')[0]).join(', then ') + '.') : Q; }});
+
+// Polygons. Corners anticlockwise from (0, 0) along direction 0, with these interior angles; null if it can't be drawn simply.
+function agPolyPts(ang) {
+  const n = ang.length, dirs = [0]; for (let k = 1; k < n; k++) dirs.push(dirs[k - 1] + 180 - ang[k]);
+  for (let tr = 0; tr < 60; tr++) {
+    const len = dirs.map(() => .6 + Math.random() * .6); let sx = 0, sy = 0;
+    for (let k = 0; k < n - 2; k++) { sx += len[k] * Math.cos(agR(dirs[k])); sy += len[k] * Math.sin(agR(dirs[k])); }
+    const u = agP(dirs[n - 2]), v = agP(dirs[n - 1]), det = u[0] * v[1] - v[0] * u[1]; if (Math.abs(det) < 1e-6) continue;
+    const p = (-sx * v[1] + v[0] * sy) / det, qq = (-u[0] * sy + sx * u[1]) / det; if (p < .35 || qq < .35 || p > 1.6 || qq > 1.6) continue;
+    len[n - 2] = p; len[n - 1] = qq;
+    const P = [[0, 0]]; for (let k = 0; k < n - 1; k++) P.push(agP(dirs[k], len[k], P[k]));
+    const X = (a, b, c, d) => { const den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(den) < 1e-9) return false; const s = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den, t = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den; return s > 0 && s < 1 && t > 0 && t < 1; };
+    let bad = false; for (let i = 0; i < n && !bad; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; if (X(P[i], P[(i + 1) % n], P[j], P[(j + 1) % n])) { bad = true; break; } }
+    if (!bad) return P;
+  }
+  return null;
+}
+const AG_PNM = {3: 'triangle', 4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon'};
+const agName = n => AG_PNM[n] ? 'a ' + AG_PNM[n] : `a polygon with ${n} sides`;
+const agRegPts = n => Array.from({length: n}, (_, i) => agP(-90 - 180 / n + 360 * i / n));
+const agRegFig = (n, labs = [], o = {}) => agPoly(agRegPts(n), labs, {rot: o.rot ?? ri(0, 359), extra: o.extra || []});
+
+// AN13 Angles in a polygon. The angle sum (30%), the missing angle in a drawn pentagon or hexagon (50%), the number of sides from the sum (20%, in words).
+function agPolyQ(type, o = {}) {
+  const L = o.L || agLet();
+  if (type === 'sum') {
+    const n = o.n ?? ri(5, 12), s = (n - 2) * 180;
+    return q(`What do the angles in ${agName(n)} add up to?`, s, {suf: '°', fig: n <= 10 ? agRegFig(n) : undefined, wo: n > 10, qw: `What do the interior angles of ${agName(n)} add up to?`, show: [`${agName(n).replace(/^a /, 'A ')} splits into ${n} − 2 = ${n - 2} triangles from one corner.`, `${n - 2} × 180° = ${s}°`]});
+  }
+  if (type === 'sides') {
+    const n = ri(5, 14), s = (n - 2) * 180;
+    return q(`The angles in a polygon add up to ${s}°. How many sides does it have?`, n, {wo: true, qw: `The angles in a polygon add up to ${s}°. How many sides does it have?`, show: [`${s}° ÷ 180° = ${n - 2} triangles.`, `It has 2 more sides than triangles: ${n} sides.`]});
+  }
+  for (let k = 0; k < 60; k++) {
+    const n = o.n ?? pick([5, 5, 6]), s = (n - 2) * 180, ang = Array.from({length: n - 1}, () => ri(n === 5 ? 85 : 100, n === 5 ? 140 : 150)); ang.push(s - ang.reduce((a, b) => a + b));
+    if (ang[n - 1] < (n === 5 ? 80 : 95) || ang[n - 1] > 160 || ang.some(a => Math.abs(a - 90) < 6)) continue;
+    const {d, far} = agDistort(ang, ...(o.dist || [.5, 25])), P = agPolyPts(d); if (!P) continue;
+    const xi = ri(0, n - 1), labs = ang.map((a, i) => i === xi ? L : a + '°'), gs = ang.filter((a, i) => i !== xi);
+    return q(agFind(L), ang[xi], {suf: '°', L, fig: agPoly(P, labs, {rot: ri(0, 359), far}), qw: `${agName(n).replace(/^a /, 'A ')} has angles of ${gs.map(a => a + '°').join(', ')} and ${L}. ${agFind(L)}`,
+      show: [`The angles of ${agName(n)} add up to (${n} − 2) × 180° = ${s}°.`, `${L} = ${s}° − ${gs.reduce((a, b) => a + b)}° = ${ang[xi]}°`]});
+  }
+  return agPolyQ('sum', o);
+}
+sk('AN13', 'GA', 'Angles in a polygon', 'A polygon with n sides splits into n − 2 triangles from one corner, so its angles add up to (n − 2) × 180°. A pentagon (5 sides) is 3 triangles: 540°.',
+  () => { const r = Math.random(); return agClean(agPolyQ)(r < .3 ? 'sum' : r < .8 ? 'missing' : 'sides'); },
+  {pl: false, chain: () => [4, 5, 6, 10].map(n => agPolyQ('sum', {n})),
+   book: () => { const Q = agClean(agPolyQ)(pick(['sum', 'missing', 'missing', 'sides'])); return Q.fig && Q.L && Math.random() < .25 ? agReasonQ(Q, 'The angles of a polygon add up to (n − 2) × 180°.') : Q; }});
+
+// AN14 Regular polygons: exterior and interior angles (gate). Exterior from n (35%), interior from n (35%), n from an angle (30%, in words).
+const AG_REG = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36];
+function agRegQ(type, o = {}) {
+  const L = o.L || agLet(), n = o.n ?? pick(type === 'n' ? AG_REG.slice(2) : AG_REG), ext = 360 / n, int = 180 - ext, nmR = AG_PNM[n] && n > 4 ? 'a regular ' + AG_PNM[n] : n === 3 ? 'an equilateral triangle' : n === 4 ? 'a square' : `a regular polygon with ${n} sides`;
+  if (type === 'n') {
+    const byExt = Math.random() < .6;
+    return q(byExt ? `A regular polygon has exterior angles of ${ext}°. How many sides does it have?` : `A regular polygon has interior angles of ${int}°. How many sides does it have?`, n, {wo: true, qw: byExt ? `A regular polygon has exterior angles of ${ext}°. How many sides?` : `A regular polygon has interior angles of ${int}°. How many sides?`,
+      show: byExt ? [`The exterior angles add up to 360°, so there are 360° ÷ ${ext}° = ${n} sides.`] : [`Each exterior angle is 180° − ${int}° = ${ext}°.`, `360° ÷ ${ext}° = ${n} sides.`]});
+  }
+  const draw = n <= 12, P = draw ? agRegPts(n) : null, isExt = type === 'ext';
+  const fig = draw ? agPoly(P, isExt ? [] : [L], {rot: o.rot ?? ri(0, 359), extra: isExt ? [{t: 'seg', a: P[0], b: agP(agDir(P[n - 1], P[0]), .45 * Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), P[0])}, {t: 'arc', c: P[0], a1: agDir(P[n - 1], P[0]), a2: agDir(P[0], P[1]), lab: L}] : []}) : undefined;
+  return q(`${draw ? 'This is ' + nmR + '. ' : `Think of ${nmR}. `}Work out ${isExt ? 'the exterior angle' : 'the interior angle'}${draw ? ' ' + L : ''}.`, isExt ? ext : int, {suf: '°', L, fig, wo: !draw, qw: `Work out ${isExt ? 'an exterior' : 'an interior'} angle of ${nmR}.`,
+    show: isExt ? [`Walking round, you turn 360° in ${n} equal turns: 360° ÷ ${n} = ${ext}°.`] : [`The exterior angle is 360° ÷ ${n} = ${ext}°.`, `The interior angle is 180° − ${ext}° = ${int}°.`],
+    notes: ext === int ? undefined : {[isExt ? int : ext]: isExt ? "That's the interior angle. The exterior angle is 180° minus it." : "That's the exterior angle. The interior angle is 180° minus it."}});
+}
+sk('AN14', 'GA', 'Regular polygons: exterior and interior angles', 'A regular polygon has equal sides and equal angles. Walking round it you turn a full 360°, so each exterior angle is 360° ÷ n. The interior angle is 180° minus the exterior angle. For a regular hexagon: exterior 360° ÷ 6 = 60°, interior 120°.',
+  () => { const r = Math.random(); return agRegQ(r < .35 ? 'ext' : r < .7 ? 'int' : 'n'); },
+  {chain: () => [['ext', 6], ['int', 6], ['ext', 8], ['int', 8]].map(([t, n]) => agRegQ(t, {n, L: 'x', rot: 0}))});
+
+// AN15 Longer angle chases (stretch). Three facts; reasons with the answer and the working check.
+function agLongQ(type, o = {}) {
+  const L = o.L || agLet(), dist = o.dist || [.5, 30];
+  if (type === 'paraiso') {      // a parallel line through the top of an isosceles triangle: alternate, isosceles, triangle
+    let a = o.a; if (!a) do { a = ri(35, 80); } while (Math.abs(180 - 2 * a - 90) < 6 || a === 60);
+    const ask = o.ask || 'top', {d, far} = agDistort([a, 180 - a], ...dist, x => x[0] >= 30 && x[0] <= 82), ad = d[0], hb = 1 / Math.tan(agR(ad));
+    const P = [0, 1], Q = [-hb, 0], R = [hb, 0], xl = -hb - .6, xr = hb + .6;
+    const el = [{t: 'seg', a: [xl, 1], b: [xr, 1]}, {t: 'seg', a: [xl, 0], b: [xr, 0]}, {t: 'par', a: [xl, 1], b: [xr, 1], n: 1, at: .9}, {t: 'par', a: [xl, 0], b: [xr, 0], n: 1, at: .9},
+      {t: 'seg', a: P, b: Q}, {t: 'seg', a: P, b: R}, {t: 'tick', a: P, b: Q, n: 1}, {t: 'tick', a: P, b: R, n: 1}, {t: 'arc', c: P, a1: 180, a2: 180 + ad, lab: a + '°'}];
+    const x = ask === 'Q' ? a : ask === 'R' ? a : 180 - 2 * a;
+    if (ask === 'Q') el.push({t: 'arc', c: Q, a1: 0, a2: ad, lab: L}); else if (ask === 'R') el.push({t: 'arc', c: R, a1: 180 - ad, a2: 180, lab: L}); else el.push({t: 'arc', c: P, a1: 180 + ad, a2: 360 - ad, lab: L});
+    const steps = [`Alternate angles are equal: the angle at the bottom left is ${a}°.`, `Base angles of an isosceles triangle are equal: the angle at the bottom right is ${a}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${a}° − ${a}° = ${180 - 2 * a}°.`];
+    const k = ask === 'Q' ? 1 : ask === 'R' ? 2 : 3;
+    return q(`The arrows show parallel lines and the dashes equal sides. ${agFind(L)}`, x, {suf: '°', L, fig: {el, rot: o.rot ?? ri(-15, 15), note: AG_NOTE, far}, why: k === 3 ? agWhyWith(['alt', 'iso', 'tri']) : undefined, work: k === 3, show: steps.slice(0, k).map((s, i) => i === k - 1 ? s.replace(/the angle at the bottom (left|right) is/, `${L} =`) : s),
+      qw: `An isosceles triangle stands between two parallel lines, its top on the upper line. The upper line makes ${a}° with one equal side. ${agFind(L)}`});
+  }
+  if (type === 'isoext') {      // the base carried on: straight line, isosceles, triangle
+    let bse; do { bse = ri(35, 80); } while (Math.abs(180 - 2 * bse - 90) < 6 || bse === 60);
+    const g = 180 - bse;
+    return q(`The dashes show equal sides. ${agFind(L)}`, 180 - 2 * bse, {suf: '°', L, fig: agTriFig([bse, bse, 180 - 2 * bse], ['', '', L], {dist, iso: true, extB: g + '°', ticks: [['C', 'A'], ['C', 'B']], rot: o.rot}), why: agWhyWith(['line', 'iso', 'tri']), work: true,
+      qw: `An isosceles triangle has its base carried on past one corner, making an outside angle of ${g}°. ${L} is the angle between the equal sides. ${agFind(L)}`,
+      show: [`Angles on a straight line add up to 180°: the base angle is 180° − ${g}° = ${bse}°.`, `Base angles of an isosceles triangle are equal: the other base angle is ${bse}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${bse}° − ${bse}° = ${180 - 2 * bse}°.`]});
+  }
+  // voext: vertically opposite at the top, the outside angle at B, then the triangle
+  const g = ri(35, 80), b = ri(40, 120), x = 180 - g - b; if (x < 25 || [g, b, x].some(v => Math.abs(v - 90) < 6)) return agLongQ(type, o);
+  return q(agFind(L), x, {suf: '°', L, fig: agTriFig([x, b, g], [L, '', ''], {dist, vo: g + '°', extB: (180 - b) + '°', rot: o.rot}), why: agWhyWith(['vo', 'line', 'tri']), work: true,
+    qw: `A triangle's two sides are carried on past the top corner, making ${g}° opposite it, and its base is carried on past another corner, making an outside angle of ${180 - b}°. ${agFind(L)}`,
+    show: [`Vertically opposite angles are equal: the top angle is ${g}°.`, `Angles on a straight line add up to 180°: the angle at the bottom right is 180° − ${180 - b}° = ${b}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${g}° − ${b}° = ${x}°.`]});
+}
+sk('AN15', 'GA', 'Longer angle chases', "Plan the route before you start: what do you need, and what can you find straight away? Fill the diagram in one angle at a time, writing the fact for each. There's often more than one route: any route with a correct reason at each step is right.",
+  () => agClean(agLongQ)(pick(['paraiso', 'isoext', 'voext'])),
+  {pl: false, stretch: true, chain: () => { const a = pick([55, 65, 70]), o = {L: 'x', rot: 0, dist: [0, 0], a}; return [agLongQ('paraiso', {...o, ask: 'Q'}), agLongQ('paraiso', {...o, ask: 'R'}), agLongQ('paraiso', o), agLongQ('paraiso', {...o, a: a - 5})]; },
+   book: () => { const Q = agClean(agLongQ)(pick(['paraiso', 'isoext', 'voext'])); return Math.random() < .5 ? agReasonQ(Q, Q.show.map(s => s.split(':')[0]).join(', then ') + '.') : Q; }});
+
+
+return {AG_FACT, AG_NOTE, AG_FAR, agDraw, agDir, agP, agR, agBandOk, agDistort, agPoly, agPolyPts, agQuadPts, agClean,
+  agLineQ, agPointQ, agCrossQ, agTriQ, agQuadQ, agIsoQ, agParQ, agCoQ, agChaseQ, agLongQ, agPolyQ, agRegQ};
+})();
+/* ===== end of the copied angle block ===== */
+// ---------- Angle chase ----------
+/* Built 14 Dec 2026 (FG-14). Design: claude/guessing-games-brief.md, section 6a, agreed with Matt on 14 Dec 2026.
+   Find the angle against the clock, and give the facts used, in order: tap a fact to add it to the route, as often as it's
+   used (vertically opposite, then alternate, then vertically opposite again). Any route that works counts, not only the
+   shortest: time matters, not the route's length (Matt). One Check sends the angle and the route together.
+   Timed (Matt's exception to the timer rule, 14 Dec): a clock for the round; a wrong angle adds 30 s, the right angle with a
+   route that doesn't work adds 10 s, and the clock stops while the right answer is shown. Lower is better.
+   Five tiers of 4 rounds, finishing a round opens the next: One fact, Two steps (it starts with stepping stones: find the
+   angle in between first), Parallel lines, Polygons, and Angle chase (3, 4, 5, then 5 to 7 steps: the goal). Rounds of 5
+   diagrams, 4 in Angle chase. Bearings stay in Maths Practice.
+   Today's round: one for everyone, 5 diagrams climbing through the tiers; one go counts. AC.todayPerTier switches it to one
+   per tier (Matt: keep it ready to change, 14 Dec).
+   Diagrams up to three steps come from Maths Practice's own makers (the copied ag… block below). Longer chases are built
+   here (acEng) from templates of lines at whole-degree directions, drawn with Practice's agDraw.
+   Every diagram, Practice's or ours, is read by acModel: it finds the lines, the points where they meet and every angle
+   there, then every fact that applies (a straight line, round a point, vertically opposite, triangles, quadrilaterals,
+   polygons, isosceles from the dashes, corresponding, alternate and co-interior from the arrows, right angles from the
+   square corners). A route is checked against that, so any route that works is accepted.
+   NEVER change the copied makers, acEng, the templates, AC_SLOT, AC_TODAY or the seed strings once students have played:
+   today's round is made by running them with Math.random swapped for a seeded one. */
+const AC = {round: 5, chaseRound: 4, today: 5, penWrong: 30, penRoute: 10, todayPerTier: false};
+const AC_FACT = Object.assign({}, AGP.AG_FACT, {right: 'Angles in a right angle add up to 90°', poly: 'Angles in a polygon add up to (n − 2) × 180°', ext: 'Exterior angles of a polygon add up to 360°'});
+const AC_KEYS = ['line', 'right', 'point', 'vo', 'tri', 'iso', 'quad', 'poly', 'ext', 'corr', 'alt', 'coint'];
+const AC_SHORT = {line: 'Straight line 180°', right: 'Right angle 90°', point: 'Round a point 360°', vo: 'Vertically opposite', tri: 'Triangle 180°', iso: 'Isosceles base angles',
+  quad: 'Quadrilateral 360°', poly: 'Polygon (n − 2) × 180°', ext: 'Exterior angles 360°', corr: 'Corresponding', alt: 'Alternate', coint: 'Co-interior 180°'};
+// Each fact's real confusions (principle 22): the facts offered with it.
+const AC_CONF = {line: ['point', 'tri'], right: ['line', 'point'], point: ['line', 'quad'], vo: ['corr', 'line'], tri: ['quad', 'line'], quad: ['tri', 'point'],
+  poly: ['quad', 'ext'], ext: ['poly', 'point'], iso: ['vo', 'line'], corr: ['alt', 'vo'], alt: ['corr', 'coint'], coint: ['alt', 'corr', 'line']};
+const acN = a => ((a % 360) + 360) % 360;
+const acDeg = u => acN(Math.atan2(u[1], u[0]) * 180 / Math.PI);
+const acNear = (a, b, tol = 1e-3) => { const d = Math.abs(acN(a) - acN(b)); return Math.min(d, 360 - d) < tol; };
+
+/* ---- The model of a diagram ----
+   acModel(fig, o) reads fig.el (Practice's figure format: seg, arc, tick, par) in plain coordinates and returns
+   {lines, pts, secs, eqs, given: {sector: value}, letters: {L: [sectors]}}. A sector is one angle between neighbouring rays at a
+   point. eqs are the facts as sums: {f, t: [[sector, ±1]…], K}: Σ ±sector = K. o.poly: also look for polygons with this many
+   sides (5 or more); o.reg: the polygon is regular. */
+function acModel(fig, o = {}) {
+  const tOf = (l, p) => (p[0] - l.o[0]) * l.u[0] + (p[1] - l.o[1]) * l.u[1];
+  const offL = (l, p) => Math.abs((p[0] - l.o[0]) * l.u[1] - (p[1] - l.o[1]) * l.u[0]);
+  let lines = [];
+  fig.el.filter(e => e.t === 'seg').forEach(e => {
+    const L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); if (L < 1e-9) return;
+    let u = [(e.b[0] - e.a[0]) / L, (e.b[1] - e.a[1]) / L]; if (u[1] < -1e-9 || (Math.abs(u[1]) <= 1e-9 && u[0] < 0)) u = [-u[0], -u[1]];
+    const l = {o: e.a, u}; l.t0 = Math.min(0, tOf(l, e.b)); l.t1 = Math.max(0, tOf(l, e.b)); lines.push(l);
+  });
+  // collinear pieces that touch or overlap are one line
+  for (let ch = true; ch;) { ch = false;
+    for (let i = 0; i < lines.length && !ch; i++) for (let j = i + 1; j < lines.length && !ch; j++) {
+      const A = lines[i], B = lines[j];
+      if (Math.abs(A.u[0] * B.u[1] - A.u[1] * B.u[0]) > 1e-7 || offL(A, B.o) > 1e-6) continue;
+      const b0 = tOf(A, [B.o[0] + B.t0 * B.u[0], B.o[1] + B.t0 * B.u[1]]), b1 = tOf(A, [B.o[0] + B.t1 * B.u[0], B.o[1] + B.t1 * B.u[1]]);
+      const lo = Math.min(b0, b1), hi = Math.max(b0, b1); if (lo > A.t1 + 1e-6 || hi < A.t0 - 1e-6) continue;
+      A.t0 = Math.min(A.t0, lo); A.t1 = Math.max(A.t1, hi); lines.splice(j, 1); ch = true;
+    }
+  }
+  const at = (l, t) => [l.o[0] + t * l.u[0], l.o[1] + t * l.u[1]];
+  const pts = [], addPt = p => { let q = pts.find(q => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 1e-5); if (!q) pts.push(q = {p, ls: []}); return q; };
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const A = lines[i], B = lines[j], den = A.u[0] * B.u[1] - A.u[1] * B.u[0]; if (Math.abs(den) < 1e-9) continue;
+    const dx = B.o[0] - A.o[0], dy = B.o[1] - A.o[1], s = (dx * B.u[1] - dy * B.u[0]) / den, t = (dx * A.u[1] - dy * A.u[0]) / den;
+    if (s < A.t0 - 1e-6 || s > A.t1 + 1e-6 || t < B.t0 - 1e-6 || t > B.t1 + 1e-6) continue;
+    addPt(at(A, s));
+  }
+  pts.forEach(P => lines.forEach((l, li) => { const t = tOf(l, P.p); if (offL(l, P.p) < 1e-5 && t > l.t0 - 1e-5 && t < l.t1 + 1e-5) P.ls.push(li); }));
+  // rays and sectors
+  const secs = [];
+  pts.forEach((P, pi) => {
+    P.id = pi; const rays = [];
+    P.ls.forEach(li => { const l = lines[li], t = tOf(l, P.p), d = acDeg(l.u);
+      if (l.t1 - t > 1e-5) rays.push({d, li, s: 1, len: l.t1 - t}); if (t - l.t0 > 1e-5) rays.push({d: acN(d + 180), li, s: -1, len: t - l.t0}); });
+    rays.sort((a, b) => a.d - b.d); P.rays = rays; P.secs = [];
+    if (rays.length < 2) return;
+    rays.forEach((r, k) => { const n = rays[(k + 1) % rays.length], span = acN(n.d - r.d) || 360;
+      const s = {id: secs.length, pt: pi, a1: r.d, a2: n.d, span, key: `${P.ls.slice().sort().join('.')}|${r.li}${r.s > 0 ? '+' : '-'}|${n.li}${n.s > 0 ? '+' : '-'}`};
+      secs.push(s); P.secs.push(s.id); });
+  });
+  const rayAt = (P, d) => P.rays.findIndex(r => acNear(r.d, d));
+  const group = (pi, a, b) => { const P = pts[pi], i = rayAt(P, a), j = rayAt(P, b); if (i < 0 || j < 0 || i === j) return null; const g = []; for (let k = i; k !== j; k = (k + 1) % P.rays.length) g.push(P.secs[k]); return g; };
+  const short = (pi, a, b) => acN(b - a) < 180 ? group(pi, a, b) : group(pi, b, a);
+  const dirTo = (P, Q) => acDeg([Q.p[0] - P.p[0], Q.p[1] - P.p[1]]);
+  const eqs = [], seen = new Set();
+  const addEq = (f, t, K, x = {}) => {
+    if (!t || t.some(([g]) => !g)) return; const terms = []; t.forEach(([g, c]) => g.forEach(id => terms.push([id, c])));
+    const ids = terms.map(x => x[0]); if (new Set(ids).size !== ids.length || terms.length < 2 && !x.one) return;
+    if (terms.some(([id]) => secs[id].span >= 359.999)) return;
+    const key = f + ':' + terms.map(([id, c]) => id * c).sort((a, b) => a - b).join(',') + ':' + K; if (seen.has(key)) return; seen.add(key);
+    const neg = terms.map(([id, c]) => id * -c).sort((a, b) => a - b).join(','); if (K === 0 && seen.has(f + ':' + neg + ':0')) return;
+    eqs.push(Object.assign({f, t: terms, K}, x));
+  };
+  const flat = P => P.secs.some(id => Math.abs(secs[id].span - 180) < 1e-6);
+  pts.forEach((P, pi) => {
+    // a straight line: the angles on one side of it
+    P.rays.forEach(r => { if (rayAt(P, r.d + 180) >= 0) { const g = group(pi, r.d, r.d + 180); if (g && g.length > 1) addEq('line', [[g, 1]], 180); } });
+    // round a point (not where a side is a flat 180°: that's the straight line)
+    if (P.rays.length >= 2 && !flat(P)) addEq('point', [[P.secs, 1]], 360);
+    // vertically opposite: two straight lines through the point
+    const st = P.rays.filter(r => rayAt(P, r.d + 180) >= 0);
+    st.forEach(r1 => st.forEach(r2 => { if (acN(r2.d - r1.d) > 1e-6 && acN(r2.d - r1.d) < 180 - 1e-6 && r1.li !== r2.li)
+      addEq('vo', [[group(pi, r1.d, r2.d), 1], [group(pi, r1.d + 180, r2.d + 180), -1]], 0); }));
+  });
+  // triangles, and polygons with 4 sides (or o.poly sides): cycles of lines meeting at points
+  const meet = (i, j) => pts.findIndex(P => P.ls.includes(i) && P.ls.includes(j));
+  const cyc = k => { const out = [], keyS = new Set();
+    const go = path => {
+      if (path.length === k) { const m = meet(path[k - 1], path[0]); if (m < 0) return; const vs = path.map((l, i) => meet(path[(i + k - 1) % k], l));
+        if (new Set(vs).size !== k) return; const key = path.slice().sort((a, b) => a - b).join('.') + '|' + vs.slice().sort((a, b) => a - b).join('.'); if (keyS.has(key)) return; keyS.add(key); out.push(vs); return; }
+      for (let j = 0; j < lines.length; j++) if (!path.includes(j) && meet(path[path.length - 1], j) >= 0) go([...path, j]);
+    };
+    for (let i = 0; i < lines.length; i++) go([i]);
+    return out; };
+  const simple = V => { const n = V.length, P = V.map(i => pts[i].p);
+    const X = (a, b, c, d) => { const den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(den) < 1e-12) return false;
+      const s = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den, t = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den; return s > 1e-6 && s < 1 - 1e-6 && t > 1e-6 && t < 1 - 1e-6; };
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (j !== i + 1 && !(i === 0 && j === n - 1) && X(P[i], P[(i + 1) % n], P[j], P[(j + 1) % n])) return false;
+    // no three corners in a line
+    for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n]; if (Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 1e-9) return false; }
+    return true; };
+  const interior = V => { const n = V.length, P = V.map(i => pts[i]); let A = 0; for (let i = 0; i < n; i++) { const p = P[i].p, q = P[(i + 1) % n].p; A += p[0] * q[1] - q[0] * p[1]; }
+    return P.map((Pv, i) => { const nx = P[(i + 1) % n], pv = P[(i + n - 1) % n]; return A > 0 ? group(V[i], dirTo(Pv, nx), dirTo(Pv, pv)) : group(V[i], dirTo(Pv, pv), dirTo(Pv, nx)); }); };
+  const polys = {};
+  [3, 4, ...(o.poly > 4 ? [o.poly] : [])].forEach(k => { polys[k] = cyc(k).filter(simple); polys[k].forEach(V => {
+    const I = interior(V); if (I.some(g => !g)) return;
+    const S = (k - 2) * 180;
+    if (k === 3) addEq('tri', I.map(g => [g, 1]), 180);
+    else if (k === 4) addEq('quad', I.map(g => [g, 1]), 360);
+    else addEq('poly', I.map(g => [g, 1]), S, {pre: `(${k} − 2) × 180° = ${S}°, so `});
+    if (o.reg === k) {
+      I.forEach(g => addEq('poly', [[g, 1]], S / k, {one: true, say: (nm, v) => `${AC_FACT.poly}, and the angles of a regular polygon are equal: ${nm} = ${S}° ÷ ${k} = ${v}°.`}));
+      V.forEach((vi, i) => { const P = pts[vi], nx = pts[V[(i + 1) % k]], pv = pts[V[(i + k - 1) % k]];
+        [[dirTo(pv, P), dirTo(P, nx)], [dirTo(nx, P), dirTo(P, pv)]].forEach(([a, b]) => { if (rayAt(P, a) >= 0) { const g = short(vi, a, b); if (g && g.length === 1) addEq('ext', [[g, 1]], 360 / k, {one: true, say: (nm, v) => `${AC_FACT.ext}, and a regular polygon's are equal: ${nm} = 360° ÷ ${k} = ${v}°.`}); } }); });
+    }
+  }); });
+  // the marks: arrows (parallel lines), dashes (equal sides), square corners, labels
+  const lineOf = (a, b) => lines.findIndex(l => offL(l, a) < 1e-6 && offL(l, b) < 1e-6);
+  const ptAt = p => pts.findIndex(P => Math.hypot(P.p[0] - p[0], P.p[1] - p[1]) < 1e-5);
+  const fam = {};
+  fig.el.filter(e => e.t === 'par').forEach(e => { const li = lineOf(e.a, e.b); if (li >= 0) (fam[e.n || 1] = fam[e.n || 1] || new Set()).add(li); });
+  Object.values(fam).forEach(F => { const ls = [...F];
+    ls.forEach(l1 => ls.forEach(l2 => { if (l1 === l2) return; const u = lines[l1].u, ud = acDeg(u);
+      lines.forEach((T, ti) => { if (ti === l1 || ti === l2) return; const P = meet(l1, ti), Q = meet(l2, ti); if (P < 0 || Q < 0 || P === Q) return;
+        const td = dirTo(pts[P], pts[Q]);
+        [ud, ud + 180].forEach(su => {
+          const A = (pi, a, b) => rayAt(pts[pi], a) >= 0 && rayAt(pts[pi], b) >= 0 ? short(pi, a, b) : null;
+          addEq('alt', [[A(P, su, td), 1], [A(Q, su + 180, td + 180), -1]], 0);
+          addEq('coint', [[A(P, su, td), 1], [A(Q, su, td + 180), 1]], 180);
+          [td, td + 180].forEach(st => addEq('corr', [[A(P, su, st), 1], [A(Q, su, st), -1]], 0));
+        }); }); })); });
+  const ticks = {};
+  fig.el.filter(e => e.t === 'tick').forEach(e => { const a = ptAt(e.a), b = ptAt(e.b); if (a >= 0 && b >= 0) (ticks[e.n || 1] = ticks[e.n || 1] || []).push([a, b]); });
+  Object.values(ticks).forEach(T => T.forEach((s1, i) => T.forEach((s2, j) => { if (j <= i) return;
+    const A = s1.find(x => s2.includes(x)); if (A == null) return; const B = s1.find(x => x !== A), C = s2.find(x => x !== A);
+    if (lineOf(pts[B].p, pts[C].p) < 0) return;
+    const PB = pts[B], PC = pts[C], PA = pts[A];
+    const gB = short(B, dirTo(PB, PA), dirTo(PB, PC)), gC = short(C, dirTo(PC, PA), dirTo(PC, PB)), gA = short(A, dirTo(PA, PB), dirTo(PA, PC));
+    addEq('iso', [[gB, 1], [gC, -1]], 0);
+    // with the top angle: both facts at once, (180° − top) ÷ 2 (two steps, either order)
+    if (gA && gB && gC) [gB, gC].forEach(g => addEq('iso', [[g, 2], [gA, 1]], 180, {fs: ['iso', 'tri']})); })));
+  const given = {}, letters = {}, marks = [];
+  for (const e of fig.el.filter(e => e.t === 'arc')) {
+    const pi = ptAt(e.c); if (pi < 0) return null; const g = group(pi, e.a1, e.a2); if (!g) return null;
+    if (e.right) { if (g.length !== 1) return null; given[g[0]] = 90; marks.push(g[0]); const P = pts[pi];
+      if (rayAt(P, e.a1 + 180) >= 0) { const h = group(pi, e.a2, e.a1 + 180); if (h && h.length > 1) addEq('right', [[h, 1]], 90); }
+      if (rayAt(P, e.a2 + 180) >= 0) { const h = group(pi, e.a2 + 180, e.a1); if (h && h.length > 1) addEq('right', [[h, 1]], 90); }
+      continue; }
+    const m = String(e.lab || '').match(/^(\d+)°$/);
+    if (m) { if (g.length !== 1) return null; given[g[0]] = +m[1]; }
+    else if (/^[a-z]$/.test(e.lab || '')) letters[e.lab] = g;
+  }
+  return {lines, pts, secs, eqs, given, letters, marks, has: {par: Object.keys(fam).length > 0, iso: Object.keys(ticks).length > 0, right: marks.length > 0, poly: o.poly > 4 || !!o.reg, quad: (polys[4] || []).length > 0}, group, short};
+}
+
+/* Room for a label: agDraw puts a label on the angle's bisector, further out for a narrow angle. Both arms must reach past
+   it, or the label floats off the end of the lines. g: the angle's sectors at one point; lab: its label. */
+function acRoom(M, fig, g, lab) {
+  const segs = fig.el.filter(e => e.t === 'seg'), xs = segs.flatMap(e => [e.a[0], e.b[0]]), ys = segs.flatMap(e => [e.a[1], e.b[1]]);
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), sc = Math.min(260 / Math.max(w, .3 * h), 220 / Math.max(h, .3 * w));
+  const P = M.pts[M.secs[g[0]].pt], a1 = M.secs[g[0]].a1, a2 = M.secs[g[g.length - 1]].a2, span = acN(a2 - a1) || 360;
+  const len = d => { const r = P.rays.find(r => acNear(r.d, d)); return r ? r.len : 0; };
+  const unk = /^[a-z]$/.test(lab), half = Math.hypot(lab.length * (unk ? 5.5 : 4.8), 9) + 5, r = span < 35 ? 30 : 21;
+  const need = Math.min(95, Math.max(r + 13, span < 180 ? half / Math.sin(span / 2 * Math.PI / 180) : 0));
+  return Math.min(len(a1), len(a2)) * sc >= need - 4;
+}
+// The steps one fact can take from what's known: each equation of that fact with exactly one angle not yet known.
+// An equation's facts: one, or two used together (an isosceles triangle's base angle from its top angle), in either order.
+const acFs = e => e.fs || [e.f];
+const acW = e => acFs(e).length;
+function acSteps(M, kn, route, i) {
+  const out = [];
+  M.eqs.forEach(e => { const fs = acFs(e), n = fs.length; if (i + n > route.length) return;
+    const here = route.slice(i, i + n); if (n === 1 ? here[0] !== fs[0] : !(here[0] === fs[0] && here[1] === fs[1] || here[0] === fs[1] && here[1] === fs[0])) return;
+    let u = null, k = 0; for (const [id] of e.t) if (!(id in kn)) { u = id; if (++k > 1) return; } if (k === 1) out.push({id: u, eq: e, len: n}); });
+  return out;
+}
+/* Does this route work? Each step must find an angle not known yet, and the last step must finish the target (it may be
+   a group of angles, as in a zigzag). Returns {ok, reach: steps that could be followed, early: the step that found it, if
+   too soon}. */
+function acCheck(M, known, route, tg) {
+  let reach = 0, early = 0; const memo = new Set(), last = route.length - 1;
+  const done = kn => tg.every(id => id in kn);
+  const go = (i, kn) => {
+    const key = i + '|' + Object.keys(kn).sort().join(','); if (memo.has(key)) return false; memo.add(key);
+    const c = acSteps(M, kn, route, i); if (c.length) reach = Math.max(reach, i + Math.min(...c.map(s => s.len)));
+    for (const s of c) { const k2 = Object.assign({}, kn, {[s.id]: 1}), j = i + s.len - 1;
+      if (done(k2)) { if (j === last) return true; early = early || j + 1; continue; }
+      if (j < last && go(j + 1, k2)) return true; }
+    return false;
+  };
+  const ok = route.length > 0 && !done(known) && go(0, known);
+  return {ok, reach, early};
+}
+// A short route to the target (the fewest steps it can find, sharing angles found on the way), in an order that works.
+function acBest(M, known, tg) {
+  const best = {}; Object.keys(known).forEach(id => { best[id] = []; best[id].w = 0; });
+  for (let it = 0, ch = true; ch && it < 80; it++) { ch = false;
+    for (const e of M.eqs) for (const [u] of e.t) {
+      if (u in known) continue; const oth = e.t.filter(([id]) => id !== u); if (!oth.every(([id]) => best[id])) continue;
+      const set = new Map(); oth.forEach(([id]) => best[id].forEach(s => set.set(s.id, s))); if (set.has(u)) continue; set.set(u, {id: u, eq: e});
+      const w = [...set.values()].reduce((a, s) => a + acW(s.eq), 0);
+      if (!best[u] || w < best[u].w) { best[u] = [...set.values()]; best[u].w = w; ch = true; }
+    }
+  }
+  if (!tg.every(id => best[id])) return null;
+  const all = new Map(); tg.forEach(id => best[id].forEach(s => all.set(s.id, s)));
+  const steps = [...all.values()], out = [], kn = Object.assign({}, known);
+  while (steps.length) { const k = steps.findIndex(s => s.eq.t.every(([id]) => id === s.id || id in kn)); if (k < 0) return null; out.push(steps[k]); kn[steps[k].id] = 1; steps.splice(k, 1); }
+  return out.length ? out : null;
+}
+// The fewest steps in a chain to the target (a lower limit on any route's length).
+function acDepth(M, known, tg) {
+  const d = {}; Object.keys(known).forEach(id => { d[id] = 0; });
+  for (let it = 0, ch = true; ch && it < 80; it++) { ch = false;
+    for (const e of M.eqs) for (const [u] of e.t) { if (u in known) continue; const oth = e.t.filter(([id]) => id !== u); if (!oth.every(([id]) => d[id] != null)) continue;
+      const c = acW(e) + Math.max(0, ...oth.map(([id]) => d[id])); if (d[u] == null || c < d[u]) { d[u] = c; ch = true; } } }
+  return tg.every(id => d[id] != null) ? Math.max(...tg.map(id => d[id])) : null;
+}
+// The values along a route (from the givens), and each step's model working.
+function acRun(given, route) {
+  const v = Object.assign({}, given);
+  route.forEach(s => { const e = s.eq, cu = e.t.find(([id]) => id === s.id)[1]; let r = e.K; e.t.forEach(([id, c]) => { if (id !== s.id) r -= c * v[id]; }); v[s.id] = Math.round(r / cu * 1e6) / 1e6; });
+  return v;
+}
+function acSay(s, v, nm) {
+  const e = s.eq, cu = e.t.find(([id]) => id === s.id)[1], oth = e.t.filter(([id]) => id !== s.id), x = v[s.id];
+  if (e.say) return e.say(nm, x);
+  if (e.fs) { const o = oth[0], two = cu === 2; return `${AC_FACT.iso}, and ${AC_FACT.tri.toLowerCase()}: ${nm} = ${two ? `(180° − ${v[o[0]]}°) ÷ 2` : `180° − 2 × ${v[o[0]]}°`} = ${x}°.`; }
+  let ex;
+  if (e.K === 0) { const p = oth.map(([id, c]) => ({v: v[id], s: -c * cu})); ex = p.map((q, i) => (i ? (q.s > 0 ? ' + ' : ' − ') : (q.s > 0 ? '' : '−')) + q.v + '°').join('') + (p.length > 1 ? ` = ${x}°` : ''); }
+  else ex = `${e.K}°` + oth.map(([id, c]) => (c > 0 ? ' − ' : ' + ') + v[id] + '°').join('') + ` = ${x}°`;
+  return `${AC_FACT[e.f]}: ${e.pre || ''}${nm} = ${ex}.`;
+}
+const AC_CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+
+/* ---- An item: a diagram with its model, the target, a route that works and the facts offered ----
+   parts: [{tg: [sectors], L, a}], one per answer: two for stepping stones (the angle in between first). */
+function acItem(Q, o = {}) {
+  if (!Q || !Q.fig) return null;
+  const M = acModel(Q.fig, o); if (!M) return null;
+  const tg = M.letters[Q.L]; if (!tg) return null;
+  const route = acBest(M, M.given, tg); if (!route) return null;
+  const v = acRun(M.given, route), a = tg.reduce((s, id) => s + v[id], 0);
+  if (Math.abs(a - Q.a) > 1e-6) return null;
+  return acItemEnd({fig: Q.fig, q: Q.q, qw: Q.qw, L: Q.L, M, route, v, parts: [{tg, L: Q.L, a: Q.a}], src: o.src || ''});
+}
+function acItemEnd(it) {
+  const M = it.M, used = [...new Set(it.route.flatMap(s => acFs(s.eq)))];
+  const ok = f => (f !== 'corr' && f !== 'alt' && f !== 'coint' || M.has.par) && (f !== 'iso' || M.has.iso) && (f !== 'right' || M.has.right) && (f !== 'poly' && f !== 'ext' || M.has.poly);
+  const pal = new Set(used); used.forEach(f => AC_CONF[f].filter(ok).forEach(g => pal.add(g)));
+  it.pal = AC_KEYS.filter(f => pal.has(f));
+  it.n = it.route.reduce((a, s) => a + acW(s.eq), 0);
+  return it;
+}
+// Runs a maker with Math.random swapped for a seeded one, so every device makes the same diagrams for a seed.
+function acSeeded(seed, f) { const keep = Math.random, rng = seeded(seed); Math.random = rng.f; try { return f(); } finally { Math.random = keep; } }
+
+/* ---- Longer chases: diagrams built from templates ----
+   A template is lines through a point p at a whole-degree direction d, each long enough to reach the lines listed in `to`,
+   plus an overhang past its last crossing (o: [back, forward]; 0 stops it at the crossing). Lines in a parallel family
+   (par: line → number of arrows) are drawn the same length. tick: [apex line pair, base line pair] for equal sides. */
+const acRad = d => d * Math.PI / 180;
+function acLinesEl(T, dd) {
+  const L = T.lines.map((l, i) => { const d = l.d + (dd ? dd[i] : 0); return {p: l.p, u: [Math.cos(acRad(d)), Math.sin(acRad(d))], o: l.o || [.3, .3], to: l.to}; });
+  const X = (a, b) => { const den = a.u[0] * b.u[1] - a.u[1] * b.u[0]; if (Math.abs(den) < 1e-9) return null; const dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1]; return (dx * b.u[1] - dy * b.u[0]) / den; };
+  const rng = L.map(l => { const ss = l.to.map(j => X(l, L[j])).filter(s => s != null); return [Math.min(...ss) - l.o[0], Math.max(...ss) + l.o[1]]; });
+  const par = T.par || {}, fams = {};
+  Object.entries(par).forEach(([i, n]) => (fams[n] = fams[n] || []).push(+i));
+  Object.values(fams).forEach(F => { const u = L[F[0]].u, pr = i => L[i].p[0] * u[0] + L[i].p[1] * u[1];
+    const lo = Math.min(...F.map(i => pr(i) + rng[i][0] * (L[i].u[0] * u[0] + L[i].u[1] * u[1]))), hi = Math.max(...F.map(i => pr(i) + rng[i][1] * (L[i].u[0] * u[0] + L[i].u[1] * u[1])));
+    F.forEach(i => { const sg = L[i].u[0] * u[0] + L[i].u[1] * u[1]; rng[i] = sg > 0 ? [lo - pr(i), hi - pr(i)] : [pr(i) - hi, pr(i) - lo]; }); });
+  if (rng.some(r => !isFinite(r[0]) || !isFinite(r[1]))) return null;
+  const at = (i, t) => [L[i].p[0] + t * L[i].u[0], L[i].p[1] + t * L[i].u[1]];
+  const el = L.map((l, i) => ({t: 'seg', a: at(i, rng[i][0]), b: at(i, rng[i][1])}));
+  Object.entries(par).forEach(([i, n]) => el.push({t: 'par', a: at(+i, rng[i][0]), b: at(+i, rng[i][1]), n, at: .88}));
+  (T.tick || []).forEach(([a, b]) => { const pa = acMeet(L, a), pb = acMeet(L, b); if (pa && pb) el.push({t: 'tick', a: pa, b: pb, n: 1}); });
+  return el;
+}
+function acMeet(L, [i, j]) { const a = L[i], b = L[j], den = a.u[0] * b.u[1] - a.u[1] * b.u[0]; if (Math.abs(den) < 1e-9) return null; const dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1], s = (dx * b.u[1] - dy * b.u[0]) / den; return [a.p[0] + s * a.u[0], a.p[1] + s * a.u[1]]; }
+const acX = (p, d, q, e) => acMeet([{p, u: [Math.cos(acRad(d)), Math.sin(acRad(d))]}, {p: q, u: [Math.cos(acRad(e)), Math.sin(acRad(e))]}], [0, 1]);
+const acOv = () => pick([0, .3, .3]);
+const AC_TPL = {
+  // two parallel lines and two lines crossing between them (an X)
+  xpar: () => { const C = [0, ri(35, 65) / 100], a = ri(40, 80), b = ri(100, 140); if (b - a < 35) return null;
+    return {lines: [{p: [0, 0], d: 0, to: [2, 3]}, {p: [0, 1], d: 0, to: [2, 3]}, {p: C, d: a, to: [0, 1]}, {p: C, d: b, to: [0, 1]}], par: {0: 1, 1: 1}}; },
+  // two parallel lines, an X between them, and a third line across the X
+  xcut: () => { const C = [0, ri(40, 60) / 100], a = ri(45, 78), b = ri(102, 135); if (b - a < 35) return null; const P = acX(C, a, [0, ri(14, 24) / 100], 0), d = ri(-35, 35);
+    if (!P || Math.abs(d) < 10) return null;
+    return {lines: [{p: [0, 0], d: 0, to: [2, 3]}, {p: [0, 1], d: 0, to: [2, 3]}, {p: C, d: a, to: [0, 1]}, {p: C, d: b, to: [0, 1]}, {p: P, d: d + 180 * (Math.random() < .5), to: [2, 3]}], par: {0: 1, 1: 1}}; },
+  // a triangle between parallel lines: its top on the upper line, its base on the lower one; sometimes a third line across
+  apex: () => { const A = [0, 1], l = ri(232, 262), r = ri(278, 308), up = pick([0, .3]), lines = [{p: [0, 0], d: 0, to: [2, 3]}, {p: A, d: 0, to: [2, 3], o: [.6, .6]}, {p: A, d: l, to: [1, 0], o: [up, acOv()]}, {p: A, d: r, to: [1, 0], o: [up, acOv()]}];
+    if (Math.random() < .5) { const s = acX(A, r, [0, 0], 0), d = ri(50, 80); lines.push({p: [s[0] + .45, 0], d, to: [0, 1, 3]}); lines[0].to.push(4); }
+    return {lines, par: {0: 1, 1: 1}}; },
+  // a triangle with its sides carried on; sometimes a line through the top parallel to the base, or a line across two sides
+  ext: () => { const al = ri(40, 80), be = ri(40, 80); if (al + be > 145 || Math.abs(180 - al - be - 90) < 8) return null; const A = acX([0, 0], al, [1, 0], 180 - be);
+    const lines = [{p: [0, 0], d: 0, to: [1, 2], o: [acOv() || .3, acOv()]}, {p: [0, 0], d: al, to: [0, 2], o: [acOv(), acOv()]}, {p: [1, 0], d: 180 - be, to: [0, 1], o: [acOv(), acOv()]}], par = {}, v = pick(['par', 'cut', 'none', 'both']);
+    if (v === 'par' || v === 'both') { lines.push({p: A, d: 0, to: [1, 2], o: [.45, .45]}); par[0] = 1; par[3] = 1; }
+    if (v === 'both') { const f = ri(35, 60) / 100, P = [A[0] * f, A[1] * f], d = ri(-30, 30); if (Math.abs(d) < 8) return null; lines.push({p: P, d, to: [1, 2]}); }
+    if (v === 'cut') { const f = ri(35, 65) / 100, P = [A[0] * f, A[1] * f], d = ri(-25, 25); if (Math.abs(d) < 6) return null; lines.push({p: P, d, to: [1, 2]}); }
+    return {lines, par}; },
+  // a triangle with a line from its top to the base
+  cevian: () => { const al = ri(45, 80), be = ri(45, 80); if (al + be > 140) return null; const A = acX([0, 0], al, [1, 0], 180 - be), dc = ri(180 + al + 12, 360 - be - 12);
+    return {lines: [{p: [0, 0], d: 0, to: [1, 2, 3], o: [acOv(), acOv()]}, {p: [0, 0], d: al, to: [0, 2], o: [acOv(), 0]}, {p: [1, 0], d: 180 - be, to: [0, 1], o: [acOv(), 0]}, {p: A, d: dc, to: [0, 1], o: [0, acOv()]}]}; },
+  // a parallelogram (two pairs of parallel lines) and a diagonal
+  pgram: () => { const a = ri(50, 130), dd = ri(20, 45); if (Math.abs(a - 90) < 10 || dd >= a - 12) return null; const D = [Math.cos(acRad(dd)) / Math.sin(acRad(dd)), 1];
+    if (D[0] < .7 || D[0] > 3) return null;
+    return {lines: [{p: [0, 0], d: 0, to: [2, 3, 4]}, {p: [0, 1], d: 0, to: [2, 3, 4]}, {p: [0, 0], d: a, to: [0, 1]}, {p: D, d: a, to: [0, 1]}, {p: [0, 0], d: dd, to: [0, 1], o: [acOv(), acOv()]}], par: {0: 1, 1: 1, 2: 2, 3: 2}}; },
+  // a zigzag between parallel lines, with a third parallel line through the bend
+  zig: () => { const P = [0, ri(40, 60) / 100], u = ri(110, 160), w = ri(200, 250);
+    return {lines: [{p: [0, 0], d: 0, to: [4]}, {p: [0, 1], d: 0, to: [3]}, {p: P, d: 0, to: [3, 4], o: [.35, .35]}, {p: P, d: u, to: [2, 1], o: [0, acOv()]}, {p: P, d: w, to: [2, 0], o: [0, acOv()]}], par: {0: 1, 1: 1, 2: 1}, bend: true}; },
+  // three parallel lines and two lines across them that meet above
+  ladder: () => { const M = [0, ri(205, 230) / 100], a = ri(240, 262), b = ri(278, 300), up = pick([0, .25]);
+    return {lines: [{p: [0, 0], d: 0, to: [3, 4]}, {p: [0, .85], d: 0, to: [3, 4]}, {p: [0, 1.7], d: 0, to: [3, 4]}, {p: M, d: a, to: [2, 1, 0, 4], o: [up, acOv()]}, {p: M, d: b, to: [2, 1, 0, 3], o: [up, acOv()]}], par: {0: 1, 1: 1, 2: 1}}; },
+  // an isosceles triangle between parallel lines, its base carried on
+  isopar: () => { const h = ri(16, 38), A = [0, 1], up = pick([0, .3]);
+    return {lines: [{p: [0, 0], d: 0, to: [2, 3], o: [.4, .4]}, {p: A, d: 0, to: [2, 3]}, {p: A, d: 270 - h, to: [1, 0], o: [up, acOv()]}, {p: A, d: 270 + h, to: [1, 0], o: [up, acOv()]}], par: {0: 1, 1: 1}, tick: [[[1, 2], [0, 2]], [[1, 3], [0, 3]]], iso: true}; },
+  // four parallel lines and two lines across them that meet above: corresponding angles up the ladder
+  ladder4: () => { const M = [0, ri(255, 280) / 100], a = ri(244, 262), b = ri(278, 296), up = pick([0, .25]);
+    return {lines: [{p: [0, 0], d: 0, to: [4, 5]}, {p: [0, .62], d: 0, to: [4, 5]}, {p: [0, 1.24], d: 0, to: [4, 5]}, {p: [0, 1.86], d: 0, to: [4, 5]}, {p: M, d: a, to: [3, 0, 5], o: [up, acOv()]}, {p: M, d: b, to: [3, 0, 4], o: [up, acOv()]}], par: {0: 1, 1: 1, 2: 1, 3: 1}}; },
+  // a double zigzag between parallel lines, with a parallel line through each bend
+  zig2: () => { const P1 = [0, ri(62, 72) / 100], u = ri(110, 150), w = ri(205, 235), P2 = acX(P1, w, [0, ri(28, 38) / 100], 0), v = ri(300, 335);
+    if (!P2 || P2[0] > -.25) return null;
+    return {lines: [{p: [0, 0], d: 0, to: [6]}, {p: [0, 1], d: 0, to: [4]}, {p: P1, d: 0, to: [4, 5], o: [.35, .35]}, {p: P2, d: 0, to: [5, 6], o: [.35, .35]},
+      {p: P1, d: u, to: [2, 1], o: [0, acOv()]}, {p: P1, d: w, to: [2, 3], o: [0, 0]}, {p: P2, d: v, to: [3, 0], o: [0, acOv()]}], par: {0: 1, 1: 1, 2: 1, 3: 1}, bend: true}; },
+  // a trapezium (one pair of parallel sides) with a diagonal, its sides carried on
+  trap: () => { const dd = ri(24, 42), D = [Math.cos(acRad(dd)) / Math.sin(acRad(dd)), 1], a = ri(55, 82), b = ri(100, 128);
+    if (D[0] < 1 || D[0] > 2.6) return null; const B = acX(D, b, [0, 0], 0); if (!B || B[0] < .9) return null;
+    return {lines: [{p: [0, 0], d: 0, to: [2, 3, 4]}, {p: [0, 1], d: 0, to: [2, 3, 4]}, {p: [0, 0], d: a, to: [0, 1], o: [acOv(), acOv()]}, {p: D, d: b, to: [0, 1], o: [acOv(), acOv()]}, {p: [0, 0], d: dd, to: [0, 1], o: [0, acOv()]}], par: {0: 1, 1: 1}}; },
+};
+const AC_TPLS = {any: Object.keys(AC_TPL), long: ['xpar', 'xcut', 'ext', 'ladder', 'ladder4', 'apex'], par: ['xpar', 'apex', 'pgram', 'zig', 'ladder', 'isopar', 'ladder4', 'zig2', 'trap']};
+const AC_LETTERS = ['x', 'x', 'x', 'y', 'a', 'b'];
+/* A chase from a template: givens and a target picked so the shortest route we find is lo to hi steps long, every given is
+   used, and the labels don't crowd. Half of them are drawn off true size (each line turned a little; parallel lines stay
+   parallel), keeping every labelled angle in its own 90° band. */
+function acEng(lo, hi, kind = 'any', o = {}) {
+  for (let tries = 0; tries < 40; tries++) {
+    const tn = o.tpl || pick(AC_TPLS[kind]), T = AC_TPL[tn](); if (!T) continue;
+    const el = acLinesEl(T); if (!el) continue;
+    const M = acModel({el}); if (!M) continue;
+    // no crowded corners: every two points where lines meet at least a fifth of the diagram apart
+    const xs = M.pts.map(P => P.p[0]), ys = M.pts.map(P => P.p[1]), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    if (M.pts.some((P, i) => M.pts.some((Q, j) => j > i && Math.hypot(P.p[0] - Q.p[0], P.p[1] - Q.p[1]) < .13 * size))) continue;
+    const ok = s => s.span >= 28 && s.span <= 152 && Math.abs(s.span - 90) > 7 && Math.abs(Math.round(s.span) - s.span) < 1e-6;
+    const cand = M.secs.filter(ok); if (cand.length < 4) continue;
+    // at a bend (a zigzag), the angle you want is the whole bend: two angles either side of the parallel line through it
+    const bends = [];
+    if (T.bend) M.pts.forEach((P, pi) => P.rays.forEach((r, i) => { const j = (i + 2) % P.rays.length, mid = P.rays[(i + 1) % P.rays.length], g = M.group(pi, r.d, P.rays[j].d);
+      if (g && g.length === 2 && (T.par || {})[mid.li] != null && r.li !== P.rays[j].li) { const tot = g.reduce((a, id) => a + M.secs[id].span, 0); if (tot >= 40 && tot <= 160 && Math.abs(tot - 90) > 7) bends.push(g); } }));
+    for (let k = 0; k < 60; k++) {
+      const bend = bends.length && Math.random() < .7 ? pick(bends) : null, tgS = bend ? {id: -1, bend, span: bend.reduce((a, id) => a + M.secs[id].span, 0), pt: M.secs[bend[0]].pt} : pick(cand), ng = lo >= 4 ? pick([1, 2, 2, 3]) : pick([1, 2, 2]), rest = cand.filter(s => s !== tgS && !(bend && bend.includes(s.id)));
+      for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+      const gs = rest.slice(0, ng);
+      const given = {}; gs.forEach(s => { given[s.id] = Math.round(s.span); });
+      const tgIds = bend || [tgS.id]; if (tgIds.some(id => id in given)) continue;
+      const route = acBest(M, given, tgIds), rn = route && route.reduce((a, s) => a + acW(s.eq), 0); if (!route || rn < lo || rn > hi) continue;
+      const usedIds = new Set(route.flatMap(s => s.eq.t.map(([id]) => id))); if (!gs.every(s => usedIds.has(s.id))) continue;
+      if (lo >= 3 && acDepth(M, given, tgIds) < Math.min(3, lo - 1)) continue;
+      const v = acRun(given, route); if (Math.abs(tgIds.reduce((a, id) => a + v[id], 0) - Math.round(tgS.span)) > 1e-6) continue;
+      // the drawing: true size, or turned a little
+      let draw = el, far = false, DM = M;
+      if (!T.iso && Math.random() < .5) {
+        const famD = {}, dd = T.lines.map((_, i) => { const f = (T.par || {})[i]; const r = () => pick([-1, 1]) * ri(5, 12); return f ? (famD[f] = famD[f] ?? r()) : r(); });
+        const el2 = acLinesEl(T, dd), M2 = el2 && acModel({el: el2});
+        const byKey = M2 && Object.fromEntries(M2.secs.map(s => [s.key, s]));
+        if (M2 && M2.secs.length === M.secs.length && M.secs.every(s => byKey[s.key])) {
+          const lab = [...gs, ...(bend ? [] : [tgS])], dev = lab.map(s => Math.abs(byKey[s.key].span - s.span));
+          if (lab.every(s => AGP.agBandOk(Math.round(s.span), byKey[s.key].span))) { draw = el2; DM = M2; far = Math.max(...dev) > 25; DM.byKey = byKey; }
+        }
+      }
+      const sec = s => DM.byKey ? DM.byKey[s.key] : DM.secs[s.id];
+      const L = o.L || pick(AC_LETTERS), arcs = gs.map(s => { const d = sec(s); return {t: 'arc', c: DM.pts[d.pt].p, a1: d.a1, a2: d.a2, lab: Math.round(s.span) + '°'}; });
+      if (bend) { const d1 = sec(M.secs[bend[0]]), d2 = sec(M.secs[bend[1]]); arcs.push({t: 'arc', c: DM.pts[d1.pt].p, a1: d1.a1, a2: d2.a2, lab: L}); }
+      else { const d = sec(tgS); arcs.push({t: 'arc', c: DM.pts[d.pt].p, a1: d.a1, a2: d.a2, lab: L}); }
+      const fig = {el: draw.concat(arcs), rot: ri(-20, 20) + pick([0, 0, 180]), mir: Math.random() < .5, note: AGP.AG_NOTE, far};
+      AGP.agDraw(fig, ''); if (AGP.agDraw.clash) continue;
+      { const FM = acModel(fig); if (!FM || Object.keys(FM.given).some(id => !acRoom(FM, fig, [+id], FM.given[id] + '°')) || Object.values(FM.letters).some(g => !acRoom(FM, fig, g, L))) continue; }
+      const it = acItem({fig, q: (Object.keys(T.par || {}).length ? 'The arrows show parallel lines' + (T.tick ? ' and the dashes equal sides' : '') + '. ' : T.tick ? 'The dashes show equal sides. ' : '') + `Work out the size of angle ${L}.`, qw: `An angle chase diagram. ${gs.map(s => Math.round(s.span) + '°').join(' and ')} given. Work out the size of angle ${L}.`, L, a: Math.round(tgS.span)}, {src: 'eng'});
+      if (it && it.n >= lo && it.n <= hi) { it.tpl = tn; return it; }
+    }
+  }
+  return null;
+}
+// AN10's layouts and Practice's two-step chases, with the angle in between marked: find it first, then the one you want.
+function acStone(mk) {
+  for (let k = 0; k < 30; k++) {
+    const it = mk(); if (!it || it.n !== 2 || it.route.length !== 2) continue;
+    const s1 = it.route[0], sec = it.M.secs[s1.id], L2 = it.L === 'y' ? 'a' : 'y';
+    if (sec.span < 25 || sec.span > 335 || it.parts[0].tg.includes(s1.id)) continue;
+    const P = it.M.pts[sec.pt], fig = Object.assign({}, it.fig, {el: it.fig.el.concat({t: 'arc', c: P.p, a1: sec.a1, a2: sec.a2, lab: L2})});
+    AGP.agDraw(fig, ''); if (AGP.agDraw.clash) continue;
+    const M = acModel(fig); if (!M || !M.letters[L2] || M.letters[L2].length !== 1 || !acRoom(M, fig, M.letters[L2], L2)) continue;
+    return acItemEnd(Object.assign({}, it, {fig, M, q: `Work out angle ${L2} first, then angle ${it.L}.`, qw: it.qw + ` Work out the angle ${L2} between first.`,
+      parts: [{tg: M.letters[L2], L: L2, a: it.v[s1.id]}, it.parts[0]], stone: true}));
+  }
+  return null;
+}
+// A polygon with one side carried on: the outside angle from the inside ones, or an inside angle from the outside one.
+function acPolyOut(type = pick(['ext', 'int'])) {
+  for (let k = 0; k < 60; k++) {
+    const n = pick([4, 5, 5, 6]), S = (n - 2) * 180, lo = {4: 65, 5: 85, 6: 100}[n], hi = {4: 125, 5: 140, 6: 150}[n];
+    const ang = Array.from({length: n - 1}, () => ri(lo, hi)); ang.splice(1, 0, S - ang.reduce((a, b) => a + b));
+    if (ang[1] < lo || ang[1] > hi || ang.some(a => Math.abs(a - 90) < 6)) continue;
+    const {d, far} = AGP.agDistort(ang, .5, 20), P = n === 4 ? AGP.agQuadPts(d) : AGP.agPolyPts(d); if (!P) continue;
+    const L = pick(AC_LETTERS), ex = 180 - ang[1], e1 = [P[1][0] + .5 * (P[1][0] - P[0][0]) / Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), P[1][1] + .5 * (P[1][1] - P[0][1]) / Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1])];
+    const xi = type === 'int' ? pick([0, 2, 3].filter(i => i < n)) : -1;
+    const labs = ang.map((a, i) => i === 1 ? '' : i === xi ? L : a + '°');
+    const fig = AGP.agPoly(P, labs, {rot: ri(0, 359), mir: Math.random() < .5, far, extra: [{t: 'seg', a: P[1], b: e1}, {t: 'arc', c: P[1], a1: AGP.agDir(P[0], P[1]), a2: AGP.agDir(P[1], P[2]), lab: type === 'int' ? ex + '°' : L}]});
+    AGP.agDraw(fig, ''); if (AGP.agDraw.clash) continue;
+    const nm = {4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon'}[n];
+    const it = acItem({fig, q: `One side of the ${nm} is carried on. Work out the size of angle ${L}.`, qw: `A ${nm} with one side carried on. Work out the size of angle ${L}.`, L, a: type === 'int' ? ang[xi] : ex}, {poly: n, src: 'polyout'});
+    if (it) return it;
+  }
+  return null;
+}
+// Practice's makers, through the model. Each slot is one kind of diagram.
+const acQ = (Q, o) => acItem(Q, o);
+const acPolyN = Q => Q && Q.fig ? Q.fig.el.filter(e => e.t === 'seg').length : 0;
+const AC_SLOT = {
+  line: () => acQ(AGP.agLineQ(pick(['two', 'two', 'three']))),
+  right: () => acQ(AGP.agLineQ('right')),
+  point: () => acQ(AGP.agPointQ(pick(['three', 'four', 'two']))),
+  cross: () => acQ(AGP.agCrossQ(pick(['opp', 'next']))),
+  cross3: () => acQ(AGP.agCrossQ('three')),
+  tri: () => acQ(AGP.agClean(AGP.agTriQ)(pick(['any', 'right', 'obtuse']))),
+  quad: () => acQ(AGP.agClean(AGP.agQuadQ)(pick(['any', 'right', 'arrow']))),
+  iso: () => acQ(AGP.agIsoQ(pick(['top', 'base']))),
+  an10: () => acQ(AGP.agClean(AGP.agChaseQ)(pick(['triout', 'isoout', 'vo', 'lineout', 'quadout']))),
+  stone: () => acStone(() => Math.random() < .7 ? AC_SLOT.an10() : AC_SLOT.eng2()),
+  eng2: () => acEng(2, 2),
+  corr: () => acQ(AGP.agParQ('corr')),
+  alt: () => acQ(AGP.agParQ('alt')),
+  coint: () => acQ(AGP.agCoQ('co')),
+  co1: () => acQ(AGP.agCoQ('one')),
+  par2: () => { for (let k = 0; k < 20; k++) { const it = acQ(AGP.agParQ('two')); if (it && it.n === 2) return it; } return null; },
+  par3: () => acEng(3, 3, 'par'),
+  polymiss: () => { const Q = AGP.agClean(AGP.agPolyQ)('missing'); return acQ(Q, {poly: acPolyN(Q)}); },
+  regext: () => { const n = pick([5, 6, 8, 9, 10, 12]); return acQ(AGP.agRegQ('ext', {n}), {reg: n, poly: n}); },
+  regint: () => { const n = pick([5, 6, 8, 9, 10, 12]); return acQ(AGP.agRegQ('int', {n}), {reg: n, poly: n}); },
+  polyout: () => acPolyOut(),
+  an15: () => acQ(AGP.agClean(AGP.agLongQ)(pick(['paraiso', 'isoext', 'voext']))),
+  eng3: () => acEng(3, 3),
+  eng4: () => acEng(4, 4),
+  eng5: () => acEng(5, 5, 'long'),
+  eng6: () => acEng(5, 7, 'long'),
+};
+const AC_TIERS = [
+  {id: 'one', name: 'One fact', tab: 'One fact', say: 'One fact finds the angle.', rounds: [
+    {nm: 'Lines and points', say: 'A straight line, a right angle or a full turn split into parts.', mk: {line: 2, right: 1, point: 2}},
+    {nm: 'Crossing lines', say: 'Lines cross: opposite angles, and angles next to each other.', mk: {cross: 3, cross3: 1, line: 1}},
+    {nm: 'Triangles and quadrilaterals', say: 'The angles inside a shape.', mk: {tri: 3, quad: 2}},
+    {nm: 'All of them', say: 'Any one fact.', mk: {line: 1, right: 1, point: 1, cross: 2, cross3: 1, tri: 2, quad: 1}}]},
+  {id: 'two', name: 'Two steps', tab: 'Two steps', say: 'Find an angle on the way, then the one you want.', rounds: [
+    {nm: 'Stepping stones', say: 'The angle in between is marked: find it first.', mk: {stone: 1}},
+    {nm: 'Isosceles triangles', say: 'The dashes show equal sides.', mk: {iso: 1}},
+    {nm: 'Two steps', say: 'Triangles with a side carried on, and crossing lines.', mk: {an10: 1}},
+    {nm: 'Any two steps', say: 'Any diagram, two facts.', mk: {an10: 2, iso: 1, eng2: 2}}]},
+  {id: 'par', name: 'Parallel lines', tab: 'Parallel', say: 'The arrows show parallel lines.', rounds: [
+    {nm: 'Corresponding and alternate', say: 'F shapes and Z shapes: the angles are equal.', mk: {corr: 1, alt: 1}},
+    {nm: 'Co-interior', say: 'C shapes: the angles add up to 180°.', mk: {coint: 2, corr: 1, alt: 1}},
+    {nm: 'One more step', say: 'A parallel-line fact and one more.', mk: {par2: 2, co1: 1}},
+    {nm: 'Parallel chases', say: 'Three steps, with parallel lines.', mk: {par3: 1}}]},
+  {id: 'poly', name: 'Polygons', tab: 'Polygons', say: 'Pentagons, hexagons and more.', rounds: [
+    {nm: 'Angle sums', say: 'The missing angle inside a polygon.', mk: {polymiss: 2, quad: 1}},
+    {nm: 'Regular polygons', say: 'Equal sides and equal angles: inside and outside.', mk: {regext: 1, regint: 1}},
+    {nm: 'A side carried on', say: 'Outside angles and inside angles together.', mk: {polyout: 1}},
+    {nm: 'Polygons mixed', say: 'Any of them.', mk: {polymiss: 1, regext: 1, regint: 1, polyout: 1, quad: 1}}]},
+  {id: 'chase', name: 'Angle chase', tab: 'Chase', say: 'Long chases: plan the route, then go.', size: AC.chaseRound, rounds: [
+    {nm: 'Three steps', say: 'Three facts to the angle.', mk: {an15: 1, eng3: 2}},
+    {nm: 'Four steps', say: 'Four facts to the angle.', mk: {eng4: 1}},
+    {nm: 'Five steps', say: 'Five facts to the angle.', mk: {eng5: 1}},
+    {nm: 'Five or more', say: 'The longest chases: five facts or more.', mk: {eng6: 1}}]}];
+const AC_T = Object.fromEntries(AC_TIERS.map(t => [t.id, t]));
+// Today's round, one for everyone: a climb through the tiers.
+const AC_TODAY = ['oneany', 'an10', 'par2', 'polymix', 'eng4'];
+AC_SLOT.oneany = () => AC_SLOT[pick(['line', 'right', 'point', 'cross', 'cross3', 'tri', 'quad'])]();
+AC_SLOT.polymix = () => AC_SLOT[pick(['polymiss', 'regext', 'regint', 'polyout'])]();
+const acSize = tier => AC_T[tier].size || AC.round;
+function acMakeRound(mk, n) {
+  // the kinds in the round's mix, shuffled, then taken in turn, so a round has a spread of them
+  const pool = Object.entries(mk).flatMap(([k, w]) => Array(w).fill(k));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const out = [], seenQ = new Set();
+  for (let g = 0; out.length < n && g < n * 12; g++) {
+    const k = pool[(out.length + (g >= n ? g : 0)) % pool.length], it = AC_SLOT[k]();
+    if (!it) continue; const key = it.q + '|' + it.parts.map(p => p.a).join(','); if (seenQ.has(key)) continue; seenQ.add(key); it.kind = k; out.push(it);
+  }
+  return out;
+}
+function acBuild(seed, tier, r) { return acSeeded(seed, () => acMakeRound(AC_T[tier].rounds[r].mk, acSize(tier))); }
+function acToday(date, tier) {
+  if (AC.todayPerTier) return acSeeded('chase|today|' + tier + '|' + date, () => acMakeRound(AC_T[tier].rounds[3].mk, acSize(tier)));
+  return acSeeded('chase|today|' + date, () => AC_TODAY.map(k => { for (let g = 0; g < 12; g++) { const it = AC_SLOT[k](); if (it) { it.kind = k; return it; } } return null; }).filter(Boolean));
+}
+
+/* Saved data G.ac (14 Dec 2026): {tier, today: {date: {a: [⭐|🔶|✖ per diagram], ms, pen, fin}} (kept two weeks),
+   best: {'tier|round' or 'today': seconds, lower is better}, played: {same keys: goes finished}, open: {tier: rounds open, 1-4}}.
+   Record id `chase-round`: res the time with penalties, secs the time spent, sc diagrams right first time, n, slips, fx the symbols. */
+let acClock = () => Date.now();                    // the tests swap this to step the clock
+function acData() {
+  const D = G.ac = Object.assign({tier: 'one', today: {}, best: {}, played: {}, open: {}}, G.ac || {});
+  const cut = dayOf(gClock() - 14 * 864e5); Object.keys(D.today).forEach(k => { if (k < cut) delete D.today[k]; });
+  return D;
+}
+const acOpen = tier => Math.min(4, Math.max(1, (G.ac && G.ac.open[tier]) || 1));
+const acEl = C => C.ms + (C.t0 != null ? acClock() - C.t0 : 0);
+const acScore = C => Math.round(acEl(C) / 1000) + C.pen;
+const AC_EM = ['⭐', '🔶', '✖'];
+const acTodayN = () => AC.todayPerTier ? acSize(acData().tier) : AC.today;
+const acTodayKey = (date, tier) => AC.todayPerTier ? tier + '|' + date : date;
+function acMenu() { acData(); acStop(); V = {view: 'chase', c: {ph: 'menu'}}; render(); window.scrollTo(0, 0); }
+function acStart(mode, r) {
+  const D = acData(), td = gToday(), tier = D.tier;
+  let C;
+  if (mode === 'today') {
+    const items = acToday(td, tier), key = acTodayKey(td, tier), rec = D.today[key] || (D.today[key] = {a: [], ms: 0, pen: 0}); save();
+    C = {ph: 'q', mode, date: td, tier, items, size: items.length, i: rec.a.length, res: rec.a.slice(), ms: rec.ms || 0, pen: rec.pen || 0};
+  } else {
+    if (r >= acOpen(tier)) return;
+    const mk = AC_T[tier].rounds[r].mk, pool = Object.entries(mk).flatMap(([k, w]) => Array(w).fill(k));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    C = {ph: 'q', mode, tier, r, items: [], pool, seenQ: new Set(), size: acSize(tier), i: 0, res: [], ms: 0, pen: 0};
+  }
+  Object.assign(C, {part: 0, val: '', route: [], sev: 0, slips: 0, right: 0, t0: acClock(), tStart: Date.now()});
+  V = {view: 'chase', c: C};
+  if (C.i >= C.size) return acFinish();
+  acGen(C); render(); window.scrollTo(0, 0);
+}
+// Practice rounds make each diagram when it's needed, so a long chase doesn't hold up the start.
+function acGen(C) {
+  if (C.items[C.i]) return;
+  for (let g = 0; g < 24; g++) {
+    const k = C.pool[(C.i + g) % C.pool.length], it = AC_SLOT[k]();
+    if (!it) continue; const key = it.q + '|' + it.parts.map(p => p.a).join(','); if (C.seenQ.has(key)) continue;
+    C.seenQ.add(key); it.kind = k; C.items[C.i] = it; return;
+  }
+  C.items[C.i] = acSeeded('chase|spare|' + C.i, () => AC_SLOT.tri());
+}
+// What's known at the start of a part: the givens, and the answers to the parts before it.
+function acKnown(it, part) { const kn = Object.assign({}, it.M.given); it.parts.slice(0, part).forEach(p => { const v = p.a / p.tg.length; p.tg.forEach(id => { kn[id] = v; }); }); return kn; }
+function acCheckNow() {
+  const C = V.c, it = C.items[C.i], P = it.parts[C.part];
+  if (C.ph !== 'q' || C.val === '' || !C.route.length) return;
+  const v = +C.val, rr = acCheck(it.M, acKnown(it, C.part), C.route, P.tg), angleOk = v === P.a;
+  if (angleOk && rr.ok) { C.fb = {ok: true, n: C.route.length}; return acAdvance(); }
+  C.ms = acEl(C); C.t0 = null;                     // the clock stops while the right answer shows
+  const add = angleOk ? AC.penRoute : AC.penWrong; C.pen += add; C.slips++; C.sev = Math.max(C.sev, angleOk ? 1 : 2);
+  C.rev = {v, angleOk, rr, route: C.route.slice(), add}; C.ph = 'rev'; render();
+}
+function acAdvance() {
+  const C = V.c, it = C.items[C.i];
+  if (C.part < it.parts.length - 1) { C.part++; C.val = ''; C.route = []; C.ph = 'q'; render(); return; }
+  if (!C.sev) C.right++;
+  C.res.push(AC_EM[C.sev]); C.sev = 0; C.i++; C.part = 0; C.val = ''; C.route = []; C.ph = 'q';
+  if (C.mode === 'today') { const rec = acData().today[acTodayKey(C.date, C.tier)]; rec.a = C.res.slice(); rec.ms = acEl(C); rec.pen = C.pen; save(); }
+  if (C.i >= C.size) return acFinish();
+  acGen(C); render(); window.scrollTo(0, 0);
+}
+function acNext() { const C = V.c; if (C.ph !== 'rev') return; C.t0 = acClock(); C.rev = null; C.fb = null; acAdvance(); }
+function acFinish() {
+  const C = V.c, D = acData(), rec = C.mode === 'today' ? D.today[acTodayKey(C.date, C.tier)] : null, bk = C.mode === 'today' ? (AC.todayPerTier ? 'today|' + C.tier : 'today') : C.tier + '|' + C.r;
+  C.ms = acEl(C); C.t0 = null; acStop();
+  const sc = acScore(C); C.score = sc; C.prevBest = D.best[bk] ?? null; C.opened = false;
+  if (!rec || !rec.fin) {
+    D.played[bk] = (D.played[bk] || 0) + 1; D.best[bk] = Math.min(sc, D.best[bk] ?? Infinity); if (rec) { rec.fin = true; rec.ms = C.ms; rec.pen = C.pen; }
+    if (C.mode !== 'today' && C.r + 1 < 4 && acOpen(C.tier) < C.r + 2) { D.open[C.tier] = C.r + 2; C.opened = true; }
+    addRec({id: 'chase-round', nm: `Angle chase: ${C.mode === 'today' ? "today's round" : `${AC_T[C.tier].name} round ${C.r + 1} (practice)`}`, ok: true, res: tSecs(sc), secs: Math.round((Date.now() - C.tStart) / 1000), sc: C.res.filter(x => x === '⭐').length, n: C.size, slips: C.slips, fx: C.res.join('')});
+    save();
+  }
+  C.ph = 'done'; render(); window.scrollTo(0, 0);
+}
+function acKey(k) {
+  const C = V.c; if (V.view !== 'chase') return;
+  if (C.ph === 'rev') { if (k === 'ok') acNext(); return; }
+  if (C.ph !== 'q') return;
+  if (k === 'ok') return acCheckNow();
+  if (k === '⌫') C.val = C.val.slice(0, -1); else if (/^\d$/.test(k) && C.val.length < 3 && !(C.val === '' && k === '0')) C.val += k;
+  render();
+}
+function acFact(f) { const C = V.c; if (C.ph !== 'q' || C.route.length >= 12) return; C.route.push(f); render(); }
+const acAsk = () => { const C = V.c; return C.mode === 'practice' && (C.ph === 'q' || C.ph === 'rev') && (C.i > 0 || C.part > 0 || C.route.length > 0 || C.val !== ''); };
+// Leaving today's round keeps the time so far; coming back carries on from the same diagram.
+function acLeaveToday() { const C = V.c; if (C.mode !== 'today' || C.ph === 'done' || C.ph === 'menu') return; const rec = acData().today[acTodayKey(C.date, C.tier)]; if (rec && !rec.fin) { rec.ms = acEl(C); rec.pen = C.pen; save(); } }
+// The visible clock: only the number changes, every quarter second.
+let acTimer = null;
+function acStop() { if (acTimer) { clearInterval(acTimer); acTimer = null; } }
+function acAfter() {
+  const C = V.c; acStop();
+  if (C.ph === 'q') acTimer = setInterval(() => { const el = $('#acclock'); if (!el || V.view !== 'chase') return acStop(); el.textContent = tSecs(acScore(V.c)); }, 250);
+}
+
+// ---- drawing ----
+// The diagram for a part: answers to earlier parts are shown as their sizes. marks: route steps to number (the reveal).
+function acFigFor(it, part, marks) {
+  const done = {}; it.parts.slice(0, part).forEach(p => { done[p.L] = p.a + '°'; });
+  let el = it.fig.el.map(e => e.t === 'arc' && done[e.lab] ? Object.assign({}, e, {lab: done[e.lab]}) : e);
+  const fig = Object.assign({}, it.fig, {el});
+  if (marks) marks.forEach(([id, lab]) => { const S = it.M.secs[id], P = it.M.pts[S.pt], try1 = Object.assign({}, fig, {el: fig.el.concat({t: 'arc', c: P.p, a1: S.a1, a2: S.a2, lab})});
+    AGP.agDraw(try1, ''); if (!AGP.agDraw.clash) fig.el = try1.el; });
+  return fig;
+}
+const acFigHTML = (fig, aria) => `<div class="acfig">${AGP.agDraw(fig, aria)}<div class="fignote">${esc(fig.note || AGP.AG_NOTE)}</div>${fig.far ? `<p class="farnote">${esc(AGP.AG_FAR)}</p>` : ''}</div>`;
+const acTop = (t, right) => `<div class="top"><button class="btn sm ghost" data-act="up" aria-label="Back">✕</button><b class="ttl">${t}</b><span class="sp"></span>${right}</div>`
+  + (V.c.ask ? `<div class="card ask"><b>Leave this practice?</b> <span class="muted">Your time won't be kept.</span><div class="row" style="margin-top:8px"><button class="btn pri" data-act="cleave">Leave</button><button class="btn" data-act="cstay">Keep playing</button></div></div>` : '');
+const acTitle = C => C.mode === 'today' ? `Today's round` : `${AC_T[C.tier].name} ${C.r + 1}`;
+const acRouteHTML = (route, live) => route.length ? `<ol class="acrt">${route.map(f => `<li>${esc(AC_SHORT[f])}</li>`).join('')}</ol>` : `<span class="muted small">${live ? 'Tap the facts you used, in order.' : 'none'}</span>`;
+function acPlayHTML() {
+  const C = V.c, it = C.items[C.i], P = it.parts[C.part], ok = C.val !== '' && C.route.length > 0, nP = it.parts.length;
+  const q = nP > 1 ? (C.part === 0 ? `Work out angle ${P.L} first.` : `Angle ${it.parts[0].L} is ${it.parts[0].a}°. Now work out angle ${P.L}.`) : it.q;
+  return acTop(acTitle(C), `${C.fb ? `<span class="chip acok">✓ Right</span>` : ''}<span class="chip" aria-label="Time">⏱ <span id="acclock">${tSecs(acScore(C))}</span></span><span class="chip">${C.i + 1}/${C.size}</span>`) +
+    `<div class="acfw r${Math.min(3, Math.ceil(it.pal.length / 3))}">${acFigHTML(acFigFor(it, C.part), it.qw)}</div>
+    <p class="acq">${(m => m ? `${esc(m[1])}<span class="acwo"> ${esc(m[2])}</span>` : esc(q))(q.match(/^(.+\.) (Work out the size of angle [a-z]\.)$/))}</p>
+    <div class="acans"><i>${esc(P.L)}</i> = <span id="acv" class="rv acrv">${C.val ? esc(C.val) : '<span class="muted">?</span>'}</span>°</div>
+    <div class="acroute"><b class="small">Route</b>${C.route.length ? C.route.map((f, i) => `<span class="acstep"><small>${i + 1}</small>${esc(AC_SHORT[f])}</span>`).join('') : '<span class="muted small">Tap the facts you used, in order.</span>'}<span class="sp"></span>${C.route.length ? `<button class="btn sm" data-act="cundo">Undo</button>${C.route.length > 1 ? '<button class="btn sm" data-act="cclear">Clear</button>' : ''}` : ''}</div>
+    <div class="acfacts" role="group" aria-label="Facts">${it.pal.map(f => `<button class="acfact" data-act="cfact" data-f="${f}" title="${esc(AC_FACT[f])}">${esc(AC_SHORT[f])}</button>`).join('')}</div>
+    <div class="pad acpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => `<button data-act="ckey" data-k="${c}" aria-label="${c === '⌫' ? 'Delete' : c}">${c}</button>`).join('')}<button class="ok" data-act="ckey" data-k="ok" ${ok ? '' : 'disabled'}>Check</button></div>`;
+}
+function acRevHTML() {
+  const C = V.c, it = C.items[C.i], P = it.parts[C.part], R = C.rev, kn = acKnown(it, C.part), route = acBest(it.M, kn, P.tg) || [], v = acRun(kn, route);
+  const names = {}; let k = 0; const marks = [];
+  route.forEach(s => { if (P.tg.includes(s.id)) names[s.id] = P.L; else { names[s.id] = AC_CIRC[k++]; marks.push([s.id, names[s.id]]); } });
+  const why = R.angleOk ? (R.rr.early ? `Your route finds ${P.L} at step ${R.rr.early}: stop there.` : R.rr.reach < R.route.length ? `Step ${R.rr.reach + 1} (${AC_SHORT[R.route[R.rr.reach]]}) doesn't find a new angle from what you know by then.` : `Your route doesn't get to ${P.L}.`) : '';
+  return acTop(acTitle(C), `<span class="chip">⏱ ${tSecs(acScore(C))} · paused</span><span class="chip">${C.i + 1}/${C.size}</span>`) +
+    `<p class="fb warn">${R.angleOk ? `The angle is right, but the route doesn't work. +${R.add} s` : `${esc(P.L)} = ${P.a}°, not ${R.v}°. +${R.add} s`}</p>
+    ${acFigHTML(acFigFor(it, C.part, marks), it.qw)}
+    ${why ? `<p class="center">${esc(why)}</p>` : ''}
+    <div class="card acwork"><b>A route that works</b><ol>${route.map(s => `<li>${esc(acSay(s, v, names[s.id]))}</li>`).join('')}</ol>
+    <p class="small muted" style="margin:6px 0 0">Any route that works is right, as long as each step finds a new angle. ${P.tg.length > 1 ? `${P.L} is made of ${P.tg.length} angles: find them all.` : ''}</p>
+    <div class="small" style="margin-top:6px"><b>Your route:</b> ${acRouteHTML(R.route)}</div></div>
+    <div class="row" style="justify-content:center"><button class="btn pri big" data-act="cnext">Next</button></div>`;
+}
+const acLine1 = C => `Angle chase ${C.mode === 'today' ? dayLabel(C.date) + " · Today's round" : `· ${AC_T[C.tier].name} round ${C.r + 1} practice`} · ${tSecs(C.score)} · ${C.res.join('')}`;
+function acDoneHTML() {
+  const C = V.c, base = Math.round(C.ms / 1000), nxt = C.mode !== 'today' && C.r + 1 < 4;
+  const better = C.prevBest != null && C.score < C.prevBest;
+  return acTop(acTitle(C), '') + `<div class="card center"><p class="muted" style="margin:0">Your time</p><p class="qbig" style="margin:4px 0">${tSecs(C.score)}</p>
+    <p class="small">${tSecs(base)} on the clock${C.pen ? ` + ${C.pen} s for slips` : ', no slips'}. ${C.res.filter(x => x === '⭐').length} of ${C.size} right first time.</p>
+    <p class="emrow">${C.res.join(' ')}</p>
+    ${C.prevBest != null ? `<p class="small">${better ? `A new best: ${tSecs(C.prevBest)} before.` : `Your best: ${tSecs(Math.min(C.prevBest, C.score))}.`}</p>` : ''}
+    ${C.opened ? `<p><b>Round ${C.r + 2} is open.</b></p>` : ''}
+    ${shareHTML(acLine1(C), C.copied)}
+    <p class="small muted">⭐ right first time · 🔶 the angle right, the route not · ✖ the angle wrong</p>
+    <div class="row" style="justify-content:center">${C.mode === 'today' ? '' : `<button class="btn" data-act="cround" data-r="${C.r}">Play again</button>`}${nxt ? `<button class="btn pri" data-act="cround" data-r="${C.r + 1}">Round ${C.r + 2}</button>` : ''}<button class="btn${nxt ? '' : ' pri'}" data-act="cmenu">Angle chase</button></div></div>`;
+}
+function acMenuHTML() {
+  const D = acData(), td = gToday(), tier = D.tier, T = AC_T[tier], open = acOpen(tier), rec = D.today[acTodayKey(td, tier)], rn = rec ? rec.a.length : 0, n = acTodayN();
+  const any = Object.keys(D.played).length;
+  return head('Angle chase') + `<div class="card"><div class="row"><b style="font-size:19px">Today's round</b><span class="sp"></span><span class="chip">${dayLabel(td)}</span>${rec && rec.fin ? `<button class="btn" data-act="ctoday" disabled>${tSecs(Math.round(rec.ms / 1000) + rec.pen)}</button>` : `<button class="btn pri" data-act="ctoday">${rn ? `Carry on (${rn} of ${n})` : 'Play'}</button>`}</div>
+    <p class="small muted" style="margin:4px 0 0">${n} diagrams, the same for everyone today${AC.todayPerTier ? ` in ${esc(T.name)}` : ', climbing from one fact to a four-step chase'}. Only your first go counts.${rec && rec.fin ? ` Done: ${rec.a.join('')}. A new round tomorrow.` : ''}</p></div>
+  <details class="card"${any ? '' : ' open'}><summary><b style="font-size:19px">How to play</b></summary>
+    <ul class="small"><li>Work out the angle with the letter, and type its size.</li><li>Tap the facts you used, <b>in order</b>. Used a fact twice? Tap it twice.</li>
+    <li>Check sends both. Any route that works is right.</li><li>The clock runs for the round. A wrong angle adds <b>30 s</b>; the right angle with a route that doesn't work adds <b>10 s</b>. The clock stops while you read the answer.</li>
+    <li>Lowest time wins. Work it out in your book if it helps.</li></ul></details>
+  <div class="card"><b style="font-size:19px">Rounds</b>
+    <div class="seg tiers nlt" role="group" aria-label="Tier" style="margin:8px 0 4px">${AC_TIERS.map(t => `<button class="${t.id === tier ? 'on' : ''}" data-act="ctier" data-t="${t.id}">${t.tab}</button>`).join('')}</div>
+    <p class="small" style="margin-top:4px"><b>${T.name}.</b> <span class="muted">${T.say} ${acSize(tier)} diagrams a round.</span></p>
+    <div class="nlrounds">${T.rounds.map((x, r) => { const b = D.best[tier + '|' + r], lock = r >= open;
+      return `<div class="nlrow${lock ? ' lock' : ''}"><div><b>${r + 1}. ${x.nm}</b><br><span class="small muted">${lock ? `🔒 Finish round ${r} to open it.` : x.say}</span></div><span class="sp"></span>${b != null ? `<span class="chip">Best ${tSecs(b)}</span>` : ''}<button class="btn${!lock && r === open - 1 ? ' pri' : ''}" data-act="cround" data-r="${r}" ${lock ? 'disabled' : ''}>${lock ? 'Locked' : 'Play'}</button></div>`; }).join('')}</div></div>
+  <div class="card"><b>Your stats</b>
+    <table class="stats small"><tr><th></th><th>Rounds</th><th>Best</th></tr>${AC_TIERS.map(t => { const keys = [0, 1, 2, 3].map(r => t.id + '|' + r), pl = keys.reduce((s, k) => s + (D.played[k] || 0), 0);
+      return `<tr><td>${t.tab}</td><td>${pl}</td><td>${keys.filter(k => D.best[k] != null).length ? keys.map((k, r) => D.best[k] != null ? `${r + 1}: ${tSecs(D.best[k])}` : '').filter(Boolean).join(' · ') : '–'}</td></tr>`; }).join('')}</table>
+    ${D.best.today != null ? `<p class="small" style="margin:6px 0 0">Today's round best: ${tSecs(D.best.today)}.</p>` : ''}</div>`;
+}
+const acHTML = () => ({menu: acMenuHTML, q: acPlayHTML, rev: acRevHTML, done: acDoneHTML})[V.c.ph]();
+function acHome() {
+  const r = G.ac?.today?.[acTodayKey(gToday(), G.ac.tier)]; if (!G.ac) return '';
+  return r && r.fin ? ` <span class="muted">Today's round: ${tSecs(Math.round(r.ms / 1000) + r.pen)}.</span>` : ' <span class="muted">Today\'s round is waiting.</span>';
+}
+
 // ---------- the games list ----------
 const GAMES = [
   {id: 'race', ic: '🏁', name: 'Race', col: '--accent', blurb: 'Number facts against the clock. Beat a car to unlock a faster one, or race a friend on another device.'},
@@ -2395,6 +3707,7 @@ const GAMES = [
   {id: 'numline', ic: '📏', name: 'Number line', col: '--n', blurb: 'Where does the number sit on the line? Whole numbers, negatives, decimals and fractions. A new number to find every day.'},
   {id: 'gradient', ic: '📈', name: 'Gradient guesser', col: '--w', blurb: 'How steep is the line, and where does it cross? Gradients, intercepts and equations of straight lines. A new line to find every day.'},
   {id: 'equation', ic: '🟩', name: 'Equation hunt', col: '--f', blurb: 'Find the hidden equation in six guesses. Every guess must be a true equation. A Mini and a Classic to find every day.'},
+  {id: 'chase', ic: '🔺', name: 'Angle chase', col: '--ac', blurb: 'Find the missing angle against the clock, and give the facts you used, in order. From one fact to long chases. A new round every day.'},
 ];
 function angHome() {
   const r = G.ang?.daily?.[gToday()]; if (!r || !angDDone(r.g, r.t)) return G.ang ? ' <span class="muted">Today\'s angle is waiting.</span>' : '';
@@ -2405,7 +3718,7 @@ function homeHTML() {
   const won = G.race ? RC.opp.filter((_, i) => G.race.best[i]?.won).length : 0;
   return `<div class="row" style="gap:0"><a class="homelink" href="../">← Mr Sawyer's Maths</a>${fromP ? '<a class="homelink" href="../practice/">← Maths Practice</a>' : ''}<span class="sp"></span>${XL.name() ? `<span class="muted small" style="margin-right:8px">${esc(XL.name())}</span>` : ''}<button class="btn sm ghost" data-act="rec">📋 My games record${G.log.length ? ` (${G.log.length})` : ''}</button></div><h1>Maths Games</h1>
   <p class="muted">Games that are still maths. Everything you do here is saved on this device only.</p>
-  ${GAMES.map(g => `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px">${g.ic}</span><b style="font-size:19px">${g.name}</b><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><p class="small" style="margin-bottom:0">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}</p></div>`).join('')}
+  ${GAMES.map(g => `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px">${g.ic}</span><b style="font-size:19px">${g.name}</b><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><p class="small" style="margin-bottom:0">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}${g.id === 'chase' ? acHome() : ''}</p></div>`).join('')}
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}`;
 }
 
@@ -2425,13 +3738,14 @@ const dAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.g
 // ---------- navigation and events ----------
 /* ✕ and the device's Back gesture go up one step: a race to the list of cars, the list to the games list;
    an angle round or puzzle to the Angle guesser's menu (a practice go part-way asks first), the menu to the games list;
-   the Number line, the Gradient guesser and Equation hunt the same way.
+   the Number line, the Gradient guesser, Equation hunt and Angle chase the same way (leaving today's Angle chase keeps its time).
    The page keeps one extra history entry while inside a game, so Back never leaves the page by accident. */
 let V = {view: 'home'};
 XL.onChange = () => { try { render(); } catch (e) {} };   // the shared extension log (SI-1): the name, set once for the whole site
 function render() {
-  $('#app').innerHTML = ({home: homeHTML, race: raceHTML, angles: angHTML, numline: nlHTML, gradient: ggHTML, equation: ehHTML, record: recordHTML})[V.view]();
+  $('#app').innerHTML = ({home: homeHTML, race: raceHTML, angles: angHTML, numline: nlHTML, gradient: ggHTML, equation: ehHTML, chase: acHTML, record: recordHTML})[V.view]();
   if (V.view === 'angles') angAfter();
+  if (V.view === 'chase') acAfter(); else acStop();
   const atHome = V.view === 'home', extra = history.state && history.state.mg;
   try { if (!atHome && !extra) history.pushState({mg: 1}, ''); else if (atHome && extra) history.back(); } catch (e) {}
 }
@@ -2442,6 +3756,7 @@ function backBtn() {
   if (V.view === 'angles' && V.a.ph !== 'menu') { if (angAsk() && !V.a.ask) { V.a.ask = true; render(); window.scrollTo(0, 0); return; } angMenu(); return; }
   if (V.view === 'numline' && V.n.ph !== 'menu') { if (nlAsk() && !V.n.ask) { V.n.ask = true; render(); window.scrollTo(0, 0); return; } nlMenu(); return; }
   if (V.view === 'gradient' && V.q.ph !== 'menu') { if (ggAsk() && !V.q.ask) { V.q.ask = true; render(); window.scrollTo(0, 0); return; } ggMenu(); return; }
+  if (V.view === 'chase' && V.c.ph !== 'menu') { if (acAsk() && !V.c.ask) { V.c.ask = true; render(); window.scrollTo(0, 0); return; } acLeaveToday(); acMenu(); return; }
   if (V.view === 'equation' && V.e.ph !== 'menu') { if (ehAsk() && !V.e.ask) { V.e.ask = true; render(); window.scrollTo(0, 0); return; } ehMenu(); return; }
   V = {view: 'home'}; render(); window.scrollTo(0, 0);
 }
@@ -2504,6 +3819,17 @@ document.addEventListener('click', e => {
     case 'gleave': { const N = V.q; if (N.ph === 'daily') addRec({id: 'gradient-day', nm: 'Gradient guesser: one line (practice)', ok: false, res: 'Stopped early', secs: ggSecs(N)});
       else addRec({id: 'gradient-round', nm: `Gradient guesser: ${GG_T[N.tier].name} round ${N.r + 1} (practice)`, ok: false, res: `Stopped early (${N.ans.length} of ${GG.round})`, secs: ggSecs(N)}); save(); ggMenu(); break; }
     case 'equation': case 'emenu': ehMenu(); break;
+    case 'chase': case 'cmenu': acMenu(); break;
+    case 'ctier': G.ac.tier = el.dataset.t; save(); render(); break;
+    case 'cround': acStart('practice', +el.dataset.r); break;
+    case 'ctoday': acStart('today'); break;
+    case 'ckey': acKey(el.dataset.k); break;
+    case 'cfact': acFact(el.dataset.f); break;
+    case 'cundo': if (V.c.ph === 'q') { V.c.route.pop(); render(); } break;
+    case 'cclear': if (V.c.ph === 'q') { V.c.route = []; render(); } break;
+    case 'cnext': acNext(); break;
+    case 'cstay': V.c.ask = false; render(); break;
+    case 'cleave': { const C = V.c; addRec({id: 'chase-round', nm: `Angle chase: ${AC_T[C.tier].name} round ${C.r + 1} (practice)`, ok: false, res: `Stopped early (${C.i} of ${C.size})`, secs: Math.round((Date.now() - C.tStart) / 1000)}); save(); acMenu(); break; }
     case 'etoday': ehStart('today', el.dataset.s); break;
     case 'eprac': ehStart(el.dataset.m === 'hard' ? 'hard' : 'practice', el.dataset.m === 'hard' ? 'classic' : el.dataset.m); break;
     case 'ekey': ehKey(el.dataset.k); break;
@@ -2531,10 +3857,12 @@ document.addEventListener('keydown', e => {
     else if (it && it.k === 'draw' && e.key === 'Enter' && N.pts.length === 2) { e.preventDefault(); ggAnswer(N.pts.map(p => p.slice())); }
     else if (N.ph === 'rev' && e.key === 'Enter') { e.preventDefault(); ggNext(); }
   }
+  if (V.view === 'chase' && (V.c.ph === 'q' || V.c.ph === 'rev') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (/^\d$/.test(e.key)) acKey(e.key); else if (e.key === 'Backspace') acKey('⌫'); else if (e.key === 'Enter') { e.preventDefault(); acKey('ok'); } }
   if (ehPlaying() && !e.metaKey && !e.ctrlKey && !e.altKey) { const k = {'−': '-', 'x': '*', 'X': '*', '×': '*', '÷': '/', 'Backspace': '⌫', 'Enter': 'ok'}[e.key] || e.key;
     if (/^[\d+\-*/=]$/.test(k) || k === '⌫' || k === 'ok') { e.preventDefault(); ehKey(k); } }
 });
-addEventListener('pagehide', save);
+addEventListener('pagehide', () => { if (V.view === 'chase') acLeaveToday(); save(); });
 render();
 </script>
 </body>
