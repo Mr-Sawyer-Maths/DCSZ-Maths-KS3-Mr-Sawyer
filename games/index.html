@@ -1545,7 +1545,8 @@ function nlHome() {
         tri: {a: [x, y], b: [x, y]}                 a gradient triangle with its sides labelled,
         axisOff: true                               the y-axis drawn drifting off its grid line (a "what's wrong?" fault),
         skip: k                                     the x-axis numbers jump after the k-th square (an uneven scale, a fault),
-        plot: true                                  taps add points (the page handles taps with grHit)}.
+        plot: true                                  taps add points (the page handles taps with grHit),
+        nonum: true                                 no numbers on the axes: a sketch, with only its labelled points (build 4)}.
    Ranges must include 0. One square is GR_SQ units in the SVG; numbers sit at every crossing (every second one past 12 squares). */
 const GR_SQ = 30;
 const grNum = v => (v < 0 ? '−' : '') + String(+Math.abs(v).toFixed(4));
@@ -1573,9 +1574,11 @@ function grDraw(g, aria) {
   // axes: on the zero grid lines (or drifting off one, as a fault)
   out.push(`<path class="gra" d="M0 ${f1(ay)}H${W}${g.axisOff ? `M${f1(ax + .42 * S)} ${H}L${f1(ax + .12 * S)} 0` : `M${f1(ax)} 0V${H}`}"/>`);
   const every = nx > 12 || ny > 12 ? 2 : 1, txt = (x, y, s, cls = '', anc = 'middle') => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anc}" dominant-baseline="central"${cls ? ` class="${cls}"` : ''}>${s}</text>`;
-  for (let i = 0; i <= nx; i++) { const v = g.x[0] + (i + (g.skip != null && i > g.skip ? 1 : 0)) * sx; if (v === 0 && g.skip == null || i % every) continue; out.push(txt(i * S, ay + 13, grNum(v), 'grn')); }
-  for (let j = 0; j <= ny; j++) { const v = g.y[1] - j * sy; if (v === 0 || j % every) continue; out.push(txt(ax - 6, j * S, grNum(v), 'grn', 'end')); }
-  if (g.skip == null) out.push(txt(ax - 6, ay + 13, '0', 'grn', 'end'));
+  if (!g.nonum) {
+    for (let i = 0; i <= nx; i++) { const v = g.x[0] + (i + (g.skip != null && i > g.skip ? 1 : 0)) * sx; if (v === 0 && g.skip == null || i % every) continue; out.push(txt(i * S, ay + 13, grNum(v), 'grn')); }
+    for (let j = 0; j <= ny; j++) { const v = g.y[1] - j * sy; if (v === 0 || j % every) continue; out.push(txt(ax - 6, j * S, grNum(v), 'grn', 'end')); }
+    if (g.skip == null) out.push(txt(ax - 6, ay + 13, '0', 'grn', 'end'));
+  }
   out.push(txt(W + 12, ay, 'x', 'grv'), txt(ax, -12, 'y', 'grv'));
   // lines
   (g.lines || []).forEach(L => {

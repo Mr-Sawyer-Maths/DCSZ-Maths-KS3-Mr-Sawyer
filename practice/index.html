@@ -39,7 +39,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .qtbl{border-collapse:collapse;margin:6px auto 10px;width:auto;font-size:22px}.qtbl th,.qtbl td{border:1.5px solid var(--line);padding:6px 14px;text-align:center;font-size:inherit;vertical-align:middle}.qtbl th{text-align:left;font-weight:600;background:var(--soft)}
 .blist .qtbl{margin:6px 0;font-size:18px}.sol .qtbl{font-size:18px}.sheet .qtbl{margin:1.5mm 0 0;font-size:15px}.sheet .qtbl th,.sheet .qtbl td{border:1px solid #000;padding:1mm 3mm;background:none}
 .wnote{font-size:14px;color:var(--muted);text-align:center;margin:4px 0 8px}.wcheck{display:flex;gap:10px;align-items:center;justify-content:center;font-size:17px;margin:10px 0;cursor:pointer}.wcheck input{width:24px;height:24px}
-.qfig{text-align:center;margin:4px auto 6px}.qfig svg.agfig{max-width:100%;height:auto;color:var(--ink);overflow:visible}.agfig path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.agfig path.arc{stroke-width:1.6}.agfig path.unk{stroke:var(--g)}.agfig text{font-size:16px;font-weight:600;fill:currentColor}.agfig text.unk{fill:var(--g);font-style:italic;font-family:Georgia,'Times New Roman',serif;font-size:19px}
+.qfig{text-align:center;margin:4px auto 6px}.qfig.small svg{max-width:260px;height:auto}.qfig svg.agfig{max-width:100%;height:auto;color:var(--ink);overflow:visible}.agfig path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.agfig path.arc{stroke-width:1.6}.agfig path.unk{stroke:var(--g)}.agfig text{font-size:16px;font-weight:600;fill:currentColor}.agfig text.unk{fill:var(--g);font-style:italic;font-family:Georgia,'Times New Roman',serif;font-size:19px}
 /* grid drawing (Algebra build 2): copy these rules with grDraw */
 .grfig{max-width:100%;height:auto;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}.grfig .grl{stroke:var(--line);stroke-width:1;fill:none}.grfig .gra{stroke:currentColor;stroke-width:2.2;fill:none}.grfig text{fill:currentColor;font-size:13px}.grfig .grn{fill:var(--muted)}.grfig .grv,.grfig .it{font-style:italic;font-weight:700;font-size:15px}.grfig .grlet{font-weight:700;font-size:15px}.grfig .grlab{font-weight:700;font-size:14px;fill:var(--l);paint-order:stroke;stroke:var(--panel);stroke-width:4px}.grfig .grline{stroke:var(--l);stroke-width:2.6;fill:none;stroke-linecap:round}.grfig .grdash{stroke-dasharray:6 5}.grfig .grjoin{stroke-width:2;opacity:.85}.grfig .grtri{stroke:var(--l);stroke-width:1.8;fill:none;stroke-dasharray:5 4}.grfig .grpt{fill:currentColor}.grfig .grring{fill:none;stroke:var(--warn);stroke-width:2.6}.grplot{cursor:crosshair}.qfig svg.grfig{width:min(100%,520px)}.blist .qfig svg.grfig{width:min(100%,340px)}.sheet .qfig svg.grfig{height:42mm;width:auto;max-width:60mm;color:#000}
 .xyc{position:relative;display:inline-block;padding-bottom:.6em}.xyc small{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:.55em;font-style:italic;color:var(--muted);font-weight:600;line-height:1}.pbx{position:relative;display:inline-block;min-width:1.8em;padding:0 4px;border-bottom:2px solid var(--line);text-align:center}.pbx small{position:absolute;left:50%;bottom:-1.25em;transform:translateX(-50%);font-size:12px;font-style:italic;color:var(--muted)}.pbx.on{border-color:var(--accent)}.grkey{font-size:14px;color:var(--muted);text-align:center;margin:2px 0 6px}.grctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px auto;max-width:460px}.grctl .btn{min-height:44px}.gchk{list-style:none;padding:0;margin:6px 0;font-size:15px}.gchk li{border:0;padding:2px 0;display:block}.gchk button{font-size:15px;min-height:40px;text-align:left;width:100%}.gchk button.on{background:var(--soft);border-color:var(--accent)}
@@ -62,7 +62,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .ansbox .fr{font-size:.8em}.ansbox .fr span{min-width:1.1em;display:block}
 .caret{display:inline-block;width:2px;height:.95em;background:currentColor;vertical-align:middle;margin-left:1px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.ic{display:inline-flex;align-items:center;gap:3px;font-size:16px;vertical-align:middle}.ic .fr{font-size:15px}.ic .fr span{border-color:currentColor}.ic .sq{display:inline-block;width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px}
+.ic{display:inline-flex;align-items:center;gap:3px;font-size:16px;vertical-align:middle}.ic .fr{font-size:15px}.ic .fr span{border-color:currentColor}.ic.out{font-size:24px;font-weight:600}.ic .sq{display:inline-block;width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px}
 p .ic{font-size:12px}p .ic .fr{font-size:11px}p .ic .sq{width:8px;height:8px}
 .pad .wide{grid-column:span 4}.pad.alg{grid-template-columns:repeat(6,1fr);gap:6px}.pad.alg .wide{grid-column:span 6}.pad.alg button{font-size:21px;min-height:48px;padding:8px 0}.pw{display:inline-flex;align-items:flex-start}.pw .sq+.sq{transform:scale(.6) translateY(-45%);transform-origin:left top;margin-left:1px}
 .tline{display:flex;gap:10px;align-items:center;margin:6px 0}.tline .chip{white-space:nowrap}
@@ -501,6 +501,9 @@ function checkRatio(Q, inp) {
 function check(Q, inp) {
   const r = checkBase(Q, inp);
   if (r.ok === false && !r.note && Q.notes) { const n = Q.notes[String(inp).replace(/\s+/g, '').replace(/[−–]/g, '-')]; if (n) r.note = n; }
+  // Algebra build 4: notes for a wrong equation, matched by value ([['y=3x+5', 'note'], …]), and a note for any other miss
+  if (r.ok === false && !r.note && Q.enotes) { const e = Q.enotes.find(([a]) => checkExpr({ex: true, a}, inp).ok); if (e) r.note = e[1]; }
+  if (r.ok === false && !r.note && Q.missNote) r.note = Q.missNote;
   return r;
 }
 function checkBase(Q, inp) {
@@ -551,13 +554,23 @@ const preHTML = p => esc(p || '').replace(/^([a-z]) = $/, '<i>$1</i> = ');      
      cancel). Not in that form is a miss, with a note.
    - Equations (Q.a 'y=3x-11'): the letter on its own, then a matching expression. 3x − 11 = y is ✓ with a note; any other
      rearrangement of the right equation gets a second try ("write it as y = …"). Engine only until build 4. ---- */
-const EXT = s => (String(s).replace(/[−–]/g, '-').replace(/×/g, '*').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[a-zA-Z]|[-+=*/^()]/g) || []);
+const EXT = s => (String(s).replace(/[−–]/g, '-').replace(/×/g, '*').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[a-zA-Z]|[-+=*/^(){}]/g) || []);
+/* Stacked fractions from the pad (Algebra build 4, 15 Dec 2026; Matt: a horizontal bar with implicit brackets). The fraction key writes
+   {top}/{bottom}: { } are brackets nobody sees, so the top and the bottom are each one group, and → leaves the fraction, so ½x is
+   {1}/{2}x and never 1 over 2x. Typed '/' (a keyboard, and every Q.a) still works as before: the top is the term up to the line. */
+const exIsFr = (list, i) => list[i] === '/' && list[i - 1]?.inv && list[i + 1]?.inv;
+const exSlash = list => list.findIndex((t, i) => t === '/' && !exIsFr(list, i));
+// Open { } groups closed, for checking: a fraction left with the caret in its bottom still counts once the bottom is typed.
+const exShut = s => { let d = 0; for (const c of String(s)) { if (c === '{') d++; else if (c === '}') d = Math.max(0, d - 1); } return s + '}'.repeat(d); };
+// Typed text for words (the log, notes): {1}/{2}x → (1/2)x, {x+1}/{2} → ((x+1)/2).
+function exPlain(s) { let t = String(s), o; const g = x => /[-+=]/.test(x.slice(1)) ? '(' + x + ')' : x;
+  do { o = t; t = t.replace(/\{([^{}]*)\}\/\{([^{}]*)\}/g, (m, a, b) => '(' + g(a) + '/' + g(b) + ')').replace(/\{([^{}]*)\}?$/, '($1'); } while (t !== o); return t; }
 // The typed text as nested groups: tokens and {g: [...], shut} for brackets. Unclosed brackets stay open (for the live view).
 function exTree(tk) {
   const top = [], st = [top]; let bad = false;
   for (const t of tk) {
-    if (t === '(') { const g = {g: [], shut: false}; st[st.length - 1].push(g); st.push(g.g); }
-    else if (t === ')') { if (st.length < 2) { bad = true; continue; } st.pop(); const par = st[st.length - 1]; par[par.length - 1].shut = true; }
+    if (t === '(' || t === '{') { const g = {g: [], shut: false, inv: t === '{'}; st[st.length - 1].push(g); st.push(g.g); }
+    else if (t === ')' || t === '}') { if (st.length < 2) { bad = true; continue; } st.pop(); const par = st[st.length - 1]; par[par.length - 1].shut = true; }
     else st[st.length - 1].push(t);
   }
   return {items: top, bad: bad || st.length > 1};
@@ -574,17 +587,21 @@ function exTerms(items) {
 }
 // Strict reading into a tree: {sum: [{s: ±1, num: [f], den: [f]|null}]}, factors {k: 'n'|'v'|'g', v, name, sum, pow}. null if unfinished.
 function exParse(s) {
-  if (/[^\d.a-zA-Z+\-−–=*×/^()\s]/.test(String(s))) return null;
-  const T = exTree(EXT(s)); if (T.bad || !T.items.length) return null;
+  if (/[^\d.a-zA-Z+\-−–=*×/^(){}\s]/.test(String(s))) return null;
+  const T = exTree(EXT(exShut(s))); if (T.bad || !T.items.length) return null;
   const sum = items => {
     const ts = exTerms(items); if (ts.some(t => t.op === '=')) return null;
     const out = [];
     for (const t of ts) {
       if (!t.items.length) return null;
-      const k = t.items.indexOf('/'); if (k >= 0 && t.items.indexOf('/', k + 1) >= 0) return null;
-      const num = facs(k >= 0 ? t.items.slice(0, k) : t.items), den = k >= 0 ? facs(t.items.slice(k + 1)) : null;
-      if (!num || (k >= 0 && !den)) return null;
-      out.push({s: t.op === '-' ? -1 : 1, num, den, star: t.items.includes('*')});
+      const k = exSlash(t.items); if (k >= 0 && exSlash(t.items.slice(k + 1)) >= 0) return null;
+      const n0 = facs(k >= 0 ? t.items.slice(0, k) : t.items), d0 = k >= 0 ? facs(t.items.slice(k + 1)) : null;
+      if (!n0 || (k >= 0 && !d0)) return null;
+      // a stacked fraction of single terms joins the term: {5x}/{6} is 5x/6, and {1}/{2}x is x/2
+      let sg = t.op === '-' ? -1 : 1; const num = [], den = d0 ? [] : null, dd = []; n0.forEach(f => { if (f.k === 'fr') { sg *= f.s; num.push(...f.num); dd.push(...f.den); } else num.push(f); });
+      if (d0) d0.forEach(f => { if (f.k === 'fr') { sg *= f.s; den.push(...f.num); num.push(...f.den); } else den.push(f); });
+      const D = dd.length ? [...(den || []), ...dd] : den;
+      out.push({s: sg, num: num.length ? num : [{k: 'n', v: 1, txt: '1'}], den: D, star: t.items.includes('*')});
     }
     return out;
   };
@@ -594,6 +611,14 @@ function exParse(s) {
       const t = items[i];
       if (t === '*') { if (!out.length || i === items.length - 1) return null; continue; }
       if (t === '^') { const n = items[i + 1]; if (!out.length || typeof n !== 'string' || !/^\d+$/.test(n) || out[out.length - 1].pow != null) return null; out[out.length - 1].pow = +n; i++; continue; }
+      if (typeof t === 'object' && t.inv && items[i + 1] === '/' && items[i + 2]?.inv) {     // a stacked fraction is one factor
+        const a = sum(t.g), b = sum(items[i + 2].g); if (!a || !b) return null; i += 2;
+        const one = x => x.length === 1 && !x[0].den, part = x => one(x) ? x[0].num : [{k: 'g', sum: x}];
+        // read like the old typed form: {x+1}/{2} is (x+1)/2, {5x}/{6} is 5x/6
+        if (items[i + 1] !== '^') out.push({k: 'fr', s: (one(a) ? a[0].s : 1) * (one(b) ? b[0].s : 1), num: part(a), den: part(b)});
+        else out.push({k: 'g', sum: [{s: 1, num: [{k: 'g', sum: a}], den: [{k: 'g', sum: b}]}]});
+        continue;
+      }
       if (typeof t === 'object') { const g = sum(t.g); if (!g) return null; out.push({k: 'g', sum: g}); continue; }
       if (/^[a-zA-Z]$/.test(t)) { out.push({k: 'v', name: t}); continue; }
       if (/^(\d+\.?\d*|\.\d+)$/.test(t) && !t.endsWith('.')) { out.push({k: 'n', v: +t, txt: t}); continue; }
@@ -714,7 +739,7 @@ function exView(s, caret = true) {
     return h;
   };
   const term = (list, end) => {
-    const k = list.indexOf('/');
+    const k = exSlash(list);
     if (k < 0) return facs(list, end);
     return `<span class="fr"><span>${k ? facs(list.slice(0, k), false) : BOX}</span><span>${list.length > k + 1 ? facs(list.slice(k + 1), end) : end && caret ? C : BOX}</span></span>`;
   };
@@ -724,6 +749,12 @@ function exView(s, caret = true) {
       const last = i === list.length - 1;
       if (t === '^') { const n = list[i + 1], has = typeof n === 'string' && /^\d+$/.test(n), tail = end && (last || (has && i + 1 === list.length - 1)); h += `<sup>${has ? n : tail ? '' : BOX}${tail && caret ? C : ''}</sup>`; if (tail) inside = true; return; }
       if (list[i - 1] === '^' && /^\d+$/.test(t)) return;
+      if (exIsFr(list, i) || (list[i - 1] === '/' && exIsFr(list, i - 1))) return;
+      if (typeof t === 'object' && t.inv) {               // a stacked fraction: {top}/{bottom}, or a top still being typed
+        const b = exIsFr(list, i + 1) ? list[i + 2] : null, topOpen = end && !b && last && !t.shut, botOpen = b && end && i + 2 === list.length - 1 && !b.shut;
+        h += `<span class="fr"><span>${t.g.length || topOpen ? items(t.g, topOpen) : BOX}</span><span>${b ? (b.g.length || botOpen ? items(b.g, botOpen) : BOX) : BOX}</span></span>`;
+        if (topOpen || botOpen) inside = true; return;
+      }
       if (typeof t === 'object') { const open = end && last && !t.shut; h += '(' + items(t.g, open) + (t.shut ? ')' : ''); if (open) inside = true; return; }
       h += t === '*' ? ' × ' : /^[a-zA-Z]$/.test(t) ? `<i>${t}</i>` : esc(t);
     });
@@ -1211,7 +1242,8 @@ const W = (q_, a, steps, o = {}) => ({q: q_, a: +nstr(a), steps, ...o});
         tri: {a: [x, y], b: [x, y]}                 a gradient triangle with its sides labelled,
         axisOff: true                               the y-axis drawn drifting off its grid line (a "what's wrong?" fault),
         skip: k                                     the x-axis numbers jump after the k-th square (an uneven scale, a fault),
-        plot: true                                  taps add points (the page handles taps with grHit)}.
+        plot: true                                  taps add points (the page handles taps with grHit),
+        nonum: true                                 no numbers on the axes: a sketch, with only its labelled points (build 4)}.
    Ranges must include 0. One square is GR_SQ units in the SVG; numbers sit at every crossing (every second one past 12 squares). */
 const GR_SQ = 30;
 const grNum = v => (v < 0 ? '−' : '') + String(+Math.abs(v).toFixed(4));
@@ -1239,9 +1271,11 @@ function grDraw(g, aria) {
   // axes: on the zero grid lines (or drifting off one, as a fault)
   out.push(`<path class="gra" d="M0 ${f1(ay)}H${W}${g.axisOff ? `M${f1(ax + .42 * S)} ${H}L${f1(ax + .12 * S)} 0` : `M${f1(ax)} 0V${H}`}"/>`);
   const every = nx > 12 || ny > 12 ? 2 : 1, txt = (x, y, s, cls = '', anc = 'middle') => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anc}" dominant-baseline="central"${cls ? ` class="${cls}"` : ''}>${s}</text>`;
-  for (let i = 0; i <= nx; i++) { const v = g.x[0] + (i + (g.skip != null && i > g.skip ? 1 : 0)) * sx; if (v === 0 && g.skip == null || i % every) continue; out.push(txt(i * S, ay + 13, grNum(v), 'grn')); }
-  for (let j = 0; j <= ny; j++) { const v = g.y[1] - j * sy; if (v === 0 || j % every) continue; out.push(txt(ax - 6, j * S, grNum(v), 'grn', 'end')); }
-  if (g.skip == null) out.push(txt(ax - 6, ay + 13, '0', 'grn', 'end'));
+  if (!g.nonum) {
+    for (let i = 0; i <= nx; i++) { const v = g.x[0] + (i + (g.skip != null && i > g.skip ? 1 : 0)) * sx; if (v === 0 && g.skip == null || i % every) continue; out.push(txt(i * S, ay + 13, grNum(v), 'grn')); }
+    for (let j = 0; j <= ny; j++) { const v = g.y[1] - j * sy; if (v === 0 || j % every) continue; out.push(txt(ax - 6, j * S, grNum(v), 'grn', 'end')); }
+    if (g.skip == null) out.push(txt(ax - 6, ay + 13, '0', 'grn', 'end'));
+  }
   out.push(txt(W + 12, ay, 'x', 'grv'), txt(ax, -12, 'y', 'grv'));
   // lines
   (g.lines || []).forEach(L => {
@@ -1319,7 +1353,7 @@ function grFig(Q, show) {
       if (wrong.length) key = '<div class="grkey">● the right point' + ((Q.on ? grPts(Q.a) : right).length > 1 ? 's' : '') + ' &nbsp; ○ ' + (wrong.length > 1 ? 'your wrong points' : 'your wrong point') + '</div>';
     }
   }
-  return `<div class="qfig">${grDraw(f, qText(Q))}${key}${Q.fig.note ? `<div class="fignote">${esc(Q.fig.note)}</div>` : ''}</div>`;
+  return `<div class="qfig${Q.fig.small ? ' small' : ''}">${grDraw(f, qText(Q))}${key}${Q.fig.note ? `<div class="fignote">${esc(Q.fig.note)}</div>` : ''}</div>`;
 }
 function grTap(el, ev) {
   const A = V.ask; if (!A || A.state !== 'open' || A.q.kind !== 'plot') return;
@@ -2219,6 +2253,7 @@ sk('AN17', 'GA', 'Algebra in angles', 'Write the angle fact as an equation, then
    axes on the grid lines with a ruler, and is self-marked against a drawn model with the drawing checklist (GX_CHK): it is right only
    if every box is ticked. How many full graphs a round grows with the level and with the check-in after each round (k.graphs). ---- */
 const GX_CHK = {
+  sol: 'Where the lines cross is marked with its coordinates, in the right place',
   axes: 'Both axes sit exactly on grid lines, drawn with a ruler',
   scale: 'Numbers at the crossings, going up evenly, axes labelled x and y',
   pts: 'Every point on a crossing, in the right place (across, then up or down)',
@@ -2427,6 +2462,441 @@ sk('GR4', 'LG', 'Gradient from two points or a graph', 'Gradient = change in _y_
   {pl: false, graphs: [3, 4], graph: gxGradBook,
    chain: () => [[[3, 1], 2], [[-3, 1], 2], [[2, 1], 3], [[3, 2], 2]].map(([pd, t]) => gxGradQ('pts', {pd, t, x1: 1, y1: 2}))});
 
+/* ---- Algebra build 4 (15 Dec 2026; outline section 3, "Build 4 detail"): GR5–GR10 and EQ8–EQ10. Gradients are [n, d] (lowest
+   terms, d > 0). Notes and wording follow the Maths Games Gradient guesser (ggMis, ggCalc, ggOpts), so a student meets the same
+   traps in both places. Equations are typed in full (Q.ex with a: 'y=3x-1'); Q.enotes are notes for wrong equations, by value. ---- */
+const gyQ = (n, d = 1) => { const g = gcd(Math.abs(n), Math.abs(d)) || 1; n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return [n, d]; };
+const gyV = m => m[0] / m[1];
+const gyMxT = m => m[1] === 1 ? (m[0] === 1 ? '_x_' : m[0] === -1 ? '−_x_' : gxS(m[0]) + '_x_') : (m[0] < 0 ? '−' : '') + `{${Math.abs(m[0])}/${m[1]}}_x_`;
+const gyMxA = m => m[1] === 1 ? (m[0] === 1 ? 'x' : m[0] === -1 ? '-x' : m[0] + 'x') : (m[0] < 0 ? '-' : '') + (Math.abs(m[0]) === 1 ? '' : Math.abs(m[0])) + 'x/' + m[1];
+const gyRhs = (m, c) => m[0] ? gyMxT(m) + (c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : '') : gxS(c);
+const gyEq = (m, c) => `_y_ = ${gyRhs(m, c)}`;
+const gyEqA = (m, c) => 'y=' + (m[0] ? gyMxA(m) + (c ? (c < 0 ? '-' : '+') + Math.abs(c) : '') : String(c));
+const gyLab = (m, c) => gyEq(m, c).replace(/_/g, '').replace(/\{(\d+)\/(\d+)\}/g, '$1/$2');
+const gyMT = m => m[1] === 1 ? gxS(m[0]) : (m[0] < 0 ? '−' : '') + `{${Math.abs(m[0])}/${m[1]}}`;
+const gyMA = m => m[1] === 1 ? String(m[0]) : m[0] + '/' + m[1];
+const gyBr = v => v < 0 ? `(${gxS(v)})` : gxS(v);
+const gyMul = (m, x) => m[1] === 1 ? `${gxS(m[0])} × ${gyBr(x)}` : `${gyMT(m)} × ${gyBr(x)}`;
+// The guesser's calculation box, in words: m = change in y ÷ change in x = 6/2 = 3
+const gyCalc = (dy, dx) => { const m = gyQ(dy, dx); return `_m_ = change in _y_ ÷ change in _x_ = {${gxS(dy)}/${dx}}${m[1] !== dx || m[0] !== dy ? ' = ' + gyMT(m) : ''}`; };
+// The smallest gradient triangle on crossings, avoiding a side on an axis where another crossing works (the guesser's ggTri rule).
+function gyTri(g, m, c) {
+  const [n, d] = m, inn = p => p[0] >= g.x[0] && p[0] <= g.x[1] && p[1] >= g.y[0] && p[1] <= g.y[1] && p[1] % (g.sy || 1) === 0; let first = null;
+  for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) { const a = [k * d, c + k * n], b = [a[0] + d, a[1] + n]; if (!inn(a) || !inn(b)) continue; if (a[1] !== 0 && b[0] !== 0) return {a, b}; first = first || {a, b}; }
+  return first;
+}
+const gyNoteFlip = m => gyV(m) < 0 ? 'It goes down from left to right, so the gradient is negative.' : 'It goes up from left to right, so the gradient is positive.';
+const GY_UP = 'Up ÷ across: the change in y goes on top.', GY_SQ = 'Count the numbers on the axes, not the squares.';
+// Wrong equations worth a note, by value. Each is left out if it would be right.
+function gyNotes(m, c, o = {}) {
+  const right = gyEqA(m, c), out = [], add = (a, t) => { if (a !== right && !out.some(x => x[0] === a)) out.push([a, t]); };
+  if (m[1] === 1 && c && c !== m[0]) add(gyEqA([c, 1], m[0]), 'The number with x is the gradient. c is the number on its own.');
+  if (m[0]) add(gyEqA([-m[0], m[1]], o.cf ?? c), gyNoteFlip(m));
+  if (m[0] && Math.abs(m[0]) !== m[1]) add(gyEqA(gyQ(m[1], m[0]), o.cu ?? c), GY_UP);
+  if (c && !o.noc) add(gyEqA(m, -c), c < 0 ? 'It crosses below the x-axis, so c is negative.' : 'It crosses above the x-axis, so c is positive.');
+  if (o.sy > 1) add(gyEqA(gyQ(m[0], m[1] * o.sy), c / o.sy), GY_SQ);
+  return out;
+}
+const gyNoDec = en => en.filter(([a]) => !/\.\d/.test(a));
+const gyLine = (m, c, lab) => ({m: gyV(m), c, ...(lab ? {lab: gyLab(m, c)} : {})});
+
+// GR5 The equation from the gradient and the y-intercept.
+function gyPick(o = {}) {
+  for (let t = 0; t < 200; t++) {
+    const sy = o.sy ?? 1, frac = o.frac ?? Math.random() < .2;
+    const m = o.m ?? (frac ? pick([[1, 2], [-1, 2], [2, 3], [-2, 3], [3, 2], [-3, 2], [1, 3], [-1, 3]]) : [pick(sy > 1 ? [2, 4, -2, -4, 6] : [1, 2, 3, 4, -1, -2, -3, -4]), 1]);
+    const c = o.c ?? ri(-4, 4) * sy, g = gxGrid(-5, 5, -5 * sy, 5 * sy, 1, sy), tr = gyTri(g, m, c);
+    if (tr && grClip(g, {m: gyV(m), c})) return {m, c, g, tr, sy};
+  }
+  return gyPick({});
+}
+function gyEqQ(type, o = {}) {
+  if (type === 'which') {
+    for (let t = 0; t < 100; t++) {
+      const L = gyPick({frac: false}), [n] = L.m, c = L.c;
+      if (Math.abs(n) === 1 || !c || c === n) continue;
+      const ls = [[L.m, c], [[-n, 1], c], [gyQ(1, n), c], [[c, 1], n]], fig = {...L.g, lines: [gyLine(L.m, c)]};
+      const opts = shuf(ls.map(([m, cc]) => gyEq(m, cc)));
+      return q('Which is the equation of this line?', gyEq(L.m, c), {kind: 'choice', opts, fig, qw: 'Which is the equation of the line drawn on the grid?',
+        rfig: {...fig, tri: L.tr}, show: [`It crosses the _y_-axis at ${gxXY([0, c])}, so _c_ = ${gxS(c)}.`, gyCalc(L.tr.b[1] - L.tr.a[1], L.tr.b[0] - L.tr.a[0]), `So ${gyEq(L.m, c)}.`],
+        notes: {[gyEq([-n, 1], c).replace(/\s+/g, '')]: gyNoteFlip(L.m), [gyEq(gyQ(1, n), c).replace(/\s+/g, '')]: GY_UP, [gyEq([c, 1], n).replace(/\s+/g, '')]: 'The number with x is the gradient. c is the number on its own.'}});
+    }
+  }
+  const sy = o.sy ?? (type === 'graph' && Math.random() < 1 / 6 ? 2 : 1), L = o.m != null ? {m: o.m, c: o.c} : gyPick({sy, frac: type === 'graph' ? undefined : Math.random() < .2}), {m, c} = L;
+  const opt = {ex: true, enotes: gyNoDec(gyNotes(m, c, {sy}))};
+  if (type === 'graph') {
+    const fig = {...L.g, lines: [gyLine(m, c)]}, tr = L.tr;
+    return q(`Find the equation of the line.${sy > 1 ? ` The _y_-axis goes up in ${sy}s.` : ''}`, gyEqA(m, c), {...opt, fig, rfig: {...fig, tri: tr, pts: [{p: [0, c]}]}, qw: 'Find the equation of the line drawn on the grid.',
+      show: [`It crosses the _y_-axis at ${gxXY([0, c])}, so _c_ = ${gxS(c)}.`, `From ${gxXY(tr.a)} to ${gxXY(tr.b)}: ${tr.b[1] > tr.a[1] ? 'up' : 'down'} ${Math.abs(tr.b[1] - tr.a[1])}, across ${tr.b[0] - tr.a[0]}.`, gyCalc(tr.b[1] - tr.a[1], tr.b[0] - tr.a[0]), `So ${gyEq(m, c)}.`]});
+  }
+  const t = type === 'point' ? `A line with gradient ${gyMT(m)} goes through ${gxPt([0, c])}. Find its equation.` : `A line has gradient ${gyMT(m)} and _y_-intercept ${gxPt([0, c])}. Write down its equation.`;
+  return q(t, gyEqA(m, c), {...opt, show: [`${type === 'point' ? `${gxXY([0, c])} is on the _y_-axis, so ` : ''}_m_ = ${gyMT(m)} and _c_ = ${gxS(c)}.`, `So ${gyEq(m, c)}.`]});
+}
+function gyDrawBook() {
+  const L = gyPick({frac: Math.random() < .25}), {m, c, g, tr} = L, n = m[0], d = m[1];
+  return gxBook(`${gxAxesTxt(g)} Draw the line with gradient ${gyMT(m)} that crosses the _y_-axis at ${gxPt([0, c])}. Label it with its equation.`,
+    `${gyEq(m, c)}: from ${gxXY([0, c])} go ${d} across and ${Math.abs(n)} ${n < 0 ? 'down' : 'up'}, again and again.`,
+    {...g, pts: [{p: [0, c]}, {p: [d, c + n]}], lines: [gyLine(m, c, true)], tri: {a: [0, c], b: [d, c + n]}}, ['axes', 'scale', 'pts', 'line', 'lab'], {qw: `Draw the line with gradient ${gyMT(m)} through ${gxPt([0, c])}.`});
+}
+function gyTwoBook() {
+  for (let t = 0; t < 50; t++) {
+    const A = gyPick({frac: false}), B = gyPick({frac: Math.random() < .3});
+    if (A.c === B.c || gyV(A.m) === gyV(B.m)) continue;
+    return q('Write down the equations of lines A and B.', `A: ${gyEq(A.m, A.c)}; B: ${gyEq(B.m, B.c)}`, {self: true, fig: {...A.g, lines: [{...gyLine(A.m, A.c), lab: 'A'}, {...gyLine(B.m, B.c), lab: 'B'}]}, qw: 'Write down the equations of lines A and B (on a grid).'});
+  }
+  return gyEqQ('graph');
+}
+
+// GR6 The equation through a point not on the y-axis.
+function gyPtQ(type, o = {}) {
+  let m, c, P, Q2;
+  for (let t = 0; t < 300; t++) {
+    const half = o.m ? o.m[1] === 2 : Math.random() < .25;
+    m = o.m ?? (half ? [pick([1, -1, 3, -3]), 2] : [pick([1, 2, 3, 4, 5, -1, -2, -3, -4, -5]), 1]); c = o.c ?? ri(-12, 12);
+    const x1 = o.x1 ?? (pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]) * (half ? 2 : 1));
+    if (half && x1 % 2) continue; const y1 = gyV(m) * x1 + c; if (Math.abs(y1) > 12 || Math.abs(x1) > 8) continue;
+    P = [x1, y1];
+    if (type === 'two' || type === 'off') { const k = pick([1, 2, 3]) * m[1], x2 = x1 + k; Q2 = [x2, gyV(m) * x2 + c]; if (Math.abs(Q2[1]) > 12 || Math.abs(x2) > 8 || x2 === 0 && type !== 'off') continue; }
+    if (type === 'off') { if (Math.abs(c) <= 5 || Math.abs(c) > 10 || [P, Q2].some(p => Math.abs(p[0]) > 5 || Math.abs(p[1]) > 5)) continue; }
+    if (o.x1 == null && y1 === c) continue;
+    break;
+  }
+  const [x1, y1] = P, mT = gyMT(m), sub = `Put ${gxXY(P)} into _y_ = ${gyMxT(m)} + _c_: ${gxS(y1)} = ${gyMul(m, x1)} + _c_, so ${gxS(y1)} = ${gxS(gyV(m) * x1)} + _c_`;
+  const fin = [sub, `_c_ = ${gxS(y1)} − ${gyBr(gyV(m) * x1)} = ${gxS(c)}`, `So ${gyEq(m, c)}.`], en = gyNotes(m, c, {noc: true, cf: y1 + gyV(m) * x1, cu: y1 - gyV(gyQ(m[1], m[0])) * x1});
+  if (y1 !== c) en.unshift([gyEqA(m, y1), `${gxS(y1)} is the y of the point, not where the line crosses the y-axis. Put the point in to find c.`.replace(/−/g, '−')]);
+  const slip = y1 + gyV(m) * x1; if (slip !== c && Number.isInteger(slip)) en.push([gyEqA(m, slip), `${gxS(y1)} = ${gxS(gyV(m) * x1)} + c, so c = ${gxS(y1)} − ${gyBr(gyV(m) * x1)} = ${gxS(c)}.`]);
+  const opt = {ex: true, work: true, enotes: en.filter(([a]) => a !== gyEqA(m, c) && !/\.\d/.test(a))};
+  if (type === 'mp') return q(`A line has gradient ${mT} and goes through ${gxPt(P)}. Find its equation.`, gyEqA(m, c), {...opt, show: [`_m_ = ${mT}.`, ...fin]});
+  const dy = Q2[1] - y1, dx = Q2[0] - x1, calc = [`From ${gxXY(P)} to ${gxXY(Q2)}: change in _y_ ${gxS(Q2[1])} − ${gyBr(y1)} = ${gxS(dy)}, change in _x_ ${gxS(Q2[0])} − ${gyBr(x1)} = ${gxS(dx)}.`, gyCalc(dy, dx)];
+  if (type === 'off') {
+    const g = gxGrid(-5, 5, -5, 5), fig = {...g, pts: [{p: P}, {p: Q2}], lines: [gyLine(m, c)]};
+    return q('This line crosses the _y_-axis off the grid. Find its equation.', gyEqA(m, c), {...opt, fig, qw: 'Find the equation of the line drawn on the grid (it crosses the y-axis off the grid).', show: [...calc, ...fin]});
+  }
+  return q(`Find the equation of the line through ${gxPt(P)} and ${gxPt(Q2)}.`, gyEqA(m, c), {...opt, show: [...calc, ...fin]});
+}
+function gyPtBook() {
+  for (let t = 0; t < 100; t++) {
+    const m = [pick([1, 2, 3, -1, -2]), 1], c = ri(-3, 3), x1 = pick([-2, -1]), x2 = pick([1, 2]), P = [x1, m[0] * x1 + c], Q2 = [x2, m[0] * x2 + c];
+    if ([P, Q2].some(p => Math.abs(p[1]) > 7)) continue;
+    const g = gxFit([P, Q2]);
+    return gxBook(`${gxAxesTxt(g)} Plot ${gxPt(P)} and ${gxPt(Q2)}, rule the line through them to the edges of the grid, draw a gradient triangle and find the equation of the line. Does it cross the _y_-axis where your _c_ says?`,
+      `Gradient ${gxS(Q2[1] - P[1])} ÷ ${x2 - x1} = ${gxS(m[0])}, then _c_ = ${gxS(c)}: ${gyEq(m, c)}`, {...g, pts: [{p: P}, {p: Q2}], lines: [gyLine(m, c, true)], tri: {a: P, b: Q2}}, ['axes', 'scale', 'pts', 'line', 'tri', 'lab'], {qw: 'Plot two points, rule the line and find its equation.'});
+  }
+}
+
+// GR7 Parallel lines.
+function gyParQ(type, o = {}) {
+  const m = o.m ?? [pick([1, 2, 3, 4, -1, -2, -3]), 1], c0 = o.c0 ?? ri(-5, 5), k = pick([2, 3]);
+  const kEq = `${k}_y_ = ${gyRhs([k * m[0], 1], k * c0)}`, eq0 = gyEq(m, c0);
+  if (type === 'grad') {
+    const rear = Math.random() < 1 / 3, notes = rear ? {[String(k * m[0])]: `Get y on its own first: divide everything by ${k}.`} : {};
+    if (m[0] < 0) notes[String(-m[0])] = 'The sign goes with it: parallel lines have exactly the same gradient.';
+    return q(`What is the gradient of a line parallel to ${rear ? kEq : eq0}?`, m[0], {form: 'grad', notes, show: [...(rear ? [`Divide everything by ${k}: ${eq0}.`] : []), `Parallel lines have the same gradient: ${gxS(m[0])}.`]});
+  }
+  if (type === 'which') {
+    for (let t = 0; t < 100; t++) {
+      const mm = [pick([2, 3, 4, -2, -3]), 1], cc = o.c ?? pick([-4, -3, -2, 1, 2, 3, 4, 5]), cs = ri(-4, 4); if (cc === mm[0] || cc === cs) continue;
+      const opts = shuf([gyEq(mm, cc), gyEq([cc, 1], mm[0]), gyEq([-mm[0], 1], cc), gyEq(gyQ(1, mm[0]), cc)]);
+      const nt = {}; nt[gyEq([cc, 1], mm[0]).replace(/\s+/g, '')] = 'The number with x is the gradient. A parallel line keeps the gradient.'; nt[gyEq([-mm[0], 1], cc).replace(/\s+/g, '')] = 'Parallel lines have the same gradient, sign and all.'; nt[gyEq(gyQ(1, mm[0]), cc).replace(/\s+/g, '')] = 'Parallel lines have the same gradient: not flipped.';
+      return q(`Which line is parallel to ${gyEq(mm, cs)} and goes through ${gxPt([0, cc])}?`, gyEq(mm, cc), {kind: 'choice', opts, notes: nt, show: [`Same gradient, ${gxS(mm[0])}, and _c_ = ${gxS(cc)}: ${gyEq(mm, cc)}.`]});
+    }
+  }
+  if (type === 'pair') {
+    for (let t = 0; t < 100; t++) {
+      const m1 = [pick([2, 3, -2, -3]), 1], c1 = ri(-5, 5), c2 = ri(-4, 4), m2 = [pick([1, 4, -1, 5].filter(x => x !== m1[0])), 1], c3 = ri(-5, 5);
+      if (c1 === c2 || c3 === c1) continue;
+      const kk = pick([2, 3]), L = [['P', gyEq(m1, c1)], ['R', `${kk}_y_ = ${gyRhs([kk * m1[0], 1], kk * c2)}`], ['S', gyEq(m2, c1)], ['U', gyEq([kk * m1[0], 1], c3)]], ord = shuf(L), lt = {}; ord.forEach(([id], i) => { lt[id] = LETS[i]; });
+      const pr = (a, b) => [lt[a], lt[b]].sort().join(' and '), right = pr('P', 'R'), opts = shuf([right, pr('P', 'S'), pr('R', 'U'), pr('S', 'U')]);
+      if (new Set(opts).size < 4) continue;
+      const nt = {[pr('P', 'S').replace(/\s+/g, '')]: 'Those two cross the y-axis at the same place. Parallel lines have the same gradient, not the same c.', [pr('R', 'U').replace(/\s+/g, '')]: `Get y on its own first: divide everything in line ${lt.R} by ${kk}.`};
+      return q(`Which two lines are parallel?\n${ord.map(([, e], i) => `${LETS[i]}: ${e}`).join('\n')}`, right, {kind: 'choice', opts, notes: nt, show: [`Line ${lt.R} divided by ${kk} is ${gyEq(m1, c2)}: gradient ${gxS(m1[0])}, the same as line ${lt.P}.`]});
+    }
+  }
+  const P = o.P ?? (type === 'y0' ? [0, ri(-6, 6)] : (() => { for (;;) { const x1 = pick([-3, -2, -1, 1, 2, 3, 4]), c = ri(-8, 8), y1 = m[0] * x1 + c; if (Math.abs(y1) <= 9 && c !== c0) return [x1, y1]; } })());
+  const c = P[1] - m[0] * P[0]; if (c === c0) return gyParQ(type, {...o, c0: c0 + 1});
+  const en = [[gyEqA(m, c0), "That's the line you started with. A parallel line has the same gradient but crosses the y-axis somewhere else: put the point in to find c."], ...gyNotes(m, c, {noc: true, cf: P[1] + m[0] * P[0], cu: P[1] - gyV(gyQ(1, m[0])) * P[0]})].filter(([a]) => a !== gyEqA(m, c) && !/\.\d/.test(a));
+  const g = gxFit([P, [0, c0], [0, c]]), rfig = {...g, pts: [{p: P}], lines: [gyLine(m, c0, true), {...gyLine(m, c, true), dash: true}]};
+  const show = P[0] === 0 ? [`Parallel: the same gradient, ${gxS(m[0])}. It crosses the _y_-axis at ${gxXY(P)}, so _c_ = ${gxS(c)}.`, `So ${gyEq(m, c)}.`]
+    : [`Parallel: the same gradient, ${gxS(m[0])}.`, `Put ${gxXY(P)} into _y_ = ${gyMxT(m)} + _c_: ${gxS(P[1])} = ${gyMul(m, P[0])} + _c_, so _c_ = ${gxS(c)}.`, `So ${gyEq(m, c)}.`];
+  return q(`Find the equation of the line parallel to ${eq0} that goes through ${gxPt(P)}.`, gyEqA(m, c), {ex: true, work: P[0] !== 0, enotes: en, rfig, show});
+}
+function gyParBook() {
+  const m = [pick([1, 2, -1, -2]), 1], c0 = pick([-1, -2, 1]), c = pick([3, -3, 2].filter(x => x !== c0)), g = gxGrid(-5, 5, -6, 6);
+  return gxBook(`${gxAxesTxt(g)} Draw ${gyEq(m, c0)} and the line parallel to it through ${gxPt([0, c])}. Label both.`, `The parallel line is ${gyEq(m, c)}.`,
+    {...g, pts: [{p: [0, c0]}, {p: [0, c]}], lines: [gyLine(m, c0, true), gyLine(m, c, true)]}, ['axes', 'scale', 'pts', 'line', 'lab'], {qw: `Draw ${gyEq(m, c0)} and a parallel line.`});
+}
+
+// GR8 Where a line crosses the axes, and sketching it.
+function gyAxLine(o = {}) {
+  for (let t = 0; t < 300; t++) {
+    if (o.form === 'mc' || (!o.form && Math.random() < .5)) {
+      const m = o.m ?? pick([1, 2, 3, 4, -1, -2, -3]), half = o.half ?? (m === 2 && Math.random() < .2);
+      const p = o.p ?? (half ? pick([-7, -5, -3, -1, 1, 3, 5, 7]) / 2 : ri(-6, 6) || 3), c = o.c ?? -m * p;
+      if (!Number.isInteger(c) || Math.abs(c) > 12 || !c) continue;
+      const mx = gyMxT([m, 1]), xv = Number.isInteger(p) ? gxS(p) : `{${Math.abs(2 * p)}/2}`.replace(/^/, p < 0 ? '−' : '');
+      return {eq: gyEq([m, 1], c), x: [p, 0], y: [0, c], m, c, show: [`On the _x_-axis _y_ = 0: 0 = ${gyRhs([m, 1], c)}, so ${mx} = ${gxS(-c)} and _x_ = ${xv}.`, `On the _y_-axis _x_ = 0, so _y_ = ${gxS(c)}.`]};
+    }
+    const a = o.a ?? ri(1, 5), b = o.b ?? ri(1, 5), r = o.r ?? a * b * ri(1, 3) * pick([1, 1, -1]);
+    if (a === b && Math.random() < .7 || r % a || r % b || Math.abs(r / a) > 12 || Math.abs(r / b) > 12) continue;
+    const t1 = a === 1 ? '_x_' : a + '_x_', t2 = b === 1 ? '_y_' : b + '_y_';
+    return {eq: `${t1} + ${t2} = ${gxS(r)}`, x: [r / a, 0], y: [0, r / b], a, b, r, m: -a / b, c: r / b,
+      show: [`On the _x_-axis _y_ = 0, so ${t1} = ${gxS(r)} and _x_ = ${gxS(r / a)}.`, `On the _y_-axis _x_ = 0, so ${t2} = ${gxS(r)} and _y_ = ${gxS(r / b)}.`], wrongX: r / b};
+  }
+}
+const gyPairA = p => `(${nstr(p[0])},${nstr(p[1])})`;
+function gyAxQ(type, o = {}) {
+  const L = o.L ?? gyAxLine(o);
+  if (type === 'best') {
+    for (let t = 0; t < 100; t++) {
+      const K = gyAxLine({form: 'ab'}); if (!K.a || K.a === K.b || K.b === 1 || K.a % K.b === 0 || Math.abs(K.r) === Math.abs(K.x[0]) || Math.abs(K.r) === Math.abs(K.y[1])) continue;
+      const right = `Find where it crosses both axes: ${gxPt(K.x)} and ${gxPt(K.y)}`, opts = shuf([right, 'Make a table with _x_ from −3 to 3', `Use gradient ${K.a} and _y_-intercept ${gxS(K.r)}`, `Plot ${gxPt([K.r, 0])} and ${gxPt([0, K.r])}`]);
+      const nt = {}; nt[opts.find(x => x.startsWith('Make')).replace(/\s+/g, '')] = `A table works, but x = 1 gives y = ${nstr((K.r - K.a) / K.b)}: hard to plot. The two crossings are whole numbers.`;
+      nt[`Usegradient${K.a}and_y_-intercept${gxS(K.r)}`] = `That needs y on its own first. ${K.eq.replace(/_/g, '')} isn't y = mx + c.`; nt[`Plot${gxPt([K.r, 0])}and${gxPt([0, K.r])}`.replace(/\s+/g, '')] = `On the x-axis y = 0, so ${K.a}x = ${K.r}: x isn't ${K.r}.`;
+      return q(`What's the best way to draw ${K.eq}?`, right, {kind: 'choice', opts, notes: nt, show: K.show});
+    }
+  }
+  if (type === 'plot') {
+    const G = gxFit([L.x, L.y], Math.abs(L.y[1]) > 5 && L.y[1] % 2 === 0 ? 2 : 1, 1);
+    if (!Number.isInteger(L.x[0]) || (G.sy > 1 && L.y[1] % 2)) return gyAxQ('plot', o.L ? {...o, L: undefined} : o);
+    return q(`Plot the two points where ${L.eq} crosses the axes.`, grSer([L.x, L.y]), {kind: 'plot', fig: G, n: 2, line: true, lineLab: L.eq.replace(/_/g, ''), show: L.show, qw: `Plot where ${L.eq} crosses the axes.`});
+  }
+  const ax = type === 'yint' ? 'y' : 'x', P = ax === 'x' ? L.x : L.y, notes = {};
+  if (ax === 'x' && P[0]) notes[`${nstr(-P[0])},0`] = `Put y = 0 and solve: x = ${nstr(P[0])}.`;
+  if (ax === 'x' && L.wrongX != null && L.wrongX !== P[0]) notes[`${nstr(L.wrongX)},0`] = `On the x-axis y = 0, so the y term goes: ${L.a}x = ${L.r}.`;
+  if (ax === 'y' && P[1] && L.a && L.a !== L.b) notes[`0,${nstr(L.r / L.a)}`] = `On the y-axis x = 0, so the x term goes: ${L.b}y = ${L.r}.`;
+  return q(`Where does ${L.eq} cross the _${ax}_-axis?`, gyPairA(P), {kind: 'pair', notes, show: [L.show[ax === 'x' ? 0 : 1], `So it crosses at ${gxXY(P)}.`]});
+}
+let gySketch = 0;
+function gyAxBook() {
+  for (let t = 0; t < 100; t++) {
+    const L = gyAxLine({form: Math.random() < .5 ? 'ab' : 'mc', half: false}); if (!Number.isInteger(L.x[0]) || Math.abs(L.x[0]) > 8 || Math.abs(L.y[1]) > 8 || !L.x[0]) continue;
+    const g = gxFit([L.x, L.y]), line = {m: L.m, c: L.c, lab: L.eq.replace(/_/g, '')};
+    if (gySketch++ % 2 === 0) { const gs = gxFit([[Math.round(L.x[0] * 1.6), 0], [0, Math.round(L.y[1] * 1.6)]]);     // room for the line's label away from the crossings
+      return gxBook(`Sketch ${L.eq} on squared paper: draw the axes on the grid lines with a ruler, mark where it crosses each axis with its coordinates, and rule the line through them. No other numbers are needed.`,
+      `It crosses at ${gxXY(L.x)} and ${gxXY(L.y)}.`, {...gs, nonum: true, pts: [{p: L.x, lab: `(${gxS(L.x[0])}, 0)`}, {p: L.y, lab: `(0, ${gxS(L.y[1])})`}], lines: [line]}, ['axes', 'pts', 'line', 'lab'], {qw: `Sketch ${L.eq}.`}); }
+    if (false) return gxBook(`Sketch ${L.eq} on squared paper: draw the axes on the grid lines with a ruler, mark where it crosses each axis with its coordinates, and rule the line through them. No other numbers are needed.`,
+      `It crosses at ${gxXY(L.x)} and ${gxXY(L.y)}.`, {...g, nonum: true, pts: [{p: L.x, lab: `(${gxS(L.x[0])}, 0)`}, {p: L.y, lab: `(0, ${gxS(L.y[1])})`}], lines: [line]}, ['axes', 'pts', 'line', 'lab'], {qw: `Sketch ${L.eq}.`});
+    return gxBook(`Find where ${L.eq} crosses both axes. Choose axes that fit both, draw them on the grid lines with a ruler, then draw and label the line.`,
+      `It crosses at ${gxXY(L.x)} and ${gxXY(L.y)}.`, {...g, pts: [{p: L.x}, {p: L.y}], lines: [line]}, ['axes', 'scale', 'pts', 'line', 'lab', 'xy'], {qw: `Draw ${L.eq} from where it crosses the axes.`});
+  }
+}
+
+// GR9 Solving simultaneous equations graphically.
+const gyEqTxt = (m, c) => m === -1 && c > 0 && Math.random() < .5 ? `_x_ + _y_ = ${c}` : gyEq([m, 1], c);
+function gySimLines(o = {}) {
+  for (let t = 0; t < 300; t++) {
+    const X = o.X ?? ri(-3, 3), Y = o.Y ?? ri(-3, 4), m1 = o.m1 ?? pick([1, 2, 3, -1, -2]), m2 = o.m2 ?? pick([1, 2, -1, -2, -3, 0]); if (m1 === m2) continue;
+    const c1 = Y - m1 * X, c2 = Y - m2 * X; if (Math.abs(c1) > (o.X != null ? 9 : 6) || Math.abs(c2) > (o.X != null ? 9 : 6) || c1 === c2 && X !== 0) continue;
+    return {X, Y, L1: [m1, c1], L2: [m2, c2]};
+  }
+}
+function gySimQ(type, o = {}) {
+  const how = ['One solution', 'No solutions', 'Infinitely many solutions'];
+  if (type === 'how') {
+    const r = o.r ?? Math.random(), m = pick([1, 2, 3, -1, -2]), c = ri(-5, 5), k = pick([2, 3]);
+    let e1 = gyEq([m, 1], c), e2, a, why;
+    if (r < .35) { const c2 = c + pick([-4, -3, -2, 2, 3, 4]); e2 = gyEq([m, 1], c2); a = how[1]; why = `Both have gradient ${gxS(m)}: parallel lines never cross.`; }
+    else if (r < .65) { e2 = `${k}_y_ = ${gyRhs([k * m, 1], k * c)}`; a = how[2]; why = `Divide ${e2.replace(/_/g, '')} by ${k}: it's ${e1.replace(/_/g, '')}, the same line, so every point on it works.`; }
+    else { const m2 = pick([1, 2, 3, -1, -2, -3].filter(x => x !== m)); e2 = gyEq([m2, 1], c); a = how[0]; why = `Different gradients, so they cross once: at ${gxXY([0, c])}.`; }
+    if (Math.random() < .5) [e1, e2] = [e2, e1];
+    const nt = {}; if (a === how[0]) nt['Nosolutions'] = 'Same c means they cross on the y-axis: one solution.'; if (a === how[2]) nt['Onesolution'] = 'Divide the first part out: it\'s the same line written two ways.'; if (a === how[1]) nt['Onesolution'] = 'Same gradient, different c: the lines are parallel and never cross.';
+    return q(`How many solutions do ${e1} and ${e2} have together?`, a, {kind: 'choice', opts: how, notes: nt, show: [why]});
+  }
+  const S = gySimLines(o), {X, Y, L1, L2} = S, pair = `(${X},${Y})`;
+  if (type === 'hv') {
+    const hor = L2[0] === 0 || Math.random() < .4, e1 = gyEq([L1[0], 1], L1[1]), e2 = hor ? `_y_ = ${gxS(Y)}` : `_x_ = ${gxS(X)}`;
+    return q(`Where do ${e2} and ${e1} cross? Give _x_ and _y_.`, pair, {kind: 'pair', lab: ['x', 'y'], show: hor ? [`On ${e2} every point has _y_ = ${gxS(Y)}.`, `${gxS(Y)} = ${gyRhs([L1[0], 1], L1[1])}, so _x_ = ${gxS(X)}.`] : [`On ${e2} every point has _x_ = ${gxS(X)}.`, `_y_ = ${gyMul([L1[0], 1], X)}${L1[1] ? ` ${L1[1] < 0 ? '−' : '+'} ${Math.abs(L1[1])}` : ''} = ${gxS(Y)}.`]});
+  }
+  const e1 = gyEqTxt(L1[0], L1[1]), e2 = L2[0] === 0 ? `_y_ = ${gxS(L2[1])}` : gyEqTxt(L2[0], L2[1]), g = gxGrid(-5, 5, -6, 6);
+  const fig = {...g, lines: [{m: L1[0], c: L1[1], lab: e1.replace(/_/g, '')}, {m: L2[0], c: L2[1], lab: e2.replace(/_/g, '')}]}, notes = {};
+  [L1, L2].forEach(([m, c]) => { if (!(X === 0 && Y === c)) notes[`0,${c}`] = "That's where one line crosses the y-axis. The solution is where the two lines cross each other."; });
+  return q(`Use the graph to solve the simultaneous equations ${e1} and ${e2}.`, pair, {kind: 'pair', lab: ['x', 'y'], fig, notes, rfig: {...fig, pts: [{p: [X, Y], ring: true}]}, qw: `Use the graph to solve ${e1} and ${e2} (two lines on a grid).`,
+    show: [`The lines cross at ${gxXY([X, Y])}, so _x_ = ${gxS(X)}, _y_ = ${gxS(Y)}.`, `Check: it fits both equations.`]});
+}
+function gySimBook() {
+  for (let t = 0; t < 100; t++) {
+    const S = gySimLines({X: ri(-1, 3), Y: ri(-2, 4), m2: pick([-1, -2, 1])}); if (!S) continue; const {X, Y, L1, L2} = S;
+    const e1 = gyEqTxt(L1[0], L1[1]), e2 = gyEqTxt(L2[0], L2[1]), ys = [-2, 4].flatMap(x => [L1[0] * x + L1[1], L2[0] * x + L2[1]]);
+    if (ys.some(y => Math.abs(y) > 10)) continue;
+    const g = gxGrid(-2, 4, Math.min(-2, ...ys), Math.max(2, ...ys)), fig = {...g, pts: [{p: [X, Y], lab: `(${gxS(X)}, ${gxS(Y)})`}], lines: [{m: L1[0], c: L1[1], lab: e1.replace(/_/g, '')}, {m: L2[0], c: L2[1], lab: e2.replace(/_/g, '')}]};
+    return gxBook(`Draw ${e1} and ${e2} on the same axes, _x_ from −2 to 4. Use them to solve the simultaneous equations. Check your answer in both.`, `_x_ = ${gxS(X)}, _y_ = ${gxS(Y)}`, fig, ['axes', 'scale', 'pts', 'line', 'lab', 'sol'], {qw: `Solve ${e1} and ${e2} with a graph.`});
+  }
+}
+
+// GR10 Perpendicular lines.
+const GY_PM = [[2, 1], [3, 1], [4, 1], [-2, 1], [-3, 1], [1, 2], [1, 3], [-1, 2], [-1, 3], [2, 3], [-2, 3], [3, 2], [-3, 4]];
+const gyPerp = m => gyQ(-m[1], m[0]);
+function gyPerpQ(type, o = {}) {
+  const m = o.m ?? pick(GY_PM), p = gyPerp(m);
+  if (type === 'grad') {
+    const notes = {[gyMA(gyQ(-m[0], m[1]))]: 'Flip it as well: the two gradients must multiply to −1.', [gyMA(gyQ(m[1], m[0]))]: 'Change the sign as well: the two gradients must multiply to −1.'};
+    return q(`What is the gradient of a line perpendicular to a line with gradient ${gyMT(m)}?`, gyMA(p), {form: 'grad', notes, show: [`Flip ${gyMT(m)} and change its sign: ${gyMT(p)}.`, `Check: ${gyMT(m)} × ${gyMT(p).startsWith('−') ? '(' + gyMT(p) + ')' : gyMT(p)} = −1.`]});
+  }
+  if (type === 'which') {
+    const c0 = ri(-5, 5), c = pick([-3, -2, -1, 1, 2, 4].filter(x => x !== c0)), ls = [[p, c], [gyQ(-m[0], m[1]), c], [gyQ(m[1], m[0]), c], [m, c]];
+    const nt = {}; nt[gyEq(ls[1][0], c).replace(/\s+/g, '')] = 'Flip it as well: the gradients multiply to −1.'; nt[gyEq(ls[2][0], c).replace(/\s+/g, '')] = 'Change the sign as well: the gradients multiply to −1.'; nt[gyEq(ls[3][0], ls[3][1]).replace(/\s+/g, '')] = 'That one has the same gradient: it is parallel.';
+    return q(`Which line is perpendicular to ${gyEq(m, c0)}?`, gyEq(p, c), {kind: 'choice', opts: shuf(ls.map(([mm, cc]) => gyEq(mm, cc))), notes: nt, show: [`Perpendicular gradient: flip ${gyMT(m)} and change its sign, ${gyMT(p)}.`]});
+  }
+  for (let t = 0; t < 200; t++) {
+    const c0 = o.c0 ?? ri(-4, 4), x1 = o.P ? o.P[0] : pick([-4, -3, -2, -1, 1, 2, 3, 4]) * p[1], c = o.P ? o.P[1] - gyV(p) * o.P[0] : ri(-6, 6), y1 = gyV(p) * x1 + c;
+    if (!Number.isInteger(c) || Math.abs(y1) > 9 || Math.abs(x1) > 8 || (gyV(m) * x1 + c0 === y1 && !o.P)) continue;
+    const P = [x1, y1], en = [[gyEqA(m, y1 - gyV(m) * x1), 'That line is parallel. A perpendicular gradient is flipped, with its sign changed.'],
+      [gyEqA(gyQ(-m[0], m[1]), y1 + gyV(m) * x1), 'Flip the gradient as well: the two gradients must multiply to −1.'], [gyEqA(gyQ(m[1], m[0]), y1 - gyV(gyQ(m[1], m[0])) * x1), 'Change the sign as well: the two gradients must multiply to −1.']].filter(([a]) => a !== gyEqA(p, c) && !/\./.test(a));
+    const g = gxFit([P, [0, c], [0, c0]]), rfig = {...g, sy: 1, sx: 1, pts: [{p: P}], lines: [gyLine(m, c0, true), {...gyLine(p, c, true), dash: true}]};
+    return q(`Find the equation of the line perpendicular to ${gyEq(m, c0)} that goes through ${gxPt(P)}.`, gyEqA(p, c), {ex: true, work: true, enotes: en, rfig,
+      show: [`Perpendicular gradient: flip ${gyMT(m)} and change its sign, ${gyMT(p)}.`, `Put ${gxXY(P)} into _y_ = ${gyMxT(p)} + _c_: ${gxS(y1)} = ${gyMul(p, x1)} + _c_ = ${gxS(gyV(p) * x1)} + _c_, so _c_ = ${gxS(c)}.`, `So ${gyEq(p, c)}.`]});
+  }
+}
+function gyPerpBook() {
+  return gyPerpGraph();
+}
+function gyPerpShow() {
+  {
+    const m = pick([2, 3, -2, -3]), c = ri(-3, 3), r = pick([1, 2, 3, 4]), a = Math.abs(m), eq2 = m > 0 ? `_x_ + ${a}_y_ = ${a * r}` : `${a}_y_ − _x_ = ${a * r}`, p = [m > 0 ? -1 : 1, a];
+    return q(`Show that ${gyEq([m, 1], c)} and ${eq2} are perpendicular.`, `${eq2} is ${gyEq(p, r)}: gradient ${gyMT(p)}. ${gxS(m)} × ${m > 0 ? '(' + gyMT(p) + ')' : gyMT(p)} = −1, so they are perpendicular.`, {self: true});
+  }
+}
+function gyPerpGraph() {
+  const m = pick([[2, 1], [1, 1], [-2, 1], [3, 1]]), p = gyPerp(m), c0 = ri(-2, 2), c = ri(-2, 3), g = gxGrid(-5, 5, -5, 5);
+  return gxBook(`${gxAxesTxt(g)} Draw ${gyEq(m, c0)} and ${gyEq(p, c)} with the same step on both axes. Label both. Do they look perpendicular?`, `Yes: ${gyMT(m)} × ${gyMT(p).startsWith('−') ? '(' + gyMT(p) + ')' : gyMT(p)} = −1, and they meet at a right angle.`,
+    {...g, lines: [gyLine(m, c0, true), gyLine(p, c, true)]}, ['axes', 'scale', 'line', 'lab'], {qw: `Draw ${gyEq(m, c0)} and ${gyEq(p, c)}.`});
+}
+
+/* EQ8–EQ10 Simultaneous equations by elimination (labelled pairs x = □, y = □). An equation is [a, b, r]: ax + by = r. */
+const lgsT = (k, v, first) => { const a = Math.abs(k), t = (a === 1 ? '' : a) + `_${v}_`; return first ? (k < 0 ? '−' : '') + t : (k < 0 ? ' − ' : ' + ') + t; };
+const lgsEq = ([a, b, r], yFirst, L = ['x', 'y']) => (yFirst ? lgsT(b, L[1], true) + lgsT(a, L[0]) : lgsT(a, L[0], true) + lgsT(b, L[1])) + ` = ${gxS(r)}`;
+const lgsMk = (a, b, X, Y) => [a, b, a * X + b * Y];
+const lgsSolve = ([a1, b1, r1], [a2, b2, r2]) => { const D = a1 * b2 - a2 * b1; if (!D) return null; return [(r1 * b2 - r2 * b1) / D, (a1 * r2 - a2 * r1) / D]; };
+const lgsMiss = 'Put your x and y into both equations. If one doesn\'t work, check the line where you combined them.';
+const lgsSub = ([a, b, r], X, Y, L = ['x', 'y']) => { const left = r - a * X; return b === 1 ? [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} + _${L[1]}_ = ${gxS(r)}, so _${L[1]}_ = ${gxS(Y)}.`] : b === -1 ? [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} − _${L[1]}_ = ${gxS(r)}, so _${L[1]}_ = ${gxS(Y)}.`] : [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)}${lgsT(b, L[1])} = ${gxS(r)}, so ${gxS(b)}_${L[1]}_ = ${gxS(left)} and _${L[1]}_ = ${gxS(Y)}.`]; };
+const lgsChk = ([a, b, r], X, Y) => `Check: ${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b) + ' × '}${gyBr(Y)} = ${gxS(r)} ✓`;
+// The combining line: E1 ± E2 (k1·E1 ± k2·E2 for the multiplied ones), the letter that goes, and the working that follows.
+function lgsWork(E1, E2, X, Y, L = ['x', 'y'], S = E1) {      // S: the equation to put the letter back into, called the first
+  const [a1, b1, r1] = E1, [a2, b2, r2] = E2, out = [], co = k => Math.abs(k) === 1 ? (k < 0 ? '−' : '') : gxS(k);
+  let gotX;
+  // y first where it can go (the usual way), adding before taking away: x + y = 10 and x − y = 4 are added
+  const sub = b1 === -b2 ? false : b1 === b2 ? true : a1 === -a2 ? false : true;
+  if (sub) { gotX = b1 === b2; const k = gotX ? a1 - a2 : b1 - b2, r = r1 - r2, sw = k < 0, v = gotX ? L[0] : L[1];
+    out.push(`The _${gotX ? L[1] : L[0]}_ terms are the same: take one equation from the other.`, `${sw ? 'Second − first' : 'First − second'}: ${co(Math.abs(k))}_${v}_ = ${gxS(sw ? -r : r)}${Math.abs(k) === 1 ? '' : `, so _${v}_ = ${gxS(gotX ? X : Y)}`}.`); }
+  else { gotX = b1 === -b2 && b1 !== 0; const k = gotX ? a1 + a2 : b1 + b2, r = r1 + r2, v = gotX ? L[0] : L[1];
+    out.push(`The _${gotX ? L[1] : L[0]}_ terms are opposites: add the equations.`, `${co(k)}_${v}_ = ${gxS(r)}${k === 1 ? '' : `, so _${v}_ = ${gxS(gotX ? X : Y)}`}.`); }
+  if (gotX) out.push(`Put _${L[0]}_ = ${gxS(X)} into the first: ` + lgsSub(S, X, Y, L)[0]);
+  else { const [a1, b1, r1] = S, left = r1 - b1 * Y; out.push(`Put _${L[1]}_ = ${gxS(Y)} into the first: ${co(a1)}_${L[0]}_ ${b1 < 0 ? '−' : '+'} ${Math.abs(b1) === 1 ? '' : Math.abs(b1) + ' × '}${gyBr(Y)} = ${gxS(r1)}, so ${co(a1)}_${L[0]}_ = ${gxS(left)}${a1 === 1 ? '' : ` and _${L[0]}_ = ${gxS(X)}`}.`); }
+  out.push(lgsChk(E2, X, Y).replace('Check:', 'Check in the second:'));
+  return out;
+}
+// Any pair: combine directly, multiply one, or multiply both, then lgsWork. Used for stories (EQ10).
+function lgsElim(E1, E2, X, Y, L = ['x', 'y']) {
+  const chk = lgsChk(E2, X, Y).replace('Check:', 'Check in the second:');
+  if (Math.abs(E1[0]) === Math.abs(E2[0]) || Math.abs(E1[1]) === Math.abs(E2[1])) return lgsWork(E1, E2, X, Y, L);
+  for (const j of [1, 0]) for (const i of [1, 0]) { const [P, Qe] = i ? [E1, E2] : [E2, E1]; if (P[j] % Qe[j] === 0) {
+    const k = Math.abs(P[j] / Qe[j]), M = Qe.map(v => v * k), w = i ? lgsWork(E1, M, X, Y, L) : lgsWork(M, E2, X, Y, L, E1);
+    return [`Multiply the ${i ? 'second' : 'first'} by ${k}: ${lgsEq(M, false, L)}.`, ...w.slice(0, -1), chk]; } }
+  const g = gcd(Math.abs(E1[0]), Math.abs(E2[0])), M1 = E1.map(v => v * E2[0] / g), M2 = E2.map(v => v * E1[0] / g);
+  return [`Multiply the first by ${E2[0] / g} and the second by ${E1[0] / g}: ${lgsEq(M1, false, L)} and ${lgsEq(M2, false, L)}.`, ...lgsWork(M1, M2, X, Y, L, E1).slice(0, -1), chk];
+}
+const lgsQ = (E1, E2, X, Y, o = {}) => {
+  const yf = o.yf ?? false, txt = `Solve the simultaneous equations.\n${lgsEq(E1, false)}\n${lgsEq(E2, yf)}`, L1 = {m: -E1[0] / E1[1], c: E1[2] / E1[1]}, L2 = {m: -E2[0] / E2[1], c: E2[2] / E2[1]};
+  const g = gxFit([[X, Y]]), rfig = {...g, small: true, lines: [L1, L2], pts: [{p: [X, Y], ring: true}]};
+  return q(txt, `(${X},${Y})`, {kind: 'pair', lab: ['x', 'y'], work: true, missNote: lgsMiss, rfig, show: o.show || lgsWork(E1, E2, X, Y), notes: o.notes || {}, qw: `Solve ${lgsEq(E1)} and ${lgsEq(E2)}.`});
+};
+function lgsAddSub(type, o = {}) {
+  for (let t = 0; t < 400; t++) {
+    const neg = o.neg ?? Math.random() < .25, X = o.X ?? (neg ? ri(-5, 9) : ri(1, 9)), Y = o.Y ?? (neg ? ri(-5, 9) : ri(1, 9)); if (!X || !Y) continue;
+    const elimX = o.elimX ?? (Math.random() < .25), k = ri(1, 4), a1 = ri(1, 5), a2 = ri(1, 5);
+    let E1, E2;
+    const tp = type === 'mix' ? pick(['add', 'sub']) : type;
+    if (tp === 'add') { E1 = elimX ? lgsMk(k, a1, X, Y) : lgsMk(a1, k, X, Y); E2 = elimX ? lgsMk(-k, a2, X, Y) : lgsMk(a2, -k, X, Y); }
+    else { if (a1 === a2) continue; E1 = elimX ? lgsMk(k, a1, X, Y) : lgsMk(a1, k, X, Y); E2 = elimX ? lgsMk(k, a2, X, Y) : lgsMk(a2, k, X, Y); }
+    
+    if (E1[1] === E2[1] && E1[0] === E2[0]) continue;
+    if (Math.random() < .5 && !o.keep) [E1, E2] = [E2, E1];
+    if (E1[0] < 0) [E1, E2] = [E2, E1]; if (E1[0] < 0) continue;
+    return lgsQ(E1, E2, X, Y, {yf: o.yf ?? (type === 'mix' ? true : Math.random() < .15)});
+  }
+}
+// EQ9: multiply one equation first. E2 is multiplied by k to match E1.
+function lgsOne(type, o = {}) {
+  for (let t = 0; t < 400; t++) {
+    const neg = Math.random() < .3, X = o.X ?? (neg ? ri(-4, 8) : ri(1, 8)), Y = o.Y ?? (neg ? ri(-4, 8) : ri(1, 8)); if (!X || !Y) continue;
+    const k = o.k ?? ri(2, 4), a2 = o.a2 ?? ri(1, 3), b2 = o.b2 ?? (type === 'opp' ? -ri(1, 2) : ri(1, 2));
+    let E1, E2 = lgsMk(a2, b2, X, Y);
+    if (type === 'x') { const b1 = ri(1, 5) * pick([1, -1]); E1 = lgsMk(k * a2, b1, X, Y); if (b1 === k * b2 || Math.abs(b1) === Math.abs(b2)) continue; }
+    else { const a1 = o.a1 ?? ri(1, 6); E1 = lgsMk(a1, k * Math.abs(b2), X, Y); if (a1 === k * a2 || a1 === a2 || a1 === -a2) continue; }
+    if (E1[0] <= 0 || (a2 * E1[1] === b2 * E1[0])) continue;
+    const M = E2.map(v => v * k), wrong = lgsSolve(E1, [M[0], M[1], E2[2]]), notes = {};
+    if (wrong && wrong.every(v => Number.isFinite(v) && Math.abs(v * 100 - Math.round(v * 100)) < 1e-9) && (wrong[0] !== X || wrong[1] !== Y)) notes[`${nstr(wrong[0])},${nstr(wrong[1])}`] = 'Multiply every part of the equation, the number on the right too.';
+    const show = [`Multiply the second equation by ${k}: ${lgsEq(M)}.`, ...lgsWork(E1, M, X, Y).slice(0, -1), lgsChk(E2, X, Y).replace('Check:', 'Check in the second:')];
+    return lgsQ(E1, E2, X, Y, {show, notes});
+  }
+}
+// EQ10: both multiplied, or a context.
+function lgsBoth(o = {}) {
+  for (let t = 0; t < 400; t++) {
+    const X = o.X ?? ri(1, 7), Y = o.Y ?? ri(1, 7), a1 = o.a1 ?? ri(2, 5), b1 = o.b1 ?? ri(2, 5), a2 = o.a2 ?? ri(2, 5), b2 = o.b2 ?? ri(2, 5) * (Math.random() < .3 ? -1 : 1);
+    if (a1 === a2 || gcd(a1, a2) !== 1 || a1 * b2 === a2 * b1 || Math.abs(b1) === Math.abs(b2) || b1 % b2 === 0 || b2 % b1 === 0) continue;
+    const E1 = lgsMk(a1, b1, X, Y), E2 = lgsMk(a2, b2, X, Y), M1 = E1.map(v => v * a2), M2 = E2.map(v => v * a1), yk = M1[1] - M2[1], yr = M1[2] - M2[2];
+    const show = [`Multiply the first by ${a2} and the second by ${a1}: ${lgsEq(M1)} and ${lgsEq(M2)}.`, `First − second: ${gxS(yk)}_y_ = ${gxS(yr)}, so _y_ = ${gxS(Y)}.`, `Put _y_ = ${gxS(Y)} into the first: ${a1}_x_ + ${b1} × ${gyBr(Y)} = ${gxS(E1[2])}, so ${a1}_x_ = ${gxS(E1[2] - b1 * Y)} and _x_ = ${gxS(X)}.`, lgsChk(E2, X, Y).replace('Check:', 'Check in the second:')];
+    return lgsQ(E1, E2, X, Y, {show});
+  }
+}
+const LGS_CTX = [
+  {it: ['pen', 'ruler'], L: ['p', 'r'], cur: '£', unit: 'pence', lo: [40, 20], hi: [120, 90], step: 5},
+  {it: ['coffee', 'tea'], L: ['c', 't'], cur: '$', unit: 'cents', lo: [150, 100], hi: [400, 300], step: 10},
+  {it: ['adult ticket', 'child ticket'], L: ['a', 'c'], cur: '£', unit: 'pounds', lo: [8, 4], hi: [15, 9], step: 1},
+  {it: ['notebook', 'pencil'], L: ['n', 'p'], cur: '$', unit: 'cents', lo: [80, 20], hi: [200, 70], step: 5}];
+function lgsCtx(o = {}) {
+  for (let t = 0; t < 400; t++) {
+    const C = o.C ?? pick(LGS_CTX), X = ri(C.lo[0] / C.step, C.hi[0] / C.step) * C.step, Y = ri(C.lo[1] / C.step, C.hi[1] / C.step) * C.step;
+    const a1 = ri(1, 5), b1 = ri(1, 5), a2 = ri(1, 5), b2 = ri(1, 5); if (X <= Y || a1 * b2 === a2 * b1 || a1 === a2 || b1 === b2 || (a1 === 1 && b1 === 1)) continue;
+    const pl = (n, w) => n === 1 ? `a${/^[aeiou]/.test(w) ? 'n' : ''} ${w}` : `${['', '', 'two', 'three', 'four', 'five'][n]} ${w}s`, money = v => C.unit === 'pounds' ? C.cur + v : C.cur + (v / 100).toFixed(2);
+    const s1 = `${pl(a1, C.it[0])} and ${pl(b1, C.it[1])} cost ${money(a1 * X + b1 * Y)}`, s2 = `${pl(a2, C.it[0])} and ${pl(b2, C.it[1])} cost ${money(a2 * X + b2 * Y)}`;
+    const E1 = [a1, b1, a1 * X + b1 * Y], E2 = [a2, b2, a2 * X + b2 * Y], [p, r] = C.L;
+    const txt = `${s1[0].toUpperCase() + s1.slice(1)}. ${s2[0].toUpperCase() + s2.slice(1)}. ${C.unit === 'pounds' ? `An ${C.it[0]} costs £_${p}_ and a ${C.it[1]} costs £_${r}_.` : `A ${C.it[0]} costs _${p}_ ${C.unit} and a ${C.it[1]} costs _${r}_ ${C.unit}.`} Find _${p}_ and _${r}_.`;
+    const show = [`In ${C.unit}: ${lgsEq(E1, false, C.L)} and ${lgsEq(E2, false, C.L)}.`, ...lgsElim(E1, E2, X, Y, C.L)];
+    return q(txt, `(${X},${Y})`, {kind: 'pair', lab: C.L, work: true, missNote: lgsMiss, show, qw: `${s1}; ${s2}. Find the price of each.`});
+  }
+}
+const lgsSelf = Qd => q(Qd.q.replace('Solve the simultaneous equations.', 'Solve. Write the line where you combine the equations.'), Qd.show.slice(0, -1).join(' '), {self: true});
+
+sk('GR5', 'LG', 'The equation from the gradient and y-intercept', 'In _y_ = _mx_ + _c_, _m_ is the gradient and the line crosses the _y_-axis at (0, _c_). Put the two numbers in. Gradient 3 and crossing at [[0,-2]]: _y_ = 3_x_ − 2. From a graph: read where it crosses the _y_-axis, then draw a triangle for the gradient.',
+  () => { const r = Math.random(); return gyEqQ(r < .3 ? 'words' : r < .5 ? 'point' : r < .85 ? 'graph' : 'which'); },
+  {graphs: [2, 3], graph: gyDrawBook, pgen: () => { const r = Math.random(); return gyEqQ(r < .35 ? 'words' : r < .55 ? 'point' : 'graph'); }, book: () => Math.random() < .3 ? gyTwoBook() : gyEqQ(Math.random() < .5 ? 'graph' : 'words'),
+   chain: () => [[[2, 1], 1], [[3, 1], 1], [[-3, 1], 1], [[-3, 1], -1]].map(([m, c]) => gyEqQ('words', {m, c}))});
+sk('GR6', 'LG', 'The equation through any point', 'Find _m_ first. Then put the point into _y_ = _mx_ + _c_ to find _c_. Gradient 3 through [[2,5]]: 5 = 3 × 2 + _c_, so 5 = 6 + _c_ and _c_ = −1. The line is _y_ = 3_x_ − 1. From two points, the gradient comes first: change in _y_ ÷ change in _x_.',
+  () => { const r = Math.random(); return gyPtQ(r < .5 ? 'mp' : r < .9 ? 'two' : 'off'); },
+  {graphs: [2, 3], graph: gyPtBook, book: () => gyPtQ(Math.random() < .5 ? 'mp' : 'two'),
+   chain: () => [[0, 3], [1, 5], [3, 9], [3, 10]].map(([x, y]) => gyPtQ('mp', {m: [2, 1], c: y - 2 * x, x1: x}))});
+sk('GR7', 'LG', 'Parallel lines', 'Parallel lines have the same gradient. Get _y_ on its own first: 2_y_ = 6_x_ + 4 is _y_ = 3_x_ + 2, gradient 3. The line parallel to _y_ = 3_x_ + 1 through [[2,5]] has gradient 3: 5 = 3 × 2 + _c_, so _c_ = −1 and _y_ = 3_x_ − 1.',
+  () => { const r = Math.random(); return gyParQ(r < .15 ? 'grad' : r < .35 ? 'y0' : r < .7 ? 'pt' : r < .85 ? 'pair' : 'which'); },
+  {pl: false, graphs: [2, 3], graph: gyParBook, book: () => gyParQ(Math.random() < .5 ? 'pt' : 'y0'),
+   chain: () => [[[2, 1], 1, [0, 4]], [[2, 1], 1, [1, 4]], [[2, 1], 1, [2, 4]], [[-2, 1], 1, [2, 4]]].map(([m, c0, P]) => gyParQ('pt', {m, c0, P}))});
+sk('GR8', 'LG', 'Where a line crosses the axes, and sketching it', 'On the _y_-axis _x_ = 0; on the _x_-axis _y_ = 0. _y_ = 2_x_ − 6: _x_ = 0 gives [[0,-6]]; _y_ = 0 gives 0 = 2_x_ − 6, so _x_ = 3: [[3,0]]. For 2_x_ + 3_y_ = 12: _x_ = 0 gives 3_y_ = 12, (0, 4); _y_ = 0 gives 2_x_ = 12, (6, 0). Two crossings are a quick way to draw a line: choose axes that fit them both, plot them, rule the line.',
+  () => { const r = Math.random(); return gyAxQ(r < .35 ? 'xint' : r < .55 ? 'yint' : r < .8 ? 'plot' : 'best'); },
+  {pl: false, graphs: [2, 3], graph: gyAxBook, book: () => gyAxQ(Math.random() < .6 ? 'xint' : 'yint'),
+   chain: () => [{form: 'mc', m: 2, p: 3}, {form: 'mc', m: 2, p: 4}, {form: 'mc', m: 2, p: -4}, {form: 'ab', a: 2, b: 1, r: 8}].map(o => gyAxQ('xint', o))});
+sk('GR9', 'LG', 'Simultaneous equations with graphs', 'Two equations, two lines. The solution is where the lines cross: it fits both equations. _y_ = _x_ + 1 and _y_ = 5 − _x_ cross at [[2,3]], so _x_ = 2, _y_ = 3. Check it in both. Parallel lines never cross: no solution. The same line written two ways crosses everywhere: infinitely many solutions.',
+  () => { const r = Math.random(); return gySimQ(r < .45 ? 'read' : r < .75 ? 'how' : 'hv'); },
+  {graphs: [2, 3], graph: gySimBook, pgen: () => gySimQ(Math.random() < .65 ? 'read' : 'hv'), book: () => gySimQ(Math.random() < .5 ? 'read' : 'how'),
+   chain: () => [gySimQ('read', {X: 2, Y: 3, m1: 1, m2: -1}), gySimQ('read', {X: 3, Y: 4, m1: 1, m2: -1}),
+     q('How many solutions do _y_ = _x_ + 1 and _y_ = _x_ − 1 have together?', 'No solutions', {kind: 'choice', opts: ['One solution', 'No solutions', 'Infinitely many solutions'], show: ['Both have gradient 1: parallel lines never cross.']}),
+     q('How many solutions do _y_ = _x_ + 1 and 2_y_ = 2_x_ + 2 have together?', 'Infinitely many solutions', {kind: 'choice', opts: ['One solution', 'No solutions', 'Infinitely many solutions'], show: ['Divide 2y = 2x + 2 by 2: it\'s y = x + 1, the same line.']})]});
+sk('GR10', 'LG', 'Perpendicular lines', 'Perpendicular lines meet at a right angle. Their gradients multiply to −1: flip the gradient and change its sign. 2 becomes −{1/2}; −{1/3} becomes 3; {2/3} becomes −{3/2}. Perpendicular to _y_ = 2_x_ + 1 through [[4,1]]: gradient −{1/2}, so 1 = −{1/2} × 4 + _c_, _c_ = 3, and _y_ = −{1/2}_x_ + 3.',
+  () => { const r = Math.random(); return gyPerpQ(r < .3 ? 'grad' : r < .55 ? 'which' : 'pt'); },
+  {pl: false, graphs: [2, 2], graph: gyPerpBook, book: () => { const r = Math.random(); return r < .3 ? gyPerpShow() : r < .7 ? gyPerpQ('pt') : gyPerpQ('grad'); },
+   chain: () => [[2, 1], [3, 1], [1, 3], [-1, 3]].map(m => gyPerpQ('grad', {m}))});
+sk('EQ8', 'LE', 'Simultaneous equations: add or take away', 'Both equations are true together, so you can add them or take one from the other. Do whichever makes a letter disappear. _x_ + _y_ = 10 and _x_ − _y_ = 4: add them, 2_x_ = 14, so _x_ = 7. Put it back in: 7 + _y_ = 10, so _y_ = 3. Check in the other: 7 − 3 = 4. Same sign: take away. Opposite signs: add.',
+  () => { const r = Math.random(); return lgsAddSub(r < .4 ? 'add' : r < .8 ? 'sub' : 'mix', r >= .8 ? {neg: Math.random() < .5} : {}); },
+  {book: () => { const x = lgsAddSub(Math.random() < .5 ? 'add' : 'sub'); return Math.random() < .5 ? lgsSelf(x) : x; },
+   chain: () => [[[1, 1, 10], [1, -1, 4]], [[1, 1, 10], [1, -1, 2]], [[1, 1, 10], [1, 3, 16]], [[2, 1, 17], [1, 1, 10]]].map(([E1, E2]) => { const [X, Y] = lgsSolve(E1, E2); return lgsQ(E1, E2, X, Y); })});
+sk('EQ9', 'LE', 'Simultaneous equations: multiply one first', 'If no letter disappears yet, multiply one equation so a letter matches. Multiply every term, the number on the right too. 3_x_ + 2_y_ = 13 and _x_ + _y_ = 5: double the second, 2_x_ + 2_y_ = 10. Take it away from the first: _x_ = 3. Then 3 + _y_ = 5, so _y_ = 2.',
+  () => { const r = Math.random(); return lgsOne(r < .5 ? 'y' : r < .8 ? 'x' : 'opp'); },
+  {pl: false, book: () => { const x = lgsOne(Math.random() < .6 ? 'y' : 'x'); return Math.random() < .5 ? lgsSelf(x) : x; },
+   chain: () => [[[3, 2, 13], [1, 1, 5]], [[3, 2, 13], [1, 1, 6]], [[3, 2, 13], [1, -1, 1]], [[3, 4, 18], [1, 1, 5]]].map(([E1, E2]) => { const [X, Y] = lgsSolve(E1, E2), k = E1[1] / Math.abs(E2[1]); return lgsQ(E1, E2, X, Y, {show: [`Multiply the second equation by ${k}: ${lgsEq(E2.map(v => v * k))}.`, ...lgsWork(E1, E2.map(v => v * k), X, Y).slice(0, -1), lgsChk(E2, X, Y).replace('Check:', 'Check in the second:')]}); })});
+sk('EQ10', 'LE', 'Simultaneous equations: both multiplied, and from a story', 'Multiply both equations so one letter matches. 2_x_ + 3_y_ = 13 and 3_x_ + 2_y_ = 12: × 3 and × 2 give 6_x_ + 9_y_ = 39 and 6_x_ + 4_y_ = 24. Take away: 5_y_ = 15, so _y_ = 3, then _x_ = 2. In a story, choose a letter for each unknown and write one equation for each fact.',
+  () => Math.random() < .6 ? lgsBoth() : lgsCtx(),
+  {pl: false, stretch: true, book: () => { if (Math.random() < .5) return lgsBoth(); const x = lgsCtx(); return q(x.q + ' Write both equations first.', x.show.slice(0, 2).join(' '), {self: true}); }});
+
 const WTIP = 'Read it twice. Decide what it is asking for. Write each calculation in your book, then the answer with its units.';
 WNAMES.forEach((n, i) => sk('W' + (i + 1), 'W', n, WTIP, () => pick(WP[i + 1])[1](), {wl: i + 1}));
 
@@ -2442,6 +2912,51 @@ const lgbFrT = (n, d, ls) => `${n < 0 ? '−' : ''}{${lgbT(Math.abs(n), ls)}/${d
 const lgbQ = (t, a, o = {}) => q(t, a, {ex: true, ...o});
 const lgbPair = () => pick([['a', 'b'], ['a', 'b'], ['x', 'y'], ['x', 'y'], ['m', 'n'], ['p', 'q']]);
 const lgbNum = (wrong, right, text) => (wrong !== right && Number.isFinite(wrong) ? {[nstr(wrong)]: text} : undefined);
+
+// AL0 Invisible signs (Algebra build 4, 15 Dec 2026; SEC-30): every term has a sign, x is 1x, taking away is adding a negative.
+const lgzTerm = (k, v) => (Math.abs(k) === 1 ? '' : Math.abs(k)) + lgI(v);
+function lgzExpr(k, v, c, lead) { const t = lgzTerm(k, v); return lead === 'c' ? `${c} ${k < 0 ? '−' : '+'} ${t}` : `${k < 0 ? '−' : ''}${t} ${c < 0 ? '−' : '+'} ${Math.abs(c)}`; }
+function lgzQ(type, o = {}) {
+  const v = o.v ?? lgV();
+  if (type === 'coef') {
+    const k = o.k ?? pick([1, -1, 1, -1, 2, 3, 4, 5, -2, -3, -4]), c = o.c ?? ri(1, 9), lead = o.lead ?? (k > 0 && Math.random() < .5 ? 'v' : Math.random() < .6 ? 'c' : 'v');
+    const e = lgzExpr(k, v, lead === 'v' && o.c == null && Math.random() < .5 ? -c : c, lead), notes = {};
+    if (Math.abs(k) === 1) notes[k === 1 ? '0' : '0'] = `${v} is 1${v}: the invisible number is 1.`;
+    if (k < 0) notes[String(-k)] = k === -1 ? `The sign belongs to the term: −${v} is −1${v}.` : `The sign belongs to the term: the term is ${k}${v}, so the number is ${k}.`.replace(/-/g, '−');
+    return q(`What number is in front of ${lgI(v)} in ${e}? Include its sign.`, k, {notes, show: [`The term is ${k < 0 ? '−' : '+'}${Math.abs(k)}${lgI(v)}${Math.abs(k) === 1 ? ` (${lgI(v)} is 1${lgI(v)})` : ''}, so the number is ${gxS(k)}.`]});
+  }
+  if (type === 'gap') {
+    const r = Math.random();
+    if (r < .35) { const a = ri(5, 15), b = ri(2, Math.min(9, a - 1)); return q(`${a} − ${b} = ${a} + □`, -b, {notes: {[String(b)]: `Taking away ${b} is adding −${b}.`}, show: [`${a} − ${b} = ${a} + (−${b}) = ${a - b}`]}); }
+    if (r < .55) { const b = ri(2, 9); return q(`${lgI(v)} − ${b} = ${lgI(v)} + □`, -b, {notes: {[String(b)]: `Taking away ${b} is adding −${b}.`}, show: [`${lgI(v)} − ${b} = ${lgI(v)} + (−${b})`]}); }
+    if (r < .85) { const a = ri(2, 12), k = ri(2, 6); return q(`${a} − ${k}${lgI(v)} = ${a} + □${lgI(v)}`, -k, {notes: {[String(k)]: `The sign belongs to the term: it is −${k}${v}.`}, show: [`The term is −${k}${lgI(v)}: ${a} − ${k}${lgI(v)} = ${a} + (−${k}${lgI(v)}).`]}); }
+    const a = ri(2, 9), b = ri(2, 9); return q(`−${a} + ${b} = −${a} + □`, b, {notes: {[String(-b)]: `This one is adding: +${b} stays +${b}.`}, show: [`+${b} is already an addition.`]});
+  }
+  if (type === 'terms') {
+    const [u, w] = lgbPair(), c = ri(2, 9), k = ri(2, 6), e = `${c} − ${k}${lgI(u)} + ${lgI(w)}`;
+    const right = `+${c}, −${k}${lgI(u)}, +${lgI(w)}`, opts = shuf([right, `+${c}, +${k}${lgI(u)}, +${lgI(w)}`, `${c}, −${k}, ${lgI(u)}, ${lgI(w)}`, `+${c}, −${k}${lgI(u)}, −${lgI(w)}`]);
+    const nt = {}; nt[`+${c},+${k}${lgI(u)},+${lgI(w)}`] = 'The sign in front of a term belongs to it: the term is −' + k + u + '.'; nt[`${c},−${k},${lgI(u)},${lgI(w)}`] = 'The number and its letter are one term: −' + k + u + '.'; nt[`+${c},−${k}${lgI(u)},−${lgI(w)}`] = 'The minus belongs only to the term just after it. ' + w + ' has an invisible +.';
+    return q(`Which list shows the terms of ${e}, each with its sign?`, right, {kind: 'choice', opts, notes: nt, show: [`${c} is +${c}. The − belongs to ${k}${lgI(u)}. ${lgI(w)} has an invisible +.`]});
+  }
+  // x + x = 2x because x is 1x
+  const f = o.f ?? pick(['xx', 'x3x', '5yy', 'aaa', 'xxm']), k = ri(2, 6);
+  const [t, a, notes] = f === 'xx' ? [`${lgI(v)} + ${lgI(v)}`, `2${v}`, {[`${v}^2`]: `Adding, not multiplying: 1${v} + 1${v} = 2${v}.`}]
+    : f === 'x3x' ? [`${lgI(v)} + ${k}${lgI(v)}`, `${k + 1}${v}`, {[`${k}${v}`]: `${v} is 1${v}, so ${v} + ${k}${v} = 1${v} + ${k}${v} = ${k + 1}${v}.`}]
+    : f === '5yy' ? [`${k + 1}${lgI(v)} − ${lgI(v)}`, `${k}${v}`, {[String(k + 1)]: `${v} is 1${v}: ${k + 1}${v} − 1${v} = ${k}${v}.`, [`${k + 1}${v}`]: `${v} is 1${v}: ${k + 1}${v} − 1${v} = ${k}${v}.`}]
+    : f === 'aaa' ? [`${lgI(v)} + ${lgI(v)} + ${lgI(v)}`, `3${v}`, {[`${v}^3`]: `Adding, not multiplying: 1${v} + 1${v} + 1${v} = 3${v}.`}]
+    : [`${k}${lgI(v)} + ${lgI(v)} − ${lgI(v)}`, `${k}${v}`, {[`${k + 1}${v}`]: `−${v} is −1${v}: it takes the 1${v} away again.`}];
+  return q(`Simplify ${t}`, a, {ex: true, need: 'collect', notes, show: [`${t.replace(new RegExp(`(^|[ +−])${lgI(v)}`, 'g'), `$11${lgI(v)}`)} = ${a.replace(v, lgI(v))}`]});
+}
+function lgzBook() {
+  const r = Math.random(), [u, w] = lgbPair();
+  if (r < .35) { const c = ri(5, 12), k = ri(2, 6); return q(`Write the terms of ${c} − ${k}${lgI(u)} + ${lgI(w)} with their signs.`, `+${c}, −${k}${lgI(u)}, +${lgI(w)}`, {self: true}); }
+  if (r < .7) { const a = ri(8, 20), b = ri(2, 7); return q(`Write ${a} − ${b} as an addition, then work it out.`, `${a} + (−${b}) = ${a - b}`, {self: true}); }
+  const k = ri(2, 6); return q(`Simplify ${lgI(u)} + ${k}${lgI(u)} − ${lgI(u)}. Write in the invisible 1s first.`, `1${lgI(u)} + ${k}${lgI(u)} − 1${lgI(u)} = ${k}${lgI(u)}`, {self: true});
+}
+sk('AL0', 'LN', 'Invisible signs', 'Every number and every term has a sign. If you can\'t see one, it\'s +: 10 is +10, and 3_x_ in 5 + 3_x_ is +3_x_. A letter on its own has an invisible 1: _x_ is 1_x_, and −_y_ is −1_y_. Taking away is adding a negative: 7 − 3 = 7 + (−3). The sign in front of a term belongs to it: in 9 − 4_x_, the term is −4_x_.',
+  () => { const r = Math.random(); return lgzQ(r < .35 ? 'coef' : r < .6 ? 'gap' : r < .8 ? 'terms' : 'collect'); },
+  {pl: false, book: () => Math.random() < .5 ? lgzBook() : lgzQ(pick(['coef', 'gap', 'collect'])),
+   chain: () => [[1, 'v'], [3, 'v'], [-3, 'c'], [-1, 'c']].map(([k, lead]) => lgzQ('coef', {v: 'x', k, c: 5, lead}))});
 
 // AL1 Writing expressions
 function lgbWrite(type) {
@@ -2533,7 +3048,7 @@ function lgbCollect(type) {
   return lgbCollect(type);
 }
 sk('AL4', 'LN', 'Collecting like terms', 'Only like terms collect: the same letters with the same powers. 3_a_ + 5_b_ − _a_ + 2_b_ = 2_a_ + 7_b_. The sign in front of a term belongs to it. _x_² and _x_ are not like terms.',
-  () => { const r = Math.random(); return lgbCollect(r < .3 ? 'one' : r < .8 ? 'two' : 'sq'); },
+  () => { const r = Math.random(), x = lgbCollect(r < .3 ? 'one' : r < .8 ? 'two' : 'sq'); if (/(^|[ (−+]|Simplify )_[a-z]_/.test(x.q.replace(/\d_/g, '9'))) x.missNote = 'Remember: a letter on its own is 1 of it (x is 1x).'; return x; },
   {chain: () => [lgbQ('Simplify 3_a_ + 2_a_', '5a', {need: 'collect'}), lgbQ('Simplify 3_a_ + 2_a_ + 4_b_', '5a+4b', {need: 'collect'}), lgbQ('Simplify 3_a_ + 2_a_ + 4_b_ − _b_', '5a+3b', {need: 'collect'}), lgbQ('Simplify 3_a_ − 2_a_ + 4_b_ − _b_', 'a+3b', {need: 'collect'})]});
 
 // AL5 Multiplying terms and the multiplication index law
@@ -2632,9 +3147,11 @@ const GROUPS = [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
     ['RP', 'Proportion', ['P1', 'P2', 'P3', 'P4'], {mixBook: 2}]]},
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
-    ['LN', 'Algebra basics', ['AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
-    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7'], {mixBook: 2}],
-    ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR3', 'GR4'], {mixBook: 2}]]},
+    ['LN', 'Algebra basics', ['AL0', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
+    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7', 'EQ8', 'EQ9', 'EQ10'], {mixBook: 2}],
+    ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR3', 'GR4', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'GR10'], {mixBook: 2}]],
+   // the teaching order across the three areas (Matt, 15 Dec 2026): it picks the suggested area, nothing else (pathTrack)
+   path: ['AL0', 'AL1', 'AL2', 'EQ1', 'EQ2', 'EQ3', 'AL3', 'AL4', 'EQ4', 'EQ5', 'EQ6', 'EQ7', 'GR1', 'GR2', 'GR3', 'GR4', 'AL5', 'AL6', 'AL7', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['W1', 'W2', 'W3', 'W4', 'W5', 'W6']]]},
@@ -2727,7 +3244,19 @@ const done = k => ['secure', 'assumed', 'mixed'].includes(status(k));
 function pos(st) { const i = L[st].findIndex(k => !done(k)); return i < 0 ? L[st].length : i; }
 const rec = st => L[st][Math.min(pos(st), L[st].length - 1)];
 const frac = st => pos(st) / L[st].length;
-function recTrack(g) { const open = g.t.filter(t => pos(t) < L[t].length); if (!open.length) return g.t[g.t.length - 1]; return g.seq ? open[0] : open.reduce((a, b) => frac(b) < frac(a) ? b : a); }
+function recTrack(g) {
+  const open = g.t.filter(t => pos(t) < L[t].length); if (!open.length) return g.t[g.t.length - 1];
+  if (g.path) return pathTrack(g, open) || open[0];
+  return g.seq ? open[0] : open.reduce((a, b) => frac(b) < frac(a) ? b : a);
+}
+/* A group's path (Algebra, build 4, Matt 15 Dec 2026): its levels in teaching order across its areas. The suggested area is the one a
+   student last practised in, while it still has levels to secure (students often stay in one area for a while), and otherwise the
+   area of the first level on the path not yet secured. It only picks the suggestion: every area still works on its own. */
+function pathTrack(g, open) {
+  for (let i = S.log.length - 1; i >= 0; i--) { const st = BY[S.log[i].id]?.st; if (st && g.t.includes(st)) { if (open.includes(st)) return st; break; } }
+  const k = g.path.find(id => BY[id] && !done(BY[id]) && open.includes(BY[id].st));
+  return k ? BY[k].st : null;
+}
 const idAt = (t, i) => i >= L[t].length ? '#end' : L[t][Math.max(0, i)].id;
 const idxOf = (t, id) => id === '#end' ? L[t].length : L[t].findIndex(k => k.id === id);
 const realBefore = (t, i) => L[t].slice(0, i).filter(k => !k.easy).length;
@@ -2795,7 +3324,9 @@ function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked, f
 function runQ(items, onEach, onEnd) { let i = 0; const step = () => { if (i >= items.length) { V.ask = null; return onEnd(); } const it = items[i++]; ask(it.q, {...it, onDone: (first, fin, auto) => { onEach(it, first, fin, items, auto); step(); }}); render(); }; step(); }
 function submitAns(val) {
   const A = V.ask; if (!A || A.state !== 'open') return;
-  if (A.q.kind !== 'choice' && (/\/\s*$/.test(val) || /^-?\d+ \d*$/.test(val))) { A.val = val; A.fb = 'Finish the fraction: tap the fraction key, then type the bottom number.'; A.cls = 'warn'; return render(); }
+  if (A.q.ex && /\{$/.test(val)) { A.val = val; A.fb = 'Finish the fraction: type its ' + (exOpen(val)?.bottom ? 'bottom.' : 'top.'); A.cls = 'warn'; return render(); }
+  if (A.q.ex && exOpen(val)?.c === '{' && !exOpen(val).bottom) { A.val = val; A.fb = 'Finish the fraction: tap → to go to the bottom.'; A.cls = 'warn'; return render(); }
+  if (A.q.kind !== 'choice' && !A.q.ex && (/\/\s*$/.test(val) || /^-?\d+ \d*$/.test(val))) { A.val = val; A.fb = 'Finish the fraction: tap the fraction key, then type the bottom number.'; A.cls = 'warn'; return render(); }
   let r = A.q.kind === 'choice' ? {ok: val === A.q.a} : check(A.q, val);
   A.val = val;
   if (r.bad && r.pair) { A.fb = 'Type the x number, tap the comma key, then type the y number.'; A.cls = 'warn'; return render(); }
@@ -2888,7 +3419,7 @@ function askHTML() {
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn sm ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}<button class="go wide" data-act="submit">Check</button></div>
-      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom.</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, type the bottom, then tap <b>→</b> to come out of the fraction.</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
   } else if (A.state === 'why') {
     h += `<div class="fb ok">${esc(A.fb || '✓ Correct')}</div>${whyBtns(A)}<div class="fb warn">${esc(A.wfb || '')}</div><div style="max-width:460px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="whygo">Check the facts</button></div>`;
@@ -2915,19 +3446,38 @@ const MIXED_IC = '<i class="sq"></i>' + FRAC_IC;
 const isAlgPad = Q => !!(Q && (Q.alg || Q.ex) && !['pair', 'plot', 'choice'].includes(Q.kind));
 const POW_IC = '<span class="ic pw"><i class="sq"></i><i class="sq"></i></span>';      // the power key: a box with a small raised box
 function algPadKeys(Q) {
-  const eq = String(Q.a).includes('='), lets = exLetters(Q, eq ? 5 : 6);
+  const eq = String(Q.a).includes('='), lets = exLetters(Q, (eq ? 5 : 6) - (Q.ex ? 1 : 0));
   return [['7', '7'], ['8', '8'], ['9', '9'], ['+', '+', 'Plus'], ['−', '−', 'Minus'], ['⌫', '⌫', 'Delete'],
     ['4', '4'], ['5', '5'], ['6', '6'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket'], ['frac', `<span class="ic">${FRAC_IC}</span>`, 'Fraction'],
     ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0'], ['.', '.', 'Decimal point'], ['^', POW_IC, 'Power'],
-    ...lets.map(c => [c, `<i>${c}</i>`, 'Letter ' + c]), ...(eq ? [['=', '=', 'Equals']] : [])];
+    ...lets.map(c => [c, `<i>${c}</i>`, 'Letter ' + c]), ...(eq ? [['=', '=', 'Equals']] : []), ...(Q.ex ? [['→', OUT_IC, 'Next: from the top of a fraction to the bottom, then out of it']] : [])];
+}
+const OUT_IC = '<span class="ic out">→</span>';
+// Where the caret is: the innermost bracket still open ('(' or '{'), its place in v, and for '{' whether it is a fraction's bottom.
+function exOpen(v) {
+  const st = []; for (let i = 0; i < v.length; i++) { const c = v[i]; if (c === '(' || c === '{') st.push(i); else if ((c === ')' || c === '}') && st.length) st.pop(); }
+  if (!st.length) return null; const i = st[st.length - 1]; return {i, c: v[i], bottom: v[i] === '{' && v.slice(i - 2, i) === '}/'};
 }
 function algKey(c, v) {
   const last = v.slice(-1), afterPow = /\^\d*$/.test(v);
-  if (c === '⌫') return setAns(v.slice(0, -1));
+  if (c === '⌫') return setAns(v.endsWith('}/{') ? v.slice(0, -3) : v.slice(0, -1));
+  /* The fraction key (Matt, 15 Dec 2026: a horizontal bar, implicit brackets). After a number, letter or bracket, what is typed of this
+     part becomes the top and the caret goes to the bottom: 5x then the key gives 5x over □. Anywhere else it starts an empty fraction,
+     caret in the top, so (x + 1) over 2 needs no brackets. → moves from the top to the bottom, then out of the fraction. */
   if (c === 'frac') {
-    let d = 0; for (let i = v.length - 1; i >= 0; i--) { const ch = v[i]; if (ch === ')') d++; else if (ch === '(') { if (!d) break; d--; } else if (!d && /[-+=−]/.test(ch) && i > 0) break; else if (!d && ch === '/') return hintAns('This part already has a fraction line. Tap + or − to start a new part.'); }
-    if (!/[\da-zA-Z)]/.test(last)) return hintAns('Type the top first, then tap the fraction key.');
-    return setAns(v + '/');
+    if (afterPow) return hintAns('Finish the power first.');
+    const op = exOpen(v); if (op?.c === '{') return hintAns(op.bottom ? 'This part already has a fraction line. Type the bottom, then tap → to come out.' : 'Type the top, then tap → to go to the bottom.');
+    let d = 0, i = v.length - 1;
+    for (; i >= 0; i--) { const ch = v[i]; if (ch === ')' || ch === '}') d++; else if (ch === '(' || ch === '{') { if (!d) break; d--; } else if (!d && /[-+=−]/.test(ch)) break; else if (!d && ch === '/') return hintAns('This part already has a fraction line. Tap + or − to start a new part.'); }
+    const tail = v.slice(i + 1);
+    if (!tail) return setAns(v + '{');
+    return setAns(v.slice(0, i + 1) + '{' + tail + '}/{');
+  }
+  if (c === '→') {
+    const o = exOpen(v);
+    if (!o || o.c === '(') return hintAns(o ? 'Close the bracket with ).' : '→ moves from the top of a fraction to the bottom, then out of the fraction.');
+    if (o.bottom) return v.length === o.i + 1 ? hintAns('Type the bottom first.') : setAns(v + '}');
+    return v.length === o.i + 1 ? hintAns('Type the top first.') : setAns(v + '}/{');
   }
   if (c === '^') { if (!/[\da-zA-Z)]/.test(last) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return setAns(v + '^'); }
   setAns(v + c);
@@ -2942,9 +3492,9 @@ const picHTML = pic => `<div class="qpic" role="img" aria-label="${pic.map(([n, 
    Drawn under the question on screen, in the book list and on sheets. Give Q.qw too, a words version for the ladder and home card. */
 const tblHTML = t => `<table class="qtbl">${t.map(r => `<tr><th>${fmt(String(r[0]))}</th>${r.slice(1).map(c => `<td>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</table>`;
 // Drawn diagrams (Angles, 18 Nov 2026): Q.fig, drawn by agDraw with its words version (Q.qw) as the label for screen readers.
-const figHTML = (Q, show) => Q.fig?.grid ? grFig(Q, show) : Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
+const figHTML = (Q, show) => Q.rfig && (show || (V.ask && V.ask.q === Q && V.ask.state !== 'open')) ? grFig({...Q, fig: Q.rfig, kind: ''}, show) : Q.fig?.grid ? grFig(Q, show) : Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
 const farHTML = Q => Q.fig?.far ? `<p class="farnote">${esc(AG_FAR)}</p>` : '';
-const qHTML = (Q, wp) => Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + figHTML(Q) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '');
+const qHTML = (Q, wp) => Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + (Q.rfig?.small ? '' : figHTML(Q)) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + (Q.rfig?.small ? figHTML(Q) : '');
 // Model working (Q.show, a list of lines) shown after the answer. With Q.work the student must tick that they have checked their working against it.
 const showHTML = Q => Q.show?.length ? `<div class="sol"><b>Model working</b><br>${Q.show.map(fmt).join('<br>')}</div>` : '';
 const needsCheck = A => !!(A && (A.state === 'why' || (A.snote && A.state === 'right' && !A.sok) || (A.q.work && !A.quiet && A.state !== 'open' && !A.wok)));
