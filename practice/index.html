@@ -62,9 +62,9 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .ansbox .fr{font-size:.8em}.ansbox .fr span{min-width:1.1em;display:block}
 .caret{display:inline-block;width:2px;height:.95em;background:currentColor;vertical-align:middle;margin-left:1px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.ic{display:inline-flex;align-items:center;gap:3px;font-size:16px;vertical-align:middle}.ic .fr{font-size:15px}.ic .fr span{border-color:currentColor}.ic.out{font-size:24px;font-weight:600}.ic .sq{display:inline-block;width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px}
+.ic{display:inline-flex;align-items:center;gap:3px;font-size:16px;vertical-align:middle}.ic .fr{font-size:15px}.ic .fr span{border-color:currentColor}.ic .sq{display:inline-block;width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px}
 p .ic{font-size:12px}p .ic .fr{font-size:11px}p .ic .sq{width:8px;height:8px}
-.pad .wide{grid-column:span 4}.pad.alg{grid-template-columns:repeat(6,1fr);gap:6px}.pad.alg .wide{grid-column:span 6}.pad.alg button{font-size:21px;min-height:48px;padding:8px 0}.pw{display:inline-flex;align-items:flex-start}.pw .sq+.sq{transform:scale(.6) translateY(-45%);transform-origin:left top;margin-left:1px}
+.pad .wide{grid-column:span 4}.pad.alg{grid-template-columns:repeat(6,1fr);gap:6px}.pad.alg .wide{grid-column:span 6}.pad.alg .mid{grid-column:span 4}.pad.alg button{font-size:21px;min-height:48px;padding:8px 0}.pw{display:inline-flex;align-items:flex-start}.pw .sq+.sq{transform:scale(.6) translateY(-45%);transform-origin:left top;margin-left:1px}
 .tline{display:flex;gap:10px;align-items:center;margin:6px 0}.tline .chip{white-space:nowrap}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;max-width:420px;margin-left:auto;margin-right:auto}
 .pad button{font-size:22px;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:50px}
@@ -554,10 +554,12 @@ const preHTML = p => esc(p || '').replace(/^([a-z]) = $/, '<i>$1</i> = ');      
      cancel). Not in that form is a miss, with a note.
    - Equations (Q.a 'y=3x-11'): the letter on its own, then a matching expression. 3x − 11 = y is ✓ with a note; any other
      rearrangement of the right equation gets a second try ("write it as y = …"). Engine only until build 4. ---- */
-const EXT = s => (String(s).replace(/[−–]/g, '-').replace(/×/g, '*').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[a-zA-Z]|[-+=*/^(){}]/g) || []);
+const EXT = s => (String(s).replace(/[−–]/g, '-').replace(/×/g, '*').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[a-zA-Z]|[-+=*/^(){}|]/g) || []);
 /* Stacked fractions from the pad (Algebra build 4, 15 Dec 2026; Matt: a horizontal bar with implicit brackets). The fraction key writes
    {top}/{bottom}: { } are brackets nobody sees, so the top and the bottom are each one group, and → leaves the fraction, so ½x is
-   {1}/{2}x and never 1 over 2x. Typed '/' (a keyboard, and every Q.a) still works as before: the top is the term up to the line. */
+   {1}/{2}x and never 1 over 2x. Typed '/' (a keyboard, and every Q.a) still works as before: the top is the term up to the line.
+   15 Dec 2026, later (Matt): no key for moving between the parts. The answer has a caret (V.ask.cur): ← and → on the pad (and the
+   arrow keys on a keyboard) move it, and tapping the top or bottom of a fraction puts it at the end of that part. */
 const exIsFr = (list, i) => list[i] === '/' && list[i - 1]?.inv && list[i + 1]?.inv;
 const exSlash = list => list.findIndex((t, i) => t === '/' && !exIsFr(list, i));
 // Open { } groups closed, for checking: a fraction left with the caret in its bottom still counts once the bottom is typed.
@@ -727,41 +729,31 @@ const exRawSum = S => S.map((t, i) => (t.s < 0 ? '-' : i ? '+' : '') + exRaw(t))
 const exNoteHTML = (code, Q) => (code === 'eqfirst' ? 'Equations are usually written with the letter on its own first: ' : 'The usual way to write it is ') + exView(String(Q.a), false) + '.';
 /* The live view of what is typed (and answers): fractions stacked per term, powers raised, letters in italics. caret: show the caret
    where the next key goes. */
-function exView(s, caret = true) {
-  const C = '<i class="caret"></i>', BOX = '<span class="box"></span>', T = exTree(EXT(s));
-  const items = (list, end) => {
-    const ts = exTerms(list); let h = '';
-    ts.forEach((t, i) => {
-      const e = end && i === ts.length - 1;
-      h += i === 0 ? (t.op === '-' ? '−' : t.op === '+' ? '+' : '') : ` ${t.op === '-' ? '−' : t.op} `;
-      if (t.items.length) h += term(t.items, e); else if (e && caret) h += C;
-    });
+function exView(s, at) {
+  s = String(s); const caret = at !== false, C = '<i class="caret"></i>', BOX = '<span class="box"></span>';
+  if (caret) { const k = at == null ? s.length : Math.max(0, Math.min(s.length, at)); s = s.slice(0, k) + '|' + s.slice(k); }
+  const T = exTree(EXT(s)); let gc = 0;
+  const items = list => exTerms(list).map((t, i) => (i === 0 ? (t.op === '-' ? '−' : t.op === '+' ? '+' : '') : ` ${t.op === '-' ? '−' : t.op} `) + term(t.items)).join('');
+  const term = list => { const k = exSlash(list); if (k < 0) return facs(list);
+    return `<span class="fr"><span>${k ? facs(list.slice(0, k)) : BOX}</span><span>${list.length > k + 1 ? facs(list.slice(k + 1)) : BOX}</span></span>`; };
+  const part = (g, id) => `<span data-act="excur" data-g="${id}">${g.length ? items(g) : BOX}</span>`;
+  const facs = list => {
+    let h = '';
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (t === '|') { h += C; continue; }
+      if (t === '^') { let in_ = '', dig = false; while (i + 1 < list.length && (list[i + 1] === '|' || (typeof list[i + 1] === 'string' && /^\d+$/.test(list[i + 1]) && !dig))) { i++; if (list[i] === '|') in_ += C; else { in_ += list[i]; dig = true; } } h += `<sup>${dig ? in_ : in_ || BOX}</sup>`; continue; }
+      if (typeof t === 'object' && t.inv) {              // a stacked fraction: {top}/{bottom}
+        const b = exIsFr(list, i + 1) ? list[i + 2] : null, top = gc++, topH = part(t.g, top); let botH = BOX;
+        if (b) { botH = part(b.g, gc++); i += 2; }
+        h += `<span class="fr">${topH}${botH.startsWith('<span') && b ? botH : `<span>${BOX}</span>`}</span>`; continue;
+      }
+      if (typeof t === 'object') { h += '(' + items(t.g) + (t.shut ? ')' : ''); continue; }
+      h += t === '*' ? ' × ' : /^[a-zA-Z]$/.test(t) ? `<i>${t}</i>` : esc(t);
+    }
     return h;
   };
-  const term = (list, end) => {
-    const k = exSlash(list);
-    if (k < 0) return facs(list, end);
-    return `<span class="fr"><span>${k ? facs(list.slice(0, k), false) : BOX}</span><span>${list.length > k + 1 ? facs(list.slice(k + 1), end) : end && caret ? C : BOX}</span></span>`;
-  };
-  const facs = (list, end) => {
-    let h = '', inside = false;
-    list.forEach((t, i) => {
-      const last = i === list.length - 1;
-      if (t === '^') { const n = list[i + 1], has = typeof n === 'string' && /^\d+$/.test(n), tail = end && (last || (has && i + 1 === list.length - 1)); h += `<sup>${has ? n : tail ? '' : BOX}${tail && caret ? C : ''}</sup>`; if (tail) inside = true; return; }
-      if (list[i - 1] === '^' && /^\d+$/.test(t)) return;
-      if (exIsFr(list, i) || (list[i - 1] === '/' && exIsFr(list, i - 1))) return;
-      if (typeof t === 'object' && t.inv) {               // a stacked fraction: {top}/{bottom}, or a top still being typed
-        const b = exIsFr(list, i + 1) ? list[i + 2] : null, topOpen = end && !b && last && !t.shut, botOpen = b && end && i + 2 === list.length - 1 && !b.shut;
-        h += `<span class="fr"><span>${t.g.length || topOpen ? items(t.g, topOpen) : BOX}</span><span>${b ? (b.g.length || botOpen ? items(b.g, botOpen) : BOX) : BOX}</span></span>`;
-        if (topOpen || botOpen) inside = true; return;
-      }
-      if (typeof t === 'object') { const open = end && last && !t.shut; h += '(' + items(t.g, open) + (t.shut ? ')' : ''); if (open) inside = true; return; }
-      h += t === '*' ? ' × ' : /^[a-zA-Z]$/.test(t) ? `<i>${t}</i>` : esc(t);
-    });
-    return h + (end && caret && !inside ? C : '');
-  };
-  const h = items(T.items, true);
-  return h || (caret ? C : '');
+  return items(T.items) || (caret ? C : '');
 }
 // Which letters go on the pad: the question's letters, topped up from x, y, a, b, c (Matt, 7 Dec 2026), in alphabetical order.
 function exLetters(Q, n) {
@@ -2771,14 +2763,17 @@ const lgsMiss = 'Put your x and y into both equations. If one doesn\'t work, che
 const lgsSub = ([a, b, r], X, Y, L = ['x', 'y']) => { const left = r - a * X; return b === 1 ? [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} + _${L[1]}_ = ${gxS(r)}, so _${L[1]}_ = ${gxS(Y)}.`] : b === -1 ? [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} − _${L[1]}_ = ${gxS(r)}, so _${L[1]}_ = ${gxS(Y)}.`] : [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)}${lgsT(b, L[1])} = ${gxS(r)}, so ${gxS(b)}_${L[1]}_ = ${gxS(left)} and _${L[1]}_ = ${gxS(Y)}.`]; };
 const lgsChk = ([a, b, r], X, Y) => `Check: ${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b) + ' × '}${gyBr(Y)} = ${gxS(r)} ✓`;
 // The combining line: E1 ± E2 (k1·E1 ± k2·E2 for the multiplied ones), the letter that goes, and the working that follows.
+let lgsK = [1, 0];      // the last combining line's number and amount, [k, r] in k·letter = r (EQ10's stories keep big ones to halving)
 function lgsWork(E1, E2, X, Y, L = ['x', 'y'], S = E1) {      // S: the equation to put the letter back into, called the first
   const [a1, b1, r1] = E1, [a2, b2, r2] = E2, out = [], co = k => Math.abs(k) === 1 ? (k < 0 ? '−' : '') : gxS(k);
   let gotX;
   // y first where it can go (the usual way), adding before taking away: x + y = 10 and x − y = 4 are added
   const sub = b1 === -b2 ? false : b1 === b2 ? true : a1 === -a2 ? false : true;
   if (sub) { gotX = b1 === b2; const k = gotX ? a1 - a2 : b1 - b2, r = r1 - r2, sw = k < 0, v = gotX ? L[0] : L[1];
+    lgsK = [Math.abs(k), Math.abs(r)];
     out.push(`The _${gotX ? L[1] : L[0]}_ terms are the same: take one equation from the other.`, `${sw ? 'Second − first' : 'First − second'}: ${co(Math.abs(k))}_${v}_ = ${gxS(sw ? -r : r)}${Math.abs(k) === 1 ? '' : `, so _${v}_ = ${gxS(gotX ? X : Y)}`}.`); }
   else { gotX = b1 === -b2 && b1 !== 0; const k = gotX ? a1 + a2 : b1 + b2, r = r1 + r2, v = gotX ? L[0] : L[1];
+    lgsK = [Math.abs(k), Math.abs(r)];
     out.push(`The _${gotX ? L[1] : L[0]}_ terms are opposites: add the equations.`, `${co(k)}_${v}_ = ${gxS(r)}${k === 1 ? '' : `, so _${v}_ = ${gxS(gotX ? X : Y)}`}.`); }
   if (gotX) out.push(`Put _${L[0]}_ = ${gxS(X)} into the first: ` + lgsSub(S, X, Y, L)[0]);
   else { const [a1, b1, r1] = S, left = r1 - b1 * Y; out.push(`Put _${L[1]}_ = ${gxS(Y)} into the first: ${co(a1)}_${L[0]}_ ${b1 < 0 ? '−' : '+'} ${Math.abs(b1) === 1 ? '' : Math.abs(b1) + ' × '}${gyBr(Y)} = ${gxS(r1)}, so ${co(a1)}_${L[0]}_ = ${gxS(left)}${a1 === 1 ? '' : ` and _${L[0]}_ = ${gxS(X)}`}.`); }
@@ -2854,6 +2849,9 @@ function lgsCtx(o = {}) {
     const E1 = [a1, b1, a1 * X + b1 * Y], E2 = [a2, b2, a2 * X + b2 * Y], [p, r] = C.L;
     const txt = `${s1[0].toUpperCase() + s1.slice(1)}. ${s2[0].toUpperCase() + s2.slice(1)}. ${C.unit === 'pounds' ? `An ${C.it[0]} costs £_${p}_ and a ${C.it[1]} costs £_${r}_.` : `A ${C.it[0]} costs _${p}_ ${C.unit} and a ${C.it[1]} costs _${r}_ ${C.unit}.`} Find _${p}_ and _${r}_.`;
     const show = [`In ${C.unit}: ${lgsEq(E1, false, C.L)} and ${lgsEq(E2, false, C.L)}.`, ...lgsElim(E1, E2, X, Y, C.L)];
+    // Matt (15 Dec 2026): big amounts divide by halving: the combining line's number is 1, 2, 4, 8 or 16 once the amount is over 100,
+    // and putting the letter back in divides by 1, 2 or 4
+    if (lgsK[1] > 100 && ![1, 2, 4, 8, 16].includes(lgsK[0]) || ![1, 2, 4].includes(a1) || ![1, 2, 4].includes(b1)) continue;
     return q(txt, `(${X},${Y})`, {kind: 'pair', lab: C.L, work: true, missNote: lgsMiss, show, qw: `${s1}; ${s2}. Find the price of each.`});
   }
 }
@@ -3324,8 +3322,7 @@ function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked, f
 function runQ(items, onEach, onEnd) { let i = 0; const step = () => { if (i >= items.length) { V.ask = null; return onEnd(); } const it = items[i++]; ask(it.q, {...it, onDone: (first, fin, auto) => { onEach(it, first, fin, items, auto); step(); }}); render(); }; step(); }
 function submitAns(val) {
   const A = V.ask; if (!A || A.state !== 'open') return;
-  if (A.q.ex && /\{$/.test(val)) { A.val = val; A.fb = 'Finish the fraction: type its ' + (exOpen(val)?.bottom ? 'bottom.' : 'top.'); A.cls = 'warn'; return render(); }
-  if (A.q.ex && exOpen(val)?.c === '{' && !exOpen(val).bottom) { A.val = val; A.fb = 'Finish the fraction: tap → to go to the bottom.'; A.cls = 'warn'; return render(); }
+  if (A.q.ex && /\{\}/.test(val)) { A.val = val; A.fb = 'Finish the fraction: fill in its top and its bottom.'; A.cls = 'warn'; return render(); }
   if (A.q.kind !== 'choice' && !A.q.ex && (/\/\s*$/.test(val) || /^-?\d+ \d*$/.test(val))) { A.val = val; A.fb = 'Finish the fraction: tap the fraction key, then type the bottom number.'; A.cls = 'warn'; return render(); }
   let r = A.q.kind === 'choice' ? {ok: val === A.q.a} : check(A.q, val);
   A.val = val;
@@ -3356,7 +3353,7 @@ function submitAns(val) {
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
-  if (V.ask?.q.ex) return exView(v);
+  if (V.ask?.q.ex) return exView(v, exCur(v));
   if (V.ask?.q.kind === 'pair' && V.ask.q.lab) { const [a, b] = v.split(','), two = pairBox(v) === 1, L = V.ask.q.lab; return `<i>${L[0]}</i> = <span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The ${L[0]} box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <i>${L[1]}</i> = <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The ${L[1]} box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
   if (v.includes(':')) return esc(ratioTxt(v)) + caret;
@@ -3376,7 +3373,7 @@ function pairKey(c, v) {
   else if (pb === 0) a += c; else b = (b || '') + c;
   setAns(b === undefined ? a : a + ',' + b);
 }
-function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
+function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); if (V.ask?.q.ex) { const k = exCur(v); try { i.setSelectionRange(k, k); } catch (e) {} } if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
 function padKey(c) {
   const v = $('#ans')?.value ?? '';
   if (V.ask && V.ask.q.ex) return algKey(c, v);
@@ -3389,7 +3386,7 @@ function padKey(c) {
   setAns(v + c);
 }
 function hintAns(t) { if (!V.ask) return; V.ask.fb = t; V.ask.cls = 'warn'; V.ask.val = $('#ans')?.value ?? V.ask.val; render(); }
-document.addEventListener('input', e => { if (e.target.id !== 'ans') return; const v = e.target.value; if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','); V.ask.pb = k >= 0 && e.target.selectionStart > k ? 1 : 0; } setAns(v); });
+document.addEventListener('input', e => { if (e.target.id !== 'ans') return; const v = e.target.value; if (V.ask?.q.ex) V.ask.cur = e.target.selectionStart; if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','); V.ask.pb = k >= 0 && e.target.selectionStart > k ? 1 : 0; } setAns(v); });
 function skipAns() { const A = V.ask; if (!A) return; if (A.lim && A.first === null) fcNote(A.q, false); A.first = false; A.skipped = true; A.state = 'wrong'; nextAsk(); }
 function whyPick(i) {
   const A = V.ask; if (!A || !whyOn(A) || A.wres !== null && A.state !== 'open') return;
@@ -3418,8 +3415,8 @@ function askHTML() {
     else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')') && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn sm ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
-      <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}<button class="go wide" data-act="submit">Check</button></div>
-      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, type the bottom, then tap <b>→</b> to come out of the fraction.</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
+      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
   } else if (A.state === 'why') {
     h += `<div class="fb ok">${esc(A.fb || '✓ Correct')}</div>${whyBtns(A)}<div class="fb warn">${esc(A.wfb || '')}</div><div style="max-width:460px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="whygo">Check the facts</button></div>`;
@@ -3446,41 +3443,56 @@ const MIXED_IC = '<i class="sq"></i>' + FRAC_IC;
 const isAlgPad = Q => !!(Q && (Q.alg || Q.ex) && !['pair', 'plot', 'choice'].includes(Q.kind));
 const POW_IC = '<span class="ic pw"><i class="sq"></i><i class="sq"></i></span>';      // the power key: a box with a small raised box
 function algPadKeys(Q) {
-  const eq = String(Q.a).includes('='), lets = exLetters(Q, (eq ? 5 : 6) - (Q.ex ? 1 : 0));
+  const eq = String(Q.a).includes('='), lets = exLetters(Q, eq ? 5 : 6);
   return [['7', '7'], ['8', '8'], ['9', '9'], ['+', '+', 'Plus'], ['−', '−', 'Minus'], ['⌫', '⌫', 'Delete'],
     ['4', '4'], ['5', '5'], ['6', '6'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket'], ['frac', `<span class="ic">${FRAC_IC}</span>`, 'Fraction'],
     ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0'], ['.', '.', 'Decimal point'], ['^', POW_IC, 'Power'],
-    ...lets.map(c => [c, `<i>${c}</i>`, 'Letter ' + c]), ...(eq ? [['=', '=', 'Equals']] : []), ...(Q.ex ? [['→', OUT_IC, 'Next: from the top of a fraction to the bottom, then out of it']] : [])];
+    ...lets.map(c => [c, `<i>${c}</i>`, 'Letter ' + c]), ...(eq ? [['=', '=', 'Equals']] : [])];
 }
-const OUT_IC = '<span class="ic out">→</span>';
-// Where the caret is: the innermost bracket still open ('(' or '{'), its place in v, and for '{' whether it is a fraction's bottom.
-function exOpen(v) {
-  const st = []; for (let i = 0; i < v.length; i++) { const c = v[i]; if (c === '(' || c === '{') st.push(i); else if ((c === ')' || c === '}') && st.length) st.pop(); }
-  if (!st.length) return null; const i = st[st.length - 1]; return {i, c: v[i], bottom: v[i] === '{' && v.slice(i - 2, i) === '}/'};
-}
+
+// The caret (Algebra pad, 15 Dec 2026): V.ask.cur, a place in the typed text; null means the end. Places inside the fraction marks
+// (between } and /, or / and {) are skipped, so each tap of ← or → moves one visible step.
+const exCur = v => { const c = V.ask?.cur; return c == null || c > v.length ? v.length : c; };
+const exStop = (v, i) => !((v[i] === '{' && v[i - 1] === '/') || (v[i] === '/' && v[i - 1] === '}'));
+function exMove(v, dir) { let i = exCur(v); do { i += dir; } while (i > 0 && i < v.length && !exStop(v, i)); return Math.max(0, Math.min(v.length, i)); }
+// The bracket a place is inside, if any: {i, c} of its opening mark ('(' or '{'), and for '{' whether it is a fraction's bottom.
+function exIn(v, at) { const st = []; for (let i = 0; i < at; i++) { const c = v[i]; if (c === '(' || c === '{') st.push(i); else if ((c === ')' || c === '}') && st.length) st.pop(); }
+  if (!st.length) return null; const i = st[st.length - 1]; return {i, c: v[i], bottom: v[i] === '{' && v.slice(i - 2, i) === '}/'}; }
+const exClose = (v, i) => { let d = 0; for (let k = i; k < v.length; k++) { if (v[k] === '{' || v[k] === '(') d++; else if (v[k] === '}' || v[k] === ')') { d--; if (!d) return k; } } return v.length; };
+const exOpenAt = (v, j) => { let d = 0; for (let k = j; k >= 0; k--) { if (v[k] === '}' || v[k] === ')') d++; else if (v[k] === '{' || v[k] === '(') { d--; if (!d) return k; } } return 0; };
 function algKey(c, v) {
-  const last = v.slice(-1), afterPow = /\^\d*$/.test(v);
-  if (c === '⌫') return setAns(v.endsWith('}/{') ? v.slice(0, -3) : v.slice(0, -1));
+  const at = exCur(v), L = v.slice(0, at), R = v.slice(at), afterPow = /\^\d*$/.test(L), put = (nv, k) => { V.ask.cur = k; setAns(nv); };
+  if (c === 'left' || c === 'right') return put(v, exMove(v, c === 'left' ? -1 : 1));
+  if (c === '⌫') {
+    if (!at) return;
+    const p = L.slice(-1);
+    if (p === '}') { V.ask.cur = at - 1; return algKey('⌫', v); }             // just after a fraction: delete from the end of its bottom
+    if (p === '{') {
+      if (L.endsWith('}/{')) {                                                   // at the start of a bottom
+        const ts = exOpenAt(v, at - 3), be = exClose(v, at - 1), top = v.slice(ts + 1, at - 3);
+        if (be === at) return put(v.slice(0, ts) + top + v.slice(be + 1), ts + top.length);   // an empty bottom: the fraction goes, its top stays
+        return put(v, at - 3);                                                   // otherwise to the end of the top
+      }
+      const te = exClose(v, at - 1), be = v.slice(te + 1, te + 3) === '/{' ? exClose(v, te + 2) : te;
+      if (te === at && be === te + 3) return put(v.slice(0, at - 1) + v.slice(be + 1), at - 1);   // an empty fraction goes
+      return put(v, at - 1);                                                     // the start of a top: to just before the fraction
+    }
+    return put(L.slice(0, -1) + R, at - 1);
+  }
   /* The fraction key (Matt, 15 Dec 2026: a horizontal bar, implicit brackets). After a number, letter or bracket, what is typed of this
-     part becomes the top and the caret goes to the bottom: 5x then the key gives 5x over □. Anywhere else it starts an empty fraction,
-     caret in the top, so (x + 1) over 2 needs no brackets. → moves from the top to the bottom, then out of the fraction. */
+     part becomes the top and the caret goes to the bottom: 5x then the key gives 5x over □. Anywhere else it makes an empty fraction,
+     caret in the top, so (x + 1) over 2 needs no brackets. ← and → (or a tap) move between the parts and out. */
   if (c === 'frac') {
     if (afterPow) return hintAns('Finish the power first.');
-    const op = exOpen(v); if (op?.c === '{') return hintAns(op.bottom ? 'This part already has a fraction line. Type the bottom, then tap → to come out.' : 'Type the top, then tap → to go to the bottom.');
-    let d = 0, i = v.length - 1;
-    for (; i >= 0; i--) { const ch = v[i]; if (ch === ')' || ch === '}') d++; else if (ch === '(' || ch === '{') { if (!d) break; d--; } else if (!d && /[-+=−]/.test(ch)) break; else if (!d && ch === '/') return hintAns('This part already has a fraction line. Tap + or − to start a new part.'); }
-    const tail = v.slice(i + 1);
-    if (!tail) return setAns(v + '{');
-    return setAns(v.slice(0, i + 1) + '{' + tail + '}/{');
+    if (exIn(v, at)?.c === '{') return hintAns('This part already has a fraction line. Use → to come out of the fraction first.');
+    let d = 0, i = at - 1;
+    for (; i >= 0; i--) { const ch = v[i]; if (ch === ')' || ch === '}') d++; else if (ch === '(' || ch === '{') { if (!d) break; d--; } else if (!d && /[-+=−]/.test(ch)) break; else if (!d && ch === '/' && !(v[i - 1] === '}' && v[i + 1] === '{')) return hintAns('This part already has a fraction line. Tap + or − to start a new part.'); }
+    const tail = v.slice(i + 1, at);
+    if (!tail) return put(L + '{}/{}' + R, at + 1);
+    return put(v.slice(0, i + 1) + '{' + tail + '}/{}' + R, i + 1 + tail.length + 4);
   }
-  if (c === '→') {
-    const o = exOpen(v);
-    if (!o || o.c === '(') return hintAns(o ? 'Close the bracket with ).' : '→ moves from the top of a fraction to the bottom, then out of the fraction.');
-    if (o.bottom) return v.length === o.i + 1 ? hintAns('Type the bottom first.') : setAns(v + '}');
-    return v.length === o.i + 1 ? hintAns('Type the top first.') : setAns(v + '}/{');
-  }
-  if (c === '^') { if (!/[\da-zA-Z)]/.test(last) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return setAns(v + '^'); }
-  setAns(v + c);
+  if (c === '^') { if (!/[\da-zA-Z)}]/.test(L.slice(-1)) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return put(L + '^' + R, at + 1); }
+  put(L + c + R, at + c.length);
 }
 const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
@@ -4802,7 +4814,8 @@ document.addEventListener('click', e => {
     case 'grtap': grTap(el, e); break;
     case 'grundo': if (V.ask) { V.ask.val = grSer(grPts(V.ask.val).slice(0, -1)); V.ask.fb = ''; render(); } break;
     case 'grclear': if (V.ask) { V.ask.val = ''; V.ask.fb = ''; render(); } break;
-    case 'focusans': $('#ans')?.focus(); break;
+    case 'focusans': if (V.ask?.q.ex && V.ask.state === 'open') { V.ask.cur = null; setAns($('#ans').value); } else $('#ans')?.focus(); break;
+    case 'excur': if (V.ask?.q.ex && V.ask.state === 'open') { const v = $('#ans').value; let n = -1, k = -1; for (let i = 0; i < v.length; i++) if (v[i] === '{' && ++n === +el.dataset.g) { k = i; break; } if (k >= 0) { V.ask.cur = exClose(v, k); setAns(v); } } break;
     case 'submit': submitAns($('#ans') ? $('#ans').value : V.ask.val); break;
     case 'wpick': whyPick(+el.dataset.i); break;
     case 'whygo': whyGo(); break;
@@ -4871,6 +4884,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (V.view === 'fcs' && !V.modal) { if (/^\d$/.test(e.key)) fcKey(e.key); else if (e.key === 'Backspace') fcKey('⌫'); else if (e.key === 'Enter') $('[data-act=fcnext]')?.click(); return; }
   if (V.view === 'speed' && !V.modal) { if (!V.t0) { if (e.key === 'Enter') speedGo(); } else if (/^\d$/.test(e.key)) speedKey(e.key); else if (e.key === 'Backspace') speedKey('⌫'); return; }
+  if (V.ask?.state === 'open' && V.ask.q.ex && e.target?.id === 'ans' && ['ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.key)) { e.preventDefault(); return algKey(e.key === 'Backspace' ? '⌫' : e.key === 'ArrowLeft' ? 'left' : 'right', $('#ans').value); }
   if (e.key !== 'Enter') return;
   if (V.modal) { e.preventDefault(); return $('[data-act=myes]')?.click(); }
   if (V.ask?.state === 'open' && $('#ans')) { e.preventDefault(); submitAns($('#ans').value); }
