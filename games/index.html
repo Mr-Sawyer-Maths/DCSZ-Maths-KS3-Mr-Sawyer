@@ -3715,11 +3715,26 @@ function acHome() {
 const GAMES = [
   {id: 'race', ic: '🏁', name: 'Race', col: '--accent', blurb: 'Number facts against the clock. Beat a car to unlock a faster one, or race a friend on another device.'},
   {id: 'numline', ic: '📏', name: 'Number line', col: '--n', blurb: 'Where does the number sit on the line? Whole numbers, negatives, decimals and fractions. A new number to find every day.'},
+  {id: 'money', draft: true, ic: '💰', name: 'Compounding Money', col: '--gold', blurb: 'Ten years of saving and investing: a bank, companies and an index fund. Percentages decide how your money grows. Today\'s ten years is the same for everyone.'},
   {id: 'equation', ic: '🟩', name: 'Equation hunt', col: '--f', blurb: 'Find the hidden equation in six guesses. Every guess must be a true equation. A Mini and a Classic to find every day.'},
   {id: 'gradient', ic: '📈', name: 'Gradient guesser', col: '--w', blurb: 'How steep is the line, and where does it cross? Gradients, intercepts and equations of straight lines. A new line to find every day.'},
   {id: 'angles', ic: '📐', name: 'Angle guesser', col: '--k', blurb: 'Estimate the size of an angle, then see how close you were. A new angle to find every day.'},
   {id: 'chase', ic: '🔺', name: 'Angle chase', col: '--ac', blurb: 'Find the missing angle against the clock, and give the facts you used, in order. From one fact to long chases. A new round every day.'},
 ];
+// Compounding Money (FG-16, 15 Dec 2026) is its own page, money/, with its own saved data (mathsMoney.v1); it adds its games to
+// this page's record. The card reads its saved data for the line under the blurb and for Play now.
+// A game marked draft (Compounding Money until Matt has tried it, 15 Dec 2026) shows on the list only with ?draft in the address,
+// or on a device that has already opened it. Remove draft: true from its entry to show it to everyone.
+let gDraft = () => { try { return /[?&]draft\b/.test(location.search) || !!localStorage.getItem('mathsMoney.v1'); } catch (e) { return false; } };
+const MM = () => { try { return JSON.parse(localStorage.getItem('mathsMoney.v1') || 'null'); } catch (e) { return null; } };
+function moneyHome() {
+  const m = MM(), cur = m?.cur, td = m?.today?.[gToday()], f = n => '$' + Math.round(n).toLocaleString('en-US');
+  let h = cur && !cur.fin ? ` <span class="muted">Your ten years: year ${cur.y} of 10.</span>` : td?.fin ? ' <span class="muted">Today\'s ten years: done.</span>' : td ? ` <span class="muted">Today's ten years: year ${td.y} of 10.</span>` : m ? ' <span class="muted">Today\'s ten years is waiting.</span>' : '';
+  if (m && m.go >= 2) h += `<br><span class="small">Beaten Ten years? <a class="glink" href="https://buildyourstax.com/" target="_blank" rel="noopener" data-away="stax">Build Your Stax ↗</a> <span class="muted">20 years of investing in 20 minutes, on another site.</span></span>`;
+  return h;
+}
+// Outside links on this page (the shared extension log asks "What did you do?" when the student comes back).
+XL.describe = id => id === 'stax' ? {src: 'games', id: 'https://buildyourstax.com/', nm: 'Build Your Stax (an investing game)', mode: 'screen', url: 'https://buildyourstax.com/'} : null;
 function angHome() {
   const r = G.ang?.daily?.[gToday()]; if (!r || !angDDone(r.g, r.t)) return G.ang ? ' <span class="muted">Today\'s angle is waiting.</span>' : '';
   return ` <span class="muted">Today's angle: ${angDSolved(r.g, r.t) ? r.g.length : 'X'}/${AR.guesses}.</span>`;
@@ -3729,7 +3744,7 @@ function homeHTML() {
   const won = G.race ? RC.opp.filter((_, i) => G.race.best[i]?.won).length : 0;
   return `<div class="row" style="gap:0"><a class="homelink" href="../">← Mr Sawyer's Maths</a>${fromP ? '<a class="homelink" href="../practice/">← Maths Practice</a>' : ''}<span class="sp"></span>${XL.name() ? `<span class="muted small" style="margin-right:8px">${esc(XL.name())}</span>` : ''}<button class="btn sm ghost" data-act="rec">📋 My games record${G.log.length ? ` (${G.log.length})` : ''}</button></div><h1>Maths Games</h1>
   <p class="muted">Games that are still maths. Everything you do here is saved on this device only.</p>
-  ${GAMES.map(g => { const now = !g.soon && gameNow(g.id); return `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px" aria-hidden="true">${g.ic}</span><button class="gname" data-act="${g.id}">${g.name}</button><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : now ? `<button class="btn pri" data-act="gnow" data-g="${g.id}">Play now</button>` : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><div class="gbody"><p class="small">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}${g.id === 'chase' ? acHome() : ''}${now ? ` <button class="glink" data-act="${g.id}">${g.id === 'race' ? 'All races' : 'Open the game'} ›</button>` : ''}</p>${GPREV[g.id] || ''}</div></div>`; }).join('')}
+  ${GAMES.filter(g => !g.draft || gDraft()).map(g => { const now = !g.soon && gameNow(g.id); return `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px" aria-hidden="true">${g.ic}</span><button class="gname" data-act="${g.id}">${g.name}</button><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : now ? `<button class="btn pri" data-act="gnow" data-g="${g.id}">Play now</button>` : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><div class="gbody"><p class="small">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}${g.id === 'chase' ? acHome() : ''}${g.id === 'money' ? moneyHome() : ''}${now ? ` <button class="glink" data-act="${g.id}">${g.id === 'race' ? 'All races' : 'Open the game'} ›</button>` : ''}</p>${GPREV[g.id] || ''}</div></div>`; }).join('')}
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}`;
 }
 
@@ -3752,6 +3767,7 @@ function gameNow(id) {
     case 'angles': { const r = G.ang?.daily?.[td]; if (!r || !angDDone(r.g, r.t)) return () => angDailyStart('today');
       const c = G.ang.today?.[G.ang.tier + '|' + td]; return !c || c.a.length < AR.round ? () => angRoundStart('today') : null; }
     case 'chase': { const c = G.ac?.today?.[acTodayKey(td, G.ac?.tier || 'one')]; return c && c.fin ? null : () => acStart('today'); }
+    case 'money': { const m = MM(); if (m?.cur && !m.cur.fin) return () => { location.href = 'money/#cur'; }; return m?.today?.[td]?.fin ? null : () => { location.href = 'money/#today'; }; }
   }
   return null;
 }
@@ -3763,6 +3779,7 @@ const GPREV = {
   equation: gSvg([..."3+4=7"].map((c, i) => `<rect x="${2 + i * 14}" y="6" width="12" height="16" rx="2" class="${['gpc', 'gpg', 'gpc', 'gpc', 'gpg'][i]}"/><text x="${8 + i * 14}" y="18.5" class="gpw" text-anchor="middle">${c}</text>`).join('') + [..."9-2=7"].map((c, i) => `<rect x="${2 + i * 14}" y="28" width="12" height="16" rx="2" class="gpc"/><text x="${8 + i * 14}" y="40.5" class="gpw" text-anchor="middle">${c}</text>`).join('')),
   gradient: gSvg(`<path d="M6 10H66M6 22H66M6 34H66M18 4V48M30 4V48M54 4V48M66 4V48" class="gpf"/><path d="M4 46H68M42 2V50" class="gpl"/><path d="M8 48L64 6" class="gpa"/><circle cx="42" cy="21" r="3" class="gpc"/>`),
   angles: gSvg(`<path d="M10 44H66M10 44L52 12" class="gpl"/><path d="M28 44A18 18 0 0 0 24.3 33.1" class="gpa"/><text x="40" y="38" class="gpt">?°</text>`),
+  money: gSvg(`<path d="M6 46H68M6 4V46" class="gpf"/><path d="M8 40L20 37L32 32L44 25L56 15L66 6" class="gpa"/><path d="M8 40L66 32" class="gpl" stroke-dasharray="3 3"/><circle cx="20" cy="18" r="7" class="gpc"/><text x="20" y="21.5" class="gpw" text-anchor="middle">$</text>`),
   chase: gSvg(`<path d="M4 44H68M10 44L32 10L52 44M32 10L36 4" class="gpl"/><path d="M62 44A10 10 0 0 0 57 35.3" class="gpa"/><text x="60" y="33" class="gpx">x</text><text x="22" y="40" class="gpt">65°</text>`),
 };
 
@@ -3811,6 +3828,7 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'up': backBtn(); break;
     case 'race': raceMenu(); break;
+    case 'money': location.href = 'money/'; break;
     case 'gnow': { const f = gameNow(el.dataset.g); if (f) f(); break; }
     case 'rec': V = {view: 'record'}; render(); window.scrollTo(0, 0); break;
     case 'recall': V.all = !V.all; render(); break;
@@ -3908,6 +3926,9 @@ document.addEventListener('keydown', e => {
     if (/^[\d+\-*/=]$/.test(k) || k === '⌫' || k === 'ok') { e.preventDefault(); ehKey(k); } }
 });
 addEventListener('pagehide', () => { if (V.view === 'chase') acLeaveToday(); save(); });
+// Coming back to a page the browser kept (Back from Compounding Money): read the saved data again first, so this page never
+// writes an old copy over the record entries another page added.
+addEventListener('pageshow', ev => { if (!ev.persisted) return; try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); G.rset = Object.assign(fresh().rset, G.rset || {}); } catch (e) {} V = {view: 'home'}; render(); });
 render();
 </script>
 </body>
