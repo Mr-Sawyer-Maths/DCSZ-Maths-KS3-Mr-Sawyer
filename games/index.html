@@ -30,6 +30,13 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:600;background:var(--soft)}
 .game{border-left:6px solid var(--c)}
 .game.soon{opacity:.75}
+.game>.row{flex-wrap:nowrap}.game>.row .btn{flex:none}.gname{min-width:0;border:0;background:none;padding:4px 0;font:inherit;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.gbody{display:flex;gap:12px;align-items:flex-start}.gbody p{flex:1;margin:0}
+.glink{border:0;background:none;padding:0;font:inherit;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.gprev{flex:none;width:76px;height:55px;margin-top:2px;overflow:visible}
+.gprev .gpl{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-width:2;stroke-linecap:round}.gprev .gpf{fill:none;stroke:var(--line);stroke-width:1}
+.gprev .gpa{fill:none;stroke:var(--c);stroke-width:2.6;stroke-linecap:round}.gprev .gpc{fill:var(--c)}.gprev .gpg{fill:var(--muted);opacity:.55}
+.gprev .gpk{fill:var(--ink)}.gprev .gpt{font:600 10px system-ui,sans-serif;fill:var(--muted)}.gprev .gpw{font:700 11px system-ui,sans-serif;fill:var(--panel)}.gprev .gpx{font:italic 700 13px Georgia,serif;fill:var(--c)}
 .tick{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;min-height:40px;cursor:pointer;font-weight:600}
 .tick.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tick.sm{min-height:34px;padding:3px 10px;font-size:14px;font-weight:500}
@@ -3701,12 +3708,13 @@ function acHome() {
 }
 
 // ---------- the games list ----------
+// The games in topic order, like Maths Practice (Number, then Algebra, then Geometry), the easier first in each (Matt, 15 Dec 2026).
 const GAMES = [
   {id: 'race', ic: '🏁', name: 'Race', col: '--accent', blurb: 'Number facts against the clock. Beat a car to unlock a faster one, or race a friend on another device.'},
-  {id: 'angles', ic: '📐', name: 'Angle guesser', col: '--k', blurb: 'Estimate the size of an angle, then see how close you were. A new angle to find every day.'},
   {id: 'numline', ic: '📏', name: 'Number line', col: '--n', blurb: 'Where does the number sit on the line? Whole numbers, negatives, decimals and fractions. A new number to find every day.'},
-  {id: 'gradient', ic: '📈', name: 'Gradient guesser', col: '--w', blurb: 'How steep is the line, and where does it cross? Gradients, intercepts and equations of straight lines. A new line to find every day.'},
   {id: 'equation', ic: '🟩', name: 'Equation hunt', col: '--f', blurb: 'Find the hidden equation in six guesses. Every guess must be a true equation. A Mini and a Classic to find every day.'},
+  {id: 'gradient', ic: '📈', name: 'Gradient guesser', col: '--w', blurb: 'How steep is the line, and where does it cross? Gradients, intercepts and equations of straight lines. A new line to find every day.'},
+  {id: 'angles', ic: '📐', name: 'Angle guesser', col: '--k', blurb: 'Estimate the size of an angle, then see how close you were. A new angle to find every day.'},
   {id: 'chase', ic: '🔺', name: 'Angle chase', col: '--ac', blurb: 'Find the missing angle against the clock, and give the facts you used, in order. From one fact to long chases. A new round every day.'},
 ];
 function angHome() {
@@ -3718,9 +3726,42 @@ function homeHTML() {
   const won = G.race ? RC.opp.filter((_, i) => G.race.best[i]?.won).length : 0;
   return `<div class="row" style="gap:0"><a class="homelink" href="../">← Mr Sawyer's Maths</a>${fromP ? '<a class="homelink" href="../practice/">← Maths Practice</a>' : ''}<span class="sp"></span>${XL.name() ? `<span class="muted small" style="margin-right:8px">${esc(XL.name())}</span>` : ''}<button class="btn sm ghost" data-act="rec">📋 My games record${G.log.length ? ` (${G.log.length})` : ''}</button></div><h1>Maths Games</h1>
   <p class="muted">Games that are still maths. Everything you do here is saved on this device only.</p>
-  ${GAMES.map(g => `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px">${g.ic}</span><b style="font-size:19px">${g.name}</b><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><p class="small" style="margin-bottom:0">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}${g.id === 'chase' ? acHome() : ''}</p></div>`).join('')}
+  ${GAMES.map(g => { const now = !g.soon && gameNow(g.id); return `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px" aria-hidden="true">${g.ic}</span><button class="gname" data-act="${g.id}">${g.name}</button><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : now ? `<button class="btn pri" data-act="gnow" data-g="${g.id}">Play now</button>` : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><div class="gbody"><p class="small">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}${g.id === 'chase' ? acHome() : ''}${now ? ` <button class="glink" data-act="${g.id}">${g.id === 'race' ? 'All races' : 'Open the game'} ›</button>` : ''}</p>${GPREV[g.id] || ''}</div></div>`; }).join('')}
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}`;
 }
+
+// ---------- Play now and the card pictures (15 Dec 2026) ----------
+/* Play now starts the easiest of today's puzzles not done yet, without going through the game's menu (Matt, 15 Dec 2026):
+   Race: the next car to beat. Number line: today's number, then today's climb (your tier). Equation hunt: the Mini, then the
+   Classic. Gradient guesser: today's line, then today's round. Angle guesser: today's angle, then today's round (your tier).
+   Angle chase: today's round. When they're all done, the button is Play and opens the game's menu, as before; the game's
+   name opens its menu any time. Returns the function that starts it, or null. */
+function gameNow(id) {
+  const td = gToday();
+  switch (id) {
+    case 'race': { const D = G.race || rData(); if (!poolOK()) return null; const i = RC.opp.findIndex((o, k) => rUnlocked(D, k) && !D.best[k]?.won);
+      return i < 0 ? null : () => { raceMenu(); raceStart(i, RC.opp[i].q); window.scrollTo(0, 0); }; }
+    case 'numline': { const r = G.nl?.daily?.[td]; if (!r || !nlDDone(r.g, r)) return () => nlDailyStart('today');
+      const c = G.nl.today?.[G.nl.tier + '|' + td]; return !c || c.a.length < NL.round ? () => nlStart('today') : null; }
+    case 'equation': { const r = G.eh?.daily?.[td]; for (const z of ['mini', 'classic']) { const x = r && r[z]; if (!x || !ehDone(x.g, x.a)) return () => ehStart('today', z); } return null; }
+    case 'gradient': { const r = G.gg?.daily?.[td]; if (!r || !ggDDone(r.g, r)) return () => ggDailyStart('today');
+      const c = G.gg.today?.[td]; return !c || c.a.length < GG.round ? () => ggStart('today') : null; }
+    case 'angles': { const r = G.ang?.daily?.[td]; if (!r || !angDDone(r.g, r.t)) return () => angDailyStart('today');
+      const c = G.ang.today?.[G.ang.tier + '|' + td]; return !c || c.a.length < AR.round ? () => angRoundStart('today') : null; }
+    case 'chase': { const c = G.ac?.today?.[acTodayKey(td, G.ac?.tier || 'one')]; return c && c.fin ? null : () => acStart('today'); }
+  }
+  return null;
+}
+// A small picture of each game on its card: drawn, not a screenshot, so it suits light and dark. Hidden from screen readers.
+const gSvg = b => `<svg class="gprev" viewBox="0 0 72 52" aria-hidden="true" focusable="false">${b}</svg>`;
+const GPREV = {
+  race: gSvg(`<path d="M2 17H70M2 35H70" class="gpl"/><path d="M61 2v48" class="gpl" stroke-dasharray="3 3"/><rect x="30" y="21" width="18" height="10" rx="3" class="gpc"/><circle cx="34" cy="32" r="2.4" class="gpk"/><circle cx="44" cy="32" r="2.4" class="gpk"/><rect x="12" y="39" width="18" height="10" rx="3" class="gpg"/><circle cx="16" cy="50" r="2.2" class="gpk"/><circle cx="26" cy="50" r="2.2" class="gpk"/><text x="10" y="11" class="gpt">7×8</text>`),
+  numline: gSvg(`<path d="M6 34H66M6 28v12M66 28v12M36 31v6" class="gpl"/><text x="6" y="50" class="gpt" text-anchor="middle">0</text><text x="66" y="50" class="gpt" text-anchor="middle">1</text><path d="M44 26l-5-9h10z" class="gpc"/><path d="M44 27v7" class="gpa"/><text x="44" y="11" class="gpt" text-anchor="middle">0.6?</text>`),
+  equation: gSvg([..."3+4=7"].map((c, i) => `<rect x="${2 + i * 14}" y="6" width="12" height="16" rx="2" class="${['gpc', 'gpg', 'gpc', 'gpc', 'gpg'][i]}"/><text x="${8 + i * 14}" y="18.5" class="gpw" text-anchor="middle">${c}</text>`).join('') + [..."9-2=7"].map((c, i) => `<rect x="${2 + i * 14}" y="28" width="12" height="16" rx="2" class="gpc"/><text x="${8 + i * 14}" y="40.5" class="gpw" text-anchor="middle">${c}</text>`).join('')),
+  gradient: gSvg(`<path d="M6 10H66M6 22H66M6 34H66M18 4V48M30 4V48M54 4V48M66 4V48" class="gpf"/><path d="M4 46H68M42 2V50" class="gpl"/><path d="M8 48L64 6" class="gpa"/><circle cx="42" cy="21" r="3" class="gpc"/>`),
+  angles: gSvg(`<path d="M10 44H66M10 44L52 12" class="gpl"/><path d="M28 44A18 18 0 0 0 24.3 33.1" class="gpa"/><text x="40" y="38" class="gpt">?°</text>`),
+  chase: gSvg(`<path d="M4 44H68M10 44L32 10L52 44M32 10L36 4" class="gpl"/><path d="M62 44A10 10 0 0 0 57 35.3" class="gpa"/><text x="60" y="33" class="gpx">x</text><text x="22" y="40" class="gpt">65°</text>`),
+};
 
 // ---------- the games record ----------
 const hhmm = t => { const x = new Date(t); return pad2(x.getHours()) + ':' + pad2(x.getMinutes()); };
@@ -3767,6 +3808,7 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'up': backBtn(); break;
     case 'race': raceMenu(); break;
+    case 'gnow': { const f = gameNow(el.dataset.g); if (f) f(); break; }
     case 'rec': V = {view: 'record'}; render(); window.scrollTo(0, 0); break;
     case 'recall': V.all = !V.all; render(); break;
     case 'rfriend': V.r.friend = el.dataset.f === '1'; render(); break;
