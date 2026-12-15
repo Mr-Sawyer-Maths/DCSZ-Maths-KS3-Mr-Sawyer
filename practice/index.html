@@ -2763,6 +2763,7 @@ const lgsMiss = 'Put your x and y into both equations. If one doesn\'t work, che
 const lgsSub = ([a, b, r], X, Y, L = ['x', 'y']) => { const left = r - a * X; return b === 1 ? [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} + _${L[1]}_ = ${gxS(r)}, so _${L[1]}_ = ${gxS(Y)}.`] : b === -1 ? [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} − _${L[1]}_ = ${gxS(r)}, so _${L[1]}_ = ${gxS(Y)}.`] : [`${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)}${lgsT(b, L[1])} = ${gxS(r)}, so ${gxS(b)}_${L[1]}_ = ${gxS(left)} and _${L[1]}_ = ${gxS(Y)}.`]; };
 const lgsChk = ([a, b, r], X, Y) => `Check: ${a === 1 ? '' : gxS(a) + ' × '}${gyBr(X)} ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b) + ' × '}${gyBr(Y)} = ${gxS(r)} ✓`;
 // The combining line: E1 ± E2 (k1·E1 ± k2·E2 for the multiplied ones), the letter that goes, and the working that follows.
+const lgsEasy = k => { for (const p of [2, 3, 5]) while (k % p === 0) k /= p; return k === 1; };
 let lgsK = [1, 0];      // the last combining line's number and amount, [k, r] in k·letter = r (EQ10's stories keep big ones to halving)
 function lgsWork(E1, E2, X, Y, L = ['x', 'y'], S = E1) {      // S: the equation to put the letter back into, called the first
   const [a1, b1, r1] = E1, [a2, b2, r2] = E2, out = [], co = k => Math.abs(k) === 1 ? (k < 0 ? '−' : '') : gxS(k);
@@ -2831,6 +2832,7 @@ function lgsBoth(o = {}) {
     const X = o.X ?? ri(1, 7), Y = o.Y ?? ri(1, 7), a1 = o.a1 ?? ri(2, 5), b1 = o.b1 ?? ri(2, 5), a2 = o.a2 ?? ri(2, 5), b2 = o.b2 ?? ri(2, 5) * (Math.random() < .3 ? -1 : 1);
     if (a1 === a2 || gcd(a1, a2) !== 1 || a1 * b2 === a2 * b1 || Math.abs(b1) === Math.abs(b2) || b1 % b2 === 0 || b2 % b1 === 0) continue;
     const E1 = lgsMk(a1, b1, X, Y), E2 = lgsMk(a2, b2, X, Y), M1 = E1.map(v => v * a2), M2 = E2.map(v => v * a1), yk = M1[1] - M2[1], yr = M1[2] - M2[2];
+    if ((Math.abs(yr) > 100 || Math.abs(yk) > 20) && !lgsEasy(Math.abs(yk))) continue;     // friendly division (Matt, 16 Dec)
     const show = [`Multiply the first by ${a2} and the second by ${a1}: ${lgsEq(M1)} and ${lgsEq(M2)}.`, `First − second: ${gxS(yk)}_y_ = ${gxS(yr)}, so _y_ = ${gxS(Y)}.`, `Put _y_ = ${gxS(Y)} into the first: ${a1}_x_ + ${b1} × ${gyBr(Y)} = ${gxS(E1[2])}, so ${a1}_x_ = ${gxS(E1[2] - b1 * Y)} and _x_ = ${gxS(X)}.`, lgsChk(E2, X, Y).replace('Check:', 'Check in the second:')];
     return lgsQ(E1, E2, X, Y, {show});
   }
@@ -2849,9 +2851,9 @@ function lgsCtx(o = {}) {
     const E1 = [a1, b1, a1 * X + b1 * Y], E2 = [a2, b2, a2 * X + b2 * Y], [p, r] = C.L;
     const txt = `${s1[0].toUpperCase() + s1.slice(1)}. ${s2[0].toUpperCase() + s2.slice(1)}. ${C.unit === 'pounds' ? `An ${C.it[0]} costs £_${p}_ and a ${C.it[1]} costs £_${r}_.` : `A ${C.it[0]} costs _${p}_ ${C.unit} and a ${C.it[1]} costs _${r}_ ${C.unit}.`} Find _${p}_ and _${r}_.`;
     const show = [`In ${C.unit}: ${lgsEq(E1, false, C.L)} and ${lgsEq(E2, false, C.L)}.`, ...lgsElim(E1, E2, X, Y, C.L)];
-    // Matt (15 Dec 2026): big amounts divide by halving: the combining line's number is 1, 2, 4, 8 or 16 once the amount is over 100,
-    // and putting the letter back in divides by 1, 2 or 4
-    if (lgsK[1] > 100 && ![1, 2, 4, 8, 16].includes(lgsK[0]) || ![1, 2, 4].includes(a1) || ![1, 2, 4].includes(b1)) continue;
+    // Matt (15 and 16 Dec 2026): big amounts divide by something friendly, made of 2s, 3s and 5s (2, 3, 4, 5, 6, 8, 10, 12, 16 …),
+    // never 7, 11 or 13: the combining line's number once the amount is over 100. Putting the letter back in divides by 1 to 5.
+    if (lgsK[1] > 100 && !lgsEasy(lgsK[0])) continue;
     return q(txt, `(${X},${Y})`, {kind: 'pair', lab: C.L, work: true, missNote: lgsMiss, show, qw: `${s1}; ${s2}. Find the price of each.`});
   }
 }
