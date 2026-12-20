@@ -141,7 +141,7 @@ footer a{color:var(--muted)}
   <a href="../">Teacher tools</a> · A working draft, not yet tested in class. Maps by Matt Sawyer. Free to use, change and share:
   <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
 </footer>
-<script src="data.js"></script>
+<script src="data.js?v=d8b0631dcc"></script>
 <script>
 (function () {
   'use strict';
@@ -274,7 +274,7 @@ footer a{color:var(--muted)}
     window.PM_SVG = window.PM_SVG || {};
     if (PM_SVG[key]) return cb(PM_SVG[key]);
     const s = document.createElement('script');
-    s.src = 'diagrams/' + key + '.js';
+    s.src = 'diagrams/' + key + '.js' + (D.version ? '?v=' + D.version : '');
     s.onload = () => cb(PM_SVG[key]);
     s.onerror = () => cb(null);
     document.head.appendChild(s);
