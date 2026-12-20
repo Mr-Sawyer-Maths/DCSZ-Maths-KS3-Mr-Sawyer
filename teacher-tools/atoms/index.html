@@ -59,8 +59,8 @@ a.mc span{font-size:.85em;color:var(--muted)}
 .start{background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:6px 18px 12px;margin:16px 0}
 .start h2{margin:10px 0 4px}
 .start ol{margin:6px 0 10px;padding-left:22px}.start li{margin:4px 0}
-.exwrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin:10px 0}
-.exsvg{display:block;width:100%;min-width:560px;height:auto}
+.exwrap{background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.exsvg{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
 .exsvg a:hover rect,.exsvg a:focus rect{stroke-width:3.5}
 ol.key{padding-left:0;list-style:none;counter-reset:k;margin:8px 0}
 ol.key li{counter-increment:k;position:relative;padding:6px 0 6px 40px;border-top:1px solid var(--line)}
@@ -127,7 +127,7 @@ footer a{color:var(--muted)}
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="#/">Atoms <span class="muted small" style="font-weight:400">maths progression maps</span></a>
+  <a class="brand" href="#/">Atoms&nbsp;<span class="muted small" style="font-weight:400">maths progression maps</span></a>
   <nav class="nav" aria-label="Sections">
     <a href="#/" data-nav="home">Start here</a>
     <a href="#/maps" data-nav="maps">Maps</a>
@@ -219,7 +219,7 @@ footer a{color:var(--muted)}
       '<li><b>Tap any box</b> to see what students need first and what it leads to.</li></ol>' +
       '<p class="row"><a class="btn pri" href="#/maps">Browse the ' + D.maps.length + ' maps</a><a class="btn" href="#/find">Search for an idea</a></p></div>' +
       '<h2 id="read">How to read a map</h2>' +
-      '<p>This is a small piece of the fractions, decimals and percentages map. <b>Start at the bottom and read up.</b> The numbers match the list underneath.</p>' +
+      '<p>These five boxes are a small piece of the fractions, decimals and percentages map. <b>Start at the bottom and read up.</b> The numbers match the list underneath.</p>' +
       '<div class="exwrap">' + D.example + '</div>' +
       '<ol class="key">' +
       '<li><b>Each box is one idea</b>, small enough to teach and check on its own.</li>' +
