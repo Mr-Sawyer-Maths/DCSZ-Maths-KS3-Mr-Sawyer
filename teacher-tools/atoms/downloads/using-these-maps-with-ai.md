@@ -31,6 +31,7 @@ They are a working draft by a maths teacher, not yet tested in class. Use them, 
 | `keeps_growing` | `yes` for a routine that comes back with every new topic, such as multi-step problems or estimating. |
 | `tested` | Blank until tested in class. |
 | `nz_2025`, `england`, `australia_progression`, `cambridge`, `igcse_core`, `gcse_foundation` | Where each curriculum puts the idea, for comparison only. Blank means it wasn't found there. They never set the order. |
+| `igcse_extended`, `gcse_higher`, `addmaths` | Where IGCSE Extended, GCSE Higher and Additional Maths put the idea. Being filled in, so mostly blank for now. |
 | `notes` | Judgement calls, close calls and things to avoid teaching because a later step would undo them. |
 
 ## Useful questions to ask

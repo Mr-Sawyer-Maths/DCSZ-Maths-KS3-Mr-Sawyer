@@ -440,7 +440,7 @@ footer a{color:var(--muted)}
       '<div class="filters">' +
       '<label class="fld">Topic area<select id="farea">' + opt('', st.area, 'All') + D.areas.map(a => opt(a.name, st.area)).join('') + '</select></label>' +
       '<label class="fld">Map<select id="fmap">' + opt('', st.map, 'All') + D.maps.map(m => opt(m.key, st.map, shortTitle(m))).join('') + '</select></label>' +
-      '<label class="fld">Band<select id="fband">' + opt('', st.band, 'All') + D.bands.map(b => opt(b, st.band)).join('') + '</select></label>' +
+      '<label class="fld">Band<select id="fband">' + opt('', st.band, 'All') + D.bands.filter(b => atoms.some(r => r.band === b)).map(b => opt(b, st.band)).join('') + '</select></label>' +
       '<label class="fld">Type<select id="ftype">' + opt('', st.type, 'All') + types.map(t => opt(t, st.type)).join('') + '</select></label>' +
       '</div><div class="row"><label class="tick"><input type="checkbox" id="fnotes"' + (st.notes ? ' checked' : '') + '> Search the notes too</label>' +
       '<label class="tick"><input type="checkbox" id="fexits"' + (st.exits ? ' checked' : '') + '> Include exits</label></div>' +
