@@ -113,7 +113,7 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .ggopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:10px auto}.ggopts .btn{font-size:20px;padding:10px 6px}
 .ggbox{display:inline-flex;flex-direction:column;align-items:center;min-width:88px;min-height:54px;padding:4px 8px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-size:24px;line-height:1.2}
 .ggbox.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.ggbox small{font-size:12px;color:var(--muted);font-style:italic;line-height:1}
-@media (max-width:500px){.ggday svg.grfig{max-height:var(--gh,30vh)}.grow.ggrow{font-size:15px;min-height:28px}}.ggpt{white-space:nowrap}.ggnts{text-align:center;font-size:14px;margin:2px 0;padding:4px 8px;border:1.5px dashed var(--w);border-radius:10px}.ggband{margin:2px 0}.ggharder{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.rkey.ring{background:none;border:2px solid var(--warn);border-radius:50%}.grow.ggrow{flex-wrap:nowrap;gap:4px}.ggrow .small{font-size:13px;text-align:right;line-height:1.2}.ggrow .band{margin-left:4px;padding:1px 5px;white-space:nowrap;flex-shrink:0}.ggrow b{white-space:nowrap}.ggkey{justify-content:center;gap:14px;margin:2px 0}
+@media (max-width:500px){.ggday svg.grfig{max-height:var(--gh,30vh)}.grow.ggrow{font-size:15px;min-height:28px}}.ggpt{white-space:nowrap}.ggnts{text-align:center;font-size:14px;margin:2px 0;padding:4px 8px;border:1.5px dashed var(--w);border-radius:10px}.ggband{margin:2px 0}.ggfic{display:inline-flex;flex-direction:column;align-items:center;gap:3px;vertical-align:middle}.ggfic i{display:block;width:13px;height:13px;border:1.5px solid currentColor;border-radius:2px}.ggfic b{display:block;width:22px;border-top:2.5px solid currentColor}.frac.ggtyped{font-size:.8em;vertical-align:middle}.ggsq{display:inline-block;width:.7em;height:.8em;border:1.5px dashed var(--muted);border-radius:2px;vertical-align:middle}.ggharder{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.rkey.ring{background:none;border:2px solid var(--warn);border-radius:50%}.grow.ggrow{flex-wrap:nowrap;gap:4px}.ggrow .small{font-size:13px;text-align:right;line-height:1.2}.ggrow .band{margin-left:4px;padding:1px 5px;white-space:nowrap;flex-shrink:0}.ggrow b{white-space:nowrap}.ggkey{justify-content:center;gap:14px;margin:2px 0}
 /* Equation hunt (14 Dec 2026): green ✓ right place, purple ↔ in it somewhere else, grey · not in it; the symbols carry it too */
 :root{--ehR:#2f8a53;--ehE:#8a5a9e;--ehX:#7c8391}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ehR:#2e8a55;--ehE:#8b5ca3;--ehX:#4b5261}}
@@ -1998,7 +1998,7 @@ function ggKeyIn(k) {
   if (v.replace(/\D/g, '').length > (N.lv === 'hard' ? 12 : 7)) return;
   N[cur.k] = v;
   const box = $(N.ph === 'daily' ? `[data-act=gbox][data-b=${N.box}] .ggv` : '#gv'), ok = $('[data-act=gkey][data-k=ok]');
-  if (box) box.innerHTML = v ? esc(v) : '<span class="muted">?</span>';
+  if (box) box.innerHTML = ggShow(v);
   if (ok) ok.disabled = N.ph === 'daily' ? ggNum(N[cur.k]) == null : !ggOkNow();
 }
 function ggAnswer(a, raw) {
@@ -2038,8 +2038,13 @@ function ggFinish() {
 const ggAsk = () => { const N = V.q; return N.mode === 'practice' && ((N.ph === 'q' || N.ph === 'rev') ? N.ans.length > 0 : N.ph === 'daily' && N.g.length > 0 && !ggDDone(N.g, N.it)); };
 const ggTop = (t, right) => `<div class="top"><button class="btn sm ghost" data-act="up" aria-label="Back">✕</button><b class="ttl">${t}</b><span class="sp"></span>${right}</div>`
   + (V.q.ask ? `<div class="card ask"><b>Leave this practice?</b> <span class="muted">Your answers won't be kept.</span><div class="row" style="margin-top:8px"><button class="btn pri" data-act="gleave">Leave</button><button class="btn" data-act="gstay">Keep playing</button></div></div>` : '');
-const ggPad = (ok, frac) => `<div class="pad ggpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '−', '0', '.'].map(c => `<button data-act="gkey" data-k="${c}" aria-label="${c === '−' ? 'Minus' : c === '.' ? 'Point' : c}">${c}</button>`).join('')}${frac ? '<button data-act="gkey" data-k="/" aria-label="Fraction bar">/</button>' : ''}<button data-act="gkey" data-k="⌫" aria-label="Delete">⌫</button><button class="ok" data-act="gkey" data-k="ok" ${frac ? '' : 'style="grid-column:span 2"'} ${ok ? '' : 'disabled'}>Check</button></div>`;
-const ggBox = v => `<span id="gv" class="rv ggrv">${v ? esc(v) : '<span class="muted">?</span>'}</span>`;
+// The fraction key, as in Maths Practice: a box over a box with the fraction bar between (Matt, 21 Dec 2026: a horizontal line, not /).
+const GG_FRAC_IC = '<span class="ggfic" aria-hidden="true"><i></i><b></b><i></i></span>';
+// What has been typed, with a fraction stacked: 2/ shows 2 over an empty box.
+const ggShow = v => { if (!v) return '<span class="muted">?</span>'; const k = v.indexOf('/'); if (k < 0) return esc(v);
+  const top = v.slice(0, k), neg = top.startsWith('−'); return `${neg ? '−' : ''}<span class="frac ggtyped"><span>${esc(neg ? top.slice(1) : top)}</span><span>${v.slice(k + 1) ? esc(v.slice(k + 1)) : '<i class="ggsq"></i>'}</span></span>`; };
+const ggPad = (ok, frac) => `<div class="pad ggpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '−', '0', '.'].map(c => `<button data-act="gkey" data-k="${c}" aria-label="${c === '−' ? 'Minus' : c === '.' ? 'Point' : c}">${c}</button>`).join('')}${frac ? `<button data-act="gkey" data-k="/" aria-label="Fraction">${GG_FRAC_IC}</button>` : ''}<button data-act="gkey" data-k="⌫" aria-label="Delete">⌫</button><button class="ok" data-act="gkey" data-k="ok" ${frac ? '' : 'style="grid-column:span 2"'} ${ok ? '' : 'disabled'}>Check</button></div>`;
+const ggBox = v => `<span id="gv" class="rv ggrv">${ggShow(v)}</span>`;
 const ggLines = it => [{m: it.m, c: it.c}];
 function ggAskHTML(it, N) {
   if (it.k === 'grad') return `<p class="aq center">What is the gradient?</p>${ggSvg(it.g, {lines: ggLines(it)}, 'A straight line on a grid')}
@@ -2102,7 +2107,7 @@ function ggDailyHTML() {
   const rows = N.g.map(([a, b], k) => `<div class="grow ggrow"><span class="gn">${k + 1}</span><b>${ggEq(a, two ? b : 0, true)}</b><span class="sp"></span><span class="small">${ggDBand(it, a).em} ${ggClueM(it, a)}${two ? ` · ${ggCBand(it, b).em} ${ggClueC(it, b)}` : ''}</span></div>`).join('');
   const nm = {easy: '', mid: ', medium', hard: ', hard'}[lv];
   const top = ggTop(N.mode === 'today' ? `Today's line${nm} · ${dayLabel(N.date)}` : `Practice line${nm}`, `<span class="chip">${N.g.length} of ${GG.guesses}</span>`);
-  const bx = (b, v) => `<button class="ggbox${N.box === b ? ' on' : ''}" data-act="gbox" data-b="${b}" aria-label="${b === 'm' ? 'The gradient, m' : 'The y-intercept, c'}"><span class="ggv">${v ? esc(v) : '<span class="muted">?</span>'}</span><small>${b}</small></button>`;
+  const bx = (b, v) => `<button class="ggbox${N.box === b ? ' on' : ''}" data-act="gbox" data-b="${b}" aria-label="${b === 'm' ? 'The gradient, m' : 'The y-intercept, c'}"><span class="ggv">${ggShow(v)}</span><small>${b}</small></button>`;
   const entry = two ? `<div class="ggeq"><i>y</i> = ${bx('m', N.vm)}<i>x</i> + ${bx('c', N.vc)}</div>${ggPad(ggOkNow() || (N.box === 'm' && ggNum(N.vm) != null), N.box === 'm')}`
     : `<div class="ggeq"><i>y</i> = ${bx('m', N.vm)}<i>x</i></div>${ggPad(ggOkNow(), true)}`;
   const list = rows ? `<div class="glist">${rows}</div>${GG_HOTKEY}` : '';
