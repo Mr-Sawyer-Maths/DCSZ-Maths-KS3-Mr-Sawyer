@@ -113,7 +113,7 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .ggopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:10px auto}.ggopts .btn{font-size:20px;padding:10px 6px}
 .ggbox{display:inline-flex;flex-direction:column;align-items:center;min-width:88px;min-height:54px;padding:4px 8px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-size:24px;line-height:1.2}
 .ggbox.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.ggbox small{font-size:12px;color:var(--muted);font-style:italic;line-height:1}
-@media (max-width:500px){.ggday svg.grfig{max-height:var(--gh,30vh)}.grow.ggrow{font-size:15px;min-height:28px}}.ggpt{white-space:nowrap}.rkey.ring{background:none;border:2px solid var(--warn);border-radius:50%}.grow.ggrow{flex-wrap:nowrap;gap:4px}.ggrow .small{font-size:13px;text-align:right;line-height:1.2}.ggrow .band{margin-left:4px;padding:1px 5px;white-space:nowrap;flex-shrink:0}.ggrow b{white-space:nowrap}.ggkey{justify-content:center;gap:14px;margin:2px 0}
+@media (max-width:500px){.ggday svg.grfig{max-height:var(--gh,30vh)}.grow.ggrow{font-size:15px;min-height:28px}}.ggpt{white-space:nowrap}.ggnts{text-align:center;font-size:14px;margin:2px 0;padding:4px 8px;border:1.5px dashed var(--w);border-radius:10px}.ggband{margin:2px 0}.ggharder{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.rkey.ring{background:none;border:2px solid var(--warn);border-radius:50%}.grow.ggrow{flex-wrap:nowrap;gap:4px}.ggrow .small{font-size:13px;text-align:right;line-height:1.2}.ggrow .band{margin-left:4px;padding:1px 5px;white-space:nowrap;flex-shrink:0}.ggrow b{white-space:nowrap}.ggkey{justify-content:center;gap:14px;margin:2px 0}
 /* Equation hunt (14 Dec 2026): green ✓ right place, purple ↔ in it somewhere else, grey · not in it; the symbols carry it too */
 :root{--ehR:#2f8a53;--ehE:#8a5a9e;--ehX:#7c8391}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ehR:#2e8a55;--ehE:#8b5ca3;--ehX:#4b5261}}
@@ -1533,8 +1533,11 @@ function nlHome() {
    one square out 5 where the axis numbers aren't clear (not in 1s, or only a few shown), else 0. Equations and drawings: right 15.
    The reveal draws the smallest triangle on crossings, its sides in axis units, and beside it m = change in y ÷ change in x.
    Today's round: one for everyone, 10 lines: 2 whole, 2 fractions or scales, then 6 to estimate. One go counts.
-   Today's line: the line on its own (no grid, axes or numbers); six guesses at y = mx + c; each guess shows a bit more (the grid,
-   the axes, a number on each axis, all the numbers) and is told steeper or shallower (or the other way), crosses higher or lower.
+   Today's line (Matt, 20 Dec 2026, FG-29): the line on an even grid from the start, through (0, 0), so the gradient can be judged by eye;
+   six guesses at y = mx, each drawn on the grid and told hot or cold and steeper, shallower or the other way. No c.
+   Today's line, Hard (the 7 Dec version, now optional): the line on its own, called out as not to scale, with units on the axes
+   to think about; six guesses at y = mx + c; each guess shows a bit more (the grid, the axes, a number on each axis, all the numbers)
+   and is told steeper or shallower (or the other way), crosses higher or lower, each with how hot or cold.
    NEVER change GG_SPEC, the makers (ggPick, ggMake, ggEstIt, ggBuild, ggToday, ggOne) or the seed strings once students have played. */
 /* ===== grid drawing (gr…): Algebra build 2, 30 Nov 2026. =====
    Self-contained: it reads nothing else from this file, so it can be copied into another page (the Maths Games gradient guesser)
@@ -1776,9 +1779,17 @@ const ggToday = d => GG_TODAY.map(([tier, sl], i) => ggSlots(seeded(`gradient|to
 const GG_DPAIRS = [[1, 1], [1, 1], [1, 2], [2, 1], [1, 5], [2, 5], [5, 2], [1, 10]];
 const GG_DVIS = both(gw([1, 3], [1, 2], [2, 3], 1, [3, 2], 2, 3));
 function ggOne(seed) { return ggIt('day', ggPick(seeded(seed), {pairs: GG_DPAIRS, vis: GG_DVIS})); }
-const ggDailyItem = d => ggOne('gradient|daily|' + d);
+const ggDailyItem = d => ggOne('gradient|daily|' + d);            // today's line, Hard
+// Today's line (Matt, 20 Dec 2026): an even grid, through (0, 0), gradients you can judge by eye. No c.
+const GG_EVIS = both(gw([1, 4], [1, 3], [1, 2], [2, 3], [3, 4], 1, [3, 2], 2, 3, 4));
+function ggEasy(seed) { return ggIt('day', ggPick(seeded(seed), {vis: GG_EVIS, c0: 1})); }
+const ggEasyItem = d => ggEasy('gradient|easy|' + d);
+// Hard: units on the axes, to think about how steep the line could be (a rate per unit). Picked by the line's direction.
+const GG_UNITS = {up: [['time (hours)', 'distance (km)'], ['time (minutes)', 'water in the bath (litres)'], ['tickets bought', 'cost ($)'], ['time (seconds)', 'height climbed (m)'], ['hours worked', 'pay ($)'], ['petrol bought (litres)', 'cost ($)']],
+  down: [['time (minutes)', 'water left (litres)'], ['distance driven (km)', 'fuel left (litres)'], ['time (hours)', 'battery left (%)'], ['time (seconds)', 'height of a falling ball (m)'], ['weeks', 'money left ($)']]};
+const ggUnits = (seed, m) => { const L = GG_UNITS[m > 0 ? 'up' : 'down']; return L[seeded('gradient|units|' + seed).i(0, L.length - 1)]; };
 // What each guess of today's line shows: 0 the line only, 1 the grid, 2 the axes, 3 a number on each axis, 4 all the numbers.
-const GG_STAGES = ['Just the line. What could its equation be?', 'Now you can see the grid.', 'Now the axes.', 'Now one number on each axis.', 'Now all the numbers.'];
+const GG_STAGES = ['Just the line.', 'Now the grid.', 'Now the axes.', 'One number on each axis.', 'All the numbers.'];
 
 // Scoring. A typed gradient that is a known misconception: the sign flipped, across ÷ up, or counted squares.
 function ggMis(it, a) {
@@ -1898,26 +1909,27 @@ function ggSvg(g, o = {}, aria = '') {
 }
 const ggKeyHTML = (you, tri) => `<div class="row small muted ggkey"><span><i class="rkey" style="background:var(--accent)"></i>The line</span>${tri ? '<span><i class="rkey dash" style="border-color:var(--accent)"></i>Triangle</span>' : ''}${you ? `<span><i class="rkey ${/ring/.test(you) ? 'ring' : 'dash'}"></i>${you}</span>` : ''}</div>`;
 
-// Saved data (G.gg): tier, daily {date: {m, c, g: [[m, c] …]}}, today {date: {a: [answers]}} (kept two weeks), best, played, open.
+// Saved data (G.gg): tier, easy {date: {m, c: 0, g: [[m, 0] …]}} (today's line), daily {date: {m, c, g: [[m, c] …]}} (Hard), today {date: {a: [answers]}} (kept two weeks), best, played, open.
 function ggData() {
-  const N = G.gg = Object.assign({tier: 'up', daily: {}, today: {}, best: {}, played: {}, open: {}}, G.gg || {});
+  const N = G.gg = Object.assign({tier: 'up', easy: {}, daily: {}, today: {}, best: {}, played: {}, open: {}}, G.gg || {});
   const cut = dayOf(gClock() - 14 * 864e5); Object.keys(N.today).forEach(k => { if (k < cut) delete N.today[k]; });
   return N;
 }
 const ggOpen = tier => Math.min(4, Math.max(1, (G.gg && G.gg.open[tier]) || 1));
-function ggStats() {
-  const N = ggData(), D = N.daily, done = d => D[d] && ggDDone(D[d].g, D[d]), days = Object.keys(D).filter(done).sort();
+const ggStore = hard => hard ? 'daily' : 'easy';
+function ggStats(hard) {
+  const N = ggData(), D = N[ggStore(hard)], done = d => D[d] && ggDDone(D[d].g, D[d]), days = Object.keys(D).filter(done).sort();
   let cur = 0, d = gToday(); if (!done(d)) d = prevDay(d); while (done(d)) { cur++; d = prevDay(d); }
   let best = 0, run = 0; days.forEach((x, i) => { run = i && prevDay(x) === days[i - 1] ? run + 1 : 1; best = Math.max(best, run); });
   return {played: days.length, solved: days.filter(x => ggDSolved(D[x].g, D[x])).length, cur, best};
 }
 const ggEm = (items, ans) => ans.map((a, k) => ggBand(items[k], a).em).join('');
-const ggDEm = (it, g) => g.map(([a, b]) => ggDBand(it, a).em + ggCBand(it, b).em).join(' ');
+const ggDEm = (it, g, hard) => hard ? g.map(([a, b]) => ggDBand(it, a).em + ggCBand(it, b).em).join(' ') : g.map(([a]) => ggDBand(it, a).em).join('');
 function ggLine1(N) {
   if (N.ph === 'done') { const sc = ggScore(N.items, N.ans), em = ggEm(N.items, N.ans);
     return N.mode === 'today' ? `Gradient guesser ${dayLabel(N.date)} · Today's round · ${sc}/${GG_MAX} · ${em}` : `Gradient guesser · ${GG_T[N.tier].name} round ${N.r + 1} practice · ${sc}/${GG_MAX} · ${em}`; }
   const sol = ggDSolved(N.g, N.it);
-  return `Gradient guesser ${N.mode === 'today' ? dayLabel(N.date) + ' line' : 'practice line'} · ${sol ? N.g.length : 'X'}/${GG.guesses} · ${ggDEm(N.it, N.g)}`;
+  return `Gradient guesser ${N.mode === 'today' ? dayLabel(N.date) + (N.hard ? ' hard line' : ' line') : N.hard ? 'practice hard line' : 'practice line'} · ${sol ? N.g.length : 'X'}/${GG.guesses} · ${ggDEm(N.it, N.g, N.hard)}`;
 }
 function ggMenu() { ggData(); V = {view: 'gradient', q: {ph: 'menu'}}; render(); window.scrollTo(0, 0); }
 const ggSecs = N => N.t0 ? Math.round((Date.now() - N.t0) / 1000) : null;
@@ -1933,22 +1945,23 @@ function ggStart(mode, r) {
   }
   render(); window.scrollTo(0, 0);
 }
-function ggDailyStart(mode) {
-  const N = ggData(), td = gToday(), it = mode === 'today' ? ggDailyItem(td) : ggOne('gradient|practice|' + Math.random());
-  V = {view: 'gradient', q: {ph: 'daily', mode, date: td, it, g: mode === 'today' && N.daily[td] ? N.daily[td].g.map(x => x.slice()) : [], vm: '', vc: '', box: 'm', t0: Date.now()}};
+function ggDailyStart(mode, hard) {
+  const N = ggData(), td = gToday(), rnd = String(Math.random()), D = N[ggStore(hard)];
+  const it = hard ? (mode === 'today' ? ggDailyItem(td) : ggOne('gradient|practice|' + rnd)) : (mode === 'today' ? ggEasyItem(td) : ggEasy('gradient|practice|' + rnd));
+  V = {view: 'gradient', q: {ph: 'daily', mode, hard: !!hard, units: hard ? ggUnits(mode === 'today' ? td : rnd, it.m) : null, date: td, it, g: mode === 'today' && D[td] ? D[td].g.map(x => x.slice()) : [], vm: '', vc: '', box: 'm', t0: Date.now()}};
   render(); window.scrollTo(0, 0);
 }
 // Typing: digits, a − at the start, one point or one fraction bar (not both). Intercepts have no fraction bar.
 const ggNum = s => { s = s.replace('−', '-'); if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return +s; const m = s.match(/^(-?\d+)\/(\d+)$/); return m && +m[2] ? +m[1] / +m[2] : null; };
 const ggCur = () => { const N = V.q; if (V.view !== 'gradient') return null;
   if (N.ph === 'q') { const it = N.items[N.i]; return it.k === 'grad' || it.k === 'int' ? {k: 'val', frac: it.k === 'grad'} : null; }
-  if (N.ph === 'daily' && !ggDDone(N.g, N.it)) return {k: N.box === 'c' ? 'vc' : 'vm', frac: N.box !== 'c'};
+  if (N.ph === 'daily' && !ggDDone(N.g, N.it)) return N.hard ? {k: N.box === 'c' ? 'vc' : 'vm', frac: N.box !== 'c'} : {k: 'vm', frac: true};
   return null; };
 const ggTyping = () => !!ggCur();
-const ggOkNow = () => { const N = V.q; return N.ph === 'daily' ? ggNum(N.vm) != null && ggNum(N.vc) != null : ggNum(N.val) != null; };
+const ggOkNow = () => { const N = V.q; return N.ph === 'daily' ? ggNum(N.vm) != null && (!N.hard || ggNum(N.vc) != null) : ggNum(N.val) != null; };
 function ggKeyIn(k) {
   const cur = ggCur(), N = V.q; if (!cur) return;
-  if (k === 'ok') { if (N.ph === 'daily' && N.box === 'm' && ggNum(N.vm) != null && ggNum(N.vc) == null) { N.box = 'c'; return render(); } return ggCheck(); }
+  if (k === 'ok') { if (N.ph === 'daily' && N.hard && N.box === 'm' && ggNum(N.vm) != null && ggNum(N.vc) == null) { N.box = 'c'; return render(); } return ggCheck(); }
   let v = N[cur.k];
   if (k === '⌫') v = v.slice(0, -1);
   else if (k === '−') v = v.startsWith('−') ? v.slice(1) : '−' + v;
@@ -1969,11 +1982,11 @@ function ggAnswer(a, raw) {
 function ggCheck() {
   const N = V.q;
   if (N.ph === 'q') { const a = ggNum(N.val); if (a == null) return; const raw = N.val; N.val = ''; return ggAnswer(a, raw); }
-  const m = ggNum(N.vm), c = ggNum(N.vc); if (m == null || c == null) return;
+  const m = ggNum(N.vm), c = N.hard ? ggNum(N.vc) : 0; if (m == null || c == null) return;
   N.g.push([m, c]); N.vm = ''; N.vc = ''; N.box = 'm';
-  if (N.mode === 'today') G.gg.daily[N.date] = {m: N.it.m, c: N.it.c, g: N.g.map(x => x.slice())};
-  if (ggDDone(N.g, N.it)) { const sol = ggDSolved(N.g, N.it);
-    addRec({id: 'gradient-day', nm: N.mode === 'today' ? "Gradient guesser: today's line" : 'Gradient guesser: one line (practice)', ok: sol, res: sol ? `Found in ${N.g.length}` : `Not found in ${GG.guesses}`, secs: ggSecs(N), fx: ggDEm(N.it, N.g)}); }
+  if (N.mode === 'today') G.gg[ggStore(N.hard)][N.date] = {m: N.it.m, c: N.it.c, g: N.g.map(x => x.slice())};
+  if (ggDDone(N.g, N.it)) { const sol = ggDSolved(N.g, N.it), h = N.hard ? ', hard' : '';
+    addRec({id: 'gradient-day', nm: N.mode === 'today' ? `Gradient guesser: today's line${h}` : `Gradient guesser: one line${h} (practice)`, ok: sol, res: sol ? `Found in ${N.g.length}` : `Not found in ${GG.guesses}`, secs: ggSecs(N), fx: ggDEm(N.it, N.g, N.hard)}); }
   save(); render();
 }
 // Draw it: tap a crossing to add a point (tap it again to take it away); two points rule a line.
@@ -2045,31 +2058,42 @@ function ggDoneHTML() {
     <div class="row" style="justify-content:center">${N.mode !== 'today' ? `<button class="btn${N.opened ? '' : ' pri'}" data-act="ground" data-r="${N.r}">Again</button>${N.opened ? `<button class="btn pri" data-act="ground" data-r="${N.r + 1}">Round ${N.r + 2}</button>` : ''}` : ''}<button class="btn" data-act="gmenu">All gradient games</button></div></div>`;
 }
 const ggStage = n => Math.min(n, 4);
-function ggDayFig(it, st, g, n) {
+function ggDayFig(it, st, g, n, tri) {
   const lines = (g || []).map(([a, b], k) => ({m: a, c: b, dash: true, lab: String(k + 1)})).concat(ggLines(it));
-  return ggSvg(it.g, {day: 30 - 3 * Math.max(0, (n ?? (g || []).length) - 3), lines, grid: st >= 1, axes: st >= 2, nums: st >= 4 ? 'all' : st === 3 ? {x: 2 * it.g.sx, y: 2 * it.g.sy} : 'none'}, 'Today\'s line');
+  return ggSvg(it.g, {day: 30 - 3 * Math.max(0, (n ?? (g || []).length) - 3), lines, tri, grid: st >= 1, axes: st >= 2, nums: st >= 4 ? 'all' : st === 3 ? {x: 2 * it.g.sx, y: 2 * it.g.sy} : 'none'}, 'Today\'s line');
 }
+// Hard: "not to scale" while the numbers are hidden, and the units to think about.
+const ggUnitsHTML = (N, st) => `<p class="ggnts">${st < 4 ? `<b>Not to scale.</b> ${GG_STAGES[st]}` : N.it.g.sx !== N.it.g.sy ? '<b>The axes go up in different steps.</b>' : '<b>The axes go up in the same steps.</b>'}<br>x: ${N.units[0]} · y: ${N.units[1]}</p>`;
+// The hot and cold scale for the clues: each clue has its band's colour.
+const GG_HOTKEY = '<p class="small muted center ggband">🎯 right · 🟪 so close · 🟧 hot · 🟨 warm · ⬜ cold</p>';
 function ggDailyHTML() {
-  const N = V.q, it = N.it, done = ggDDone(N.g, it), sol = ggDSolved(N.g, it);
-  const rows = N.g.map(([a, b], k) => `<div class="grow ggrow"><span class="gn">${k + 1}</span><b>${ggEq(a, b, true)}</b><span class="band">${ggDBand(it, a).em}${ggCBand(it, b).em}</span><span class="sp"></span><span class="small">${ggClueM(it, a)} · ${ggClueC(it, b)}</span></div>`).join('');
-  const top = ggTop(N.mode === 'today' ? `Today's line · ${dayLabel(N.date)}` : 'Practice line', `<span class="chip">${N.g.length} of ${GG.guesses}</span>`);
-  if (!done) { const st = ggStage(N.g.length), bx = (b, v) => `<button class="ggbox${N.box === b ? ' on' : ''}" data-act="gbox" data-b="${b}" aria-label="${b === 'm' ? 'The gradient, m' : 'The y-intercept, c'}"><span class="ggv">${v ? esc(v) : '<span class="muted">?</span>'}</span><small>${b}</small></button>`;
-    return top + `<p class="center small muted" style="margin:2px 0">${GG_STAGES[st]}</p>${ggDayFig(it, st, null, N.g.length)}${rows ? `<div class="glist">${rows}</div>` : ''}
+  const N = V.q, it = N.it, done = ggDDone(N.g, it), sol = ggDSolved(N.g, it), H = N.hard;
+  const rows = N.g.map(([a, b], k) => `<div class="grow ggrow"><span class="gn">${k + 1}</span><b>${H ? ggEq(a, b, true) : ggEq(a, 0, true)}</b><span class="sp"></span><span class="small">${ggDBand(it, a).em} ${ggClueM(it, a)}${H ? ` · ${ggCBand(it, b).em} ${ggClueC(it, b)}` : ''}</span></div>`).join('');
+  const top = ggTop((N.mode === 'today' ? `Today's line${H ? ', hard' : ''} · ${dayLabel(N.date)}` : H ? 'Practice line, hard' : 'Practice line'), `<span class="chip">${N.g.length} of ${GG.guesses}</span>`);
+  const bx = (b, v) => `<button class="ggbox${N.box === b ? ' on' : ''}" data-act="gbox" data-b="${b}" aria-label="${b === 'm' ? 'The gradient, m' : 'The y-intercept, c'}"><span class="ggv">${v ? esc(v) : '<span class="muted">?</span>'}</span><small>${b}</small></button>`;
+  if (!done && H) { const st = ggStage(N.g.length);
+    return top + `${ggUnitsHTML(N, st)}${ggDayFig(it, st, null, N.g.length + 2)}${rows ? `<div class="glist">${rows}</div>${GG_HOTKEY}` : ''}
     <div class="ggeq"><i>y</i> = ${bx('m', N.vm)}<i>x</i> + ${bx('c', N.vc)}</div>${ggPad(ggOkNow() || (N.box === 'm' && ggNum(N.vm) != null), N.box === 'm')}`; }
-  const st = ggStats(), W = ggWhy(Object.assign({}, it, {k: 'eq', opts: null}), null);
-  return top + `${ggDayFig(it, 4, N.g)}${ggKeyHTML('Your guesses, numbered', false)}
+  if (!done) return top + `${N.g.length ? '' : '<p class="center small muted" style="margin:2px 0">How steep is it? One square across, one square up: the grid is even. Your guesses are drawn as you go.</p>'}${ggDayFig(it, 4, N.g)}${N.g.length ? ggKeyHTML('Your guesses, numbered', false) : ''}${rows ? `<div class="glist">${rows}</div>${GG_HOTKEY}` : ''}
+    <div class="ggeq"><i>y</i> = ${bx('m', N.vm)}<i>x</i></div>${ggPad(ggOkNow(), true)}`;
+  const st = ggStats(H), W = ggWhy(Object.assign({}, it, {k: H ? 'eq' : 'grad', opts: null}), null), tri = ggTri(it.g, it.mq, it.c);
+  return top + `${H ? ggUnitsHTML(N, 4) : ''}${ggDayFig(it, 4, N.g, null, tri)}${ggKeyHTML('Your guesses, numbered', true)}
+    <div class="ggrev" style="margin-top:2px"><div class="ggside">${W.calc}</div></div>
     <div class="center"><p class="aq" style="margin:4px 0 2px">${sol ? `Found it in ${N.g.length}! It's <span class="acc">${ggEq(it.mq, it.c, true)}</span>.` : `Not this time. It was <span class="acc">${ggEq(it.mq, it.c, true)}</span>.`}</p><p class="nlwhy">${W.said}</p></div>
     <div class="glist">${rows}</div>${shareHTML(ggLine1(N), N.copied)}
-    ${N.mode === 'today' ? `<p class="small center">Streak: <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b>. A new line tomorrow.</p>` : ''}
-    <div class="row" style="justify-content:center"><button class="btn pri" data-act="gdprac">${N.mode === 'today' ? 'Practice line' : 'Another practice line'}</button><button class="btn" data-act="gmenu">All gradient games</button></div>`;
+    ${N.mode === 'today' ? `<p class="small center">${H ? 'Hard lines' : 'Streak'}: <b>${H ? `${st.solved} of ${st.played} found` : `${st.cur} day${st.cur === 1 ? '' : 's'}`}</b>. A new line tomorrow.</p>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn pri" data-act="${H ? 'gdhprac' : 'gdprac'}">${N.mode === 'today' ? 'Practice line' : 'Another practice line'}</button>${!H && N.mode === 'today' ? '<button class="btn" data-act="gdhard">Try the hard line</button>' : ''}<button class="btn" data-act="gmenu">All gradient games</button></div>`;
 }
 function ggMenuHTML() {
-  const N = ggData(), td = gToday(), dr = N.daily[td], dIt = ggDailyItem(td), st = ggStats(), tier = N.tier, T = GG_T[tier], open = ggOpen(tier);
-  const dDone = dr && ggDDone(dr.g, dr), rec = N.today[td], rn = rec ? rec.a.length : 0;
+  const N = ggData(), td = gToday(), dr = N.easy[td], dIt = ggEasyItem(td), hr = N.daily[td], hIt = ggDailyItem(td), st = ggStats(), sh = ggStats(true), tier = N.tier, T = GG_T[tier], open = ggOpen(tier);
+  const dDone = dr && ggDDone(dr.g, dr), hDone = hr && ggDDone(hr.g, hr), rec = N.today[td], rn = rec ? rec.a.length : 0;
   return head('Gradient guesser') + `<div class="card"><div class="row"><b style="font-size:19px">Today's line</b><span class="sp"></span><span class="chip">${dayLabel(td)}</span></div>
-    <p class="small">A line on its own: no grid, no axes, no numbers. Guess its equation, y = mx + c, in six goes. Each guess shows a bit more (the grid, the axes, then the numbers) and says steeper or shallower, and whether it crosses the y-axis higher or lower. Everyone gets the same line today.</p>
+    <p class="small">A line through (0, 0) on an even grid. How steep is it? Guess its gradient, y = mx, in six goes: each guess is drawn on the grid and told hot or cold, steeper or shallower. Everyone gets the same line today.</p>
     ${dDone ? `<p style="margin:8px 0 4px"><b>${ggDSolved(dr.g, dr) ? `Solved in ${dr.g.length}` : `Not solved: it was ${ggEq(dIt.mq, dIt.c, true)}`}</b>. A new line tomorrow.</p>${shareHTML(ggLine1({ph: 'daily', mode: 'today', date: td, it: dIt, g: dr.g}), V.q.copied)}` : ''}
-    <div class="row" style="margin-top:8px">${dDone ? `<button class="btn" data-act="gdaily">See it</button>` : `<button class="btn pri" data-act="gdaily">${dr && dr.g.length ? `Carry on (${dr.g.length} of ${GG.guesses} used)` : "Play today's line"}</button>`}<button class="btn" data-act="gdprac">Practice line</button></div></div>
+    <div class="row" style="margin-top:8px">${dDone ? `<button class="btn" data-act="gdaily">See it</button>` : `<button class="btn pri" data-act="gdaily">${dr && dr.g.length ? `Carry on (${dr.g.length} of ${GG.guesses} used)` : "Play today's line"}</button>`}<button class="btn" data-act="gdprac">Practice line</button></div>
+    <div class="ggharder"><b>Hard: not to scale.</b> <span class="small muted">The line on its own, with units on the axes. Guess y = mx + c; each guess shows a bit more (the grid, the axes, the numbers) and says how hot or cold.</span>
+    ${hDone ? `<p class="small" style="margin:6px 0 0"><b>${ggDSolved(hr.g, hr) ? `Solved in ${hr.g.length}` : `Not solved: it was ${ggEq(hIt.mq, hIt.c, true)}`}</b>.</p>` : ''}
+    <div class="row" style="margin-top:6px">${hDone ? `<button class="btn" data-act="gdhard">See it</button>` : `<button class="btn" data-act="gdhard">${hr && hr.g.length ? `Carry on (${hr.g.length} of ${GG.guesses} used)` : 'Play the hard line'}</button>`}<button class="btn" data-act="gdhprac">Practice hard line</button></div></div></div>
   <div class="card"><div class="row"><b style="font-size:19px">Today's round</b><span class="sp"></span>${rn >= GG.round ? `<button class="btn" data-act="gtoday">Today's round: ${ggScore(ggToday(td), rec.a)}/${GG_MAX}</button>` : `<button class="btn pri" data-act="gtoday">${rn ? `Carry on (${rn} of ${GG.round})` : 'Play'}</button>`}</div>
     <p class="small muted" style="margin:4px 0 0">10 lines, the same for everyone today: 2 whole-number gradients, 2 fractions or scales, then 6 to estimate. Only your first go counts.</p></div>
   <div class="card"><b style="font-size:19px">Rounds of 10</b>
@@ -2079,13 +2103,13 @@ function ggMenuHTML() {
       return `<div class="nlrow${lock ? ' lock' : ''}"><div><b>${r + 1}. ${x.nm}</b><br><span class="small muted">${lock ? `🔒 Finish round ${r} to open it.` : x.say}</span></div><span class="sp"></span>${b != null ? `<span class="chip">Best ${b}</span>` : ''}<button class="btn${!lock && r === open - 1 ? ' pri' : ''}" data-act="ground" data-r="${r}" ${lock ? 'disabled' : ''}>${lock ? 'Locked' : 'Play'}</button></div>`; }).join('')}</div>
     <p class="small" style="margin-bottom:0">${tier === 'est' ? 'Each gradient: 🎯 within 2°: <b>15</b> · 🟪 within 5°: <b>10</b> · 🟧 within 15°: <b>5</b> · 🟨 within 22½°: <b>1</b>, by the angle between your line and the true one.' : 'Each gradient: 🎯 exactly right: <b>15</b>; otherwise by the angle between your line and the true one: 🟪 within 5°: <b>10</b> · 🟧 within 15°: <b>5</b> · 🟨 within 22½°: <b>1</b>. Up ÷ across or counting squares: 0.'} Intercepts, equations and drawings: right <b>15</b>. A round is out of ${GG_MAX}.</p></div>
   <div class="card"><b>Your stats</b>
-    <p class="small" style="margin:6px 0">Today's line: played ${st.played}, solved ${st.solved}. Streak: <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b>${st.best > st.cur ? ` (best ${st.best})` : ''}.${N.best.today != null ? ` Today's round best: ${N.best.today}/${GG_MAX}.` : ''}</p>
+    <p class="small" style="margin:6px 0">Today's line: played ${st.played}, solved ${st.solved}. Streak: <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b>${st.best > st.cur ? ` (best ${st.best})` : ''}.${sh.played ? ` Hard lines: ${sh.solved} of ${sh.played} found.` : ''}${N.best.today != null ? ` Today's round best: ${N.best.today}/${GG_MAX}.` : ''}</p>
     <table class="stats small"><tr><th></th><th>Rounds</th><th>Best</th></tr>${GG_TIERS.map(t => { const keys = [0, 1, 2, 3].map(r => t.id + '|' + r), pl = keys.reduce((s, k) => s + (N.played[k] || 0), 0), bs = keys.map(k => N.best[k]).filter(x => x != null);
       return `<tr><td>${t.tab}</td><td>${pl}</td><td>${bs.length ? Math.max(...bs) + '/' + GG_MAX : '–'}</td></tr>`; }).join('')}</table></div>`;
 }
 const ggHTML = () => ({menu: ggMenuHTML, q: ggRoundHTML, rev: ggRoundHTML, done: ggDoneHTML, daily: ggDailyHTML})[V.q.ph]();
 function ggHome() {
-  const r = G.gg?.daily?.[gToday()]; if (!r || !ggDDone(r.g, r)) return G.gg ? ' <span class="muted">Today\'s line is waiting.</span>' : '';
+  const r = G.gg?.easy?.[gToday()]; if (!r || !ggDDone(r.g, r)) return G.gg ? ' <span class="muted">Today\'s line is waiting.</span>' : '';
   return ` <span class="muted">Today's line: ${ggDSolved(r.g, r) ? r.g.length : 'X'}/${GG.guesses}.</span>`;
 }
 
@@ -3762,7 +3786,7 @@ function gameNow(id) {
     case 'numline': { const r = G.nl?.daily?.[td]; if (!r || !nlDDone(r.g, r)) return () => nlDailyStart('today');
       const c = G.nl.today?.[G.nl.tier + '|' + td]; return !c || c.a.length < NL.round ? () => nlStart('today') : null; }
     case 'equation': { const r = G.eh?.daily?.[td]; for (const z of ['mini', 'classic']) { const x = r && r[z]; if (!x || !ehDone(x.g, x.a)) return () => ehStart('today', z); } return null; }
-    case 'gradient': { const r = G.gg?.daily?.[td]; if (!r || !ggDDone(r.g, r)) return () => ggDailyStart('today');
+    case 'gradient': { const r = G.gg?.easy?.[td]; if (!r || !ggDDone(r.g, r)) return () => ggDailyStart('today');
       const c = G.gg.today?.[td]; return !c || c.a.length < GG.round ? () => ggStart('today') : null; }
     case 'angles': { const r = G.ang?.daily?.[td]; if (!r || !angDDone(r.g, r.t)) return () => angDailyStart('today');
       const c = G.ang.today?.[G.ang.tier + '|' + td]; return !c || c.a.length < AR.round ? () => angRoundStart('today') : null; }
@@ -3871,6 +3895,8 @@ document.addEventListener('click', e => {
     case 'gtoday': ggStart('today'); break;
     case 'gdaily': ggDailyStart('today'); break;
     case 'gdprac': ggDailyStart('practice'); break;
+    case 'gdhard': ggDailyStart('today', true); break;
+    case 'gdhprac': ggDailyStart('practice', true); break;
     case 'gkey': ggKeyIn(el.dataset.k); break;
     case 'gbox': V.q.box = el.dataset.b; render(); break;
     case 'gopt': if (V.q.ph === 'q') ggAnswer(+el.dataset.c); break;
@@ -3914,7 +3940,7 @@ document.addEventListener('keydown', e => {
     else if (N.ph === 'rev' && e.key === 'Enter') { e.preventDefault(); nlNext(); }
   }
   if (V.view === 'gradient') { const N = V.q, it = N.ph === 'q' ? N.items[N.i] : null;
-    if (N.ph === 'daily' && e.key === 'Tab' && ggTyping()) { e.preventDefault(); N.box = N.box === 'm' ? 'c' : 'm'; render(); }
+    if (N.ph === 'daily' && N.hard && e.key === 'Tab' && ggTyping()) { e.preventDefault(); N.box = N.box === 'm' ? 'c' : 'm'; render(); }
     else if (ggTyping()) { if (/^\d$/.test(e.key)) ggKeyIn(e.key); else if (e.key === '-' || e.key === '−') ggKeyIn('−'); else if (e.key === '.' || e.key === '/') ggKeyIn(e.key); else if (e.key === 'Backspace') ggKeyIn('⌫'); else if (e.key === 'Enter') { e.preventDefault(); ggKeyIn('ok'); } }
     else if (it && it.k === 'eq' && /^[1-4]$/.test(e.key)) ggAnswer(+e.key - 1);
     else if (it && it.k === 'draw' && e.key === 'Enter' && N.pts.length === 2) { e.preventDefault(); ggAnswer(N.pts.map(p => p.slice())); }
