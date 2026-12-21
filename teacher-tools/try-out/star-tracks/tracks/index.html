@@ -332,7 +332,7 @@ function menu() {
   <p>1. Pick how much to send: ¼, ½, ¾ or all of a star's ships.</p>
   <p>2. Tap one of your green stars, then a star joined to it. Your star lets go once the ships leave.</p>
   <p>3. More ships than a star holds takes it. Grey stars never grow; coloured ones do.</p>
-  <p>4. To set up a <b>stream</b>, drag from your star to a joined star, or tap <b>Stream</b> first. A streaming star passes on all its ships every second, so a chain of streams moves ships across the map. Tap the star and <b>Stop stream</b> to end it.</p></div>
+  <p>4. To set up a <b>stream</b>, drag from your star to a joined star, or tap <b>Stream</b> first. A streaming star passes on all its ships every second, so a chain of streams moves ships across the map. Tap the star and <b>Stop stream</b> to end it; sending ships from it also ends it.</p></div>
   <div class="card">${LEVELS.map((l, i) => `<div class="lv"><div class="sp"><b>${i}. ${l.name}${SV.won[l.id] ? ' ✓' : ''}</b>
   <span class="muted small">${l.sub}${SV.best[l.id] ? ' · best ' + mmss(SV.best[l.id]) : ''}</span></div>
   <button class="btn pri" data-lv="${i}">Play</button></div>`).join('')}</div>${rulesCard()}`;
@@ -348,12 +348,12 @@ function start(i) {
   <div class="stage"><canvas id="cv"></canvas><div class="msg" id="msg"><b>Lvl ${i}: ${lv.name}</b><p>${lv.intro}</p>
   <button class="btn pri" id="go">Start</button></div></div>
   <div class="side" id="side">
-  <div class="bar"><button class="btn" id="quit" aria-label="Back to the levels">✕</button><b class="sp">Lvl ${LI}: ${lv.name}</b><span id="clock" class="muted"></span></div>
+  <div class="bar"><button class="btn" id="quit" aria-label="Back to the levels">✕</button><b class="sp">Lvl ${LI}: ${lv.name}</b></div>
+  <div class="bar"><button class="btn" id="pause">Pause</button><button class="btn" id="restart">Restart</button><span id="clock" class="muted"></span></div>
   <div class="legend" id="legend"></div>
   <div class="bar"><span class="grp"><span class="lab">Speed</span>${[1, 2, 3].map(v => `<button class="btn" data-sp="${v}">${v}</button>`).join('')}</span></div>
-  <div class="bar"><button class="btn" id="pause">Pause</button><button class="btn" id="restart">Restart</button></div>
   <div class="bar" id="orders"><span class="grp"><span class="lab">Send</span>${[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, 'All']].map(([v, t]) => `<button class="btn" data-sh="${v}">${t}</button>`).join('')}</span></div>
-  <div class="bar"><button class="btn" id="stream">Stream</button><button class="btn" id="stop" hidden>Stop stream</button></div>
+  <div class="bar"><button class="btn" id="stream">Stream</button><button class="btn" id="stop" disabled>Stop stream</button></div>
   <p class="hint" id="hint"></p></div></div>`;
   const $ = id => document.getElementById(id);
   $('quit').onclick = () => { if (G && !G.over && G.t > 3) logGo(false, 'Stopped early'); menu(); };
@@ -380,7 +380,7 @@ function bars() {
   app.querySelectorAll('[data-sh]').forEach(b => b.classList.toggle('on', !streamMode && +b.dataset.sh === share));
   const st = document.getElementById('stream'), stop = document.getElementById('stop'), p = document.getElementById('pause');
   if (st) st.classList.toggle('on', streamMode);
-  if (stop) stop.hidden = !(sel >= 0 && G.stars[sel].owner === 0 && G.stars[sel].stream >= 0);
+  if (stop) stop.disabled = !(sel >= 0 && G.stars[sel].owner === 0 && G.stars[sel].stream >= 0);
   if (p) p.textContent = paused ? 'Play' : 'Pause';
   hint();
 }
@@ -389,8 +389,8 @@ function hint() {
   if (G.over) { h.textContent = ''; return; }
   if (note && performance.now() - noteAt < 2500) { h.textContent = note; return; }
   const name = {0.25: '¼', 0.5: '½', 0.75: '¾', 1: 'all'}[share];
-  h.textContent = sel < 0 ? (streamMode ? 'Stream: tap your star, then the joined star to stream to.' : `Tap one of your green stars to send ${name} of its ships.`)
-    : streamMode ? 'Now tap a joined star to stream to it.' : `Now tap a joined star to send ${name} (${shareOf(G.stars[sel].n, share)} ships). Tap empty space to let go.`;
+  h.textContent = sel < 0 ? (streamMode ? 'Tap one of your stars, then a star joined to it, to start a stream.' : 'Tap one of your stars, then a star joined to it, to send ships.')
+    : streamMode ? 'Now tap a joined star to stream to.' : `Now tap a joined star to send ${name} (${shareOf(G.stars[sel].n, share)} ships).`;
 }
 const say = t => { note = t; noteAt = performance.now(); hint(); };
 
@@ -453,7 +453,7 @@ function tap(hit) {
   if (sel >= 0 && hit !== sel) {
     if (linked(G, sel, hit)) {
       if (streamMode) { setStream(G, sel, hit); streamMode = false; say('Stream set. Tap the star and Stop stream to end it.'); }
-      else if (!sendShare(G, sel, hit, share)) say('That star has no ships to send yet.');
+      else { setStream(G, sel, sel); if (!sendShare(G, sel, hit, share)) say('That star has no ships to send yet.'); }   // a new order ends any stream
       sel = -1; bars(); return;                                          // the star lets go after an order
     }
     if (s.owner === 0) { sel = hit; bars(); return; }
