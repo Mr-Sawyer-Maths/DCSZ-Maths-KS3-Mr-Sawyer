@@ -91,7 +91,7 @@ th{font-size:.85em;color:var(--muted);font-weight:600}
 .reg h3{margin:24px 0 4px}
 td.ex{color:var(--muted)}
 th .ed{display:block;font-weight:400;font-size:.85em}
-.links a{white-space:nowrap}
+td.links a{white-space:nowrap}
 @media (max-width:700px){
   table.at thead{display:none}
   table.at tr{display:block;border-top:1px solid var(--line);padding:8px 0}
@@ -254,7 +254,7 @@ footer a{color:var(--muted)}
       '<button class="btn pri">Search</button></form>' +
       '<p class="muted small">' + D.maps.length + ' maps · ' + atoms.length + ' ideas · new here? <a href="#/">how to read a map</a> · <a href="#/connect">how the maps connect</a></p>';
     D.areas.forEach(a => {
-      const ms = D.maps.filter(m => m.area === a.name).sort((x, y) => x.level - y.level);
+      const ms = D.maps.filter(m => m.area === a.name).sort((x, y) => (bandRank[x.bands[0]] || 0) - (bandRank[y.bands[0]] || 0) || x.level - y.level);
       if (!ms.length) return;
       h += '<h2><span class="dot" style="--c:' + a.colour + '"></span>' + esc(a.name) + '</h2><div class="grid">';
       ms.forEach(m => {
@@ -305,7 +305,7 @@ footer a{color:var(--muted)}
       '<label class="fld">Show a band<select data-act="band"><option value="">All bands</option>' +
       D.bands.filter(b => rows.some(r => r.band === b)).map(b => '<option' + (b === band ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select></label>' +
       '<label class="fld">Jump to a strand<select data-act="region"><option value="">Choose…</option>' +
-      m.regions.map((r, i) => '<option value="' + i + '">' + esc(r.name) + '</option>').join('') + '</select></label>' +
+      m.regions.map((r, i) => rows.some(x => x.region === r.name) ? '<option value="' + i + '">' + esc(r.name) + '</option>' : '').join('') + '</select></label>' +
       '<div class="zoom" role="group" aria-label="Zoom the diagram"><button class="btn" data-act="out" aria-label="Zoom out">−</button>' +
       '<button class="btn" data-act="in" aria-label="Zoom in">+</button><button class="btn sm" data-act="fit">Fit width</button>' +
       '<button class="btn sm" data-act="full">Full size</button></div></div>' +
