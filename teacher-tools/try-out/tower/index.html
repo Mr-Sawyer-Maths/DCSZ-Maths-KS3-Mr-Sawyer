@@ -293,7 +293,7 @@ function startWave() {
       G.spawn.push({at: 0.8 + i * C.spawnGap / sp + ri_ * 0.25, route: r, kind: k});
     }
   });
-  G.spawn.sort((a, b) => a.at - b.at);
+  G.spawn.sort((a, b) => a.at - b.at); G.fbt = ''; G.fbc = '';
   G.t = 0; G.lock = 0; G.ans = ''; newQ();
   banner('Wave ' + G.wave + '!');
   render();
@@ -362,7 +362,7 @@ function draw() {
       cx.beginPath(); r.pts.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke(); cx.setLineDash([]);
       // entry marker: an arrowhead pointing in
       const a = r.pts[0], b = r.pts[1], ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
-      cx.save(); cx.translate(X(a[0]), Y(a[1])); cx.rotate(ang); cx.fillStyle = col.w;
+      cx.save(); cx.translate(X(a[0]), Y(a[1])); cx.rotate(ang); cx.fillStyle = col.muted;
       cx.beginPath(); cx.moveTo(10, 0); cx.lineTo(-6, -8); cx.lineTo(-6, 8); cx.closePath(); cx.fill(); cx.restore();
     }
   }
