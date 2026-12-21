@@ -42,7 +42,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}
 <body>
 <main id="app"></main>
 <script>
-/* Star Streams (Duet build, 21 Dec 2026; a star lets go after an order, 21 Dec). A strategy game in the "grow and send" genre: each star makes ships at the
+/* Star Streams (Duet build, 21 Dec 2026; a star lets go after an order, 21 Dec; arrow ships that cancel when they meet, 21 Dec). A strategy game in the "grow and send" genre: each star makes ships at the
    rate it shows; bank them, send a share, or set a steady stream to another star. Capture every star to win.
    Saved data: mathsStars.v1 = {v, best: {levelId: secs}, won: {levelId: true}}. Each finished or stopped go adds an
    entry to the Maths Games record (mathsGames.v1 -> log) with id 'stars'. Every number to tune is in C. */
@@ -114,12 +114,27 @@ function step(g, dt) {
     if (d <= m + rad(b) * 0.5) { arrive(g, f, b); f.done = true; }
     else { f.x += dx / d * m; f.y += dy / d * m; }
   }
+  collide(g);
   g.fleets = g.fleets.filter(f => !f.done);
   g.thinkAt -= dt;
   if (g.thinkAt <= 0) { for (let f = 1; f < g.factions; f++) think(g, f); g.thinkAt = g.lv.think; }
   const alive = f => g.stars.some(s => s.owner === f) || g.fleets.some(x => x.owner === f);
   if (!alive(0)) g.over = 'lost';
   else { let rivals = 0; for (let f = 1; f < g.factions; f++) if (alive(f)) rivals++; if (!rivals) g.over = 'won'; }
+}
+/* Ships of different sides that meet in flight cancel one for one; the bigger group carries on with what's left. */
+const frad = f => 5 + Math.min(14, Math.sqrt(f.n) * 2);
+function collide(g) {
+  const F = g.fleets;
+  for (let i = 0; i < F.length; i++) {
+    const a = F[i]; if (a.done) continue;
+    for (let j = i + 1; j < F.length && !a.done; j++) {
+      const b = F[j]; if (b.done || b.owner === a.owner) continue;
+      if (Math.hypot(a.x - b.x, a.y - b.y) > Math.max(14, frad(a) + frad(b))) continue;
+      const m = Math.min(a.n, b.n); a.n -= m; b.n -= m;
+      if (!a.n) a.done = true; if (!b.n) b.done = true;
+    }
+  }
 }
 function arrive(g, f, b) {
   if (b.owner === f.owner) { b.n += f.n; return; }
@@ -279,6 +294,11 @@ function loop(now) {
   draw();
   raf = requestAnimationFrame(loop);
 }
+function arrow(c, x, y, ang, r, cl) {                // a ship: an arrowhead pointing the way it flies
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.beginPath(); c.moveTo(r, 0); c.lineTo(-r * 0.8, r * 0.7); c.lineTo(-r * 0.35, 0); c.lineTo(-r * 0.8, -r * 0.7); c.closePath();
+  c.fillStyle = cl; c.fill(); c.strokeStyle = css('--space'); c.lineWidth = 2; c.stroke(); c.restore();
+}
 function draw() {
   const cv = document.getElementById('cv'); if (!cv) return;
   const c = cv.getContext('2d'), k = cv.width / C.world;
@@ -298,8 +318,8 @@ function draw() {
   });
   // fleets
   for (const f of G.fleets) {
-    c.fillStyle = col(f.owner); const r = 5 + Math.min(14, Math.sqrt(f.n) * 2);
-    c.beginPath(); c.arc(f.x, f.y, r, 0, 7); c.fill();
+    const r = 8 + Math.min(14, Math.sqrt(f.n) * 2), t = G.stars[f.to];
+    arrow(c, f.x, f.y, Math.atan2(t.y - f.y, t.x - f.x), r, col(f.owner));
     if (f.n > 1) { c.fillStyle = css('--ink'); c.font = '600 22px ' + css('--font'); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(f.n, f.x, f.y - r - 2); }
   }
   // stars

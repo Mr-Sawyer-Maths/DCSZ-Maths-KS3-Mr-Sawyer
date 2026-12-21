@@ -46,7 +46,8 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}
    Stars sit on a grid and are joined by tracks (dashed lines). Ships only travel along tracks, one hop at a time.
    Each star shows "ships+rate": the rate is ships made a second at speed 1. Neutral (grey) stars never grow.
    Tap your star then a star joined to it to send a share; drag from your star to a joined star (or use Stream) to set
-   a standing stream, which passes on everything the star holds once a second. Capture every star to win.
+   a standing stream, which passes on everything the star holds once a second. Ships are arrows; enemy ships meeting on a
+   track cancel one for one. Capture every star to win.
    Saved data: mathsStarTracks.v1 = {v, best: {levelId: secs}, won: {levelId: true}}. Each finished or stopped go adds
    an entry to the Maths Games record (mathsGames.v1 -> log) with id 'tracks'. Every number to tune is in C. */
 const C = {
@@ -121,14 +122,27 @@ function step(g, dt) {                     // dt in game seconds
   if (g.over) return;
   g.t += dt; g.acc += dt;
   while (g.acc >= 1) { g.acc -= 1; tick(g); }
-  for (const f of g.fleets) {
-    f.d += C.speed * dt;
-    if (f.d >= f.len) { arrive(g, f, g.stars[f.to]); f.done = true; }
-  }
+  for (const f of g.fleets) f.d += C.speed * dt;
+  collide(g);
+  for (const f of g.fleets) if (!f.done && f.d >= f.len) { arrive(g, f, g.stars[f.to]); f.done = true; }
   g.fleets = g.fleets.filter(f => !f.done);
   const alive = o => g.stars.some(s => s.owner === o) || g.fleets.some(x => x.owner === o);
   if (!alive(0)) g.over = 'lost';
   else if (g.stars.every(s => s.owner === 0)) g.over = 'won';
+}
+/* Ships of different sides heading opposite ways along the same track cancel one for one where they meet;
+   the bigger group carries on with what's left. */
+function collide(g) {
+  const F = g.fleets;
+  for (let i = 0; i < F.length; i++) {
+    const a = F[i]; if (a.done) continue;
+    for (let j = i + 1; j < F.length && !a.done; j++) {
+      const b = F[j]; if (b.done || b.owner === a.owner || b.from !== a.to || b.to !== a.from) continue;
+      if (a.d + b.d < a.len) continue;                 // not met yet
+      const m = Math.min(a.n, b.n); a.n -= m; b.n -= m;
+      if (!a.n) a.done = true; if (!b.n) b.done = true;
+    }
+  }
 }
 function arrive(g, f, b) {
   if (b.owner === f.owner) { b.n += f.n; return; }
@@ -356,6 +370,11 @@ function loop(now) {
   raf = requestAnimationFrame(loop);
 }
 
+function arrow(c, x, y, ang, r, cl) {                // a ship: an arrowhead pointing the way it flies
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.beginPath(); c.moveTo(r, 0); c.lineTo(-r * 0.8, r * 0.7); c.lineTo(-r * 0.35, 0); c.lineTo(-r * 0.8, -r * 0.7); c.closePath();
+  c.fillStyle = cl; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 2; c.stroke(); c.restore();
+}
 function globe(c, x, y, r, cl, fill) {
   c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = '#000'; c.fill(); if (fill) { c.globalAlpha = 0.18; c.fillStyle = cl; c.fill(); c.globalAlpha = 1; }
   c.clip(); c.strokeStyle = cl; c.lineWidth = 2;
@@ -402,9 +421,10 @@ function draw(now) {
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const f of G.fleets) {
     const a = S[f.from], b = S[f.to], u = Math.min(1, f.d / f.len);
-    const [x, y] = P({x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u}), rr = 8 + Math.min(12, Math.sqrt(f.n) * 2);
-    c.fillStyle = col(f.owner); c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill();
-    c.fillStyle = '#fff'; c.font = '700 22px ' + css('--font'); c.fillText(f.n, x, y - rr - 13);
+    const [x, y] = P({x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u}), [bx, by] = P(b), [ax, ay] = P(a);
+    const rr = 10 + Math.min(12, Math.sqrt(f.n) * 2);
+    arrow(c, x, y, Math.atan2(by - ay, bx - ax), rr, col(f.owner));
+    if (f.n > 1) { c.fillStyle = '#fff'; c.font = '700 22px ' + css('--font'); c.fillText(f.n, x, y - rr - 12); }
   }
   // stars
   S.forEach((s, i) => {

@@ -26,3 +26,4 @@ Saved progress: `mathsStars.v1` (Star Streams) and `mathsStarTracks.v1` (Star Tr
 - 21 Dec 2026: star-game channel took the folder over. Star Streams: a star lets go after it sends or sets a stream. Star Tracks first draft. Tested only in simulation (rival-against-rival runs and a scripted page test); layout and pace need Matt's eye on a phone and an iPad.
 - 21 Dec 2026: name settled as Star Tracks, with two versions (tracks and streams). Try-out pages for teacher tools made on this branch.
 - 21 Dec 2026: try-out pages and landing card live on `main` (Matt: "add the card yourself"). Atoms now updates only `teacher-tools/atoms/`.
+- 21 Dec 2026: ships drawn as arrows; enemy ships that meet in flight cancel one for one (both versions; Matt).
