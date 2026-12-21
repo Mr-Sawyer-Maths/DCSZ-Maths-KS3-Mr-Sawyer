@@ -59,7 +59,7 @@ canvas{display:block;touch-action:manipulation;user-select:none;-webkit-user-sel
 .pair{display:flex;justify-content:center;align-items:center;gap:4px;font-size:24px;font-weight:600;margin:4px 0}
 .pair button{min-width:72px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-size:24px;font-weight:600;cursor:pointer;padding:0 8px;font-variant-numeric:tabular-nums}
 .pair button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.kinds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.kinds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .kinds .btn{font-size:15px;padding:4px 10px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 0}
 .chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 4px 2px 10px;font-size:14px;background:var(--soft);border:1px solid var(--line)}
@@ -538,7 +538,8 @@ function paintSide() {
   if (G.phase === 'build') {
     const left = slots() - G.towers.length;
     s.innerHTML =
-      '<div class="kinds">' + Object.entries(C.towers).map(([k, T]) => '<button class="btn' + (G.kind === k ? ' on' : '') + '" data-k="' + k + '">' + (k === 'tri' ? '▲' : '■') + ' ' + T.nm + '<span class="muted small">' + T.note + '</span></button>').join('') + '</div>' +
+      '<div class="kinds">' + Object.entries(C.towers).map(([k, T]) => '<button class="btn' + (G.kind === k ? ' on' : '') + '" data-k="' + k + '">' + (k === 'tri' ? '▲' : '■') + ' ' + T.nm + '</button>').join('') +
+      '<span class="small muted" style="align-self:center">' + C.towers[G.kind].note + '</span></div>' +
       '<div class="pair"><span>(</span><button data-f="0" class="' + (G.fld === 0 ? 'on' : '') + '">' + (G.xy[0].replace('-', MINUS) || '<span class="muted">x</span>') + '</button><span>,</span><button data-f="1" class="' + (G.fld === 1 ? 'on' : '') + '">' + (G.xy[1].replace('-', MINUS) || '<span class="muted">y</span>') + '</button><span>)</span></div>' +
       '<div class="fb ' + (G.fbc || '') + '">' + (G.msg || (O.place === 'tap' ? 'Tap the grid, or type the coordinates.' : 'Type the coordinates of a tower.')) + '</div>' +
       '<div class="pad">' + [1, 2, 3, 4, 5].map(n => '<button data-n="' + n + '">' + n + '</button>').join('') + '<button data-n="back" aria-label="Delete">⌫</button>' +
@@ -635,7 +636,7 @@ function fit() {
   const avail = Math.min(innerWidth - 24, 1076);
   let size;
   if (wide) size = Math.min(innerHeight - 90, avail - 380);
-  else size = Math.min(avail, 620, innerHeight - 300);
+  else size = Math.min(avail, 620, innerHeight - 340);
   size = Math.max(260, Math.floor(size));
   if (size > avail) size = Math.floor(avail);
   S = size; DPR = Math.min(3, devicePixelRatio || 1);
