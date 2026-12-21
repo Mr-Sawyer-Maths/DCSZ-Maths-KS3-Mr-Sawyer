@@ -14,34 +14,37 @@ The numbers in `RULES` are the starting values. Matt can change them on one devi
 
 ### Red: aggressive, not smart (built)
 
-Doesn't stockpile when it can attack. Inconsistent on purpose.
+Doesn't stockpile when it can attack, and never runs away (Matt, 21 Dec: keep Red and Blue straightforward). Inconsistent on purpose.
 
 | Number | Start | What it does |
 | --- | --- | --- |
 | `skip` | 0.2 | Chance a star does nothing this turn |
 | `coloured` | 0.75 | Chance it picks a coloured star over a grey one (no preference for the player) |
+| `minSend` | 10 | Won't send fewer than this, unless fewer is enough to take the star (then it sends just enough) |
 | `under` | 3 | A send can be up to this many short of taking the star... |
 | `over` | 5 | ...or up to this many over (a random amount in between, rounded to the nearest share) |
-| `regroup` | 0.6 | When it can't take the star: chance it moves ¾ to its biggest neighbouring star instead |
-| `drain` | 0.25 | Otherwise it sends this share at the star anyway, to wear it down |
+| `drain` | 0.25 | When it can't take the star, it sends this share at it anyway, but only if that's at least `minSend` |
 
 Back stars (no enemy next to them) send everything one hop toward the front.
 
-### Blue: cautious (built)
+### Blue: cautious, opportunistic (built)
 
 | Number | Start | What it does |
 | --- | --- | --- |
-| `guard` | 0.8 | Keeps this share of the biggest threat next to each star (a star it is about to take doesn't count) |
-| `margin` | 1.5 | Attacks only with this many times what it needs, and never below its guard |
-| `quiet` | 12 | After this many seconds with nothing coming at it, it gathers into one stack |
+| `guard` | 0.8 | Keeps this share of the biggest threat next to a star. A far threat counts for less, because Blue's star grows while those ships travel; a star it is about to take doesn't count |
+| `greyGuard` | 0.4 | Only this share when it's taking a grey star, so it still grabs greys when threatened |
+| `edgeMin` | 2 | Attacks any star it can take with this many... |
+| `edgeMax` | 5 | ...to this many spare (random in between), cheapest first |
+| `notice` | 0.5 | Chance it remembers the target grows while its ships are on the way (it isn't a perfect calculator) |
+| `quiet` | 12 | After this many seconds with nothing coming at it, gathers into one stack |
 | `gather` | 0.75 | Share of each star's spare ships sent toward the stack while gathering |
 
-While things are busy, a star with spare ships tops up the neighbour that's furthest short of its guard, and back stars feed the front. When it's quiet, the stack is its biggest front star; everything flows there until the stack can take something with its margin, then it strikes.
+While things are busy, a star with spare ships tops up the neighbour that's furthest short of its guard, and back stars feed the front. When it's quiet, the stack is its biggest front star; everything flows there until the stack can take something, then it strikes.
 
 ### In a long build-up (both sides stockpiling)
 
-- **Red:** never really builds up. It keeps poking with sends that are a bit short or a bit over, and when it's outnumbered it shuffles ships about or drains. A big player stack will beat it.
-- **Blue:** waits out the quiet time, gathers everything on its front star, and strikes the weakest neighbour once the stack has 1.5 times what it needs. Against a player who also stacks, it can wait a long time; turning `margin` down makes it braver.
+- **Red:** never really builds up. It keeps poking with sends of 10 or more that are a bit short or a bit over, and drains a star it can't take once a quarter of its ships is 10 or more. A big player stack will beat it.
+- **Blue:** keeps taking greys and anything it has an edge on. When nothing is coming at it, it gathers everything on its front star and strikes once that stack beats a neighbour by 2 to 5. Against a player who also stacks, it can wait a long time; lowering `guard` makes it braver.
 
 ### Ideas, not built (no new colours yet)
 
@@ -57,19 +60,19 @@ While things are busy, a star with spare ships tops up the neighbour that's furt
 
 Stars are [grid x, grid y, owner, ships, rate]. The grid is 16 by 12. Shape maps keep stars exactly on straight lines.
 
-| Lvl | Id | Name | Rivals | Shape and intent | Human-style test bot won |
+| Lvl | Id | Name | Rivals | Shape and intent | Careful test player won |
 | --- | --- | --- | --- | --- | --- |
 | 0 | t0 | Welcome | none | 4 stars in a chain; learn to send. Every star must be taken | 12 of 12 |
-| 1 | t1 | Red | Red | 4 stars, quietly lopsided: the star near Red is worth +2, the one near you +1 | 8 of 12 |
-| 2 | s1 | Rectangle | Red | Rectangle of 6 (as in the original); the far corner next to Red is worth +2 | 11 of 12 |
-| 3 | s2 | Diamond | Blue | Diamond with a +3 centre; Blue also starts on the star next to yours; the bottom star is big but +2 | 8 of 12 |
-| 4 | t2 | Choke point | Red | Big +3 star in the middle, a slow way round the top | 11 of 12 |
-| 5 | s3 | Lepus | Red | The hare constellation; you start on the second star with a grey +2 behind you, so you have to go backwards too | 12 of 12 |
-| 6 | s4 | Triangle | Red, Blue | The original's triangle: three corners joined round the edge, and a straight Y from the centre to each corner through one star each | 11 of 12 |
-| 7 | k1 | Knife fight | Red, Blue | A small triangle with a star at the middle of each side and one in the centre; short lines, fast fighting | 6 of 12 |
-| 8 | t4 | Three-way | Red, Blue | Red and Blue start near each other; let them fight. Matt: "really good design" (21 Dec) | 7 of 12 |
+| 1 | t1 | Red | Red | 4 stars, quietly lopsided: Red starts as a +1, the star near Red is worth +2, the one near you +1 | 12 of 12 |
+| 2 | s1 | Rectangle | Red | Rectangle of 6 (as in the original); the far corner next to Red is worth +2 | 9 of 12 |
+| 3 | s2 | Neighbours | Blue | Diamond with a +3 centre. You and Blue start on neighbouring corners, both 8+2, and the map is a mirror image: a completely fair start (Matt) | 4 of 12 |
+| 4 | t2 | Three roads | Red | Big +3 star in the middle and three routes across (was Choke point) | 9 of 12 |
+| 5 | s3 | Lepus | Red | The hare constellation. You start on the second star as a +1, with a grey 16+2 behind you and a grey 6+2 in front, so it looks fair if you ignore the stars behind; you have to go backwards too | 9 of 12 |
+| 6 | s4 | Triangle | Red, Blue | The original's triangle: three corners joined round the edge, and a straight Y from the centre to each corner through one star each | 7 of 12 |
+| 7 | k1 | Knife fight | Red, Blue | A small triangle with a star at the middle of each side and one in the centre; short lines, fast fighting | 4 of 12 |
+| 8 | t4 | Crossfire | Red, Blue | Red and Blue start near each other; let them fight. Matt: "really good design" (21 Dec). Was Three-way | 5 of 12 |
 
-The test bot attacks the best-value neighbour it can take with the smallest share that does it, and feeds the front. It's a rough guide, not a person.
+The careful test player checks every 1 to 3 seconds. Each of its stars looks at the joined stars it doesn't own, works out what it would take (ships there, plus growth on the way, plus help already flying in, minus its own ships already on the way), adds 2 or 5 spare, and goes for the best value: the most ships a second per ship spent. It sends the smallest of ¼, ½, ¾ or All that covers it, but keeps enough at home to match the biggest rival star next door. Stars with no enemy next to them send everything one step toward the front. It never streams. It's a rough guide, not a person.
 
 ## Level plan (not built)
 
