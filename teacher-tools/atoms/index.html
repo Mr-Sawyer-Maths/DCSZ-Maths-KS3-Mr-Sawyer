@@ -59,6 +59,13 @@ a.mc span{font-size:.85em;color:var(--muted)}
 .start{background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:6px 18px 12px;margin:16px 0}
 .start h2{margin:10px 0 4px}
 .start ol{margin:6px 0 10px;padding-left:22px}.start li{margin:4px 0}
+.start h3{margin:12px 0 2px}
+ul.first{list-style:none;padding:0;margin:6px 0}
+ul.first li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+ul.first li:first-child{border-top:0}
+.sw{flex:none;display:flex;gap:3px;width:42px;justify-content:center;padding-top:3px}
+.sw i{display:block;width:16px;height:22px;border-radius:4px}
+.sw.tap{font-size:1.4em;line-height:1}
 .exwrap{background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 0}
 .exsvg{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
 .exsvg a:hover rect,.exsvg a:focus rect{stroke-width:3.5}
@@ -213,10 +220,14 @@ footer a{color:var(--muted)}
     document.title = 'Atoms: maths progression maps';
     let h = '<h1>Atoms</h1>' +
       '<p class="lede">Maps of how school maths builds, one small idea (an atom) at a time, from late primary up to GCSE Foundation and IGCSE Core. Year levels are left out on purpose: your scheme of work sets those.</p>' +
-      '<div class="start"><h2>New here? Start here</h2><ol>' +
+      '<div class="start"><h2>New here? Two things to know first</h2>' +
+      '<ul class="first">' +
+      '<li><span class="sw" aria-hidden="true"><i style="background:#2563eb"></i><i style="background:#ea580c"></i></span><span><b>A box\'s colour matches a heading.</b> Each map is split into strands, such as Fractions or Percentages. The heading at the top of each column names the strand, and every box in it takes that colour.</span></li>' +
+      '<li><span class="sw tap" aria-hidden="true">☝</span><span><b>Every box opens its own page.</b> Tap or click any idea, on a map or in the example below, to see its details: its worked example, what students need first and what it leads to.</span></li></ul>' +
+      '<h3>Then start here</h3><ol>' +
       '<li><b>Learn to read a map</b> with the small example below. It takes about a minute.</li>' +
       '<li><b>Open the map</b> for the topic you\'re teaching, or search for an idea.</li>' +
-      '<li><b>Tap any box</b> to see what students need first and what it leads to.</li></ol>' +
+      '<li><b>Tap any box</b> that you want to know more about.</li></ol>' +
       '<p class="row"><a class="btn pri" href="#/maps">Browse the ' + D.maps.length + ' maps</a><a class="btn" href="#/find">Search for an idea</a></p></div>' +
       '<h2 id="read">How to read a map</h2>' +
       '<p>These five boxes are a small piece of the fractions, decimals and percentages map. <b>Start at the bottom and read up.</b> The numbers match the list underneath.</p>' +
@@ -227,7 +238,7 @@ footer a{color:var(--muted)}
       '<li><b>Under the name</b> is the type of idea, then its band: roughly when it\'s first taught.</li>' +
       '<li><b>The last line</b> is a small worked example.</li>' +
       '<li><b>A thick border</b> marks a routine: it puts earlier ideas together and adds nothing new.</li>' +
-      '<li><b>Shaded columns</b> are strands within the topic. Arrows can cross between strands, and between maps.</li>' +
+      '<li><b>Shaded columns</b> are strands within the topic, named at the top; each box takes its strand\'s colour. Arrows can cross between strands, and between maps.</li>' +
       '<li><b>Dashed lines</b> separate the bands. Lower down means taught earlier.</li></ol>' +
       '<div class="tip"><b>Try one now.</b> Open <a href="#/atom/N-PC-11">Build any percentage from 10%, 5% and 1%</a> (the top box), then tap <b>Everything to secure first</b> to see the whole chain beneath it, across every map.</div>' +
       '<p class="small muted">Real maps are bigger: up to 85 ideas each. On a map you can zoom, drag around, fade out all but one band, and read every idea as a list underneath. Dashed boxes are exits, where another map takes over.</p>' +
