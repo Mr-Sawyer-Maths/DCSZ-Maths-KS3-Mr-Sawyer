@@ -50,7 +50,7 @@ const C = {
   world: 1000,          // the map is a square, world units
   speed: 110,           // ships fly this many world units a second
   rate: [0, 0.2, 0.4, 0.6], // ships a second for a star of size 1, 2, 3 (shown as "+2 / 10 s" etc.)
-  cap: [0, 40, 60, 80], // a star stops making ships at this many
+  cap: [0, Infinity, Infinity, Infinity], // stars never stop making ships; past 999 the label shows 1000+ (Matt, 21 Dec)
   startYou: 20, startRival: 20,
   neutral: [6, 30],     // neutral stars start with this many ships (they never grow)
   tick: 0.05
@@ -169,6 +169,7 @@ function think(g, f, aggro = g.lv.aggro) {
   }
 }
 const held = (g, f) => g.stars.filter(s => s.owner === f).length;
+const big = n => (n = Math.floor(n)) >= 1000 ? '1000+' : String(n);   // counts keep going; the label stops at 1000+
 /* ---------- end of the engine ---------- */
 
 const KEY = 'mathsStars.v1', GKEY = 'mathsGames.v1';
@@ -320,7 +321,7 @@ function draw() {
   for (const f of G.fleets) {
     const r = 8 + Math.min(14, Math.sqrt(f.n) * 2), t = G.stars[f.to];
     arrow(c, f.x, f.y, Math.atan2(t.y - f.y, t.x - f.x), r, col(f.owner));
-    if (f.n > 1) { c.fillStyle = css('--ink'); c.font = '600 22px ' + css('--font'); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(f.n, f.x, f.y - r - 2); }
+    if (f.n > 1) { c.fillStyle = css('--ink'); c.font = '600 22px ' + css('--font'); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(big(f.n), f.x, f.y - r - 2); }
   }
   // stars
   G.stars.forEach((s, i) => {
@@ -329,7 +330,7 @@ function draw() {
     c.strokeStyle = cl; c.lineWidth = i === sel ? 9 : 4; c.beginPath(); c.arc(s.x, s.y, r, 0, 7); c.stroke();
     if (i === sel) { c.strokeStyle = css('--ink'); c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.arc(s.x, s.y, r + 12, 0, 7); c.stroke(); c.setLineDash([]); }
     c.fillStyle = css('--ink'); c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 ' + (26 + s.size * 3) + 'px ' + css('--font'); c.fillText(Math.floor(s.n), s.x, s.y - 4);
+    c.font = '700 ' + (26 + s.size * 3) + 'px ' + css('--font'); c.fillText(big(s.n), s.x, s.y - 4);
     c.font = '600 19px ' + css('--font');
     c.fillText((s.owner >= 0 ? MARK[s.owner] + ' ' : '') + '+' + Math.round(C.rate[s.size] * 10), s.x, s.y + r * 0.55);
   });

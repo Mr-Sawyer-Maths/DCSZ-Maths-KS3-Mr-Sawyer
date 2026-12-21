@@ -9,7 +9,7 @@ Owner: the star-game channel in Duet. Hub notes: `student-site/docs/games/stars/
 | Path | What it is | State |
 | --- | --- | --- |
 | `index.html` | **Star Tracks, streams version** (first called Star Streams): free movement, stars anywhere, ¼ ½ ¾ All shares, streams, 4 levels plus a daily map, up to 3 rivals | First draft 21 Dec. A star now lets go after it sends (21 Dec) |
-| `tracks/index.html` | **Star Tracks, tracks version** (the name is settled: Matt, 21 Dec): stars on a grid joined by tracks, ships only travel along tracks, "ships+rate" labels, 1 tick a second at speed 1, speeds 1 2 3, 5 levels (welcome, Red, choke point, Blue joins, three-way) | First draft 21 Dec |
+| `tracks/index.html` | **Star Tracks, tracks version** (the name is settled: Matt, 21 Dec): stars on a grid joined by tracks, ships only travel along tracks, "ships+rate" labels, 1 tick a second at speed 1, speeds 1 2 3, 9 levels (Welcome, Red, Rectangle, Diamond, Choke point, Lepus, Blue joins, Triangle, Three-way) | First draft 21 Dec |
 
 Saved progress: `mathsStars.v1` (Star Streams) and `mathsStarTracks.v1` (Star Tracks). Both add a line to the Maths Games record (`mathsGames.v1`), ids `stars` and `tracks`.
 
@@ -27,3 +27,4 @@ Saved progress: `mathsStars.v1` (Star Streams) and `mathsStarTracks.v1` (Star Tr
 - 21 Dec 2026: name settled as Star Tracks, with two versions (tracks and streams). Try-out pages for teacher tools made on this branch.
 - 21 Dec 2026: try-out pages and landing card live on `main` (Matt: "add the card yourself"). Atoms now updates only `teacher-tools/atoms/`.
 - 21 Dec 2026: ships drawn as arrows; enemy ships that meet in flight cancel one for one (both versions; Matt).
+- 21 Dec 2026: counts no longer stop at 99 (the label shows 1000+ past 999; both versions). Tracks version: bigger board with the controls down the right side (underneath on a tall screen); shape levels Rectangle, Diamond, Lepus and Triangle; rivals now count the other side's help on the way.
