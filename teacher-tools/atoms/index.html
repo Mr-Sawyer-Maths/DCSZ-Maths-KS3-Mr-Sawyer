@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Atoms: maths progression maps</title>
-<meta name="claude:search" content="Atoms: year-free maths progression maps for teachers, from late primary to GCSE Foundation and IGCSE Core. Browse 25 topic maps as clickable diagrams, search every idea, see what each idea needs first and what it leads to, and download the data as CSV for planning or for use with an AI. A learning progression or curriculum map, like a prerequisite graph.">
+<meta name="claude:search" content="Atoms: year-free maths progression maps for teachers, from late primary to pre-university courses such as IB and A level. Browse the topic maps as clickable diagrams, search every idea, see what each idea needs first and what it leads to, and download the data as CSV for planning or for use with an AI. A learning progression or curriculum map, like a prerequisite graph.">
 <!-- Teacher pages for the year-free maths progression maps. Built by build_site.py from all-maps.csv:
      this file is copied as it is; the data is in data.js and each diagram in diagrams/<map>.js.
      Not linked from any student page. Nothing is saved or sent anywhere. -->
@@ -90,6 +90,7 @@ th{font-size:.85em;color:var(--muted);font-weight:600}
 .reg{border-left:6px solid var(--c);padding-left:10px}
 .reg h3{margin:24px 0 4px}
 td.ex{color:var(--muted)}
+th .ed{display:block;font-weight:400;font-size:.85em}
 .links a{white-space:nowrap}
 @media (max-width:700px){
   table.at thead{display:none}
@@ -145,10 +146,10 @@ footer a{color:var(--muted)}
 </div></header>
 <main id="app"><p class="muted">Loading…</p></main>
 <footer>
-  <a href="../">Teacher tools</a> · A working draft, not yet tested in class. Maps by Matt Sawyer. Free to use, change and share:
+  <a href="../">Teacher tools</a> · A working draft, not yet tested in class. Maps by Matt Sawyer. Free to use, change, and share:
   <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
 </footer>
-<script src="data.js?v=b8964ea116"></script>
+<script src="data.js?v=4bfa4f1678"></script>
 <script>
 (function () {
   'use strict';
@@ -219,18 +220,18 @@ footer a{color:var(--muted)}
   function home() {
     document.title = 'Atoms: maths progression maps';
     let h = '<h1>Atoms</h1>' +
-      '<p class="lede">Maps of how school maths builds, one small idea (an atom) at a time, from late primary up to GCSE Foundation and IGCSE Core. Year levels are left out on purpose: your scheme of work sets those.</p>' +
+      '<p class="lede">Maps of how school maths builds, one small idea (an atom) at a time, from late primary up to pre-university courses such as IB and A level. Year levels are left out on purpose: your scheme of work sets those.</p>' +
       '<div class="start"><h2>New here? Two things to know first</h2>' +
       '<ul class="first">' +
       '<li><span class="sw" aria-hidden="true"><i style="background:#2563eb"></i><i style="background:#ea580c"></i></span><span><b>A box\'s colour matches a heading.</b> Each map is split into strands, such as Fractions or Percentages. The heading at the top of each column names the strand, and every box in it takes that colour.</span></li>' +
-      '<li><span class="sw tap" aria-hidden="true">☝</span><span><b>Every box opens its own page.</b> Tap or click any idea, on a map or in the example below, to see its details: its worked example, what students need first and what it leads to.</span></li></ul>' +
+      '<li><span class="sw tap" aria-hidden="true">☝</span><span><b>Every box opens its own page.</b> Tap or click any idea, on a map or in the example below, to see its details: its worked example, what students need first, and what it leads to.</span></li></ul>' +
       '<h3>Then start here</h3><ol>' +
       '<li><b>Learn to read a map</b> with the small example below. It takes about a minute.</li>' +
       '<li><b>Open the map</b> for the topic you\'re teaching, or search for an idea.</li>' +
       '<li><b>Tap any box</b> that you want to know more about.</li></ol>' +
       '<p class="row"><a class="btn pri" href="#/maps">Browse the ' + D.maps.length + ' maps</a><a class="btn" href="#/find">Search for an idea</a></p></div>' +
       '<h2 id="read">How to read a map</h2>' +
-      '<p>These five boxes are a small piece of the fractions, decimals and percentages map. <b>Start at the bottom and read up.</b> The numbers match the list underneath.</p>' +
+      '<p>These five boxes are a small piece of the fractions, decimals, and percentages map. <b>Start at the bottom and read up.</b> The numbers match the list underneath.</p>' +
       '<div class="exwrap">' + D.example + '</div>' +
       '<ol class="key">' +
       '<li><b>Each box is one idea</b>, small enough to teach and check on its own.</li>' +
@@ -241,7 +242,7 @@ footer a{color:var(--muted)}
       '<li><b>Shaded columns</b> are strands within the topic, named at the top; each box takes its strand\'s colour. Arrows can cross between strands, and between maps.</li>' +
       '<li><b>Dashed lines</b> separate the bands. Lower down means taught earlier.</li></ol>' +
       '<div class="tip"><b>Try one now.</b> Open <a href="#/atom/N-PC-11">Build any percentage from 10%, 5% and 1%</a> (the top box), then tap <b>Everything to secure first</b> to see the whole chain beneath it, across every map.</div>' +
-      '<p class="small muted">Real maps are bigger: up to 85 ideas each. On a map you can zoom, drag around, fade out all but one band, and read every idea as a list underneath. Dashed boxes are exits, where another map takes over.</p>' +
+      '<p class="small muted">Real maps are bigger: up to ' + Math.max(...D.maps.map(m => m.atoms)) + ' ideas each. On a map you can zoom, drag around, fade out all but one band, and read every idea as a list underneath. Dashed boxes are exits, where another map takes over.</p>' +
       '<p class="row"><a class="btn pri" href="#/maps">Browse the maps</a><a class="btn" href="#/connect">How the maps connect</a><a class="btn" href="#/download">Download</a></p>';
     app.innerHTML = h;
   }
@@ -426,8 +427,8 @@ footer a{color:var(--muted)}
     if (above.length) h += '<details class="chain"><summary>Everything this opens up (' + above.length + ' ideas)</summary>' +
       '<p><button class="btn sm" data-act="copy" data-which="above">Copy as a list</button></p>' + list(above, true) + '</details>';
     const cur = D.curriculum.filter(c => r[c.col]);
-    if (cur.length) h += '<h2>Where each curriculum puts it</h2><p class="small muted">For comparison only; the map\'s order comes from what each idea needs.</p>' +
-      '<table><tbody>' + D.curriculum.map(c => '<tr><th scope="row">' + esc(c.name) + '</th><td>' + esc(r[c.col] || '—') + '</td></tr>').join('') + '</tbody></table>';
+    if (cur.length) h += '<h2>Where each curriculum puts it</h2><p class="small muted">For comparison only; the map\'s order comes from what each idea needs. Curricula and courses not listed don\'t name it.</p>' +
+      '<table><tbody>' + cur.map(c => '<tr><th scope="row">' + esc(c.name) + (c.edition ? '<span class="ed">' + esc(c.edition) + '</span>' : '') + '</th><td>' + esc(r[c.col]) + '</td></tr>').join('') + '</tbody></table>';
     if (r.notes) h += '<h2>Notes</h2><p>' + esc(r.notes) + '</p>';
     app.innerHTML = h;
     app.addEventListener('click', function on(e) {
@@ -520,7 +521,7 @@ footer a{color:var(--muted)}
     document.title = 'Download · Atoms';
     const kb = p => D.sizes && D.sizes[p] ? ' <span class="muted small">(' + (D.sizes[p] > 1e6 ? (D.sizes[p] / 1e6).toFixed(1) + ' MB' : Math.round(D.sizes[p] / 1e3) + ' KB') + ')</span>' : '';
     app.innerHTML = '<h1>Download the maps</h1>' +
-      '<p>Take whatever is useful: look through them when planning, check them against your own scheme, or give them to an AI to plan with. They\'re free to use, change and share (CC BY 4.0).</p>' +
+      '<p>Take whatever is useful: look through them when planning, check them against your own scheme, or give them to an AI to plan with. They\'re free to use, change, and share (CC BY 4.0).</p>' +
       '<div class="card"><h2 style="margin-top:0">Everything</h2><ul class="al">' +
       '<li><a href="downloads/all-maps.csv" download>all-maps.csv</a>' + kb('downloads/all-maps.csv') + '<span class="sub">Every idea in every map, one row each, with what it needs and what it leads to. The file to give an AI.</span></li>' +
       '<li><a href="downloads/using-these-maps-with-ai.md" download>using-these-maps-with-ai.md</a>' + kb('downloads/using-these-maps-with-ai.md') + '<span class="sub">What each column means, useful questions, and prompts to paste in with the CSV.</span></li>' +
