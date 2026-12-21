@@ -1,7 +1,7 @@
 /* Maths Challenges content. Publish next to index.html. It holds no student information. The Teacher tab writes this file: Setup and publish > Copy data.js. */
 window.SQ_DATA = {
- "rev": 333,
- "published": "2026-12-08",
+ "rev": 334,
+ "published": "2026-12-21",
  "settings": {
   "title": "Maths Challenges",
   "teacher": "Mr Sawyer",
@@ -123,6 +123,15 @@ window.SQ_DATA = {
  "today": {
   "daily": [
    "all-ten"
+  ],
+  "weekly": [
+   "nerdle",
+   "enclose-horse",
+   "countle",
+   "elect-horse",
+   "mwbd-lap",
+   "angledle",
+   "unlabeled"
   ],
   "games": [
    "sprouts",
@@ -290,6 +299,7 @@ window.SQ_DATA = {
   {"id":"t-angles-mixed","title":"Angles mixed","dir":"level","topic":"angles","pts":1,"mode":"screen","url":"https://www.transum.org/Maths/Activity/Angle/Mixed.asp","src":"Transum","blurb":"Find the missing angles. Five levels, from straight lines and triangles to parallel lines, polygons and circles.","how":"Show me a trophy from Level 3 or higher."},
   {"id":"t-polygon-angles","title":"Polygon angles","dir":"level","topic":"angles","pts":1,"mode":"screen","url":"https://www.transum.org/software/Online_Exercise/PolygonAngles/","src":"Transum","blurb":"Interior and exterior angles of polygons.","how":"Show me the trophy for the hardest level you can manage."},
   {"id":"angle-aim","title":"Angle aim","dir":"level","topic":"angles","pts":1,"mode":"screen","url":"https://transum.org/go/?Num=1123","blurb":"Meteorites are falling. Type the right angle to shoot each one down. The protractor fades as you get better.","how":"Reach 100 points and tell me how long it took.","record":{"label":"Time to reach 100 (seconds)","best":"low"},"src":"Transum","added":"2026-12-04"},
+  {"id":"angledle","title":"Angledle","dir":"level","topic":"angles","pts":1,"url":"https://angledle.com/","src":"Angledle","mode":"screen","blurb":"A mystery angle and six guesses. Hot, warm or cold tells you how close you are. A new angle every morning.","how":"Estimate in your head before each guess: more or less than 90°? than 180°? Tell me how many guesses it took. (The site has adverts: ignore them.)","record":{"label":"Fewest guesses","best":"low"},"more":"https://angledle.com/unlimited/","moreText":"Want more? Unlimited angles, as many as you like","added":"2026-12-21"},
   {"id":"t-area-composite","title":"Areas of composite shapes","dir":"level","topic":"area","pts":1,"mode":"screen","url":"https://transum.org/Go/Bounce.asp?to=areacomposite","src":"Transum","blurb":"Shapes made from rectangles, triangles and more. Split them up or subtract.","how":"Show me the trophy for the hardest level you can manage."},
   {"id":"t-circles","title":"Circles","dir":"level","topic":"area","pts":1,"mode":"screen","url":"https://transum.org/Go/Bounce.asp?to=circles","src":"Transum","blurb":"Circumference and area of circles and parts of circles. Six levels.","how":"Show me a trophy from Level 4 or higher."},
   {"id":"t-pythagoras","title":"Pythagoras","dir":"level","topic":"pythag","pts":1,"mode":"screen","url":"https://transum.org/Go/Bounce.asp?to=pythagoras","src":"Transum","blurb":"Missing sides of right-angled triangles. Work up through the levels.","how":"Show me a trophy from Level 3 or higher (the top level if there are fewer)."},
@@ -421,6 +431,7 @@ window.SQ_DATA = {
   {"id":"enclose-horse","title":"Enclose the horse","dir":"puzzle","topic":"any","pts":2,"mode":"screen","url":"https://enclose.horse/","src":"enclose.horse","blurb":"A horse, a field and only a few fences. Build the biggest pen you can. A new field every day, and you only get one go.","how":"Sketch your pen in your book before you submit. Then tell me your score and the best score possible (it shows after you submit).","record":{"label":"Best score","best":"high"},"added":"2026-12-04"},
   {"id":"puzzle-planet","title":"Puzzle Planet","dir":"puzzle","topic":"any","pts":3,"mode":"paper","src":"Math With Bad Drawings","blurb":"New puzzles from Ben Orlin's next book, before it's out. You'll be one of the first people to try them.","task":"Ask your teacher for a planet sheet. Work through its puzzles in your book. When you've finished one planet, ask your teacher for the next.","how":"Show me your answers in your book, and tell me which puzzle you liked most and which was hardest. Ben Orlin wants to know.","need":"A planet sheet. Ask your teacher for a copy.","added":"2026-12-04","ask":"a planet sheet"},
   {"id":"binox","title":"Binox","dir":"puzzle","topic":"any","pts":2,"mode":"screen","url":"https://krazydad.com/play/binox/","src":"KrazyDad","blurb":"Fill the grid with Xs and Os: never three the same in a row, and every row and column balanced.","how":"Show me the hardest level you finished.","more":"https://krazydad.com/binox/","moreText":"Prefer paper? Printable books of Binox puzzles, from easy to toughest","added":"2026-12-08"},
+  {"id":"elect-horse","title":"Elect the horse","dir":"puzzle","topic":"any","pts":2,"url":"https://elect.horse/","src":"elect.horse","mode":"screen","blurb":"The horse is going to lose the vote. But you draw the districts. A new map every day.","how":"Sketch your districts in your book before you call the election. Tell me how many seats the horse won, and what share of the votes it had.","record":{"label":"Seats for the horse","best":"high"},"added":"2026-12-21"},
   {"id":"high-minus-low","title":"High minus low","dir":"explore","topic":"number","pts":2,"mode":"paper","url":"https://playwithyourmath.com/2024/10/01/28-high-minus-low/","src":"Play With Your Math","blurb":"Pick some digits, do one simple thing again and again, and watch something strange happen.","how":"Show me three different starts and tell me what you noticed."},
   {"id":"exploding-dots","title":"Exploding Dots","dir":"explore","topic":"number","pts":3,"mode":"paper","url":"https://gdaymath.com/?p=1799","src":"Global Math Project","blurb":"A different way to see place value that makes other number bases and long division feel obvious. Work through the story from the start.","how":"After the videos: on paper, draw a 1←2 machine, put 13 dots in it and explode them to write 13 in base 2. Then do 13 in a 1←3 machine. Show me both, then teach it to someone else.","home":true,"go":"The Global Math Project's Exploding Dots videos (YouTube, so watch them at home)."},
   {"id":"t-psychic","title":"Online psychic","dir":"explore","topic":"number","pts":2,"mode":"paper","url":"https://www.transum.org/Go/Bounce.asp?to=psychic","src":"Transum","blurb":"Answer a few yes-or-no questions and the computer reads your mind. Every time. How?","how":"Explain in your book how the trick works. Then make your own set of cards and fool someone with it.","added":"2026-11-29"},
