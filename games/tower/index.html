@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Line Defence (prototype)</title>
+<!-- Line Defence: a tower defence prototype (FG-5), built in Duet, 21 Dec 2026.
+     Waves of polygons walk along straight lines (y = 2x, x = -3, y = 1/2 x + 1 ...) to the base.
+     Build phase: no clock, place towers by typing coordinates. Wave phase: answer quick facts for energy;
+     towers only fire while there is energy. Prototype only: saves its options on this device
+     (mathsTower.proto.v1) and writes nothing to the Maths Games record yet.
+     Every number to tune is in the block C at the top of the script. -->
+<style>
+:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
+--f:#8a5a9e;--w:#b4682a;--ok:#2f8a53;--warn:#b97a14;--soft:#eef2f7;--gold:#c99a1d;--path:#d9c9a8;
+--font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--f:#c29ad6;--w:#e3a063;--ok:#5cc487;--warn:#e6b455;--gold:#e2bd4f;--path:#4a4232}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+main{max-width:1100px;margin:0 auto;padding:6px 12px 30px}
+h1{font-size:24px;margin:6px 0 4px}h2{font-size:18px;margin:4px 0 8px}
+p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-align:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.btn{color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;text-decoration:none}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.on{background:var(--soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.homelink{color:var(--muted);font-size:14px;text-decoration:none}
+.top{display:flex;align-items:center;gap:10px;min-height:36px}
+.stat{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.eq{font-size:16px;margin:2px 0 4px;min-height:22px}
+.eq b{font-size:18px}
+.layout{display:flex;flex-direction:column;align-items:center}
+.stage{position:relative;line-height:0}
+canvas{display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.side{width:100%;max-width:520px}
+.over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;line-height:1.3}
+.over span{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:18px;box-shadow:0 4px 18px rgba(0,0,0,.15);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.energy{display:flex;align-items:center;gap:8px;margin:6px 0 2px}
+.bar{flex:1;height:14px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .2s}
+.bar.empty{animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn)}}
+.tier{display:flex;gap:6px}.tier .btn{min-width:84px;padding:6px 10px;font-size:15px}
+.q{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:700;min-height:44px;font-variant-numeric:tabular-nums}
+.q .ans{min-width:70px;border-bottom:3px solid var(--accent);text-align:center;padding:0 4px}
+.fb{min-height:22px;text-align:center;font-weight:600;font-size:15px;margin:2px 0}
+.fb.ok{color:var(--ok)}.fb.warn{color:var(--warn)}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 0}
+.pad button{font-size:21px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:46px;touch-action:manipulation;padding:0}
+.pad button.go{grid-column:span 3;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:18px;font-weight:600}
+.pad button:disabled{opacity:.4}
+.pad button.go.start{background:var(--panel);color:var(--accent);border:2px solid var(--accent)}
+.pair{display:flex;justify-content:center;align-items:center;gap:4px;font-size:24px;font-weight:600;margin:4px 0}
+.pair button{min-width:72px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-size:24px;font-weight:600;cursor:pointer;padding:0 8px;font-variant-numeric:tabular-nums}
+.pair button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.kinds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.kinds .btn{font-size:15px;padding:4px 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 0}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 4px 2px 10px;font-size:14px;background:var(--soft);border:1px solid var(--line)}
+.chip button{border:0;background:transparent;min-width:34px;min-height:34px;font-size:15px;cursor:pointer;color:var(--muted)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0}
+.opt .lab{width:150px;flex:none;font-weight:600;padding-top:9px}
+.opt .ch{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.opt .ch .btn{font-size:15px;padding:5px 10px}
+.opt .hint{font-size:13px;color:var(--muted);margin-top:2px;width:100%}
+.float{position:absolute;font-weight:800;color:var(--gold);pointer-events:none;animation:up .9s ease-out forwards;font-size:20px;line-height:1}
+@keyframes up{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+.big{font-size:22px;font-weight:700}
+kbd{font-family:var(--font);background:var(--soft);border-radius:4px;padding:0 4px}
+@media (min-width:820px) and (orientation:landscape){
+ .layout{flex-direction:row;align-items:flex-start;justify-content:center;gap:18px}
+ .side{width:360px;flex:none}
+}
+@media (max-width:560px){.opt{flex-wrap:wrap}.opt .lab{width:100%;padding-top:0}}
+@media (prefers-reduced-motion:reduce){.float,.over span,.bar.empty{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="homelink" href="../">← Games</a><span class="sp"></span><span id="hud" class="row"></span></div>
+<div id="app"></div>
+</main>
+<script>
+'use strict';
+/* ---------- tuning: every number to try changing is here ---------- */
+const C = {
+  energyStart: 4,      // energy at the very start
+  energyMax: 20,       // most energy you can hold
+  easyGain: 1,         // energy for an easy fact
+  hardGain: 3,         // energy for a hard fact
+  shotCost: 1,         // energy each tower shot uses
+  wrongPause: 1.2,     // seconds before the next fact after a wrong answer
+  baseHP: 10,          // base health for the whole game
+  slotsStart: 3,       // towers you can place before wave 1
+  slotsPerWave: 1,     // extra towers each wave
+  walk: 0.45,          // attacker speed, grid units a second (Normal)
+  speeds: {slow: 0.65, normal: 1, fast: 1.5},
+  spawnGap: 1.5,       // seconds between attackers from one entry (Normal)
+  hopMove: 0.55,       // hop movement: share of each hop spent moving (the rest is a pause)
+  towers: {
+    tri: {nm: 'Triangle', sides: 3, range: 1.6, reload: 0.45, dmg: 1, r: 0.34, note: 'short range, quick'},
+    sq:  {nm: 'Square',   sides: 4, range: 3.0, reload: 1.15, dmg: 2, r: 0.34, note: 'long range, slow, hits harder'}
+  },
+  foes: {
+    tri:  {sides: 3, hp: 1, spd: 1.3, r: 0.22, hit: 1},
+    sq:   {sides: 4, hp: 2, spd: 1.0, r: 0.27, hit: 1},
+    pent: {sides: 5, hp: 4, spd: 0.8, r: 0.32, hit: 2},
+    hex:  {sides: 6, hp: 9, spd: 0.6, r: 0.40, hit: 3}
+  },
+  // attackers from each entry on wave k: 2 + k of them; squares every second one,
+  // pentagons every third from wave 3, a hexagon last from wave 5
+  perEntry: k => 2 + k
+};
+
+/* ---------- options (the prototype's toggles), saved on this device ---------- */
+const KEY = 'mathsTower.proto.v1';
+const DEF = {paths: ['grid', 'diag'], ends: 'both', move: 'hop', speed: 'normal', show: 'yes', place: 'type', grid: 6, factStart: 1, grow: 'yes', waves: 5};
+let store;
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+const O = Object.assign({}, DEF, store.opts || {});
+function save() { store.opts = O; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+const PATHS = [
+  ['grid', 'Grid lines', 'y = 3, x = −2'],
+  ['diag', 'Diagonals', 'y = x, y = −2x'],
+  ['frac', 'Fractions', 'y = ½x, y = −⅔x'],
+  ['offc', 'Off-centre', 'y = 2x + 1'],
+  ['cross', 'Two lines', 'two lines cross at the base: 4 entries'],
+  ['bent', 'Bent paths', 'along y = 4, then turn onto y = 2x']
+];
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const MINUS = '−';
+const sgn = n => n < 0 ? MINUS + Math.abs(n) : '' + n;
+const pt = (x, y) => '(' + sgn(x) + ', ' + sgn(y) + ')';
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', SUB = '₀₁₂₃₄₅₆₇₈₉';
+const VULG = {'1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾'};
+function frac(p, q) { // p, q > 0, reduced
+  if (VULG[p + '/' + q]) return VULG[p + '/' + q];
+  return [...('' + p)].map(d => SUP[d]).join('') + '⁄' + [...('' + q)].map(d => SUB[d]).join('');
+}
+function lineEq(p, q, c) { // y = (p/q)x + c
+  const g = gcd(p, q); p /= g; q /= g; if (q < 0) { p = -p; q = -q; }
+  let m;
+  if (p === 0) m = '';
+  else if (q === 1) m = (p === 1 ? '' : p === -1 ? MINUS : sgn(p)) + 'x';
+  else m = (p < 0 ? MINUS : '') + frac(Math.abs(p), q) + 'x';
+  if (!m) return 'y = ' + sgn(c);
+  return 'y = ' + m + (c ? (c > 0 ? ' + ' : ' ' + MINUS + ' ') + Math.abs(c) : '');
+}
+
+/* ---------- facts: levels grow with the waves ---------- */
+const LV = [
+  {nm: 'doubles, ×2 and ×10', gen() { const a = ri(1, 10); return pick([[a + ' + ' + a, 2 * a], [a + ' × 2', 2 * a], [a + ' × 10', 10 * a], ['2 × ' + a, 2 * a]]); }},
+  {nm: 'bonds to 10, ×5', gen() { const a = ri(1, 9), b = ri(2, 10); return pick([[a + ' + ? = 10', 10 - a], ['10 ' + MINUS + ' ' + a, 10 - a], [b + ' × 5', 5 * b], ['5 × ' + b, 5 * b]]); }},
+  {nm: 'within 20, ×3 and ×4', gen() { const a = ri(3, 9), b = ri(11 - a, 9), c = ri(2, 10); return pick([[a + ' + ' + b, a + b], [(a + b) + ' ' + MINUS + ' ' + a, b], [c + ' × 3', 3 * c], [c + ' × 4', 4 * c], ['4 × ' + c, 4 * c]]); }},
+  {nm: '×6 to ×9', gen() { const a = ri(6, 9), b = ri(3, 10); return Math.random() < .5 ? [a + ' × ' + b, a * b] : [b + ' × ' + a, a * b]; }},
+  {nm: 'division, ×11 and ×12', gen() { const a = ri(3, 10), b = ri(3, 10), c = ri(2, 12); return pick([[(a * b) + ' ÷ ' + a, b], [(a * b) + ' ÷ ' + b, a], [c + ' × 11', 11 * c], [c + ' × 12', 12 * c]]); }},
+  {nm: 'squares and bonds to 100', gen() { const a = ri(2, 15), b = ri(11, 89), c = ri(12, 48) * 2; return pick([[a + '²', a * a], [b + ' + ? = 100', 100 - b], ['half of ' + c, c / 2], [(a * a) + ' = ?²', a]]); }}
+];
+function lvFor(wave) { const hard = Math.min(LV.length - 1, O.factStart + (O.grow === 'yes' ? wave - 1 : 0)); return {hard, easy: Math.max(0, hard - 1)}; }
+
+/* ---------- paths: every route is a list of points ending at the base ---------- */
+function edgeHit(B, d, R) { // from B along d until the edge of the square |x|,|y| <= R
+  let t = Infinity;
+  if (d[0] > 0) t = Math.min(t, (R - B[0]) / d[0]); if (d[0] < 0) t = Math.min(t, (-R - B[0]) / d[0]);
+  if (d[1] > 0) t = Math.min(t, (R - B[1]) / d[1]); if (d[1] < 0) t = Math.min(t, (-R - B[1]) / d[1]);
+  return [B[0] + t * d[0], B[1] + t * d[1]];
+}
+const SL_INT = [[1, 1], [-1, 1], [2, 1], [-2, 1], [3, 1], [-3, 1]];
+const SL_FR = [[1, 2], [-1, 2], [1, 3], [-1, 3], [2, 3], [-2, 3], [3, 2], [-3, 2]];
+function linePaths(p, q, c, R) { // y = (p/q)x + c through the base (0, c)
+  const B = [0, c], d = [q, p];
+  return {B, eq: lineEq(p, q, c), routes: [[edgeHit(B, d, R), B], [edgeHit(B, [-q, -p], R), B]]};
+}
+function makePath(kind, R) {
+  let lines = [], B, routes = [], desc;
+  if (kind === 'grid') {
+    const k = ri(-(R - 2), R - 2) || 2;
+    if (Math.random() < .5) { B = [0, k]; routes = [[[R, k], B], [[-R, k], B]]; lines = ['y = ' + sgn(k)]; }
+    else { B = [k, 0]; routes = [[[k, R], B], [[k, -R], B]]; lines = ['x = ' + sgn(k)]; }
+  } else if (kind === 'diag' || kind === 'frac' || kind === 'offc') {
+    const [p, q] = pick(kind === 'frac' ? SL_FR : kind === 'diag' ? SL_INT : SL_INT.slice(0, 4).concat([[1, 2], [-1, 2]]));
+    const c = kind === 'offc' ? pick([-3, -2, -1, 1, 2, 3]) : 0;
+    const L = linePaths(p, q, c, R); B = L.B; routes = L.routes; lines = [L.eq];
+  } else if (kind === 'cross') {
+    const all = SL_INT.slice(0, 4).concat(SL_FR.slice(0, 4));
+    const a = pick(all); let b; do b = pick(all); while (b[0] * a[1] === a[0] * b[1]);
+    const useGrid = Math.random() < .35;
+    const L1 = linePaths(a[0], a[1], 0, R);
+    B = [0, 0]; routes = L1.routes.slice(); lines = [L1.eq];
+    if (useGrid) { routes.push([[R, 0], B], [[-R, 0], B]); lines.push('y = 0'); }
+    else { const L2 = linePaths(b[0], b[1], 0, R); routes.push(...L2.routes); lines.push(L2.eq); }
+  } else { // bent: in along a grid line, turn at a lattice point onto y = mx, on to the base at (0, 0)
+    const [p, q] = pick(SL_INT.slice(0, 4).concat([[1, 2], [-1, 2]]));
+    let j = 1; while (Math.abs((j + 1) * q) <= R - 1 && Math.abs((j + 1) * p) <= R - 1) j++;
+    j = ri(1, j); const T = [j * q, j * p]; B = [0, 0];
+    const horiz = Math.random() < .5;
+    const out = horiz ? [Math.sign(T[0]) * R, T[1]] : [T[0], Math.sign(T[1]) * R];
+    routes = [[out, T, B], [[-out[0], -out[1]], [-T[0], -T[1]], B]];
+    const g1 = horiz ? 'y = ' + sgn(T[1]) : 'x = ' + sgn(T[0]), g2 = horiz ? 'y = ' + sgn(-T[1]) : 'x = ' + sgn(-T[0]);
+    lines = [lineEq(p, q, 0)];
+    desc = 'along <b>' + g1 + '</b> to ' + pt(T[0], T[1]) + ' and along <b>' + g2 + '</b> to ' + pt(-T[0], -T[1]) + ', then both turn onto <b>' + lines[0] + '</b>';
+  }
+  if (O.ends === 'one') { // keep one end of each line
+    const keep = []; for (let i = 0; i < routes.length; i += 2) keep.push(routes[i + (Math.random() < .5 ? 0 : 1)]);
+    routes = keep;
+  }
+  routes = routes.map(r => prepRoute(r));
+  if (!desc) desc = 'along <b>' + lines.join('</b> and <b>') + '</b>';
+  const n = routes.length;
+  desc += n === 1 ? ', from one end' : n === 2 && kind !== 'bent' && lines.length === 1 ? ', from both ends' : ', from ' + n + ' entries';
+  return {kind, B, routes, lines, desc};
+}
+function prepRoute(pts) { // lengths and the lattice points along it (hop stops)
+  const seg = [], stops = [0]; let tot = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    seg.push({a, b, L, s0: tot});
+    const add = t => { const s = tot + t * L; if (s > 1e-6 && s < tot + L - 1e-6) stops.push(s); };
+    if (Math.abs(dx) > 1e-9) {
+      const lo = Math.ceil(Math.min(a[0], b[0]) - 1e-9), hi = Math.floor(Math.max(a[0], b[0]) + 1e-9);
+      for (let x = lo; x <= hi; x++) { const t = (x - a[0]) / dx, y = a[1] + t * dy; if (Math.abs(y - Math.round(y)) < 1e-6) add(t); }
+    } else {
+      const lo = Math.ceil(Math.min(a[1], b[1]) - 1e-9), hi = Math.floor(Math.max(a[1], b[1]) + 1e-9);
+      for (let y = lo; y <= hi; y++) add((y - a[1]) / dy);
+    }
+    tot += L; stops.push(tot);
+  }
+  stops.sort((x, y) => x - y);
+  const st = stops.filter((s, i) => i === 0 || s - stops[i - 1] > 1e-6);
+  return {pts, seg, L: tot, stops: st};
+}
+function at(route, s) {
+  s = Math.max(0, Math.min(route.L, s));
+  for (const g of route.seg) if (s <= g.s0 + g.L + 1e-9) { const t = g.L ? (s - g.s0) / g.L : 0; return [g.a[0] + t * (g.b[0] - g.a[0]), g.a[1] + t * (g.b[1] - g.a[1])]; }
+  const e = route.pts[route.pts.length - 1]; return [e[0], e[1]];
+}
+function distSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+  let t = L2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+
+/* ---------- game state ---------- */
+let G = null;          // the game
+let scr = 'start';
+function newGame() {
+  G = {wave: 0, hp: C.baseHP, energy: C.energyStart, towers: [], foes: [], shots: [], parts: [], spawn: [],
+       path: null, phase: 'build', paused: false, kind: 'tri', xy: ['', ''], fld: 0, lastPath: '',
+       q: null, ans: '', tier: 'easy', lock: 0, stats: {right: 0, tried: 0, easy: 0, hard: 0, kills: 0, leaks: 0},
+       shake: 0, flash: 0, t: 0, msg: ''};
+  nextWave();
+}
+function nextWave() {
+  G.wave++;
+  const kinds = O.paths.length ? O.paths : ['grid'];
+  let k = pick(kinds); if (kinds.length > 1 && k === G.lastPath) k = pick(kinds);
+  G.lastPath = k;
+  G.path = makePath(k, O.grid);
+  // towers standing on the new path are lifted back into your hand
+  const before = G.towers.length;
+  G.towers = G.towers.filter(t => !onPath([t.x, t.y]));
+  G.msg = before > G.towers.length ? (before - G.towers.length) + ' tower' + (before - G.towers.length > 1 ? 's were' : ' was') + ' on the new path, so ' + (before - G.towers.length > 1 ? 'they are' : 'it is') + ' back in your hand.' : '';
+  G.phase = 'build'; G.xy = ['', '']; G.fld = 0;
+  render();
+}
+function slots() { return C.slotsStart + C.slotsPerWave * (G.wave - 1); }
+function onPath(p) {
+  if (Math.hypot(p[0] - G.path.B[0], p[1] - G.path.B[1]) < 0.9) return true;
+  for (const r of G.path.routes) for (const g of r.seg) if (distSeg(p, g.a, g.b) < 0.3) return true;
+  return false;
+}
+function startWave() {
+  G.phase = 'wave'; G.spawn = [];
+  const sp = C.speeds[O.speed], n = C.perEntry(G.wave);
+  G.path.routes.forEach((r, ri_) => {
+    for (let i = 0; i < n; i++) {
+      let k = i % 2 ? 'sq' : 'tri';
+      if (G.wave >= 3 && i % 3 === 2) k = 'pent';
+      if (G.wave >= 5 && i === n - 1) k = 'hex';
+      G.spawn.push({at: 0.8 + i * C.spawnGap / sp + ri_ * 0.25, route: r, kind: k});
+    }
+  });
+  G.spawn.sort((a, b) => a.at - b.at);
+  G.t = 0; G.lock = 0; G.ans = ''; newQ();
+  banner('Wave ' + G.wave + '!');
+  render();
+}
+
+/* ---------- facts during the wave ---------- */
+function newQ() {
+  const L = lvFor(G.wave), lv = LV[G.tier === 'hard' ? L.hard : L.easy];
+  let q; do q = lv.gen(); while (G.q && q[0] === G.q[0]);
+  G.q = q; G.ans = '';
+}
+function answer() {
+  if (!G.q || G.lock > 0 || G.ans === '') return;
+  G.stats.tried++;
+  if (+G.ans === G.q[1]) {
+    const g = G.tier === 'hard' ? C.hardGain : C.easyGain;
+    G.energy = Math.min(C.energyMax, G.energy + g);
+    G.stats.right++; G.stats[G.tier]++;
+    floatText('+' + g + ' ⚡');
+    setFb('Right: +' + g + ' energy', 'ok');
+    newQ();
+  } else {
+    setFb(G.q[0].replace('?', '□') + ' → ' + G.q[1] + '  (not ' + G.ans + ')', 'warn');
+    G.lock = C.wrongPause; G.ans = '';
+  }
+  paintSide();
+}
+
+/* ---------- the board: drawing ---------- */
+let cv, cx, S = 300, DPR = 1, col = {};
+function readCols() { const cs = getComputedStyle(document.documentElement); for (const k of ['bg', 'panel', 'ink', 'muted', 'line', 'accent', 'f', 'w', 'warn', 'gold', 'soft', 'path']) col[k] = cs.getPropertyValue('--' + k).trim(); }
+const M = 22; // margin for numbers
+const unit = () => (S - 2 * M) / (2 * O.grid);
+const X = x => M + (x + O.grid) * unit();
+const Y = y => M + (O.grid - y) * unit();
+function poly(x, y, r, n, rot) {
+  cx.beginPath();
+  for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n - Math.PI / 2; const px = x + r * Math.cos(a), py = y + r * Math.sin(a); i ? cx.lineTo(px, py) : cx.moveTo(px, py); }
+  cx.closePath();
+}
+function draw() {
+  if (!cv) return;
+  const R = O.grid, u = unit();
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.clearRect(0, 0, S, S);
+  cx.save();
+  if (G.shake > 0) cx.translate((Math.random() - .5) * 8 * G.shake, (Math.random() - .5) * 8 * G.shake);
+  // grid
+  cx.lineWidth = 1; cx.strokeStyle = col.line;
+  for (let i = -R; i <= R; i++) { cx.beginPath(); cx.moveTo(X(i), Y(-R)); cx.lineTo(X(i), Y(R)); cx.moveTo(X(-R), Y(i)); cx.lineTo(X(R), Y(i)); cx.stroke(); }
+  cx.strokeStyle = col.ink; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(X(-R), Y(0)); cx.lineTo(X(R), Y(0)); cx.moveTo(X(0), Y(-R)); cx.lineTo(X(0), Y(R)); cx.stroke();
+  cx.fillStyle = col.muted; cx.font = '11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const step = R > 6 ? 2 : 1;
+  for (let i = -R; i <= R; i += step) if (i) { cx.fillText(sgn(i), X(i), Y(-R) + 12); cx.fillText(sgn(i), X(-R) - 12, Y(i)); }
+  cx.font = 'italic bold 13px system-ui,sans-serif'; cx.fillStyle = col.ink;
+  cx.fillText('x', X(R) + 12, Y(0) - 0); cx.fillText('y', X(0), Y(R) - 12);
+  // path
+  const showPath = G.phase !== 'build' || O.show === 'yes';
+  if (showPath) {
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    for (const r of G.path.routes) {
+      cx.strokeStyle = col.path; cx.globalAlpha = .85; cx.lineWidth = Math.max(10, u * .55);
+      cx.beginPath(); r.pts.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
+      cx.globalAlpha = 1; cx.strokeStyle = col.muted; cx.lineWidth = 1.5; cx.setLineDash([5, 5]);
+      cx.beginPath(); r.pts.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke(); cx.setLineDash([]);
+      // entry marker: an arrowhead pointing in
+      const a = r.pts[0], b = r.pts[1], ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+      cx.save(); cx.translate(X(a[0]), Y(a[1])); cx.rotate(ang); cx.fillStyle = col.w;
+      cx.beginPath(); cx.moveTo(10, 0); cx.lineTo(-6, -8); cx.lineTo(-6, 8); cx.closePath(); cx.fill(); cx.restore();
+    }
+  }
+  // base
+  const bx = X(G.path.B[0]), by = Y(G.path.B[1]), br = u * .48;
+  cx.fillStyle = col.panel; cx.strokeStyle = G.flash > 0 ? col.warn : col.accent; cx.lineWidth = 3;
+  poly(bx, by, br, 8, Math.PI / 8); cx.fill(); cx.stroke();
+  cx.fillStyle = col.accent; cx.font = 'bold ' + Math.max(11, u * .38) + 'px system-ui,sans-serif';
+  cx.fillText(G.hp, bx, by + 1);
+  // towers
+  for (const t of G.towers) {
+    const T = C.towers[t.k], tx = X(t.x), ty = Y(t.y);
+    if (G.phase === 'build') { cx.fillStyle = col.accent; cx.globalAlpha = .08; cx.beginPath(); cx.arc(tx, ty, T.range * u, 0, 7); cx.fill(); cx.globalAlpha = 1; }
+    const dead = G.phase === 'wave' && G.energy < C.shotCost;
+    cx.fillStyle = col.accent; cx.globalAlpha = dead ? .4 : 1;
+    poly(tx, ty, T.r * u * (1 + (t.kick || 0) * .25), T.sides, t.k === 'sq' ? Math.PI / 4 : 0); cx.fill();
+    cx.globalAlpha = 1;
+  }
+  // ghost tower where the typed coordinates point
+  const gp = ghost();
+  if (gp) {
+    const T = C.towers[G.kind], ok = gp.ok;
+    cx.strokeStyle = ok ? col.accent : col.warn; cx.setLineDash([4, 4]); cx.lineWidth = 1.5;
+    cx.beginPath(); cx.arc(X(gp.x), Y(gp.y), T.range * u, 0, 7); cx.stroke(); cx.setLineDash([]);
+    cx.globalAlpha = .5; cx.fillStyle = ok ? col.accent : col.warn; poly(X(gp.x), Y(gp.y), T.r * u, T.sides, G.kind === 'sq' ? Math.PI / 4 : 0); cx.fill(); cx.globalAlpha = 1;
+  }
+  // attackers
+  for (const f of G.foes) {
+    const F = C.foes[f.k], p = at(f.route, f.s), r = F.r * u * (1 + f.lift * .35);
+    cx.fillStyle = f.hit > 0 ? col.ink : (F.sides > 4 ? col.f : col.w);
+    poly(X(p[0]), Y(p[1]) - f.lift * u * .18, r, F.sides, f.rot); cx.fill();
+    if (f.hp > 1) { cx.fillStyle = col.panel; cx.font = 'bold ' + Math.max(10, r * .9) + 'px system-ui,sans-serif'; cx.fillText(f.hp, X(p[0]), Y(p[1]) - f.lift * u * .18 + 1); }
+  }
+  // shots
+  cx.fillStyle = col.gold;
+  for (const b of G.shots) { cx.beginPath(); cx.arc(X(b.x), Y(b.y), Math.max(3, u * .08), 0, 7); cx.fill(); }
+  // bits
+  for (const q of G.parts) { cx.globalAlpha = Math.max(0, q.life / q.max); cx.fillStyle = q.c; poly(X(q.x), Y(q.y), q.r * u, q.n, q.rot); cx.fill(); }
+  cx.globalAlpha = 1;
+  cx.restore();
+}
+function ghost() {
+  if (scr !== 'play' || G.phase !== 'build') return null;
+  const [a, b] = G.xy;
+  if (a === '' || b === '' || a === '-' || b === '-') return null;
+  const x = +a, y = +b; if (Math.abs(x) > O.grid || Math.abs(y) > O.grid) return null;
+  return {x, y, ok: !onPath([x, y]) && !G.towers.some(t => t.x === x && t.y === y)};
+}
+
+/* ---------- the loop ---------- */
+let last = 0;
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (scr === 'play' && G && !G.paused) step(dt);
+  if (scr === 'play') draw();
+  requestAnimationFrame(tick);
+}
+function step(dt) {
+  G.shake = Math.max(0, G.shake - dt * 3); G.flash = Math.max(0, G.flash - dt);
+  for (const q of G.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy -= 4 * dt; q.rot += q.vr * dt; q.life -= dt; }
+  G.parts = G.parts.filter(q => q.life > 0);
+  for (const t of G.towers) t.kick = Math.max(0, (t.kick || 0) - dt * 5);
+  if (G.phase !== 'wave') return;
+  G.t += dt;
+  if (G.lock > 0) { G.lock -= dt; if (G.lock <= 0) { G.lock = 0; newQ(); paintSide(); } }
+  const sp = C.speeds[O.speed];
+  // spawn
+  while (G.spawn.length && G.spawn[0].at <= G.t) { const s = G.spawn.shift(); G.foes.push({k: s.kind, route: s.route, s: 0, hp: C.foes[s.kind].hp, stop: 0, ph: 0, lift: 0, rot: 0, hit: 0}); G.spawn.sort((a, b) => a.at - b.at); }
+  // move
+  for (const f of G.foes) {
+    const F = C.foes[f.k], v = C.walk * F.spd * sp;
+    f.hit = Math.max(0, f.hit - dt);
+    if (O.move === 'glide') { f.s += v * dt; f.lift = 0; f.rot += dt * .8; }
+    else {
+      const st = f.route.stops, a = st[f.stop], b = st[Math.min(st.length - 1, f.stop + 1)], L = b - a;
+      const T = L / v; f.ph += dt / Math.max(0.05, T);
+      const mv = C.hopMove;
+      if (f.ph >= 1) { f.stop++; f.ph = 0; f.s = b; f.lift = 0; }
+      else if (f.ph < mv) { const u = f.ph / mv, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; f.s = a + L * e; f.lift = Math.sin(Math.PI * u); f.rot = (f.stop + e) * Math.PI * 2 / F.sides; }
+      else { f.s = b; f.lift = 0; }
+    }
+    if (f.s >= f.route.L - 1e-6) { f.done = true; G.hp -= F.hit; G.stats.leaks++; G.shake = 1; G.flash = .4; }
+  }
+  if (G.foes.some(f => f.done)) { G.foes = G.foes.filter(f => !f.done); paintHud(); }
+  // towers fire
+  for (const t of G.towers) {
+    const T = C.towers[t.k]; t.cd = Math.max(0, (t.cd || 0) - dt);
+    if (t.cd > 0 || G.energy < C.shotCost) continue;
+    let best = null, bestLeft = Infinity;
+    for (const f of G.foes) { if (f.hp <= 0) continue; const p = at(f.route, f.s); if (Math.hypot(p[0] - t.x, p[1] - t.y) <= T.range && f.hp - (f.pending || 0) > 0 && f.route.L - f.s < bestLeft) { best = f; bestLeft = f.route.L - f.s; } }
+    if (best) {
+      G.energy -= C.shotCost; t.cd = T.reload; t.kick = 1;
+      best.pending = (best.pending || 0) + T.dmg;
+      G.shots.push({x: t.x, y: t.y, f: best, dmg: T.dmg});
+      paintEnergy();
+    }
+  }
+  // shots fly
+  for (const b of G.shots) {
+    if (!G.foes.includes(b.f)) { b.gone = true; continue; }
+    const p = at(b.f.route, b.f.s), dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy), mv = 9 * dt;
+    if (d <= mv) { b.gone = true; hitFoe(b.f, b.dmg); }
+    else { b.x += dx / d * mv; b.y += dy / d * mv; }
+  }
+  G.shots = G.shots.filter(b => !b.gone);
+  G.foes = G.foes.filter(f => f.hp > 0);
+  // end of wave
+  if (G.hp <= 0) { G.hp = 0; endGame(false); return; }
+  if (!G.spawn.length && !G.foes.length) {
+    if (O.waves && G.wave >= O.waves) { endGame(true); return; }
+    G.phase = 'held'; G.q = null; banner('Wave ' + G.wave + ' held');
+    setTimeout(() => { if (scr === 'play' && G && G.phase === 'held') nextWave(); }, 1200);
+    paintSide();
+  }
+}
+function hitFoe(f, dmg) {
+  f.hp -= dmg; f.pending -= dmg; f.hit = .12;
+  const F = C.foes[f.k], p = at(f.route, f.s);
+  if (f.hp <= 0) {
+    G.stats.kills++;
+    for (let i = 0; i < 7; i++) { const a = Math.random() * 7, s = 1 + Math.random() * 2; G.parts.push({x: p[0], y: p[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s + 1, r: F.r * .35, n: F.sides, rot: a, vr: 6, life: .6, max: .6, c: F.sides > 4 ? col.f : col.w}); }
+  }
+}
+
+/* ---------- screens ---------- */
+function banner(t) {
+  const o = $('.over'); if (!o) return;
+  o.innerHTML = '<span>' + t + '</span>';
+  clearTimeout(banner.t); banner.t = setTimeout(() => { o.innerHTML = ''; }, 1300);
+}
+function floatText(t) {
+  const e = $('.energy'); if (!e) return;
+  const s = document.createElement('span'); s.className = 'float'; s.textContent = t;
+  const r = e.getBoundingClientRect(); s.style.left = (r.left + r.width / 2 - 20 + scrollX) + 'px'; s.style.top = (r.top - 6 + scrollY) + 'px';
+  document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+}
+function setFb(t, c) { G.fbt = t; G.fbc = c || ''; const e = $('.fb'); if (e) { e.textContent = t; e.className = 'fb ' + (c || ''); } }
+
+function render() {
+  if (scr === 'start') return renderStart();
+  if (scr === 'end') return renderEnd();
+  const app = $('#app');
+  if (!$('#board')) {
+    app.innerHTML = '<div class="eq" id="eq"></div><div class="layout"><div class="stage"><canvas id="board"></canvas><div class="over"></div></div><div class="side" id="side"></div></div>';
+    cv = $('#board'); cx = cv.getContext('2d');
+    cv.addEventListener('pointerdown', tapBoard);
+    fit();
+  }
+  paintHud(); paintEq(); paintSide(); fit();
+}
+function paintHud() {
+  const h = $('#hud');
+  if (scr !== 'play') { h.innerHTML = ''; return; }
+  h.innerHTML = '<span class="stat">Wave ' + G.wave + (O.waves ? ' of ' + O.waves : '') + '</span><span class="stat" title="Base health">⬣ ' + Math.max(0, G.hp) + '</span>' +
+    (G.phase === 'wave' ? '<button class="btn" id="pause" aria-label="Pause">' + (G.paused ? '▶' : '❚❚') + '</button>' : '') +
+    '<button class="btn" id="quit" aria-label="Options">⚙</button>';
+  const p = $('#pause'); if (p) p.onclick = () => { G.paused = !G.paused; paintHud(); banner(G.paused ? 'Paused' : 'Go'); };
+  $('#quit').onclick = () => { if (confirm('Leave this game and go back to the options?')) { scr = 'start'; G = null; render(); } };
+}
+function paintEq() {
+  const e = $('#eq'); if (!e) return;
+  const hidden = G.phase === 'build' && O.show === 'no';
+  e.innerHTML = 'Wave ' + G.wave + ' comes ' + G.path.desc + '.' + (hidden ? ' <span class="muted small">(The path shows when the wave starts.)</span>' : '');
+}
+function paintEnergy() {
+  const b = $('.bar'); if (!b) return;
+  b.firstChild.style.width = (100 * G.energy / C.energyMax) + '%';
+  b.classList.toggle('empty', G.energy < C.shotCost && G.foes.length > 0);
+  $('#en').textContent = G.energy;
+}
+function paintSide() {
+  const s = $('#side'); if (!s || !G) return;
+  if (G.phase === 'build') {
+    const left = slots() - G.towers.length;
+    s.innerHTML =
+      '<div class="kinds">' + Object.entries(C.towers).map(([k, T]) => '<button class="btn' + (G.kind === k ? ' on' : '') + '" data-k="' + k + '">' + (k === 'tri' ? '▲' : '■') + ' ' + T.nm + '<span class="muted small">' + T.note + '</span></button>').join('') + '</div>' +
+      '<div class="pair"><span>(</span><button data-f="0" class="' + (G.fld === 0 ? 'on' : '') + '">' + (G.xy[0].replace('-', MINUS) || '<span class="muted">x</span>') + '</button><span>,</span><button data-f="1" class="' + (G.fld === 1 ? 'on' : '') + '">' + (G.xy[1].replace('-', MINUS) || '<span class="muted">y</span>') + '</button><span>)</span></div>' +
+      '<div class="fb ' + (G.fbc || '') + '">' + (G.msg || (O.place === 'tap' ? 'Tap the grid, or type the coordinates.' : 'Type the coordinates of a tower.')) + '</div>' +
+      '<div class="pad">' + [1, 2, 3, 4, 5].map(n => '<button data-n="' + n + '">' + n + '</button>').join('') + '<button data-n="back" aria-label="Delete">⌫</button>' +
+      [6, 7, 8, 9, 0].map(n => '<button data-n="' + n + '">' + n + '</button>').join('') + '<button data-n="neg" aria-label="Negative">' + MINUS + '</button>' +
+      '<button class="go" data-n="place"' + (left > 0 ? '' : ' disabled') + '>Place (' + left + ' left)</button><button class="go start" id="go">Start wave ▶</button></div>' +
+      '<div class="chips">' + G.towers.map((t, i) => '<span class="chip">' + (t.k === 'tri' ? '▲' : '■') + ' ' + pt(t.x, t.y) + '<button data-rm="' + i + '" aria-label="Remove">✕</button></span>').join('') + '</div>' +
+      '';
+    G.msg = ''; G.fbt = '';
+    s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { G.kind = b.dataset.k; paintSide(); });
+    s.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { G.fld = +b.dataset.f; paintSide(); });
+    s.querySelectorAll('[data-n]').forEach(b => b.onclick = () => key(b.dataset.n));
+    s.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { G.towers.splice(+b.dataset.rm, 1); paintSide(); });
+    $('#go').onclick = () => { if (!G.towers.length && !confirm('No towers yet. Start anyway?')) return; startWave(); };
+  } else {
+    const L = lvFor(G.wave);
+    s.innerHTML =
+      '<div class="energy"><span class="stat">⚡ <span id="en">' + G.energy + '</span></span><div class="bar"><i></i></div>' +
+      '<div class="tier"><button class="btn' + (G.tier === 'easy' ? ' on' : '') + '" data-t="easy">Easy +' + C.easyGain + '</button><button class="btn' + (G.tier === 'hard' ? ' on' : '') + '" data-t="hard">Hard +' + C.hardGain + '</button></div></div>' +
+      '<div class="q">' + (G.q ? '<span>' + G.q[0].replace('?', '□') + (G.q[0].includes('?') ? '' : ' =') + '</span><span class="ans">' + (G.lock ? '…' : G.ans || '&nbsp;') + '</span>' : '<span class="muted">Wave held</span>') + '</div>' +
+      '<div class="fb ' + (G.fbc || '') + '">' + (G.fbt || 'Answer facts for energy. Towers fire only with energy.') + '</div>' +
+      '<div class="pad">' + [1, 2, 3, 4, 5].map(n => '<button data-n="' + n + '">' + n + '</button>').join('') + '<button data-n="back" aria-label="Delete">⌫</button>' +
+      [6, 7, 8, 9, 0].map(n => '<button data-n="' + n + '">' + n + '</button>').join('') + '<button data-n="ok" aria-label="Enter">✓</button></div>' +
+      '<p class="small muted center" style="margin-top:6px">Easy: ' + LV[L.easy].nm + '. Hard: ' + LV[L.hard].nm + '.</p>';
+    s.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (G.tier !== b.dataset.t) { G.tier = b.dataset.t; if (!G.lock) newQ(); paintSide(); } });
+    s.querySelectorAll('[data-n]').forEach(b => b.onclick = () => key(b.dataset.n));
+    paintEnergy();
+  }
+}
+function key(n) {
+  if (scr !== 'play' || !G) return;
+  if (G.phase === 'build') {
+    if (n === 'neg' && G.auto && G.fld === 1 && G.xy[1] === '' && G.xy[0] !== '0' && !G.xy[0].startsWith('-')) { // a minus straight after x goes on x
+      G.xy[0] = '-' + G.xy[0]; G.auto = false; paintSide(); return;
+    }
+    G.auto = false;
+    let v = G.xy[G.fld];
+    if (n === 'back') { if (v === '' && G.fld === 1) G.fld = 0; else G.xy[G.fld] = v.slice(0, -1); }
+    else if (n === 'neg') { G.xy[G.fld] = v.startsWith('-') ? v.slice(1) : '-' + v; }
+    else if (n === 'next') G.fld = 1 - G.fld;
+    else if (n === 'place') return place();
+    else if (/^\d$/.test(n)) {
+      const nv = (v === '0' ? '' : v === '-0' ? '-' : v) + n;
+      if (Math.abs(+nv) <= O.grid) G.xy[G.fld] = nv; else G.xy[G.fld] = (v.startsWith('-') ? '-' : '') + n;
+      // one digit is enough when the grid stops at 9 or less: move on to y
+      const a = Math.abs(+G.xy[0]);
+      if (G.fld === 0 && (a * 10 > O.grid || a === 0)) { G.fld = 1; G.auto = true; paintSide(); return; }
+    }
+    paintSide();
+  } else {
+    if (G.lock || !G.q) return;
+    if (n === 'back') G.ans = G.ans.slice(0, -1);
+    else if (n === 'ok') return answer();
+    else if (/^\d$/.test(n) && G.ans.length < 4) {
+      G.ans += n;
+      if (G.ans.length >= String(G.q[1]).length && +G.ans === G.q[1]) return answer(); // right answers go in by themselves
+    }
+    paintSide();
+  }
+}
+function place() {
+  const g = ghost();
+  if (!g) { setFb('Type both coordinates, between ' + MINUS + O.grid + ' and ' + O.grid + '.', 'warn'); return; }
+  if (G.towers.length >= slots()) { setFb('No towers left to place this wave.', 'warn'); return; }
+  if (G.towers.some(t => t.x === g.x && t.y === g.y)) { setFb('There is already a tower at ' + pt(g.x, g.y) + '.', 'warn'); return; }
+  if (onPath([g.x, g.y])) { G.msg = pt(g.x, g.y) + ' is on the path. Towers go beside it.'; G.fbc = 'warn'; paintSide(); return; }
+  G.towers.push({k: G.kind, x: g.x, y: g.y, kick: 1});
+  G.xy = ['', '']; G.fld = 0; G.msg = 'Tower at ' + pt(g.x, g.y) + '.'; G.fbc = 'ok';
+  paintSide();
+}
+function tapBoard(e) {
+  if (scr !== 'play' || G.phase !== 'build') return;
+  if (O.place !== 'tap') { setFb('Type the coordinates (tapping is off in the options).', 'warn'); return; }
+  const r = cv.getBoundingClientRect(), u = unit();
+  const x = Math.round((e.clientX - r.left - M) / u - O.grid), y = Math.round(O.grid - (e.clientY - r.top - M) / u);
+  if (Math.abs(x) > O.grid || Math.abs(y) > O.grid) return;
+  G.xy = ['' + x, '' + y]; G.fld = 0; paintSide();
+}
+addEventListener('keydown', e => {
+  if (scr !== 'play' || !G || e.metaKey || e.ctrlKey) return;
+  const k = e.key;
+  if (/^\d$/.test(k)) key(k);
+  else if (k === 'Backspace') key('back');
+  else if (k === 'Enter') key(G.phase === 'build' ? 'place' : 'ok');
+  else if (k === '-' && G.phase === 'build') key('neg');
+  else if ((k === ',' || k === 'Tab') && G.phase === 'build') { e.preventDefault(); key('next'); }
+  else if (k === ' ' && G.phase === 'wave') { e.preventDefault(); G.paused = !G.paused; paintHud(); }
+  else return;
+  e.preventDefault();
+});
+
+function fit() {
+  if (!cv) return;
+  const wide = innerWidth >= 820 && innerWidth > innerHeight;
+  const avail = Math.min(innerWidth - 24, 1076);
+  let size;
+  if (wide) size = Math.min(innerHeight - 90, avail - 380);
+  else size = Math.min(avail, 620, innerHeight - 300);
+  size = Math.max(260, Math.floor(size));
+  if (size > avail) size = Math.floor(avail);
+  S = size; DPR = Math.min(3, devicePixelRatio || 1);
+  cv.width = S * DPR; cv.height = S * DPR; cv.style.width = S + 'px'; cv.style.height = S + 'px';
+  draw();
+}
+addEventListener('resize', () => { readCols(); fit(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { readCols(); });
+
+function renderStart() {
+  cv = null; paintHud();
+  const opt = (lab, k, ch, hint) => '<div class="opt"><div class="lab">' + lab + '</div><div class="ch">' +
+    ch.map(([v, t]) => '<button class="btn' + (String(O[k]) === String(v) ? ' on' : '') + '" data-o="' + k + '" data-v="' + v + '">' + t + '</button>').join('') +
+    (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div></div>';
+  $('#app').innerHTML =
+    '<h1>Line Defence <span class="chip">prototype</span></h1>' +
+    '<p>Waves of shapes march along straight lines to your base. Before each wave, place towers by typing their coordinates (no clock). During the wave, answer quick facts: towers only fire while you have energy.</p>' +
+    '<div class="card"><h2>Try these options</h2>' +
+    '<div class="opt"><div class="lab">Paths</div><div class="ch">' + PATHS.map(([k, t, ex]) => '<button class="btn' + (O.paths.includes(k) ? ' on' : '') + '" data-p="' + k + '" title="' + ex + '">' + t + '</button>').join('') +
+    '<div class="hint">Pick any mix: each wave takes one at random. ' + PATHS.filter(p => O.paths.includes(p[0])).map(p => p[1] + ': ' + p[2]).join('. ') + '.</div></div></div>' +
+    opt('Entries', 'ends', [['both', 'Both ends of each line'], ['one', 'One end']]) +
+    opt('Movement', 'move', [['hop', 'Hop point to point'], ['glide', 'Glide']], 'Hop: like a chess piece, from one grid point on the line to the next.') +
+    opt('Speed', 'speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]) +
+    opt('Path before the wave', 'show', [['yes', 'Drawn'], ['no', 'Equation only']], 'Equation only: you work out where the line runs; it shows when the wave starts.') +
+    opt('Placing towers', 'place', [['type', 'Type coordinates'], ['tap', 'Type or tap']]) +
+    opt('Grid', 'grid', [[5, '−5 to 5'], [6, '−6 to 6'], [8, '−8 to 8']]) +
+    opt('Facts start at', 'factStart', LV.map((l, i) => [i, 'Level ' + i]), 'Level ' + O.factStart + ': ' + LV[O.factStart].nm + '. Easy cards come from the level below.') +
+    opt('Facts get harder', 'grow', [['yes', 'One level each wave'], ['no', 'Stay the same']]) +
+    opt('Waves', 'waves', [[5, '5'], [8, '8'], [0, 'Endless']]) +
+    '</div><div class="row"><button class="btn pri" id="play">Play ▶</button><button class="btn" id="reset">Reset options</button><span class="sp"></span>' +
+    (store.best ? '<span class="muted small">Best: ' + store.best + '</span>' : '') + '</div>' +
+    '<p class="small muted">Prototype for Mr Sawyer to try: everything is plain shapes for now. Nothing goes in the Maths Games record yet.</p>';
+  document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const k = b.dataset.o, v = b.dataset.v; O[k] = typeof DEF[k] === 'number' ? +v : v; save(); renderStart(); });
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = b.dataset.p, i = O.paths.indexOf(k); if (i >= 0) { if (O.paths.length > 1) O.paths.splice(i, 1); } else O.paths.push(k); save(); renderStart(); });
+  $('#play').onclick = () => { scr = 'play'; $('#app').innerHTML = ''; readCols(); newGame(); };
+  $('#reset').onclick = () => { Object.assign(O, JSON.parse(JSON.stringify(DEF))); save(); renderStart(); };
+}
+function endGame(won) {
+  const st = G.stats, held = won ? G.wave : G.wave - 1;
+  const line = held + ' wave' + (held === 1 ? '' : 's') + ' held';
+  if (!store.bestN || held > store.bestN) { store.bestN = held; store.best = line; save(); }
+  G.won = won; G.held = held; scr = 'end'; render();
+}
+function renderEnd() {
+  const st = G.stats;
+  paintHud();
+  $('#app').innerHTML = '<div class="card center"><p class="big">' + (G.won ? 'The base held! ' : 'The base fell on wave ' + G.wave + '.') + '</p>' +
+    '<p>' + G.held + ' wave' + (G.held === 1 ? '' : 's') + ' held. Facts: ' + st.right + ' right out of ' + st.tried + ' (' + st.easy + ' easy, ' + st.hard + ' hard). Shapes stopped: ' + st.kills + '.</p>' +
+    '<div class="row" style="justify-content:center"><button class="btn pri" id="again">Play again</button><button class="btn" id="opts">Options</button></div></div>';
+  $('#again').onclick = () => { scr = 'play'; $('#app').innerHTML = ''; newGame(); };
+  $('#opts').onclick = () => { scr = 'start'; G = null; render(); };
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.phase === 'wave' && scr === 'play') { G.paused = true; paintHud(); } });
+readCols();
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
