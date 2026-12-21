@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Star Tracks: pick a version</title>
+<!-- Star Tracks, two versions to try. Copies of games/stars/ on the Duet branch, with the back link changed. -->
+<style>
+:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77}
+@media (prefers-color-scheme:dark){:root{--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.muted{color:var(--muted)}.small{font-size:14px}
+a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;color:inherit;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:var(--accent)}
+a.card b{font-size:19px;color:var(--accent)}
+footer{margin-top:30px}
+footer a{color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<p class="small"><a href="../" style="color:inherit">← Games to try out</a></p>
+<h1>Star Tracks</h1>
+<p class="muted">Each star makes ships. Send them to take every star. Two versions to compare:</p>
+
+<a class="card" href="tracks/"><b>Tracks version →</b><br>Stars on a grid, joined by lines. Ships can only fly along the lines, one star to the next. Ticks once a second at speed 1, with speeds 1, 2 and 3. Five levels, from grey stars only to two rivals.</a>
+
+<a class="card" href="streams/"><b>Streams version →</b><br>Ships fly straight to any star. Four levels with up to three rivals, plus a new map each day.</a>
+
+</main>
+</body>
+</html>
