@@ -1,0 +1,26 @@
+# Star games (Duet's folder)
+
+Duet's working folder for Matt's star strategy games, inspired by Little Stars for Little Wars (an old Flash game). Matt allowed Duet to make this one folder and note what it is working on (main chat, 21 Dec 2026). It lives only on the branch `duet/star-streams`: it is not on the live site, and no student page links to it. Nothing here is merged to `main` until Matt says so.
+
+Owner: the star-game channel in Duet. Other chats read this folder but don't edit it.
+
+## What's here
+
+| Path | What it is | State |
+| --- | --- | --- |
+| `index.html` | **Star Streams**: free movement, stars anywhere, ¼ ½ ¾ All shares, streams, 4 levels plus a daily map, up to 3 rivals | First draft 21 Dec. A star now lets go after it sends (21 Dec) |
+| `tracks/index.html` | **Star Tracks** (working name): stars on a grid joined by tracks, ships only travel along tracks, "ships+rate" labels, 1 tick a second at speed 1, speeds 1 2 3, 5 levels (welcome, Red, choke point, Blue joins, three-way) | First draft 21 Dec |
+
+Saved progress: `mathsStars.v1` (Star Streams) and `mathsStarTracks.v1` (Star Tracks). Both add a line to the Maths Games record (`mathsGames.v1`), ids `stars` and `tracks`.
+
+## Working on now
+
+- Matt picks a name for Star Tracks (ideas: Star Tracks, Prime Directive, Rate Expectations, The Graph Strikes Back, Lattice Wars).
+- Matt picks rules for the rivals. Built so far: Red is aggressive (attacks any joined star it can beat, likes yours best); Blue is greedy (takes grey stars first, keeps a guard facing rivals). Idea not built: a defensive rival that only attacks with twice the ships.
+- Matt's idea to keep both games: free jumps between planets, tracks between stars.
+- Later: a maths layer once the play feels right.
+
+## Log
+
+- 21 Dec 2026: Star Streams first draft (main chat's Little Stars thread).
+- 21 Dec 2026: star-game channel took the folder over. Star Streams: a star lets go after it sends or sets a stream. Star Tracks first draft. Tested only in simulation (rival-against-rival runs and a scripted page test); layout and pace need Matt's eye on a phone and an iPad.

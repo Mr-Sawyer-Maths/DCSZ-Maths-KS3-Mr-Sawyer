@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Star Tracks</title>
+<meta name="claude:search" content="A small space strategy game for school maths students. Stars sit on a grid, joined by tracks; each star shows its ships and how many it makes a second. Send a share of a star's ships along a track, or set a standing stream, and capture every star to win. Levels go from neutral stars only to two rivals.">
+<style>
+:root{--bg:#050805;--panel:#0b120b;--ink:#d8f5cf;--muted:#8fb487;--line:#2f6b26;--glow:#7dff4f;--grid:#173317;
+--you:#7dff4f;--neutral:#e4e6e2;--red:#ff4a3d;--blue:#4fb4ff;--track:#e9ecea;
+--font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+main{max-width:980px;margin:0 auto;padding:8px 12px 40px}
+h1{font-size:26px;margin:6px 0 4px;color:var(--glow)}h2{font-size:19px;margin:4px 0 8px;color:var(--glow)}
+p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.btn{color:var(--ink);border:2px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.pri{background:var(--glow);border-color:var(--glow);color:#041004;font-weight:700}
+.btn.on{border-color:var(--glow);color:var(--glow);font-weight:700;box-shadow:inset 0 0 0 1px var(--glow)}
+.btn:disabled{opacity:.4;cursor:default}
+.homelink{display:inline-block;margin:4px 12px 2px 0;color:var(--muted);font-size:14px;text-decoration:none}
+.lv{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.lv:first-of-type{border-top:0}.lv b{display:block}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0}
+.legend{font-weight:600;font-size:15px}
+.legend span{white-space:nowrap;margin-right:10px}
+.stage{position:relative}
+#cv{display:block;touch-action:none;border:2px solid var(--glow);border-radius:4px;background:#000;margin:0 auto;-webkit-user-select:none;user-select:none}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,460px);background:#000;border:2px solid var(--glow);border-radius:4px;padding:12px 14px;color:var(--glow)}
+.msg b{display:block;font-size:18px}
+.msg p{color:var(--ink)}
+.hint{font-size:15px;color:var(--muted);margin:4px 0;min-height:22px}
+.grp{display:inline-flex;gap:4px;align-items:center}
+.grp .lab{font-size:14px;color:var(--muted);margin-right:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* Star Tracks (Duet build, 21 Dec 2026). Working name; Matt may rename it. A sibling of Star Streams in games/stars/.
+   Stars sit on a grid and are joined by tracks (dashed lines). Ships only travel along tracks, one hop at a time.
+   Each star shows "ships+rate": the rate is ships made a second at speed 1. Neutral (grey) stars never grow.
+   Tap your star then a star joined to it to send a share; drag from your star to a joined star (or use Stream) to set
+   a standing stream, which passes on everything the star holds once a second. Capture every star to win.
+   Saved data: mathsStarTracks.v1 = {v, best: {levelId: secs}, won: {levelId: true}}. Each finished or stopped go adds
+   an entry to the Maths Games record (mathsGames.v1 -> log) with id 'tracks'. Every number to tune is in C. */
+const C = {
+  W: 1200, H: 900,      // the map, world units; the grid cell is 75 (16 by 12 cells)
+  cell: 75,
+  speed: 170,           // ships fly this many world units a game second
+  cap: 99,              // a star stops making ships at this many
+  maxSpeed: 3           // speeds 1, 2, 3 = 1, 2, 3 ticks a second
+};
+const FN = ['You', 'Red', 'Blue'];
+const MARK = ['●', '▲', '■'];
+/* Each star: [grid x, grid y, owner (-1 grey, 0 you, 1 red, 2 blue), ships, rate]. Tracks join star indexes.
+   ai: the rule each rival follows (see think). think: a rival makes its moves every this many ticks. */
+const LEVELS = [
+  {id: 't0', name: 'Welcome', sub: 'Grey stars only', title: 'Lvl 0: Welcome!',
+   intro: 'Grey stars are neutral. Tap your green star, then a star joined to it by a line, to send ships. Take every star.',
+   stars: [[4, 4, 0, 8, 2], [9, 2, -1, 5, 1], [6, 8, -1, 5, 1], [12, 7, -1, 12, 1]],
+   tracks: [[0, 2], [2, 1], [1, 3]], ai: {}, think: 3},
+  {id: 't1', name: 'Red', sub: 'One rival, 4 stars', title: 'Lvl 1: Red.',
+   intro: "Meet Red. Red is aggressive! It goes for your stars whenever it can win the fight.",
+   stars: [[3, 6, 0, 4, 2], [13, 6, 1, 4, 2], [8, 2, -1, 14, 1], [8, 10, -1, 7, 1]],
+   tracks: [[0, 2], [0, 3], [2, 3], [2, 1], [3, 1]], ai: {1: 'aggressive'}, think: 3},
+  {id: 't2', name: 'Choke point', sub: 'One rival, 8 stars', title: 'Lvl 2: Choke point.',
+   intro: 'The big star in the middle makes 3 ships a second. The long way round the top is slow but safe.',
+   stars: [[2, 6, 0, 5, 2], [14, 6, 1, 5, 2], [5, 3, -1, 4, 1], [5, 9, -1, 4, 1], [8, 6, -1, 16, 3],
+           [11, 3, -1, 4, 1], [11, 9, -1, 4, 1], [8, 1, -1, 8, 2]],
+   tracks: [[0, 2], [0, 3], [2, 4], [3, 4], [4, 5], [4, 6], [5, 1], [6, 1], [2, 7], [7, 5], [3, 6]],
+   ai: {1: 'aggressive'}, think: 3},
+  {id: 't3', name: 'Blue joins', sub: 'Two rivals, 8 stars', title: 'Lvl 3: Blue.',
+   intro: 'Meet Blue. Blue is greedy: it grabs grey stars first. Red and Blue fight each other too.',
+   stars: [[2, 10, 0, 9, 2], [8, 1, 1, 5, 2], [14, 10, 2, 5, 2], [8, 6, -1, 12, 2], [5, 5, -1, 5, 1],
+           [11, 5, -1, 5, 1], [8, 10, -1, 6, 1], [2, 4, -1, 4, 2]],
+   tracks: [[0, 4], [0, 6], [1, 4], [1, 5], [2, 5], [2, 6], [3, 4], [3, 5], [3, 6], [0, 7], [7, 4]],
+   ai: {1: 'aggressive', 2: 'greedy'}, think: 4},
+  {id: 't4', name: 'Three-way', sub: 'Two rivals, 10 stars', title: 'Lvl 4: Three-way.',
+   intro: 'Red and Blue start close to each other. Let them fight, and be ready for whoever wins.',
+   stars: [[2, 6, 0, 10, 2], [14, 2, 1, 6, 2], [14, 10, 2, 6, 2], [5, 3, -1, 5, 1], [5, 9, -1, 5, 1],
+           [8, 6, -1, 18, 3], [9, 1, -1, 6, 1], [9, 11, -1, 6, 1], [11, 6, -1, 8, 1], [14, 6, -1, 8, 2]],
+   tracks: [[0, 3], [0, 4], [3, 5], [4, 5], [3, 6], [6, 1], [4, 7], [7, 2], [5, 8], [8, 9], [9, 1], [9, 2], [6, 8], [7, 8]],
+   ai: {1: 'aggressive', 2: 'greedy'}, think: 3}
+];
+
+/* ---------- engine (no page code below this line until "end of the engine") ---------- */
+const rad = s => 26 + s.rate * 9;
+function newGame(lv) {
+  const stars = lv.stars.map(([gx, gy, owner, n, rate]) => ({x: gx * C.cell, y: gy * C.cell, owner, n, rate, stream: -1}));
+  const nb = stars.map(() => []);
+  for (const [a, b] of lv.tracks) { nb[a].push(b); nb[b].push(a); }
+  const owners = new Set(lv.stars.map(s => s[2]).filter(o => o > 0));
+  return {lv, stars, nb, fleets: [], t: 0, acc: 0, ticks: 0, over: null, rivals: [...owners]};
+}
+const linked = (g, a, b) => g.nb[a].includes(b);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function launch(g, from, to, n) {
+  const a = g.stars[from];
+  if (!a || !linked(g, from, to)) return 0;
+  n = Math.min(Math.floor(n), Math.floor(a.n)); if (n < 1) return 0;
+  a.n -= n;
+  g.fleets.push({owner: a.owner, n, from, to, d: 0, len: dist(a, g.stars[to])});
+  return n;
+}
+const shareOf = (n, share) => share >= 1 ? Math.floor(n) : Math.max(1, Math.floor(n * share));
+function sendShare(g, from, to, share) { const a = g.stars[from]; return a ? launch(g, from, to, shareOf(a.n, share)) : 0; }
+function setStream(g, from, to) { const a = g.stars[from]; if (a) a.stream = (to === from || !linked(g, from, to)) ? -1 : to; }
+function tick(g) {
+  g.ticks++;
+  for (const s of g.stars) if (s.owner >= 0 && s.n < C.cap) s.n = Math.min(C.cap, s.n + s.rate);
+  g.stars.forEach((s, i) => { if (s.owner >= 0 && s.stream >= 0) launch(g, i, s.stream, s.n); });
+  for (const f of g.rivals) if ((g.ticks + f) % g.lv.think === 0) think(g, f);
+}
+function step(g, dt) {                     // dt in game seconds
+  if (g.over) return;
+  g.t += dt; g.acc += dt;
+  while (g.acc >= 1) { g.acc -= 1; tick(g); }
+  for (const f of g.fleets) {
+    f.d += C.speed * dt;
+    if (f.d >= f.len) { arrive(g, f, g.stars[f.to]); f.done = true; }
+  }
+  g.fleets = g.fleets.filter(f => !f.done);
+  const alive = o => g.stars.some(s => s.owner === o) || g.fleets.some(x => x.owner === o);
+  if (!alive(0)) g.over = 'lost';
+  else if (g.stars.every(s => s.owner === 0)) g.over = 'won';
+}
+function arrive(g, f, b) {
+  if (b.owner === f.owner) { b.n += f.n; return; }
+  b.n -= f.n;
+  if (b.n < 0) { b.owner = f.owner; b.n = -b.n; b.stream = -1; }
+}
+/* Rival rules. 'aggressive' (Red): attacks any joined star it can beat, and likes your stars best.
+   'greedy' (Blue): grabs grey stars first and keeps a guard on stars that face a rival.
+   Both pass ships from safe back stars toward the front, one hop at a time. */
+function think(g, f) {
+  const style = g.lv.ai[f] || 'aggressive', S = g.stars;
+  const front = S.map(() => Infinity), q = [];
+  S.forEach((s, i) => { if (s.owner !== f) { front[i] = 0; q.push(i); } });
+  while (q.length) { const i = q.shift(); for (const j of g.nb[i]) if (front[j] > front[i] + 1) { front[j] = front[i] + 1; q.push(j); } }
+  const pending = j => g.fleets.reduce((a, x) => a + (x.to === j ? (x.owner === f ? x.n : 0) : 0), 0);
+  S.forEach((s, i) => {
+    if (s.owner !== f || s.n < 2) return;
+    const hostile = g.nb[i].filter(j => S[j].owner >= 0 && S[j].owner !== f).reduce((a, j) => a + S[j].n, 0);
+    const keep = style === 'greedy' ? Math.ceil(hostile * 0.6) : 0;
+    const avail = Math.floor(s.n) - keep;
+    let best = null;
+    for (const j of g.nb[i]) {
+      const t = S[j]; if (t.owner === f) continue;
+      const secs = dist(s, t) / C.speed, grow = t.owner >= 0 ? t.rate * Math.ceil(secs) : 0;
+      const need = Math.floor(t.n + grow - pending(j)) + 1;
+      if (need <= 0 || need > avail) continue;
+      const pull = style === 'greedy' ? (t.owner < 0 ? 3 : 1) : (t.owner === 0 ? 3 : t.owner > 0 ? 1.5 : 1);
+      const score = pull * (t.rate + 1) / need;
+      if (!best || score > best.score) best = {score, j, need};
+    }
+    if (best) { launch(g, i, best.j, Math.min(avail, best.need + (style === 'aggressive' ? 2 : 1))); return; }
+    if (front[i] > 1 && s.n >= 4) {           // a safe back star: pass ships one hop toward the front
+      const next = g.nb[i].filter(j => front[j] === front[i] - 1 && S[j].owner === f).sort((a, b) => S[a].n - S[b].n)[0];
+      if (next !== undefined) launch(g, i, next, s.n);
+    }
+  });
+}
+const held = (g, o) => g.stars.filter(s => s.owner === o).length;
+/* ---------- end of the engine ---------- */
+
+if (typeof window !== 'undefined') {
+const KEY = 'mathsStarTracks.v1', GKEY = 'mathsGames.v1';
+let SV; try { SV = Object.assign({v: 1, best: {}, won: {}}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { SV = {v: 1, best: {}, won: {}}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function addRec(e) {
+  let R; try { R = JSON.parse(localStorage.getItem(GKEY) || 'null'); } catch (x) { R = null; }
+  if (!R || typeof R !== 'object') R = {v: 1, log: []};
+  if (!Array.isArray(R.log)) R.log = [];
+  R.log.push(Object.assign({t: Date.now(), d: today()}, e)); if (R.log.length > 400) R.log = R.log.slice(-400);
+  try { localStorage.setItem(GKEY, JSON.stringify(R)); } catch (x) {}
+}
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL = {};
+const col = o => COL[o] || (COL[o] = css(o < 0 ? '--neutral' : ['--you', '--red', '--blue'][o]));
+const app = document.getElementById('app');
+
+let G = null, LI = 0, sel = -1, share = 0.5, streamMode = false, speed = 1, paused = true, last = 0, raf = 0, logged = false;
+let view = {k: 1, tr: false}, drag = null, note = '', noteAt = 0;
+
+function menu() {
+  cancelAnimationFrame(raf); G = null;
+  app.innerHTML = `<a class="homelink" href="../../">← Maths Games</a>
+  <h1>Star Tracks</h1>
+  <p>Every star shows two numbers: its ships, then how many ships it makes each second. Ships can only fly along the lines between stars. Take every star to win.</p>
+  <div class="card"><h2>How to play</h2>
+  <p>1. Pick how much to send: ¼, ½, ¾ or all of a star's ships.</p>
+  <p>2. Tap one of your green stars, then a star joined to it. Your star lets go once the ships leave.</p>
+  <p>3. More ships than a star holds takes it. Grey stars never grow; coloured ones do.</p>
+  <p>4. To set up a <b>stream</b>, drag from your star to a joined star, or tap <b>Stream</b> first. A streaming star passes on all its ships every second, so a chain of streams moves ships across the map. Tap the star and <b>Stop stream</b> to end it.</p></div>
+  <div class="card">${LEVELS.map((l, i) => `<div class="lv"><div class="sp"><b>${i}. ${l.name}${SV.won[l.id] ? ' ✓' : ''}</b>
+  <span class="muted small">${l.sub}${SV.best[l.id] ? ' · best ' + mmss(SV.best[l.id]) : ''}</span></div>
+  <button class="btn pri" data-lv="${i}">Play</button></div>`).join('')}</div>`;
+  app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => start(+b.dataset.lv));
+}
+
+function start(i) {
+  LI = i; const lv = LEVELS[i];
+  G = newGame(lv); sel = -1; streamMode = false; paused = true; logged = false; drag = null; note = '';
+  app.innerHTML = `<div class="bar"><button class="btn" id="quit" aria-label="Back to the levels">✕</button>
+  <span class="legend sp" id="legend"></span><span id="clock" class="muted"></span></div>
+  <div class="bar"><span class="grp"><span class="lab">Speed</span>${[1, 2, 3].map(v => `<button class="btn" data-sp="${v}">${v}</button>`).join('')}</span>
+  <span class="sp"></span><button class="btn" id="pause">Pause</button><button class="btn" id="restart">Restart</button></div>
+  <div class="stage"><canvas id="cv"></canvas><div class="msg" id="msg"><b>${lv.title}</b><p>${lv.intro}</p>
+  <button class="btn pri" id="go">Start</button></div></div>
+  <div class="bar" id="orders"><span class="grp"><span class="lab">Send</span>${[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, 'All']].map(([v, t]) => `<button class="btn" data-sh="${v}">${t}</button>`).join('')}</span>
+  <button class="btn" id="stream">Stream</button><button class="btn" id="stop" hidden>Stop stream</button></div>
+  <p class="hint" id="hint"></p>`;
+  const $ = id => document.getElementById(id);
+  $('quit').onclick = () => { if (G && !G.over && G.t > 3) logGo(false, 'Stopped early'); menu(); };
+  $('restart').onclick = () => { if (G && !G.over && G.t > 3) logGo(false, 'Restarted'); start(LI); };
+  $('pause').onclick = togglePause;
+  $('go').onclick = () => { $('msg').hidden = true; paused = false; last = performance.now(); bars(); };
+  app.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; bars(); });
+  app.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { share = +b.dataset.sh; streamMode = false; bars(); });
+  $('stream').onclick = () => { streamMode = !streamMode; bars(); };
+  $('stop').onclick = () => { if (sel >= 0) setStream(G, sel, sel); sel = -1; say('Stream stopped. The star banks its ships again.'); bars(); };
+  const cv = $('cv');
+  cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { drag = null; });
+  fit(); bars(); last = performance.now(); loop(last);
+}
+function togglePause() {
+  if (!G || G.over) return;
+  const m = document.getElementById('msg'); if (m && !m.hidden) { m.hidden = true; paused = false; bars(); return; }
+  paused = !paused; bars();
+}
+function bars() {
+  if (!G) return;
+  app.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', +b.dataset.sp === speed));
+  app.querySelectorAll('[data-sh]').forEach(b => b.classList.toggle('on', !streamMode && +b.dataset.sh === share));
+  const st = document.getElementById('stream'), stop = document.getElementById('stop'), p = document.getElementById('pause');
+  if (st) st.classList.toggle('on', streamMode);
+  if (stop) stop.hidden = !(sel >= 0 && G.stars[sel].owner === 0 && G.stars[sel].stream >= 0);
+  if (p) p.textContent = paused ? 'Play' : 'Pause';
+  hint();
+}
+function hint() {
+  const h = document.getElementById('hint'); if (!h || !G) return;
+  if (G.over) { h.textContent = ''; return; }
+  if (note && performance.now() - noteAt < 2500) { h.textContent = note; return; }
+  const name = {0.25: '¼', 0.5: '½', 0.75: '¾', 1: 'all'}[share];
+  h.textContent = sel < 0 ? (streamMode ? 'Stream: tap your star, then the joined star to stream to.' : `Tap one of your green stars to send ${name} of its ships.`)
+    : streamMode ? 'Now tap a joined star to stream to it.' : `Now tap a joined star to send ${name} (${shareOf(G.stars[sel].n, share)} ships). Tap empty space to let go.`;
+}
+const say = t => { note = t; noteAt = performance.now(); hint(); };
+
+/* the map is drawn sideways (x and y swapped) when the screen is taller than it is wide */
+function fit() {
+  const cv = document.getElementById('cv'); if (!cv) return;
+  const tr = window.innerHeight > window.innerWidth * 1.1;
+  const ww = tr ? C.H : C.W, wh = tr ? C.W : C.H;
+  const availW = Math.min(app.clientWidth - 28, 960), availH = Math.max(260, window.innerHeight - 250);
+  const k = Math.min(availW / ww, availH / wh);
+  const w = Math.floor(ww * k), h = Math.floor(wh * k);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  view = {k: k * dpr, kc: k, tr};
+}
+window.addEventListener('resize', fit);
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over) { paused = true; bars(); } });
+document.addEventListener('keydown', e => { if (e.code === 'Space' && G) { e.preventDefault(); togglePause(); } });
+
+const P = s => view.tr ? [s.y, s.x] : [s.x, s.y];   // world point -> drawn point (world units)
+function hitAt(ev) {
+  const cv = document.getElementById('cv'), r = cv.getBoundingClientRect();
+  let x = (ev.clientX - r.left) / view.kc, y = (ev.clientY - r.top) / view.kc;
+  if (view.tr) [x, y] = [y, x];
+  let hit = -1, bd = 1e9;
+  G.stars.forEach((s, i) => { const d = Math.hypot(s.x - x, s.y - y); if (d < rad(s) + 34 && d < bd) { bd = d; hit = i; } });
+  return {hit, x, y};
+}
+function down(ev) {
+  if (!G || G.over) return;
+  const {hit, x, y} = hitAt(ev);
+  ev.target.setPointerCapture && ev.target.setPointerCapture(ev.pointerId);
+  drag = {from: hit, x0: x, y0: y, x, y, moved: false};
+}
+function move(ev) {
+  if (!drag) return;
+  const {x, y} = hitAt(ev); drag.x = x; drag.y = y;
+  if (Math.hypot(x - drag.x0, y - drag.y0) > 40) drag.moved = true;
+}
+function up(ev) {
+  if (!drag || !G || G.over) { drag = null; return; }
+  const d = drag; drag = null;
+  const {hit} = hitAt(ev);
+  note = '';
+  if (d.moved && d.from >= 0 && G.stars[d.from].owner === 0) {        // a drag from your star sets a stream
+    if (hit >= 0 && hit !== d.from && linked(G, d.from, hit)) { setStream(G, d.from, hit); sel = -1; streamMode = false; say('Stream set. Tap the star and Stop stream to end it.'); }
+    else if (hit === d.from) { setStream(G, d.from, d.from); sel = -1; }
+    else say('Streams can only run along a line to a joined star.');
+    bars(); return;
+  }
+  tap(hit);
+}
+function tap(hit) {
+  note = '';
+  if (hit < 0) { sel = -1; bars(); return; }
+  const s = G.stars[hit];
+  if (sel >= 0 && hit !== sel) {
+    if (linked(G, sel, hit)) {
+      if (streamMode) { setStream(G, sel, hit); streamMode = false; say('Stream set. Tap the star and Stop stream to end it.'); }
+      else if (!sendShare(G, sel, hit, share)) say('That star has no ships to send yet.');
+      sel = -1; bars(); return;                                          // the star lets go after an order
+    }
+    if (s.owner === 0) { sel = hit; bars(); return; }
+    say('Ships can only fly along a line. Pick a star joined to yours.'); return;
+  }
+  sel = (s.owner === 0 && hit !== sel) ? hit : -1;
+  if (s.owner !== 0 && sel < 0 && hit >= 0) say(s.owner < 0 ? 'Grey stars are neutral. Send ships from a joined green star to take it.' : `That's ${FN[s.owner]}'s star.`);
+  bars();
+}
+function logGo(ok, res) {
+  if (logged) return; logged = true;
+  addRec({id: 'tracks', nm: 'Star Tracks: ' + G.lv.name, ok, res, secs: Math.round(G.t), sc: held(G, 0), n: G.stars.length});
+}
+function finish() {
+  const won = G.over === 'won', k = G.lv.id, secs = Math.round(G.t);
+  if (won) { SV.won[k] = true; if (!SV.best[k] || secs < SV.best[k]) SV.best[k] = secs; save(); }
+  logGo(won, won ? 'Took every star in ' + mmss(secs) : 'Lost after ' + mmss(secs));
+  sel = -1; bars();
+  const m = document.getElementById('msg'), next = won && LI + 1 < LEVELS.length;
+  m.innerHTML = `<b>${won ? 'You took every star!' : 'Your last star has fallen.'}</b>
+  <p>${won ? 'Time: ' + mmss(G.t) + (SV.best[k] === secs ? ' (your best)' : '') : 'You held out for ' + mmss(G.t) + '.'}</p>
+  <div class="row">${next ? '<button class="btn pri" id="next">Next level</button>' : ''}<button class="btn ${next ? '' : 'pri'}" id="again">Play again</button><button class="btn" id="back">Levels</button></div>`;
+  m.hidden = false;
+  if (next) document.getElementById('next').onclick = () => start(LI + 1);
+  document.getElementById('again').onclick = () => start(LI);
+  document.getElementById('back').onclick = menu;
+}
+let hintAt = 0;
+function loop(now) {
+  if (!G) return;
+  let dt = Math.min(0.25, (now - last) / 1000); last = now;
+  if (!paused && !G.over) {
+    let gd = dt * speed;
+    while (gd > 0) { const d = Math.min(0.05, gd); step(G, d); gd -= d; }
+    if (G.over) finish();
+    else if (sel >= 0 && G.stars[sel].owner !== 0) { sel = -1; bars(); }
+  }
+  if (now - hintAt > 250) { hintAt = now; hint(); }
+  draw(now);
+  raf = requestAnimationFrame(loop);
+}
+
+function globe(c, x, y, r, cl, fill) {
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = '#000'; c.fill(); if (fill) { c.globalAlpha = 0.18; c.fillStyle = cl; c.fill(); c.globalAlpha = 1; }
+  c.clip(); c.strokeStyle = cl; c.lineWidth = 2;
+  for (let i = -3; i <= 3; i++) { const yy = y + r * i / 4; c.beginPath(); c.moveTo(x - r, yy); c.lineTo(x + r, yy); c.stroke(); }
+  for (let i = 0; i <= 3; i++) { const rx = r * Math.cos(i * Math.PI / 7); c.beginPath(); c.ellipse(x, y, Math.max(0.5, rx), r, 0, 0, 7); c.stroke(); }
+  c.restore();
+  c.strokeStyle = cl; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+}
+function draw(now) {
+  const cv = document.getElementById('cv'); if (!cv || !G) return;
+  const c = cv.getContext('2d'), k = view.k, ww = view.tr ? C.H : C.W, wh = view.tr ? C.W : C.H;
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.fillStyle = '#000'; c.fillRect(0, 0, ww, wh);
+  c.strokeStyle = css('--grid'); c.lineWidth = 2;
+  c.beginPath();
+  for (let i = C.cell; i < ww; i += C.cell) { c.moveTo(i, 0); c.lineTo(i, wh); }
+  for (let i = C.cell; i < wh; i += C.cell) { c.moveTo(0, i); c.lineTo(ww, i); }
+  c.stroke();
+  const S = G.stars, mine = sel >= 0 ? G.nb[sel] : [];
+  // tracks
+  for (const [a, b] of G.lv.tracks) {
+    const [x1, y1] = P(S[a]), [x2, y2] = P(S[b]), lit = sel >= 0 && (a === sel || b === sel);
+    c.strokeStyle = lit ? col(0) : css('--track'); c.globalAlpha = lit ? 1 : 0.75; c.lineWidth = lit ? 6 : 4; c.setLineDash([16, 12]);
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  }
+  c.setLineDash([]); c.globalAlpha = 1;
+  // streams: chevrons running along the track
+  S.forEach(s => {
+    if (s.owner < 0 || s.stream < 0) return;
+    const [x1, y1] = P(s), [x2, y2] = P(S[s.stream]), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    const r1 = rad(s) + 8, r2 = rad(S[s.stream]) + 8, off = (now / 1000 * 60) % 40;
+    c.strokeStyle = col(s.owner); c.lineWidth = 4;
+    for (let d = r1 + off; d < L - r2; d += 40) {
+      const px = x1 + ux * d, py = y1 + uy * d;
+      c.beginPath(); c.moveTo(px - ux * 10 - uy * 9, py - uy * 10 + ux * 9); c.lineTo(px, py); c.lineTo(px - ux * 10 + uy * 9, py - uy * 10 - ux * 9); c.stroke();
+    }
+  });
+  // drag line
+  if (drag && drag.moved && drag.from >= 0 && S[drag.from].owner === 0) {
+    const [x1, y1] = P(S[drag.from]), [x2, y2] = view.tr ? [drag.y, drag.x] : [drag.x, drag.y];
+    c.strokeStyle = col(0); c.lineWidth = 5; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  }
+  // fleets
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const f of G.fleets) {
+    const a = S[f.from], b = S[f.to], u = Math.min(1, f.d / f.len);
+    const [x, y] = P({x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u}), rr = 8 + Math.min(12, Math.sqrt(f.n) * 2);
+    c.fillStyle = col(f.owner); c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = '700 22px ' + css('--font'); c.fillText(f.n, x, y - rr - 13);
+  }
+  // stars
+  S.forEach((s, i) => {
+    const [x, y] = P(s), r = rad(s), cl = col(s.owner);
+    if (i === sel) { c.strokeStyle = col(0); c.lineWidth = 3; c.setLineDash([8, 8]); c.lineDashOffset = -now / 40; c.beginPath(); c.arc(x, y, r + 14, 0, 7); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; }
+    else if (mine.includes(i)) { c.strokeStyle = col(0); c.globalAlpha = 0.5 + 0.3 * Math.sin(now / 200); c.lineWidth = 3; c.beginPath(); c.arc(x, y, r + 10, 0, 7); c.stroke(); c.globalAlpha = 1; }
+    globe(c, x, y, r, cl, s.owner >= 0);
+    const txt = (s.owner > 0 ? MARK[s.owner] + ' ' : '') + Math.floor(s.n) + '+' + s.rate;
+    c.font = '700 26px ' + css('--font');
+    const tw = c.measureText(txt).width + 16;
+    c.fillStyle = '#000'; c.fillRect(x - tw / 2, y - 17, tw, 34);
+    c.strokeStyle = cl; c.lineWidth = 2; c.strokeRect(x - tw / 2, y - 17, tw, 34);
+    c.fillStyle = s.owner < 0 ? '#fff' : cl; c.fillText(txt, x, y + 1);
+  });
+  const lg = document.getElementById('legend');
+  if (lg) lg.innerHTML = [0, ...G.rivals].map(o => `<span style="color:${col(o)}">${FN[o]}: ${held(G, o)}</span>`).join('') +
+    `<span style="color:${col(-1)}">Grey: ${held(G, -1)}</span>`;
+  const ck = document.getElementById('clock'); if (ck) ck.textContent = mmss(G.t) + (paused && !G.over ? ' · paused' : '');
+}
+menu();
+}
+</script>
+</body>
+</html>

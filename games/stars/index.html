@@ -42,7 +42,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}
 <body>
 <main id="app"></main>
 <script>
-/* Star Streams (Duet build, 21 Dec 2026). A strategy game in the "grow and send" genre: each star makes ships at the
+/* Star Streams (Duet build, 21 Dec 2026; a star lets go after an order, 21 Dec). A strategy game in the "grow and send" genre: each star makes ships at the
    rate it shows; bank them, send a share, or set a steady stream to another star. Capture every star to win.
    Saved data: mathsStars.v1 = {v, best: {levelId: secs}, won: {levelId: true}}. Each finished or stopped go adds an
    entry to the Maths Games record (mathsGames.v1 -> log) with id 'stars'. Every number to tune is in C. */
@@ -183,7 +183,7 @@ function menu() {
   <div class="card"><h2>How to play</h2>
   <p>1. Tap one of your stars (${MARK[0]}, blue).</p>
   <p>2. Pick a share: ¼, ½, ¾ or all of its ships.</p>
-  <p>3. Tap another star to send them. More ships than the star holds takes it.</p>
+  <p>3. Tap another star to send them. More ships than the star holds takes it. Your star lets go by itself, ready for the next order.</p>
   <p>4. <b>Stream</b> sends a steady line of new ships to a star instead of banking them. <b>Bank</b> stops the stream.</p></div>
   <div class="card">${LEVELS.map((l, i) => `<div class="lv"><div class="sp"><b>${i + 1}. ${l.name}${S.won[l.id + (l.seed === null ? today() : '')] ? ' ✓' : ''}</b>
   <span class="muted small">${l.sub}${S.best[l.id] ? ' · best ' + mmss(S.best[l.id]) : ''}</span></div>
@@ -225,6 +225,7 @@ function tap(ev, cv) {
   if (sel >= 0 && hit !== sel && G.stars[sel].owner === 0) {
     if (mode === 'stream') { setStream(G, sel, hit); mode = 'send'; }
     else sendShare(G, sel, hit, share);
+    sel = -1;                                // the star lets go after an order, so there's nothing to deselect by hand
     panel(); return;
   }
   sel = (G.stars[hit].owner === 0 && hit !== sel) ? hit : -1;
@@ -249,7 +250,7 @@ function panel() {
   p.innerHTML = `<div class="chips">${fr.map(([v, t]) => `<button class="btn ${mode === 'send' && share === v ? 'on' : ''}" data-sh="${v}">${t}</button>`).join('')}
   <button class="btn ${mode === 'stream' ? 'on' : ''}" id="stream">Stream</button>
   <button class="btn" id="bank" ${s.stream < 0 ? 'disabled' : ''}>Bank</button></div>
-  <p class="hint">${mode === 'stream' ? 'Tap the star to stream to.' : `Tap a star to send ${fr.find(f => f[0] === share)[1]} of this star's ships${share < 1 ? ` (about <span id="about">${Math.max(1, Math.floor(s.n * share))}</span>)` : ''}. Tap an empty space to let go.`}
+  <p class="hint">${mode === 'stream' ? 'Tap the star to stream to.' : `Tap a star to send ${fr.find(f => f[0] === share)[1]} of this star's ships${share < 1 ? ` (about <span id="about">${Math.max(1, Math.floor(s.n * share))}</span>)` : ''}. The star lets go once they leave.`}
   ${s.stream >= 0 ? ' Streaming now.' : ''}</p>`;
   p.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { share = +b.dataset.sh; mode = 'send'; panel(); });
   document.getElementById('stream').onclick = () => { mode = mode === 'stream' ? 'send' : 'stream'; panel(); };
