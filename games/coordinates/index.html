@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="robots" content="noindex">
 <title>Coordinate hunt</title>
 <style>
 :root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
@@ -81,7 +80,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 <main id="app"></main>
 <script>
 'use strict';
-/* Coordinate hunt (built 21 Dec 2026 by Claude in Duet, Matt's plan agreed the same day).
+/* Coordinate hunt (built 21 Dec 2026 by Claude in Duet, Matt's plan agreed the same day; live 21 Dec, card on the games list).
    One picture game: coordinates come one at a time and each right tap joins the picture.
    Tiers, each a ladder of rounds (finishing a round opens the next):
    - Plot: tap each point; some points are shown and you type their coordinates. Grid lines go from a full grid to the
@@ -626,7 +625,8 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (!G) return; if (document.hidden) { stamp(); persist(); t0 = 0; } else { t0 = gClock(); } });
 window.CH = {get G() { return G; }, set G(x) { G = x; }, show: g => { G = g; V = {view: 'play'}; t0 = gClock(); render(); }, get S() { return S; }, tapAt, key, render, startRound, startDay, makeRound, makeShape, regions, shoelace, PICS, TIERS, DAY, val, setClock: f => { gClock = f; }, areaNow, dropStale, oddPts, touchesOdd, nudge, inPoly, regionsOf, tapArea: (x, y) => tapArea(x, y)};
-render();
+// The games list's Play now opens #today (today's picture) or #cur (a round in progress)
+if (location.hash === '#today') startDay(); else if (location.hash === '#cur' && S.cur) { G = S.cur; t0 = gClock(); V = {view: 'play'}; render(); } else render();
 </script>
 </body>
 </html>
