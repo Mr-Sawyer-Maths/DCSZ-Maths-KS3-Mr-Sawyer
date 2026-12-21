@@ -15,7 +15,7 @@ Saved progress: `mathsStars.v1` (Star Streams) and `mathsStarTracks.v1` (Star Tr
 
 ## Working on now
 
-- A try-out section in teacher tools on the live site (Matt, 21 Dec): `teacher-tools/try-out/` on this branch holds it, ready to copy to `main`: a list of games to try, and `star-tracks/` with both versions (copies of the files above with the back link changed; recopy after each change). Waiting on how it fits with the Atoms build, which replaces the site's `teacher-tools/` whole, and on a card on the teacher tools landing page, which Atoms builds from `landing.html` in the hub.
+- **Live for trying (21 Dec 2026, Matt's go):** `teacher-tools/try-out/` on `main` (Games to try out, then Star Tracks with both versions), with a card on the teacher tools landing page. Those are copies of the files here with the back link changed: after a change here, recopy them to `main` (`teacher-tools/try-out/star-tracks/tracks/` and `streams/`). No games-list card.
 - Matt picks rules for the rivals. Built so far: Red is aggressive (attacks any joined star it can beat, likes yours best); Blue is greedy (takes grey stars first, keeps a guard facing rivals). Idea not built: a defensive rival that only attacks with twice the ships.
 - Matt's idea to keep both games: free jumps between planets, tracks between stars.
 - Later: a maths layer once the play feels right.
@@ -25,3 +25,4 @@ Saved progress: `mathsStars.v1` (Star Streams) and `mathsStarTracks.v1` (Star Tr
 - 21 Dec 2026: Star Streams first draft (main chat's Little Stars thread).
 - 21 Dec 2026: star-game channel took the folder over. Star Streams: a star lets go after it sends or sets a stream. Star Tracks first draft. Tested only in simulation (rival-against-rival runs and a scripted page test); layout and pace need Matt's eye on a phone and an iPad.
 - 21 Dec 2026: name settled as Star Tracks, with two versions (tracks and streams). Try-out pages for teacher tools made on this branch.
+- 21 Dec 2026: try-out pages and landing card live on `main` (Matt: "add the card yourself"). Atoms now updates only `teacher-tools/atoms/`.
