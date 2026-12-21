@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Coordinate hunt</title>
+<style>
+:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
+--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
+--pin:#1f6fb2;--out:#b4682a;
+--font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--ok:#5cc487;--warn:#e6b455;--bad:#ee8a73;--gold:#e2bd4f;--pin:#8cc4f2;--out:#e3a063}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+main{max-width:760px;margin:0 auto;padding:14px 16px 70px}
+h1{font-size:24px;margin:6px 0 4px}h2{font-size:19px;margin:4px 0 8px}
+p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-align:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.btn{color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.ghost{background:transparent}.btn.sm{min-height:44px;padding:5px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.homelink{display:inline-block;margin:4px 12px 2px 0;color:var(--muted);font-size:14px;text-decoration:none}.homelink:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:10px;margin:0 -16px 4px;padding:8px 16px;position:sticky;top:0;z-index:10;background:var(--bg)}
+.top .ttl{font-size:17px}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:600;background:var(--soft)}
+.ladder .rung{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ladder .rung:first-of-type{border-top:0}.ladder .rung.lock{opacity:.6}
+.ask{font-size:19px;font-weight:600;text-align:center;margin:4px 0 2px;min-height:28px}
+.ask .pt{white-space:nowrap}
+.fb{min-height:24px;text-align:center;font-weight:600;margin:4px 0;font-size:15px}.fb.ok{color:var(--ok)}.fb.warn{color:var(--warn)}
+.board{text-align:center;margin:2px auto 0}
+.board svg{width:100%;max-width:520px;max-height:min(58vh,560px);height:auto;overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.board .gl{stroke:var(--line);stroke-width:1;fill:none}
+.board .ax{stroke:var(--ink);stroke-width:2.2;fill:none}.board .tk{stroke:var(--ink);stroke-width:1.6}
+.board text{fill:var(--ink);font-size:13px}.board .num{fill:var(--muted)}.board .axl{font-style:italic;font-weight:700;font-size:15px}
+.board .dt{fill:var(--muted);opacity:.55}
+.board .pl{stroke:var(--accent);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.board .pl.faint{opacity:.3}
+.board .outl{stroke:var(--accent);stroke-width:3;fill:none;stroke-linejoin:round}
+.board .ul{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:6 4;fill:none;stroke-linecap:round}
+.board .pd{fill:var(--accent)}
+.board .tgt{fill:var(--pin);stroke:var(--panel);stroke-width:2}
+.board .tgr{fill:none;stroke:var(--pin);stroke-width:2;opacity:.6}
+.board .gh{stroke:var(--muted);stroke-width:2.4;fill:none}
+.board .ghl{fill:var(--muted);font-size:12px;font-weight:600}
+.board .ring{fill:none;stroke:var(--warn);stroke-width:2.6}
+.board .ringl{fill:var(--warn);font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.board .sel{fill:none;stroke:var(--accent);stroke-width:3}
+.board .pin{fill:var(--accent);opacity:.28}.board .pout{fill:url(#hatch);opacity:.9}
+.board .plab{font-weight:700;font-size:14px;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.board .ans{fill:var(--pin)}.board .ansl{fill:var(--pin);font-weight:700;font-size:13px;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.board .mid{stroke:var(--pin);stroke-width:1.6;stroke-dasharray:4 4;fill:none}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.85}}.board .tgr{animation:pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.board .tgr{animation:none}}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px auto 0;max-width:420px}
+.pad button{font-size:21px;padding:4px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:46px;touch-action:manipulation}
+.pad button.ok{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:600}
+.pad button:disabled{opacity:.45}
+.pair{display:flex;justify-content:center;align-items:center;gap:4px;font-size:26px;font-weight:600;margin:4px 0}
+.pair button{min-width:74px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-size:24px;font-weight:600;cursor:pointer;padding:0 8px}
+.pair button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.tools .btn.on{background:var(--soft);border-color:var(--accent);font-weight:600}
+.marks{text-align:center;font-size:18px;letter-spacing:2px;min-height:24px;margin:2px 0}
+.share{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px auto;max-width:520px}
+.share code{font-family:var(--font);font-size:14px;background:var(--soft);padding:6px 10px;border-radius:8px;word-break:break-word;white-space:pre-line}
+.big{font-size:22px;font-weight:700}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.sw-in{background:var(--accent);opacity:.35}.sw-out{background:repeating-linear-gradient(45deg,var(--out) 0 2px,transparent 2px 5px);border:1px solid var(--out)}
+@media (max-width:420px){main{padding:10px 12px 60px}.top{margin:0 -12px 4px;padding:8px 12px}.card{padding:12px}.ask{font-size:17px}.pad button{min-height:44px}.pair button{min-width:64px;font-size:22px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+'use strict';
+/* Coordinate hunt (built 21 Dec 2026 by Claude in Duet, Matt's plan agreed the same day).
+   One picture game: coordinates come one at a time and each right tap joins the picture.
+   Tiers, each a ladder of rounds (finishing a round opens the next):
+   - Plot: tap each point; some points are shown and you type their coordinates. Grid lines go from a full grid to the
+     axes only (a miss brings grid lines in: every second line, then all), then bigger steps, then the origin off to one side.
+   - Halfway: the next corner is a number of squares from the last one, or halfway between two points, or the far end
+     from one end and the middle.
+   - Area: draw lines dot to dot, tap a piece to shade it and type its area, then type the total. Small, in-your-head numbers.
+   - Blueprint: opens once a round of each of the other three is done. Plot a picture from coordinates and midpoints, then
+     find the area of its outline.
+   Today's picture: one for everyone each day (seeded from the device's date), a Blueprint. One go counts; it is saved as
+   it is played, so leaving and coming back carries on.
+   Every go is timed: the time on the clock plus 5 seconds for each wrong try (10 for a wrong total).
+   Saved data: mathsCoords.v1 (shape below). Records go in the Maths Games record (mathsGames.v1 → log) as
+   coord-round (a round) and coord-day (today's picture), with sc (right first time), n (items) and fx (the marks).
+   NEVER change the pictures, the makers or the seed strings once students have played today's picture:
+   that would change today's picture part-way through the day. */
+
+// ---------- small helpers ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const num = v => (v < 0 ? '−' : '') + String(+Math.abs(v).toFixed(4));
+const pt = (x, y) => `<span class="pt">(${num(x)}, ${num(y)})</span>`;
+const ptT = (x, y) => `(${num(x)}, ${num(y)})`;
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + pad2(s % 60); };
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+
+// ---------- shared pieces, as in the Maths Games page (seeded puzzles, today's date, copying the result line) ----------
+function hashSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0;
+}
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const seeded = s => { const r = mulberry32(hashSeed(String(s))); const o = {f: r, i: (a, b) => a + Math.floor(r() * (b - a + 1))}; o.pick = a => a[o.i(0, a.length - 1)]; return o; };
+let gClock = () => Date.now();                 // the tests swap this to cross midnight
+const dayOf = t => { const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const gToday = () => dayOf(gClock());
+const dayLabel = d => { const [, m, dd] = d.split('-').map(Number); return dd + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1]; };
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e2) { return false; }
+  }
+}
+
+// ---------- saved data ----------
+/* mathsCoords.v1 = {v: 1, done: {'plot1': true …} rounds finished, best: {'plot1': secs with penalties …},
+   today: {'2026-12-21': a go (the state below, saved after every step) …}, cur: a practice go in progress or null}. */
+const KEY = 'mathsCoords.v1', GKEY = 'mathsGames.v1';
+const fresh = () => ({v: 1, done: {}, best: {}, today: {}, cur: null});
+let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
+let storageOK = true;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } }
+// The games record: read it fresh and add to it, so the Games page's own saved data is never overwritten.
+function addRec(e) {
+  let G; try { G = JSON.parse(localStorage.getItem(GKEY) || 'null'); } catch (x) { G = null; }
+  if (!G || typeof G !== 'object') G = {v: 1, log: []};
+  if (!Array.isArray(G.log)) G.log = [];
+  G.log.push(Object.assign({t: gClock(), d: gToday()}, e)); if (G.log.length > 400) G.log = G.log.slice(-400);
+  try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (x) { storageOK = false; }
+}
+
+// ---------- tuning ----------
+const T = {pen: 5, penTotal: 10, tries: 3, areaShapes: 4, res: 48};
+const MARK = ['🎯', '🟪', '🟧', '⬜'];       // right first time, second, third, shown
+const MARKW = ['Right first time', 'Second try', 'Third try', 'Shown'];
+
+// ---------- the pictures ----------
+/* Each picture is drawn in squares from (0, 0) to (w, h), y going up. strokes are joined dot to dot; a point already
+   plotted is joined without asking again. out: the stroke that is the picture's outline (its area is found in Blueprint
+   and today's picture). Original drawings: no characters, logos or brands. */
+const PICS = [
+  {id: 'rocket', nm: 'a rocket', em: '🚀', w: 6, h: 8, out: 0, strokes: [[[2, 1], [2, 6], [3, 8], [4, 6], [4, 1], [2, 1]], [[2, 3], [0, 0], [2, 1]], [[4, 3], [6, 0], [4, 1]]]},
+  {id: 'fish', nm: 'a fish', em: '🐟', w: 8, h: 4, out: 0, strokes: [[[0, 2], [2, 4], [5, 4], [7, 2], [5, 0], [2, 0], [0, 2]], [[7, 2], [8, 4], [8, 0], [7, 2]], [[2, 2]]]},
+  {id: 'house', nm: 'a house', em: '🏠', w: 6, h: 7, out: 0, strokes: [[[0, 0], [0, 4], [3, 7], [6, 4], [6, 0], [0, 0]], [[2, 0], [2, 3], [4, 3], [4, 0]]]},
+  {id: 'boat', nm: 'a sailing boat', em: '⛵', w: 8, h: 8, out: 0, strokes: [[[0, 2], [8, 2], [6, 0], [2, 0], [0, 2]], [[4, 2], [4, 8]], [[4, 8], [7, 3], [4, 3]]]},
+  {id: 'arrow', nm: 'an arrow', em: '➡️', w: 8, h: 6, out: 0, strokes: [[[0, 2], [5, 2], [5, 0], [8, 3], [5, 6], [5, 4], [0, 4], [0, 2]]]},
+  {id: 'tree', nm: 'a tree', em: '🌲', w: 6, h: 8, out: 0, strokes: [[[3, 8], [5, 5], [4, 5], [6, 2], [0, 2], [2, 5], [1, 5], [3, 8]], [[2, 2], [2, 0], [4, 0], [4, 2]]]},
+  {id: 'cat', nm: 'a cat', em: '🐱', w: 8, h: 8, out: 0, strokes: [[[1, 0], [0, 3], [0, 6], [1, 8], [3, 6], [5, 6], [7, 8], [8, 6], [8, 3], [7, 0], [1, 0]], [[3, 4]], [[5, 4]]]},
+  {id: 'crown', nm: 'a crown', em: '👑', w: 8, h: 6, out: 0, strokes: [[[0, 0], [0, 5], [2, 3], [4, 6], [6, 3], [8, 5], [8, 0], [0, 0]]]},
+  {id: 'star', nm: 'a star', em: '⭐', w: 8, h: 8, out: 0, strokes: [[[4, 8], [5, 5], [8, 4], [5, 3], [4, 0], [3, 3], [0, 4], [3, 5], [4, 8]]]},
+  {id: 'heart', nm: 'a heart', em: '❤️', w: 8, h: 7, out: 0, strokes: [[[4, 0], [0, 4], [0, 6], [1, 7], [3, 7], [4, 6], [5, 7], [7, 7], [8, 6], [8, 4], [4, 0]]]},
+  {id: 'kite', nm: 'a kite', em: '🪁', w: 6, h: 8, out: 0, strokes: [[[3, 8], [6, 5], [3, 0], [0, 5], [3, 8]], [[3, 8], [3, 0]], [[0, 5], [6, 5]]]},
+  {id: 'mug', nm: 'a mug', em: '☕', w: 7, h: 6, strokes: [[[0, 6], [0, 0], [5, 0], [5, 6]], [[5, 5], [7, 5], [7, 2], [5, 2]]]}];
+const picOf = id => PICS.find(p => p.id === id);
+
+// ---------- the tiers and rounds ----------
+/* A round's board: even: from −h to h squares each way (s units a square); off: the origin k squares from the low end,
+   n squares across (sx, sy units a square, which can differ). grid: 'full' (all grid lines), or 'help' (the axes only;
+   a miss brings in every second grid line, a second miss all of them, a third shows the point).
+   mix: how often each kind of question comes up (weights): plot (tap it), read (type its coordinates), step (so many
+   squares from the last point), halfg (halfway, the two ends drawn), half (halfway), end (the far end from one end and the middle). */
+const TIERS = [
+  {id: 'plot', nm: 'Plot', em: '📍', say: 'Tap each point and watch the picture appear.', rounds: [
+    {nm: 'Full grid', say: 'Every grid line drawn, −5 to 5.', b: {even: [5], s: [1]}, grid: 'full', mix: {plot: 1}},
+    {nm: 'Read and plot', say: 'Up to −8 to 8. Some points are shown: type where they are.', b: {even: [6, 7, 8], s: [1]}, grid: 'full', mix: {plot: 2, read: 1}},
+    {nm: 'Axes only', say: 'No grid lines. Miss, and some come in to help.', b: {even: [4, 5, 6], s: [1]}, grid: 'help', mix: {plot: 2, read: 1}},
+    {nm: 'Bigger steps', say: 'The axes go up in 2s, 5s or 10s.', b: {even: [4, 5], s: [2, 5, 10]}, grid: 'help', mix: {plot: 2, read: 1}},
+    {nm: 'Off to one side', say: 'The origin is near a corner, and each axis has its own steps.', b: {off: [0, 1, 2], n: [8, 9, 10], sx: [1, 2, 5], sy: [1, 2, 5, 10]}, grid: 'help', mix: {plot: 2, read: 1}}]},
+  {id: 'half', nm: 'Halfway', em: '↔️', say: 'Lengths and midpoints: find the next corner from points you know.', rounds: [
+    {nm: 'Steps', say: 'The next corner is so many squares from the last one. Watch the axes.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {step: 4, plot: 1}},
+    {nm: 'Halfway, ends shown', say: 'Halfway between two points that are drawn for you.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {halfg: 2, plot: 1}},
+    {nm: 'Halfway', say: 'Halfway between two points: work it out.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {half: 2, plot: 1}},
+    {nm: 'The other end', say: 'You know one end and the middle. Where is the other end?', b: {even: [6, 7], s: [1]}, grid: 'full', mix: {end: 2, plot: 1}},
+    {nm: 'Axes only', say: 'Steps, halfway and the other end, with no grid lines.', b: {even: [6, 7], s: [1]}, grid: 'help', mix: {step: 1, half: 1, end: 1, plot: 1}}]},
+  {id: 'area', nm: 'Area', em: '🔺', say: 'Draw lines dot to dot to split a shape, shade the pieces, add them up.', rounds: [
+    {nm: 'Rectangles and L shapes', say: 'Split an L shape into rectangles.', area: 'rect'},
+    {nm: 'Right-angled triangles', say: 'A right-angled triangle is half a rectangle.', area: 'rtri'},
+    {nm: 'Flat-bottomed triangles', say: 'Draw the height to split it into two right-angled triangles.', area: 'ftri'},
+    {nm: 'Tilted squares', say: 'Draw a box round it, then take away the corner triangles.', area: 'tsq'},
+    {nm: 'Any triangle', say: 'A box round it, take away the triangles outside.', area: 'atri'}]},
+  {id: 'bp', nm: 'Blueprint', em: '📐', say: 'Everything at once: plot a picture from coordinates and midpoints, then find its area.', rounds: [
+    {nm: 'Full grid', say: 'Points and midpoints, then the area of the outline.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {plot: 2, half: 1}, bp: true},
+    {nm: 'Axes only', say: 'No grid lines while you plot.', b: {even: [5, 6], s: [1]}, grid: 'help', mix: {plot: 2, half: 1, end: 1}, bp: true},
+    {nm: 'The lot', say: 'Read, plot, steps, halfway and the other end, off to one side.', b: {off: [1, 2], n: [10], sx: [1], sy: [1]}, grid: 'help', mix: {plot: 2, read: 1, step: 1, half: 1, end: 1}, bp: true}]}];
+const DAY = {nm: "Today's picture", b: {even: [5, 6], s: [1]}, grid: 'help', mix: {plot: 2, read: 1, step: 1, half: 1, end: 1}, bp: true};
+const tierOf = id => TIERS.find(t => t.id === id);
+const rKey = (t, r) => t + (r + 1);
+const roundOpen = (t, r) => r === 0 ? (t !== 'bp' || ['plot', 'half', 'area'].every(x => S.done[x + '1'])) : !!S.done[rKey(t, r - 1)];
+
+// ---------- making a picture round ----------
+function makeBoard(b, rng, w, h, margin) {
+  let nx, ny, ox0, oy0, sx, sy;
+  if (b.even) { const fits = b.even.filter(k => 2 * k >= Math.max(w, h) + 2 * margin); const k = rng.pick(fits.length ? fits : [Math.max(...b.even)]); nx = ny = 2 * k; ox0 = oy0 = k; sx = sy = rng.pick(b.s); }
+  else { nx = Math.max(rng.pick(b.n), w + 2 * margin); ny = Math.max(rng.pick(b.n), h + 2 * margin); ox0 = rng.pick(b.off); oy0 = rng.pick(b.off); sx = rng.pick(b.sx); sy = rng.pick(b.sy); }
+  // ox0, oy0: the origin's place in squares from the left and the bottom
+  return {nx, ny, oi: ox0, oj: oy0, sx, sy};
+}
+// a picture placed on a board: square (i, j) of the board for each picture point, spanning the origin where it can
+function place(pic, B, rng, margin) {
+  const flip = rng.f() < .5, span = (n, w, o) => { const lo = Math.max(margin, o - w + 1), hi = Math.min(n - w - margin, o - 1); return lo <= hi ? rng.i(lo, hi) : rng.i(margin, Math.max(margin, n - w - margin)); };
+  const di = span(B.nx, pic.w, B.oi), dj = span(B.ny, pic.h, B.oj);
+  return {flip, di, dj};
+}
+const mapPt = (pic, P, p) => [P.di + (P.flip ? pic.w - p[0] : p[0]), P.dj + p[1]];
+const val = (G, q) => [(q[0] - G.oi) * G.sx, (q[1] - G.oj) * G.sy];
+const inB = (G, q) => q[0] >= 0 && q[1] >= 0 && q[0] <= G.nx && q[1] <= G.ny;
+function pickKind(mix, rng) { const ks = Object.keys(mix), tot = ks.reduce((s, k) => s + mix[k], 0); let x = rng.f() * tot; for (const k of ks) { x -= mix[k]; if (x < 0) return k; } return ks[0]; }
+function makeRound(spec, seed, picId) {
+  const rng = seeded(seed), margin = spec.bp ? 1 : 0;
+  const pool = PICS.filter(p => !spec.bp || p.out != null);
+  const pic = picId ? picOf(picId) : rng.pick(pool);
+  const B = makeBoard(spec.b, rng, pic.w, pic.h, margin), P = place(pic, B, rng, margin);
+  const G = {v: 1, pic: pic.id, flip: P.flip, nx: B.nx, ny: B.ny, oi: B.oi, oj: B.oj, sx: B.sx, sy: B.sy, grid: spec.grid, bp: !!spec.bp,
+    steps: [], i: 0, miss: 0, marks: [], lines: [], dots: [], rings: [], secs: 0, pen: 0, phase: 'plot', msg: '', typ: ['', ''], box: 0};
+  const seen = [];
+  pic.strokes.forEach(st => {
+    let prev = null;
+    st.forEach(p0 => {
+      const p = mapPt(pic, P, p0);
+      if (seen.some(q => same(q, p))) { G.steps.push({t: 'auto', p, prev}); prev = p; return; }
+      let t = seen.length === 0 ? 'plot' : pickKind(spec.mix, rng), s = {t, p, prev};
+      if (t === 'step') { if (prev && (prev[0] === p[0] || prev[1] === p[1])) s.from = prev; else if (spec.mix.plot || spec.mix.half) t = s.t = (spec.mix.half && rng.f() < .5 ? 'half' : 'plot'); else t = s.t = 'plot'; }
+      if (t === 'half' || t === 'halfg' || t === 'end') {
+        let ok = false;
+        for (let k = 0; k < 30 && !ok; k++) {
+          const d = [rng.i(-4, 4), rng.i(-4, 4)]; if (!d[0] && !d[1]) continue;
+          if (t === 'end') { const m = [p[0] + d[0], p[1] + d[1]], a = [p[0] + 2 * d[0], p[1] + 2 * d[1]]; if (inB(G, m) && inB(G, a)) { s.a = a; s.m = m; ok = true; } }
+          else { const a = [p[0] - d[0], p[1] - d[1]], b = [p[0] + d[0], p[1] + d[1]]; if (inB(G, a) && inB(G, b) && !(Math.abs(d[0]) < 1 && Math.abs(d[1]) < 1)) { s.a = a; s.b = b; ok = true; } }
+        }
+        if (!ok) s.t = 'plot';
+      }
+      G.steps.push(s); seen.push(p); prev = p;
+    });
+    if (st.length === 1) G.steps[G.steps.length - 1].solo = true;
+  });
+  if (spec.bp) G.out = pic.strokes[pic.out].slice(0, -1).map(p => mapPt(pic, P, p));
+  return G;
+}
+
+// ---------- area: shapes, pieces and the region finder ----------
+/* Shapes for the Area tier: corners on dots, small numbers, so every piece is a rectangle or a right-angled triangle
+   whose area can be found in your head. A shape sits on a dot board with a square of space all round. */
+function makeShape(kind, rng) {
+  let P;
+  if (kind === 'rect') {
+    const w = rng.i(3, 6), h = rng.i(3, 5), cw = rng.i(1, w - 2), ch = rng.i(1, h - 1), c = rng.i(0, 3);
+    if (rng.f() < .2) P = [[0, 0], [w, 0], [w, h], [0, h]];
+    else { P = [[0, 0], [w, 0], [w, h - ch], [w - cw, h - ch], [w - cw, h], [0, h]]; if (c & 1) P = P.map(([x, y]) => [w - x, y]); if (c & 2) P = P.map(([x, y]) => [x, h - y]); }
+  } else if (kind === 'rtri') {
+    const a = rng.i(2, 6), b = rng.i(2, 6), c = rng.i(0, 3); P = [[0, 0], [a, 0], [0, b]];
+    if (c & 1) P = P.map(([x, y]) => [a - x, y]); if (c & 2) P = P.map(([x, y]) => [x, b - y]);
+  } else if (kind === 'ftri') {
+    const b = rng.i(3, 7), h = rng.i(2, 5); let p = rng.i(1, b - 1); P = [[0, 0], [b, 0], [p, h]];
+    if (rng.f() < .4) P = P.map(([x, y]) => [x, h - y]);
+    if (rng.f() < .3) P = P.map(([x, y]) => [y, x]);           // the flat side standing up
+  } else if (kind === 'tsq') {
+    let a = rng.i(1, 4), b = rng.i(1, 4); while (a + b > 7) b--; P = [[a, 0], [a + b, a], [b, a + b], [0, b]];
+  } else {
+    const w = rng.i(3, 6), h = rng.i(3, 5), y1 = rng.i(1, h - 1), x2 = rng.i(1, w - 1); P = [[0, y1], [x2, h], [w, 0]];
+    const c = rng.i(0, 3); if (c & 1) P = P.map(([x, y]) => [w - x, y]); if (c & 2) P = P.map(([x, y]) => [x, h - y]);
+  }
+  const W = Math.max(...P.map(p => p[0])), H = Math.max(...P.map(p => p[1]));
+  return {poly: P.map(([x, y]) => [x + 1, y + 1]), nx: W + 2, ny: H + 2};
+}
+const shoelace = P => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+/* The region finder: the board is cut into small cells (T.res to a square); a wall (an edge of the shape, a line you drew)
+   blocks a step from one cell to the next where it crosses. A piece is the cells you can reach from where you tapped.
+   Its area is the number of cells ÷ T.res², rounded to the nearest half (every piece with corners on dots is a whole or a half;
+   at 48 cells to a square the count is within 0.07 of it). A piece with a corner off the dots (oddPts) is turned away. */
+const nudge = p => [p[0] + 1.3e-5, p[1] + .7e-5];
+function regions(nx, ny, walls) {
+  const N = T.res, W = nx * N, H = ny * N, bh = new Uint8Array(W * H), bv = new Uint8Array(W * H), lab = new Int32Array(W * H).fill(-1);
+  // nudge every wall a hair off the cell centres, so no centre ever sits exactly on a sloping wall (which would let a piece leak)
+  walls.map(([a, b]) => [nudge(a), nudge(b)]).forEach(([[x1, y1], [x2, y2]]) => {
+    if (y1 !== y2) { const lo = Math.min(y1, y2), hi = Math.max(y1, y2);
+      for (let v = Math.ceil(lo * N - .5); v <= Math.floor(hi * N - .5); v++) { const yc = (v + .5) / N; if (yc <= lo || yc >= hi || v < 0 || v >= H) continue; const xs = x1 + (yc - y1) * (x2 - x1) / (y2 - y1), u = Math.floor(xs * N - .5); if (u >= 0 && u < W - 1) bh[v * W + u] = 1; } }
+    if (x1 !== x2) { const lo = Math.min(x1, x2), hi = Math.max(x1, x2);
+      for (let u = Math.ceil(lo * N - .5); u <= Math.floor(hi * N - .5); u++) { const xc = (u + .5) / N; if (xc <= lo || xc >= hi || u < 0 || u >= W) continue; const ys = y1 + (xc - x1) * (y2 - y1) / (x2 - x1), v = Math.floor(ys * N - .5); if (v >= 0 && v < H - 1) bv[v * W + u] = 1; } }
+  });
+  const info = [], st = new Int32Array(W * H);
+  for (let s = 0; s < W * H; s++) {
+    if (lab[s] >= 0) continue; const id = info.length; let n = 0, edge = false, top = 0; lab[s] = id; st[top++] = s;
+    while (top) { const c = st[--top], u = c % W, v = (c - u) / W; n++; if (u === 0 || v === 0 || u === W - 1 || v === H - 1) edge = true;
+      if (u < W - 1 && !bh[c] && lab[c + 1] < 0) { lab[c + 1] = id; st[top++] = c + 1; }
+      if (u > 0 && !bh[c - 1] && lab[c - 1] < 0) { lab[c - 1] = id; st[top++] = c - 1; }
+      if (v < H - 1 && !bv[c] && lab[c + W] < 0) { lab[c + W] = id; st[top++] = c + W; }
+      if (v > 0 && !bv[c - W] && lab[c - W] < 0) { lab[c - W] = id; st[top++] = c - W; } }
+    info.push({n, edge, raw: n / (N * N)});
+  }
+  return {W, H, N, lab, info};
+}
+const polyWalls = P => P.map((p, i) => [p, P[(i + 1) % P.length]]);
+let RC = {k: '', r: null};
+function regionsOf(A) { const k = JSON.stringify([A.nx, A.ny, A.poly, A.lines]); if (RC.k !== k) RC = {k, r: regions(A.nx, A.ny, polyWalls(A.poly).concat(A.lines))}; return RC.r; }
+// Where a line you drew cuts a sloping edge of the shape away from a dot: a piece with a corner there isn't a whole or a half
+function oddPts(A) {
+  const out = [], E = polyWalls(A.poly).filter(([a, b]) => a[0] !== b[0] && a[1] !== b[1]);
+  A.lines.forEach(([p, q]) => E.forEach(([a, b]) => {
+    let x, y; if (p[0] === q[0]) { x = p[0]; if (x <= Math.min(a[0], b[0]) || x >= Math.max(a[0], b[0])) return; y = a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); if (y <= Math.min(p[1], q[1]) || y >= Math.max(p[1], q[1])) return; }
+    else { y = p[1]; if (y <= Math.min(a[1], b[1]) || y >= Math.max(a[1], b[1])) return; x = a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); if (x <= Math.min(p[0], q[0]) || x >= Math.max(p[0], q[0])) return; }
+    if (Math.abs(x - Math.round(x)) > 1e-9 || Math.abs(y - Math.round(y)) > 1e-9) out.push([x, y]); }));
+  return out;
+}
+function touchesOdd(A, R, id) { return oddPts(A).some(([x, y]) => { const u0 = Math.floor(x * R.N), v0 = Math.floor(y * R.N); for (let du = -2; du <= 1; du++) for (let dv = -2; dv <= 1; dv++) { const u = u0 + du, v = v0 + dv; if (u >= 0 && v >= 0 && u < R.W && v < R.H && R.lab[v * R.W + u] === id) return true; } return false; }); }
+const cellAt = (R, x, y) => { const u = Math.min(R.W - 1, Math.max(0, Math.floor(x * R.N))), v = Math.min(R.H - 1, Math.max(0, Math.floor(y * R.N))); return v * R.W + u; };
+// The cells of one piece as horizontal runs, for shading it
+function runsOf(R, id) { const out = []; for (let v = 0; v < R.H; v++) { let u = 0; while (u < R.W) { if (R.lab[v * R.W + u] === id) { const u0 = u; while (u < R.W && R.lab[v * R.W + u] === id) u++; out.push([u0, v, u - u0]); } else u++; } } return out; }
+function newArea(poly, nx, ny, withAxes) { return {poly, nx, ny, lines: [], pieces: [], sel: null, tool: 'draw', ask: null, typ: '', tries: 0, done: false, axes: !!withAxes, msg: ''}; }
+
+// ---------- drawing the board ----------
+const SQ = 30;
+function boardSVG(G, o) {
+  /* o: {area: the area state or null, gl: grid level 0 none, 1 every second line, 2 all, dots: dot grid} */
+  const nx = o.nx, ny = o.ny, W = nx * SQ, H = ny * SQ, X = i => i * SQ, Y = j => (ny - j) * SQ, f = n => +n.toFixed(1), out = [];
+  const axes = o.axes !== false, oi = o.oi ?? 0, oj = o.oj ?? 0;
+  out.push(`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><path d="M0 0V6" stroke="var(--out)" stroke-width="2.2"/></pattern></defs>`);
+  out.push(`<rect x="-8" y="-8" width="${W + 16}" height="${H + 16}" fill="transparent" data-act="board"/>`);
+  if (o.gl) { let d = ''; for (let i = 0; i <= nx; i++) if (o.gl === 2 || (i - oi) % 2 === 0) d += `M${X(i)} 0V${H}`; for (let j = 0; j <= ny; j++) if (o.gl === 2 || (j - oj) % 2 === 0) d += `M0 ${Y(j)}H${W}`; out.push(`<path class="gl" d="${d}"/>`); }
+  // area pieces, under the lines
+  const A = o.area;
+  if (A) { const R = regionsOf(A); A.pieces.forEach(pc => { const id = R.lab[pc.c]; const rr = runsOf(R, id); out.push(`<path class="${pc.inside ? 'pin' : 'pout'}" d="${rr.map(([u, v, n]) => `M${f(u / R.N * SQ)} ${f(H - (v + 1) / R.N * SQ)}h${f(n / R.N * SQ)}v${f(SQ / R.N)}h${f(-n / R.N * SQ)}z`).join('')}"/>`); }); }
+  if (o.dots) { let d = ''; for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) d += `M${X(i)} ${Y(j)}m-1.8 0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0`; out.push(`<path class="dt" d="${d}"/>`); }
+  if (axes) {
+    const ax = X(oi), ay = Y(oj); out.push(`<path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/>`);
+    let tk = ''; for (let i = 0; i <= nx; i++) tk += `M${X(i)} ${ay - 4}v8`; for (let j = 0; j <= ny; j++) tk += `M${ax - 4} ${Y(j)}h8`; out.push(`<path class="tk" d="${tk}"/>`);
+    const ev = nx > 12 ? 2 : 1, evy = ny > 12 ? 2 : 1;
+    for (let i = 0; i <= nx; i++) { if (i === oi || (i - oi) % ev) continue; out.push(`<text class="num" x="${X(i)}" y="${ay + 16}" text-anchor="middle" dominant-baseline="central">${num((i - oi) * o.sx)}</text>`); }
+    for (let j = 0; j <= ny; j++) { if (j === oj || (j - oj) % evy) continue; out.push(`<text class="num" x="${ax - 8}" y="${Y(j)}" text-anchor="end" dominant-baseline="central">${num((j - oj) * o.sy)}</text>`); }
+    out.push(`<text class="num" x="${ax - 7}" y="${ay + 14}" text-anchor="end" dominant-baseline="central">0</text>`);
+    out.push(`<text class="axl" x="${W + 14}" y="${ay}" dominant-baseline="central">x</text><text class="axl" x="${ax}" y="-14" text-anchor="middle">y</text>`);
+  }
+  (o.faint || []).forEach(([a, b]) => out.push(`<path class="pl faint" d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}"/>`));
+  (o.lines || []).forEach(([a, b]) => out.push(`<path class="pl" d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}"/>`));
+  if (o.outl) out.push(`<path class="outl" d="M${o.outl.map(p => X(p[0]) + ' ' + Y(p[1])).join('L')}Z"/>`);
+  if (A) { A.lines.forEach(([a, b]) => out.push(`<path class="ul" d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}"/>`));
+    const R = regionsOf(A); A.pieces.forEach((pc, k) => { if (!pc.ok) return; const u = pc.c % R.W, v = (pc.c - u) / R.W; const cx = (u + .5) / R.N, cy = (v + .5) / R.N; out.push(`<text class="plab" x="${f(X(cx))}" y="${f(Y(cy))}" text-anchor="middle" dominant-baseline="central">${pc.inside ? '' : '−'}${num(pc.area)}</text>`); });
+    if (A.sel) out.push(`<circle class="sel" cx="${X(A.sel[0])}" cy="${Y(A.sel[1])}" r="8"/>`); }
+  (o.ghosts || []).forEach(g => { const x = X(g.p[0]), y = Y(g.p[1]); out.push(`<path class="gh" d="M${x - 6} ${y - 6}l12 12M${x + 6} ${y - 6}l-12 12"/>`); if (g.lab) out.push(`<text class="ghl" x="${x + 9}" y="${y - 10}">${esc(g.lab)}</text>`); });
+  if (o.mid) out.push(`<path class="mid" d="M${X(o.mid[0][0])} ${Y(o.mid[0][1])}L${X(o.mid[1][0])} ${Y(o.mid[1][1])}"/>`);
+  (o.dotsP || []).forEach(p => out.push(`<circle class="pd" cx="${X(p[0])}" cy="${Y(p[1])}" r="5"/>`));
+  if (o.tgt) out.push(`<circle class="tgr" cx="${X(o.tgt[0])}" cy="${Y(o.tgt[1])}" r="13"/><circle class="tgt" cx="${X(o.tgt[0])}" cy="${Y(o.tgt[1])}" r="7"/>`);
+  if (o.ans) out.push(`<circle class="ans" cx="${X(o.ans[0])}" cy="${Y(o.ans[1])}" r="6"/>`);
+  (o.rings || []).forEach(r => { out.push(`<circle class="ring" cx="${X(r.p[0])}" cy="${Y(r.p[1])}" r="8"/>`); if (r.lab) out.push(`<text class="ringl" x="${X(r.p[0]) + 11}" y="${Y(r.p[1]) + 16}">${esc(r.lab)}</text>`); });
+  const vx = -40, vy = -30, vw = W + 66, vh = H + 58;
+  return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${esc(o.aria || 'A coordinate grid')}" data-act="board" data-nx="${nx}" data-ny="${ny}">${out.join('')}</svg>`;
+}
+
+// ---------- a go: state, steps, taps ----------
+let V = {view: 'menu'}, G = null, t0 = 0, tick = null;
+const curStep = () => G && G.phase === 'plot' ? G.steps[G.i] : null;
+const gridLv = () => G.grid === 'full' ? 2 : G.phase !== 'plot' ? 0 : Math.min(2, G.miss);
+function stamp() { if (!G) return; const n = gClock(); if (t0 && !G.fin) G.secs += (n - t0) / 1000; t0 = n; }
+function persist() { if (!G) return; if (G.kind === 'day') S.today[G.date] = G; else S.cur = G.fin ? null : G; save(); }
+// run the joins that need no question (a corner already plotted), then stop at the next question
+function advance() {
+  while (G.i < G.steps.length && G.steps[G.i].t === 'auto') { const s = G.steps[G.i]; if (s.prev) G.lines.push([s.prev, s.p]); G.i++; }
+  if (G.i >= G.steps.length) { if (G.bp) startArea(); else finish(); }
+}
+function rightAt(s) {
+  if (s.prev) G.lines.push([s.prev, s.p]); if (!G.dots.some(q => same(q, s.p))) G.dots.push(s.p);
+  G.marks.push(Math.min(G.miss, 3)); G.miss = 0; G.rings = []; G.i++; G.typ = ['', '']; G.box = 0; G.last = null; advance();
+}
+function wrongAt(s, q) {
+  G.miss++; G.pen += T.pen;
+  if (G.miss >= T.tries) { G.shown = {p: s.p, step: s}; G.msg = 'shown'; return; }
+  if (q && inB(G, q)) { const [x, y] = val(G, q); G.rings = [{p: q, lab: ptT(x, y)}]; } else G.rings = [];
+  G.msg = 'miss';
+}
+function tapPlot(q) {
+  const s = curStep(); if (!s || G.shown || s.t === 'read') return;
+  stamp(); if (same(q, s.p)) { G.msg = 'right'; rightAt(s); } else wrongAt(s, q); persist(); render();
+}
+function checkRead() {
+  const s = curStep(); if (!s || s.t !== 'read' || G.shown) return;
+  const x = Number(G.typ[0].replace('−', '-')), y = Number(G.typ[1].replace('−', '-'));
+  if (G.typ[0] === '' || G.typ[1] === '' || isNaN(x) || isNaN(y)) return;
+  stamp(); const [tx, ty] = val(G, s.p);
+  if (x === tx && y === ty) { G.msg = 'right'; rightAt(s); }
+  else { const q = [x / G.sx + G.oi, y / G.sy + G.oj]; G.swap = x === ty && y === tx; wrongAt(s, Number.isInteger(q[0]) && Number.isInteger(q[1]) ? q : null); G.typ = ['', '']; G.box = 0; }
+  persist(); render();
+}
+function goOn() { const s = G.shown.step; G.shown = null; G.miss = 3; G.msg = ''; rightAt(s); persist(); render(); }
+function startArea() {
+  G.phase = 'area'; G.msg = '';
+  if (G.bp) G.area = newArea(G.out, G.nx, G.ny, true);
+}
+function finish() {
+  G.fin = true; stamp(); G.phase = 'done'; const tot = Math.round(G.secs + G.pen), sc = G.marks.filter(m => m === 0).length;
+  if (G.kind === 'round') { const k = rKey(G.tier, G.r), was = S.best[k]; S.done[k] = true; G.newBest = was == null || tot < was; if (G.newBest) S.best[k] = tot; S.cur = null; }
+  addRec({id: G.kind === 'day' ? 'coord-day' : 'coord-round', nm: 'Coordinate hunt: ' + goName(G), ok: true, res: mmss(tot), secs: Math.round(G.secs), sc, n: G.marks.length, fx: G.marks.map(m => MARK[m]).join('')});
+  persist();
+}
+const goName = g => g.kind === 'day' ? "today's picture" : tierOf(g.tier).nm + ', ' + tierOf(g.tier).rounds[g.r].nm;
+
+// ---------- area play ----------
+function areaNow() { return G.phase === 'area' ? (G.bp ? G.area : G.shapes[G.si]) : null; }
+function tapArea(x, y) {
+  const A = areaNow(); if (!A || A.done) return; stamp();
+  if (A.tool === 'draw') {
+    const q = [Math.round(x), Math.round(y)]; if (Math.hypot(x - q[0], y - q[1]) > .45 || q[0] < 0 || q[1] < 0 || q[0] > A.nx || q[1] > A.ny) { render(); return; }
+    if (!A.sel) { A.sel = q; A.msg = 'from'; }
+    else if (same(A.sel, q)) { A.sel = null; A.msg = ''; }
+    else if (A.sel[0] !== q[0] && A.sel[1] !== q[1]) { A.sel = q; A.msg = 'straight'; }
+    else { const k = JSON.stringify; if (!A.lines.some(l => k(l) === k([A.sel, q]) || k(l) === k([q, A.sel]))) { A.lines.push([A.sel, q]); dropStale(A); } A.sel = null; A.msg = 'drawn'; }
+  } else {
+    const R = regionsOf(A), c = cellAt(R, x, y), id = R.lab[c], inf = R.info[id];
+    if (inf.edge) A.msg = 'open';
+    else { const k = A.pieces.findIndex(p => R.lab[p.c] === id);
+      if (k >= 0) { A.ask = A.pieces[k].ok ? null : k; A.msg = A.pieces[k].ok ? 'have' : 'ask'; }
+      else { const half = Math.round(inf.raw * 2) / 2; if (Math.abs(inf.raw - half) > .12 || touchesOdd(A, R, id)) A.msg = 'odd';
+        else { const u = c % R.W, v = (c - u) / R.W; A.pieces.push({c, area: half, inside: inPoly(A.poly.map(nudge), (u + .5) / R.N, (v + .5) / R.N), ok: false, tries: 0}); A.ask = A.pieces.length - 1; A.typ = ''; A.msg = 'ask'; } } }
+  }
+  persist(); render();
+}
+// a new line can cut a shaded piece in two: drop any piece whose area has changed
+function dropStale(A) { const R = regionsOf(A); A.pieces = A.pieces.filter(p => Math.abs(R.info[R.lab[p.c]].raw - p.area) < .12 && !R.info[R.lab[p.c]].edge); if (A.ask != null && !A.pieces[A.ask]) A.ask = null; }
+function checkArea() {
+  const A = areaNow(); if (!A || A.done || A.typ === '' || isNaN(Number(A.typ))) return; stamp(); const n = Number(A.typ);
+  if (A.ask != null) { const p = A.pieces[A.ask];
+    if (n === p.area) { p.ok = true; A.ask = null; A.msg = 'pieceok'; } else { p.tries++; G.pen += T.pen; A.msg = p.tries >= 2 ? 'pieceshow' : 'piecemiss'; if (p.tries >= 2) { p.ok = true; A.ask = null; A.shownArea = p.area; } }
+  } else {
+    const tot = shoelace(A.poly);
+    if (n === tot) { A.done = true; G.marks.push(Math.min(A.tries, 3)); A.msg = 'totok'; }
+    else { A.tries++; G.pen += T.penTotal; if (A.tries >= T.tries) { A.done = true; G.marks.push(3); A.msg = 'totshow'; } else A.msg = 'totmiss'; }
+  }
+  A.typ = ''; persist(); render();
+}
+function areaNext() {
+  if (G.bp) { finish(); render(); return; }
+  if (G.si < G.shapes.length - 1) { G.si++; persist(); render(); } else { finish(); render(); }
+}
+
+// ---------- starting a go ----------
+function startRound(tier, r) {
+  const T0 = tierOf(tier), sp = T0.rounds[r], seed = 'coords|' + tier + '|' + r + '|' + gClock() + '|' + Math.random();
+  if (sp.area) { const rng = seeded(seed); G = {v: 1, phase: 'area', shapes: Array.from({length: T.areaShapes}, () => { const sh = makeShape(sp.area, rng); return newArea(sh.poly, sh.nx, sh.ny, false); }), si: 0, marks: [], secs: 0, pen: 0, msg: ''}; }
+  else { G = makeRound(sp, seed); }
+  Object.assign(G, {kind: 'round', tier, r}); t0 = gClock(); if (G.steps) advance(); persist(); V = {view: 'play'}; render();
+}
+function startDay() {
+  const d = gToday();
+  if (S.today[d]) G = S.today[d];
+  else { G = makeRound(DAY, 'coords|day|' + d); Object.assign(G, {kind: 'day', date: d}); advance(); }
+  t0 = gClock(); persist(); V = {view: 'play'}; render();
+}
+function leave(stopped) {
+  stamp(); clearInterval(tick); tick = null;
+  if (G && G.kind === 'round' && !G.fin && stopped) { addRec({id: 'coord-round', nm: 'Coordinate hunt: ' + goName(G), ok: false, res: 'Stopped early', secs: Math.round(G.secs)}); S.cur = null; save(); }
+  else persist();
+  G = null; t0 = 0; V = {view: 'menu'}; render();
+}
+
+// ---------- screens ----------
+const topBar = right => `<div class="top"><button class="btn sm ghost" data-act="x" aria-label="Back to the menu">✕</button><b class="ttl">${esc(G.kind === 'day' ? "📅 Today's picture" : tierOf(G.tier).em + ' ' + goName(G))}</b><span class="sp"></span>${right}</div>`;
+const clockNow = () => G ? mmss(G.secs + (t0 && !G.fin ? (gClock() - t0) / 1000 : 0)) : '0:00';
+function menuHTML() {
+  const d = gToday(), td = S.today[d];
+  const tdLine = !td ? 'One picture, the same for everyone today. One go counts.' : td.fin ? `Done in <b>${mmss(td.secs + td.pen)}</b> ${td.marks.map(m => MARK[m]).join('')}` : 'Carry on where you left off.';
+  const tiers = TIERS.map(T0 => {
+    const rows = T0.rounds.map((R0, r) => { const k = rKey(T0.id, r), open = roundOpen(T0.id, r), b = S.best[k], playing = S.cur && S.cur.tier === T0.id && S.cur.r === r;
+      return `<div class="rung${open ? '' : ' lock'}"><div style="flex:1;min-width:0"><b>${r + 1}. ${esc(R0.nm)}</b>${S.done[k] ? ' <span class="chip">Done ✓</span>' : ''}${b != null ? ` <span class="chip">Best ${mmss(b)}</span>` : ''}<br><span class="small muted">${open ? esc(R0.say) : T0.id === 'bp' && r === 0 ? '🔒 Do round 1 of Plot, Halfway and Area to open it.' : '🔒 Finish the round before to open it.'}</span></div>
+        ${playing ? `<button class="btn pri" data-act="resume">Carry on</button>` : `<button class="btn${open && !S.done[k] && (r === 0 || S.done[rKey(T0.id, r - 1)]) ? ' pri' : ''}" data-act="go" data-t="${T0.id}" data-r="${r}" ${open ? '' : 'disabled'}>${open ? 'Play' : 'Locked'}</button>`}</div>`; }).join('');
+    return `<div class="card ladder"><b style="font-size:19px">${T0.em} ${esc(T0.nm)}</b><p class="small muted" style="margin:2px 0 4px">${esc(T0.say)}</p>${rows}</div>`; }).join('');
+  const ask = V.ask ? `<div class="card"><b>Start a new round?</b><p class="small">Your round in progress will end and go in your record as stopped early.</p><div class="row"><button class="btn pri" data-act="goyes">Start the new one</button><button class="btn" data-act="gono">Keep playing it</button></div></div>` : '';
+  return `<div class="row" style="gap:0"><a class="homelink" href="../">← Maths Games</a><a class="homelink" href="../../">Mr Sawyer's Maths</a></div>
+  <h1>📍 Coordinate hunt</h1>
+  <p class="muted">Coordinates come one at a time. Tap each one, and a picture appears. Then lengths, midpoints and areas. Against the clock: a wrong try adds 5 seconds.</p>
+  ${storageOK ? '' : '<p class="small muted">This device isn\'t saving, so your times won\'t be kept.</p>'}
+  ${ask}
+  <div class="card"><div class="row"><div style="flex:1;min-width:200px"><b style="font-size:19px">📅 Today's picture</b><br><span class="small">${tdLine}</span></div>
+    ${td && td.fin ? `<button class="btn" data-act="day">See it</button>` : `<button class="btn pri" data-act="day">${td ? 'Carry on' : 'Play'}</button>`}</div></div>
+  ${tiers}
+  <p class="small muted center">${MARK.map((m, i) => m + ' ' + MARKW[i]).join(' · ')}</p>`;
+}
+function askHTML(s) {
+  const P = q => pt(...val(G, q));
+  if (s.t === 'plot') return `Plot ${P(s.p)}`;
+  if (s.t === 'read') return `Where is the blue dot? Type its coordinates.`;
+  if (s.t === 'step') { const dx = (s.p[0] - s.from[0]) * G.sx, dy = (s.p[1] - s.from[1]) * G.sy, n = Math.abs(dx || dy);
+    return `From ${P(s.from)}, go ${num(n)} ${dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'up' : 'down'}`; }
+  if (s.t === 'half' || s.t === 'halfg') return `Halfway between ${P(s.a)} and ${P(s.b)}`;
+  if (s.t === 'end') return `${P(s.m)} is halfway between ${P(s.a)} and which point?`;
+  return '';
+}
+function whyHTML(s) {
+  const v = q => val(G, q);
+  if (s.t === 'half' || s.t === 'halfg') { const [ax, ay] = v(s.a), [bx, by] = v(s.b); return `Halfway across: ${num(ax)} and ${num(bx)} → ${num((ax + bx) / 2)}. Halfway up: ${num(ay)} and ${num(by)} → ${num((ay + by) / 2)}.`; }
+  if (s.t === 'end') { const [ax, ay] = v(s.a), [mx, my] = v(s.m); return `From ${num(ax)} to ${num(mx)} is ${num(mx - ax)} across, so go ${num(mx - ax)} more: ${num(2 * mx - ax)}. From ${num(ay)} to ${num(my)} is ${num(my - ay)} up, so ${num(2 * my - ay)}.`; }
+  if (s.t === 'step') return `Count the squares from ${pt(...v(s.from))}${G.sx !== 1 || G.sy !== 1 ? ', using the steps on the axis' : ''}.`;
+  const [x, y] = v(s.p); return `Across ${num(x)}, then ${y < 0 ? 'down ' + num(-y) : 'up ' + num(y)}.`;
+}
+function plotHTML() {
+  const s = curStep(), pic = picOf(G.pic), read = s && s.t === 'read', gl = gridLv();
+  const ghosts = s && s.t === 'halfg' ? [{p: s.a}, {p: s.b}] : G.shown && (G.shown.step.t === 'half' || G.shown.step.t === 'halfg') ? [{p: G.shown.step.a}, {p: G.shown.step.b}] : G.shown && G.shown.step.t === 'end' ? [{p: G.shown.step.a}, {p: G.shown.step.m}] : [];
+  const mid = G.shown && G.shown.step.a ? [G.shown.step.a, G.shown.step.t === 'end' ? G.shown.step.p : G.shown.step.b] : null;
+  const fb = G.shown ? `<div class="fb warn">It's here: ${pt(...val(G, G.shown.p))}. ${whyHTML(G.shown.step)}</div>`
+    : G.msg === 'miss' ? `<div class="fb warn">✗ Not there${G.rings.length ? ': you went to ' + esc(G.rings[0].lab) : ''}.${G.swap ? ' Across first, then up.' : ''} +${T.pen} s${G.grid === 'help' ? '. Grid lines are in to help.' : '.'}</div>`
+    : G.msg === 'right' ? `<div class="fb ok">✓ ${G.marks.length && G.marks[G.marks.length - 1] === 0 ? 'Right first time' : 'Got it'}</div>` : `<div class="fb"></div>`;
+  const svg = boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl, lines: G.lines, dotsP: G.dots, tgt: read && !G.shown ? s.p : null, rings: G.shown ? [] : G.rings, ghosts, mid, ans: G.shown ? G.shown.p : null, aria: 'The grid for the picture'});
+  const input = G.shown ? `<div class="center" style="margin-top:8px"><button class="btn pri" data-act="goon">Next point ›</button></div>`
+    : read ? `<div class="pair">(<button data-act="box" data-b="0" class="${G.box === 0 ? 'on' : ''}" aria-label="x">${esc(G.typ[0]) || '&nbsp;'}</button>,<button data-act="box" data-b="1" class="${G.box === 1 ? 'on' : ''}" aria-label="y">${esc(G.typ[1]) || '&nbsp;'}</button>)</div>
+      <div class="pad">${['1', '2', '3', '⌫', '4', '5', '6', '−', '7', '8', '9', '0'].map(c => `<button data-act="key" data-k="${c}" aria-label="${c === '⌫' ? 'Delete' : c === '−' ? 'Minus' : c}">${c}</button>`).join('')}<button class="ok" data-act="key" data-k="ok" ${G.typ[0] !== '' && G.typ[1] !== '' ? '' : 'disabled'}>Check</button></div>`
+    : `<p class="small muted center">Tap the grid where the point goes.</p>`;
+  const left = G.steps.slice(G.i).filter(x => x.t !== 'auto').length;
+  return `${topBar(`<span class="clock" id="clock">${clockNow()}</span>${G.pen ? ` <span class="chip">+${G.pen} s</span>` : ''}`)}
+    <div class="ask">${s ? askHTML(s) : ''}</div>${fb}
+    <div class="board">${svg}</div>
+    <div class="marks" aria-label="Points so far">${G.marks.map(m => MARK[m]).join('')}<span class="muted" style="letter-spacing:0"> ${left} to go</span></div>
+    ${input}`;
+}
+function areaHTML() {
+  const A = areaNow(), shown = !G.bp, tot = shoelace(A.poly);
+  const pc = A.ask != null ? A.pieces[A.ask] : null;
+  const say = {from: 'Now tap a dot straight across or straight up or down from it.', straight: 'Lines go straight across or straight up and down. That dot is the new start.', drawn: 'Line drawn.', open: "That piece isn't closed in. Draw lines to close it in.", odd: "That piece's corners aren't all on dots. Draw lines from corner to corner, so the pieces are rectangles and right-angled triangles.", have: 'That piece is done.',
+    ask: pc ? (pc.inside ? 'What is the area of this piece?' : 'This piece is outside the shape. What is its area?') : '', pieceok: '✓ Right.', piecemiss: `✗ Not quite. +${T.pen} s. Try again.`, pieceshow: `That piece is ${num(A.shownArea || 0)} squares.`,
+    totok: `✓ The area is ${num(tot)} squares.`, totmiss: `✗ Not quite. +${T.penTotal} s.`, totshow: `The area is ${num(tot)} squares.`}[A.msg] || (A.tool === 'draw' ? 'Tap a dot, then another dot, to draw a line.' : 'Tap inside a piece to shade it.');
+  const asking = A.ask != null ? 'piece' : 'total';
+  const ins = A.pieces.filter(p => p.ok && p.inside), outs = A.pieces.filter(p => p.ok && !p.inside);
+  const sum = A.pieces.some(p => p.ok) ? `<p class="small center">${ins.length ? 'Inside: ' + ins.map(p => num(p.area)).join(' + ') : ''}${outs.length ? (ins.length ? ' · ' : '') + 'Outside: ' + outs.map(p => num(p.area)).join(' + ') : ''}</p>` : '';
+  const head = shown ? `Shape ${G.si + 1} of ${G.shapes.length}: find its area` : `Find the area of ${esc(picOf(G.pic).nm)}'s outline`;
+  const svg = boardSVG(G, {nx: A.nx, ny: A.ny, oi: G.bp ? G.oi : 0, oj: G.bp ? G.oj : 0, sx: G.bp ? G.sx : 1, sy: G.bp ? G.sy : 1, axes: A.axes, dots: true, area: A, outl: A.poly,
+    faint: G.bp ? G.lines.filter(([a, b]) => !(A.poly.some(q => same(q, a)) && A.poly.some(q => same(q, b)))) : [], aria: 'The shape on a dot grid'});
+  const keys = ['1', '2', '3', '⌫', '4', '5', '6', '.', '7', '8', '9', '0'];
+  const input = A.done ? `<div class="center" style="margin-top:8px"><button class="btn pri" data-act="anext">${G.bp || G.si === G.shapes.length - 1 ? 'Finish ›' : 'Next shape ›'}</button></div>`
+    : `<div class="tools"><button class="btn sm${A.tool === 'draw' ? ' on' : ''}" data-act="tool" data-k="draw" aria-pressed="${A.tool === 'draw'}">✏️ Draw lines</button><button class="btn sm${A.tool === 'shade' ? ' on' : ''}" data-act="tool" data-k="shade" aria-pressed="${A.tool === 'shade'}">🖍️ Shade a piece</button><button class="btn sm ghost" data-act="undo" ${A.lines.length ? '' : 'disabled'}>↶ Undo line</button></div>
+      <div class="pair" style="font-size:18px">${asking === 'piece' ? 'This piece:' : 'Area of the shape:'} <button class="on" aria-label="Your answer">${esc(A.typ) || '&nbsp;'}</button> squares</div>
+      <div class="pad">${keys.map(c => `<button data-act="akey" data-k="${c}" aria-label="${c === '⌫' ? 'Delete' : c === '.' ? 'Point' : c}">${c}</button>`).join('')}<button class="ok" data-act="akey" data-k="ok" ${A.typ !== '' ? '' : 'disabled'}>Check</button></div>
+      ${asking === 'piece' ? '<p class="center small"><button class="btn sm ghost" data-act="skipq">Skip this piece</button></p>' : ''}`;
+  return `${topBar(`<span class="clock" id="clock">${clockNow()}</span>${G.pen ? ` <span class="chip">+${G.pen} s</span>` : ''}`)}
+    <div class="ask">${head}</div><div class="fb${/ok/.test(A.msg) ? ' ok' : /miss|show|open|odd|straight/.test(A.msg) ? ' warn' : ''}">${esc(say)}</div>
+    <div class="board">${svg}</div>
+    <div class="legend"><span><i class="sw-in"></i>inside: add</span><span><i class="sw-out"></i>outside: take away</span></div>${sum}
+    ${input}`;
+}
+function doneHTML() {
+  const tot = Math.round(G.secs + G.pen), pic = G.pic ? picOf(G.pic) : null, d = G.kind === 'day';
+  const line = `Coordinate hunt ${d ? dayLabel(G.date) : 'practice'} · ${pic ? pic.em + ' · ' : ''}${mmss(tot)} · ${G.marks.map(m => MARK[m]).join('')}`;
+  const svg = pic ? boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl: 0, lines: G.lines, dotsP: G.dots, outl: G.bp ? G.out : null, aria: 'The finished picture: ' + pic.nm}) : '';
+  const next = G.kind === 'round' && G.r < tierOf(G.tier).rounds.length - 1 ? `<button class="btn pri" data-act="go" data-t="${G.tier}" data-r="${G.r + 1}">Next round ›</button>` : '';
+  return `${topBar('')}
+    <div class="center"><p class="big">${pic ? `It's ${esc(pic.nm)}! ${pic.em}` : 'All shapes done!'}</p>
+    <p>Time <b>${mmss(G.secs)}</b>${G.pen ? ` + <b>${G.pen} s</b> for wrong tries` : ''} = <b class="big">${mmss(tot)}</b>${G.newBest ? ' <span class="chip">New best ✓</span>' : ''}</p></div>
+    ${svg ? `<div class="board">${svg}</div>` : ''}
+    <div class="marks">${G.marks.map(m => MARK[m]).join('')}</div>
+    ${d ? `<div class="share"><code id="gline">${esc(line)}</code><button class="btn sm pri" data-act="copy">Copy</button></div><p class="small muted center">A new picture tomorrow.</p>` : ''}
+    <div class="row" style="justify-content:center;margin-top:10px">${next}${G.kind === 'round' ? `<button class="btn" data-act="go" data-t="${G.tier}" data-r="${G.r}">Play again</button>` : ''}<button class="btn" data-act="x">Menu</button></div>`;
+}
+function render() {
+  const app = document.getElementById('app');
+  if (V.view === 'menu' || !G) { app.innerHTML = menuHTML(); clearInterval(tick); tick = null; return; }
+  app.innerHTML = G.phase === 'done' ? doneHTML() : G.phase === 'area' ? areaHTML() : plotHTML();
+  if (G.phase !== 'done' && !tick) tick = setInterval(() => { const c = document.getElementById('clock'); if (c && G) c.textContent = clockNow(); }, 1000);
+  if (G.phase === 'done') { clearInterval(tick); tick = null; }
+}
+
+// ---------- taps and keys ----------
+function boardPoint(svg, ev) {
+  const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const m = svg.getScreenCTM(); if (!m) return null;
+  const q = p.matrixTransform(m.inverse()), ny = Number(svg.dataset.ny); return [q.x / SQ, ny - q.y / SQ];
+}
+// A tap at (x, y) in squares from the bottom-left corner (the tests call this directly)
+function tapAt(x, y) {
+  if (!G) return;
+  if (G.phase === 'plot') { const q = [Math.round(x), Math.round(y)]; if (Math.hypot(x - q[0], y - q[1]) > .45 || !inB(G, q)) return; tapPlot(q); }
+  else if (G.phase === 'area') tapArea(x, y);
+}
+function key(k) {
+  if (!G) return;
+  if (G.phase === 'plot') { if (G.shown && k === 'ok') { stamp(); return goOn(); } const s = curStep(); if (!s || s.t !== 'read' || G.shown) return;
+    if (k === 'ok') return checkRead();
+    const t = G.typ[G.box];
+    if (k === '⌫') { if (t) G.typ[G.box] = t.slice(0, -1); else if (G.box) G.box = 0; }
+    else if (k === '−') { G.typ[G.box] = t.startsWith('−') ? t.slice(1) : '−' + t; }
+    else if (/^\d$/.test(k) && t.replace('−', '').length < 4) { G.typ[G.box] = t + k; }
+    else if (k === 'next') G.box = 1 - G.box;
+    render(); return; }
+  const A = areaNow(); if (!A || A.done) return;
+  if (k === 'ok') return checkArea();
+  if (k === '⌫') A.typ = A.typ.slice(0, -1); else if (k === '.' && !A.typ.includes('.')) A.typ += A.typ ? '.' : '0.'; else if (/^\d$/.test(k) && A.typ.length < 5) A.typ += k;
+  render();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'board') { const svg = b.closest('svg'); const p = boardPoint(svg, e); if (p) tapAt(p[0], p[1]); return; }
+  if (a === 'go') { const t = b.dataset.t, r = Number(b.dataset.r); if (G && G.phase === 'done') { G = null; } if (S.cur && !(G && G.kind === 'round')) { V.ask = {t, r}; V.view = 'menu'; render(); return; } startRound(t, r); return; }
+  if (a === 'goyes') { const {t, r} = V.ask; const c = S.cur; addRec({id: 'coord-round', nm: 'Coordinate hunt: ' + tierOf(c.tier).nm + ', ' + tierOf(c.tier).rounds[c.r].nm, ok: false, res: 'Stopped early', secs: Math.round(c.secs)}); S.cur = null; save(); V.ask = null; startRound(t, r); return; }
+  if (a === 'gono') { V.ask = null; render(); return; }
+  if (a === 'resume') { G = S.cur; t0 = gClock(); V = {view: 'play'}; render(); return; }
+  if (a === 'day') { startDay(); return; }
+  if (a === 'x') { if (G && G.kind === 'round' && !G.fin && V.view === 'play') { V.leave = true; if (!confirm('Leave this round? It goes in your record as stopped early. (Your best times are kept.)')) { V.leave = false; return; } leave(true); } else leave(false); return; }
+  if (a === 'goon') { stamp(); goOn(); return; }
+  if (a === 'box') { G.box = Number(b.dataset.b); render(); return; }
+  if (a === 'key') { key(b.dataset.k); return; }
+  if (a === 'akey') { key(b.dataset.k); return; }
+  if (a === 'tool') { const A = areaNow(); A.tool = b.dataset.k; A.sel = null; A.msg = ''; persist(); render(); return; }
+  if (a === 'undo') { const A = areaNow(); A.lines.pop(); A.sel = null; dropStale(A); A.msg = ''; persist(); render(); return; }
+  if (a === 'skipq') { const A = areaNow(); A.pieces.splice(A.ask, 1); A.ask = null; A.typ = ''; A.msg = ''; persist(); render(); return; }
+  if (a === 'anext') { areaNext(); return; }
+  if (a === 'copy') { const t = document.getElementById('gline').textContent; copyText(t).then(ok => { b.textContent = ok ? 'Copied ✓' : 'Select and copy'; }); return; }
+});
+document.addEventListener('keydown', e => {
+  if (!G || V.view !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
+  let k = e.key; if (k === 'Enter') k = 'ok'; else if (k === 'Backspace') k = '⌫'; else if (k === '-') k = '−'; else if (k === 'Tab' || k === ',') { k = 'next'; } else if (!/^[\d.]$/.test(k)) return;
+  if (G.phase === 'area' && k === '−') return; if (G.phase === 'area' && k === 'next') return;
+  e.preventDefault(); key(k);
+});
+document.addEventListener('visibilitychange', () => { if (!G) return; if (document.hidden) { stamp(); persist(); t0 = 0; } else { t0 = gClock(); } });
+window.CH = {get G() { return G; }, set G(x) { G = x; }, get S() { return S; }, tapAt, key, render, startRound, startDay, makeRound, makeShape, regions, shoelace, PICS, TIERS, DAY, val, setClock: f => { gClock = f; }, areaNow, dropStale, oddPts, touchesOdd, nudge, inPoly, regionsOf, tapArea: (x, y) => tapArea(x, y)};
+render();
+</script>
+</body>
+</html>
