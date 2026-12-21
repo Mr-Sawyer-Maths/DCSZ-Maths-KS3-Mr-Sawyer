@@ -566,6 +566,7 @@ function render() {
   const app = document.getElementById('app');
   if (V.view === 'menu' || !G) { app.innerHTML = menuHTML(); clearInterval(tick); tick = null; return; }
   app.innerHTML = G.phase === 'done' ? doneHTML() : G.phase === 'area' ? areaHTML() : plotHTML();
+  if (V.leave) app.querySelector('.top').insertAdjacentHTML('afterend', `<div class="card" id="leave"><b>Leave this round?</b><p class="small">It goes in your record as stopped early. Your best times are kept.</p><div class="row"><button class="btn pri" data-act="leaveno">Keep playing</button><button class="btn" data-act="leaveyes">Leave</button></div></div>`);
   if (G.phase !== 'done' && !tick) tick = setInterval(() => { const c = document.getElementById('clock'); if (c && G) c.textContent = clockNow(); }, 1000);
   if (G.phase === 'done') { clearInterval(tick); tick = null; }
 }
@@ -604,7 +605,9 @@ document.addEventListener('click', e => {
   if (a === 'gono') { V.ask = null; render(); return; }
   if (a === 'resume') { G = S.cur; t0 = gClock(); V = {view: 'play'}; render(); return; }
   if (a === 'day') { startDay(); return; }
-  if (a === 'x') { if (G && G.kind === 'round' && !G.fin && V.view === 'play') { V.leave = true; if (!confirm('Leave this round? It goes in your record as stopped early. (Your best times are kept.)')) { V.leave = false; return; } leave(true); } else leave(false); return; }
+  if (a === 'x') { if (G && G.kind === 'round' && !G.fin && V.view === 'play') { V.leave = true; render(); } else leave(false); return; }
+  if (a === 'leaveyes') { V.leave = false; leave(true); return; }
+  if (a === 'leaveno') { V.leave = false; render(); return; }
   if (a === 'goon') { stamp(); goOn(); return; }
   if (a === 'box') { G.box = Number(b.dataset.b); render(); return; }
   if (a === 'key') { key(b.dataset.k); return; }
