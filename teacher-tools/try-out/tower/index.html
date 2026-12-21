@@ -273,7 +273,7 @@ function nextWave() {
   const before = G.towers.length;
   G.towers = G.towers.filter(t => !onPath([t.x, t.y]));
   G.msg = before > G.towers.length ? (before - G.towers.length) + ' tower' + (before - G.towers.length > 1 ? 's were' : ' was') + ' on the new path, so ' + (before - G.towers.length > 1 ? 'they are' : 'it is') + ' back in your hand.' : '';
-  G.phase = 'build'; G.xy = ['', '']; G.fld = 0;
+  G.phase = 'build'; G.xy = ['', '']; G.fld = 0; G.fbc = '';
   render();
 }
 function slots() { return C.slotsStart + C.slotsPerWave * (G.wave - 1); }
