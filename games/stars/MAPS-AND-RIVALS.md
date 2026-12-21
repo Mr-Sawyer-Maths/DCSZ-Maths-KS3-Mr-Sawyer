@@ -1,6 +1,6 @@
 # Star Tracks: master list of rivals and maps
 
-One list to check and compare every rival type and every map. Keep it in step with `tracks/index.html` (`RULES`, `LEVELS`). Last updated 21 Dec 2026.
+One list to check and compare every rival type and every map. Keep it in step with `tracks/index.html` (`RULES`, `LEVELS`). Last updated 21 Dec 2026. The old Blue joins level is deleted: Knife fight replaced it (Matt, 21 Dec).
 
 The numbers in `RULES` are the starting values. Matt can change them on one device with the **Rival rules** panel at the bottom of the level list. It shows only on the teacher try-out page (Teacher tools, Games to try out, Star Tracks, tracks version), never for students.
 
@@ -67,13 +67,9 @@ Stars are [grid x, grid y, owner, ships, rate]. The grid is 16 by 12. Shape maps
 | 5 | s3 | Lepus | Red | The hare constellation; you start on the second star with a grey +2 behind you, so you have to go backwards too | 12 of 12 |
 | 6 | s4 | Triangle | Red, Blue | The original's triangle: three corners joined round the edge, and a straight Y from the centre to each corner through one star each | 11 of 12 |
 | 7 | k1 | Knife fight | Red, Blue | A small triangle with a star at the middle of each side and one in the centre; short lines, fast fighting | 6 of 12 |
-| 8 | t4 | Three-way | Red, Blue | Red and Blue start near each other; let them fight | 7 of 12 |
+| 8 | t4 | Three-way | Red, Blue | Red and Blue start near each other; let them fight. Matt: "really good design" (21 Dec) | 7 of 12 |
 
 The test bot attacks the best-value neighbour it can take with the smallest share that does it, and feeds the front. It's a rough guide, not a person.
-
-### Parked
-
-- **Blue joins** (old level 6): triangle with a star jutting outside it. Binned for now (Matt, 21 Dec); its inside became Knife fight. If it comes back, straighten its lines.
 
 ## Level plan (not built)
 
