@@ -34,7 +34,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .ask{font-size:19px;font-weight:600;text-align:center;margin:4px 0 2px;min-height:28px}
 .ask .pt{white-space:nowrap}
 .fb{min-height:24px;text-align:center;font-weight:600;margin:4px 0;font-size:15px}.fb.ok{color:var(--ok)}.fb.warn{color:var(--warn)}
-.board{text-align:center;margin:2px auto 0}
+.board{text-align:center;margin:2px auto 0}.board.tight svg{max-height:min(44vh,520px)}
 .board svg{width:100%;max-width:520px;max-height:min(58vh,560px);height:auto;overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:crosshair}
 .board .gl{stroke:var(--line);stroke-width:1;fill:none}
 .board .ax{stroke:var(--ink);stroke-width:2.2;fill:none}.board .tk{stroke:var(--ink);stroke-width:1.6}
@@ -58,14 +58,14 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .board .mid{stroke:var(--pin);stroke-width:1.6;stroke-dasharray:4 4;fill:none}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:.85}}.board .tgr{animation:pulse 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.board .tgr{animation:none}}
-.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px auto 0;max-width:420px}
-.pad button{font-size:21px;padding:4px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:46px;touch-action:manipulation}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px auto 0;max-width:460px}
+.pad button{font-size:21px;padding:2px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:44px;touch-action:manipulation}
 .pad button.ok{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:600}
 .pad button:disabled{opacity:.45}
-.pair{display:flex;justify-content:center;align-items:center;gap:4px;font-size:26px;font-weight:600;margin:4px 0}
-.pair button{min-width:74px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-size:24px;font-weight:600;cursor:pointer;padding:0 8px}
+.pair{display:flex;justify-content:center;align-items:center;gap:4px;font-size:24px;font-weight:600;margin:2px 0}
+.pair button{min-width:74px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-size:24px;font-weight:600;cursor:pointer;padding:0 8px}
 .pair button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
 .tools .btn.on{background:var(--soft);border-color:var(--accent);font-weight:600}
 .marks{text-align:center;font-size:18px;letter-spacing:2px;min-height:24px;margin:2px 0}
 .share{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px auto;max-width:520px}
@@ -199,7 +199,9 @@ const TIERS = [
 const DAY = {nm: "Today's picture", b: {even: [5, 6], s: [1]}, grid: 'help', mix: {plot: 2, read: 1, step: 1, half: 1, end: 1}, bp: true};
 const tierOf = id => TIERS.find(t => t.id === id);
 const rKey = (t, r) => t + (r + 1);
-const roundOpen = (t, r) => r === 0 ? (t !== 'bp' || ['plot', 'half', 'area'].every(x => S.done[x + '1'])) : !!S.done[rKey(t, r - 1)];
+// ?all in the address opens every round (for trying it out)
+const OPEN_ALL = /[?&]all\b/.test(location.search);
+const roundOpen = (t, r) => OPEN_ALL ? true : r === 0 ? (t !== 'bp' || ['plot', 'half', 'area'].every(x => S.done[x + '1'])) : !!S.done[rKey(t, r - 1)];
 
 // ---------- making a picture round ----------
 function makeBoard(b, rng, w, h, margin) {
@@ -316,7 +318,7 @@ function oddPts(A) {
     if (Math.abs(x - Math.round(x)) > 1e-9 || Math.abs(y - Math.round(y)) > 1e-9) out.push([x, y]); }));
   return out;
 }
-function touchesOdd(A, R, id) { return oddPts(A).some(([x, y]) => { const u0 = Math.floor(x * R.N), v0 = Math.floor(y * R.N); for (let du = -2; du <= 1; du++) for (let dv = -2; dv <= 1; dv++) { const u = u0 + du, v = v0 + dv; if (u >= 0 && v >= 0 && u < R.W && v < R.H && R.lab[v * R.W + u] === id) return true; } return false; }); }
+function touchesOdd(A, R, id) { return oddPts(A).some(([x, y]) => { const u0 = Math.floor(x * R.N), v0 = Math.floor(y * R.N); for (let du = -3; du <= 3; du++) for (let dv = -3; dv <= 3; dv++) { const u = u0 + du, v = v0 + dv; if (u >= 0 && v >= 0 && u < R.W && v < R.H && R.lab[v * R.W + u] === id) return true; } return false; }); }
 const cellAt = (R, x, y) => { const u = Math.min(R.W - 1, Math.max(0, Math.floor(x * R.N))), v = Math.min(R.H - 1, Math.max(0, Math.floor(y * R.N))); return v * R.W + u; };
 // The cells of one piece as horizontal runs, for shading it
 function runsOf(R, id) { const out = []; for (let v = 0; v < R.H; v++) { let u = 0; while (u < R.W) { if (R.lab[v * R.W + u] === id) { const u0 = u; while (u < R.W && R.lab[v * R.W + u] === id) u++; out.push([u0, v, u - u0]); } else u++; } } return out; }
@@ -514,12 +516,12 @@ function plotHTML() {
   const svg = boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl, lines: G.lines, dotsP: G.dots, tgt: read && !G.shown ? s.p : null, rings: G.shown ? [] : G.rings, ghosts, mid, ans: G.shown ? G.shown.p : null, aria: 'The grid for the picture'});
   const input = G.shown ? `<div class="center" style="margin-top:8px"><button class="btn pri" data-act="goon">Next point ›</button></div>`
     : read ? `<div class="pair">(<button data-act="box" data-b="0" class="${G.box === 0 ? 'on' : ''}" aria-label="x">${esc(G.typ[0]) || '&nbsp;'}</button>,<button data-act="box" data-b="1" class="${G.box === 1 ? 'on' : ''}" aria-label="y">${esc(G.typ[1]) || '&nbsp;'}</button>)</div>
-      <div class="pad">${['1', '2', '3', '⌫', '4', '5', '6', '−', '7', '8', '9', '0'].map(c => `<button data-act="key" data-k="${c}" aria-label="${c === '⌫' ? 'Delete' : c === '−' ? 'Minus' : c}">${c}</button>`).join('')}<button class="ok" data-act="key" data-k="ok" ${G.typ[0] !== '' && G.typ[1] !== '' ? '' : 'disabled'}>Check</button></div>`
+      <div class="pad">${['1', '2', '3', '4', '5', '⌫', '6', '7', '8', '9', '0', '−'].map(c => `<button data-act="key" data-k="${c}" aria-label="${c === '⌫' ? 'Delete' : c === '−' ? 'Minus' : c}">${c}</button>`).join('')}<button class="ok" data-act="key" data-k="ok" ${G.typ[0] !== '' && G.typ[1] !== '' ? '' : 'disabled'}>Check</button></div>`
     : `<p class="small muted center">Tap the grid where the point goes.</p>`;
   const left = G.steps.slice(G.i).filter(x => x.t !== 'auto').length;
   return `${topBar(`<span class="clock" id="clock">${clockNow()}</span>${G.pen ? ` <span class="chip">+${G.pen} s</span>` : ''}`)}
     <div class="ask">${s ? askHTML(s) : ''}</div>${fb}
-    <div class="board">${svg}</div>
+    <div class="board${read && !G.shown ? ' tight' : ''}">${svg}</div>
     <div class="marks" aria-label="Points so far">${G.marks.map(m => MARK[m]).join('')}<span class="muted" style="letter-spacing:0"> ${left} to go</span></div>
     ${input}`;
 }
@@ -535,7 +537,7 @@ function areaHTML() {
   const head = shown ? `Shape ${G.si + 1} of ${G.shapes.length}: find its area` : `Find the area of ${esc(picOf(G.pic).nm)}'s outline`;
   const svg = boardSVG(G, {nx: A.nx, ny: A.ny, oi: G.bp ? G.oi : 0, oj: G.bp ? G.oj : 0, sx: G.bp ? G.sx : 1, sy: G.bp ? G.sy : 1, axes: A.axes, dots: true, area: A, outl: A.poly,
     faint: G.bp ? G.lines.filter(([a, b]) => !(A.poly.some(q => same(q, a)) && A.poly.some(q => same(q, b)))) : [], aria: 'The shape on a dot grid'});
-  const keys = ['1', '2', '3', '⌫', '4', '5', '6', '.', '7', '8', '9', '0'];
+  const keys = ['1', '2', '3', '4', '5', '⌫', '6', '7', '8', '9', '0', '.'];
   const input = A.done ? `<div class="center" style="margin-top:8px"><button class="btn pri" data-act="anext">${G.bp || G.si === G.shapes.length - 1 ? 'Finish ›' : 'Next shape ›'}</button></div>`
     : `<div class="tools"><button class="btn sm${A.tool === 'draw' ? ' on' : ''}" data-act="tool" data-k="draw" aria-pressed="${A.tool === 'draw'}">✏️ Draw lines</button><button class="btn sm${A.tool === 'shade' ? ' on' : ''}" data-act="tool" data-k="shade" aria-pressed="${A.tool === 'shade'}">🖍️ Shade a piece</button><button class="btn sm ghost" data-act="undo" ${A.lines.length ? '' : 'disabled'}>↶ Undo line</button></div>
       <div class="pair" style="font-size:18px">${asking === 'piece' ? 'This piece:' : 'Area of the shape:'} <button class="on" aria-label="Your answer">${esc(A.typ) || '&nbsp;'}</button> squares</div>
@@ -543,7 +545,7 @@ function areaHTML() {
       ${asking === 'piece' ? '<p class="center small"><button class="btn sm ghost" data-act="skipq">Skip this piece</button></p>' : ''}`;
   return `${topBar(`<span class="clock" id="clock">${clockNow()}</span>${G.pen ? ` <span class="chip">+${G.pen} s</span>` : ''}`)}
     <div class="ask">${head}</div><div class="fb${/ok/.test(A.msg) ? ' ok' : /miss|show|open|odd|straight/.test(A.msg) ? ' warn' : ''}">${esc(say)}</div>
-    <div class="board">${svg}</div>
+    <div class="board tight">${svg}</div>
     <div class="legend"><span><i class="sw-in"></i>inside: add</span><span><i class="sw-out"></i>outside: take away</span></div>${sum}
     ${input}`;
 }
@@ -620,7 +622,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); key(k);
 });
 document.addEventListener('visibilitychange', () => { if (!G) return; if (document.hidden) { stamp(); persist(); t0 = 0; } else { t0 = gClock(); } });
-window.CH = {get G() { return G; }, set G(x) { G = x; }, get S() { return S; }, tapAt, key, render, startRound, startDay, makeRound, makeShape, regions, shoelace, PICS, TIERS, DAY, val, setClock: f => { gClock = f; }, areaNow, dropStale, oddPts, touchesOdd, nudge, inPoly, regionsOf, tapArea: (x, y) => tapArea(x, y)};
+window.CH = {get G() { return G; }, set G(x) { G = x; }, show: g => { G = g; V = {view: 'play'}; t0 = gClock(); render(); }, get S() { return S; }, tapAt, key, render, startRound, startDay, makeRound, makeShape, regions, shoelace, PICS, TIERS, DAY, val, setClock: f => { gClock = f; }, areaNow, dropStale, oddPts, touchesOdd, nudge, inPoly, regionsOf, tapArea: (x, y) => tapArea(x, y)};
 render();
 </script>
 </body>
