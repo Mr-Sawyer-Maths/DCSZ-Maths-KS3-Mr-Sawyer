@@ -1,0 +1,28 @@
+/* BATCH 16: Proportion (RP). 11 slots. Guide: claude/word-problems-fill-guide.md
+   Proportion (core) went live on 18 Nov 2026 with these ids (claude/section-proportion-outline.md). Read its sections 2 and 5 before writing.
+   Levels: P1 the unitary method · P2 recipes (halves and thirds too) · P3 best value · P4 direct proportion (tables and multipliers).
+   The outline's own non-calculator rules hold here: divide by a single digit, 10, 12 or 100; multiply at most 2 digits by 1 digit, or money by a single digit.
+   Money answers: £1 or more in pounds (pre: '£'); under £1 asked "in pence" with suf: 'p'. Two templates in the app (scaling a recipe, same speed
+   different time) move to Proportion when it ships (word-problems-tags.js), so the grid needs 11 new ones. */
+T({id: 'pr-1a', type: 1, needs: ['P1'], areas: ['RP'], skel: 'unitary-cost-of-more', ctx: 'shopping', style: 'plain', cur: 'both', marks: 2, status: 'todo',
+  spec: 'n identical items cost a total (n 2 to 9). "How much do m cost?" (m 2 to 12, m ≠ n). Price of one is whole pence/cents 15 to 95, or whole pounds/dollars 2 to 12. Steps: the cost of one, then of m. cur2() once.'});
+T({id: 'pr-1b', type: 1, needs: ['P2'], areas: ['RP'], skel: 'recipe-scale-up-whole', ctx: 'food', style: 'plain', cur: '', marks: 1, status: 'todo',
+  spec: 'A recipe for p people (2, 3, 4 or 6) uses an amount of one ingredient (g, ml, or a count like eggs). "How much is needed for k × p people?" (k 2 to 4). Steps: the scale factor, then multiply.'});
+T({id: 'pr-1c', type: 1, needs: ['P1'], areas: ['RP'], skel: 'rate-per-minute', ctx: 'work', style: 'cam', cur: '', marks: 2, status: 'todo',
+  spec: 'A machine or person does an amount in some minutes (a printer prints 96 pages in 4 minutes; a tap fills 45 litres in 5 minutes). "Work out how many ... in m minutes." Whole answers. Units: pages none, litres "litres".'});
+T({id: 'pr-2a', type: 2, needs: ['P1'], areas: ['RP'], skel: 'unitary-how-many-or-how-much', ctx: 'shopping', style: 'plain', cur: 'both', marks: 2, status: 'todo',
+  spec: 'Same setting both ways, random: EITHER "6 bus tickets cost £15. How much do 10 cost?" OR "6 bus tickets cost £15. How many tickets can you buy with £35?" (the money is an exact multiple of the price of one). Steps: the price of one, then multiply or divide. cur2() once.'});
+T({id: 'pr-2b', type: 2, needs: ['P2'], areas: ['RP'], skel: 'recipe-scale-up-or-down', ctx: 'food', style: 'plain', cur: '', marks: 2, status: 'todo',
+  spec: 'A recipe for p people; asked for q people where q is fewer than p half the time and more than p (but not a whole multiple) the other half (4 → 6, 6 → 4, 6 → 9, 9 → 6). Steps go through a number of people that divides both (2 or 3). Units g, ml, or a count.'});
+T({id: 'pr-2c', type: 2, needs: ['P4'], areas: ['RP'], skel: 'proportion-table-missing-value', ctx: 'building', style: 'cam', cur: '', marks: 2, status: 'todo',
+  spec: 'A table of two quantities in direct proportion, with no money and no unit on the answer: Bags of cement | Bricks laid, Tins of paint | Fence panels painted, Loads of washing | Pegs. Two columns of known values and one missing value (□). "Work out the missing value." The multiplier is 1.5, 2.5, 0.5, 0.75, 1.25 or a whole number. Use a table with 2 rows (the quantities) and 3 or 4 columns.'});
+T({id: 'pr-3a', type: 3, needs: ['P1', 'N11'], areas: ['RP', 'NP'], skel: 'price-per-100g-to-amount', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3, tw: ['convert'], status: 'todo',
+  spec: 'Cheese (or nuts, or coffee) costs a whole number of pence per 100 g (60p to £2.40). "Work out the cost of 1.2 kg" (or 750 g, 2.5 kg). Steps: change to grams, find how many 100 g, multiply. Answer in pounds.'});
+T({id: 'pr-3b', type: 3, needs: ['P2', 'F4'], areas: ['RP', 'FF'], skel: 'recipe-scale-by-fraction', ctx: 'food', style: 'plain', cur: '', marks: 2, status: 'todo',
+  spec: 'A recipe for 6 people (or 4, or 8) is made for half or a third as many, or for 1½ times as many: "A recipe for 6 people uses 450 g of rice. How much rice is needed for 4 people?" Steps through one person or a common number. Whole-number answers.'});
+T({id: 'pr-4a', type: 4, needs: ['P2'], areas: ['RP'], skel: 'recipe-limiting-ingredient', ctx: 'food', style: 'aqa', cur: '', marks: 3, tw: ['interpret'], status: 'todo',
+  spec: 'A recipe for 4 people needs two ingredients (200 g of flour and 3 eggs). A named person has some of each (e.g. 900 g flour and 10 eggs). "What is the greatest number of people <name> can make the recipe for?" Work in whole batches of the recipe (or whole multiples of a smaller batch, e.g. 2 people). Steps: batches allowed by each ingredient, the smaller one, then people.'});
+T({id: 'pr-4b', type: 4, needs: ['P3'], areas: ['RP'], skel: 'best-value-three-packs-table', ctx: 'shopping', style: 'cam', cur: '$', marks: 3, status: 'todo',
+  spec: 'A table of three pack sizes of the same item (Pack | Number | Price), prices in dollars and cents, unit prices whole cents and all different. "Which pack is the best value? Work out the cost of one item in that pack, in cents." pick: the three packs. Number answer: the cost of one item in that pack, in dollars (pre: "$", e.g. $0.35). Use a table.'});
+T({id: 'pr-5a', type: 5, needs: ['P4'], areas: ['RP'], skel: 'proportion-additive-error', ctx: 'shopping', style: 'aqa', cur: '£', marks: 2, tw: ['error'], status: 'todo',
+  spec: 'From the outline\'s miss note: "4 pens cost £3. Kai says 6 pens cost £5, because 4 + 2 = 6 and 3 + 2 = 5." What did Kai do wrong? pick: "Added the same amount to both instead of multiplying" and two other described mistakes. Number answer: the correct cost (through 2 pens, or the multiplier). Vary the items and numbers.'});

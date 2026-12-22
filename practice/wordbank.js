@@ -1,0 +1,2021 @@
+/* The word and exam question bank for Maths Practice. Made by wordbank/join.js: don't edit this file, edit the batches in wordbank/
+   and join again. Loaded by practice/index.html; if it is missing, the word problems fall back to the 40 inside the app. */
+window.MP_WORDS = ({ri, pick, shuf, gcd, nstr, F, fs, sup, NAMES, nm, two, mon, cur2, W, P}) => {
+const BANK = [], PATCH = [], T = e => BANK.push(e), X = (id, o) => PATCH.push([id, o]);
+// word-problems-bank.js
+(() => {
+const E = (lvl, i, type, needs, areas, skel, ctx, cur, desc, x = {}) => T({id: `w${lvl}-${i + 1}`, ref: [lvl, i], type, needs, areas, skel, ctx, style: 'plain', cur, desc, ...x});
+E(1, 0, 1, ['N5'], ['S', 'X'], 'sub-result-unknown', 'shopping', '£', 'money left after spending');
+E(1, 1, 1, ['WS'], ['S', 'NW'], 'sub-result-unknown', 'school', '', 'pages left to read');
+E(1, 2, 1, ['N5'], ['A', 'X'], 'add-total', 'school', '', 'total of three classes');
+E(1, 3, 1, ['WA'], ['A', 'NW'], 'add-total', 'travel', '', 'total distance walked');
+E(1, 4, 2, ['N5'], ['S', 'X'], 'compare-difference', 'people', '', 'difference in heights');
+E(1, 5, 1, ['N13'], ['NN'], 'neg-rise-from-negative', 'nature', '', 'temperature rising from a negative');
+E(2, 0, 1, ['N21'], ['M'], 'mult-equal-groups', 'shopping', '', 'boxes of pencils');
+E(2, 1, 1, ['N21'], ['M'], 'mult-price', 'leisure', '£', 'cost of several tickets');
+E(2, 2, 1, ['KX'], ['D'], 'div-sharing', 'food', '', 'sharing sweets equally');
+E(2, 3, 1, ['WM3'], ['M'], 'mult-array', 'school', '', 'rows of chairs');
+E(2, 4, 1, ['N21'], ['M'], 'mult-rate', 'work', '£', 'hourly pay');
+E(2, 5, 1, ['WD1'], ['D'], 'div-grouping', 'food', '', 'packing eggs into boxes of 6');
+E(3, 0, 3, ['M8', 'N5'], ['M', 'S'], 'mult-then-sub', 'shopping', '£', 'buying several items and getting change');
+E(3, 1, 3, ['N5'], ['A', 'S', 'X'], 'sub-then-add', 'travel', '', 'bus passengers getting off and on');
+E(3, 2, 3, ['M12', 'N5'], ['M', 'S', 'NM'], 'mult-then-sub', 'shopping', '£', 'saving weekly then spending');
+E(3, 3, 2, ['WD1'], ['D', 'NW'], 'div-remainder-round-up', 'travel', '', 'how many minibuses');
+E(3, 4, 3, ['M12', 'N5'], ['M', 'A', 'NM'], 'two-products-add', 'school', '', 'two kinds of packs');
+E(3, 5, 3, ['M12', 'N5'], ['M', 'A', 'NM'], 'two-products-add', 'leisure', '£', 'cinema tickets for adults and children');
+E(3, 6, 1, ['WM4'], ['NW'], 'mult-array', 'sport', '', 'long multiplication: stadium seats');
+E(4, 0, 1, ['F4'], ['FF'], 'frac-of-amount', 'school', '', 'fraction of a group of students');
+E(4, 1, 1, ['F8'], ['FP'], 'pct-of-amount', 'shopping', '£', 'size of a percentage discount');
+E(4, 2, 1, ['F17'], ['FP', 'FE'], 'amount-as-pct', 'school', '', 'test score as a percentage');
+E(4, 3, 1, ['F4'], ['FF'], 'frac-of-amount', 'food', '', 'fraction of a bag of flour');
+E(4, 4, 1, ['F8'], ['FP'], 'pct-of-amount', 'leisure', '', 'percentage of seats sold');
+E(4, 5, 1, ['F15'], ['FD'], 'dec-sub-result-unknown', 'measures', '', 'cutting a length');
+E(4, 6, 1, ['WD2'], ['NW', 'FD'], 'div-sharing-decimal', 'food', '£', 'sharing a bill equally');
+E(5, 0, 3, ['F18'], ['FP'], 'pct-decrease', 'shopping', '£', 'sale price after a discount');
+E(5, 1, 3, ['F4'], ['FF'], 'frac-of-then-rest', 'school', '', 'fraction are girls, find the boys');
+E(5, 2, 3, ['KX'], ['D', 'M'], 'ratio-share-total', 'people', '£', 'sharing money in a ratio', {topic: 'ratio'});
+E(5, 3, 4, ['F18', 'F16'], ['FP', 'FD'], 'pct-increase-then-mult', 'work', '£', 'pay rise then pay for some hours');
+E(5, 4, 4, ['F1', 'N5'], ['FF'], 'two-fracs-of-then-rest', 'shopping', '£', 'two fractions spent, how much left');
+E(5, 5, 3, ['KX'], ['D', 'M'], 'unitary-scale', 'food', '', 'scaling a recipe', {topic: 'ratio'});
+E(5, 6, 3, ['KX'], ['D', 'M'], 'unitary-scale', 'travel', '', 'same speed, different time', {topic: 'ratio'});
+E(5, 7, 3, ['NX1'], ['NX'], 'power-then-mult', 'nature', '', 'repeated doubling');
+E(6, 0, 5, ['F20'], ['FP'], 'pct-reverse', 'shopping', '£', 'original price before a sale');
+E(6, 1, 5, ['F8'], ['FP'], 'compare-two-offers', 'shopping', '£', 'percentage off against money off');
+E(6, 2, 4, ['F8'], ['FP'], 'simple-interest', 'money', '£', 'simple interest over several years');
+E(6, 3, 4, ['F4', 'F8'], ['FF', 'FP'], 'frac-then-pct-of-rest', 'school', '', 'fraction, then percentage of the rest');
+E(6, 4, 4, ['KX'], ['D', 'M'], 'ratio-share-difference', 'people', '£', 'ratio with a known difference', {topic: 'ratio'});
+E(6, 5, 3, ['F18'], ['FP'], 'pct-increase-then-decrease', 'shopping', '£', 'increase then decrease');
+T({id: 'np-1a', type: 1, needs: ['N11'], areas: ['NP'], skel: 'convert-large-to-small', ctx: 'measures', style: 'plain', cur: '', marks: 1,
+  desc: 'metric conversion, larger unit to smaller',
+  gen: () => {
+    const [thing, big, small, k] = pick([['A footpath is', 'km', 'm', 1000], ['A fence is', 'm', 'cm', 100], ['A parcel weighs', 'kg', 'g', 1000], ['A rope is', 'm', 'cm', 100]]);
+    let m = ri(12, 98); if (m % 10 === 0) m++;
+    const x = nstr(m / 10), ans = m * k / 10;
+    return W(`${thing} ${x} ${big}${big === 'kg' ? '' : ' long'}. Work out ${big === 'kg' ? 'its mass' : 'its length'} in ${small}.`, ans, [`1 ${big} = ${k} ${small}`, `${x} × ${k} = ${ans} ${small}`], {suf: ' ' + small});
+  }});
+T({id: 'np-1b', type: 1, needs: ['N16'], areas: ['NP'], skel: 'round-to-nearest', ctx: 'sport', style: 'cam', cur: '', marks: 1,
+  desc: 'round a 4- or 5-digit whole number to the nearest 10, 100 or 1000',
+  gen: () => {
+    const c = v => v >= 10000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(v);
+    const [place, word, digitName] = pick([[10, 'ten', 'units'], [100, 'hundred', 'tens'], [1000, 'thousand', 'hundreds']]);
+    const want5 = Math.random() < .3;
+    for (;;) {
+      const n = ri(1000, 99999), d = Math.floor(n / (place / 10)) % 10;
+      if (n % place === 0 || (d === 5) !== want5) continue;
+      const ans = Math.floor((n + place / 2) / place) * place;
+      const s = pick([`The attendance at a football match was ${c(n)}.`, `${c(n)} spectators watched a rugby match.`, `A marathon had ${c(n)} runners.`,
+        `A cricket ground held a crowd of ${c(n)}.`, `A swimming pool had ${c(n)} visitors last year.`, `A cycle race is ${c(n)} metres long.`, `A stadium sold ${c(n)} tickets for a final.`]);
+      return W(`${s} Write this number correct to the nearest ${word}.`, ans,
+        [`Look at the ${digitName} digit: ${d}`, d >= 5 ? `${d} is 5 or more, so round up` : `${d} is less than 5, so round down`, `${c(n)} to the nearest ${word} is ${c(ans)}`]);
+    }
+  }});
+T({id: 'np-1c', type: 1, needs: ['N11'], areas: ['NP'], skel: 'div-by-10-100-1000', ctx: 'shopping', style: 'plain', cur: 'both', marks: 1,
+  desc: 'cost of one from the cost of 10, 100 or 1000 identical items',
+  gen: () => {
+    const cu = cur2(), name = nm(), k = pick([10, 100, 1000]);
+    const items = {
+      10: [['pen', 'pens', 20, 150], ['notebook', 'notebooks', 60, 250], ['ruler', 'rulers', 30, 120], ['cupcake', 'cupcakes', 80, 250], ['birthday card', 'birthday cards', 90, 250]],
+      100: [['sticker', 'stickers', 5, 40], ['balloon', 'balloons', 8, 35], ['paper cup', 'paper cups', 4, 20], ['pencil', 'pencils', 10, 50]],
+      1000: [['sticker', 'stickers', 3, 9], ['bead', 'beads', 2, 8], ['plastic cup', 'plastic cups', 3, 9], ['balloon', 'balloons', 5, 12]]}[k];
+    const [sg, pl, lo, hi] = pick(items), u = ri(lo, hi), total = u * k / 100, one = u / 100;
+    const q = pick([`${name} buys ${k} identical ${pl} for ${mon(total, cu)}. Work out the cost of one ${sg}.`,
+      `${k} ${pl} cost ${mon(total, cu)}. Each ${sg} costs the same. Work out the cost of one ${sg}.`,
+      `A shop sells ${k} identical ${pl} for ${mon(total, cu)}. Calculate the cost of one ${sg}.`]);
+    return W(q, one, [`Divide the total by ${k}`, `${mon(total, cu)} ÷ ${k} = ${mon(one, cu)}`], {pre: cu});
+  }});
+T({id: 'np-2a', type: 2, needs: ['N11'], areas: ['NP'], skel: 'convert-choose-direction', ctx: 'measures', style: 'plain', cur: '', marks: 1,
+  desc: 'metric conversion where the student chooses to multiply or divide',
+  gen: () => {
+    const P = [
+      {big: 'km', small: 'm', bw: 'kilometres', sw: 'metres', k: 1000, what: 'length', lo: 5, hi: 95, slo: 300, shi: 9800, say: (v, u) => pick(['A footpath is', 'A cycle route is', 'A canal path is']) + ` ${v} ${u} long.`},
+      {big: 'm', small: 'cm', bw: 'metres', sw: 'centimetres', k: 100, what: 'length', lo: 12, hi: 98, slo: 120, shi: 980, say: (v, u) => pick(['A rope is', 'A fence panel is', 'A shelf is']) + ` ${v} ${u} long.`},
+      {big: 'kg', small: 'g', bw: 'kilograms', sw: 'grams', k: 1000, what: 'mass', lo: 2, hi: 99, slo: 200, shi: 9900, say: (v, u) => pick(['A bag of flour has a mass of', 'A parcel has a mass of', 'A bag of potatoes has a mass of']) + ` ${v} ${u}.`},
+      {big: 'litres', small: 'ml', bw: 'litres', sw: 'millilitres', k: 1000, what: 'volume', lo: 3, hi: 45, slo: 250, shi: 4500, say: (v, u) => pick(['A bottle holds', 'A bucket holds', 'A jug holds']) + ` ${v} ${u}.`}];
+    const p = pick(P), up = Math.random() < .5;
+    if (up) {
+      let m = ri(p.lo, p.hi); if (m % 10 === 0) m++;
+      const x = nstr(m / 10), ans = m * p.k / 10;
+      return W(`${p.say(x, p.big)} Write this ${p.what} in ${p.sw}.`, ans, [`1 ${p.big === 'litres' ? 'litre' : p.big} = ${p.k} ${p.small}`, `Changing to a smaller unit, so multiply`, `${x} × ${p.k} = ${ans} ${p.small}`], {suf: ' ' + p.small});
+    }
+    let v = ri(p.slo, p.shi); if (v % 10 === 0) v++;
+    const ans = v / p.k;
+    return W(`${p.say(v, p.small)} Write this ${p.what} in ${p.bw}.`, ans, [`1 ${p.big === 'litres' ? 'litre' : p.big} = ${p.k} ${p.small}`, `Changing to a bigger unit, so divide`, `${v} ÷ ${p.k} = ${nstr(ans)} ${p.big}`], {suf: ' ' + p.big});
+  }});
+T({id: 'np-2b', type: 2, needs: ['N11'], areas: ['NP'], skel: 'one-from-many-or-many-from-one', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'size of 10, 100 or 1000 identical objects, or of one object, with decimals',
+  gen: () => {
+    const O = [
+      {u: 'cm', ones: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9], ks: [10, 100],
+        A: (x, k) => `Each exercise book is ${x} cm thick. ${k} exercise books are stacked in a pile. Work out the height of the pile in cm.`,
+        B: (s, k) => `A pile of ${k} identical exercise books is ${s} cm high. Work out the thickness of one book in cm.`},
+      {u: 'cm', ones: [0.008, 0.009, 0.01, 0.011, 0.012], ks: [100, 1000],
+        A: (x, k) => `Each sheet of paper is ${x} cm thick. ${k} sheets are stacked in a pile. Work out the height of the pile in cm.`,
+        B: (s, k) => `A pile of ${k} identical sheets of paper is ${s} cm high. Work out the thickness of one sheet in cm.`},
+      {u: 'cm', ones: [0.15, 0.17, 0.18, 0.2, 0.23, 0.25], ks: [10, 100],
+        A: (x, k) => `Each coin is ${x} cm thick. ${k} coins are stacked in a pile. Work out the height of the pile in cm.`,
+        B: (s, k) => `A pile of ${k} identical coins is ${s} cm high. Work out the thickness of one coin in cm.`},
+      {u: 'cm', ones: [1.8, 2.1, 2.4, 2.7, 3.2, 3.5], ks: [10, 100],
+        A: (x, k) => `Each textbook is ${x} cm thick. ${k} textbooks are put side by side on a shelf. Work out the length of shelf they take up, in cm.`,
+        B: (s, k) => `${k} identical textbooks take up ${s} cm of shelf. Work out the thickness of one textbook in cm.`},
+      {u: 'm', ones: [0.2, 0.25, 0.3, 0.4, 0.45, 0.6], ks: [10, 100],
+        A: (x, k) => `Each floor tile is ${x} m wide. ${k} tiles are laid in a straight line. Work out the length of the line in m.`,
+        B: (s, k) => `${k} identical floor tiles are laid in a straight line. The line is ${s} m long. Work out the width of one tile in m.`}];
+    const o = pick(O), k = pick(o.ks), x = pick(o.ones), tot = +nstr(x * k);
+    if (Math.random() < .5) return W(o.A(nstr(x), k), tot, [`${k} of them, so multiply by ${k}`, `${nstr(x)} × ${k} = ${nstr(tot)} ${o.u}`], {suf: ' ' + o.u});
+    return W(o.B(nstr(tot), k), x, [`${k} of them, so divide by ${k} to find one`, `${nstr(tot)} ÷ ${k} = ${nstr(x)} ${o.u}`], {suf: ' ' + o.u});
+  }});
+T({id: 'np-3a', type: 3, needs: ['NE'], areas: ['NP'], skel: 'estimate-product', ctx: 'leisure', style: 'edexcel', cur: '£', marks: 2,
+  desc: 'estimate the total cost of tickets by rounding to 1 significant figure',
+  gen: () => {
+    const r1 = v => Number(v.toPrecision(1)), ok = v => v % 10 !== 0 && v % 5 !== 0;
+    const [place, lo, hi] = pick([['a theme park', 22, 49], ['the theatre', 28, 68], ['a concert', 32, 79], ['the cinema', 11, 19], ['a swimming gala', 12, 19], ['a science museum', 11, 29]]);
+    let n, p;
+    do { n = Math.random() < .45 ? ri(110, 490) : ri(12, 98); } while (!ok(n));
+    do { p = ri(lo, hi); } while (!ok(p));
+    const est = r1(n) * r1(p), name = nm();
+    return W(`${name} is organising a trip to ${place} for ${n} people. Each ticket costs £${p}. By rounding each number to 1 significant figure, estimate the total cost of the tickets.`, est,
+      [`${n} ≈ ${r1(n)} and ${p} ≈ ${r1(p)}`, `${r1(n)} × ${r1(p)} = £${est}`], {pre: '£'});
+  }});
+T({id: 'np-3b', type: 3, needs: ['WA', 'N16'], areas: ['NP', 'NW'], skel: 'add-then-round', ctx: 'sport', style: 'cam', cur: '', marks: 2,
+  desc: 'add two or three attendances, then round the total to the nearest hundred or thousand',
+  gen: () => {
+    const c = v => v >= 10000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(v);
+    const [place, word, digitName] = pick([[100, 'hundred', 'tens'], [1000, 'thousand', 'hundreds']]);
+    for (;;) {
+      const cnt = pick([2, 3]), xs = Array.from({length: cnt}, () => ri(1000, 6999)), tot = xs.reduce((a, b) => a + b, 0);
+      if (tot % place === 0) continue;
+      const ans = Math.floor((tot + place / 2) / place) * place, d = Math.floor(tot / (place / 10)) % 10;
+      const list = cnt === 2 ? `${xs[0]} and ${xs[1]}` : `${xs[0]}, ${xs[1]} and ${xs[2]}`, w = cnt === 2 ? 'two' : 'three';
+      const [intro, noun] = pick([[`The attendances at ${w} football matches were ${list}.`, 'attendance'], [`A tennis tournament had ${list} visitors on ${w} days.`, 'number of visitors'],
+        [`A cricket ground had crowds of ${list} over ${w} matches.`, 'attendance'], [`A swimming pool had ${list} visitors in ${w} weeks.`, 'number of visitors']]);
+      return W(`${intro} Work out the total ${noun}. Give your answer correct to the nearest ${word}.`, ans,
+        [`${xs.join(' + ')} = ${c(tot)}`, `The ${digitName} digit is ${d}, so ${d >= 5 ? 'round up' : 'round down'}`, `${c(tot)} to the nearest ${word} is ${c(ans)}`]);
+    }
+  }});
+T({id: 'np-3c', type: 3, needs: ['N11', 'N5'], areas: ['NP', 'X'], skel: 'convert-then-subtract', ctx: 'measures', style: 'plain', cur: '', marks: 2,
+  desc: 'length in metres, a number of centimetres cut off, centimetres left',
+  gen: () => {
+    const name = nm(), [obj, mat] = pick([['a roll of ribbon', 'ribbon'], ['a plank of wood', 'wood'], ['a ball of string', 'string'], ['a length of rope', 'rope'], ['a piece of cloth', 'cloth']]);
+    let m = ri(12, 59); if (m % 10 === 0) m++;
+    const x = nstr(m / 10), cm = m * 10, cut = ri(10, 95);
+    const q = Math.random() < .5 ? `${name} has ${obj} that is ${x} m long. ${name} cuts off ${cut} cm. How many centimetres of ${mat} are left?`
+      : `${name} cuts ${cut} cm from ${obj} that is ${x} m long. How many centimetres of ${mat} are left?`;
+    return W(q, cm - cut, [`${x} m = ${cm} cm`, `${cm} − ${cut} = ${cm - cut} cm`], {suf: ' cm'});
+  }});
+T({id: 'np-4a', type: 4, needs: ['NE'], areas: ['NP'], skel: 'estimate-two-products-add', ctx: 'school', style: 'cam', cur: '$', marks: 3,
+  desc: 'estimate the total cost of two kinds of item by rounding to 1 significant figure',
+  gen: () => {
+    const r1 = v => Number(v.toPrecision(1)), ok = v => v % 10 !== 0 && v % 5 !== 0;
+    const [a, b] = shuf([['calculators', 11, 29], ['textbooks', 18, 48], ['art kits', 12, 39], ['dictionaries', 13, 28], ['football shirts', 14, 38], ['pairs of safety goggles', 11, 19]]).slice(0, 2);
+    const qty = () => { let v; do { v = Math.random() < .25 ? ri(110, 490) : ri(12, 98); } while (!ok(v)); return v; };
+    const price = it => { let v; do { v = ri(it[1], it[2]); } while (!ok(v)); return v; };
+    const n1 = qty(), n2 = qty(), p1 = price(a), p2 = price(b);
+    const e1 = r1(n1) * r1(p1), e2 = r1(n2) * r1(p2), est = e1 + e2;
+    return W(`${pick(['A school buys', 'A school orders', 'A school club buys'])} ${n1} ${a[0]} at $${p1} each and ${n2} ${b[0]} at $${p2} each. By rounding each number to 1 significant figure, estimate the total cost.`, est,
+      [`${n1} ≈ ${r1(n1)}, ${p1} ≈ ${r1(p1)}, ${n2} ≈ ${r1(n2)}, ${p2} ≈ ${r1(p2)}`, `${r1(n1)} × ${r1(p1)} = $${e1}`, `${r1(n2)} × ${r1(p2)} = $${e2}`, `$${e1} + $${e2} = $${est}`], {pre: '$'});
+  }});
+T({id: 'np-4b', type: 4, needs: ['N11', 'M12'], areas: ['NP', 'M'], skel: 'mult-then-convert', ctx: 'sport', style: 'plain', cur: '', marks: 2,
+  desc: 'repeated amount in a small unit, answer asked in the larger unit',
+  gen: () => {
+    const name = nm(), kind = pick(['lap', 'cup', 'meal']);
+    if (kind === 'lap') {
+      const n = ri(3, 12), size = pick([250, 300, 400]), [v, track] = pick([['runs', 'running track'], ['cycles', 'cycle track']]), tot = n * size;
+      return W(`${name} ${v} ${n} laps of a ${size} m ${track}. How far does ${name} go, in kilometres?`, tot / 1000, [`${n} × ${size} = ${tot} m`, `${tot} ÷ 1000 = ${nstr(tot / 1000)} km`], {suf: ' km'});
+    }
+    if (kind === 'cup') {
+      const n = ri(3, 12), size = pick([200, 250, 330]), tot = n * size;
+      return W(`${name} fills ${n} cups with sports drink. Each cup holds ${size} ml. How much sports drink is used, in litres?`, tot / 1000, [`${n} × ${size} = ${tot} ml`, `${tot} ÷ 1000 = ${nstr(tot / 1000)} litres`], {suf: ' litres'});
+    }
+    const n = ri(5, 12), size = pick([120, 150, 200, 250]), tot = n * size;
+    return W(`${name} cooks ${size} g of pasta for each of ${n} players. How much pasta is needed, in kilograms?`, tot / 1000, [`${n} × ${size} = ${tot} g`, `${tot} ÷ 1000 = ${nstr(tot / 1000)} kg`], {suf: ' kg'});
+  }});
+T({id: 'np-5a', type: 5, needs: ['NE'], areas: ['NP'], skel: 'estimate-is-it-enough', ctx: 'leisure', style: 'aqa', cur: '£', marks: 3,
+  desc: 'use an estimate to decide whether there is enough money',
+  gen: () => {
+    const n5 = () => pick([1, 2, 3, 4, 6, 7, 8, 9]), r1 = v => Number(v.toPrecision(1));
+    for (;;) {
+      const name = nm(), n = ri(1, 4) * 10 + n5(), p = ri(1, 6) * 10 + n5(), est = r1(n) * r1(p), enough = Math.random() < .5;
+      const gap = r1(est * pick([.2, .25, .3])), B = enough ? est + gap : est - gap;
+      if ((n * p <= B) !== enough) continue;
+      return W(`${name} has £${B} to spend on a school trip. ${name} needs ${n} tickets at £${p} each. By rounding each number to 1 significant figure, estimate the total cost. Does ${name} have enough money?`, est,
+        [`${n} is about ${r1(n)} and ${p} is about ${r1(p)}`, `${r1(n)} × ${r1(p)} = £${est}`, `£${est} is ${enough ? 'less' : 'more'} than £${B}, so ${enough ? 'yes' : 'no'}`], {pre: '£', pick: {opts: ['Yes', 'No'], a: enough ? 'Yes' : 'No'}});
+    }
+  }});
+T({id: 'np-5b', type: 5, needs: ['N16'], areas: ['NP'], skel: 'rounding-reverse-smallest', ctx: 'leisure', style: 'cam', cur: '', marks: 1,
+  desc: 'smallest or largest whole number that rounds to a given value',
+  gen: () => {
+    const c = v => v >= 10000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(v);
+    const [place, word] = pick([[10, 'ten'], [100, 'hundred'], [1000, 'thousand']]), h = place / 2;
+    const v = place * (place === 10 ? ri(30, 990) : place === 100 ? ri(15, 99) : ri(3, 49)), small = Math.random() < .5;
+    const [s, noun] = pick([['The number of people at a concert was', 'people'], ['The number of visitors to a fun fair was', 'visitors'], ['The number of runners in a fun run was', 'runners'],
+      ['The number of fans at a festival was', 'fans'], ['The number of visitors to a theme park was', 'visitors']]);
+    const q = `${s} ${c(v)}, correct to the nearest ${word}. Write down the ${small ? 'smallest' : 'largest'} possible number of ${noun}.`;
+    if (small) return W(q, v - h, [`Half of ${place} is ${h}`, `${c(v)} − ${h} = ${c(v - h)}`, `${c(v - h)} rounds up to ${c(v)}, so the smallest is ${c(v - h)}`]);
+    return W(q, v + h - 1, [`Half of ${place} is ${h}`, `${c(v)} + ${h} = ${c(v + h)}`, `${c(v + h)} rounds up to ${c(v + place)}, so the largest is ${c(v + h - 1)}`]);
+  }});
+
+})();
+// wp-batch-2-negatives.js
+(() => {
+var COLD = ['Oslo', 'Moscow', 'Helsinki', 'Toronto', 'Winnipeg', 'Edinburgh', 'Reykjavik', 'Chicago', 'Warsaw', 'Beijing', 'Calgary'], WARM = ['Rome', 'Cairo', 'Madrid', 'Sydney'];
+var cityFor = (t, not) => { let c; do { c = pick(t < 0 ? COLD : COLD.concat(WARM)); } while (c === not); return c; };
+T({id: 'nn-1a', type: 1, needs: ['N13'], areas: ['NN'], skel: 'neg-fall-through-zero', ctx: 'nature', style: 'plain', cur: '', marks: 1, neg: true,
+  desc: 'evening temperature falls overnight to below zero',
+  gen: () => {
+    const t = ri(1, 9), f = t + ri(1, 9), ans = t - f, city = pick(COLD);
+    return W(pick([`At 10 pm the temperature in ${city} was ${t}°C. Overnight it fell by ${f} degrees. Work out the temperature in the morning.`,
+      `The temperature in ${city} was ${t}°C in the evening. It fell by ${f} degrees overnight. Work out the temperature in the morning.`]), ans,
+      [`${t} − ${t} = 0, and ${f - t} more to fall`, `${t} − ${f} = −${f - t}`], {suf: '°C'});
+  }});
+T({id: 'nn-1b', type: 1, needs: ['N13'], areas: ['NN'], skel: 'neg-floors-up-or-down', ctx: 'building', style: 'cam', cur: '', marks: 1, neg: true,
+  desc: 'lift moves up from a basement floor or down past the ground floor',
+  gen: () => {
+    const n = v => v < 0 ? '−' + (-v) : String(v);
+    const intro = 'A building has basement floors −1, −2 and −3. The ground floor is floor 0.';
+    if (Math.random() < .5) {
+      let s, u; do { s = ri(1, 3); u = ri(1, 6); } while (u === s);
+      return W(`${intro} A lift is on floor ${n(-s)}. It goes up ${u} floor${u > 1 ? 's' : ''}. Which floor is the lift on now?`, u - s, [`Start at ${n(-s)}`, `${n(-s)} + ${u} = ${n(u - s)}`]);
+    }
+    const f = ri(1, 5), d = f + ri(1, 3);
+    return W(`${intro} A lift is on floor ${f}. It goes down ${d} floors. Which floor is the lift on now?`, f - d, [`Start at ${f}`, `${f} − ${d} = ${n(f - d)}`]);
+  }});
+T({id: 'nn-2a', type: 2, needs: ['N13'], areas: ['NN'], skel: 'neg-difference-between', ctx: 'nature', style: 'cam', cur: '', marks: 1,
+  desc: 'difference between two city temperatures, at least one negative',
+  gen: () => {
+    const n = v => v < 0 ? '−' + (-v) : String(v), p = v => v < 0 ? `(${n(v)})` : String(v);
+    let a, b;
+    do { a = -ri(1, 15); b = Math.random() < .5 ? ri(1, 20) : -ri(1, 12); } while (a === b);
+    const [t1, t2] = Math.random() < .5 ? [a, b] : [b, a], c1 = cityFor(t1), c2 = cityFor(t2, c1), hi = Math.max(a, b), lo = Math.min(a, b), diff = hi - lo;
+    return W(`The temperature in ${c1} is ${n(t1)}°C. The temperature in ${c2} is ${n(t2)}°C. Work out the difference between these two temperatures.`, diff,
+      [`Higher − lower = ${n(hi)} − ${p(lo)}`, `${n(hi)} + ${-lo} = ${diff}`], {suf: '°C'});
+  }});
+T({id: 'nn-2b', type: 2, needs: ['N13'], areas: ['NN'], skel: 'neg-start-unknown', ctx: 'money', style: 'plain', cur: 'both', marks: 1,
+  desc: 'balance before a payment, when the balance after is negative',
+  gen: () => {
+    const cu = cur2(), name = nm(), b0 = ri(5, 60), p = b0 + ri(3, 40), owed = p - b0;
+    return W(`${name} has a bank balance of −${mon(owed, cu)}. A negative balance means ${name} owes the bank money. A payment of ${mon(p, cu)} has just gone out. What was the balance before the payment?`, b0,
+      [`Balance before = balance after + payment`, `−${mon(owed, cu)} + ${mon(p, cu)} = ${mon(b0, cu)}`], {pre: cu});
+  }});
+T({id: 'nn-2c', type: 2, needs: ['N14'], areas: ['NN'], skel: 'neg-repeated-change-total', ctx: 'science', style: 'plain', cur: '', marks: 1, neg: true,
+  desc: 'the same fall repeated several times, written as a negative total',
+  gen: () => {
+    const k = pick(['freezer', 'tea', 'dive', 'sub']);
+    if (k === 'freezer') { const d = ri(2, 6), h = ri(3, 9); return W(`A freezer cools food by ${d}°C every hour. It cools the food for ${h} hours. Write the total change in temperature as a negative number.`, -d * h, [`${h} hours, each a change of −${d}`, `${h} × (−${d}) = −${d * h}`], {suf: '°C'}); }
+    if (k === 'tea') { const d = ri(2, 6), m = ri(3, 9); return W(`A cup of tea cools by ${d}°C every minute. It cools for ${m} minutes. Write the total change in temperature as a negative number.`, -d * m, [`${m} minutes, each a change of −${d}`, `${m} × (−${d}) = −${d * m}`], {suf: '°C'}); }
+    if (k === 'dive') { const d = ri(2, 6), m = ri(3, 8); return W(`A diver goes down ${d} m every minute. The diver keeps going for ${m} minutes. Write the total change in the diver's height as a negative number.`, -d * m, [`${m} minutes, each a change of −${d}`, `${m} × (−${d}) = −${d * m}`], {suf: ' m'}); }
+    const d = pick([10, 20, 25, 30]), m = ri(3, 8);
+    return W(`A submarine goes down ${d} m every minute. It keeps going for ${m} minutes. Write the total change in the submarine's height as a negative number.`, -d * m, [`${m} minutes, each a change of −${d}`, `${m} × (−${d}) = −${d * m}`], {suf: ' m'});
+  }});
+T({id: 'nn-3a', type: 3, needs: ['N13'], areas: ['NN'], skel: 'neg-two-changes', ctx: 'nature', style: 'plain', cur: '', marks: 2, neg: true,
+  desc: 'start below zero, rise, then fall: find the final temperature',
+  gen: () => {
+    const n = v => v < 0 ? '−' + (-v) : String(v);
+    let s, r, f, mid, fin;
+    do { s = -ri(1, 10); r = ri(2, 12); f = ri(2, 12); mid = s + r; fin = mid - f; } while (fin === 0 || mid === 0);
+    const city = pick(COLD);
+    return W(`In ${city}, the temperature at 6 am was ${n(s)}°C. By noon it had risen by ${r} degrees. By midnight it had then fallen by ${f} degrees. Work out the temperature at midnight.`, fin,
+      [`${n(s)} + ${r} = ${n(mid)}`, `${n(mid)} − ${f} = ${n(fin)}`], {suf: '°C'});
+  }});
+T({id: 'nn-3b', type: 3, needs: ['N14', 'N13'], areas: ['NN'], skel: 'neg-repeated-fall-from-start', ctx: 'science', style: 'cam', cur: '', marks: 2, neg: true,
+  desc: 'a liquid cools by the same amount each minute and ends below zero',
+  gen: () => {
+    let T0, c, m; do { T0 = ri(4, 25); c = ri(3, 8); m = ri(3, 8); } while (c * m <= T0);
+    const liq = pick(['A bottle of water', 'A carton of juice', 'A jug of milk', 'A bowl of soup']), ans = T0 - c * m;
+    return W(`${liq} at ${T0}°C is put in a freezer. The temperature falls by ${c}°C every minute. Work out the temperature after ${m} minutes.`, ans,
+      [`${m} × ${c} = ${c * m}`, `${T0} − ${c * m} = −${c * m - T0}`], {suf: '°C'});
+  }});
+T({id: 'nn-3c', type: 3, needs: ['N15', 'M12'], areas: ['NN', 'M'], skel: 'fixed-charge-plus-rate', ctx: 'travel', style: 'cam', cur: '$', marks: 2,
+  desc: 'fixed charge plus a charge per unit, multiplication done first',
+  gen: () => {
+    const [f, r, k, q] = pick([
+      () => { const f = ri(2, 6), r = ri(2, 5), k = ri(3, 12); return [f, r, k, `A taxi charges $${f} plus $${r} for each kilometre. Work out the cost of a journey of ${k} kilometres.`]; },
+      () => { const f = ri(3, 8), r = ri(3, 6), k = ri(2, 8); return [f, r, k, `Bike hire costs $${f} plus $${r} for each hour. Work out the cost of hiring a bike for ${k} hours.`]; },
+      () => { const f = ri(3, 6), r = ri(2, 4), k = ri(3, 10); return [f, r, k, `A go-kart track charges $${f} to enter plus $${r} for each lap. Work out the cost of ${k} laps.`]; }])();
+    return W(q, f + r * k, [`${f} + ${r} × ${k}`, `Multiplication first: ${f} + ${r * k}`, `${f} + ${r * k} = $${f + r * k}`], {pre: '$'});
+  }});
+T({id: 'nn-4a', type: 4, needs: ['N13'], areas: ['NN'], skel: 'neg-two-results-then-difference', ctx: 'nature', style: 'cam', cur: '', marks: 3,
+  desc: 'noon and midnight temperatures from a negative 6 am start, then their difference',
+  gen: () => {
+    const n = v => v < 0 ? '−' + (-v) : String(v), p = v => v < 0 ? `(${n(v)})` : String(v);
+    const s = -ri(2, 9), r = ri(4, 14), d = ri(2, 8), noon = s + r, mid = s - d, diff = noon - mid, city = pick(COLD);
+    return W(`The temperature in ${city} at 6 am was ${n(s)}°C. By noon it had risen by ${r} degrees. At midnight it was ${d} degrees lower than at 6 am. Work out the difference between the temperature at noon and the temperature at midnight.`, diff,
+      [`Noon: ${n(s)} + ${r} = ${n(noon)}`, `Midnight: ${n(s)} − ${d} = ${n(mid)}`, `Difference: ${n(noon)} − ${p(mid)} = ${n(noon)} + ${-mid} = ${diff}`], {suf: '°C'});
+  }});
+T({id: 'nn-4b', type: 4, needs: ['N15', 'M12'], areas: ['NN', 'M'], skel: 'group-cost-brackets-minus-voucher', ctx: 'leisure', style: 'plain', cur: 'both', marks: 3,
+  desc: 'group pays for two things each, then a voucher comes off the total',
+  gen: () => {
+    const cu = cur2(), [place, w1, w2, ra, rb] = pick([['a climbing wall', 'entry', 'a locker', [6, 14], [1, 3]], ['a football match', 'a ticket', 'a programme', [8, 20], [2, 5]], ['a skate park', 'entry', 'helmet hire', [5, 12], [2, 4]]]);
+    const n = ri(3, 12), a = ri(ra[0], ra[1]), b = ri(rb[0], rb[1]), x = a + b, y = n * x, c = ri(2, Math.min(10, y - 1));
+    return W(`A group of ${n} friends go to ${place}. Each person pays ${mon(a, cu)} for ${w1} and ${mon(b, cu)} for ${w2}. A voucher takes ${mon(c, cu)} off the total. Work out how much they pay altogether.`, y - c,
+      [`${n} × (${a} + ${b}) − ${c}`, `Brackets first: ${a} + ${b} = ${x}`, `${n} × ${x} = ${y}`, `${y} − ${c} = ${mon(y - c, cu)}`], {pre: cu});
+  }});
+T({id: 'nn-5a', type: 5, needs: ['N13'], areas: ['NN'], skel: 'neg-which-is-colder-by', ctx: 'nature', style: 'aqa', cur: '', marks: 2,
+  desc: 'which of two cities is colder, and by how many degrees',
+  gen: () => {
+    const n = v => v < 0 ? '−' + (-v) : String(v), p = v => v < 0 ? `(${n(v)})` : String(v);
+    let a, b; do { a = ri(-15, 12); b = ri(-15, 12); } while (a === b || (a >= 0 && b >= 0));
+    const c1 = cityFor(a), c2 = cityFor(b, c1);
+    const diff = Math.abs(a - b), cold = a < b ? c1 : c2, hi = Math.max(a, b), lo = Math.min(a, b);
+    return W(`The temperature in ${c1} is ${n(a)}°C. The temperature in ${c2} is ${n(b)}°C. Which city is colder? How many degrees colder is it?`, diff,
+      [`${n(lo)} is lower than ${n(hi)}, so ${cold} is colder`, `${n(hi)} − ${p(lo)} = ${diff}`], {suf: '°C', pick: {opts: [c1, c2], a: cold}});
+  }});
+T({id: 'nn-5b', type: 5, needs: ['N15'], areas: ['NN'], skel: 'order-of-ops-find-the-error', ctx: 'school', style: 'aqa', cur: '', marks: 2,
+  desc: 'a student works left to right: say what went wrong, then find the correct answer',
+  gen: () => {
+    const name = nm(), form = pick([1, 2, 3]);
+    let a, b, c, d, expr, wrong, right, steps, op;
+    if (form === 1) {
+      a = ri(2, 12); b = ri(2, 9); c = ri(2, 9); expr = `${a} + ${b} × ${c}`; wrong = (a + b) * c; right = a + b * c; op = 'addition';
+      steps = [`${name} did ${a} + ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} + ${b * c} = ${right}`];
+    } else if (form === 2) {
+      do { a = ri(15, 60); b = ri(2, 6); c = ri(2, 6); } while (b * c >= a - 2);
+      expr = `${a} − ${b} × ${c}`; wrong = (a - b) * c; right = a - b * c; op = 'subtraction';
+      steps = [`${name} did ${a} − ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} − ${b * c} = ${right}`];
+    } else {
+      do { a = ri(2, 12); b = ri(2, 8); c = ri(2, 8); d = ri(2, 9); right = a + b * c - d; } while (right <= 0);
+      expr = `${a} + ${b} × ${c} − ${d}`; wrong = (a + b) * c - d; op = 'addition';
+      steps = [`${name} did ${a} + ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} + ${b * c} − ${d} = ${a + b * c} − ${d} = ${right}`];
+    }
+    const good = `Did the ${op} before the multiplication`;
+    return W(`${name} works out ${expr}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer.`, right, steps,
+      {pick: {opts: shuf([good, `Did the multiplication before the ${op}`, 'Got a times table fact wrong']), a: good}});
+  }});
+})();
+// wp-batch-3-powers.js
+(() => {
+var nxCom = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+var nxFactors = n => { const f = []; for (let i = 1; i <= n; i++) if (n % i === 0) f.push(i); return f; };
+var nxMults = (k, upTo) => { const m = []; for (let i = k; i <= upTo; i += k) m.push(i); return m; };
+var nxLcm = (a, b) => a / gcd(a, b) * b;
+var nxMant = () => { let m; do { m = ri(11, 99); } while (m % 10 === 0); return m; };
+T({id: 'nx-1a', type: 1, needs: ['N18'], areas: ['NX'], skel: 'square-area-to-side', ctx: 'building', style: 'plain', cur: '', marks: 1,
+  desc: 'a square covered by a square number of 1 m slabs: find the side',
+  gen: () => {
+    const n = ri(4, 15), N = n * n, name = nm();
+    const [place, items, one] = pick([['patio', 'slabs', 'slab'], ['lawn', 'squares of turf', 'square of turf'], ['floor', 'tiles', 'tile'], ['playground', 'paving slabs', 'paving slab'], ['yard', 'paving stones', 'paving stone']]);
+    return W(`${name} covers a square ${place} with ${N} ${items}. Each ${one} measures 1 m by 1 m. Work out the length of one side of the ${place}.`, n,
+      [`${n} × ${n} = ${N}`, `The square root of ${N} is ${n}`, `One side is ${n} m`], {suf: ' m'});
+  }});
+T({id: 'nx-1b', type: 1, needs: ['N18'], areas: ['NX'], skel: 'cube-count-small-cubes', ctx: 'building', style: 'cam', cur: '', marks: 1,
+  desc: 'a large cube built from small cubes: count them from the edge length',
+  gen: () => {
+    const n = pick([2, 3, 4, 5, 10]), name = nm(), ans = n * n * n, obj = pick(['toy bricks', 'sugar cubes', 'wooden blocks', 'foam cubes', 'dice']);
+    return W(`${name} builds a large cube out of ${obj}. There are ${n} ${obj} along each edge of the large cube. Work out the number of ${obj} used.`, ans,
+      [`${n} × ${n} × ${n}`, `${n * n} × ${n} = ${ans}`]);
+  }});
+T({id: 'nx-1c', type: 1, needs: ['NX4'], areas: ['NX'], skel: 'standard-form-to-ordinary', ctx: 'science', style: 'cam', cur: '', marks: 1,
+  desc: 'write a standard form number as an ordinary number',
+  gen: () => {
+    const m = nxMant(), x = nstr(m / 10);
+    const [lo, hi, f] = pick([[3, 6, p => [`A spacecraft travels ${x} × 10${sup(p)} km. Write this distance as an ordinary number.`, ' km']],
+      [5, 6, p => [`A planet is ${x} × 10${sup(p)} km from its star. Write this distance as an ordinary number.`, ' km']],
+      [5, 6, p => [`A city has a population of ${x} × 10${sup(p)}. Write this number as an ordinary number.`, '']],
+      [3, 6, p => [`A scientist counts ${x} × 10${sup(p)} cells in a sample. Write this number as an ordinary number.`, '']]]);
+    const p = ri(lo, hi), [q, suf] = f(p), ans = m * 10 ** (p - 1);
+    return W(q, ans, [`10${sup(p)} = ${nxCom(10 ** p)}`, `${x} × ${nxCom(10 ** p)} = ${nxCom(ans)}`], suf ? {suf} : {});
+  }});
+T({id: 'nx-2a', type: 2, needs: ['N19'], areas: ['NX'], skel: 'lcm-events-coincide', ctx: 'travel', style: 'edexcel', cur: '', marks: 2,
+  desc: 'two things repeat at different intervals: when do they next happen together',
+  gen: () => {
+    for (;;) {
+      const a = ri(4, 20), b = ri(4, 20);
+      if (a === b) continue;
+      const lo = Math.min(a, b), hi = Math.max(a, b), L = nxLcm(a, b);
+      if (L >= 100 || (hi % lo === 0 && Math.random() > .1)) continue;
+      const [p, q, r] = pick([['Two buses leave a bus station at the same time. One bus leaves every ' + a + ' minutes. The other bus leaves every ' + b + ' minutes.', 'they next leave', 'at the same time'],
+        ['Two trains leave a station at the same time. One train leaves every ' + a + ' minutes. The other train leaves every ' + b + ' minutes.', 'they next leave', 'at the same time'],
+        ['Two church bells ring together. One bell rings every ' + a + ' minutes. The other bell rings every ' + b + ' minutes.', 'they next ring', 'together'],
+        ['Two lights flash together. One light flashes every ' + a + ' minutes. The other light flashes every ' + b + ' minutes.', 'they next flash', 'together']]);
+      return W(`${p} After how many minutes will ${q} ${r}?`, L,
+        [`Multiples of ${hi}: ${nxMults(hi, L).join(', ')}`, `Multiples of ${lo}: ${nxMults(lo, L).join(', ')}`, `The first number in both lists is ${L}`], {suf: ' minutes'});
+    }
+  }});
+T({id: 'nx-2b', type: 2, needs: ['N19'], areas: ['NX'], skel: 'hcf-largest-equal-groups', ctx: 'food', style: 'plain', cur: '', marks: 2,
+  desc: 'two amounts shared into identical bags with nothing left over: greatest number of bags',
+  gen: () => {
+    for (;;) {
+      const h = ri(2, 12), p = ri(2, 9), q = ri(2, 9);
+      if (p === q || gcd(p, q) !== 1 || h * Math.max(p, q) > 100) continue;
+      const x = h * p, y = h * q, name = nm(), [i1, i2] = pick([['apples', 'oranges'], ['red pens', 'blue pens'], ['biscuits', 'cakes'], ['pencils', 'rubbers'], ['sandwiches', 'pies'], ['carrots', 'potatoes']]);
+      return W(`${name} has ${x} ${i1} and ${y} ${i2}. ${name} shares them into bags. Every bag has the same number of ${i1} and the same number of ${i2}. Nothing is left over. Work out the greatest number of bags that can be made.`, h,
+        [`Factors of ${x}: ${nxFactors(x).join(', ')}`, `Factors of ${y}: ${nxFactors(y).join(', ')}`, `The biggest number in both lists is ${h}`]);
+    }
+  }});
+T({id: 'nx-2c', type: 2, needs: ['N18'], areas: ['NX'], skel: 'square-or-root-choose', ctx: 'building', style: 'plain', cur: '', marks: 1,
+  desc: 'square floor of square tiles: given one side find the total, or given the total find one side',
+  gen: () => {
+    const n = ri(4, 15), N = n * n, name = nm();
+    if (Math.random() < .5) return W(`${name} covers a square floor with square tiles. There are ${n} tiles along each side of the floor. No tiles are cut. Work out how many tiles ${name} uses.`, N, [`${n} × ${n} = ${N}`]);
+    return W(`${name} covers a square floor with ${N} square tiles. No tiles are cut. Work out how many tiles there are along each side of the floor.`, n, [`${n} × ${n} = ${N}`, `The square root of ${N} is ${n}`]);
+  }});
+T({id: 'nx-3a', type: 3, needs: ['N18', 'WM1'], areas: ['NX', 'NW'], skel: 'square-then-multiply-cost', ctx: 'building', style: 'plain', cur: 'both', marks: 2,
+  desc: 'area of a square from its side, then the cost at a price per square metre',
+  gen: () => {
+    const c = cur2(), s = ri(4, 12), p = ri(2, 9), A = s * s, ans = A * p, name = nm();
+    const [place, mat, verb] = pick([['lawn', 'Turf', 'cover the lawn with turf'], ['bedroom floor', 'Carpet', 'carpet the bedroom floor'], ['patio', 'Paving', 'pave the patio'], ['hall floor', 'Wooden flooring', 'cover the hall floor with wooden flooring']]);
+    return W(`${name} wants to ${verb}. The ${place} is a square with sides of ${s} m. ${mat} costs ${mon(p, c)} for each square metre. Work out the total cost.`, ans,
+      [`${s} × ${s} = ${A} square metres`, `${A} × ${mon(p, c)} = ${mon(ans, c)}`], {pre: c});
+  }});
+T({id: 'nx-3b', type: 3, needs: ['NX4', 'N11'], areas: ['NX', 'NP'], skel: 'standard-form-then-scale', ctx: 'work', style: 'cam', cur: '', marks: 2,
+  desc: 'standard form daily output scaled up to 10 or 100 days, answer as an ordinary number',
+  gen: () => {
+    const m = nxMant(), x = nstr(m / 10), k = ri(3, 5), days = pick([10, 100]), daily = m * 10 ** (k - 1), ans = daily * days, item = pick(['bottles', 'biscuits', 'screws', 'bricks', 'pencils', 'sweets']);
+    return W(`A factory makes ${x} × 10${sup(k)} ${item} each day. Work out how many ${item} the factory makes in ${days} days. Give your answer as an ordinary number.`, ans,
+      [`${x} × 10${sup(k)} = ${nxCom(daily)}`, `${nxCom(daily)} × ${days} = ${nxCom(ans)}`]);
+  }});
+T({id: 'nx-4a', type: 4, needs: ['N19'], areas: ['NX'], skel: 'lcm-equal-numbers-of-packs', ctx: 'food', style: 'edexcel', cur: '', marks: 3,
+  desc: 'items sold in different pack sizes: packs needed to get exactly equal numbers',
+  gen: () => {
+    for (;;) {
+      const a = ri(3, 12), b = ri(3, 12);
+      if (a === b || a % b === 0 || b % a === 0) continue;
+      const L = nxLcm(a, b);
+      if (L > 60) continue;
+      const name = nm(), [i1, i2] = pick([['bread rolls', 'burgers'], ['hot dog rolls', 'sausages'], ['paper plates', 'paper cups'], ['party hats', 'balloons'], ['pens', 'notebooks'], ['sandwiches', 'cakes']]);
+      const first = Math.random() < .5, ask = first ? i1 : i2, size = first ? a : b;
+      return W(`${i1[0].toUpperCase() + i1.slice(1)} are sold in packs of ${a}. ${i2[0].toUpperCase() + i2.slice(1)} are sold in packs of ${b}. ${name} wants exactly the same number of ${i1} and ${i2}. Work out the smallest number of packs of ${ask} that ${name} needs to buy.`, L / size,
+        [`Multiples of ${a}: ${nxMults(a, L).join(', ')}`, `Multiples of ${b}: ${nxMults(b, L).join(', ')}`, `The smallest number in both lists is ${L}`, `${L} ÷ ${size} = ${L / size}`]);
+    }
+  }});
+T({id: 'nx-4b', type: 4, needs: ['N18', 'N5'], areas: ['NX', 'X'], skel: 'difference-of-two-squares-area', ctx: 'school', style: 'plain', cur: '', marks: 3,
+  desc: 'a small square stuck on a larger square: area still showing',
+  gen: () => {
+    for (;;) {
+      const a = ri(4, 13), b = ri(a + 2, 15);
+      if ((b - a) % 2) continue;
+      const name = nm(), [small, big] = pick([['photo', 'card'], ['picture', 'board'], ['sticker', 'sheet of paper'], ['mirror', 'wooden panel']]);
+      return W(`${name} sticks a square ${small} onto the middle of a square ${big}. The ${small} has sides of ${a} cm. The ${big} has sides of ${b} cm. How many square centimetres of the ${big} can still be seen?`, b * b - a * a,
+        [`${b} × ${b} = ${b * b}`, `${a} × ${a} = ${a * a}`, `${b * b} − ${a * a} = ${b * b - a * a}`]);
+    }
+  }});
+T({id: 'nx-5a', type: 5, needs: ['N18', 'N5'], areas: ['NX', 'X'], skel: 'largest-square-remainder', ctx: 'building', style: 'aqa', cur: '', marks: 2,
+  desc: 'a non-square number of tiles makes the biggest possible square: how many are left over',
+  gen: () => {
+    let T0; do { T0 = ri(20, 220); } while (Number.isInteger(Math.sqrt(T0)));
+    const k = Math.floor(Math.sqrt(T0)), left = T0 - k * k, name = nm(), obj = pick(['square tiles', 'square paving slabs', 'square stickers', 'square floor mats']);
+    return W(`${name} has ${T0} ${obj}. ${name} makes the largest square that is possible with them. Work out how many ${obj} are left over.`, left,
+      [`${k} × ${k} = ${k * k}, which is less than ${T0}`, `${k + 1} × ${k + 1} = ${(k + 1) ** 2}, which is more than ${T0}`, `${T0} − ${k * k} = ${left}`]);
+  }});
+T({id: 'nx-5b', type: 5, needs: ['NX1', 'N5'], areas: ['NX', 'X'], skel: 'powers-compare-which-larger', ctx: 'money', style: 'plain', cur: 'both', marks: 3,
+  desc: 'two prizes written as powers with base and index swapped: which is worth more and by how much',
+  gen: () => {
+    const [p, q] = pick([[2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [2, 3], [4, 5]]), c = cur2(), name = nm(), swap = Math.random() < .5;
+    const a = swap ? [q, p] : [p, q], b = swap ? [p, q] : [q, p];
+    const va = a[0] ** a[1], vb = b[0] ** b[1], big = va > vb ? 'Prize A' : 'Prize B', diff = Math.abs(va - vb);
+    const ex = ([base, i], v) => `${base}${sup(i)} = ${Array(i).fill(base).join(' × ')} = ${v}`;
+    return W(`${name} can choose one of two prizes. Prize A is ${c}${a[0]}${sup(a[1])}. Prize B is ${c}${b[0]}${sup(b[1])}. Which prize is worth more? How much more is it worth?`, diff,
+      [ex(a, va), ex(b, vb), `${big} is worth more`, `${c}${Math.max(va, vb)} − ${c}${Math.min(va, vb)} = ${c}${diff}`], {pre: c, pick: {opts: ['Prize A', 'Prize B'], a: big}});
+  }});
+})();
+// wp-batch-4-equivalence-percentages.js
+(() => {
+var eqFracs = (() => { const L = []; [2, 4, 5, 10, 20, 25, 50].forEach(d => { for (let n = 1; n < d; n++) if (gcd(n, d) === 1) L.push([n, d]); }); return L; })();
+var eqEighths = [[1, 8], [3, 8]];
+var eqSteps = (n, d) => { const k = 100 / d; return [`100 ÷ ${d} = ${nstr(k)}`, `${n} × ${nstr(k)} = ${nstr(n * k)}`]; };
+T({id: 'fe-1a', type: 1, needs: ['F6'], areas: ['FE'], skel: 'fraction-to-pct', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'a fraction of a group does something: write the fraction as a percentage',
+  gen: () => {
+    const [n, d] = pick(eqFracs.concat(eqEighths)), ans = n * 100 / d;
+    const [grp, v] = pick([['of the students in a class', 'walk to school'], ['of the pupils in a year group', 'play a musical instrument'], ['of the members of a club', 'are boys'], ['of the students in a school', 'have a pet'], ['of the students in a class', 'bring a packed lunch']]);
+    return W(`${F(n, d)} ${grp} ${v}. Write this fraction as a percentage.`, ans, [...eqSteps(n, d), `${n}/${d} = ${nstr(ans)}%`], {suf: '%'});
+  }});
+T({id: 'fe-1b', type: 1, needs: ['F6'], areas: ['FE'], skel: 'decimal-to-pct', ctx: 'science', style: 'cam', cur: '', marks: 1,
+  desc: 'a reading given as a decimal of the full amount: write it as a percentage',
+  gen: () => {
+    let m; const kind = pick(['one', 'two', 'low']);
+    if (kind === 'one') m = ri(1, 9) * 10; else if (kind === 'low') m = ri(1, 9); else do { m = ri(11, 99); } while (m % 10 === 0);
+    const x = nstr(m / 100);
+    const q = pick([`A phone battery has ${x} of its full charge left.`, `A water tank is ${x} full.`, `A download is ${x} complete.`, `A fuel tank is ${x} full.`, `A jar is ${x} full of sweets.`, `A bath is ${x} full of water.`]);
+    return W(`${q} Write this as a percentage.`, m, [`${x} × 100 = ${m}`, `${x} = ${m}%`], {suf: '%'});
+  }});
+T({id: 'fe-3a', type: 3, needs: ['F6'], areas: ['FE'], skel: 'fraction-to-pct-then-rest', ctx: 'leisure', style: 'plain', cur: '', marks: 2,
+  desc: 'a fraction of seats or places is taken: percentage still free',
+  gen: () => {
+    const [n, d] = pick(eqFracs), p = n * 100 / d, ans = 100 - p;
+    const q = pick([`${F(n, d)} of the seats in a theatre are taken. What percentage of the seats are still free?`, `${F(n, d)} of the places on a coach trip are booked. What percentage of the places are still free?`,
+      `${F(n, d)} of the spaces in a car park are in use. What percentage of the spaces are still free?`, `${F(n, d)} of the tickets for a concert have been sold. What percentage of the tickets are still available?`]);
+    return W(q, ans, [...eqSteps(n, d), `${n}/${d} = ${p}%`, `100 − ${p} = ${ans}`], {suf: '%'});
+  }});
+T({id: 'fe-3b', type: 3, needs: ['F6'], areas: ['FE'], skel: 'fraction-plus-pct-total', ctx: 'school', style: 'cam', cur: '', marks: 2,
+  desc: 'one part as a fraction and another as a percentage: percentage for the two together',
+  gen: () => {
+    for (;;) {
+      const [n, d] = pick(eqFracs), f = n * 100 / d, p = ri(1, 14) * 5, tot = f + p;
+      if (tot >= 100) continue;
+      const [stem, o1, o2, tail] = pick([['travel to school by', 'bus', 'car', ''], ['travel to school by', 'bike', 'foot', ''], ['play', 'football', 'netball', ' at lunch'], ['have', 'a packed lunch', 'a school lunch', '']]);
+      const fracFirst = Math.random() < .5, a = fracFirst ? F(n, d) : p + '%', b = fracFirst ? p + '%' : F(n, d);
+      return W(`In a survey, ${a} of the students ${stem} ${o1}${tail} and ${b} of the students ${stem} ${o2}${tail}. Work out the percentage of the students who ${stem} ${o1} or ${o2}${tail}.`, tot,
+        [...eqSteps(n, d), `${n}/${d} = ${f}%`, `${f} + ${p} = ${tot}`], {suf: '%'});
+    }
+  }});
+T({id: 'fe-5a', type: 5, needs: ['F17', 'F9'], areas: ['FE', 'FP'], skel: 'compare-score-out-of-with-pct', ctx: 'school', style: 'aqa', cur: '', marks: 3,
+  desc: 'a score out of a total against a percentage score: who is higher and by how many points',
+  gen: () => {
+    const [a, b] = two(), d = pick([20, 25, 40, 50]);
+    const n = d === 20 ? ri(8, 19) : d === 25 ? ri(10, 24) : d === 40 ? 2 * ri(8, 19) : ri(20, 48), p1 = n * 100 / d;
+    let p2; do { p2 = ri(40, 98); } while (p2 === p1);
+    const [s1, s2] = pick([['maths', 'science'], ['English', 'history'], ['French', 'geography'], ['science', 'maths']]), hi = p1 > p2 ? a : b, diff = Math.abs(p1 - p2);
+    return W(`${a} scored ${n} out of ${d} in a ${s1} test. ${b} scored ${p2}% in a ${s2} test. Who got the higher percentage? By how many percentage points?`, diff,
+      [`${n}/${d} = ${p1}%`, `${a} got ${p1}% and ${b} got ${p2}%`, `${hi} got the higher percentage`, `${Math.max(p1, p2)} − ${Math.min(p1, p2)} = ${diff}`], {suf: '%', pick: {opts: [a, b], a: hi}});
+  }});
+T({id: 'fe-5b', type: 5, needs: ['F9', 'F8'], areas: ['FE', 'FP'], skel: 'compare-fraction-off-with-pct-off', ctx: 'shopping', style: 'plain', cur: 'both', marks: 3,
+  desc: 'one shop takes a fraction off, another a percentage off the same price: which takes more and by how much',
+  gen: () => {
+    for (;;) {
+      const c = cur2(), price = 20 * ri(2, 15), [n, d] = pick([[1, 4], [1, 5], [3, 10], [2, 5]]), p = ri(2, 10) * 5, item = pick(['jacket', 'pair of trainers', 'bike', 'tablet', 'coat', 'games console']);
+      const offF = price * n / d, offP = price * p / 100;
+      if (offF === offP) continue;
+      const fracIsA = Math.random() < .5, offA = fracIsA ? offF : offP, offB = fracIsA ? offP : offF, big = offA > offB ? 'Shop A' : 'Shop B', diff = Math.abs(offA - offB);
+      const tA = fracIsA ? `${F(n, d)} off` : `${p}% off`, tB = fracIsA ? `${p}% off` : `${F(n, d)} off`;
+      const sA = fracIsA ? `${n}/${d} of ${mon(price, c)} = ${mon(offA, c)}` : `${p}% of ${mon(price, c)} = ${mon(offA, c)}`, sB = fracIsA ? `${p}% of ${mon(price, c)} = ${mon(offB, c)}` : `${n}/${d} of ${mon(price, c)} = ${mon(offB, c)}`;
+      return W(`A ${item} costs ${mon(price, c)} in two shops. Shop A takes ${tA} the price. Shop B takes ${tB} the price. Which shop takes more off? How much more money does it take off?`, diff,
+        [`Shop A: ${sA}`, `Shop B: ${sB}`, `${big} takes more off`, `${mon(Math.max(offA, offB), c)} − ${mon(Math.min(offA, offB), c)} = ${mon(diff, c)}`], {pre: c, pick: {opts: ['Shop A', 'Shop B'], a: big}});
+    }
+  }});
+T({id: 'fe-5c', type: 5, needs: ['F6', 'F9'], areas: ['FE'], skel: 'largest-of-three-forms', ctx: 'sport', style: 'cam', cur: '', marks: 2,
+  desc: 'three players score from a fraction, a decimal and a percentage of their shots: who has the largest share',
+  gen: () => {
+    for (;;) {
+      const [n, d] = pick(eqFracs), vf = n * 100 / d, vd = ri(30, 80), vp = ri(30, 80);
+      if (vf < 30 || vf > 80 || new Set([vf, vd, vp]).size < 3) continue;
+      const names = shuf(NAMES).slice(0, 3), forms = shuf([{t: F(n, d), v: vf, s: `${n}/${d} = ${vf}%`}, {t: nstr(vd / 100), v: vd, s: `${nstr(vd / 100)} = ${vd}%`}, {t: vp + '%', v: vp, s: `${vp}%`}]);
+      const mx = Math.max(vf, vd, vp), hi = names[forms.findIndex(f => f.v === mx)], game = pick(['basketball', 'netball', 'hockey']);
+      return W(`In a ${game} match, ${names[0]} scored with ${forms[0].t} of the shots taken. ${names[1]} scored with ${forms[1].t} of the shots taken. ${names[2]} scored with ${forms[2].t} of the shots taken. Who scored with the largest share of shots? Write that share as a percentage.`, mx,
+        [...names.map((nme, i) => `${nme}: ${forms[i].s}`), `${hi} has the largest share: ${mx}%`], {suf: '%', pick: {opts: names, a: hi}});
+    }
+  }});
+T({id: 'fp-2a', type: 2, needs: ['F8', 'F17'], areas: ['FP'], skel: 'pct-of-or-as-pct', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'a percentage of a group is a number, or a number in a group is a percentage (random)',
+  gen: () => {
+    for (;;) {
+      const N = pick([20, 40, 50, 60, 80, 120, 200]), p = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 80]), k = N * p / 100;
+      if (!Number.isInteger(k) || k < 1) continue;
+      const [intro, noun, pred] = pick([[`A club has ${N} members.`, 'members', 'are in Year 8'], [`${N} students were asked about their favourite lesson.`, 'students', 'chose maths'],
+        [`A year group has ${N} students.`, 'students', 'walk to school'], [`${N} people took part in a survey.`, 'people', 'drink tea']]);
+      if (Math.random() < .5) return W(`${intro} ${p}% of the ${noun} ${pred}. How many is that?`, k, [`${p}% of ${N} = ${p} ÷ 100 × ${N} = ${k}`]);
+      return W(`${intro} ${k} of the ${noun} ${pred}. What percentage is that?`, p, [`${k} ÷ ${N} × 100 = ${p}`, `${p}%`], {suf: '%'});
+    }
+  }});
+T({id: 'fp-2b', type: 2, needs: ['F18'], areas: ['FP'], skel: 'pct-change-direction-from-story', ctx: 'shopping', style: 'plain', cur: 'both', marks: 2,
+  desc: 'a price changes by a percentage and the story says whether it goes up or down',
+  gen: () => {
+    const c = cur2(), P = 20 * ri(2, 15), name = nm(), s = mon(P, c), item = pick(['coat', 'bag', 'lamp', 'chair', 'game']);
+    const [q, p, up] = pick([[`A parcel costs ${s} to buy. A delivery charge of 10% is added. Work out the price paid.`, 10, true],
+      [`A shop gives club members 15% off. ${name} is a member and buys a ${item} for ${s}. Work out the price ${name} pays.`, 15, false],
+      [`A meal costs ${s}. A service charge of 20% is added to the bill. Work out the price paid.`, 20, true],
+      [`A damaged ${item} normally costs ${s}. It is sold for 25% less. Work out the price paid.`, 25, false]]);
+    const chg = P * p / 100, ans = up ? P + chg : P - chg;
+    return W(q, ans, [`${p}% of ${s} = ${mon(chg, c)}`, `${s} ${up ? '+' : '−'} ${mon(chg, c)} = ${mon(ans, c)}`], {pre: c});
+  }});
+T({id: 'fp-2c', type: 2, needs: ['F17'], areas: ['FP'], skel: 'part-as-pct-of-combined-total', ctx: 'sport', style: 'cam', cur: '', marks: 2,
+  desc: 'two groups given separately: one group as a percentage of the combined total',
+  gen: () => {
+    for (;;) {
+      const T0 = pick([20, 25, 40, 50]), x = ri(3, T0 - 3), y = T0 - x;
+      if (T0 === 40 && x % 2) continue;
+      const askX = Math.random() < .5, ask = askX ? x : y, ans = ask * 100 / T0;
+      const [q1, q2] = pick([[`A club has ${x} boys and ${y} girls.`, [`What percentage of the members are boys?`, `What percentage of the members are girls?`]],
+        [`A team won ${x} matches and lost ${y} matches.`, [`What percentage of the matches did the team win?`, `What percentage of the matches did the team lose?`]],
+        [`A player took shots at goal. ${x} shots went in and ${y} shots missed.`, [`What percentage of the shots went in?`, `What percentage of the shots missed?`]]]);
+      return W(`${q1} ${q2[askX ? 0 : 1]}`, ans, [`${x} + ${y} = ${T0}`, `${ask}/${T0} = ${ans}%`], {suf: '%'});
+    }
+  }});
+T({id: 'fp-3a', type: 3, needs: ['F8'], areas: ['FP'], skel: 'pct-of-then-rest', ctx: 'leisure', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a percentage of the tickets or places are one kind: how many are not',
+  gen: () => {
+    const N = 20 * ri(4, 20), p = pick([10, 15, 20, 25, 30, 35, 40, 45, 60, 65, 70, 75, 80]), k = N * p / 100, ans = N - k;
+    const q = pick([`${N} tickets were sold for a concert. ${p}% of the tickets were sold online. Work out the number of tickets that were not sold online.`,
+      `A theatre has ${N} seats. ${p}% of the seats are in the balcony. Work out the number of seats that are not in the balcony.`,
+      `A sports camp has ${N} places. ${p}% of the places are booked by girls. Work out the number of places that are not booked by girls.`,
+      `A festival has ${N} tickets for sale. ${p}% of the tickets are for children. Work out the number of tickets that are not for children.`]);
+    return W(q, ans, [`${p}% of ${N} = ${p} ÷ 100 × ${N} = ${k}`, `${N} − ${k} = ${ans}`]);
+  }});
+T({id: 'fp-5a', type: 5, needs: ['F18'], areas: ['FP'], skel: 'compare-two-pct-increases', ctx: 'work', style: 'plain', cur: 'both', marks: 3,
+  desc: 'two jobs each get a different percentage pay rise: which pays more now and by how much a week',
+  gen: () => {
+    const c = cur2();
+    for (;;) {
+      const P1 = 20 * ri(10, 30), P2 = 20 * ri(10, 30), p1 = pick([5, 10, 20, 25]), p2 = pick([5, 10, 20, 25]);
+      if (P1 === P2 || p1 === p2) continue;
+      const r1 = P1 * p1 / 100, r2 = P2 * p2 / 100, n1 = P1 + r1, n2 = P2 + r2;
+      if (n1 === n2) continue;
+      if (Math.random() < .6 && (P1 < P2) === (n1 < n2)) continue;
+      const big = n1 > n2 ? 'Job A' : 'Job B', diff = Math.abs(n1 - n2);
+      return W(`Job A pays ${mon(P1, c)} a week. Job B pays ${mon(P2, c)} a week. Job A's pay goes up by ${p1}%. Job B's pay goes up by ${p2}%. Which job pays more after the rise? How much more does it pay each week?`, diff,
+        [`Job A: ${p1}% of ${mon(P1, c)} = ${mon(r1, c)}, so ${mon(P1, c)} + ${mon(r1, c)} = ${mon(n1, c)}`, `Job B: ${p2}% of ${mon(P2, c)} = ${mon(r2, c)}, so ${mon(P2, c)} + ${mon(r2, c)} = ${mon(n2, c)}`,
+          `${big} pays more`, `${mon(Math.max(n1, n2), c)} − ${mon(Math.min(n1, n2), c)} = ${mon(diff, c)}`], {pre: c, pick: {opts: ['Job A', 'Job B'], a: big}});
+    }
+  }});
+})();
+// wp-batch-5-decimals.js
+(() => {
+var fdD = h => nstr(h / 100);
+var fdTwo = (lo, hi) => { let v; do { v = ri(lo, hi); } while (v % 10 === 0); return v; };
+var fdOne = (lo, hi) => { let v; do { v = ri(lo, hi); } while (v % 10 === 0); return v * 10; };
+T({id: 'fd-1a', type: 1, needs: ['F16'], areas: ['FD'], skel: 'dec-price-times-quantity', ctx: 'shopping', style: 'plain', cur: 'both', marks: 1,
+  desc: 'price per metre or kilogram under 2.00 (one decimal place) times a whole number bought',
+  gen: () => {
+    const c = cur2(), name = nm(), n = ri(2, 9), h = fdOne(3, 19), p = h / 100, ans = h * n / 100;
+    const [Cap, low, verb, per, pl] = pick([['Ribbon', 'ribbon', 'costs', 'a metre', 'metres'], ['String', 'string', 'costs', 'a metre', 'metres'], ['Rope', 'rope', 'costs', 'a metre', 'metres'],
+      ['Apples', 'apples', 'cost', 'a kilogram', 'kilograms'], ['Carrots', 'carrots', 'cost', 'a kilogram', 'kilograms'], ['Potatoes', 'potatoes', 'cost', 'a kilogram', 'kilograms'],
+      ['Bananas', 'bananas', 'cost', 'a kilogram', 'kilograms'], ['Onions', 'onions', 'cost', 'a kilogram', 'kilograms'], ['Rice', 'rice', 'costs', 'a kilogram', 'kilograms']]);
+    return W(`${Cap} ${verb} ${mon(p, c)} ${per}. ${name} buys ${n} ${pl} of ${low}. Work out the cost.`, ans, [`${n} × ${mon(p, c)} = ${mon(ans, c)}`], {pre: c});
+  }});
+T({id: 'fd-2a', type: 2, needs: ['F15'], areas: ['FD'], skel: 'dec-start-unknown', ctx: 'measures', style: 'plain', cur: '', marks: 1,
+  desc: 'some is taken away and some is left: find the amount at first (add), litres, m or kg',
+  gen: () => {
+    const a = fdTwo(11, 99), b = fdOne(11, 39), [x, y] = Math.random() < .5 ? [a, b] : [b, a];
+    const out = fdD(x), left = fdD(y), ans = (x + y) / 100, name = nm();
+    const kind = pick(['l', 'm', 'kg']), liq = pick(['water', 'juice', 'milk', 'paint']), stuff = pick(['rope', 'ribbon', 'string', 'wire']), food = pick(['rice', 'flour', 'sugar', 'pasta']);
+    const q = kind === 'l' ? `${name} pours ${out} litres of ${liq} out of a jug. ${left} litres of ${liq} is left in the jug. Work out how much ${liq} was in the jug at first.`
+      : kind === 'm' ? `${name} cuts ${out} m off a piece of ${stuff}. The piece that is left is ${left} m long. Work out how long the piece was at first.`
+      : `${name} uses ${out} kg of ${food} for cooking. ${left} kg of ${food} is left in the bag. Work out how much ${food} was in the bag at first.`;
+    return W(q, ans, [`${out} + ${left} = ${nstr(ans)}`], {suf: kind === 'l' ? ' litres' : kind === 'm' ? ' m' : ' kg'});
+  }});
+T({id: 'fd-2b', type: 2, needs: ['F15'], areas: ['FD'], skel: 'dec-compare-difference', ctx: 'sport', style: 'cam', cur: '', marks: 1,
+  desc: 'two athletes with results of different decimal places: how much further, or how much longer in seconds',
+  gen: () => {
+    const [A, B] = two(), ev = pick([['jump', 300, 590], ['throw', 2000, 4500], ['race100', 1250, 1590], ['race200', 2600, 3400], ['swim', 3000, 4500]]);
+    const t = fdTwo(ev[1] + 1, ev[2]), o = fdOne(ev[1] / 10, ev[2] / 10), [ha, hb] = Math.random() < .5 ? [t, o] : [o, t];
+    const big = Math.max(ha, hb), small = Math.min(ha, hb), bigName = ha > hb ? A : B, smallName = ha > hb ? B : A, ans = (big - small) / 100;
+    const xa = fdD(ha), xb = fdD(hb), kind = ev[0];
+    let q, suf = '';
+    if (kind === 'jump') { q = `In the long jump, ${A} jumps ${xa} m and ${B} jumps ${xb} m. Work out how much further ${bigName} jumps than ${smallName}.`; suf = ' m'; }
+    else if (kind === 'throw') { q = `In the javelin, ${A} throws ${xa} m and ${B} throws ${xb} m. Work out how much further ${bigName} throws than ${smallName}.`; suf = ' m'; }
+    else { const d = kind === 'race100' ? 'runs 100 m' : kind === 'race200' ? 'runs 200 m' : 'swims 50 m';
+      q = `${A} ${d} in ${xa} seconds. ${B} ${d} in ${xb} seconds. Work out how much longer ${bigName} takes than ${smallName}.`; suf = ' seconds'; }
+    return W(q, ans, [`${fdD(big)} − ${fdD(small)} = ${nstr(ans)}${suf}`], {suf});
+  }});
+T({id: 'fd-2c', type: 2, needs: ['F16'], areas: ['FD'], skel: 'dec-multiply-or-divide-from-story', ctx: 'food', style: 'plain', cur: '', marks: 1,
+  desc: 'random direction: amount for each times a number of items, or a total shared equally to find the amount for one',
+  gen: () => {
+    const name = nm(), [one, pl, stuff] = pick([['cake', 'cakes', 'flour'], ['loaf', 'loaves', 'flour'], ['pie', 'pies', 'flour'], ['jar', 'jars of jam', 'sugar']]);
+    if (Math.random() < .5) {
+      const u = ri(2, 6), n = ri(3, 9), ans = u * n / 10;
+      return W(`${name} makes ${n} ${pl}. Each ${one} uses ${nstr(u / 10)} kg of ${stuff}. Work out how much ${stuff} ${name} uses altogether.`, ans, [`${nstr(u / 10)} × ${n} = ${nstr(ans)}`], {suf: ' kg'});
+    }
+    for (;;) {
+      const n = pick([2, 4, 5, 8]), T10 = ri(8, 48), h = 10 * T10 / n;
+      if (!Number.isInteger(h) || h < 10 || h > 60) continue;
+      const ans = h / 100;
+      return W(`${name} makes ${n} ${pl} with ${nstr(T10 / 10)} kg of ${stuff}. Each ${one} uses the same amount of ${stuff}. Work out how much ${stuff} each ${one} uses.`, ans, [`${nstr(T10 / 10)} ÷ ${n} = ${nstr(ans)}`], {suf: ' kg'});
+    }
+  }});
+T({id: 'fd-3a', type: 3, needs: ['F15'], areas: ['FD'], skel: 'dec-add-then-change', ctx: 'shopping', style: 'plain', cur: 'both', marks: 2,
+  desc: 'two items added, paid with a 5, 10 or 20 note: work out the change',
+  gen: () => {
+    const c = cur2(), name = nm(), ITEMS = [['a sandwich', 180, 450], ['a drink', 90, 260], ['a magazine', 250, 550], ['a notebook', 120, 380], ['a pencil case', 200, 600], ['a book', 350, 800], ['a cap', 450, 850], ['a poster', 300, 700]];
+    for (;;) {
+      const [i1, i2] = shuf(ITEMS).slice(0, 2), p1 = 5 * ri(i1[1] / 5, i1[2] / 5), p2 = 5 * ri(i2[1] / 5, i2[2] / 5), tot = p1 + p2;
+      const notes = [5, 10, 20].filter(n => n * 100 > tot);
+      if (!notes.length) continue;
+      const note = pick(notes), ch = note * 100 - tot;
+      return W(`${name} buys ${i1[0]} for ${mon(p1 / 100, c)} and ${i2[0]} for ${mon(p2 / 100, c)}. ${name} pays with a ${c}${note} note. Work out how much change ${name} gets.`, ch / 100,
+        [`${mon(p1 / 100, c)} + ${mon(p2 / 100, c)} = ${mon(tot / 100, c)}`, `${c}${note} − ${mon(tot / 100, c)} = ${mon(ch / 100, c)}`], {pre: c});
+    }
+  }});
+T({id: 'fd-3b', type: 3, needs: ['F16', 'F15'], areas: ['FD'], skel: 'dec-multiply-then-add', ctx: 'shopping', style: 'cam', cur: '$', marks: 2,
+  desc: 'several of one item at a price like $1.20, plus one other item: total cost',
+  gen: () => {
+    const name = nm(), n = ri(2, 6), o = 5 * ri(45, 179); let u; do { u = 10 * ri(6, 24); } while (u % 100 === 0);
+    const sub = n * u, tot = sub + o;
+    const [pl] = pick([['notebooks'], ['pens'], ['folders'], ['rulers']]), other = pick(['a geometry set', 'a lunch box', 'a water bottle', 'a sports towel', 'a calculator']);
+    return W(`${name} buys ${n} ${pl} at ${mon(u / 100, '$')} each and ${other} for ${mon(o / 100, '$')}. Work out the total cost.`, tot / 100,
+      [`${n} × ${mon(u / 100, '$')} = ${mon(sub / 100, '$')}`, `${mon(sub / 100, '$')} + ${mon(o / 100, '$')} = ${mon(tot / 100, '$')}`], {pre: '$'});
+  }});
+T({id: 'fd-3c', type: 3, needs: ['F15'], areas: ['FD'], skel: 'dec-perimeter-of-rectangle', ctx: 'building', style: 'plain', cur: '', marks: 2,
+  desc: 'perimeter of a rectangle with sides in metres, one with 1 d.p. and one with 2 d.p.',
+  gen: () => {
+    const [A, place, what] = pick([['A rectangular garden', 'garden', 'fencing'], ['A rectangular room', 'room', 'skirting board'], ['A rectangular play area', 'play area', 'fencing'], ['A rectangular vegetable patch', 'patch', 'edging strip']]);
+    const a = fdTwo(210, 990), b = fdOne(21, 99), l = Math.max(a, b), w = Math.min(a, b), s = (l + w) / 100, p = 2 * s;
+    return W(`${A} is ${fdD(l)} m long and ${fdD(w)} m wide. Work out the length of ${what} needed to go all the way round the ${place}.`, p, [`${fdD(l)} + ${fdD(w)} = ${nstr(s)}`, `${nstr(s)} + ${nstr(s)} = ${nstr(p)}`], {suf: ' m'});
+  }});
+T({id: 'fd-4a', type: 4, needs: ['F16', 'F15', 'WD3'], areas: ['FD', 'NW'], skel: 'dec-total-cost-then-share', ctx: 'food', style: 'aqa', cur: '£', marks: 3,
+  desc: 'some of one item and some of another, total cost shared equally between 2, 4 or 5 friends',
+  gen: () => {
+    const MAIN = [['pizza', 'pizzas', 650, 1250], ['burger', 'burgers', 450, 850], ['portion of fish and chips', 'portions of fish and chips', 700, 1150], ['sandwich', 'sandwiches', 350, 600]];
+    const EXTRA = [['drink', 'drinks', 95, 250], ['milkshake', 'milkshakes', 225, 400], ['ice cream', 'ice creams', 150, 300], ['slice of cake', 'slices of cake', 220, 380]];
+    const NUMW = {2: 'Two', 4: 'Four', 5: 'Five'};
+    for (;;) {
+      const n = pick([2, 4, 5]), m = pick(MAIN), x = pick(EXTRA), a = ri(2, 4), b = ri(2, 6), p1 = 5 * ri(m[2] / 5, m[3] / 5), p2 = 5 * ri(x[2] / 5, x[3] / 5);
+      const c1 = a * p1, c2 = b * p2, T = c1 + c2;
+      if (T % n !== 0 || T / n > 1500) continue;
+      const sh = T / n;
+      return W(`${NUMW[n]} friends go to a café. They buy ${a} ${m[1]} at ${mon(p1 / 100)} each and ${b} ${x[1]} at ${mon(p2 / 100)} each. They share the total cost equally. Work out how much each friend pays.`, sh / 100,
+        [`${a} × ${mon(p1 / 100)} = ${mon(c1 / 100)}`, `${b} × ${mon(p2 / 100)} = ${mon(c2 / 100)}`, `${mon(c1 / 100)} + ${mon(c2 / 100)} = ${mon(T / 100)}`, `${mon(T / 100)} ÷ ${n} = ${mon(sh / 100)}`], {pre: '£'});
+    }
+  }});
+T({id: 'fd-5a', type: 5, needs: ['F16', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3,
+  desc: 'two pack sizes of the same item: which is better value, and how many pence cheaper is each one',
+  gen: () => {
+    const ITEMS = [['pens', 'pen', 30, 90], ['pencils', 'pencil', 10, 40], ['bottles of water', 'bottle', 30, 80], ['chocolate bars', 'bar', 40, 90], ['cans of cola', 'can', 40, 90], ['notebooks', 'notebook', 50, 95]];
+    const PAIRS = [[4, 6], [3, 5], [2, 5], [5, 10], [4, 8], [6, 10], [3, 6], [10, 12], [2, 3], [6, 8]];
+    const [pl, one, lo, hi] = pick(ITEMS), [n1, n2] = pick(PAIRS), d = ri(2, 12), uc = ri(lo, hi - d), up = uc + d, smallCheaper = Math.random() < .5;
+    const u1 = smallCheaper ? uc : up, u2 = smallCheaper ? up : uc, T1 = n1 * u1, T2 = n2 * u2;
+    const t1 = `${n1} ${pl} for ${mon(T1 / 100)}`, t2 = `${n2} ${pl} for ${mon(T2 / 100)}`;
+    return W(`A shop sells ${pl} in two different packs. One pack has ${t1}. The other pack has ${t2}. Which pack is better value for money? How much cheaper is each ${one} in that pack? Give your answer in pence.`, d,
+      [`${T1}p ÷ ${n1} = ${u1}p`, `${T2}p ÷ ${n2} = ${u2}p`, `${up}p − ${uc}p = ${d}p`], {suf: 'p', pick: {opts: [t1, t2], a: smallCheaper ? t1 : t2}});
+  }});
+T({id: 'fd-5b', type: 5, needs: ['F15'], areas: ['FD'], skel: 'dec-missing-part-of-total', ctx: 'measures', style: 'cam', cur: '', marks: 2,
+  desc: 'a length cut into three pieces: two pieces given with different decimal places, find the third',
+  gen: () => {
+    const stuff = pick(['pipe', 'rope', 'cable', 'wire']), a = fdTwo(150, 450), b = fdOne(20, 49), [p1, p2] = Math.random() < .5 ? [a, b] : [b, a], c = ri(30, 350), tot = a + b + c, s = (a + b) / 100;
+    return W(`${/^(8|11|18)/.test(fdD(tot)) ? 'An' : 'A'} ${fdD(tot)} m length of ${stuff} is cut into three pieces. The first piece is ${fdD(p1)} m long. The second piece is ${fdD(p2)} m long. Work out the length of the third piece.`, c / 100,
+      [`${fdD(p1)} + ${fdD(p2)} = ${nstr(s)}`, `${fdD(tot)} − ${nstr(s)} = ${fdD(c)}`], {suf: ' m'});
+  }});
+})();
+// wp-batch-6-fractions-mental.js
+(() => {
+X('w2-1', {areas: ['M', 'NM']});
+X('w2-2', {areas: ['M', 'NM']});
+X('w2-5', {areas: ['M', 'NM']});
+var ffLcm = (a, b) => a * b / gcd(a, b);
+var ffAns = (n, d) => { const g = gcd(n, d); n /= g; d /= g; return d === 1 ? {a: n} : n < d ? {a: `${n}/${d}`, form: 'simplest'} : {a: `${Math.floor(n / d)} ${n % d}/${d}`, form: 'mixed'}; };
+var ffTwo = maxL => { for (;;) {
+  const D = [2, 3, 4, 5, 6, 8, 10, 12], d1 = pick(D), d2 = pick(D); if (d1 === d2) continue;
+  const L = ffLcm(d1, d2), n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1);
+  if (L > maxL || gcd(n1, d1) !== 1 || gcd(n2, d2) !== 1) continue;
+  return {n1, d1, n2, d2, L, a: n1 * L / d1, b: n2 * L / d2}; } };
+var ffConv = f => [f.d1 === f.L ? '' : `${f.n1}/${f.d1} = ${f.a}/${f.L}`, f.d2 === f.L ? '' : `${f.n2}/${f.d2} = ${f.b}/${f.L}`].filter(Boolean).join(' and ');
+T({id: 'ff-1a', type: 1, needs: ['F11'], areas: ['FF'], skel: 'frac-add-parts-of-whole', ctx: 'food', style: 'plain', cur: '', marks: 2,
+  desc: 'two people each use a fraction of the same whole (different denominators): what fraction altogether, less than 1',
+  gen: () => {
+    const [A, B] = two(), [whole, verb, done] = pick([['pizza', 'eats', 'eaten'], ['cake', 'eats', 'eaten'], ['bar of chocolate', 'eats', 'eaten'], ['tin of paint', 'uses', 'used'], ['bag of flour', 'uses', 'used']]);
+    let f; do { f = ffTwo(24); } while (f.a + f.b >= f.L);
+    const s = f.a + f.b, ans = fs(s, f.L), steps = [ffConv(f), `${f.a}/${f.L} + ${f.b}/${f.L} = ${s}/${f.L}`];
+    if (ans !== `${s}/${f.L}`) steps.push(`${s}/${f.L} = ${ans}`);
+    return W(`${A} ${verb} ${F(f.n1, f.d1)} of a ${whole}. ${B} ${verb} ${F(f.n2, f.d2)} of the same ${whole}. Work out the fraction of the ${whole} that is ${done} altogether.`, ans, steps, {form: 'simplest'});
+  }});
+T({id: 'ff-2a', type: 2, needs: ['F11'], areas: ['FF'], skel: 'frac-add-or-subtract-from-story', ctx: 'measures', style: 'plain', cur: '', marks: 2,
+  desc: 'random direction: a tank is a fraction full, then a fraction of a tank is added or used; what fraction is full now',
+  gen: () => {
+    const name = nm(), add = Math.random() < .5, [tank, liq] = pick([['A water tank', 'water'], ['A fuel tank', 'fuel'], ['A diesel tank', 'diesel']]);
+    let f; for (;;) { f = ffTwo(24); if (add ? f.a + f.b < f.L : f.a > f.b) break; }
+    const r = add ? f.a + f.b : f.a - f.b, ans = fs(r, f.L), steps = [ffConv(f), `${f.a}/${f.L} ${add ? '+' : '−'} ${f.b}/${f.L} = ${r}/${f.L}`];
+    if (ans !== `${r}/${f.L}`) steps.push(`${r}/${f.L} = ${ans}`);
+    return W(`${tank} is ${F(f.n1, f.d1)} full. ${name} ${add ? 'adds' : 'uses'} ${F(f.n2, f.d2)} of a tank of ${liq}. Work out the fraction of the tank that is full now.`, ans, steps, {form: 'simplest'});
+  }});
+T({id: 'ff-2b', type: 2, needs: ['F13', 'F14'], areas: ['FF'], skel: 'frac-multiply-or-divide-by-whole', ctx: 'food', style: 'plain', cur: '', marks: 2,
+  desc: 'random direction: a fraction of a kg or litre per item times a whole number, or a fraction of a metre cut into equal pieces',
+  gen: () => {
+    const name = nm();
+    if (Math.random() < .5) {
+      const [one, pl, stuff, big, suf] = pick([['cake', 'cakes', 'sugar', 'kilogram', ' kg'], ['loaf', 'loaves', 'flour', 'kilogram', ' kg'], ['pot of soup', 'pots of soup', 'stock', 'litre', ' litres']]);
+      for (;;) {
+        const d = pick([2, 3, 4, 5, 6, 8]), n = ri(1, d - 1), k = ri(2, 8);
+        if (gcd(n, d) !== 1 || (n * k) % d === 0) continue;
+        const r = ffAns(n * k, d), steps = [`${n}/${d} × ${k} = ${n * k}/${d}`];
+        if (r.a !== `${n * k}/${d}`) steps.push(`${n * k}/${d} = ${r.a}`);
+        return W(`Each ${one} needs ${F(n, d)} of a ${big} of ${stuff}. ${name} makes ${k} ${pl}. Work out how much ${stuff} ${name} needs.`, r.a, steps, {form: r.form, suf});
+      }
+    }
+    for (;;) {
+      const d = pick([2, 3, 4, 5, 6]), n = ri(1, d - 1), k = ri(2, 6);
+      if (gcd(n, d) !== 1) continue;
+      const r = ffAns(n, d * k), steps = [`${n}/${d} ÷ ${k} = ${n}/${d * k}`], stuff = pick(['ribbon', 'string', 'rope']);
+      if (r.a !== `${n}/${d * k}`) steps.push(`${n}/${d * k} = ${r.a}`);
+      return W(`${name} has ${F(n, d)} of a metre of ${stuff}. ${name} cuts the ${stuff} into ${k} equal pieces. Work out the length of one piece.`, r.a, steps, {form: r.form, suf: ' m'});
+    }
+  }});
+T({id: 'ff-2c', type: 2, needs: ['F3'], areas: ['FF'], skel: 'part-over-total-simplify', ctx: 'food', style: 'cam', cur: '', marks: 2,
+  desc: 'two groups given separately: what fraction are one colour, in simplest form (make the total first)',
+  gen: () => {
+    const [cont, noun, c1, c2] = pick([['A jar has', 'sweets', 'red', 'blue'], ['A bag has', 'sweets', 'mint', 'fruit'], ['A tin has', 'biscuits', 'chocolate', 'plain'], ['A bowl has', 'grapes', 'green', 'red'], ['A box has', 'chocolates', 'milk', 'dark']]);
+    for (;;) {
+      const r = ri(5, 40), b = ri(5, 40), t = r + b, g = gcd(r, t);
+      if (g < 2) continue;
+      const first = Math.random() < .5, num = first ? r : b, colour = first ? c1 : c2, ans = fs(num, t);
+      return W(`${cont} ${r} ${c1} ${noun} and ${b} ${c2} ${noun}. Work out the fraction of the ${noun} that are ${colour}. Give your answer in its simplest form.`, ans, [`${r} + ${b} = ${t}`, `${num}/${t} = ${ans}`], {form: 'simplest'});
+    }
+  }});
+T({id: 'ff-3a', type: 3, needs: ['F11'], areas: ['FF'], skel: 'frac-two-parts-then-rest', ctx: 'money', style: 'edexcel', cur: '', marks: 2,
+  desc: 'pocket money: two fractions spent (different denominators), the rest saved; what fraction is saved',
+  gen: () => {
+    const name = nm(), [x, y] = shuf(['a magazine', 'sweets', 'a computer game', 'a snack', 'a book', 'a phone case', 'a toy']).slice(0, 2);
+    let f; do { f = ffTwo(24); } while (f.a + f.b >= f.L);
+    const s = f.a + f.b, rest = f.L - s, ans = fs(rest, f.L), steps = [ffConv(f), `${f.a}/${f.L} + ${f.b}/${f.L} = ${s}/${f.L}`, `1 − ${s}/${f.L} = ${rest}/${f.L}`];
+    if (ans !== `${rest}/${f.L}`) steps.push(`${rest}/${f.L} = ${ans}`);
+    return W(`${name} gets some pocket money. ${name} spends ${F(f.n1, f.d1)} of the pocket money on ${x} and ${F(f.n2, f.d2)} of the pocket money on ${y}. ${name} saves the rest. Work out the fraction of the pocket money that ${name} saves. You must show all your working.`, ans, steps, {form: 'simplest'});
+  }});
+T({id: 'ff-3b', type: 3, needs: ['F4', 'M12'], areas: ['FF', 'M'], skel: 'frac-of-amount-then-multiply', ctx: 'leisure', style: 'plain', cur: 'both', marks: 2,
+  desc: 'a fraction of a group goes on a trip and each pays a whole number up to 12: the total paid',
+  gen: () => {
+    const c = cur2(), [grp, trip] = pick([['students in Year 8', 'on a trip to the zoo'], ['members of a club', 'to see a film'], ['children in a class', 'to a theme park'], ['students in a choir', 'to a concert']]);
+    for (;;) {
+      const d = pick([3, 4, 5, 6, 8, 10]), n = Math.random() < .15 ? 1 : ri(2, d - 1), m = ri(2, 6), p = ri(3, 12), goers = n * m;
+      if (gcd(n, d) !== 1 || goers > 36) continue;
+      const g = d * m, total = goers * p;
+      return W(`${F(n, d)} of the ${g} ${grp} go ${trip}. Each of them pays ${mon(p, c)}. Work out the total paid.`, total,
+        [`${g} ÷ ${d} = ${m}`, ...(n === 1 ? [] : [`${m} × ${n} = ${goers}`]), `${goers} × ${mon(p, c)} = ${mon(total, c)}`], {pre: c});
+    }
+  }});
+T({id: 'ff-5a', type: 5, needs: ['F4'], areas: ['FF'], skel: 'compare-fractions-of-different-amounts', ctx: 'money', style: 'plain', cur: 'both', marks: 3,
+  desc: 'two people save different fractions of different amounts: who saves more, and how much more',
+  gen: () => {
+    const c = cur2(), [A, B] = two(), D = [2, 3, 4, 5, 6, 8, 10];
+    for (;;) {
+      const d1 = pick(D), d2 = pick(D), n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1), m1 = ri(3, 12), m2 = ri(3, 12);
+      if (gcd(n1, d1) !== 1 || gcd(n2, d2) !== 1) continue;
+      const a1 = d1 * m1, a2 = d2 * m2, s1 = n1 * m1, s2 = n2 * m2;
+      if (s1 === s2 || a1 === a2 || n1 * d2 === n2 * d1 || a1 > 100 || a2 > 100) continue;
+      const first = s1 > s2, diff = Math.abs(s1 - s2);
+      return W(`${A} saves ${F(n1, d1)} of ${mon(a1, c)}. ${B} saves ${F(n2, d2)} of ${mon(a2, c)}. Who saves more money? How much more does that person save?`, diff,
+        [`${A}: ${a1} ÷ ${d1} = ${m1}${n1 === 1 ? '' : `, ${m1} × ${n1} = ${s1}`}`, `${B}: ${a2} ÷ ${d2} = ${m2}${n2 === 1 ? '' : `, ${m2} × ${n2} = ${s2}`}`, `${mon(Math.max(s1, s2), c)} − ${mon(Math.min(s1, s2), c)} = ${mon(diff, c)}`],
+        {pre: c, pick: {opts: [A, B], a: first ? A : B}});
+    }
+  }});
+T({id: 'ff-5b', type: 5, needs: ['F4'], areas: ['FF'], skel: 'frac-find-the-whole', ctx: 'school', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a fraction of a book is a given number of pages: find the pages in the whole book (working backwards)',
+  gen: () => {
+    const name = nm(), what = pick(['book', 'novel', 'story book']);
+    for (;;) {
+      const d = pick([3, 4, 5, 6, 8, 10]), n = Math.random() < .15 ? 1 : ri(2, d - 1), part = ri(6, 30), whole = d * part, pages = n * part;
+      if (gcd(n, d) !== 1 || whole < 60 || whole > 250) continue;
+      const steps = n === 1 ? [`${d} × ${pages} = ${whole}`] : [`${pages} ÷ ${n} = ${part}`, `${part} × ${d} = ${whole}`];
+      return W(`${name} has read ${F(n, d)} of a ${what}. This is ${pages} pages. Work out the number of pages in the whole ${what}. You must show all your working.`, whole, steps);
+    }
+  }});
+T({id: 'nm-1a', type: 1, needs: ['N22'], areas: ['NM'], skel: 'near-hundred-subtract', ctx: 'shopping', style: 'plain', cur: 'both', marks: 1,
+  desc: 'three-digit amount, buy something costing 99, 199 or 299: money left, by taking the round number then adding 1 back',
+  gen: () => {
+    const c = cur2(), name = nm(), cost = pick([99, 199, 299]), r = cost + 1;
+    const item = pick({99: ['a pair of trainers', 'a jacket', 'a pair of headphones', 'a watch'], 199: ['a tablet', 'a bike', 'a scooter', 'a games console'], 299: ['a bike', 'a laptop', 'a sofa', 'a television']}[cost]);
+    const have = Math.min(999, ri(cost + 21, cost + 420)), x = have - r, ans = have - cost;
+    return W(`${name} has ${mon(have, c)}. ${name} buys ${item} for ${mon(cost, c)}. Work out how much money ${name} has left.`, ans, [`${mon(have, c)} − ${mon(r, c)} = ${mon(x, c)}`, `${mon(x, c)} + 1 = ${mon(ans, c)}`], {pre: c});
+  }});
+T({id: 'nm-1b', type: 1, needs: ['N12'], areas: ['NM'], skel: 'mult-multiples-of-ten', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'equal groups where both numbers are multiples of 10 or 100: how many altogether, using the times-table fact',
+  gen: () => {
+    const x = ri(2, 9), y = ri(2, 9), big = Math.random() < .35;
+    const [one, pl, verb, thing] = big ? pick([['pack', 'packs', 'has', 'sheets of paper'], ['lorry', 'lorries', 'carries', 'bricks'], ['box', 'boxes', 'holds', 'paper clips']])
+      : pick([['box', 'boxes', 'holds', 'exercise books'], ['row', 'rows', 'has', 'seats'], ['pack', 'packs', 'contains', 'pencils'], ['shelf', 'shelves', 'holds', 'books'], ['crate', 'crates', 'holds', 'bottles']]);
+    const a = x * 10, b = y * (big ? 100 : 10);
+    return W(`There are ${a} ${pl}. Each ${one} ${verb} ${b} ${thing}. Work out how many ${thing} there are altogether.`, a * b, [`${x} × ${y} = ${x * y}`, `${a} × ${b} = ${a * b}`]);
+  }});
+T({id: 'nm-2a', type: 2, needs: ['N22'], areas: ['NM'], skel: 'near-hundred-start-unknown-or-compare', ctx: 'shopping', style: 'plain', cur: 'both', marks: 1,
+  desc: 'random: start unknown after spending 29, 39, 99 or 199, or how much more one costs than a 29/39/99/199 item (round and adjust)',
+  gen: () => {
+    const c = cur2(), name = nm(), s = pick([29, 39, 99, 199]), r = s + 1, big = s > 50;
+    if (Math.random() < .5) {
+      const left = big ? ri(110, 520) : ri(31, 400), start = left + s;
+      return W(`After spending ${mon(s, c)}, ${name} has ${mon(left, c)} left. Work out how much money ${name} had at first.`, start, [`${mon(left, c)} + ${mon(r, c)} = ${mon(left + r, c)}`, `${mon(left + r, c)} − 1 = ${mon(start, c)}`], {pre: c});
+    }
+    const [i1, i2] = pick(big ? [['bike', 'scooter'], ['laptop', 'tablet'], ['sofa', 'armchair'], ['television', 'radio']] : [['jacket', 'scarf'], ['pair of trainers', 'cap'], ['bag', 'purse']]);
+    const X = s + (big ? ri(51, 350) : ri(21, 150)), diff = X - s;
+    const art = w => /^[aeiou]/.test(w) ? 'an' : 'a';
+    return W(`${art(i1) === 'an' ? 'An' : 'A'} ${i1} costs ${mon(X, c)} and ${art(i2)} ${i2} costs ${mon(s, c)}. Work out how much more the ${i1} costs.`, diff, [`${mon(X, c)} − ${mon(r, c)} = ${mon(X - r, c)}`, `${mon(X - r, c)} + 1 = ${mon(diff, c)}`], {pre: c});
+  }});
+T({id: 'nm-2b', type: 2, needs: ['N12'], areas: ['NM'], skel: 'scale-up-or-share-multiples-of-ten', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'random direction: boxes times items in each box (multiples of 10 and 100), or a total packed equally to find the number in each',
+  gen: () => {
+    const x = ri(2, 9), y = ri(2, 9), big = Math.random() < .35;
+    const [one, pl, thing] = big ? pick([['box', 'boxes', 'paper clips'], ['packet', 'packets', 'sheets of paper'], ['bag', 'bags', 'beads']]) : pick([['box', 'boxes', 'pencils'], ['bag', 'bags', 'marbles'], ['crate', 'crates', 'oranges'], ['tray', 'trays', 'cupcakes']]);
+    const a = x * 10, b = y * (big ? 100 : 10), t = a * b;
+    if (Math.random() < .5) return W(`A school has ${a} ${pl}. Each ${one} holds ${b} ${thing}. Work out how many ${thing} there are altogether.`, t, [`${x} × ${y} = ${x * y}`, `${a} × ${b} = ${t}`]);
+    return W(`A school packs ${t} ${thing} equally into ${a} ${pl}. Work out how many ${thing} are in each ${one}.`, b, [`${x * y} ÷ ${x} = ${y}`, `${t} ÷ ${a} = ${b}`]);
+  }});
+})();
+// wp-batch-7-whole-numbers-early.js
+(() => {
+var wnCarry = (a, b) => { let c = 0; while (a > 0 || b > 0 || c > 0) { const s = a % 10 + b % 10 + c; if (s >= 10) return true; c = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
+var wnBorrow = (a, b) => { let br = 0; while (a > 0 || b > 0) { if (a % 10 - br < b % 10) return true; br = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
+T({id: 'wn-1a', type: 1, needs: ['A7'], areas: ['A'], skel: 'add-two-small-amounts', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'two amounts of 10 or less added: altogether (two colours) or now (some more)',
+  gen: () => {
+    const name = nm(), a = ri(3, 10), b = ri(3, 10);
+    if (Math.random() < .5) {
+      const [obj, c1, c2] = pick([['pens', 'red', 'blue'], ['balloons', 'red', 'green'], ['marbles', 'blue', 'yellow'], ['crayons', 'red', 'orange'], ['counters', 'black', 'white'], ['flowers', 'pink', 'white'], ['pencils', 'green', 'yellow']]);
+      return W(`${name} has ${a} ${c1} ${obj} and ${b} ${c2} ${obj}. Work out how many ${obj} ${name} has altogether.`, a + b, [`${a} + ${b} = ${a + b}`]);
+    }
+    const obj = pick(['stickers', 'cards', 'stamps', 'shells', 'toy cars', 'badges', 'books', 'rulers']);
+    return W(`${name} has ${a} ${obj}. ${name} gets ${b} more. Work out how many ${obj} ${name} has now.`, a + b, [`${a} + ${b} = ${a + b}`]);
+  }});
+T({id: 'wn-1b', type: 1, needs: ['S8'], areas: ['S'], skel: 'sub-within-20', ctx: 'food', style: 'plain', cur: '', marks: 1,
+  desc: 'start from 11 to 20, take away 2 to 9 (eats, gives away, sells): how many are left',
+  gen: () => {
+    for (;;) {
+      const name = nm(), n = ri(11, 20), k = ri(2, 9), food = pick(['apples', 'cupcakes', 'grapes', 'biscuits', 'strawberries', 'cherries', 'muffins', 'sweets']), verb = pick(['eats', 'gives away', 'sells']);
+      if (n - k < 2) continue;
+      return W(`${name} has ${n} ${food}. ${name} ${verb} ${k} of them. Work out how many ${food} are left.`, n - k, [`${n} − ${k} = ${n - k}`]);
+    }
+  }});
+T({id: 'wn-1c', type: 1, needs: ['M5'], areas: ['M'], skel: 'mult-groups-of-2-5-10', ctx: 'shopping', style: 'plain', cur: '', marks: 1,
+  desc: 'equal groups of 2, 5 or 10 bought: how many altogether',
+  gen: () => {
+    const name = nm(), n = ri(2, 10), [one, pl, thing, k] = pick([['pack', 'packs', 'pens', 5], ['bag', 'bags', 'apples', 5], ['box', 'boxes', 'eggs', 10], ['packet', 'packets', 'stickers', 10], ['pair', 'pairs', 'socks', 2], ['carton', 'cartons', 'pencils', 10], ['bunch', 'bunches', 'bananas', 5], ['tube', 'tubes', 'sweets', 10]]);
+    return W(`${name} buys ${n} ${pl}. Each ${one} has ${k} ${thing}. Work out how many ${thing} ${name} buys altogether.`, n * k, [`${n} × ${k} = ${n * k}`]);
+  }});
+T({id: 'wn-1d', type: 1, needs: ['D5'], areas: ['D'], skel: 'div-share-by-2-5-10', ctx: 'food', style: 'plain', cur: '', marks: 1,
+  desc: 'random: share equally between 2, 5 or 10, or put into groups of 2, 5 or 10 (a times-table total)',
+  gen: () => {
+    const name = nm(), k = pick([2, 5, 10]), m = ri(2, 10), t = k * m, food = pick(['sweets', 'grapes', 'strawberries', 'biscuits', 'cherries', 'slices of pizza']);
+    if (Math.random() < .5) {
+      const [pl, one] = pick([['friends', 'friend'], ['plates', 'plate'], ['bags', 'bag']]);
+      return W(`${name} shares ${t} ${food} equally between ${k} ${pl}. Work out how many ${food} each ${one} gets.`, m, [`${t} ÷ ${k} = ${m}`]);
+    }
+    return W(`${name} puts ${t} ${food} into groups of ${k}. Work out how many groups there are.`, m, [`${t} ÷ ${k} = ${m}`]);
+  }});
+T({id: 'wn-2a', type: 2, needs: ['A7', 'S8'], areas: ['A', 'S'], skel: 'add-or-sub-within-20-from-story', ctx: 'leisure', style: 'plain', cur: '', marks: 1, tw: ['back'],
+  desc: 'within 20, three versions: "more" then add, "fewer" then subtract, or the start unknown with "more" (subtract); steps say which and why',
+  gen: () => {
+    const [A, B] = two(), obj = pick(['marbles', 'cards', 'stickers', 'stamps', 'toy cars', 'shells']), v = pick(['add', 'sub', 'start']);
+    if (v === 'add') {
+      const a = ri(3, 14), b = ri(2, 20 - a);
+      return W(`${A} has ${a} ${obj}. ${A} is given ${b} more. Work out how many ${obj} ${A} has now.`, a + b, [`More, so add: ${a} + ${b} = ${a + b}`]);
+    }
+    if (v === 'sub') {
+      const a = ri(8, 20), b = ri(2, a - 2);
+      return W(`${A} has ${a} ${obj}. ${B} has ${b} fewer ${obj} than ${A}. Work out how many ${obj} ${B} has.`, a - b, [`Fewer, so take away: ${a} − ${b} = ${a - b}`]);
+    }
+    const y = ri(8, 20), b = ri(2, y - 2);
+    return W(`${A} had some ${obj}. ${A} was given ${b} more. Now ${A} has ${y}. Work out how many ${obj} ${A} had at first.`, y - b, [`${b} more were added, so take them away: ${y} − ${b} = ${y - b}`]);
+  }});
+T({id: 'wn-2b', type: 2, needs: ['N5'], areas: ['A', 'S', 'X'], skel: 'start-unknown-two-digit', ctx: 'money', style: 'plain', cur: 'both', marks: 1, tw: ['back'],
+  desc: 'start unknown after spending, giving away or losing (sounds like subtraction, needs addition); half money, half objects',
+  gen: () => {
+    const name = nm(), s = ri(11, 60), l = ri(11, 99 - s), start = s + l;
+    if (Math.random() < .5) {
+      const c = cur2(), [verb, tail] = pick([['spends', ' on a game'], ['spends', ' on a present'], ['spends', ' on a toy'], ['gives away', ' to a charity']]);
+      return W(`${name} ${verb} ${mon(s, c)}${tail}. ${name} has ${mon(l, c)} left. Work out how much money ${name} had at first.`, start, [`Add back the ${mon(s, c)}: ${mon(l, c)} + ${mon(s, c)} = ${mon(start, c)}`], {pre: c});
+    }
+    const [verb, thing, tail] = pick([['loses', 'cards', ''], ['gives away', 'stickers', ' to friends'], ['loses', 'points', ' in a quiz'], ['uses', 'tokens', ' at the arcade']]);
+    return W(`${name} ${verb} ${s} ${thing}${tail}. ${name} has ${l} ${thing} left. Work out how many ${thing} ${name} had at first.`, start, [`Add back the ${s}: ${l} + ${s} = ${start}`]);
+  }});
+T({id: 'wn-2c', type: 2, needs: ['N5'], areas: ['A', 'X'], skel: 'fewer-than-means-add', ctx: 'sport', style: 'plain', cur: '', marks: 1,
+  desc: 'random: "fewer than" where the answer is found by adding, or "more than" where the answer is found by subtracting',
+  gen: () => {
+    const [A, B] = two(), [verb, base, thing] = pick([['scored', 'score', 'points'], ['scored', 'score', 'runs'], ['did', 'do', 'press-ups'], ['did', 'do', 'sit-ups']]), d = ri(6, 25);
+    if (Math.random() < .5) {
+      const x = ri(20, 74), ans = x + d;
+      return W(`${A} ${verb} ${d} fewer ${thing} than ${B}. ${A} ${verb} ${x} ${thing}. Work out how many ${thing} ${B} ${base === 'score' ? 'scored' : 'did'}.`, ans, [`${A} has fewer, so ${B} has more. Add: ${x} + ${d} = ${ans}`]);
+    }
+    const y = ri(35, 95), ans = y - d;
+    return W(`${B} ${verb} ${d} more ${thing} than ${A}. ${B} ${verb} ${y} ${thing}. Work out how many ${thing} ${A} ${base === 'score' ? 'scored' : 'did'}.`, ans, [`${B} has more, so ${A} has fewer. Take away: ${y} − ${d} = ${ans}`]);
+  }});
+T({id: 'wn-2d', type: 2, needs: ['M5', 'D5'], areas: ['M', 'D'], skel: 'groups-total-or-count', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'random: number of equal groups of 2, 5 or 10 given and the total asked, or the total given and the number of groups asked',
+  gen: () => {
+    const n = ri(2, 10), S = [
+      {k: 5, mul: `There are ${n} teams. Each team has 5 players. Work out how many players there are altogether.`, div: t => `There are ${t} players. They make teams of 5. Work out how many teams there are.`},
+      {k: 2, mul: `There are ${n} pairs of students. Work out how many students there are altogether.`, div: t => `${t} students work in pairs. Work out how many pairs there are.`},
+      {k: 10, mul: `A hall has ${n} rows of 10 chairs. Work out how many chairs there are altogether.`, div: t => `A hall has ${t} chairs in rows of 10. Work out how many rows there are.`},
+      {k: 5, mul: `A café has ${n} tables. Each table has 5 chairs. Work out how many chairs there are altogether.`, div: t => `A café has ${t} chairs. Each table has 5 chairs. Work out how many tables there are.`},
+      {k: 10, mul: `A teacher has ${n} boxes of 10 pencils. Work out how many pencils there are altogether.`, div: t => `A teacher has ${t} pencils in boxes of 10. Work out how many boxes there are.`}], s = pick(S), t = n * s.k;
+    if (Math.random() < .5) return W(s.mul, t, [`Equal groups, so multiply: ${n} × ${s.k} = ${t}`]);
+    return W(s.div(t), n, [`Putting into equal groups, so divide: ${t} ÷ ${s.k} = ${n}`]);
+  }});
+T({id: 'wn-2e', type: 2, needs: ['KX'], areas: ['M', 'D'], skel: 'times-as-many', ctx: 'nature', style: 'plain', cur: '', marks: 1,
+  desc: 'random: "times as many" to find the larger number (multiply) or the smaller number (divide)',
+  gen: () => {
+    const [place, a, b] = pick([['A pond', 'frogs', 'fish'], ['A farm', 'sheep', 'hens'], ['A zoo', 'lions', 'monkeys'], ['A park', 'ducks', 'pigeons'], ['A beach', 'crabs', 'shells'], ['A field', 'cows', 'sheep'], ['A garden', 'bees', 'butterflies']]);
+    const s = ri(2, 12), m = ri(2, 9), t = s * m;
+    if (Math.random() < .5) return W(`${place} has ${s} ${a}. It has ${m} times as many ${b} as ${a}. Work out how many ${b} it has.`, t, [`${m} times as many, so multiply: ${s} × ${m} = ${t}`]);
+    return W(`${place} has ${t} ${b}. That is ${m} times as many as the number of ${a}. Work out how many ${a} there are.`, s, [`${m} times as many, so divide: ${t} ÷ ${m} = ${s}`]);
+  }});
+T({id: 'wn-2f', type: 2, needs: ['M12'], areas: ['M', 'D'], skel: 'cost-of-many-or-one', ctx: 'shopping', style: 'plain', cur: 'both', marks: 1,
+  desc: 'random: cost of one (whole number 2 to 12) times a number of items, or the cost of several shared to find the cost of one',
+  gen: () => {
+    const c = cur2(), p = ri(2, 12), n = ri(2, 12), t = p * n, [one, pl] = pick([['notebook', 'notebooks'], ['ruler', 'rulers'], ['ticket', 'tickets'], ['magazine', 'magazines'], ['sandwich', 'sandwiches'], ['toy car', 'toy cars'], ['T-shirt', 'T-shirts']]);
+    if (Math.random() < .5) return W(`One ${one} costs ${mon(p, c)}. Work out the cost of ${n} ${pl}.`, t, [`${n} × ${mon(p, c)} = ${mon(t, c)}`], {pre: c});
+    return W(`${n} ${pl} cost ${mon(t, c)} altogether. Work out the cost of one ${one}.`, p, [`${mon(t, c)} ÷ ${n} = ${mon(p, c)}`], {pre: c});
+  }});
+T({id: 'wn-2g', type: 2, needs: ['WA', 'WS'], areas: ['NW'], skel: 'big-numbers-add-or-subtract', ctx: 'travel', style: 'plain', cur: '', marks: 1,
+  desc: 'three- and four-digit numbers needing column methods: a total, a difference, or a whole when the part done and the part left are given',
+  gen: () => {
+    const kind = pick(['add', 'sub', 'start']), km = Math.random() < .7;
+    if (kind === 'start') {
+      let a, b; do { a = ri(1100, 5900); b = ri(1100, 5900); } while (!wnCarry(a, b));
+      const [v, done, left] = pick([['plane', 'flown', 'fly'], ['ship', 'sailed', 'sail'], ['train', 'travelled', 'travel']]);
+      return W(`A ${v} has ${done} ${a} km. It has ${b} km still to ${left}. Work out the length of the whole journey.`, a + b, [`Whole journey = part done + part left: ${a} + ${b} = ${a + b}`], {suf: ' km'});
+    }
+    if (kind === 'add') {
+      let a, b; do { a = ri(1100, 6900); b = ri(300, 4900); } while (!wnCarry(a, b) || a + b > 9999);
+      if (km) { const v = pick(['lorry', 'coach', 'train', 'ship']); return W(`A ${v} travels ${a} km in week one and ${b} km in week two. Work out how far the ${v} travels altogether.`, a + b, [`${a} + ${b} = ${a + b}`], {suf: ' km'}); }
+      return W(`A railway station has ${a} passengers on Saturday and ${b} passengers on Sunday. Work out the total number of passengers.`, a + b, [`${a} + ${b} = ${a + b}`]);
+    }
+    let a, b; do { a = ri(2000, 9500); b = ri(500, a - 300); } while (!wnBorrow(a, b));
+    if (km) { const [v1, v2] = pick([['lorry', 'coach'], ['train', 'bus'], ['ship', 'ferry']]); return W(`A ${v1} travels ${a} km. A ${v2} travels ${b} km. Work out how much further the ${v1} travels than the ${v2}.`, a - b, [`${a} − ${b} = ${a - b}`], {suf: ' km'}); }
+    return W(`A ferry carries ${a} passengers in July and ${b} passengers in June. Work out how many more passengers it carries in July.`, a - b, [`${a} − ${b} = ${a - b}`]);
+  }});
+T({id: 'wn-2h', type: 2, needs: ['WD1'], areas: ['NW', 'D'], skel: 'div-remainder-round-down', ctx: 'food', style: 'plain', cur: '', marks: 2, tw: ['interpret'],
+  desc: 'a total that does not divide exactly packed into boxes of 6, 8 or 12: how many full boxes (round down)',
+  gen: () => {
+    for (;;) {
+      const t = ri(100, 400), k = pick([6, 8, 12]);
+      if (t % k === 0) continue;
+      const q = Math.floor(t / k), r = t % k, [thing, pack] = pick([['cupcakes', 'baker'], ['eggs', 'farmer'], ['cookies', 'baker'], ['muffins', 'baker'], ['oranges', 'shopkeeper']]);
+      return W(`A ${pack} has ${t} ${thing}. The ${pack} packs them into boxes of ${k}. Work out how many full boxes the ${pack} can fill.`, q, [`${t} ÷ ${k} = ${q} remainder ${r}`, `Only full boxes count, so ${q} boxes`]);
+    }
+  }});
+})();
+// wp-batch-8-whole-numbers-twists.js
+(() => {
+var wtClock = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+var wtSplit = (n, t) => { const tens = Math.floor(t / 10) * 10, u = t % 10; return `${n} × ${t} = ${n} × ${tens} + ${n} × ${u} = ${n * tens} + ${n * u} = ${n * t}`; };
+T({id: 'wn-3a', type: 3, needs: ['N12', 'N5'], areas: ['NM', 'X'], skel: 'minutes-and-seconds-to-seconds', ctx: 'sport', style: 'cam', cur: '', marks: 2,
+  desc: 'a time in minutes and seconds (a run, a song, a swim, a rowing session) written in seconds',
+  gen: () => {
+    const name = nm(), m = ri(2, 9), s = ri(5, 55), t = m * 60 + s, tx = `${m} minutes ${s} seconds`;
+    const q = pick([`${name} runs a 3 km race in ${tx}.`, `A song lasts ${tx}.`, `${name} swims 400 m in ${tx}.`, `${name} does a rowing session that lasts ${tx}.`]);
+    return W(`${q} Work out this time in seconds.`, t, [`${m} × 60 = ${m * 60}`, `${m * 60} + ${s} = ${t}`], {suf: ' seconds'});
+  }});
+T({id: 'wn-3b', type: 3, needs: ['N5'], areas: ['X', 'S'], skel: 'duration-between-clock-times', ctx: 'travel', style: 'plain', cur: '', marks: 2,
+  desc: 'start and end clock times (24-hour) in the same morning or afternoon, crossing at least one hour: how many minutes',
+  gen: () => {
+    for (;;) {
+      const sh = pick([6, 7, 8, 9, 10, 13, 14, 15, 16, 17]), sm = ri(1, 59), dur = ri(20, 170), end = sh * 60 + sm + dur, eh = Math.floor(end / 60), em = end % 60;
+      if (eh <= sh || (sh < 12 && eh >= 12)) continue;
+      const st = wtClock(sh, sm), en = wtClock(eh, em), next = wtClock(sh + 1, 0), p1 = 60 - sm, whole = eh - sh - 1, nums = [p1], steps = [`${st} to ${next} = ${p1} ${p1 === 1 ? 'minute' : 'minutes'}`];
+      if (whole > 0) { steps.push(`${next} to ${wtClock(eh, 0)} = ${whole} ${whole === 1 ? 'hour' : 'hours'} = ${whole * 60} minutes`); nums.push(whole * 60); }
+      if (em > 0) { steps.push(`${wtClock(eh, 0)} to ${en} = ${em} ${em === 1 ? 'minute' : 'minutes'}`); nums.push(em); }
+      if (nums.length > 1) steps.push(`${nums.join(' + ')} = ${dur} minutes`);
+      const q = pick([`A bus leaves the station at ${st} and arrives in town at ${en}. Work out how long the journey takes, in minutes.`, `A train leaves at ${st} and arrives at ${en}. Work out how long the journey takes, in minutes.`, `A film starts at ${st} and ends at ${en}. Work out how long the film lasts, in minutes.`, `A coach leaves school at ${st} and gets to the museum at ${en}. Work out how long the journey takes, in minutes.`]);
+      return W(q, dur, steps, {suf: ' minutes'});
+    }
+  }});
+T({id: 'wn-3c', type: 3, needs: ['WM2', 'WS'], areas: ['NW'], skel: 'mult-then-sub-big', ctx: 'work', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a stock of 1000 to 5000 items, some boxes of 3-digit size sent out: how many are left (multiply, then subtract)',
+  gen: () => {
+    let b, n, total;
+    do { b = ri(3, 9); n = ri(101, 999); } while (n % 10 === 0 || b * n > 4900);
+    total = b * n;
+    const s = ri(Math.max(1000, total + 60), 5000), place = pick(['A warehouse', 'A school shop', 'A factory', 'A supplier']), item = pick(['pencils', 'notebooks', 'tins of beans', 'books', 'bottles of water', 'floor tiles']);
+    return W(`${place} has ${s} ${item}. It sends out ${b} boxes. Each box has ${n} ${item}. Work out how many ${item} are left. You must show all your working.`, s - total, [`${b} × ${n} = ${total}`, `${s} − ${total} = ${s - total}`]);
+  }});
+T({id: 'wn-3d', type: 3, needs: ['N21', 'N5'], areas: ['NM', 'X'], skel: 'laps-total-seconds', ctx: 'sport', style: 'plain', cur: '', marks: 2,
+  desc: 'laps of equal time in seconds (not a multiple of 10), then a rest: total time in seconds',
+  gen: () => {
+    const name = nm(), n = ri(3, 6), r = ri(15, 45);
+    let t; do t = ri(41, 89); while (t % 10 === 0);
+    const [verb, one] = pick([['swims', 'length of a pool'], ['cycles', 'lap of a track'], ['runs', 'lap of a track']]), lap = one.split(' ')[0];
+    return W(`${name} ${verb} ${n} ${lap}s. Each ${lap} takes ${t} seconds. Then ${name} rests for ${r} seconds. Work out how long this takes altogether, in seconds.`, n * t + r,
+      [wtSplit(n, t), `${n * t} + ${r} = ${n * t + r}`], {suf: ' seconds'});
+  }});
+T({id: 'wn-4a', type: 4, needs: ['N5', 'X6'], areas: ['A', 'S', 'X'], skel: 'sum-and-difference', ctx: 'people', style: 'plain', cur: '', marks: 3,
+  desc: 'random: total and difference given; find the smaller amount (halve) or the larger amount (halve, then add the difference back)',
+  gen: () => {
+    const [A, B] = two(), thing = pick(['cards', 'stamps', 'stickers', 'marbles', 'points']), T2 = ri(24, 98);
+    let d; do d = ri(2, Math.min(30, T2 - 8)); while ((T2 - d) % 2);
+    const small = (T2 - d) / 2, large = small + d, steps = [`${T2} − ${d} = ${T2 - d}`, `${T2 - d} ÷ 2 = ${small}`];
+    if (Math.random() < .5) return W(`${A} and ${B} have ${T2} ${thing} altogether. ${A} has ${d} more ${thing} than ${B}. Work out how many ${thing} ${B} has.`, small, steps);
+    steps.push(`${small} + ${d} = ${large}`);
+    return W(`${A} and ${B} have ${T2} ${thing} altogether. ${A} has ${d} more ${thing} than ${B}. Work out how many ${thing} ${A} has.`, large, steps);
+  }});
+T({id: 'wn-4b', type: 4, needs: ['N5'], areas: ['A', 'S', 'X'], skel: 'bus-several-stops', ctx: 'travel', style: 'plain', cur: '', marks: 3, tw: ['extra'],
+  desc: 'a bus through three stops (some off, some on); one number is not needed: the departure time, the bus number or the number of seats',
+  gen: () => {
+    for (;;) {
+      const start = ri(20, 45), offs = [], ons = [], counts = [start];
+      let c = start, ok = true;
+      for (let i = 0; i < 3; i++) {
+        const off = ri(3, Math.min(15, c - 5)), on = ri(2, 15);
+        offs.push(off); ons.push(on); c = c - off + on; counts.push(c);
+        if (c < 5) { ok = false; break; }
+      }
+      if (!ok) continue;
+      const seats = Math.max(...counts) + ri(5, 15), extra = pick(['time', 'number', 'seats']);
+      const open = extra === 'time' ? `A bus leaves the station at ${wtClock(ri(6, 18), ri(0, 11) * 5)} with ${start} passengers.`
+        : extra === 'number' ? `The number ${ri(11, 99)} bus leaves the station with ${start} passengers.` : `A bus with ${seats} seats leaves the station with ${start} passengers.`;
+      const ord = ['first', 'second', 'third'], stops = [0, 1, 2].map(i => `At the ${ord[i]} stop, ${offs[i]} ${i === 0 ? 'passengers ' : ''}get off and ${ons[i]} get on.`).join(' ');
+      return W(`${open} ${stops} Work out how many passengers are on the bus after the third stop.`, c, [0, 1, 2].map(i => `${counts[i]} − ${offs[i]} + ${ons[i]} = ${counts[i + 1]}`));
+    }
+  }});
+T({id: 'wn-4c', type: 4, needs: ['WD1', 'N5'], areas: ['NW', 'D', 'X'], skel: 'how-many-more-to-fill', ctx: 'food', style: 'aqa', cur: '', marks: 3, tw: ['interpret'],
+  desc: 'items packed in boxes of 6, 8 or 12 with a last box not full: how many more are needed to fill it',
+  gen: () => {
+    for (;;) {
+      const n = ri(100, 300), k = pick([6, 8, 12]), r = n % k;
+      if (r === 0) continue;
+      const [thing, pack] = pick([['cupcakes', 'baker'], ['eggs', 'farmer'], ['cookies', 'baker'], ['muffins', 'baker'], ['oranges', 'shopkeeper']]);
+      return W(`A ${pack} has ${n} ${thing}. The ${pack} packs them into boxes of ${k}. The last box is not full. Work out how many more ${thing} are needed to fill the last box. You must show your working.`, k - r,
+        [`${n} ÷ ${k} = ${Math.floor(n / k)} remainder ${r}`, `${k} − ${r} = ${k - r}`]);
+    }
+  }});
+T({id: 'wn-4d', type: 4, needs: ['WM3', 'WS'], areas: ['NW', 'M'], skel: 'two-products-then-change', ctx: 'leisure', style: 'cam', cur: '$', marks: 3,
+  desc: 'two kinds of ticket (2-digit numbers, 2-digit whole-dollar prices, no multiples of 10) paid for with $500, $1000 or $2000: the change',
+  gen: () => {
+    const m10 = () => { let x; do x = ri(11, 49); while (x % 10 === 0); return x; }, n10 = () => { let x; do x = ri(11, 60); while (x % 10 === 0); return x; };
+    for (;;) {
+      const pay = pick([500, 1000, 2000]), a = n10(), b = n10(), p = m10(), q = m10();
+      if (p <= q) continue;
+      const t1 = a * p, t2 = b * q, t = t1 + t2;
+      if (t > pay - 20 || t < pay * .5) continue;
+      const [k1, k2, ev] = pick([['adult', 'child', 'show'], ['standard', 'premium', 'concert'], ['adult', 'junior', 'football match']]);
+      const an = w => /^[aeiou]/.test(w) ? 'An' : 'A', lo = k1 === 'standard';
+      const n1 = lo ? b : a, n2 = lo ? a : b, c1 = lo ? q : p, c2 = lo ? p : q;
+      return W(`A club buys ${n1} ${k1} tickets and ${n2} ${k2} tickets for a ${ev}. ${an(k1)} ${k1} ticket costs ${mon(c1, '$')}. ${an(k2)} ${k2} ticket costs ${mon(c2, '$')}. The club pays with ${mon(pay, '$')}. Calculate how much change the club gets.`, pay - t,
+        [`${n1} × ${c1} = ${n1 * c1}`, `${n2} × ${c2} = ${n2 * c2}`, `${n1 * c1} + ${n2 * c2} = ${t}`, `${pay} − ${t} = ${pay - t}`], {pre: '$'});
+    }
+  }});
+T({id: 'wn-5a', type: 5, needs: ['M12', 'N5'], areas: ['M', 'S'], skel: 'multibuy-or-single-better', ctx: 'shopping', style: 'plain', cur: 'both', marks: 3,
+  desc: 'single price or a "3 for" or "4 for" deal (cheaper about 3 times in 4, dearer otherwise); deals plus singles or all singles: which is cheaper, and by how much',
+  gen: () => {
+    const c = cur2(), name = nm(), p = ri(2, 12), d = pick([3, 4]), [one, pl] = pick([['pen', 'pens'], ['notebook', 'notebooks'], ['bottle of juice', 'bottles of juice'], ['T-shirt', 'T-shirts'], ['cake', 'cakes'], ['sandwich', 'sandwiches']]);
+    let n; do n = ri(d + 1, 11); while (n % d === 0);
+    const D = Math.random() < .75 ? d * p - ri(1, Math.min(p, 4)) : d * p + ri(1, 3), k = Math.floor(n / d), r = n % d, A = n * p, B = k * D + r * p, cheap = B < A ? 'Deals and singles' : 'All singly', hi = Math.max(A, B), lo = Math.min(A, B);
+    const steps = [`All singly: ${n} × ${mon(p, c)} = ${mon(A, c)}`, `${k} ${k === 1 ? 'deal' : 'deals'}: ${k} × ${mon(D, c)} = ${mon(k * D, c)}`, `Singles left: ${r} × ${mon(p, c)} = ${mon(r * p, c)}`, `Deals and singles: ${mon(k * D, c)} + ${mon(r * p, c)} = ${mon(B, c)}`, `${mon(hi, c)} − ${mon(lo, c)} = ${mon(hi - lo, c)}`];
+    return W(`A shop sells ${pl} for ${mon(p, c)} each, or ${d} for ${mon(D, c)}. ${name} needs ${n} ${pl}. ${name} can buy them all singly, or buy as many deals as possible and the rest singly. Which way is cheaper? Work out how much cheaper it is.`, hi - lo, steps,
+      {pre: c, pick: {opts: ['All singly', 'Deals and singles'], a: cheap}});
+  }});
+T({id: 'wn-5b', type: 5, needs: ['KX', 'N5'], areas: ['M', 'D', 'X'], skel: 'think-of-a-number-reverse', ctx: 'school', style: 'plain', cur: '', marks: 2, tw: ['back'],
+  desc: 'random: think of a number, multiply then add, multiply then subtract, or add then multiply; the result is given, find the number',
+  gen: () => {
+    const name = nm(), x = ri(2, 12), m = ri(2, 9), v = pick(['ma', 'ms', 'am']);
+    if (v === 'ma') {
+      const c = ri(2, 15), r = x * m + c;
+      return W(`${name} thinks of a number. ${name} multiplies it by ${m}, then adds ${c}. The answer is ${r}. Work out the number ${name} thought of.`, x, [`${r} − ${c} = ${x * m}`, `${x * m} ÷ ${m} = ${x}`]);
+    }
+    if (v === 'ms') {
+      const c = ri(2, Math.min(15, x * m - 1)), r = x * m - c;
+      return W(`${name} thinks of a number. ${name} multiplies it by ${m}, then subtracts ${c}. The answer is ${r}. Work out the number ${name} thought of.`, x, [`${r} + ${c} = ${x * m}`, `${x * m} ÷ ${m} = ${x}`]);
+    }
+    const a = ri(2, 15), r = (x + a) * m;
+    return W(`${name} thinks of a number. ${name} adds ${a}, then multiplies the answer by ${m}. The answer is ${r}. Work out the number ${name} thought of.`, x, [`${r} ÷ ${m} = ${x + a}`, `${x + a} − ${a} = ${x}`]);
+  }});
+T({id: 'wn-5c', type: 5, needs: ['N21', 'N5'], areas: ['NM', 'X'], skel: 'compare-two-race-times', ctx: 'sport', style: 'aqa', cur: '', marks: 3,
+  desc: 'two runners, different numbers of laps (3 to 5) at different lap times in seconds: who takes less time altogether, and by how many seconds',
+  gen: () => {
+    const lt = () => { let t; do t = ri(45, 95); while (t % 10 === 0); return t; };
+    for (;;) {
+      const [A, B] = two(), n1 = ri(3, 5), n2 = ri(3, 5), t1 = lt(), t2 = lt();
+      if (n1 === n2) continue;
+      const T1 = n1 * t1, T2 = n2 * t2, diff = Math.abs(T1 - T2);
+      if (diff < 4) continue;
+      const quick = T1 < T2 ? A : B;
+      return W(`${A} and ${B} are training on a track. ${A} runs ${n1} laps. Each of ${A}'s laps takes ${t1} seconds. ${B} runs ${n2} laps. Each of ${B}'s laps takes ${t2} seconds. Who takes less time altogether? Work out how many seconds less. You must show your working.`, diff,
+        [`${A}: ${wtSplit(n1, t1)}`, `${B}: ${wtSplit(n2, t2)}`, `${Math.max(T1, T2)} − ${Math.min(T1, T2)} = ${diff}`], {suf: ' seconds', pick: {opts: shuf([A, B]), a: quick}});
+    }
+  }});
+T({id: 'wn-5d', type: 5, needs: ['WS'], areas: ['NW', 'S'], skel: 'column-subtraction-find-the-error', ctx: 'school', style: 'aqa', cur: '', marks: 2, tw: ['error'],
+  desc: 'a student subtracts 3-digit numbers in columns, taking the smaller digit from the larger instead of exchanging: say what went wrong, then find the correct answer',
+  gen: () => {
+    const name = nm(), dg = x => [x % 10, Math.floor(x / 10) % 10, Math.floor(x / 100)];
+    for (;;) {
+      const a = ri(301, 999), b = ri(101, a - 100), da = dg(a), db = dg(b);
+      if (!(da[0] < db[0] || da[1] < db[1]) || da[2] <= db[2]) continue;
+      const wrong = da.reduce((s, d, i) => s + Math.abs(d - db[i]) * Math.pow(10, i), 0), right = a - b;
+      if (wrong === right) continue;
+      const names = ['Units', 'Tens', 'Hundreds'], lines = [];
+      let br = 0;
+      for (let i = 0; i < 3; i++) { let top = da[i] - br; if (top < db[i]) { top += 10; br = 1; } else br = 0; lines.push(`${names[i]}: ${top} − ${db[i]} = ${top - db[i]}`); }
+      const good = 'Took the smaller digit from the larger instead of exchanging';
+      return W(`${name} works out ${a} − ${b}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer. You must show your working.`, right,
+        [`${name} took the smaller digit from the larger in each column`, ...lines, `${a} − ${b} = ${right}`],
+        {pick: {opts: shuf([good, 'Added instead of subtracting', 'Lined up the columns wrongly']), a: good}});
+    }
+  }});
+})();
+// wp-batch-9-multi-part.js
+(() => {
+var mpN = v => v < 0 ? '−' + (-v) : String(v);
+var mpClock = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+var mpHM = t => [Math.floor(t / 60), t % 60];
+var mpGap = (h1, m1, h2, m2) => {
+  const mins = h2 * 60 + m2 - h1 * 60 - m1, a = mpClock(h1, m1), b = mpClock(h2, m2);
+  if (h1 === h2) return {mins, steps: [`${a} to ${b}: ${m2} − ${m1} = ${mins} minutes`]};
+  const nums = [], steps = [];
+  if (m1 > 0) { nums.push(60 - m1); steps.push(`${a} to ${mpClock(h1 + 1, 0)} = ${60 - m1} minutes`); }
+  const whole = h2 - h1 - (m1 > 0 ? 1 : 0);
+  if (whole > 0) { nums.push(whole * 60); steps.push(`${mpClock(m1 > 0 ? h1 + 1 : h1, 0)} to ${mpClock(h2, 0)} = ${whole} ${whole === 1 ? 'hour' : 'hours'} = ${whole * 60} minutes`); }
+  if (m2 > 0) { nums.push(m2); steps.push(`${mpClock(h2, 0)} to ${b} = ${m2} minutes`); }
+  if (nums.length > 1) steps.push(`${nums.join(' + ')} = ${mins} minutes`);
+  return {mins, steps};
+};
+var mpBorrow = (a, b) => { let br = 0; while (a > 0 || b > 0) { if (a % 10 - br < b % 10) return true; br = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
+var mpCols = (a, b) => { const lines = []; let br = 0; ['Units', 'Tens', 'Hundreds', 'Thousands'].forEach((nme, i) => { const da = Math.floor(a / Math.pow(10, i)) % 10, db = Math.floor(b / Math.pow(10, i)) % 10; let top = da - br; if (top < db) { top += 10; br = 1; } else br = 0; lines.push(`${nme}: ${top} − ${db} = ${top - db}`); }); return lines; };
+var mpP = p => '£' + (p / 100).toFixed(2);
+T({id: 'mp-whole-1', type: 3, needs: ['M12', 'WD1', 'N5', 'WM2'], areas: ['M', 'D', 'NW'], skel: 'trip-tickets-coaches-total', ctx: 'school', style: 'cam', cur: '$', marks: 5, hub: 'core', tw: ['interpret'],
+  desc: 'school trip: total people, coaches needed (always round up), total coach cost (uses the number of coaches)',
+  gen: () => {
+    for (;;) {
+      const s = ri(60, 180), t = ri(4, 12), n = s + t, c = pick([45, 50, 52]), k = Math.ceil(n / c), q = Math.floor(n / c), p = ri(150, 400), place = pick(['the museum', 'the science centre', 'the zoo', 'a castle']);
+      if (n % c === 0) continue;
+      return P(`A school is taking ${s} students and ${t} teachers to ${place}.`, [
+        W('Work out the total number of people going on the trip.', n, [`${s} + ${t} = ${n}`], {marks: 1}),
+        W(`A coach holds ${c} people. Work out how many coaches are needed.`, k, [`${n} ÷ ${c} = ${q} remainder ${n % c}`, `${q} ${q === 1 ? 'coach is' : 'coaches are'} not enough, so ${k} coaches`], {marks: 2}),
+        W(`Each coach costs ${mon(p, '$')} to hire. Work out the total cost of the coaches.`, k * p, [`${k} × ${p} = ${k * p}`], {pre: '$', marks: 2})]);
+    }
+  }});
+T({id: 'mp-place-1', type: 3, needs: ['N16', 'NE', 'WS'], areas: ['NP', 'NW'], skel: 'festival-round-estimate-difference', ctx: 'leisure', style: 'edexcel', cur: '£', marks: 5, hub: 'core',
+  desc: 'festival ticket sales: round Saturday to the nearest 1000, estimate Sunday money to 1 significant figure, exact difference with exchanging',
+  gen: () => {
+    const r1 = v => Number(v.toPrecision(1));
+    for (;;) {
+      const sat = ri(2000, 8999), sun = ri(1000, sat - 300), price = ri(11, 59);
+      if (sat % 10 === 0 || sun % 10 === 0 || price % 5 === 0 || !mpBorrow(sat, sun)) continue;
+      const satR = Math.round(sat / 1000) * 1000, h = Math.floor(sat / 100) % 10, est = r1(sun) * r1(price);
+      return P(`A festival sold ${sat} tickets on Saturday and ${sun} tickets on Sunday.`, [
+        W('Write the number of tickets sold on Saturday correct to the nearest thousand.', satR, [`The hundreds digit is ${h}, so round ${h >= 5 ? 'up' : 'down'}`, `${sat} = ${satR} to the nearest thousand`], {marks: 1}),
+        W(`Each ticket costs £${price}. By rounding each number to 1 significant figure, estimate the money taken on Sunday. You must show all your working.`, est,
+          [`${sun} is about ${r1(sun)}`, `${price} is about ${r1(price)}`, `${r1(sun)} × ${r1(price)} = £${est}`], {pre: '£', marks: 2}),
+        W('Work out exactly how many more tickets were sold on Saturday than on Sunday.', sat - sun, [...mpCols(sat, sun), `${sat} − ${sun} = ${sat - sun}`], {marks: 2})]);
+    }
+  }});
+T({id: 'mp-neg-1', type: 3, needs: ['N13'], areas: ['NN'], skel: 'city-temperatures-table', ctx: 'nature', style: 'cam', cur: '', marks: 4, hub: 'core', neg: true,
+  desc: 'table of five city temperatures at midnight (2 or 3 below zero): the lowest, the difference between highest and lowest, a rise by midday',
+  gen: () => {
+    const cold = ['Moscow', 'Oslo', 'Helsinki', 'Edmonton', 'Reykjavik', 'Anchorage', 'Stockholm', 'Winnipeg', 'Warsaw'], warm = ['London', 'Paris', 'Sydney', 'Cairo', 'Madrid', 'Rome', 'Lima', 'Lisbon', 'Singapore'];
+    const k = pick([2, 3]), negs = shuf([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]).slice(0, k).map(v => -v), poss = shuf([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, 5 - k);
+    const rows = shuf([...shuf(cold).slice(0, k).map((c, i) => [c, negs[i]]), ...shuf(warm).slice(0, 5 - k).map((c, i) => [c, poss[i]])]), vals = rows.map(r => r[1]);
+    const lo = Math.min(...vals), hi = Math.max(...vals), lowCity = rows.find(r => r[1] === lo)[0], [city, t] = pick(rows), rise = ri(3, 15), ans = t + rise;
+    return P('The table shows the temperature in five cities at midnight.', [
+      W('Write down the lowest temperature.', lo, [`${lowCity} has the lowest temperature: ${mpN(lo)}`], {suf: '°C', marks: 1}),
+      W('Work out the difference between the highest temperature and the lowest temperature.', hi - lo, [`${hi} − (${mpN(lo)}) = ${hi} + ${-lo} = ${hi - lo}`], {suf: '°C', marks: 2}),
+      W(`By midday the temperature in ${city} has risen by ${rise} °C. Work out the temperature in ${city} at midday.`, ans, [`${mpN(t)} + ${rise} = ${mpN(ans)}`], {suf: '°C', marks: 1})],
+    {table: [['City', 'Temperature (°C)'], ...rows.map(r => [r[0], mpN(r[1])])]});
+  }});
+T({id: 'mp-powers-1', type: 4, needs: ['N18', 'WD1', 'M12', 'WM3'], areas: ['NX', 'NW', 'M'], skel: 'square-patio-tiles-packs-cost', ctx: 'building', style: 'cam', cur: '$', marks: 5, hub: 'core', tw: ['interpret'],
+  desc: 'square patio of n by n tiles: number of tiles (square), packs needed (round up), total cost (uses the packs)',
+  gen: () => {
+    for (;;) {
+      const n = ri(6, 15), sq = n * n, k = pick([8, 10, 12]), packs = Math.ceil(sq / k), q = Math.floor(sq / k), p = ri(9, 25);
+      if (sq % k === 0) continue;
+      return P(`A square patio is covered with square tiles. There are ${n} tiles along each side.`, [
+        W('Work out the number of tiles needed.', sq, [`${n}${sup(2)} = ${n} × ${n} = ${sq}`], {marks: 1}),
+        W(`The tiles are sold in packs of ${k}. Work out how many packs must be bought.`, packs, [`${sq} ÷ ${k} = ${q} remainder ${sq % k}`, `${q} packs is not enough, so ${packs} packs`], {marks: 2}),
+        W(`One pack costs ${mon(p, '$')}. Work out the total cost of the packs.`, packs * p, [`${packs} × ${p} = ${packs * p}`], {pre: '$', marks: 2})]);
+    }
+  }});
+T({id: 'mp-frac-1', type: 3, needs: ['F4', 'F13', 'WM2'], areas: ['FF'], skel: 'fraction-of-fraction-of-crowd', ctx: 'sport', style: 'edexcel', cur: '', marks: 5, hub: 'core',
+  desc: 'a crowd (multiple of 40): a fraction are children, a fraction of those are under 10, then the fraction of the whole crowd (simplest form)',
+  gen: () => {
+    for (;;) {
+      const P0 = ri(5, 30) * 40, [a, b] = pick([[3, 8], [2, 5], [3, 5], [5, 8], [3, 4]]), [c, e] = pick([[1, 2], [1, 4], [1, 5], [2, 3], [1, 3], [3, 4], [2, 5]]), ch = P0 / b * a;
+      if (ch % e !== 0) continue;
+      const u = ch / e * c, ans = fs(u, P0), sport = pick(['football match', 'rugby match', 'basketball game']);
+      const s1 = [`${P0} ÷ ${b} = ${P0 / b}`, `${P0 / b} × ${a} = ${ch}`], s2 = [`${ch} ÷ ${e} = ${ch / e}`];
+      if (c > 1) s2.push(`${ch / e} × ${c} = ${u}`);
+      const mult = Math.random() < .5, nu = mult ? a * c : u, de = mult ? b * e : P0, s3 = [mult ? `${a}/${b} × ${c}/${e} = ${nu}/${de}` : `${u} out of ${P0} = ${nu}/${de}`];
+      if (ans !== `${nu}/${de}`) s3.push(`${nu}/${de} = ${ans}`);
+      return P(`${P0} people watch a ${sport}.`, [
+        W(`${F(a, b)} of the people are children. Work out the number of children. You must show all your working.`, ch, s1, {marks: 2}),
+        W(`${F(c, e)} of the children are under 10. Work out the number of children who are under 10.`, u, s2, {marks: 2}),
+        W('What fraction of all the people are children under 10? Give your answer in its simplest form.', ans, s3, {form: 'simplest', marks: 1})]);
+    }
+  }});
+T({id: 'mp-dec-1', type: 4, needs: ['F15', 'F16', 'WD3'], areas: ['FD', 'NW'], skel: 'cafe-menu-order-change-how-many', ctx: 'food', style: 'aqa', cur: '£', marks: 5, hub: 'core', tw: ['interpret'],
+  desc: 'café price list in a table: total for two of one item and one of another, change from £10 or £20, how many of one item a round amount buys (round down)',
+  gen: () => {
+    for (;;) {
+      const items = shuf([['coffee', 'coffees'], ['tea', 'teas'], ['muffin', 'muffins'], ['cookie', 'cookies'], ['sandwich', 'sandwiches'], ['juice', 'juices'], ['hot chocolate', 'hot chocolates'], ['soup', 'soups']]).slice(0, pick([4, 5]));
+      const prices = []; while (prices.length < items.length) { const p = ri(17, 99) * 5; if (!prices.includes(p)) prices.push(p); }
+      const [A, B] = two(), [i, j] = shuf(items.map((_, x) => x)).slice(0, 2), z = ri(0, items.length - 1), amt = ri(5, 12);
+      prices[z] = pick([60, 75, 80, 120, 125, 150, 160, 175, 200, 225, 240, 250].filter(p => !prices.includes(p)));
+      const total = 2 * prices[i] + prices[j], pay = total > 1000 ? 20 : (Math.random() < .7 ? 10 : 20), q = Math.floor(amt * 100 / prices[z]), r = amt * 100 % prices[z];
+      if (r === 0 || q < 2 || q > 9) continue;
+      return P('Here is part of a café price list.', [
+        W(`${A} buys 2 ${items[i][1]} and 1 ${items[j][0]}. Work out the total cost. You must show your working.`, total / 100, [`2 × ${mpP(prices[i])} = ${mpP(2 * prices[i])}`, `${mpP(2 * prices[i])} + ${mpP(prices[j])} = ${mpP(total)}`], {pre: '£', marks: 2}),
+        W(`${A} pays with a £${pay} note. Work out the change.`, (pay * 100 - total) / 100, [`£${pay} − ${mpP(total)} = ${mpP(pay * 100 - total)}`], {pre: '£', marks: 1}),
+        W(`${B} has £${amt} to spend. ${B} only buys ${items[z][1]}. Work out the greatest number of ${items[z][1]} ${B} can buy.`, q, [`${q} × ${mpP(prices[z])} = ${mpP(q * prices[z])}`, `${q + 1} × ${mpP(prices[z])} = ${mpP((q + 1) * prices[z])}, which is more than £${amt}`, `Only whole items can be bought, so ${q}`], {marks: 2})],
+      {table: [['Item', 'Price'], ...items.map((it, x) => [it[0][0].toUpperCase() + it[0].slice(1), mpP(prices[x])])]});
+    }
+  }});
+T({id: 'mp-pct-1', type: 4, needs: ['F8', 'F18', 'M12', 'WM2'], areas: ['FP', 'M'], skel: 'tickets-child-adult-takings-rise', ctx: 'leisure', style: 'ocr', cur: '£', marks: 6, hub: 'core',
+  desc: 'theatre tickets (multiple of 20): a percentage are child tickets, total money from child and adult prices, then a 5%, 10% or 20% rise',
+  gen: () => {
+    const T0 = ri(5, 20) * 20, pct = pick([15, 20, 25, 30, 35, 40]), child = T0 * pct / 100, adult = T0 - child, c = pick([4, 5, 6, 8]), a = pick([10, 12, 15]), total = child * c + adult * a, rise = pick([10, 5, 20]);
+    const tenP = total * 10, incP = rise === 10 ? tenP : rise === 20 ? 2 * tenP : tenP / 2, newP = total * 100 + incP;
+    const s3 = rise === 10 ? [`10% of £${total} = ${mon(tenP / 100, '£')}`] : rise === 20 ? [`10% of £${total} = ${mon(tenP / 100, '£')}`, `20% = 2 × ${mon(tenP / 100, '£')} = ${mon(incP / 100, '£')}`] : [`10% of £${total} = ${mon(tenP / 100, '£')}`, `5% = ${mon(tenP / 100, '£')} ÷ 2 = ${mon(incP / 100, '£')}`];
+    s3.push(`£${total} + ${mon(incP / 100, '£')} = ${mon(newP / 100, '£')}`);
+    return P(`A theatre sells ${T0} tickets for a show.`, [
+      W(`${pct}% of the tickets are child tickets. Work out the number of child tickets.`, child, [`5% of ${T0} = ${T0} ÷ 20 = ${T0 / 20}`, `${pct}% = ${pct / 5} × 5%`, `${pct / 5} × ${T0 / 20} = ${child}`], {marks: 2}),
+      W(`A child ticket costs £${c}. An adult ticket costs £${a}. Work out the total money taken.`, total, [`Adult tickets: ${T0} − ${child} = ${adult}`, `${child} × £${c} = £${child * c}`, `${adult} × £${a} = £${adult * a}`, `£${child * c} + £${adult * a} = £${total}`], {pre: '£', marks: 2}),
+      W(`The next year, the total money taken goes up by ${rise}%. Find the new total.`, newP / 100, s3, {pre: '£', marks: 2})]);
+  }});
+T({id: 'mp-equiv-1', type: 5, needs: ['F6', 'F9', 'F17'], areas: ['FE', 'FP'], skel: 'three-test-scores-compare', ctx: 'school', style: 'aqa', cur: '', marks: 5, hub: 'core',
+  desc: 'three students score "s out of t" on tests with different totals: first as a percentage, second as a simplest fraction, then who is highest and their percentage',
+  gen: () => {
+    for (;;) {
+      const names = shuf(NAMES).slice(0, 3), ts = shuf([20, 25, 40, 50]).slice(0, 3), ss = ts.map(t => ri(Math.ceil(t * .45), t - 2)), pcts = ss.map((s, i) => s * 100 / ts[i]);
+      if (gcd(ss[1], ts[1]) === 1 || new Set(pcts).size < 3) continue;
+      const pc = (s, t) => [`100 ÷ ${t} = ${nstr(100 / t)}`, `${s} × ${nstr(100 / t)} = ${nstr(s * 100 / t)}%`], g = gcd(ss[1], ts[1]), top = pcts.indexOf(Math.max(...pcts));
+      return P('Three students take tests. The table shows their scores.', [
+        W(`Write ${names[0]}'s score as a percentage.`, pcts[0], pc(ss[0], ts[0]), {suf: '%', marks: 1}),
+        W(`Write ${names[1]}'s score as a fraction in its simplest form.`, fs(ss[1], ts[1]), [`${ss[1]}/${ts[1]}: divide the top and bottom by ${g}`, `${ss[1]}/${ts[1]} = ${fs(ss[1], ts[1])}`], {form: 'simplest', marks: 2}),
+        W('Which student got the highest percentage? Write down that percentage. Give a reason for your answer.', pcts[top], [...names.map((n, i) => `${n}: ${ss[i]} out of ${ts[i]} = ${nstr(pcts[i])}%`), `${names[top]} has the highest percentage: ${nstr(pcts[top])}%`], {suf: '%', pick: {opts: shuf(names), a: names[top]}, marks: 2})],
+      {table: [['Name', 'Score'], ...names.map((n, i) => [n, `${ss[i]} out of ${ts[i]}`])]});
+    }
+  }});
+T({id: 'mp-time-1', type: 4, needs: ['N5', 'N12'], areas: ['X', 'NM'], skel: 'bus-timetable-journey-wait', ctx: 'travel', style: 'cam', cur: '', marks: 5, hub: 'core',
+  desc: 'bus timetable in a table (two buses, four stops): journey time, how long a person waits for Bus 2, and Bus 2 running late',
+  gen: () => {
+    const stopsAll = ['Station', 'Library', 'Market Square', 'Park Road', 'Hospital', 'School', 'Town Hall', 'Harbour', 'Leisure Centre', 'Bridge Street'];
+    for (;;) {
+      const h0 = ri(7, 10), m0 = ri(1, 11) * 5, d = [ri(2, 5) * 5, ri(2, 5) * 5, ri(2, 5) * 5], off = [0, d[0], d[0] + d[1], d[0] + d[1] + d[2]], delta = ri(4, 10) * 5, late = pick([10, 12, 15]);
+      const base = h0 * 60 + m0, b1 = off.map(o => mpHM(base + o)), b2 = off.map(o => mpHM(base + delta + o));
+      if (b1[3][0] <= h0 || b2[3][0] <= b2[0][0]) continue;
+      const stops = shuf(stopsAll).slice(0, 4), name = nm(), arr = base + off[1] + ri(2, delta - 5), A = mpHM(arr), tot = mpGap(b1[0][0], b1[0][1], b1[3][0], b1[3][1]), wait = mpGap(A[0], A[1], b2[1][0], b2[1][1]);
+      const L = mpHM(base + delta + off[3] + late), lt = mpGap(b1[0][0], b1[0][1], L[0], L[1]);
+      return P('Here is part of a bus timetable.', [
+        W(`Work out how long, in minutes, Bus 1 takes to go from ${stops[0]} to ${stops[3]}.`, tot.mins, tot.steps, {suf: ' minutes', marks: 2}),
+        W(`${name} arrives at ${stops[1]} at ${mpClock(A[0], A[1])}, after Bus 1 has left. Work out how many minutes ${name} waits for Bus 2.`, wait.mins, wait.steps, {suf: ' minutes', marks: 1}),
+        W(`One day, Bus 2 is ${late} minutes late at every stop. Work out how many minutes after Bus 1 leaves ${stops[0]} that Bus 2 reaches ${stops[3]}.`, lt.mins, [`${mpClock(b2[3][0], b2[3][1])} + ${late} minutes = ${mpClock(L[0], L[1])}`, ...lt.steps], {suf: ' minutes', marks: 2})],
+      {table: [['Stop', 'Bus 1', 'Bus 2'], ...stops.map((s, i) => [s, mpClock(b1[i][0], b1[i][1]), mpClock(b2[i][0], b2[i][1])])]});
+    }
+  }});
+})();
+// wp-batch-10-ratio.js
+(() => {
+var raPair = (lo, hi, maxSum) => { for (;;) { const a = ri(lo, hi), b = ri(lo, hi); if (a !== b && gcd(a, b) === 1 && a + b <= maxSum) return [a, b]; } };
+var raLcm = (a, b) => a * b / gcd(a, b);
+var raNames = n => shuf(NAMES).slice(0, n);
+var raOne = (giv, gp, un) => gp === 1 ? `1 part = ${giv}${un}` : `${giv} ÷ ${gp} = ${giv / gp}${un} for one part`;
+T({id: 'ra-1a', type: 1, needs: ['R2'], areas: ['RA'], skel: 'scale-a-mixture', ctx: 'food', style: 'plain', cur: '', marks: 1,
+  desc: 'a mixture in a ratio; one amount is the ratio scaled by 2 to 9: work out the other amount',
+  gen: () => {
+    const [make, A, B, unit, rs, cap] = pick([['makes orange drink', 'squash', 'water', 'cups', [[1, 3], [1, 4], [1, 5], [2, 5], [2, 7], [3, 7]], 36],
+      ['makes green paint', 'blue paint', 'yellow paint', 'litres', [[2, 3], [3, 4], [1, 2], [3, 5], [4, 5]], 30],
+      ['makes pink paint', 'red paint', 'white paint', 'tins', [[1, 3], [2, 5], [1, 4], [3, 4]], 30],
+      ['cooks rice for a party', 'rice', 'water', 'cups', [[1, 2], [2, 3], [2, 5]], 20],
+      ['makes pancake batter', 'flour', 'milk', 'cups', [[2, 3], [3, 4], [3, 5]], 20],
+      ['makes salad dressing', 'oil', 'vinegar', 'spoons', [[3, 1], [4, 1], [5, 2], [3, 2]], 20]]);
+    const name = nm(), [a, b] = pick(rs), k = ri(2, Math.min(9, Math.floor(cap / Math.max(a, b)))), first = Math.random() < .5;
+    const [gp, op, gx, ox] = first ? [a, b, A, B] : [b, a, B, A], giv = gp * k, ans = op * k;
+    return W(`${name} ${make}. ${name} mixes ${A} and ${B} in the ratio ${a} : ${b}. ${name} uses ${giv} ${unit} of ${gx}. Work out how many ${unit} of ${ox} ${name} uses.`, ans,
+      [`${gp} × ${k} = ${giv}`, `${op} × ${k} = ${ans} ${unit}`], unit === 'litres' ? {suf: ' litres'} : {});
+  }});
+T({id: 'ra-1b', type: 1, needs: ['R6'], areas: ['RA'], skel: 'share-in-ratio-one-share', ctx: 'money', style: 'plain', cur: 'both', marks: 2, topics: ['ratio', 'money'],
+  desc: 'two people share an amount of money in a ratio: work out one share',
+  gen: () => {
+    const c = cur2(), [A, B] = two(), [a, b] = raPair(1, 7, 12), u = ri(2, 12) * pick([1, 5, 10]), first = Math.random() < .5;
+    const tot = (a + b) * u, p = first ? a : b, ans = p * u;
+    const what = pick([`${mon(tot, c)}`, `${mon(tot, c)} of prize money`, `${mon(tot, c)} they earned washing cars`, `a gift of ${mon(tot, c)}`, `${mon(tot, c)} from a cake sale`]);
+    return W(`${A} and ${B} share ${what} in the ratio ${a} : ${b}. Work out how much ${first ? A : B} gets.`, ans,
+      [`${a} + ${b} = ${a + b} parts`, `${mon(tot, c)} ÷ ${a + b} = ${mon(u, c)}`, `${p} × ${mon(u, c)} = ${mon(ans, c)}`], {pre: c});
+  }});
+T({id: 'ra-1c', type: 1, needs: ['R6'], areas: ['RA'], skel: 'share-objects-three-parts', ctx: 'school', style: 'cam', cur: '', marks: 2,
+  desc: 'objects shared between three people in a three-part ratio: work out one share',
+  gen: () => {
+    for (;;) {
+      const r = [ri(1, 6), ri(1, 6), ri(1, 6)], s = r[0] + r[1] + r[2];
+      if (new Set(r).size < 3 || s > 12 || gcd(gcd(r[0], r[1]), r[2]) !== 1) continue;
+      const names = raNames(3), u = ri(2, Math.floor(199 / s)), tot = s * u, i = ri(0, 2), ans = r[i] * u;
+      const thing = pick(['counters', 'stickers', 'books', 'marbles', 'cards', 'pencils']);
+      return W(`${names[0]}, ${names[1]} and ${names[2]} share ${tot} ${thing} in the ratio ${r.join(' : ')}. Work out how many ${thing} ${names[i]} gets.`, ans,
+        [`${r.join(' + ')} = ${s} parts`, `${tot} ÷ ${s} = ${u}`, `${r[i]} × ${u} = ${ans}`]);
+    }
+  }});
+T({id: 'ra-2a', type: 2, needs: ['R7'], areas: ['RA'], skel: 'one-part-given-find-other', ctx: 'food', style: 'plain', cur: '', marks: 2,
+  desc: 'a recipe or a bag of sweets in a ratio; one amount is given (either part): work out the other',
+  gen: () => {
+    const [intro, A, B, rs, g] = pick([['A recipe for biscuits uses flour and butter in the ratio', 'flour', 'butter', [[5, 2], [3, 1], [5, 3], [2, 1], [7, 4]], true],
+      ['A recipe for flapjacks uses oats and honey in the ratio', 'oats', 'honey', [[4, 1], [5, 2], [3, 1], [7, 2]], true],
+      ['A recipe for a sponge cake uses sugar and flour in the ratio', 'sugar', 'flour', [[2, 3], [3, 5], [1, 2], [3, 4]], true],
+      ['A snack mix has peanuts and raisins in the ratio', 'peanuts', 'raisins', [[3, 2], [4, 5], [5, 3], [2, 3]], true],
+      ['A bag of sweets has red sweets and yellow sweets in the ratio', 'red sweets', 'yellow sweets', [[3, 5], [4, 7], [2, 5], [5, 3], [7, 4]], false]]);
+    const [a, b] = pick(rs), first = Math.random() < .5, u = g ? pick([10, 15, 20, 25, 30, 40, 50, 60, 70, 80].filter(v => Math.min(a, b) * v >= 40)) : ri(2, 12);
+    const [gp, op, gx, ox] = first ? [a, b, A, B] : [b, a, B, A], giv = gp * u, ans = op * u, un = g ? ' g' : '';
+    const q = g ? `${intro} ${a} : ${b}. ${nm()} uses ${giv} g of ${gx}. Work out the mass of ${ox} needed.`
+      : `${intro} ${a} : ${b}. There are ${giv} ${gx} in the bag. Work out how many ${ox} there are.`;
+    return W(q, ans, [raOne(giv, gp, un), `${op} × ${u} = ${ans}${un}`], g ? {suf: ' g'} : {});
+  }});
+T({id: 'ra-2b', type: 2, needs: ['R7'], areas: ['RA'], skel: 'order-swapped-ratio', ctx: 'nature', style: 'plain', cur: '', marks: 2,
+  desc: 'a ratio of two kinds of thing; the number of one kind (first or second in the ratio) is given: work out the other',
+  gen: () => {
+    const [place, X, Y] = pick([['In a park', 'dogs', 'cats'], ['On a lake', 'ducks', 'swans'], ['In a car park', 'cars', 'bikes'], ['In a choir', 'boys', 'girls'],
+      ['On a farm', 'sheep', 'cows'], ['In a wood', 'oak trees', 'pine trees'], ['At a bird table', 'sparrows', 'robins'], ['In a field', 'horses', 'goats']]);
+    const [a, b] = raPair(1, 9, 15), u = ri(2, 12), first = Math.random() < .5;
+    const [gp, op, gx, ox] = first ? [a, b, X, Y] : [b, a, Y, X], giv = gp * u, ans = op * u;
+    return W(`${place} the ratio of ${X} to ${Y} is ${a} : ${b}. There are ${giv} ${gx}. Work out how many ${ox} there are.`, ans,
+      [raOne(giv, gp, ''), `${ox}: ${op} × ${u} = ${ans}`]);
+  }});
+T({id: 'ra-2c', type: 2, needs: ['R7'], areas: ['RA'], skel: 'one-part-given-find-total', ctx: 'school', style: 'edexcel', cur: '', marks: 2,
+  desc: 'one part of a ratio is known: work out the total',
+  gen: () => {
+    const [X, Y, where, there, all] = pick([['boys', 'girls', 'in a club', 'in the club', 'students in the club'], ['adults', 'children', 'at a school play', 'at the play', 'people at the play'],
+      ['fiction books', 'non-fiction books', 'on a shelf', 'on the shelf', 'books on the shelf'], ['red counters', 'blue counters', 'in a bag', 'in the bag', 'counters in the bag'],
+      ['Year 7 students', 'Year 8 students', 'in a chess club', 'in the chess club', 'students in the chess club'], ['teachers', 'students', 'on a school trip', 'on the trip', 'people on the trip']]);
+    const [a, b] = X === 'teachers' ? [1, ri(6, 12)] : raPair(1, 9, 15), u = ri(2, 12), first = X === 'teachers' ? Math.random() < .3 : Math.random() < .5;
+    const gp = first ? a : b, giv = gp * u, s = a + b, ans = s * u;
+    return W(`The ratio of ${X} to ${Y} ${where} is ${a} : ${b}. There are ${giv} ${first ? X : Y} ${there}. Work out the total number of ${all}.`, ans,
+      [raOne(giv, gp, ''), `${a} + ${b} = ${s} parts`, `${s} × ${u} = ${ans}`]);
+  }});
+T({id: 'ra-3a', type: 3, needs: ['R9', 'F4'], areas: ['RA', 'FF'], skel: 'ratio-to-fraction-then-amount', ctx: 'school', style: 'cam', cur: '', marks: 2,
+  desc: 'a year group split in a ratio: work out one group by finding its fraction of the total',
+  gen: () => {
+    const [X, Y] = pick([['walk to school', 'take the bus'], ['have a school lunch', 'bring a packed lunch'], ['cycle to school', 'come by car'],
+      ['choose art', 'choose music'], ['play football', 'play basketball'], ['learn French', 'learn Spanish']]);
+    for (;;) {
+      const [a, b] = raPair(1, 9, 12), s = a + b, u = pick([10, 15, 20, 25, 30, 35, 40]), tot = s * u, first = Math.random() < .5, p = first ? a : b, ans = p * u, yr = ri(7, 11);
+      if (tot < 90 || tot > 360) continue;
+      return W(`There are ${tot} students in Year ${yr}. The ratio of students who ${X} to students who ${Y} is ${a} : ${b}. Work out how many students ${first ? X : Y}.`, ans,
+        [`${a} + ${b} = ${s}`, `${first ? X : Y}: ${p}/${s} of the students`, `${tot} ÷ ${s} = ${u}`, `${p}/${s} of ${tot} = ${p} × ${u} = ${ans}`]);
+    }
+  }});
+T({id: 'ra-3b', type: 3, needs: ['R6', 'N5'], areas: ['RA', 'X'], skel: 'share-then-difference', ctx: 'money', style: 'plain', cur: 'both', marks: 3, topics: ['ratio', 'money'],
+  desc: 'two people share money in a ratio: work out how much more one gets than the other',
+  gen: () => {
+    const c = cur2(), [A, B] = two(), [a, b] = raPair(1, 7, 12), u = ri(2, 12) * pick([1, 10]), s = a + b, tot = s * u, sa = a * u, sb = b * u;
+    const [big, small, bs, ss] = a > b ? [A, B, sa, sb] : [B, A, sb, sa];
+    const what = pick([`${mon(tot, c)}`, `${mon(tot, c)} they won in a quiz`, `${mon(tot, c)} from selling cakes`, `${mon(tot, c)} they earned walking dogs`]);
+    return W(`${A} and ${B} share ${what} in the ratio ${a} : ${b}. Work out how much more ${big} gets than ${small}.`, bs - ss,
+      [`${a} + ${b} = ${s} parts`, `${mon(tot, c)} ÷ ${s} = ${mon(u, c)}`, `${A}: ${a} × ${mon(u, c)} = ${mon(sa, c)}`, `${B}: ${b} × ${mon(u, c)} = ${mon(sb, c)}`, `${mon(bs, c)} − ${mon(ss, c)} = ${mon(bs - ss, c)}`], {pre: c});
+  }});
+T({id: 'ra-4a', type: 4, needs: ['R4', 'R6'], areas: ['RA'], skel: 'mixed-units-then-share', ctx: 'measures', style: 'aqa', cur: '', marks: 3, tw: ['convert'],
+  desc: 'a length in metres or a mass in kg shared in a ratio, answer asked in cm or g',
+  gen: () => {
+    for (;;) {
+      const [a, b] = raPair(1, 9, 12), s = a + b, len = Math.random() < .5, longer = Math.random() < .5, p = longer ? Math.max(a, b) : Math.min(a, b);
+      if (len) {
+        const u = ri(2, 9) * 10, cm = s * u;
+        if (cm <= 100 || cm >= 1000 || cm % 100 === 0) continue;
+        const thing = pick(['A rope', 'A piece of ribbon', 'A length of wood', 'A piece of string', 'A metal pipe']), m = nstr(cm / 100);
+        return W(`${thing} is ${m} m long. It is cut into two pieces in the ratio ${a} : ${b}. Work out the length of the ${longer ? 'longer' : 'shorter'} piece. Give your answer in centimetres.`, p * u,
+          [`${m} m = ${cm} cm`, `${a} + ${b} = ${s}`, `${cm} ÷ ${s} = ${u}`, `${p} × ${u} = ${p * u} cm`], {suf: ' cm'});
+      }
+      const u = ri(2, 9) * 50, g = s * u;
+      if (g <= 1000 || g >= 10000 || g % 1000 === 0) continue;
+      const [stuff, into] = pick([['flour', 'tub'], ['rice', 'jar'], ['sugar', 'bowl'], ['soil', 'pot'], ['sand', 'bucket']]), kg = nstr(g / 1000), name = nm();
+      return W(`${name} has ${kg} kg of ${stuff}. ${name} shares it between two ${into}s in the ratio ${a} : ${b}. Work out the mass of ${stuff} in the ${longer ? 'heavier' : 'lighter'} ${into}. Give your answer in grams.`, p * u,
+        [`${kg} kg = ${g} g`, `${a} + ${b} = ${s}`, `${g} ÷ ${s} = ${u}`, `${p} × ${u} = ${p * u} g`], {suf: ' g'});
+    }
+  }});
+T({id: 'ra-5a', type: 5, needs: ['R9'], areas: ['RA'], skel: 'which-mixture-is-stronger', ctx: 'food', style: 'aqa', cur: '', marks: 3,
+  desc: 'two squash-to-water ratios: whose drink has the greater fraction of squash, and by how much',
+  gen: () => {
+    for (;;) {
+      const mk = () => { for (;;) { const a = ri(1, 4), b = ri(2, 9); if (a < b && gcd(a, b) === 1 && a + b >= 3 && a + b <= 10) return [a, b]; } };
+      const [a, b] = mk(), [c, d] = mk(), s1 = a + b, s2 = c + d, L = raLcm(s1, s2);
+      if (s1 === s2 || L > 60) continue;
+      const [A, B] = two(), x = a * L / s1, y = c * L / s2;
+      if (x === y) continue;
+      const win = x > y ? A : B, hi = Math.max(x, y), lo = Math.min(x, y), ans = fs(hi - lo, L);
+      const conv = [[a, s1, x], [c, s2, y]].filter(([, s]) => s !== L).map(([n, s, m]) => `${n}/${s} = ${m}/${L}`).join(' and ');
+      return W(`${A} makes orange drink by mixing squash and water in the ratio ${a} : ${b}. ${B} mixes squash and water in the ratio ${c} : ${d}. Whose drink has the greater fraction of squash? Give a reason for your answer. Work out the difference between the two fractions of squash.`, ans,
+        [`${A}: squash is ${a}/${s1} of the drink`, `${B}: squash is ${c}/${s2} of the drink`, conv, `${hi}/${L} > ${lo}/${L}, so ${win}`, `${hi}/${L} − ${lo}/${L} = ${hi - lo}/${L}` + (ans !== `${hi - lo}/${L}` ? ` = ${ans}` : '')],
+        {form: 'simplest', pick: {opts: [A, B], a: win}});
+    }
+  }});
+T({id: 'ra-5b', type: 5, needs: ['R11'], areas: ['RA'], skel: 'combine-two-ratios-in-context', ctx: 'nature', style: 'cam', cur: '', marks: 3, hub: 'ext',
+  desc: 'three kinds of thing linked by two ratios; the middle one is known: work out the first or the third',
+  gen: () => {
+    for (;;) {
+      const [place, X, Y, Z] = pick([['In a nature reserve', 'ducks', 'geese', 'swans'], ['On a farm', 'sheep', 'cows', 'pigs'], ['In a garden', 'roses', 'tulips', 'daisies'],
+        ['In a pond', 'frogs', 'newts', 'fish'], ['In a wood', 'oak trees', 'ash trees', 'beech trees'], ['In a wildlife park', 'deer', 'rabbits', 'foxes']]);
+      const [a, b] = raPair(1, 9, 18), [c, d] = raPair(1, 9, 18), L = raLcm(b, c);
+      if (b === c || L === b || L === c || L > 36) continue;
+      const A = a * L / b, C = d * L / c, k = ri(2, 6), askX = Math.random() < .5, P_ = askX ? A : C, ans = P_ * k;
+      if (A > 99 || C > 99 || k * L > 150 || k * A > 200 || k * C > 200) continue;
+      return W(`${place}, the ratio of ${X} to ${Y} is ${a} : ${b}. The ratio of ${Y} to ${Z} is ${c} : ${d}. There are ${k * L} ${Y}. Work out the number of ${askX ? X : Z}.`, ans,
+        [`${X} : ${Y} = ${a} : ${b} = ${A} : ${L}`, `${Y} : ${Z} = ${c} : ${d} = ${L} : ${C}`, `${X} : ${Y} : ${Z} = ${A} : ${L} : ${C}`, `${k * L} ÷ ${L} = ${k}`, `${P_} × ${k} = ${ans}`]);
+    }
+  }});
+})();
+// wp-batch-11-order-and-gaps.js
+(() => {
+var noN = v => v < 0 ? '−' + (-v) : String(v);
+var noNum = {2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six'};
+T({id: 'no-1a', type: 1, needs: ['N15'], areas: ['NO'], skel: 'evaluate-a-given-calculation', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'a score or total written as b + n × p (addition first): work it out by multiplying first',
+  gen: () => {
+    const name = nm(), b = ri(2, 10), p = ri(2, 5), n = ri(3, 12), ans = b + n * p;
+    const q = pick([
+      `In a quiz, each correct answer scores ${p} points and there is a ${b}-point bonus. ${name} gets ${n} answers right. ${name}'s score is ${b} + ${n} × ${p}. Work out ${name}'s score.`,
+      `In a game, ${name} starts with ${b} points. Each coin collected is worth ${p} points. ${name} collects ${n} coins. ${name}'s total is ${b} + ${n} × ${p}. Work out ${name}'s total.`,
+      `A sports team has ${b} points already. Each win adds ${p} points. The team wins ${n} more games. The new total is ${b} + ${n} × ${p}. Work out the new total.`,
+      `${name} has ${b} stickers. ${name} buys ${n} packs with ${p} stickers in each pack. The number of stickers is now ${b} + ${n} × ${p}. Work out how many stickers ${name} has.`]);
+    return W(q, ans, [`${n} × ${p} = ${n * p}`, `${b} + ${n * p} = ${ans}`]);
+  }});
+T({id: 'no-1b', type: 1, needs: ['N15'], areas: ['NO'], skel: 'evaluate-a-given-calculation-with-brackets', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'a total written as n × (a + b) with brackets: work out the bracket first',
+  gen: () => {
+    const n = ri(2, 9), a = ri(2, 10), b = ri(2, 10), s = a + b, ans = n * s;
+    const q = pick([
+      [`Each of ${n} tables has ${a} children and ${b} adults. The number of people is ${n} × (${a} + ${b}). Work out the number of people.`],
+      [`Each of ${n} bags has ${a} red sweets and ${b} green sweets. The number of sweets is ${n} × (${a} + ${b}). Work out the number of sweets.`],
+      [`Each of ${n} rows has ${a} blue chairs and ${b} red chairs. The number of chairs is ${n} × (${a} + ${b}). Work out the number of chairs.`],
+      [`Each of ${n} teams has ${a} players and ${b} helpers. The number of people is ${n} × (${a} + ${b}). Work out the number of people.`]])[0];
+    return W(q, ans, [`${a} + ${b} = ${s}`, `${n} × ${s} = ${ans}`]);
+  }});
+T({id: 'no-2a', type: 2, needs: ['N15'], areas: ['NO'], skel: 'brackets-needed-or-not', ctx: 'shopping', style: 'plain', cur: '', marks: 2,
+  desc: 'random: n packs each holding a of one thing and b of another (brackets), or n packs of a plus b loose ones (no brackets)',
+  gen: () => {
+    const [box, boxes, one, two_] = pick([['box', 'boxes', 'pens', 'pencils'], ['bag', 'bags', 'apples', 'oranges'], ['pack', 'packs', 'red cards', 'blue cards'], ['tray', 'trays', 'muffins', 'cookies'], ['crate', 'crates', 'books', 'magazines']]);
+    const n = ri(2, 9), a = ri(2, 12), b = ri(2, 12);
+    if (Math.random() < .5) {
+      const s = a + b, ans = n * s;
+      return W(`Each ${box} has ${a} ${one} and ${b} ${two_}. There are ${n} ${boxes}. Work out how many ${one} and ${two_} there are altogether.`, ans,
+        [`${n} × (${a} + ${b})`, `${a} + ${b} = ${s}`, `${n} × ${s} = ${ans}`]);
+    }
+    const x = n * a, ans = x + b;
+    return W(`There are ${n} ${boxes} with ${a} ${one} in each ${box}. There are also ${b} ${one} loose. Work out how many ${one} there are altogether.`, ans,
+      [`${n} × ${a} + ${b}`, `${n} × ${a} = ${x}`, `${x} + ${b} = ${ans}`]);
+  }});
+T({id: 'no-2b', type: 2, needs: ['N15'], areas: ['NO'], skel: 'which-calculation-matches', ctx: 'school', style: 'aqa', cur: '', marks: 2,
+  desc: 'a short story and three calculations with the same numbers: pick the one that matches, then work it out',
+  gen: () => {
+    for (;;) {
+      const p = ri(2, 9), q = ri(2, 9), r = ri(2, 12), f = ri(0, 2);
+      const calcs = [`${p} × ${q} + ${r}`, `${p} × (${q} + ${r})`, `${p} + ${q} × ${r}`], vals = [p * q + r, p * (q + r), p + q * r];
+      if (new Set(vals).size < 3) continue;
+      const [story, thing] = [
+        [`There are ${p} bags with ${q} sweets in each bag. There are also ${r} loose sweets.`, 'sweets'],
+        [`There are ${p} boxes. Each box has ${q} red pens and ${r} blue pens.`, 'pens'],
+        [`A shelf has ${p} books. Then ${q} boxes of ${r} books each are put on the shelf.`, 'books']][f];
+      const steps = [[`${p} × ${q} = ${p * q}`, `${p * q} + ${r} = ${vals[0]}`], [`${q} + ${r} = ${q + r}`, `${p} × ${q + r} = ${vals[1]}`], [`${q} × ${r} = ${q * r}`, `${p} + ${q * r} = ${vals[2]}`]][f];
+      return W(`${story} Which calculation gives the total number of ${thing}? Work out the answer.`, vals[f], [`The calculation is ${calcs[f]}`, ...steps], {pick: {opts: shuf(calcs), a: calcs[f]}});
+    }
+  }});
+T({id: 'no-3a', type: 3, needs: ['N15', 'KX'], areas: ['NO', 'D'], skel: 'share-the-cost-of-a-sum', ctx: 'food', style: 'plain', cur: 'both', marks: 2,
+  desc: 'friends share the cost of two things equally: (a + b) ÷ n with a whole-number answer',
+  gen: () => {
+    const c = cur2(), n = ri(2, 6), k = ri(3, 12), t = n * k, a = ri(Math.ceil(t * .3), Math.floor(t * .7)), b = t - a;
+    const [[i1, v1], [i2, v2]] = pick([[['a pizza', 'costs'], ['some drinks', 'cost']], [['a birthday cake', 'costs'], ['some balloons', 'cost']], [['a box of sandwiches', 'costs'], ['a bottle of juice', 'costs']], [['a big bag of popcorn', 'costs'], ['some sweets', 'cost']]]);
+    return W(`${noNum[n]} friends share the cost of ${i1} and ${i2}. ${i1[0].toUpperCase() + i1.slice(1)} ${v1} ${mon(a, c)}. ${i2[0].toUpperCase() + i2.slice(1)} ${v2} ${mon(b, c)}. They share the total cost equally. Work out how much each friend pays.`, k,
+      [`(${mon(a, c)} + ${mon(b, c)}) ÷ ${n}`, `${mon(a, c)} + ${mon(b, c)} = ${mon(t, c)}`, `${mon(t, c)} ÷ ${n} = ${mon(k, c)}`], {pre: c});
+  }});
+T({id: 'no-4a', type: 4, needs: ['N15', 'M12'], areas: ['NO', 'M'], skel: 'league-points-table', ctx: 'sport', style: 'ocr', cur: '', marks: 3,
+  desc: 'league table of three teams (won, drawn, lost): how many more points one team has than another (3 for a win, 1 for a draw)',
+  gen: () => {
+    for (;;) {
+      const teams = shuf(['Rovers', 'Wanderers', 'Rangers', 'Hornets', 'Falcons', 'Tigers', 'Eagles', 'Comets']).slice(0, 3), g = ri(10, 16);
+      const rows = teams.map(t => { const w = ri(0, g), d = ri(0, g - w); return {t, w, d, l: g - w - d, pts: 3 * w + d}; });
+      const [x, y] = shuf(rows).slice(0, 2);
+      if (x.pts === y.pts || rows.some(r => r.w > 12)) continue;
+      const [hi, lo] = x.pts > y.pts ? [x, y] : [y, x];
+      return W(`The table shows the results of three teams. A win scores 3 points, a draw scores 1 point and a loss scores 0 points. Work out how many more points ${hi.t} have than ${lo.t}.`, hi.pts - lo.pts,
+        [`${hi.t}: 3 × ${hi.w} + ${hi.d} = ${3 * hi.w} + ${hi.d} = ${hi.pts}`, `${lo.t}: 3 × ${lo.w} + ${lo.d} = ${3 * lo.w} + ${lo.d} = ${lo.pts}`, `${hi.pts} − ${lo.pts} = ${hi.pts - lo.pts}`],
+        {table: [['Team', 'Won', 'Drawn', 'Lost'], ...rows.map(r => [r.t, r.w, r.d, r.l])]});
+    }
+  }});
+T({id: 'no-5a', type: 5, needs: ['N15'], areas: ['NO'], skel: 'brackets-to-make-it-true', ctx: 'school', style: 'aqa', cur: '', marks: 2,
+  desc: 'a student writes a calculation that needs brackets to be true: choose where the brackets go, then work out the value without them',
+  gen: () => {
+    const ev = (a, o, b) => o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : a / b;
+    for (;;) {
+      const [o1, o2] = pick([['+', '×'], ['×', '+'], ['−', '×'], ['+', '÷']]);
+      let x = ri(2, 12), y = ri(2, 12), z = ri(2, 9);
+      if (o1 === '−') { x = ri(12, 30); y = ri(2, 5); z = ri(2, 4); }
+      if (o2 === '÷') { z = ri(2, 6); y = z * ri(1, 6); x = z * ri(1, 6); }
+      const left = ev(ev(x, o1, y), o2, z), right = ev(x, o1, ev(y, o2, z));
+      const plain = (o2 === '×' || o2 === '÷') && (o1 === '+' || o1 === '−') ? right : left;
+      const claimed = plain === left ? right : left, needL = plain !== left;
+      if (!Number.isInteger(plain) || !Number.isInteger(claimed) || plain <= 0 || claimed <= 0 || plain === claimed) continue;
+      if (o1 === '−' && x <= y) continue;
+      if (x === y || y === z) continue;
+      const name = nm(), L = `(${x} ${o1} ${y}) ${o2} ${z}`, R = `${x} ${o1} (${y} ${o2} ${z})`, T3 = `${x} ${o1} ${y} ${o2} (${z})`, base = `${x} ${o1} ${y} ${o2} ${z}`;
+      const right_ = needL ? L : R, first = needL ? `${x} ${o1} ${y}` : `${y} ${o2} ${z}`, firstV = needL ? ev(x, o1, y) : ev(y, o2, z);
+      const withSteps = needL ? [`${first} = ${firstV}`, `${firstV} ${o2} ${z} = ${claimed}`] : [`${first} = ${firstV}`, `${x} ${o1} ${firstV} = ${claimed}`];
+      const m = plain === right ? [`${y} ${o2} ${z} = ${ev(y, o2, z)}`, `${x} ${o1} ${ev(y, o2, z)} = ${plain}`] : [`${x} ${o1} ${y} = ${ev(x, o1, y)}`, `${ev(x, o1, y)} ${o2} ${z} = ${plain}`];
+      return W(`${name} writes ${base} = ${claimed}. Where should the brackets go to make it true? Work out what ${base} really equals.`, plain,
+        [`With ${right_}: ${withSteps.join(', ')}, so ${right_} = ${claimed}`, `Without brackets: ${m.join(', ')}`], {pick: {opts: shuf([L, R, T3]), a: right_}});
+    }
+  }});
+T({id: 'gap-x-1a', type: 1, needs: ['X5'], areas: ['X'], skel: 'add-or-take-tens', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'a two-digit amount, then a whole number of tens added or taken away (only the tens digit changes)',
+  gen: () => {
+    const name = nm(), things = pick(['stickers', 'marbles', 'cards', 'stamps', 'shells', 'beads']), add = Math.random() < .5, t0 = ri(add ? 1 : 2, add ? 8 : 9), u = ri(0, 9);
+    const k = add ? ri(1, 9 - t0) : ri(1, t0 - 1), s = t0 * 10 + u, ans = add ? s + k * 10 : s - k * 10;
+    const q = add ? `${name} has ${s} ${things}. ${name} buys ${k * 10} more. Work out how many ${things} ${name} has now.` : `${name} has ${s} ${things}. ${name} gives away ${k * 10}. Work out how many ${things} ${name} has now.`;
+    return W(q, ans, [`${s} ${add ? '+' : '−'} ${k * 10} = ${ans}`]);
+  }});
+T({id: 'gap-d-5a', type: 5, needs: ['KX'], areas: ['D'], skel: 'share-equally-check-a-claim', ctx: 'food', style: 'plain', cur: '', marks: 2,
+  desc: 'someone claims a number of things can be shared equally with none left over: half right; the number answer is the remainder',
+  gen: () => {
+    const right = Math.random() < .5;
+    for (;;) {
+      const name = nm(), n = ri(3, 9), things = pick(['sweets', 'stickers', 'cards', 'pencils', 'biscuits']), who = pick(['friends', 'children', 'cousins']);
+      const tot = right ? n * ri(Math.ceil(30 / n), Math.floor(100 / n)) : ri(30, 100);
+      if (!right && tot % n === 0) continue;
+      const q = Math.floor(tot / n), r = tot % n;
+      return W(`${name} says that ${tot} ${things} can be shared equally between ${n} ${who} with none left over. Is ${name} right? Work out how many ${things} are left over.`, r,
+        [`${tot} ÷ ${n} = ${q} remainder ${r}`, r === 0 ? 'The remainder is 0, so yes' : `The remainder is ${r}, so no`], {pick: {opts: ['Yes', 'No'], a: right ? 'Yes' : 'No'}});
+    }
+  }});
+T({id: 'gap-nn-4a', type: 4, needs: ['N13', 'N14'], areas: ['NN'], skel: 'neg-repeated-rise-then-change', ctx: 'nature', style: 'cam', cur: '', marks: 3, neg: true,
+  desc: 'a diver at a negative depth rises the same amount each minute, then dives further: the answer is still negative',
+  gen: () => {
+    for (;;) {
+      const s = ri(20, 40), r = ri(2, 6), m = ri(2, 5), R = r * m, d = ri(3, 12);
+      if (R >= s) continue;
+      const mid = s - R, ans = mid + d;
+      return W(`A diver is at a position of ${noN(-s)} m, where 0 m is the surface. The diver rises ${r} m each minute for ${m} minutes. Then the diver dives down a further ${d} m. Work out the position of the diver now.`, -ans,
+        [`${r} × ${m} = ${R}`, `${noN(-s)} + ${R} = ${noN(-mid)}`, `${noN(-mid)} − ${d} = ${noN(-ans)}`], {suf: ' m'});
+    }
+  }});
+T({id: 'gap-nn-5a', type: 5, needs: ['N13'], areas: ['NN'], skel: 'neg-two-changes-backwards', ctx: 'nature', style: 'plain', cur: '', marks: 2, neg: true, tw: ['back'],
+  desc: 'working backwards: two changes in temperature (a fall and/or a rise) and the final temperature (negative): find the start',
+  gen: () => {
+    const where = pick(['In the mountains', 'On a winter night', 'In a freezer room', 'At the top of the hill']);
+    const end = -ri(1, 12), c1 = ri(2, 12), c2 = ri(2, 12), d1 = Math.random() < .5 ? 1 : -1, d2 = Math.random() < .5 ? 1 : -1;
+    const w = d => d > 0 ? 'rose' : 'fell', mid = end - d2 * c2, start = mid - d1 * c1;
+    const un = (v, d, c) => `${noN(v)} ${d > 0 ? '−' : '+'} ${c} = ${noN(v - d * c)}`;
+    return W(`${where}, the temperature ${w(d1)} by ${c1} degrees, then ${w(d2)} by ${c2} degrees. It is now ${noN(end)}°C. Work out the temperature at the start.`, start,
+      [`Undo the second change: ${un(end, d2, c2)}`, `Undo the first change: ${un(mid, d1, c1)}`], {suf: '°C'});
+  }});
+})();
+// wp-batch-12-upgrades-whole-numbers.js
+(() => {
+var uaN = v => v < 0 ? '−' + (-v) : String(v);
+var uaP = v => v < 0 ? `(${uaN(v)})` : String(v);
+var uaCom = v => v >= 10000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(v);
+var uaCold = ['Oslo', 'Moscow', 'Helsinki', 'Toronto', 'Winnipeg', 'Edinburgh', 'Reykjavik', 'Chicago', 'Warsaw', 'Beijing', 'Calgary'], uaWarm = ['Rome', 'Cairo', 'Madrid', 'Sydney'];
+var uaDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+var uaFactors = n => { const f = []; for (let i = 1; i <= n; i++) if (n % i === 0) f.push(i); return f; };
+var uaLcm = (a, b) => a / gcd(a, b) * b;
+var uaCarry = (a, b) => { let c = 0; while (a > 0 || b > 0 || c > 0) { const s = a % 10 + b % 10 + c; if (s >= 10) return true; c = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
+var uaBorrow = (a, b) => { let br = 0; while (a > 0 || b > 0) { if (a % 10 - br < b % 10) return true; br = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
+var uaWrongProd = (b, n) => { const ds = String(n).split('').reverse().map(Number); let w = 0; ds.forEach((d, i) => { const c = d * b; w += (i === ds.length - 1 ? c : c % 10) * 10 ** i; }); return w; };
+var uaHubs = {London: [['Paris', 340], ['Madrid', 1260], ['Rome', 1430], ['Athens', 2390], ['Cairo', 3510], ['Dubai', 5470]],
+  'New York': [['Chicago', 1150], ['Miami', 1760], ['Mexico City', 3360], ['Los Angeles', 3940], ['London', 5570]],
+  Singapore: [['Bangkok', 1430], ['Hong Kong', 2590], ['Delhi', 4150], ['Tokyo', 5320], ['Sydney', 6300]],
+  Sydney: [['Melbourne', 710], ['Auckland', 2160], ['Perth', 3290], ['Singapore', 6300]]};
+var uaLegs = [['London', 'Dubai', 5470], ['Dubai', 'Delhi', 2190], ['Delhi', 'Singapore', 4150], ['Cairo', 'Dubai', 2400], ['Dubai', 'Singapore', 5840], ['New York', 'London', 5570], ['London', 'Paris', 340],
+  ['Sydney', 'Perth', 3290], ['Perth', 'Singapore', 3900], ['London', 'Madrid', 1260], ['Madrid', 'New York', 5760]];
+var uaChains = [['London', 'Dubai', 'Delhi'], ['Dubai', 'Delhi', 'Singapore'], ['Cairo', 'Dubai', 'Singapore'], ['New York', 'London', 'Paris'], ['Sydney', 'Perth', 'Singapore'], ['London', 'Madrid', 'New York']];
+T({id: 'up-w3-1-extra', base: 'w3-1', type: 4, needs: ['M8', 'N5'], areas: ['M', 'S'], skel: 'mult-then-sub', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3, tw: ['extra'],
+  desc: 'several items at one price, paid with a note, find the change; one extra number (opening time, items left on the shelf, or the price of something not bought)',
+  gen: () => {
+    for (;;) {
+      const name = nm(), [shop, noun, pl, other, plo, phi] = pick([['a stationery shop', 'shop', 'notebooks', 'pencil case', 2, 6], ['a bakery', 'bakery', 'loaves of bread', 'cake', 2, 4], ['a corner shop', 'shop', 'cartons of milk', 'bottle of juice', 2, 4],
+        ['a market stall', 'stall', 'jars of jam', 'jar of honey', 3, 6], ['a sports shop', 'shop', 'water bottles', 'football', 3, 8], ['a garden centre', 'garden centre', 'plant pots', 'watering can', 3, 9]]);
+      const a = ri(3, 6), b = ri(plo, phi), cost = a * b;
+      if (cost > 49) continue;
+      const c = pick([10, 20, 50].filter(x => x > cost).slice(0, 2)), change = c - cost, kind = pick(['open', 'left', 'other']);
+      let ex, note, extraNum;
+      if (kind === 'open') { extraNum = 0; ex = `The ${noun} opens at ${pick(['07:30', '08:00', '08:30', '09:00', '09:30'])}.`; note = 'The opening time is not needed'; }
+      else if (kind === 'left') { extraNum = ri(12, 48); ex = `There are ${extraNum} ${pl} left on the shelf.`; note = `The ${extraNum} ${pl} left on the shelf are not needed`; }
+      else { extraNum = ri(2, 9); ex = `A ${other} costs £${extraNum}, but ${name} does not buy one.`; note = `The £${extraNum} price is not needed`; }
+      if (kind !== 'open' && [a, b, cost, c, change].includes(extraNum)) continue;
+      if (kind === 'other' && extraNum === b) continue;
+      const q = kind === 'other'
+        ? `${name} goes to ${shop}. ${name} buys ${a} ${pl} at £${b} each. ${ex} ${name} pays with a £${c} note. Work out how much change ${name} gets. You must show all your working.`
+        : `${name} goes to ${shop}. ${ex} ${name} buys ${a} ${pl} at £${b} each and pays with a £${c} note. Work out how much change ${name} gets. You must show all your working.`;
+      return W(q, change, [`${a} × ${b} = ${cost}`, `${c} − ${cost} = ${change}`, note], {pre: '£'});
+    }
+  }});
+T({id: 'up-w3-6-table', base: 'w3-6', type: 4, needs: ['M12', 'N5'], areas: ['M', 'A'], skel: 'two-products-add', ctx: 'leisure', style: 'cam', cur: '$', marks: 3,
+  desc: 'ticket prices in a table of three kinds, a group buys two of the kinds: total cost (the third price is not needed)',
+  gen: () => {
+    let pa, pc, ps;
+    do { pa = ri(8, 12); pc = ri(4, 7); ps = ri(5, 9); } while (ps === pc || ps === pa);
+    const price = {Adult: pa, Child: pc, Senior: ps}, [k1, k2] = shuf(['Adult', 'Child', 'Senior']).slice(0, 2);
+    const m = ri(1, 3), n = ri(2, 4), venue = pick(['a cinema', 'a zoo', 'a museum', 'a theatre', 'a science centre', 'a wildlife park']), grp = pick(['family', 'group', 'club']);
+    const t = (cnt, k) => `${cnt} ${k.toLowerCase()} ticket${cnt > 1 ? 's' : ''}`, e1 = m * price[k1], e2 = n * price[k2], tot = e1 + e2;
+    return W(`The table shows the ticket prices at ${venue}. A ${grp} buys ${t(m, k1)} and ${t(n, k2)}. Calculate the total cost.`, tot,
+      [`${t(m, k1)}: ${m} × ${price[k1]} = $${e1}`, `${t(n, k2)}: ${n} × ${price[k2]} = $${e2}`, `$${e1} + $${e2} = $${tot}`],
+      {pre: '$', table: [['Ticket', 'Price'], ['Adult', `$${pa}`], ['Child', `$${pc}`], ['Senior', `$${ps}`]]});
+  }});
+T({id: 'up-wn-2g-table', base: 'wn-2g', type: 3, needs: ['WA', 'WS'], areas: ['NW'], skel: 'big-numbers-add-or-subtract', ctx: 'travel', style: 'plain', cur: '', marks: 2,
+  desc: 'table of flight distances: how much further one flight is than another (exchanging), or the total of two flights joined end to end (carrying)',
+  gen: () => {
+    const head = ['From', 'To', 'Distance (km)'];
+    if (Math.random() < .5) {
+      for (;;) {
+        const hub = pick(Object.keys(uaHubs)), rows = shuf(uaHubs[hub]).slice(0, ri(3, Math.min(4, uaHubs[hub].length)));
+        const pairs = [];
+        rows.forEach(x => rows.forEach(y => { if (x[1] > y[1] && uaBorrow(x[1], y[1])) pairs.push([x, y]); }));
+        if (!pairs.length) continue;
+        const [far, near] = pick(pairs), diff = far[1] - near[1];
+        return W(`The table shows the distances of some flights from ${hub}. How much further is the flight to ${far[0]} than the flight to ${near[0]}?`, diff,
+          [`${far[1]} − ${near[1]} = ${diff}`], {suf: ' km', table: [head, ...rows.map(r => [hub, r[0], String(r[1])])]});
+      }
+    }
+    for (;;) {
+      const [A, B, C] = pick(uaChains), d1 = uaLegs.find(l => l[0] === A && l[1] === B)[2], d2 = uaLegs.find(l => l[0] === B && l[1] === C)[2];
+      if (!uaCarry(d1, d2)) continue;
+      const others = shuf(uaLegs.filter(l => ![A, B].includes(l[0]) && !(l[0] === A && l[1] === B) && !(l[0] === B && l[1] === C))).slice(0, ri(1, 2));
+      const rows = shuf([[A, B, d1], [B, C, d2], ...others]);
+      return W(`The table shows the distances of some flights. A plane flies from ${A} to ${B} and then from ${B} to ${C}. Work out how far the plane flies altogether.`, d1 + d2,
+        [`${d1} + ${d2} = ${d1 + d2}`], {suf: ' km', table: [head, ...rows.map(r => [r[0], r[1], String(r[2])])]});
+    }
+  }});
+T({id: 'up-w2-2-convert', base: 'w2-2', type: 2, needs: ['N21', 'N11'], areas: ['M', 'NP'], skel: 'mult-price', ctx: 'shopping', style: 'aqa', cur: '£', marks: 2, tw: ['convert'],
+  desc: 'items priced in pence, several bought: total cost, answer asked in pounds (pence first, then ÷ 100)',
+  gen: () => {
+    for (;;) {
+      const name = nm(), n = ri(3, 9), p = ri(15, 95), tot = n * p;
+      if (p % 10 === 0 || tot < 100) continue;
+      const [pl, where] = pick([['pencils', 'the school shop'], ['stickers', 'a craft stall'], ['balloons', 'a party shop'], ['erasers', 'the school shop'], ['sweets', 'a corner shop'], ['party hats', 'a party shop'], ['raffle tickets', 'a school fair'], ['postcards', 'a gift shop']]);
+      const q = pick([`${name} buys ${n} ${pl} at ${where}. Each one costs ${p}p. Work out the total cost. Give your answer in pounds (£).`,
+        `At ${where}, ${pl} cost ${p}p each. ${name} buys ${n} of them. Work out the total cost. Give your answer in pounds (£).`]);
+      return W(q, tot / 100, [`${n} × ${p} = ${tot}p`, `${tot} ÷ 100 = ${mon(tot / 100, '£')}`], {pre: '£'});
+    }
+  }});
+T({id: 'up-wn-3c-error', base: 'wn-3c', type: 5, needs: ['WM2', 'WS'], areas: ['NW'], skel: 'mult-then-sub-big', ctx: 'work', style: 'aqa', cur: '', marks: 3, tw: ['error'],
+  desc: 'stock minus boxes sent out, with a student\'s working shown where the carry in the multiplication was forgotten: say what went wrong, then the correct number left',
+  gen: () => {
+    for (;;) {
+      const b = ri(3, 9), n = ri(101, 999);
+      if (n % 10 === 0) continue;
+      const total = b * n, wrong = uaWrongProd(b, n);
+      if (wrong === total || total > 4900) continue;
+      const s = ri(Math.max(1000, total + 60), 5000), name = nm(), place = pick(['A warehouse', 'A school shop', 'A factory', 'A supplier']), item = pick(['pencils', 'notebooks', 'tins of beans', 'books', 'bottles of water', 'floor tiles']);
+      const good = 'Forgot to carry in the multiplication';
+      return W(`${place} has ${s} ${item}. It sends out ${b} boxes. Each box has ${n} ${item}. ${name} works out how many ${item} are left. ${name}'s working is ${b} × ${n} = ${wrong}, then ${s} − ${wrong} = ${s - wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct number of ${item} left.`, s - total,
+        [`${b} × ${n} = ${total}, not ${wrong}`, `${name} forgot to carry in the multiplication`, `${s} − ${total} = ${s - total}`],
+        {pick: {opts: shuf([good, 'Made a mistake in the subtraction', 'Added instead of subtracting']), a: good}});
+    }
+  }});
+T({id: 'up-np-3a-decide', base: 'np-3a', type: 5, needs: ['NE'], areas: ['NP'], skel: 'estimate-product', ctx: 'leisure', style: 'edexcel', cur: '£', marks: 3,
+  desc: 'estimate a total cost by rounding to 1 significant figure, then decide if the estimate is more or less than the exact cost (both numbers rounded the same way)',
+  gen: () => {
+    const r1 = v => Number(v.toPrecision(1)), ok = v => v % 10 !== 0 && v % 5 !== 0, up = Math.random() < .5, side = v => up ? r1(v) > v : r1(v) < v, name = nm();
+    const C = [[(n, p) => `${name} is booking a trip to a theme park for ${n} people. Each ticket costs £${p}.`, 22, 49], [(n, p) => `${name} buys ${n} tickets for a concert. Each ticket costs £${p}.`, 32, 79],
+      [(n, p) => `A club orders ${n} team shirts. Each shirt costs £${p}.`, 12, 29], [(n, p) => `${name} is organising a visit to a science museum for ${n} students. Each ticket costs £${p}.`, 11, 29],
+      [(n, p) => `A school buys ${n} calculators. Each calculator costs £${p}.`, 11, 19], [(n, p) => `${name} books ${n} seats at the theatre. Each seat costs £${p}.`, 28, 68]];
+    const [intro, lo, hi] = pick(C);
+    for (;;) {
+      const n = Math.random() < .45 ? ri(110, 490) : ri(12, 98), p = ri(lo, hi);
+      if (!ok(n) || !ok(p) || !side(n) || !side(p)) continue;
+      const est = r1(n) * r1(p), more = 'More than the exact cost', less = 'Less than the exact cost';
+      return W(`${intro(n, p)} By rounding each number to 1 significant figure, estimate the total cost. Is your estimate more or less than the exact cost? Give a reason for your answer.`, est,
+        [`${n} ≈ ${r1(n)} and ${p} ≈ ${r1(p)}`, `${r1(n)} × ${r1(p)} = £${est}`, `Both numbers were rounded ${up ? 'up' : 'down'}, so the estimate is ${up ? 'more' : 'less'} than the exact cost`],
+        {pre: '£', pick: {opts: [more, less], a: up ? more : less}});
+    }
+  }});
+T({id: 'up-np-2a-error', base: 'np-2a', type: 5, needs: ['N11'], areas: ['NP'], skel: 'convert-choose-direction', ctx: 'measures', style: 'aqa', cur: '', marks: 2, tw: ['error'],
+  desc: 'a student converts a metric measurement wrongly (100 instead of 1000, divided instead of multiplied, or multiplied instead of divided): name the mistake, give the correct conversion',
+  gen: () => {
+    const name = nm(), [big, small, k] = pick([['km', 'm', 1000], ['kg', 'g', 1000], ['litres', 'ml', 1000], ['m', 'cm', 100]]), toSmall = Math.random() < .5;
+    const kind = k === 1000 ? pick(['factor', 'dir']) : 'dir', from = toSmall ? big : small, to = toSmall ? small : big;
+    let v, claim, truth, key;
+    if (toSmall) {
+      if (kind === 'factor') { do v = ri(21, 95); while (v % 10 === 0); v /= 10; truth = Math.round(v * k); claim = Math.round(v * 100); key = 'factor'; }
+      else { v = k === 1000 ? ri(2, 9) : ri(12, 98); truth = v * k; claim = v / k; key = 'div'; }
+    } else if (kind === 'factor') { v = ri(21, 95) * 100; truth = v / k; claim = v / 100; key = 'factor'; }
+    else { do v = k === 1000 ? ri(21, 95) * 10 : ri(120, 980); while (k === 100 && v % 10 === 0); truth = v / k; claim = v * k; key = 'mul'; }
+    const word = {km: 'kilometres', m: 'metres', cm: 'centimetres', kg: 'kilograms', g: 'grams', litres: 'litres', ml: 'millilitres'}, one = big === 'litres' ? 'litre' : big;
+    const opts = {factor: 'Used 100 instead of 1000', div: 'Divided instead of multiplying', mul: 'Multiplied instead of dividing'};
+    const fmt = x => uaCom(Number(nstr(x).replace(/,/g, '')));
+    const calc = toSmall ? `${nstr(v)} × ${k} = ${nstr(truth)} ${small}` : `${nstr(v)} ÷ ${k} = ${nstr(truth)} ${big}`;
+    return W(`${name} changes ${nstr(v)} ${from} into ${word[to]}. ${name} says that ${nstr(v)} ${from} is ${fmt(claim)} ${to}. ${name} is wrong. What mistake did ${name} make? Work out the correct number of ${word[to]}.`, truth,
+      [`1 ${one} = ${k} ${small}`, `${name}: ${opts[key].charAt(0).toLowerCase() + opts[key].slice(1)}`, calc], {suf: ' ' + to, pick: {opts: [opts.factor, opts.div, opts.mul], a: opts[key]}});
+  }});
+T({id: 'up-nn-1a-table', base: 'nn-1a', type: 4, needs: ['N13'], areas: ['NN'], skel: 'neg-fall-through-zero', ctx: 'nature', style: 'cam', cur: '', marks: 2, neg: true,
+  desc: 'table of midday and midnight temperatures over five days (most midnights below zero): which day had the biggest fall, and how big was it',
+  gen: () => {
+    const city = pick(uaCold), start = ri(0, 2), days = uaDays.slice(start, start + 5);
+    for (;;) {
+      const rows = days.map(d => { const mid = ri(-4, 8), fall = ri(3, 14); return [d, mid, mid - fall, fall]; }), mx = Math.max(...rows.map(r => r[3]));
+      if (rows.filter(r => r[3] === mx).length > 1 || rows.filter(r => r[2] < 0).length < 3) continue;
+      const best = rows.find(r => r[3] === mx)[0];
+      return W(`The table shows the midday and midnight temperatures in ${city} on five days. On which day did the temperature fall the most from midday to midnight? Work out that fall.`, mx,
+        ['Fall = midday − midnight', ...rows.map(r => `${r[0]}: ${uaN(r[1])} − ${uaP(r[2])} = ${r[3]}`), `The biggest fall is ${mx} on ${best}`],
+        {suf: '°C', pick: {opts: days, a: best}, table: [['Day', 'Midday (°C)', 'Midnight (°C)'], ...rows.map(r => [r[0], uaN(r[1]), uaN(r[2])])]});
+    }
+  }});
+T({id: 'up-nn-2a-back', base: 'nn-2a', type: 3, needs: ['N13'], areas: ['NN'], skel: 'neg-difference-between', ctx: 'nature', style: 'cam', cur: '', marks: 2, neg: true, tw: ['back'],
+  desc: 'one city is a number of degrees colder or warmer than another, one temperature given: find the other (cold city colder, warm city warmer)',
+  gen: () => {
+    const cold = pick(uaCold), warm = pick(uaWarm), askCold = Math.random() < .5, d = ri(5, 18), flip = Math.random() < .5;
+    if (askCold) {
+      let t; do t = ri(2, 14); while (t - d === 0);
+      const ans = t - d, link = `${cold} is ${d} degrees colder than ${warm}.`, given = `The temperature in ${warm} is ${t}°C.`;
+      return W(`${flip ? given + ' ' + link : link + ' ' + given} Work out the temperature in ${cold}.`, ans, [`Colder, so subtract`, `${t} − ${d} = ${uaN(ans)}`], {suf: '°C'});
+    }
+    let t; do t = -ri(2, 12); while (t + d < 1);
+    const ans = t + d, link = `${warm} is ${d} degrees warmer than ${cold}.`, given = `The temperature in ${cold} is ${uaN(t)}°C.`;
+    return W(`${flip ? given + ' ' + link : link + ' ' + given} Work out the temperature in ${warm}.`, ans, [`Warmer, so add`, `${uaN(t)} + ${d} = ${ans}`], {suf: '°C'});
+  }});
+T({id: 'up-nx-2a-time', base: 'nx-2a', type: 4, needs: ['N19'], areas: ['NX'], skel: 'lcm-events-coincide', ctx: 'travel', style: 'cam', cur: '', marks: 3, tw: ['interpret'],
+  desc: 'two vehicles leave together on the hour and then every a and b minutes: how many times they leave together in a 2, 3 or 4 hour span, including the start and the end',
+  gen: () => {
+    for (;;) {
+      const a = ri(4, 30), b = ri(4, 30);
+      if (a === b || Math.max(a, b) % Math.min(a, b) === 0) continue;
+      const L = uaLcm(a, b), spans = [2, 3, 4].filter(s => (s * 60) % L === 0);
+      if (L < 20 || L > 60 || !spans.length) continue;
+      const s = pick(spans), h0 = ri(6, 14), t0 = `${String(h0).padStart(2, '0')}:00`, t1 = `${String(h0 + s).padStart(2, '0')}:00`, k = s * 60 / L, ans = k + 1;
+      const [pl, one, place] = pick([['buses', 'bus', 'a bus station'], ['trains', 'train', 'a station'], ['ferries', 'ferry', 'a harbour'], ['coaches', 'coach', 'a coach station']]);
+      return W(`Two ${pl} leave ${place} together at ${t0}. One ${one} leaves every ${a} minutes. The other ${one} leaves every ${b} minutes. Work out how many times the two ${pl} leave together from ${t0} to ${t1}, including at ${t0} and at ${t1}.`, ans,
+        [`LCM of ${a} and ${b} = ${L}`, `${t0} to ${t1} is ${s} hours = ${s * 60} minutes`, `${s * 60} ÷ ${L} = ${k}`, `${k} + 1 = ${ans}, to include ${t0}`]);
+    }
+  }});
+T({id: 'up-nx-3a-table', base: 'nx-3a', type: 4, needs: ['N18', 'WM1', 'WM2'], areas: ['NX', 'NW'], skel: 'square-then-multiply-cost', ctx: 'building', style: 'cam', cur: '$', marks: 3,
+  desc: 'square lawn from its side, a table of three turf prices per square metre, cost for the named turf (the other two rows are not needed)',
+  gen: () => {
+    const s = ri(4, 12), A = s * s, kinds = shuf(['Standard', 'Garden', 'Premium', 'Sports', 'Shade', 'Hardwearing']).slice(0, 3);
+    let ps; do ps = [ri(3, 9), ri(3, 9), ri(3, 9)]; while (new Set(ps).size < 3);
+    const i = ri(0, 2), p = ps[i], ans = A * p, place = pick(['lawn', 'garden', 'back garden', 'front garden']);
+    return W(`A square ${place} has sides of ${s} m. The table shows the prices of three kinds of turf. The ${place} is covered with ${kinds[i]} turf. Calculate the cost.`, ans,
+      [`${s} × ${s} = ${A} square metres`, `${A} × ${p} = $${ans}`], {pre: '$', table: [['Turf', 'Price per square metre'], ...kinds.map((k, j) => [k, `$${ps[j]}`])]});
+  }});
+T({id: 'up-nx-2b-extra', base: 'nx-2b', type: 3, needs: ['N19'], areas: ['NX'], skel: 'hcf-largest-equal-groups', ctx: 'food', style: 'edexcel', cur: '', marks: 3, tw: ['extra'],
+  desc: 'two kinds of item shared into identical bags with none left over: greatest number of bags, plus a number not needed (bags in the cupboard, or the size of each bag)',
+  gen: () => {
+    for (;;) {
+      const h = ri(2, 12), p = ri(2, 9), q = ri(2, 9);
+      if (p === q || gcd(p, q) !== 1 || h * Math.max(p, q) > 100) continue;
+      const x = h * p, y = h * q, name = nm(), [i1, i2] = pick([['apples', 'oranges'], ['red pens', 'blue pens'], ['biscuits', 'cakes'], ['pencils', 'rubbers'], ['sandwiches', 'pies'], ['carrots', 'potatoes']]);
+      const cup = Math.random() < .5, e = ri(15, 40);
+      if ([x, y, h].includes(e)) continue;
+      const ex = cup ? `There are ${e} empty bags in the cupboard.` : `Each bag is ${e} cm tall.`, note = cup ? `The ${e} bags in the cupboard are not needed` : `The ${e} cm height of a bag is not needed`;
+      return W(`${name} has ${x} ${i1} and ${y} ${i2}. ${ex} ${name} shares them equally into bags. Every bag has the same number of ${i1} and of ${i2}. Nothing is left over. Work out the greatest number of bags. You must show all your working.`, h,
+        [`Factors of ${x}: ${uaFactors(x).join(', ')}`, `Factors of ${y}: ${uaFactors(y).join(', ')}`, `The biggest number in both lists is ${h}`, note]);
+    }
+  }});
+})();
+// wp-batch-13-upgrades-fdp-ratio.js
+(() => {
+var ubLcm = (a, b) => a * b / gcd(a, b);
+var ubTwo = maxL => { for (;;) {
+  const D = [2, 3, 4, 5, 6, 8, 10, 12], d1 = pick(D), d2 = pick(D); if (d1 === d2) continue;
+  const L = ubLcm(d1, d2), n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1);
+  if (L > maxL || gcd(n1, d1) !== 1 || gcd(n2, d2) !== 1) continue;
+  return {n1, d1, n2, d2, L, a: n1 * L / d1, b: n2 * L / d2}; } };
+var ubPair = (lo, hi, maxSum) => { for (;;) { const a = ri(lo, hi), b = ri(lo, hi); if (a !== b && gcd(a, b) === 1 && a + b <= maxSum) return [a, b]; } };
+var ubOne = (giv, gp) => gp === 1 ? `1 part = ${giv}` : `${giv} ÷ ${gp} = ${giv / gp}`;
+var ubOther = (...used) => { let s; do s = nm(); while (used.includes(s)); return s; };
+var ubPence = p => mon(p / 100, '£');
+var ubBag = p => p < 100 ? `${p}p` : mon(p / 100, '£');
+var ubT = v => v % 10 === 0 ? (v / 100).toFixed(1) : (v / 100).toFixed(2);
+var ubCell = p => '£' + (p / 100).toFixed(2);
+T({id: 'up-w4-4-convert', base: 'w4-4', type: 2, needs: ['F4', 'N11'], areas: ['FF', 'NP'], skel: 'frac-of-amount', ctx: 'food', style: 'cam', cur: '', marks: 2, tw: ['convert'],
+  desc: 'a fraction of a bag whose mass is in kilograms, answer asked in grams (convert first, then the fraction)',
+  gen: () => {
+    for (;;) {
+      const kg = pick([1, 1.5, 2, 2.5]), g = kg * 1000, d = pick([4, 5, 8, 10]), n = ri(2, d - 1);
+      if (gcd(n, d) !== 1 || g % d !== 0) continue;
+      const u = g / d;
+      if (u >= 100 && u % 10 !== 0) continue;
+      const food = pick(['flour', 'rice', 'sugar', 'oats', 'potatoes']), who = pick(['A recipe uses', 'A cake uses', 'A baker uses']), ans = u * n;
+      return W(`${who} ${F(n, d)} of a ${nstr(kg)} kg bag of ${food}. Work out how many grams of ${food} are used.`, ans,
+        [`${nstr(kg)} kg = ${g} g`, `${g} ÷ ${d} = ${u}`, `${u} × ${n} = ${ans}`], {suf: ' g'});
+    }
+  }});
+T({id: 'up-ff-1a-error', base: 'ff-1a', type: 5, needs: ['F11'], areas: ['FF'], skel: 'frac-add-parts-of-whole', ctx: 'food', style: 'aqa', cur: '', marks: 2, tw: ['error'],
+  desc: 'two people use fractions of the same whole, a student adds them wrongly (tops and bottoms added, bottoms changed but tops kept, or tops added over one bottom): name the mistake, give the correct fraction',
+  gen: () => {
+    for (;;) {
+      const [A, B] = two(), S = ubOther(A, B), [whole, verb, done] = pick([['pizza', 'eats', 'eaten'], ['cake', 'eats', 'eaten'], ['bar of chocolate', 'eats', 'eaten'], ['tin of paint', 'uses', 'used'], ['bag of flour', 'uses', 'used']]);
+      let f; do f = ubTwo(24); while (f.a + f.b >= f.L);
+      const s = f.a + f.b, ans = fs(s, f.L), kind = pick(['tops', 'common', 'one']), tops = f.n1 + f.n2, cd = kind === 'tops' ? f.d1 + f.d2 : kind === 'common' ? f.L : pick([f.d1, f.d2]);
+      if (tops * f.L === s * cd || tops >= cd) continue;
+      const O = {tops: 'Added the tops and added the bottoms', common: 'Changed the bottoms but not the tops', one: 'Added the tops and kept one of the bottoms'};
+      const conv = [f.d1 === f.L ? '' : `${f.n1}/${f.d1} = ${f.a}/${f.L}`, f.d2 === f.L ? '' : `${f.n2}/${f.d2} = ${f.b}/${f.L}`].filter(Boolean).join(' and ');
+      const steps = [conv, `${f.a}/${f.L} + ${f.b}/${f.L} = ${s}/${f.L}`]; if (ans !== `${s}/${f.L}`) steps.push(`${s}/${f.L} = ${ans}`);
+      steps.push(`${S}: ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`);
+      return W(`${A} ${verb} ${F(f.n1, f.d1)} of a ${whole}. ${B} ${verb} ${F(f.n2, f.d2)} of the same ${whole}. ${S} says that ${F(tops, cd)} of the ${whole} is ${done} altogether. ${S} is wrong. What mistake did ${S} make? Work out the correct fraction of the ${whole} that is ${done}.`, ans, steps,
+        {form: 'simplest', pick: {opts: shuf([O.tops, O.common, O.one]), a: O[kind]}});
+    }
+  }});
+T({id: 'up-ff-3b-extra', base: 'ff-3b', type: 3, needs: ['F4', 'M12'], areas: ['FF', 'M'], skel: 'frac-of-amount-then-multiply', ctx: 'leisure', style: 'plain', cur: 'both', marks: 2, tw: ['extra'],
+  desc: 'a fraction of a group goes on a trip and each pays the same; plus a number not needed (cost of the coach, number of adults going, or the leaving time): the total paid',
+  gen: () => {
+    const c = cur2(), [grp, trip, adults, payer] = pick([['students in Year 8', 'on a trip to the zoo', 'teachers', 'school'], ['members of a club', 'to see a film', 'club leaders', 'club'], ['children in a class', 'to a theme park', 'teachers', 'school'], ['students in a choir', 'to a concert', 'teachers', 'school']]);
+    for (;;) {
+      const d = pick([3, 4, 5, 6, 8, 10]), n = Math.random() < .15 ? 1 : ri(2, d - 1), m = ri(2, 6), p = ri(3, 12), goers = n * m;
+      if (gcd(n, d) !== 1 || goers > 36) continue;
+      const g = d * m, total = goers * p, kind = pick(['coach', 'adults', 'time']), cost = 20 * ri(5, 20), t = ri(2, 5);
+      if ((kind === 'adults' && [n, d, m, p, goers].includes(t)) || (kind === 'coach' && cost === total)) continue;
+      const ex = kind === 'coach' ? `The coach costs ${mon(cost, c)}. The ${payer} pays for the coach.` : kind === 'adults' ? `${t} ${adults} also go.` : `The coach leaves at ${pick(['08:00', '08:30', '09:00', '09:30'])}.`;
+      const note = kind === 'coach' ? `The cost of the coach is not needed` : kind === 'adults' ? `The number of ${adults} is not needed` : 'The leaving time is not needed';
+      return W(`${F(n, d)} of the ${g} ${grp} go ${trip}. ${ex} Each of the ${grp.split(' ')[0]} who go pays ${mon(p, c)}. Work out the total paid by them.`, total,
+        [`${g} ÷ ${d} = ${m}`, ...(n === 1 ? [] : [`${m} × ${n} = ${goers}`]), `${goers} × ${mon(p, c)} = ${mon(total, c)}`, note], {pre: c});
+    }
+  }});
+T({id: 'up-fd-3a-table', base: 'fd-3a', type: 3, needs: ['F15'], areas: ['FD'], skel: 'dec-add-then-change', ctx: 'shopping', style: 'aqa', cur: '£', marks: 2,
+  desc: 'a price list table of 4 or 5 items: two are bought and paid for with a £5, £10 or £20 note, find the change (the other items are not needed)',
+  gen: () => {
+    const ITEMS = [['sandwich', 250, 495], ['bowl of soup', 220, 400], ['salad', 300, 495], ['slice of cake', 150, 350], ['cup of tea', 100, 220], ['glass of juice', 90, 260], ['muffin', 150, 300], ['cookie', 45, 150], ['toastie', 250, 450], ['flapjack', 120, 250]];
+    for (;;) {
+      const name = nm(), venue = pick(['a café', 'a snack bar', 'a school canteen']), rows = shuf(ITEMS).slice(0, ri(4, 5)).map(i => [i[0], 5 * ri(i[1] / 5, i[2] / 5)]);
+      const [i1, i2] = shuf(rows).slice(0, 2), tot = i1[1] + i2[1], notes = [5, 10, 20].filter(n => n * 100 > tot);
+      if (!notes.length || new Set(rows.map(r => r[1])).size < rows.length) continue;
+      const note = pick(notes), ch = note * 100 - tot, a1 = /^[aeiou]/.test(i1[0]) ? 'an' : 'a', a2 = /^[aeiou]/.test(i2[0]) ? 'an' : 'a';
+      return W(`The table shows some prices at ${venue}. ${name} buys ${a1} ${i1[0]} and ${a2} ${i2[0]}. ${name} pays with a £${note} note. Work out how much change ${name} gets.`, ch / 100,
+        [`${ubPence(i1[1])} + ${ubPence(i2[1])} = ${ubPence(tot)}`, `£${note} − ${ubPence(tot)} = ${ubPence(ch)}`],
+        {pre: '£', table: [['Item', 'Price'], ...rows.map(r => [r[0].charAt(0).toUpperCase() + r[0].slice(1), ubCell(r[1])])]});
+    }
+  }});
+T({id: 'up-fd-2b-table', base: 'fd-2b', type: 3, needs: ['F15'], areas: ['FD'], skel: 'dec-compare-difference', ctx: 'sport', style: 'cam', cur: '', marks: 2,
+  desc: 'a table of four runners\' times in seconds (one or two decimal places): the difference between the fastest and the slowest',
+  gen: () => {
+    const [ev, lo, hi] = pick([['a 100 m race', 1250, 1590], ['a 200 m race', 2600, 3400], ['a 50 m swim', 2800, 4200]]);
+    for (;;) {
+      const vals = Array.from({length: 4}, () => { const v = ri(lo, hi); return Math.random() < .5 ? Math.round(v / 10) * 10 : (v % 10 === 0 ? v + ri(1, 9) : v); });
+      const ones = vals.filter(v => v % 10 === 0).length;
+      if (new Set(vals).size < 4 || ones === 0 || ones === 4) continue;
+      const names = []; while (names.length < 4) { const n = nm(); if (!names.includes(n)) names.push(n); }
+      const mn = Math.min(...vals), mx = Math.max(...vals), nmn = names[vals.indexOf(mn)], nmx = names[vals.indexOf(mx)], diff = (mx - mn) / 100;
+      const who = ev === 'a 50 m swim' ? 'swimmers' : 'runners';
+      return W(`The table shows the times of four ${who} in ${ev}. Work out the difference between the fastest time and the slowest time.`, diff,
+        [`Fastest: ${nmn}, ${ubT(mn)}. Slowest: ${nmx}, ${ubT(mx)}`, `${ubT(mx)} − ${ubT(mn)} = ${nstr(diff)} seconds`], {suf: ' seconds', table: [['Name', 'Time (seconds)'], ...names.map((n, i) => [n, ubT(vals[i])])]});
+    }
+  }});
+T({id: 'up-fd-5a-convert', base: 'fd-5a', type: 5, needs: ['F16', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3, tw: ['convert'],
+  desc: 'two bags of the same food, one priced in grams and one in kilograms: which is better value, and how many pence cheaper per 100 g',
+  gen: () => {
+    const [food, lo, hi] = pick([['rice', 15, 35], ['pasta', 18, 35], ['flour', 10, 25], ['sugar', 12, 25], ['oats', 15, 30], ['lentils', 20, 40]]);
+    const g = pick([200, 300, 400, 500, 600, 800]), k = pick([1, 2, 3]), mg = g / 100, mk = k * 10, d = ri(2, 12), uc = ri(lo, hi - d), ud = uc + d, gCheaper = Math.random() < .5;
+    const ug = gCheaper ? uc : ud, uk = gCheaper ? ud : uc, Tg = mg * ug, Tk = mk * uk, tg = `${g} g for ${ubBag(Tg)}`, tk = `${k} kg for ${ubBag(Tk)}`, gFirst = Math.random() < .5;
+    const [b1, b2] = gFirst ? [tg, tk] : [tk, tg];
+    return W(`A shop sells ${food} in two bags. One bag is ${b1}. The other bag is ${b2}. Which bag is better value for money? How much cheaper is that bag for each 100 g? Give your answer in pence.`, d,
+      [`${k} kg = ${k * 1000} g`, `${Tg}p ÷ ${mg} = ${ug}p for 100 g`, `${Tk}p ÷ ${mk} = ${uk}p for 100 g`, `${ud}p − ${uc}p = ${d}p`], {suf: 'p', pick: {opts: [b1, b2], a: gCheaper ? tg : tk}});
+  }});
+T({id: 'up-w4-2-table', base: 'w4-2', type: 5, needs: ['F8'], areas: ['FP'], skel: 'pct-of-amount', ctx: 'shopping', style: 'ocr', cur: '£', marks: 3,
+  desc: 'a sale table of three items with different prices and percentage discounts: which has the biggest saving, and how much is it (the biggest percentage is not always the biggest saving)',
+  gen: () => {
+    const wantMismatch = Math.random() < .5;
+    for (;;) {
+      const its = shuf(['jacket', 'trainers', 'backpack', 'headphones', 'watch', 'coat', 'tablet', 'hoodie']).slice(0, 3);
+      const rows = its.map(it => { const p = 5 * ri(1, 8), price = (p % 10 === 0 ? 10 : 20) * ri(2, p % 10 === 0 ? 20 : 10); return {it, p, price, sav: price * p / 100}; });
+      const sv = rows.map(r => r.sav), mxs = Math.max(...sv), ps = rows.map(r => r.p), mxp = Math.max(...ps);
+      if (sv.filter(v => v === mxs).length > 1 || new Set(rows.map(r => r.price)).size < 3 || new Set(ps).size < 3) continue;
+      const best = rows.find(r => r.sav === mxs), topPct = rows.find(r => r.p === mxp);
+      if (wantMismatch && best === topPct) continue;
+      return W(`The table shows three items in a sale at ${pick(['a sports shop', 'a department store', 'an online shop', 'a gift shop'])}. Which item has the biggest saving? Work out that saving.`, mxs,
+        [...rows.map(r => `${r.p}% of £${r.price} = £${r.sav}`), `The biggest saving is £${mxs} on the ${best.it}`],
+        {pre: '£', pick: {opts: its, a: best.it}, table: [['Item', 'Price', 'Discount'], ...rows.map(r => [r.it.charAt(0).toUpperCase() + r.it.slice(1), `£${r.price}`, `${r.p}%`])]});
+    }
+  }});
+T({id: 'up-w5-1-extra', base: 'w5-1', type: 3, needs: ['F18'], areas: ['FP'], skel: 'pct-decrease', ctx: 'shopping', style: 'cam', cur: '$', marks: 2, tw: ['extra'],
+  desc: 'a price reduced by a percentage, plus a number that is not needed (last year\'s price, the number left in the shop, or the date the sale ends): the sale price',
+  gen: () => {
+    for (;;) {
+      const [item, shop, lo, hi] = pick([['coat', 'clothes shop', 2, 12], ['bike', 'bike shop', 5, 12], ['game', 'games shop', 1, 4], ['jacket', 'clothes shop', 2, 10], ['football', 'sports shop', 1, 3], ['backpack', 'sports shop', 2, 5]]);
+      const A = ri(lo, hi) * 20, p = pick([10, 15, 20, 25, 30, 40]), off = A * p / 100, ans = A - off, kind = pick(['last', 'left', 'date']);
+      let ex, note, e = 0;
+      if (kind === 'last') { e = A + 10 * ri(1, 5); ex = `Last year the ${item} cost $${e}.`; note = `Last year's price is not needed`; }
+      else if (kind === 'left') { e = ri(6, 30); ex = `There are ${e} ${item}s left in the ${shop}.`; note = `The number left in the shop is not needed`; }
+      else { e = ri(10, 28); ex = `The sale ends on ${e} ${pick(['June', 'July', 'August', 'November', 'December'])}.`; note = 'The date the sale ends is not needed'; }
+      if ([A, p, off, ans].includes(e)) continue;
+      return W(`A ${item} costs $${A} in a ${shop}. ${ex} In a sale, the price of the ${item} is reduced by ${p}%. Calculate the sale price.`, ans,
+        [`${p}% of ${A} = $${off}`, `${A} − ${off} = $${ans}`, note], {pre: '$'});
+    }
+  }});
+T({id: 'up-fp-2b-error', base: 'fp-2b', type: 5, needs: ['F18'], areas: ['FP'], skel: 'pct-change-direction-from-story', ctx: 'shopping', style: 'aqa', cur: '£', marks: 2, tw: ['error'],
+  desc: 'a price after a percentage added or taken off, a student gets it wrong (used the percentage as pounds, forgot to add or take it off, or went the wrong way): name the mistake, give the correct price',
+  gen: () => {
+    for (;;) {
+      const [item, lo, hi] = pick([['coat', 2, 10], ['bag', 1, 6], ['lamp', 1, 5], ['chair', 2, 10], ['game', 1, 3], ['bike', 5, 15]]), S = nm();
+      const [story, p, up, Pl, Ph] = pick([['A meal costs {s}. A service charge of 10% is added to the bill.', 10, true, 1, 6], ['A theatre ticket costs {s}. A booking fee of 15% is added.', 15, true, 1, 5], ['A phone costs {s}. A tax of 20% is added.', 20, true, 5, 20],
+        [`A ${item} costs {s}. In a sale it is 25% cheaper.`, 25, false, lo, hi], [`A ${item} costs {s}. A shop takes 15% off the price.`, 15, false, lo, hi], [`A ${item} is priced at {s}. A student discount of 10% is given.`, 10, false, lo, hi]]);
+      const P = 20 * ri(Pl, Ph), s = `£${P}`;
+      const chg = P * p / 100, ans = up ? P + chg : P - chg, kind = pick(['pounds', 'forgot', 'way']);
+      const claim = kind === 'pounds' ? (up ? P + p : P - p) : kind === 'forgot' ? chg : (up ? P - chg : P + chg);
+      if (claim === ans) continue;
+      const O = {pounds: 'Used the percentage as pounds', forgot: up ? 'Found the percentage but did not add it on' : 'Found the percentage but did not take it off', way: up ? 'Took the percentage off instead of adding it' : 'Added the percentage instead of taking it off'};
+      return W(`${story.replace('{s}', s)} ${S} says that the price paid is £${claim}. ${S} is wrong. What mistake did ${S} make? Work out the correct price paid.`, ans,
+        [`${p}% of ${s} = £${chg}`, `${s} ${up ? '+' : '−'} £${chg} = £${ans}`, `${S}: ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`], {pre: '£', pick: {opts: shuf([O.pounds, O.forgot, O.way]), a: O[kind]}});
+    }
+  }});
+T({id: 'up-fe-3b-back', base: 'fe-3b', type: 5, needs: ['F6', 'F8'], areas: ['FE', 'FP'], skel: 'fraction-plus-pct-total', ctx: 'school', style: 'cam', cur: '', marks: 3, tw: ['back'],
+  desc: 'a fraction and a percentage of a year group, the rest is a given number: work back to the whole year group (fraction to percentage, subtract from 100%, then up from 10% or 5%)',
+  gen: () => {
+    for (;;) {
+      const d = pick([2, 4, 5, 10, 20]), n = ri(1, d - 1);
+      if (gcd(n, d) !== 1) continue;
+      const f = n * 100 / d, p = 5 * ri(1, 8), t = f + p, b = 100 - t, N = 20 * ri(5, 15);
+      if (b < 10 || b > 60 || b % 5 !== 0 || f % 5 !== 0) continue;
+      const B = N * b / 100, [o1, o2, o3, grp] = pick([['walk to school', 'cycle to school', 'come to school by bus', 'students in a year group'], ['have a school lunch', 'have a packed lunch', 'go home for lunch', 'students in a year group'], ['play football at lunch', 'play netball at lunch', 'do something else at lunch', 'students in a year group']]);
+      const up = b % 10 === 0 ? (b === 10 ? [`10% = ${B}`] : [`${b}% = ${B}`, `10% = ${B} ÷ ${b / 10} = ${B / (b / 10)}`]) : [`${b}% = ${B}`, `5% = ${B} ÷ ${b / 5} = ${B / (b / 5)}`];
+      const last = b % 10 === 0 ? `${B / (b / 10)} × 10 = ${N}` : `${B / (b / 5)} × 20 = ${N}`;
+      return W(`${F(n, d)} of the ${grp} ${o1}. ${p}% of them ${o2}. The other ${B} ${o3}. Work out how many students are in the year group.`, N,
+        [`${n}/${d} = ${f}%`, `${f}% + ${p}% = ${t}%`, `100% − ${t}% = ${b}%`, ...up, last]);
+    }
+  }});
+T({id: 'up-ra-1b-convert', base: 'ra-1b', type: 3, needs: ['R6', 'N11'], areas: ['RA', 'NP'], skel: 'share-in-ratio-one-share', ctx: 'money', style: 'plain', cur: '£', marks: 2, tw: ['convert'], topics: ['ratio', 'money'],
+  desc: 'two people share pounds and pence (like £2.40) in a ratio: how much one gets, answer in pence',
+  gen: () => {
+    for (;;) {
+      const [A, B] = two(), [a, b] = ubPair(1, 7, 12), s = a + b, u = 5 * ri(2, 16), tot = s * u;
+      if (tot < 150 || tot > 900 || tot % 100 === 0) continue;
+      const first = Math.random() < .5, p = first ? a : b, ans = p * u;
+      const what = pick(['of prize money', 'they earned washing cars', 'from a cake sale', 'of pocket money', 'they found in a jar']);
+      return W(`${A} and ${B} share ${ubPence(tot)} ${what} in the ratio ${a} : ${b}. Work out how much ${first ? A : B} gets. Give your answer in pence.`, ans,
+        [`${ubPence(tot)} = ${tot}p`, `${a} + ${b} = ${s} parts`, `${tot} ÷ ${s} = ${u}`, `${p} × ${u} = ${ans}p`], {suf: 'p'});
+    }
+  }});
+T({id: 'up-ra-2b-error', base: 'ra-2b', type: 5, needs: ['R7'], areas: ['RA'], skel: 'order-swapped-ratio', ctx: 'nature', style: 'aqa', cur: '', marks: 2, tw: ['error'],
+  desc: 'a ratio of two kinds of thing and the number of one kind given: a student used the ratio the wrong way round; name the mistake, give the correct number',
+  gen: () => {
+    const [place, X, Y] = pick([['In a park', 'dogs', 'cats'], ['On a lake', 'ducks', 'swans'], ['In a car park', 'cars', 'bikes'], ['In a choir', 'boys', 'girls'],
+      ['On a farm', 'sheep', 'cows'], ['In a wood', 'oak trees', 'pine trees'], ['At a bird table', 'sparrows', 'robins'], ['In a field', 'horses', 'goats']]);
+    const [a, b] = ubPair(2, 7, 12), first = Math.random() < .5, [gp, op, gx, ox] = first ? [a, b, X, Y] : [b, a, Y, X], S = nm(), w = ri(1, 3), u = op * w, giv = gp * u, ans = op * u, claim = giv / op * gp;
+    const good = 'Used the ratio the wrong way round';
+    return W(`${place} the ratio of ${X} to ${Y} is ${a} : ${b}. There are ${giv} ${gx}. ${S} says that there are ${claim} ${ox}. ${S} is wrong. What mistake did ${S} make? Work out how many ${ox} there are.`, ans,
+      [ubOne(giv, gp), `${ox}: ${op} × ${u} = ${ans}`, `${S} used the ratio the wrong way round`],
+      {pick: {opts: shuf([good, 'Added a number instead of scaling the ratio', 'Shared the whole number in the ratio']), a: good}});
+  }});
+})();
+// word-problems-tags.js
+(() => {
+X('nn-3c', {areas: ['NO', 'M']});
+X('nn-4b', {areas: ['NO', 'M']});
+X('nn-5b', {areas: ['NO']});
+X('w3-4', {tw: ['interpret']});
+X('w6-1', {tw: ['back']});
+X('w5-4', {tw: ['convert']});
+X('np-1a', {tw: ['convert']});
+X('np-2a', {tw: ['convert']});
+X('np-3c', {tw: ['convert']});
+X('np-4b', {tw: ['convert']});
+X('np-5b', {tw: ['back']});
+X('nn-2b', {tw: ['back']});
+X('nn-5b', {tw: ['error']});
+X('nx-4a', {tw: ['interpret']});
+X('nx-5a', {tw: ['interpret']});
+X('fd-2a', {tw: ['back']});
+X('fd-5a', {tw: ['convert']});
+X('fd-5b', {tw: ['back']});
+X('nx-3a', {needs: ['N18', 'WM1', 'WM2']});
+X('w5-3', {needs: ['R6'], areas: ['RA', 'D', 'M'], topics: ['ratio', 'money']});
+X('w6-5', {needs: ['R8'], areas: ['RA', 'D', 'M'], topics: ['ratio', 'money']});
+X('w5-6', {needs: ['P2'], areas: ['RP', 'D', 'M'], topics: ['proportion']});
+X('w5-7', {needs: ['P1'], areas: ['RP', 'D', 'M'], topics: ['proportion', 'speed']});
+})();
+PATCH.forEach(([id, o]) => { const e = BANK.find(x => x.id === id); if (e) Object.assign(e, o); });
+return BANK.filter(e => (e.ref || typeof e.gen === 'function') && !e.calc);
+};
