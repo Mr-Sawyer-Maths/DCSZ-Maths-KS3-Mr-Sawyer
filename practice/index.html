@@ -511,6 +511,16 @@ const qText = Q => Q.qw || Q.q;      // a question in words: drawn questions (Q.
 const near = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y));
 const propTo = (v, t) => v.length === t.length && v.every((x, i) => near(x * t[0], t[i] * v[0]));
 const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r]));
+// A 24-hour time (Q.form 'time', Q.a '15:45'). One digit for the hour, or a 12-hour time for a pm answer, gets a second try.
+function checkTime(Q, inp) {
+  const s = String(inp).trim().replace(/[.]/g, ':').replace(/\s+/g, ''), [ah, am] = Q.a.split(':').map(Number);
+  if (/^\d{3,4}$/.test(s)) return {retry: 'Put the : key between the hours and the minutes.'};
+  const m = s.match(/^(\d{1,2}):(\d{2})$/); if (!m) return {bad: true};
+  const h = +m[1], mm = +m[2]; if (h > 23 || mm > 59) return {ok: false};
+  if (mm === am && h === ah) return m[1].length === 2 ? {ok: true} : {retry: `Right. 24-hour times have two figures for the hour: ${Q.a}.`};
+  if (mm === am && ah >= 13 && h === ah - 12) return {retry: 'Right time, but write it as a 24-hour time: add 12 to the hour after midday.'};
+  return {ok: false};
+}
 function checkRatio(Q, inp) {
   const s = String(inp).trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
   if (!s.includes(':')) return parseVal(s) ? {retry: 'Write it as a ratio: a number, the : key, then the next number.'} : {bad: true, ratio: true};
@@ -548,6 +558,7 @@ function checkBase(Q, inp) {
   if (Q.kind === 'pat') return checkPat(Q, inp);
   // "Is it in the sequence, and which term?" (Q.none, Algebra build 5): the answer is a term number or 'none' (the Not in it key)
   if (Q.none && (inp === 'none' || Q.a === 'none')) return inp === Q.a ? {ok: true} : {ok: false, note: inp === 'none' ? Q.noneNote || '' : Q.inNote || ''};
+  if (Q.form === 'time') return checkTime(Q, inp);      // 24-hour times typed with the : key (SEC-14 build 3, Time)
   if (isRatio(Q.a)) return checkRatio(Q, inp);
   const v = parseVal(inp); if (!v) return {bad: true};
   /* Estimates (Angles, 18 Nov 2026): Q.near accepts anything that close to the answer; Q.close marks a miss within that as close. */
@@ -576,6 +587,7 @@ function ansHTML(Q) {
   if (Q.kind === 'plot' && Q.aTxt) return fmt(Q.aTxt);
   if (Q.kind === 'plot') return grPts(Q.a).map(([x, y]) => Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`).join(', ');
   if (Q.kind === 'choice' || Q.self) s = fmt(Q.a);
+  else if (Q.form === 'time') s = esc(Q.a);
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
@@ -1054,6 +1066,58 @@ sk('P6', 'RP', 'Scale drawings and maps', '1 : 50 means every real length is 50 
   if (r < .35) { const s = pick([20, 50, 100, 200]), x = ri(2, 15), cm = x * s; return q(`A plan has a scale of 1 : ${s}. A room is ${x} cm long on the plan. How long is the real room in metres?`, cm / 100, {suf: ' m', show: [`${x} × ${s} = ${cm} cm`, `${cm} cm = ${nstr(cm / 100)} m`], notes: {[String(cm)]: `That's in centimetres. Divide by 100 for metres.`}}); }
   if (r < .7) { const s = pick([10000, 25000, 50000]), x = ri(2, 12), cm = x * s; return q(`A map has a scale of 1 : ${s.toLocaleString('en-GB').replace(/,/g, ' ')}. Two villages are ${x} cm apart on the map. How far apart are they in real life, in km?`, cm / 100000, {suf: ' km', show: [`${x} × ${s.toLocaleString('en-GB').replace(/,/g, ' ')} = ${cm.toLocaleString('en-GB').replace(/,/g, ' ')} cm`, `÷ 100 for metres: ${nstr(cm / 100)} m. ÷ 1000 for km: ${nstr(cm / 100000)} km`], notes: {[nstr(cm / 100)]: `That's in metres. Divide by 1000 for kilometres.`}}); }
   for (;;) { const s = pick([20, 50, 200]), L = ri(2, 30), cm = L * 100 / s; if (!Number.isInteger(cm * 10)) continue; return q(`A drawing has a scale of 1 : ${s}. A wall is ${L} m long. How long is it on the drawing in cm?`, cm, {suf: ' cm', show: [`${L} m = ${L * 100} cm`, `${L * 100} ÷ ${s} = ${nstr(cm)} cm`], notes: {[nstr(L / s)]: `Change ${L} m into centimetres first: ${L * 100} cm.`}}); }
+}, {pl: false});
+/* ---- SEC-14 build 3 (Claude Duet, 22 Dec 2026): Time, a new area in Number skills (TM1-TM6). Times are typed on the
+   pad with the : key, as 24-hour times (15:45), and checked by checkTime (Q.form 'time'). No daylight saving: each
+   question gives the time difference. ---- */
+const s14T = m => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const s14T12 = m => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); return `${h % 12 || 12}:${mm} ${h < 12 ? 'am' : 'pm'}`; };
+const s14HM = m => `${Math.floor(m / 60) ? `${Math.floor(m / 60)} hour${Math.floor(m / 60) > 1 ? 's' : ''}` : ''}${Math.floor(m / 60) && m % 60 ? ' ' : ''}${m % 60 ? `${m % 60} minutes` : ''}`;
+const s14TQ = (t, m, o = {}) => q(t, s14T(m), {form: 'time', ...o});
+// Hours ahead of London, standard time (no daylight saving). Mumbai is the half-hour zone.
+const S14_TZ = [['Paris', 1], ['Cairo', 2], ['Moscow', 3], ['Dubai', 4], ['Mumbai', 5.5], ['Shanghai', 8], ['Tokyo', 9], ['Sydney', 10], ['Auckland', 12], ['São Paulo', -3], ['Buenos Aires', -3], ['Toronto', -5], ['New York', -5], ['Vancouver', -8], ['Los Angeles', -8]];
+const s14Diff = h => { const a = Math.abs(h), hh = Math.floor(a), t = hh + (a % 1 ? ` hours 30 minutes` : ` hour${hh === 1 ? '' : 's'}`); return `${t} ${h > 0 ? 'ahead of' : 'behind'}`; };
+sk('TM1', 'NT', '12-hour and 24-hour clock', 'From 1 pm, add 12 to the hour: 3:45 pm is 15:45. Going back, take 12 away: 21:10 is 9:10 pm. Morning times keep their hour, with a 0 in front: 7:05 am is 07:05. Midnight is 00:00 and midday is 12:00.', () => {
+  const r = Math.random(), m = ri(0, 287) * 5;
+  if (r < .5) { const pm = Math.random() < .6, mm = pm ? ri(156, 287) * 5 : ri(12, 143) * 5; return s14TQ(`Write ${s14T12(mm)} as a 24-hour time.`, mm, {show: [pm ? `pm: add 12 to the hour, ${s14T12(mm).split(':')[0]} + 12 = ${Math.floor(mm / 60)}` : 'am: keep the hour, with a 0 in front if it is one digit', `${s14T(mm)}`], notes: pm ? {[s14T(mm - 720)]: 'It is pm, so add 12 to the hour.'} : {}}); }
+  if (r < .85) { const mm = ri(156, 275) * 5, right = s14T12(mm), h = Math.floor(mm / 60), wrong10 = `${h - 10}:${String(mm % 60).padStart(2, '0')} pm`; return q(`What is ${s14T(mm)} in 12-hour time?`, right, {kind: 'choice', opts: shuf([right, right.replace('pm', 'am'), wrong10]), show: [`Take 12 from the hour: ${h} − 12 = ${h - 12}, and it is after midday, so pm: ${right}`]}); }
+  const mm = pick([0, 5, 10, 15, 20, 30, 45, 50]); return s14TQ(`Write ${s14T12(mm)} as a 24-hour time.`, mm, {show: ['12 am is midnight: the hour is 00', s14T(mm)], notes: {[s14T(mm + 720)]: '12 am is just after midnight, so the hour is 00. 12 pm is midday.'}});
+}, {pl: false});
+sk('TM2', 'NT', 'Units of time', 'There are 60 minutes in an hour, not 100. So 0.5 hours is 30 minutes and 0.25 hours is 15 minutes, and 1.3 hours is not 1 hour 30 minutes. To change minutes into hours and minutes, take out the 60s: 150 minutes is 2 × 60 = 120, with 30 left: 2 hours 30 minutes.', () => {
+  const r = Math.random();
+  if (r < .3) { const h = ri(1, 5), f = pick([[.5, 30], [.25, 15], [.75, 45], [.1, 6], [.2, 12]]), t = h * 60 + f[1]; return q(`How many minutes is ${nstr(h + f[0])} hours?`, t, {suf: ' minutes', show: [`${h} hours = ${h * 60} minutes, and 0${nstr(f[0]).slice(1)} of an hour = ${f[1]} minutes`, `${h * 60} + ${f[1]} = ${t}`], notes: {[String(h * 60 + Math.round(f[0] * 100))]: `An hour has 60 minutes, not 100: 0${nstr(f[0]).slice(1)} × 60 = ${f[1]}.`}}); }
+  if (r < .6) { const t = ri(65, 400), h = Math.floor(t / 60); if (t % 60 === 0) return q(`How many hours is ${t} minutes?`, h, {suf: ' hours', show: [`${t} ÷ 60 = ${h}`]}); return q(`Write ${t} minutes in hours and minutes: □ hours ${t % 60} minutes`, h, {show: [`${h} × 60 = ${h * 60}, and ${t} − ${h * 60} = ${t % 60}`, s14HM(t)]}); }
+  if (r < .8) { const t = ri(65, 400), h = Math.floor(t / 60); const wr = Math.round((t / 60 - h) * 100); return q(`Write ${t} minutes in hours and minutes: ${h} hour${h > 1 ? 's' : ''} □ minutes`, t % 60, {show: [`${h} × 60 = ${h * 60}, and ${t} − ${h * 60} = ${t % 60}`], ...(wr !== t % 60 ? {notes: {[String(wr)]: `Take out the 60s: ${t} − ${h * 60} = ${t % 60}.`}} : {})}); }
+  const k = ri(2, 12); return Math.random() < .5 ? q(`How many seconds are there in ${k} minutes?`, k * 60, {suf: ' seconds', show: [`${k} × 60 = ${k * 60}`]}) : q(`How many minutes are there in ${k} hours?`, k * 60, {suf: ' minutes', show: [`${k} × 60 = ${k * 60}`]});
+});
+sk('TM3', 'NT', 'Time intervals', 'Count on in steps: up to the next hour, then whole hours, then the minutes left. 08:45 to 11:20: 15 minutes to 09:00, 2 hours to 11:00, 20 minutes to 11:20. That is 2 hours 35 minutes. Don\'t take the times away like ordinary numbers: 1120 − 845 = 275 is wrong.', () => {
+  const r = Math.random(), a = ri(84, 228) * 5;
+  if (r < .4) { let d; do d = ri(9, 60) * 5; while (d % 60 === 0); const b = a + d, toH = (60 - a % 60) % 60; const wrong = (Math.floor(b / 60) * 100 + b % 60) - (Math.floor(a / 60) * 100 + a % 60); return q(`How many minutes is it from ${s14T(a)} to ${s14T(b)}?`, d, {suf: ' minutes', show: [toH ? `${s14T(a)} to ${s14T(a + toH)}: ${toH} minutes` : `Start at ${s14T(a)}`, `${s14T(a + toH)} to ${s14T(b)}: ${d - toH} minutes`, `${toH ? `${toH} + ${d - toH} = ` : ''}${d} minutes (${s14HM(d)})`], ...(wrong !== d ? {notes: {[String(wrong)]: `Times aren't ordinary numbers: an hour is 60 minutes. Count on to the next hour, then on.`}} : {})}); }
+  if (r < .75) { const d = ri(4, 40) * 5; return s14TQ(`A film starts at ${s14T(a)} and lasts ${s14HM(d)}. What time does it end?`, a + d, {show: [`${s14T(a)} + ${s14HM(d)}`, `= ${s14T(a + d)}`]}); }
+  const d = ri(6, 24) * 5, b = a + 120; return s14TQ(`A lesson ends at ${s14T(b)}. It lasted ${d} minutes. What time did it start?`, b - d, {show: [`Count back ${d} minutes from ${s14T(b)}`, `= ${s14T(b - d)}`]});
+}, {pl: false});
+const S14_STOPS = [['Park Road', 'High Street', 'Library', 'Station'], ['School', 'Market', 'Hospital', 'Airport'], ['Harbour', 'Museum', 'Sports Centre', 'Town Hall']];
+function s14Table() { const st = pick(S14_STOPS), gaps = st.slice(1).map(() => ri(2, 9) * 2), first = ri(84, 102) * 5, every = pick([20, 25, 30, 35]), deps = [0, 1, 2, 3].map(i => first + i * every);
+  const rows = st.map((s, j) => [s, ...deps.map(t => s14T(t + gaps.slice(0, j).reduce((a, b) => a + b, 0)))]); return {st, gaps, deps, rows, at: (i, j) => deps[i] + gaps.slice(0, j).reduce((a, b) => a + b, 0)}; }
+const s14TblW = T => T.rows.map(r => `${r[0]}: ${r.slice(1).join(', ')}`).join('; ');
+sk('TM4', 'NT', 'Timetables', 'Each column is one bus. Find the column that leaves at the time you want, then read down it to your stop. To find how long it takes, count on from the first time to the second in that same column.', () => {
+  const T = s14Table(), r = Math.random(), i = ri(0, 3), j = ri(1, 3), last = T.st.length - 1, tbl = T.rows;
+  if (r < .4) return s14TQ(`The bus timetable is below. The bus that leaves ${T.st[0]} at ${s14T(T.deps[i])} gets to ${T.st[j]} at what time?`, T.at(i, j), {tbl, qw: `A bus timetable (${s14TblW(T)}). The bus that leaves ${T.st[0]} at ${s14T(T.deps[i])} gets to ${T.st[j]} at what time?`, show: [`Find the ${s14T(T.deps[i])} column and read down to ${T.st[j]}: ${s14T(T.at(i, j))}`]});
+  if (r < .7) { const d = T.at(i, last) - T.deps[i]; return q(`The bus timetable is below. How many minutes does the ${s14T(T.deps[i])} from ${T.st[0]} take to get to ${T.st[last]}?`, d, {suf: ' minutes', tbl, qw: `A bus timetable (${s14TblW(T)}). How many minutes does the ${s14T(T.deps[i])} from ${T.st[0]} take to get to ${T.st[last]}?`, show: [`It leaves at ${s14T(T.deps[i])} and gets to ${T.st[last]} at ${s14T(T.at(i, last))}`, `Count on: ${d} minutes`]}); }
+  const k = ri(1, 2), need = T.at(k, last) + ri(1, T.at(k + 1, last) - T.at(k, last) - 1); return s14TQ(`The bus timetable is below. ${nm()} must get to ${T.st[last]} by ${s14T(need)}. What time is the latest bus from ${T.st[0]} that gets there in time?`, T.deps[k], {tbl, qw: `A bus timetable (${s14TblW(T)}). What is the latest bus from ${T.st[0]} that gets to ${T.st[last]} by ${s14T(need)}?`, show: [`Read along the ${T.st[last]} row: the last time before ${s14T(need)} is ${s14T(T.at(k, last))}`, `Go up that column: it leaves ${T.st[0]} at ${s14T(T.deps[k])}`]});
+}, {pl: false});
+sk('TM5', 'NT', 'Time zones', 'Ahead means later on the clock, so add. Behind means earlier, so take away. Shanghai is 8 hours ahead of London: 09:00 in London is 17:00 in Shanghai. Going past midnight changes the day: 22:00 in London is 06:00 the next day in Shanghai.', () => {
+  const [city, h] = pick(S14_TZ), m = ri(0, 47) * 30 + pick([0, 15]), d = h * 60, toLondon = Math.random() < .3;
+  if (toLondon) return s14TQ(`${city} is ${s14Diff(h)} London. It is ${s14T(m + d)} in ${city}. What time is it in London?`, m, {show: [`London is ${s14Diff(-h)} ${city}: ${h > 0 ? 'take away' : 'add'} ${s14HM(Math.abs(d))}`, `${s14T(m)}${m + d >= 1440 ? ' (the day before)' : m + d < 0 ? ' (the next day)' : ''}`], notes: {[s14T(m + 2 * d)]: h > 0 ? `${city} is ahead, so London is behind: take the hours away.` : `${city} is behind, so London is ahead: add the hours.`}});
+  const t = m + d, day = t >= 1440 ? ' (the next day)' : t < 0 ? ' (the day before)' : ''; return s14TQ(`${city} is ${s14Diff(h)} London. It is ${s14T(m)} in London. What time is it in ${city}?`, t, {show: [`${h > 0 ? 'Ahead: add' : 'Behind: take away'} ${s14HM(Math.abs(d))}`, `${s14T(t)}${day}`], notes: {[s14T(m - d)]: h > 0 ? 'Ahead means later: add the hours.' : 'Behind means earlier: take the hours away.'}});
+});
+// Flight times from London, roughly real (minutes)
+const S14_FL = [['Moscow', 3, 240], ['Dubai', 4, 420], ['Mumbai', 5.5, 540], ['Shanghai', 8, 720], ['Tokyo', 9, 780], ['Sydney', 10, 1320], ['Auckland', 12, 1440], ['São Paulo', -3, 720], ['Buenos Aires', -3, 810], ['Toronto', -5, 450], ['New York', -5, 480], ['Vancouver', -8, 570], ['Los Angeles', -8, 660]];
+sk('TM6', 'NT', 'Flights across time zones', 'Do it in two steps. First add the flight time to the time it leaves, in the time where it leaves. Then change that to the local time where it lands. 13:00 in London + 11 hours = 00:00 London time; Shanghai is 8 hours ahead, so it lands at 08:00 Shanghai time.', () => {
+  const [city, h, base] = pick(S14_FL), dep = ri(12, 44) * 30, fl = base + pick([-30, 0, 0, 30]), dir = Math.random() < .6;
+  if (Math.random() < .7) { if (dir) { const arr = dep + fl + h * 60; return s14TQ(`A plane leaves London at ${s14T(dep)} and the flight takes ${s14HM(fl)}. ${city} is ${s14Diff(h)} London. What is the local time in ${city} when it lands?`, arr, {show: [`London time when it lands: ${s14T(dep)} + ${s14HM(fl)} = ${s14T(dep + fl)}`, `${h > 0 ? 'Add' : 'Take away'} ${s14HM(Math.abs(h * 60))} for ${city}: ${s14T(arr)}`], notes: {[s14T(dep + fl)]: `That is still London time. Change it to ${city} time.`}}); }
+    const arr = dep + fl - h * 60; return s14TQ(`A plane leaves ${city} at ${s14T(dep)} local time and the flight to London takes ${s14HM(fl)}. ${city} is ${s14Diff(h)} London. What is the time in London when it lands?`, arr, {show: [`${city} time when it lands: ${s14T(dep)} + ${s14HM(fl)} = ${s14T(dep + fl)}`, `London is ${s14Diff(-h)} ${city}: ${s14T(arr)}`], notes: {[s14T(dep + fl)]: `That is still ${city} time. Change it to London time.`}}); }
+  const arr = dep + fl + h * 60; return q(`A plane leaves London at ${s14T(dep)} and lands in ${city} at ${s14T(arr)} local time. ${city} is ${s14Diff(h)} London. How long was the flight, in minutes?`, fl, {suf: ' minutes', show: [`Change the landing time to London time: ${s14T(arr - h * 60)}`, `${s14T(dep)} to ${s14T(arr - h * 60)} is ${fl} minutes (${s14HM(fl)})`]});
 }, {pl: false});
 
 /* ---- Strand F: fractions, decimals, percentages ---- */
@@ -3636,7 +3700,8 @@ const GROUPS = [
     ['NP', 'Place value, rounding and estimating', ['N11', 'N16', 'N17', 'NE', 'N32'], {mixBook: 2}],
     ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WM3', 'WM4', 'WD2', 'WD3']],
     ['NN', 'Negative numbers and order of operations', ['N28', 'N13', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
-    ['NX', 'Powers, roots, factors and primes', ['N18', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX2', 'NX3', 'NX4'], {mixBook: 2}]]},
+    ['NX', 'Powers, roots, factors and primes', ['N18', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX2', 'NX3', 'NX4'], {mixBook: 2}],
+    ['NT', 'Time', ['TM1', 'TM2', 'TM3', 'TM4', 'TM5', 'TM6'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
     ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F10', 'F11', 'F12', 'F22', 'F13', 'F14', 'F23'], {mixBook: 2}],
     ['FD', 'Decimals', ['F5', 'F15', 'F16', 'F24'], {mixBook: 2}],
@@ -4156,7 +4221,7 @@ function askHTML() {
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'why') {
@@ -4236,7 +4301,7 @@ function algKey(c, v) {
   if (c === '^') { if (!/[\da-zA-Z)}]/.test(L.slice(-1)) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return put(L + '^' + R, at + 1); }
   put(L + c + R, at + c.length);
 }
-const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', 'Ratio colon'] : x) : PADKEYS;
+const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
