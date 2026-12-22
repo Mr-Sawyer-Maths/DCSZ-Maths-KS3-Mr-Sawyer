@@ -32,6 +32,12 @@ https://mr-sawyer-maths.github.io/DCSZ-Maths-KS3-Mr-Sawyer/ (repo: Mr-Sawyer-Mat
 - **Challenges** keeps the working copy of data.js in `mathsChallenges.teacher.v2`, as before, and saves it only once something changes. Student pages always use the published data.js. The old address `challenges/#teacher` goes to the teacher view.
 - **Fact check sheets** open three ways: a student's `#fc=` link (exact), a student on the class list, or a set and level by hand. The last two are worked out from levels (`fcsFromP`, `fcsByHand`) and can't see a student's pile.
 
+## In class / At home, and game breaks (22 Dec 2026)
+
+- **One switch** on the landing page, Maths Practice, Maths Challenges and Maths Games: `XL.where()` in the shared extension log block draws it, `XL.home()` reads it, and `XL.onHome()` runs when it changes. Every day starts In class; tapping At home lasts for that day. It is on trust.
+- **Challenges:** quests with `home: true` show only At home (`forHome`, `off`). The teacher view always shows them.
+- **Practice:** no game In class. At home, the target game is offered on the finish screen of a round, quick quiz, speed round or fact card session after 20 minutes of practice (`days[d].t`) counted from the At home tap (`breakStart`; class time is left out), then 10 more after "Keep going", or 20 more after a game (`CONFIG.breakEvery`, `breakMore`). `S.brk` = `{d, at}` is the day and the working seconds at which the next offer is due. The old `mode`, `classGame` and `tokens` fields are no longer used.
+
 ## Records
 
 Every section keeps a record of what the student did, and the landing page reads all three together (it only reads; it never changes them). New sections and games should keep one in the same shape.
@@ -69,6 +75,7 @@ One block of code, the same in all four pages (`index.html`, `practice/`, `chall
 | Key | What it holds |
 |---|---|
 | `mathsSite.name.v1` | The student's name, asked once on whichever page they open first. Maths Practice's `name` carries over and is kept in step. Students change it in Maths Practice ⚙ (Overview, no PIN) |
+| `mathsSite.home.v1` | The date At home was last tapped. Today's date means At home; anything else, or nothing, means In class |
 | `mathsSite.away.v1` | The quest or stretch link open now: `{src, id, nm, mode, url?, how?, rec?, t, at, untimed?}` |
 | `mathsSite.ext.v1` | `{log: [...]}`, the extension record, last 400 |
 | `mathsSite.photos.v1` | `[{t, d, data}]`: photos, about 800 px JPEG; kept for 10 days, at most 10, always the newest. `t` matches the entry's `t` |

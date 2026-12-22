@@ -192,6 +192,10 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .xl-picks a{display:block;padding:10px 12px;border:1.5px solid var(--xl-line);border-radius:10px;color:var(--xl-ink);text-decoration:none;min-height:44px}
 .xl-picks a:hover{border-color:var(--xl-acc)}
 .xl-shot{font-size:13px;color:var(--xl-muted)}
+.xl-where{display:inline-flex;font-family:inherit;border:1.5px solid var(--xl-line);border-radius:999px;overflow:hidden;background:var(--xl-bg)}
+.xl-where button{font:inherit;font-weight:600;color:inherit;background:none;border:0;min-height:44px;padding:8px 16px;cursor:pointer}
+.xl-where button[aria-pressed=true]{background:var(--xl-ink);color:var(--xl-bg)}
+.xl-where button:focus-visible{outline:3px solid var(--xl-acc);outline-offset:-3px}
 body.xl-lock{overflow:hidden}
 body:has(.xl-bar){padding-bottom:84px}
 </style>
@@ -206,11 +210,14 @@ body:has(.xl-bar){padding-bottom:84px}
    - answers go in the shared extension record (mathsSite.ext.v1 → log, last 400). Photos are shrunk on the device and kept
      in mathsSite.photos.v1: the last 10 days, at most 10, always the newest one. A pruned photo's entry still says one was added.
    - turn-taking nudges: after a screen quest, "Next one on paper"; starting a screen quest straight after one, "Try a paper one?"
+   - In class / At home (ID-14, 22 Dec 2026): one switch for the whole site. Every day starts In class; tapping At home lasts for
+     that day (mathsSite.home.v1 = the date it was tapped). XL.home() is true at home, XL.where() is the switch's HTML, and
+     XL.onHome() is called when it changes, on any page or in another tab. It is on trust: anyone can tap it.
    Each page tells it about its quests with XL.describe(id) → {src, id, nm, mode: 'paper'|'screen', url?, how?, rec?: {label}},
    and may set XL.onLog(entry), XL.onChange(), XL.paperPicks() → [{nm, href}], XL.showPaper(). Nothing is sent anywhere. */
 (function () {
   'use strict';
-  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1';
+  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1';
   const CAP = 45 * 60, PHOTO_DAYS = 10, PHOTO_MAX = 10, PX = 800, Q = 0.6;
   const SHOT = 'Screenshot where you got to before you come back.';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -223,7 +230,20 @@ body:has(.xl-bar){padding-bottom:84px}
   const KIND = {site: 'On the website', book: 'Written in my book', both: 'Both'};
   let root = null, left = false, box = null, ready = false;
 
+  /* ---- In class / At home ---- */
+  let homeMem = '';                                                          // for a browser that isn't saving
+  const isHome = () => (get(KH, '') || homeMem) === dayOf(Date.now());
+  let wasHome = isHome();
+  function homeCheck() { const h = isHome(); if (h === wasHome) return; wasHome = h; if (XL.onHome) try { XL.onHome(); } catch (e) {} }
+  function setHome(on) {
+    homeMem = on ? dayOf(Date.now()) : '';
+    if (on) put(KH, homeMem); else try { localStorage.removeItem(KH); } catch (e) {}
+    homeCheck();
+  }
+
   const XL = {
+    home: isHome, setHome, onHome: null,
+    where: () => `<div class="xl xl-where" role="group" aria-label="Where are you working?"><button type="button" data-where="class" aria-pressed="${!isHome()}">In class</button><button type="button" data-where="home" aria-pressed="${isHome()}">At home</button></div>`,
     SHOT, KIND, mins, describe: () => null, onLog: null, onChange: null, paperPicks: null, showPaper: null, noAsk: false,
     name() { const n = get(KN, ''); if (n) return n; const p = get('mathsPractice.v1', null); return p && p.name ? p.name : ''; },
     setName(n) { n = String(n || '').trim().slice(0, 40); if (n) put(KN, n); return n; },
@@ -406,6 +426,10 @@ body:has(.xl-bar){padding-bottom:84px}
   addEventListener('blur', () => { if (XL.visit()) setTimeout(() => { if (!document.hasFocus()) left = true; }, 300); });
   addEventListener('focus', () => setTimeout(back, 50));
   addEventListener('pageshow', ev => { if (ev.persisted && XL.visit()) { left = true; back(); } });
+  document.addEventListener('click', ev => { const w = ev.target.closest('[data-where]'); if (!w) return; const k = w.dataset.where; setHome(k === 'home'); const b = document.querySelector(`[data-where="${k}"]`); if (b) b.focus({preventScroll: true}); });
+  addEventListener('storage', ev => { if (ev.key === KH || ev.key === null) homeCheck(); });
+  addEventListener('pageshow', homeCheck);                                   // back to a page the browser kept as it was
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') homeCheck(); });   // and the next day
   addEventListener('storage', ev => { if (ev.key === KV || ev.key === KE || ev.key === KN) { if (!XL.visit() && box && box.v) close(); bar(); changed(); } });
 
   function init() {
@@ -3842,6 +3866,7 @@ function homeHTML() {
   const won = G.race ? RC.opp.filter((_, i) => G.race.best[i]?.won).length : 0;
   return `<div class="row" style="gap:0"><a class="homelink" href="../">← Mr Sawyer's Maths</a>${fromP ? '<a class="homelink" href="../practice/">← Maths Practice</a>' : ''}<span class="sp"></span>${XL.name() ? `<span class="muted small" style="margin-right:8px">${esc(XL.name())}</span>` : ''}<button class="btn sm ghost" data-act="rec">📋 My games record${G.log.length ? ` (${G.log.length})` : ''}</button></div><h1>Maths Games</h1>
   <p class="muted">Games that are still maths. Everything you do here is saved on this device only.</p>
+  <p>${XL.where()}</p>
   ${GAMES.filter(g => !g.draft || gDraft()).map(g => { const now = !g.soon && gameNow(g.id); return `<div class="card game ${g.soon ? 'soon' : ''}" style="--c:var(${g.col})"><div class="row"><span style="font-size:26px" aria-hidden="true">${g.ic}</span><button class="gname" data-act="${g.id}">${g.name}</button><span class="sp"></span>${g.soon ? '<span class="chip">Coming soon</span>' : now ? `<button class="btn pri" data-act="gnow" data-g="${g.id}">Play now</button>` : `<button class="btn pri" data-act="${g.id}">Play</button>`}</div><div class="gbody"><p class="small">${g.blurb}${g.id === 'race' && won ? ` <span class="muted">${won} of ${RC.opp.length} cars beaten.</span>` : ''}${g.id === 'angles' ? angHome() : ''}${g.id === 'numline' ? nlHome() : ''}${g.id === 'gradient' ? ggHome() : ''}${g.id === 'equation' ? ehHome() : ''}${g.id === 'chase' ? acHome() : ''}${g.id === 'money' ? moneyHome() : ''}${g.id === 'coords' ? coordsHome() : ''}${now ? ` <button class="glink" data-act="${g.id}">${g.id === 'race' ? 'All races' : 'Open the game'} ›</button>` : ''}</p>${GPREV[g.id] || ''}</div></div>`; }).join('')}
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}`;
 }
@@ -3902,6 +3927,7 @@ const dAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.g
    the Number line, the Gradient guesser, Equation hunt and Angle chase the same way (leaving today's Angle chase keeps its time).
    The page keeps one extra history entry while inside a game, so Back never leaves the page by accident. */
 let V = {view: 'home'};
+XL.onHome = () => { if (V.view === 'home') render(); };
 XL.onChange = () => { try { render(); } catch (e) {} };   // the shared extension log (SI-1): the name, set once for the whole site
 function render() {
   $('#app').innerHTML = ({home: homeHTML, race: raceHTML, angles: angHTML, numline: nlHTML, gradient: ggHTML, equation: ehHTML, chase: acHTML, record: recordHTML})[V.view]();

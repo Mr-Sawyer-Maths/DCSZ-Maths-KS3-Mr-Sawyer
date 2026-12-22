@@ -180,6 +180,10 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 .xl-picks a{display:block;padding:10px 12px;border:1.5px solid var(--xl-line);border-radius:10px;color:var(--xl-ink);text-decoration:none;min-height:44px}
 .xl-picks a:hover{border-color:var(--xl-acc)}
 .xl-shot{font-size:13px;color:var(--xl-muted)}
+.xl-where{display:inline-flex;font-family:inherit;border:1.5px solid var(--xl-line);border-radius:999px;overflow:hidden;background:var(--xl-bg)}
+.xl-where button{font:inherit;font-weight:600;color:inherit;background:none;border:0;min-height:44px;padding:8px 16px;cursor:pointer}
+.xl-where button[aria-pressed=true]{background:var(--xl-ink);color:var(--xl-bg)}
+.xl-where button:focus-visible{outline:3px solid var(--xl-acc);outline-offset:-3px}
 body.xl-lock{overflow:hidden}
 body:has(.xl-bar){padding-bottom:84px}
 </style>
@@ -194,11 +198,14 @@ body:has(.xl-bar){padding-bottom:84px}
    - answers go in the shared extension record (mathsSite.ext.v1 → log, last 400). Photos are shrunk on the device and kept
      in mathsSite.photos.v1: the last 10 days, at most 10, always the newest one. A pruned photo's entry still says one was added.
    - turn-taking nudges: after a screen quest, "Next one on paper"; starting a screen quest straight after one, "Try a paper one?"
+   - In class / At home (ID-14, 22 Dec 2026): one switch for the whole site. Every day starts In class; tapping At home lasts for
+     that day (mathsSite.home.v1 = the date it was tapped). XL.home() is true at home, XL.where() is the switch's HTML, and
+     XL.onHome() is called when it changes, on any page or in another tab. It is on trust: anyone can tap it.
    Each page tells it about its quests with XL.describe(id) → {src, id, nm, mode: 'paper'|'screen', url?, how?, rec?: {label}},
    and may set XL.onLog(entry), XL.onChange(), XL.paperPicks() → [{nm, href}], XL.showPaper(). Nothing is sent anywhere. */
 (function () {
   'use strict';
-  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1';
+  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1';
   const CAP = 45 * 60, PHOTO_DAYS = 10, PHOTO_MAX = 10, PX = 800, Q = 0.6;
   const SHOT = 'Screenshot where you got to before you come back.';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -211,7 +218,20 @@ body:has(.xl-bar){padding-bottom:84px}
   const KIND = {site: 'On the website', book: 'Written in my book', both: 'Both'};
   let root = null, left = false, box = null, ready = false;
 
+  /* ---- In class / At home ---- */
+  let homeMem = '';                                                          // for a browser that isn't saving
+  const isHome = () => (get(KH, '') || homeMem) === dayOf(Date.now());
+  let wasHome = isHome();
+  function homeCheck() { const h = isHome(); if (h === wasHome) return; wasHome = h; if (XL.onHome) try { XL.onHome(); } catch (e) {} }
+  function setHome(on) {
+    homeMem = on ? dayOf(Date.now()) : '';
+    if (on) put(KH, homeMem); else try { localStorage.removeItem(KH); } catch (e) {}
+    homeCheck();
+  }
+
   const XL = {
+    home: isHome, setHome, onHome: null,
+    where: () => `<div class="xl xl-where" role="group" aria-label="Where are you working?"><button type="button" data-where="class" aria-pressed="${!isHome()}">In class</button><button type="button" data-where="home" aria-pressed="${isHome()}">At home</button></div>`,
     SHOT, KIND, mins, describe: () => null, onLog: null, onChange: null, paperPicks: null, showPaper: null, noAsk: false,
     name() { const n = get(KN, ''); if (n) return n; const p = get('mathsPractice.v1', null); return p && p.name ? p.name : ''; },
     setName(n) { n = String(n || '').trim().slice(0, 40); if (n) put(KN, n); return n; },
@@ -394,6 +414,10 @@ body:has(.xl-bar){padding-bottom:84px}
   addEventListener('blur', () => { if (XL.visit()) setTimeout(() => { if (!document.hasFocus()) left = true; }, 300); });
   addEventListener('focus', () => setTimeout(back, 50));
   addEventListener('pageshow', ev => { if (ev.persisted && XL.visit()) { left = true; back(); } });
+  document.addEventListener('click', ev => { const w = ev.target.closest('[data-where]'); if (!w) return; const k = w.dataset.where; setHome(k === 'home'); const b = document.querySelector(`[data-where="${k}"]`); if (b) b.focus({preventScroll: true}); });
+  addEventListener('storage', ev => { if (ev.key === KH || ev.key === null) homeCheck(); });
+  addEventListener('pageshow', homeCheck);                                   // back to a page the browser kept as it was
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') homeCheck(); });   // and the next day
   addEventListener('storage', ev => { if (ev.key === KV || ev.key === KE || ev.key === KN) { if (!XL.visit() && box && box.v) close(); bar(); changed(); } });
 
   function init() {
@@ -424,6 +448,7 @@ const CONFIG = {
   passAcc: 0.8,         // round counts as a pass at this accuracy
   toughAcc: 0.9,        // a round rated "tough" counts as a pass only at this accuracy (and never fast-tracks)
   gameSecs: 180,        // length of the reward game
+  breakEvery: 20, breakMore: 10,   // minutes of practice at home before a game is offered; and again after "Keep going"
   autoSecs: 3,          // whole-number fluency: an answer counts as automatic within this many seconds (small numbers; see autoLimit)
   autoShare: 0.8,       // share of typed fluency answers that must be automatic for a round to count towards securing the level
   checkLongSecs: 120,   // after this long, the Fluency challenge offers "These questions take me too long"
@@ -3532,7 +3557,7 @@ SK.forEach(s => { s.eg = s.st === 'W' ? '' : qText(s.gen()); s.speedOK = isFacts
    - chk[area] = date that area's level check was done. known = level ids that existed when the data was last loaded.
    Version 1 (10-13 Nov 2026) stored list positions; migrate() converts it using OLD_LISTS. Keep migrate() able to read v1. */
 const KEY = 'mathsPractice.v1';      // the storage key stays the same so existing progress is found
-const fresh = () => ({v: 2, name: '', mode: 'class', pin: CONFIG.pin, placed: false, chk: {}, exp: {}, maxId: {}, known: null, skills: {}, days: {}, trophies: [], log: [], tokens: 0, best: 0, sessions: 0, wpSeen: [], wpLast: [], wx: {}, packs: [], fc: {}, fcn: 0, set: {games: true, links: true, gamesLink: false}, celebrated: '', cls: {}, lastBackup: ''});
+const fresh = () => ({v: 2, name: '', pin: CONFIG.pin, placed: false, chk: {}, exp: {}, maxId: {}, known: null, skills: {}, days: {}, trophies: [], log: [], tokens: 0, best: 0, sessions: 0, wpSeen: [], wpLast: [], wx: {}, packs: [], fc: {}, fcn: 0, set: {games: true, links: true, gamesLink: false}, celebrated: '', cls: {}, lastBackup: ''});
 // Saved data without a version number is version 1 (fresh() would otherwise stamp it as 2 and skip the conversion).
 const fromSaved = D => { if (D && typeof D === 'object' && Object.keys(D).length && !D.v) D.v = 1; return Object.assign(fresh(), D); };
 let S; try { S = fromSaved(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
@@ -4180,6 +4205,7 @@ function keepTimes(s, d) { const m = median(V.tt); if (m == null) return; s.time
    One name for the whole site: S.name and mathsSite.name.v1 are kept in step. */
 XL.noAsk = true;   // the welcome screen asks for the name on this page
 XL.describe = i => { const l = CONFIG.links[+i]; return l ? {src: 'practice', id: l[1], nm: l[0], mode: 'screen', url: l[1]} : null; };
+XL.onHome = () => { breakStart(); if (V.view === 'home' || V.phase === 'done' || V.brk) render(); };      // never in the middle of a question
 XL.onChange = () => { try { render(); } catch (e) {} };
 if (TEACH) XL.visit = () => null;      // the teacher view never asks "What did you do?" about a quest left open on this device
 else (() => {
@@ -4254,8 +4280,7 @@ function finishRound(rate) {
   const dd = day(); if (V.wq) { dd.q += V.wq.length; dd.c += wqSum(); } else { dd.q += V.sc.n; dd.c += V.sc.c; }
   if (!nb) roundTrophies(R);
   logRound({d, id: k.id, nm: k.bonus ? k.name : undefined, sc: +V.sc.c.toFixed(1), n: V.sc.n, rate, pass: pass && !V.hub, above: V.above, secs, au: au ? `${au.f}/${au.n}` : undefined, tmed: R.tmed, tn: V.tt.length, bsec: V.bsec, gq: gq || undefined, wq: V.wq ? V.wq.map(w => [w.id, +w.s.toFixed(2), w.f]) : undefined, nobook: nb || undefined, bn: nb ? V.book.length : undefined, back: V.backN || undefined});
-  if (S.set.games && !nb) S.tokens = Math.min(3, S.tokens + 1);
-  V.res = R; V.phase = 'done'; V.rate = rate; save(); render();
+  V.brk = !nb && breakDue(); V.res = R; V.phase = 'done'; V.rate = rate; save(); render();
 }
 
 // ---------- quick quiz after a worksheet ----------
@@ -4278,7 +4303,7 @@ function finishQuiz() {
   const dd = day(); dd.q += V.sc.n; dd.c += V.sc.c;
   roundTrophies(R);
   logRound({d, id: k.id, quiz: true, sc: V.sc.c, n: V.sc.n, rate: V.sheet ? 'sheet ' + V.sheet : 'quiz', pass, secs: R.secs, au: au ? `${au.f}/${au.n}` : undefined, tmed: R.tmed, tn: V.tt.length});
-  V.ask = null; V.res = R; V.phase = 'done'; save(); render();
+  V.brk = breakDue(); V.ask = null; V.res = R; V.phase = 'done'; save(); render();
 }
 
 // ---------- speed rounds: typed only, number facts only, timed ----------
@@ -4311,7 +4336,7 @@ function speedEnd() {
   }
   const dd = day(); dd.q += n; dd.c += n;
   logRound({d: today(), id: k.id, speed: true, sc: n, n, rate: err + ' slip' + (err === 1 ? '' : 's'), pass: false, above: false, secs: +secs.toFixed(1)});
-  V = {view: 'speeddone', back: V.back, sk: k, n, secs, err, best, prev, tro}; save(); render();
+  V = {view: 'speeddone', back: V.back, sk: k, n, secs, err, best, prev, tro, brk: breakDue()}; save(); render();
 }
 const speedRow = k => { const sp = S.skills[k.id]?.speed, b = sp && Object.keys(sp).map(n => `${n} in ${sp[n].t} s`).join(', '); return `<div class="row" style="margin:6px 0"><span class="small">⚡ Speed round, typed only:</span>${[10, 20, 30].map(n => `<button class="btn sm" data-act="speed" data-id="${k.id}" data-n="${n}">${n}</button>`).join('')}${b ? `<span class="muted small">Best: ${b}</span>` : ''}</div>`; };
 function speedHTML() {
@@ -4324,7 +4349,7 @@ function speedHTML() {
 function speedDoneHTML() {
   const k = V.sk;
   return head('Speed round') + `<div class="card center"><div style="font-size:44px">⚡</div><h2>${V.n} questions in ${V.secs.toFixed(1)} seconds</h2><p>${V.err} slip${V.err === 1 ? '' : 's'}. ${V.best ? (V.prev ? `A new best. It was ${V.prev.t} s.` : 'That is your first time for this one.') : `Your best is ${V.prev.t} s.`}</p></div>
-  ${V.tro.length ? `<div class="card"><b>New trophies</b>${V.tro.map(t => `<div class="tro"><span class="ic">${t.ic}</span><span>${esc(t.text)}</span></div>`).join('')}</div>` : ''}
+  ${V.tro.length ? `<div class="card"><b>New trophies</b>${V.tro.map(t => `<div class="tro"><span class="ic">${t.ic}</span><span>${esc(t.text)}</span></div>`).join('')}</div>` : ''}${breakHTML()}
   <div class="card">${speedRow(k)}<p><button class="btn" data-act="go" data-id="${k.id}">A full round of ${esc(k.name)}</button></p></div><p class="center"><button class="btn big" data-act="up">Finish</button></p>`;
 }
 
@@ -4494,14 +4519,27 @@ function puzzle(hard) {
 }
 let gTimer = null;
 function gNew() { const P = puzzle(V.g.hard); Object.assign(V.g, {t: P.tiles.slice(), orig: P.tiles.slice(), target: P.target, sel: null, op: null, hist: [], msg: ''}); }
-/* The target game is free to play, as often as the student likes, on any day they have finished at least one round (Matt, 15 Nov 2026).
-   It used to cost a token per round finished; the old tokens field is no longer used.
-   From 22 Nov 2026 (Matt): it shows only when the student is working "At home". "In class" it stays hidden unless the teacher
-   ticks "Target game in class today" in Tools → Settings; that tick lasts for the day it was set (S.classGame = that date). */
-const classGameToday = () => S.classGame === today();
-const gameOpen = () => S.set.games && (S.days[today()]?.s || 0) >= 1 && (S.mode === 'home' || classGameToday());
+/* Game breaks (Matt, 22 Dec 2026, ID-14). In class, Practice offers no game. At home, the target game is offered on the finish screen
+   after 20 minutes of practice, then after 10 more if they keep going, or 20 more after a game. The count starts when they tap
+   At home that day, so time in class is left out; going back to In class and tapping At home again starts it afresh. Only when a round,
+   quiz, speed round or fact card session finishes, never part-way, and not after "I didn't do them in my book".
+   The time is the working time already counted in day().t (it stops when nobody is working), so all that is saved is S.brk: the
+   day, and the day().t at which the next offer is due. Leaving the offer unanswered counts as keep going.
+   Before this the game was free to play at home after any round (S.tokens, S.mode and S.classGame are no longer used). */
+const breakIn = mins => { S.brk = {d: today(), at: (S.days[today()]?.t || 0) + mins * 60}; };
+function breakStart() {      // when the page opens and when the switch changes (on any page): start the count, or stop it
+  if (TEACH) return;
+  if (!XL.home()) { if (S.brk) { delete S.brk; save(); } } else if (S.brk?.d !== today()) { breakIn(CONFIG.breakEvery); save(); }
+}
+function breakDue() {      // asked once, as something finishes: is it time to offer a game?
+  breakStart();
+  if (!XL.home() || !S.set.games || day().t < S.brk.at) return false;
+  breakIn(CONFIG.breakMore); return true;
+}
+const breakHTML = () => V.brk && XL.home() ? `<div class="card" style="border-color:var(--accent);border-width:2px"><h2>Time for a break?</h2><p>You've done ${Math.round(day().t / 60)} minutes of practice today.</p><div class="row"><button class="btn pri" data-act="game">🎯 Target game, 3 minutes</button><button class="btn" data-act="brkno">Keep going</button></div><p class="muted small">If you keep going, it comes up again after about ${CONFIG.breakMore} more minutes.</p></div>` : '';
 function startGame() {
-  if (!gameOpen()) return;
+  if (!V.brk || !XL.home()) return;
+  V.brk = false; breakIn(CONFIG.breakEvery); save();
   V = {view: 'game', back: fromHere(), g: {hard: pos('M') > 5, solved: 0, end: Date.now() + CONFIG.gameSecs * 1000}}; gNew(); render();
   clearInterval(gTimer);
   gTimer = setInterval(() => { if (V.view !== 'game') return clearInterval(gTimer); const left = Math.max(0, Math.ceil((V.g.end - Date.now()) / 1000)); const el = $('#gt'); if (el) el.textContent = Math.floor(left / 60) + ':' + pad2(left % 60); if (left <= 0) { clearInterval(gTimer); S.best = Math.max(S.best, V.g.solved); const n = V.g.solved; V = {view: 'gameover', n, back: V.back}; save(); render(); } }, 500);
@@ -4780,7 +4818,7 @@ function fcFinish() {
   S.fcn = (S.fcn || 0) + 1;
   const secs = Math.round((Date.now() - V.t0) / 1000), dd = day(); dd.q += V.n; dd.c += V.ok1;
   logRound({d: t, nm: 'Fact cards: ' + FCD[V.d].name, fc: true, sc: V.ok1, n: V.n, rate: `${learnt.length} of ${V.tg.length} new facts remembered`, pass: false, above: false, secs});
-  V = {view: 'fcdone', d: V.d, learnt, notYet, checked, ok1: V.ok1, n: V.n, secs, back: V.back?.back || null}; save(); render(); window.scrollTo(0, 0);
+  V = {view: 'fcdone', d: V.d, learnt, notYet, checked, ok1: V.ok1, n: V.n, secs, back: V.back?.back || null, brk: breakDue()}; save(); render(); window.scrollTo(0, 0);
 }
 function fcSessHTML() {
   const C = V.cur, f = C.f, total = V.plan.length + V.mixN + (V.endDone ? 0 : V.tg.length), at = Math.min(total, V.i + V.mixI);
@@ -4796,7 +4834,7 @@ function fcSessHTML() {
   return h + `<div class="pad" style="grid-template-columns:repeat(3,1fr)">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(c => `<button data-act="fckey" data-k="${c}">${c}</button>`).join('')}</div>`;
 }
 function fcDoneHTML() {
-  return head('Fact cards: ' + FCD[V.d].name) + `<div class="card center"><div style="font-size:40px">🃏</div><h2>Done for today</h2><p>Right first time: <b>${V.ok1} of ${V.n}</b> cards. Time: ${mmss(V.secs)}.</p></div>
+  return head('Fact cards: ' + FCD[V.d].name) + `<div class="card center"><div style="font-size:40px">🃏</div><h2>Done for today</h2><p>Right first time: <b>${V.ok1} of ${V.n}</b> cards. Time: ${mmss(V.secs)}.</p></div>${breakHTML()}
   <div class="card">${V.learnt.length ? `<p><b>Remembered today</b> (they come back tomorrow to check): ${V.learnt.map(f => `<span class="chip secure">${fcFace(f.q, f.a)}</span>`).join(' ')}</p>` : ''}
   ${V.notYet.length ? `<p><b>Not yet</b> (they'll be new facts again next time): ${V.notYet.map(f => `<span class="chip learning">${fcFace(f.q, f.a)}</span>`).join(' ')}</p>` : ''}
   ${V.checked.length ? `<p><b>From earlier days:</b> ${V.checked.map(([f, ok]) => `<span class="chip ${ok ? 'secure' : 'learning'}">${fmt(f.q)} ${ok ? '✓' : 'again'}</span>`).join(' ')}</p>` : ''}
@@ -4900,7 +4938,7 @@ function homeHTML() {
   const d = S.days[today()], newT = S.trophies.filter(t => !S.celebrated || t.d > S.celebrated).length;
   const wob = SK.filter(k => (S.skills[k.id]?.wob || 0) >= 2);
   let h = `<a class="homelink" href="../">← Mr Sawyer's Maths</a><div class="top"><h1 style="margin:0">Hi ${esc(S.name)}</h1><span class="sp"></span><button class="btn sm" data-act="me">🏆 ${S.trophies.length}</button><button class="btn sm" data-act="prog" aria-label="Progress and options">⚙</button></div>
-  <div class="row"><div class="seg" role="group" aria-label="Where are you working"><button class="${S.mode === 'class' ? 'on' : ''}" data-act="mode" data-m="class">In class</button><button class="${S.mode === 'home' ? 'on' : ''}" data-act="mode" data-m="home">At home</button></div><span class="muted small">${d ? `Today: ${Math.round(d.t / 60)} min, ${d.s} round${d.s === 1 ? '' : 's'}` : 'Nothing yet today'}</span></div>`;
+  <div class="row">${XL.where()}<span class="muted small">${d ? `Today: ${Math.round(d.t / 60)} min, ${d.s} round${d.s === 1 ? '' : 's'}` : 'Nothing yet today'}</span></div>`;
   if (S.placed && factsStrong() && skillsUnchecked().length) h += `<div class="card" style="border-color:var(--accent);border-width:2px"><div class="row"><span><b>Your number facts are strong.</b> <span class="muted small">Find your level in Number skills and Fractions, decimals, percentages so they don't start at level 1. ${skillsUnchecked().length} short checks, about 2 minutes each, no time goal. You can stop part way.</span></span><span class="sp"></span><button class="btn pri" data-act="skillscheck">Find my level</button></div></div>`;
   if (!S.placed) h += `<div class="card"><b>Start with the Fluency challenge</b><p class="muted small">A timed check of your number facts: multiplication, subtraction, addition, then bigger facts like bonds to 100. It moves up quickly when you know things. Fractions, percentages and other skills have their own short checks later, with no time goal.</p><div class="row"><button class="btn pri" data-act="place">Start the challenge</button><button class="btn ghost" data-act="skipplace">Skip, I'll choose</button></div></div>`;
   // Two headings (Matt, 30 Nov 2026): Number over the number cards, Topics over the one-card sections.
@@ -4917,7 +4955,6 @@ function homeHTML() {
   }
   if (wob.length) h += `<div class="card"><b>Worth another look</b><p class="muted small">These slipped in your warm-ups.</p>${wob.map(k => `<div class="row" style="margin:6px 0"><span>${esc(k.name)}</span><span class="sp"></span><button class="btn sm" data-act="go" data-id="${k.id}">Practise</button></div>`).join('')}</div>`;
   if (newT) h += `<p class="muted small center">${newT} new troph${newT === 1 ? 'y' : 'ies'} to show your teacher.</p>`;
-  if (S.set.games && (S.mode === 'home' || classGameToday())) h += gameOpen() ? `<div class="card"><div class="row"><span>🎯 <b>Target game</b> <span class="muted small">Your best: ${S.best} solved.</span></span><span class="sp"></span><button class="btn" data-act="game">Play 3 minutes</button></div></div>` : `<p class="muted small center">🎯 The target game opens once you finish a round today.</p>`;
   if (S.set.gamesLink) h += `<a class="card" href="../games/" style="display:block;color:inherit;text-decoration:none"><div class="row"><span style="font-size:24px">🎮</span><b>Maths Games</b><span class="sp"></span><span class="muted small">Race, and more coming →</span></div></a>`;
   return h;
 }
@@ -4999,37 +5036,34 @@ function doneHTML() {
     const opts = [];
     if (R.secured && nxt.id !== k.id) opts.push([`Next level: ${nxt.name}`, nxt.id, true]);
     if (!R.pass) opts.push(['Practise this level on screen', k.id, true]);
-    return `<div class="card center"><div style="font-size:44px">${R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>Quiz done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on the quiz: ${mmss(R.secs)}</p></div>` + troHTML + fcSuggest() +
+    return `<div class="card center"><div style="font-size:44px">${R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>Quiz done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on the quiz: ${mmss(R.secs)}</p></div>` + troHTML + breakHTML() + fcSuggest() +
       (opts.length ? `<div class="card">${opts.map(btn).join('')}</div>` : '') + `<p class="center"><button class="btn big" data-act="up">Finish</button></p>`;
   }
   if (V.hub) {
     const {tier} = V.hub, other = tier === 'core' ? 'ext' : 'core', low = tier === 'ext' && (S.wx?.low || 0) >= 2;
     const hb = (txt, t, pri) => `<p><button class="btn ${pri ? 'pri' : ''}" style="width:100%;text-align:left" data-act="hubagain" data-t="${t}">${txt}</button></p>`;
     const up = [R.opened ? '<b>Extended is open.</b>' : '', R.up ? `Your word problem level has moved up to <b>level ${lvNum(R.up)}: ${esc(R.up.name.toLowerCase())}</b>.` : ''].filter(Boolean).join(' ');
-    return `<div class="card center"><div style="font-size:44px">${R.opened ? '🔓' : R.acc >= .8 ? '👏' : '💪'}</div><h2>Round done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n} marks</b></p>${up ? `<p>${up}</p>` : `<p>${R.acc >= .8 ? 'A strong round.' : R.acc >= .5 ? 'Good work. 8 marks out of 10 is the one to aim for.' : 'Good effort for sticking with it. Look back at the worked solutions in your book.'}</p>`}<p class="muted small">Time on this round: ${mmss(R.secs)}. A right answer on the second try earns half the marks.</p></div>` + troHTML + wqNotes(true) +
-      `<div class="card">${low ? '<p class="small">Extended has been hard going. A Core round is a good way to build back up.</p>' + hb('Another round: Core', 'core', true) + hb('Another round: Extended', 'ext') : R.opened ? hb('Try Extended', 'ext', true) + hb('Another round: Core', 'core') : hb(`Another round: ${TIERS[tier]}`, tier, true) + (tierOpen(other) ? hb(`Switch to ${TIERS[other]}`, other) : '')}
-      ${gameOpen() ? `<p><button class="btn" style="width:100%;text-align:left" data-act="game">🎯 Target game, 3 minutes</button></p>` : ''}</div><p class="center"><button class="btn big" data-act="up">Finish</button></p>`;
+    return `<div class="card center"><div style="font-size:44px">${R.opened ? '🔓' : R.acc >= .8 ? '👏' : '💪'}</div><h2>Round done, ${esc(S.name)}</h2><p><b>${nstr(V.sc.c)} out of ${V.sc.n} marks</b></p>${up ? `<p>${up}</p>` : `<p>${R.acc >= .8 ? 'A strong round.' : R.acc >= .5 ? 'Good work. 8 marks out of 10 is the one to aim for.' : 'Good effort for sticking with it. Look back at the worked solutions in your book.'}</p>`}<p class="muted small">Time on this round: ${mmss(R.secs)}. A right answer on the second try earns half the marks.</p></div>` + troHTML + breakHTML() + wqNotes(true) +
+      `<div class="card">${low ? '<p class="small">Extended has been hard going. A Core round is a good way to build back up.</p>' + hb('Another round: Core', 'core', true) + hb('Another round: Extended', 'ext') : R.opened ? hb('Try Extended', 'ext', true) + hb('Another round: Core', 'core') : hb(`Another round: ${TIERS[tier]}`, tier, true) + (tierOpen(other) ? hb(`Switch to ${TIERS[other]}`, other) : '')}</div><p class="center"><button class="btn big" data-act="up">Finish</button></p>`;
   }
   const msg = R.nobook ? `Your typed answers are saved. The ${V.book.length} book questions weren't done, so this round doesn't count towards the level. Next time, do them in your book: that's where most of the learning happens.` : k.bonus ? 'Bonus round done. Using a skill in a problem is how it sticks.' : R.slow ? 'Accurate, well done. Some answers took longer than the goal, so they are not automatic yet. Practise this level again, or try a speed round. This round did not count towards securing it.' : R.secured ? `You've secured this level.` : R.pass ? 'A strong round. One more good round on another day will secure this level.' : R.toughMiss ? 'A good score. You said it felt tough, so let\'s practise it a bit more.' : R.acc >= .5 ? 'Good effort. This one needs a bit more practice, and that is normal.' : 'Good effort for sticking with it. This is a tough one right now.';
-  let h = `<div class="card center"><div style="font-size:44px">${R.nobook ? '📓' : R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>${R.nobook ? 'Typed questions done' : 'Well done'}, ${esc(S.name)}</h2><p><b>${nstr(Math.round(V.sc.c * 10) / 10)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on this round: ${mmss(R.secs)}</p></div>` + troHTML + fcSuggest() + (V.wq ? wqNotes() : '');
+  let h = `<div class="card center"><div style="font-size:44px">${R.nobook ? '📓' : R.secured ? '🏅' : R.pass ? '👏' : '💪'}</div><h2>${R.nobook ? 'Typed questions done' : 'Well done'}, ${esc(S.name)}</h2><p><b>${nstr(Math.round(V.sc.c * 10) / 10)} out of ${V.sc.n}</b> (${pct}%)</p><p>${msg}</p>${auHTML}<p class="muted small">Time on this round: ${mmss(R.secs)}</p></div>` + troHTML + breakHTML() + fcSuggest() + (V.wq ? wqNotes() : '');
   const others = shownGroups().filter(x => x.id !== g.id).map(x => rec(recTrack(x))), opts = [];
   const nonW = liveTracks().filter(t => t !== 'W'), top = nonW.reduce((a, t) => a + pos(t), 0) / nonW.reduce((a, t) => a + L[t].length, 0) >= .85;
   const levelRound = !k.bonus && st !== 'W', link = levelRound && R.pass && doorOf(st) === 'open', speed = levelRound && k.speedOK;
   const prev = k.idx > 0 ? L[st][k.idx - 1] : null;
   if (R.stepBack && prev && !prev.easy) opts.push([`Step back to build up: ${prev.name}`, prev.id, true]);
-  if (S.mode === 'class') {
+  if (!XL.home()) {
     if (!k.bonus && !R.pass && !R.stepBack) opts.push([R.slow ? 'Another round of this, aiming for automatic' : 'Another round of this', k.id, true]);
     if (R.pass && nxt.id !== k.id) opts.push([`Next level: ${nxt.name}`, nxt.id, true]);
     if (link) opts.push([`Use it: word and exam questions`, k.id, false, 'linked']);
     others.forEach(o => opts.push([`${STR[o.st].g.name}: ${o.name}`, o.id, false]));
     h += `<div class="card"><b>Still in class? Choose what's next</b>${opts.map(btn).join('')}${speed ? speedRow(k) : ''}
-    ${gameOpen() ? `<p><button class="btn" style="width:100%;text-align:left" data-act="game">🎯 Target game, 3 minutes</button></p>` : ''}
     ${S.set.links && top ? `<p class="muted small">You are working at the top levels. For a stretch, try one of these:</p>${CONFIG.links.map((l, i) => `<p><a href="${esc(l[1])}" target="_blank" rel="noopener" data-away="${i}">${esc(l[0])} ↗</a></p>`).join('')}<p class="muted small">📸 ${esc(XL.SHOT)}</p>` : ''}</div>`;
   } else {
     if (link) opts.push([`Use it: word and exam questions`, k.id, false, 'linked']);
     const one = R.pass || k.bonus ? others[0] : k; opts.push([`One more: ${one.name}`, one.id, false]);
-    h += `<div class="card"><b>That's a solid session.</b><p class="muted small">Little and often works best. Stop here, or do one more.</p>${opts.map(btn).join('')}${speed ? speedRow(k) : ''}
-    ${gameOpen() ? `<p><button class="btn" style="width:100%;text-align:left" data-act="game">🎯 Target game, 3 minutes</button></p>` : ''}</div>`;
+    h += `<div class="card"><b>That's a solid session.</b><p class="muted small">Little and often works best. Stop here, or do one more.</p>${opts.map(btn).join('')}${speed ? speedRow(k) : ''}</div>`;
   }
   return h + `<p class="center"><button class="btn big" data-act="up">Finish</button></p>`;
 }
@@ -5067,7 +5101,7 @@ function teacherHTML() {
   if (t === 'tools') {
     h += `<div class="card"><b>Backup</b><p class="muted small">Progress lives only in this browser. A backup file keeps it safe if the iPad is reset or Safari's website data is cleared. Last backup: ${S.lastBackup ? nice(S.lastBackup) : 'never'}.</p><div class="row"><button class="btn" data-act="backup">Download a backup</button><label class="btn">Restore from a backup<input type="file" id="rfile" accept=".json,application/json" style="display:none"></label></div><div class="fb ${V.bok ? 'ok' : 'no'}">${esc(V.berr || '')}</div></div>
     <div class="card"><b>Settings</b><label class="f"><span>Student name</span><input type="text" id="sname" value="${esc(S.name)}"></label><label class="f"><span>Teacher PIN</span><input type="text" id="spin" value="${esc(S.pin)}" inputmode="numeric"></label>
-    <p><label><input type="checkbox" id="sg" ${S.set.games ? 'checked' : ''}> Target game: after a round, when working "At home"</label></p><p style="margin-left:24px"><label><input type="checkbox" id="scg" ${classGameToday() ? 'checked' : ''}> Also "In class" today only (turns itself off tomorrow)</label></p><p><label><input type="checkbox" id="sgl" ${S.set.gamesLink ? 'checked' : ''}> Show the Maths Games link on the home screen (the race and the guessing games)</label></p><p><label><input type="checkbox" id="sl" ${S.set.links ? 'checked' : ''}> Show stretch links at the top levels</label></p>
+    <p><label><input type="checkbox" id="sg" ${S.set.games ? 'checked' : ''}> Game breaks: offer the target game at home, after ${CONFIG.breakEvery} minutes of practice</label></p><p><label><input type="checkbox" id="sgl" ${S.set.gamesLink ? 'checked' : ''}> Show the Maths Games link on the home screen (the race and the guessing games)</label></p><p><label><input type="checkbox" id="sl" ${S.set.links ? 'checked' : ''}> Show stretch links at the top levels</label></p>
     <div class="row"><button class="btn pri" data-act="ssave">Save settings</button><button class="btn" data-act="place">Redo the Fluency challenge</button><button class="btn danger" data-act="wipe">Erase this student's data</button></div></div>`;
   }
   return h;
@@ -5390,7 +5424,7 @@ document.addEventListener('click', e => {
     case 'up': case 'quit': backBtn(); break;
     case 'home': clearInterval(gTimer); clearInterval(spTimer); V = {view: 'home'}; save(); render(); break;
     case 'setname': { const n = $('#nm').value.trim(); if (n) { S.name = n; XL.setName(n); save(); V = {view: 'home'}; render(); } break; }
-    case 'mode': S.mode = el.dataset.m; save(); render(); break;
+    case 'brkno': V.brk = false; render(); break;
     case 'place': placeIntro('fluency', FLUENCY_ORDER); break;
     case 'skillscheck': placeIntro('skills', skillsUnchecked()); break;
     case 'gcheck': { if (el.dataset.g === 'W') { startWordCheck(); break; } const g = GROUPS.find(x => x.id === el.dataset.g); placeIntro('skills', g.t.filter(t => !S.chk[t] && pos(t) < L[t].length)); break; }
@@ -5509,7 +5543,7 @@ document.addEventListener('click', e => {
     case 'backup': backup(); break;
     case 'padd': try { const arr = JSON.parse($('#pin_').value.replace(/^[^\[]*/, '').replace(/[^\]]*$/, '')); const good = arr.filter(p => p && p.id && p.q && typeof p.a === 'number' && packType(p) && !packs().some(x => x.id === p.id)); if (!good.length) throw 0; S.packs.push(...good); V.err = `Added ${good.length} problem${good.length > 1 ? 's' : ''}.`; V.pok = true; save(); } catch (x) { V.err = 'Could not read that. It needs to be the JSON list from the prompt.'; V.pok = false; } render(); break;
     case 'pclear': guard('Remove the extra problems saved on this device?', () => { S.packs = []; }); break;
-    case 'ssave': S.name = $('#sname').value.trim() || S.name; XL.setName(S.name); S.pin = $('#spin').value.trim() || S.pin; S.set.games = $('#sg').checked; S.classGame = $('#scg').checked ? today() : ''; S.set.gamesLink = $('#sgl').checked; S.set.links = $('#sl').checked; save(); render(); break;
+    case 'ssave': S.name = $('#sname').value.trim() || S.name; XL.setName(S.name); S.pin = $('#spin').value.trim() || S.pin; S.set.games = $('#sg').checked; S.set.gamesLink = $('#sgl').checked; S.set.links = $('#sl').checked; save(); render(); break;
     case 'wipe': guard('Erase all progress for ' + S.name + ' on this device? This cannot be undone.', () => { const cls = S.cls, pin = S.pin; try { localStorage.removeItem('mathsSite.name.v1'); } catch (e) {} S = fresh(); S.cls = cls; S.pin = pin; S.known = SK.map(x => x.id); syncMax(); V = {view: 'home'}; }); break;
   }
 });
@@ -5539,6 +5573,7 @@ document.addEventListener('keydown', e => {
   else if (V.view === 'welcome') $('[data-act=setname]')?.click();
 });
 if (!TEACH) {      // the teacher view saves as each change is made
+  breakStart();
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 }

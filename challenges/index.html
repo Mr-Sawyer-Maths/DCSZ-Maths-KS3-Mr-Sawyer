@@ -290,6 +290,10 @@ body.locked{overflow:hidden}
 .xl-picks a{display:block;padding:10px 12px;border:1.5px solid var(--xl-line);border-radius:10px;color:var(--xl-ink);text-decoration:none;min-height:44px}
 .xl-picks a:hover{border-color:var(--xl-acc)}
 .xl-shot{font-size:13px;color:var(--xl-muted)}
+.xl-where{display:inline-flex;font-family:inherit;border:1.5px solid var(--xl-line);border-radius:999px;overflow:hidden;background:var(--xl-bg)}
+.xl-where button{font:inherit;font-weight:600;color:inherit;background:none;border:0;min-height:44px;padding:8px 16px;cursor:pointer}
+.xl-where button[aria-pressed=true]{background:var(--xl-ink);color:var(--xl-bg)}
+.xl-where button:focus-visible{outline:3px solid var(--xl-acc);outline-offset:-3px}
 body.xl-lock{overflow:hidden}
 body:has(.xl-bar){padding-bottom:84px}
 </style>
@@ -304,11 +308,14 @@ body:has(.xl-bar){padding-bottom:84px}
    - answers go in the shared extension record (mathsSite.ext.v1 → log, last 400). Photos are shrunk on the device and kept
      in mathsSite.photos.v1: the last 10 days, at most 10, always the newest one. A pruned photo's entry still says one was added.
    - turn-taking nudges: after a screen quest, "Next one on paper"; starting a screen quest straight after one, "Try a paper one?"
+   - In class / At home (ID-14, 22 Dec 2026): one switch for the whole site. Every day starts In class; tapping At home lasts for
+     that day (mathsSite.home.v1 = the date it was tapped). XL.home() is true at home, XL.where() is the switch's HTML, and
+     XL.onHome() is called when it changes, on any page or in another tab. It is on trust: anyone can tap it.
    Each page tells it about its quests with XL.describe(id) → {src, id, nm, mode: 'paper'|'screen', url?, how?, rec?: {label}},
    and may set XL.onLog(entry), XL.onChange(), XL.paperPicks() → [{nm, href}], XL.showPaper(). Nothing is sent anywhere. */
 (function () {
   'use strict';
-  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1';
+  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1';
   const CAP = 45 * 60, PHOTO_DAYS = 10, PHOTO_MAX = 10, PX = 800, Q = 0.6;
   const SHOT = 'Screenshot where you got to before you come back.';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -321,7 +328,20 @@ body:has(.xl-bar){padding-bottom:84px}
   const KIND = {site: 'On the website', book: 'Written in my book', both: 'Both'};
   let root = null, left = false, box = null, ready = false;
 
+  /* ---- In class / At home ---- */
+  let homeMem = '';                                                          // for a browser that isn't saving
+  const isHome = () => (get(KH, '') || homeMem) === dayOf(Date.now());
+  let wasHome = isHome();
+  function homeCheck() { const h = isHome(); if (h === wasHome) return; wasHome = h; if (XL.onHome) try { XL.onHome(); } catch (e) {} }
+  function setHome(on) {
+    homeMem = on ? dayOf(Date.now()) : '';
+    if (on) put(KH, homeMem); else try { localStorage.removeItem(KH); } catch (e) {}
+    homeCheck();
+  }
+
   const XL = {
+    home: isHome, setHome, onHome: null,
+    where: () => `<div class="xl xl-where" role="group" aria-label="Where are you working?"><button type="button" data-where="class" aria-pressed="${!isHome()}">In class</button><button type="button" data-where="home" aria-pressed="${isHome()}">At home</button></div>`,
     SHOT, KIND, mins, describe: () => null, onLog: null, onChange: null, paperPicks: null, showPaper: null, noAsk: false,
     name() { const n = get(KN, ''); if (n) return n; const p = get('mathsPractice.v1', null); return p && p.name ? p.name : ''; },
     setName(n) { n = String(n || '').trim().slice(0, 40); if (n) put(KN, n); return n; },
@@ -504,6 +524,10 @@ body:has(.xl-bar){padding-bottom:84px}
   addEventListener('blur', () => { if (XL.visit()) setTimeout(() => { if (!document.hasFocus()) left = true; }, 300); });
   addEventListener('focus', () => setTimeout(back, 50));
   addEventListener('pageshow', ev => { if (ev.persisted && XL.visit()) { left = true; back(); } });
+  document.addEventListener('click', ev => { const w = ev.target.closest('[data-where]'); if (!w) return; const k = w.dataset.where; setHome(k === 'home'); const b = document.querySelector(`[data-where="${k}"]`); if (b) b.focus({preventScroll: true}); });
+  addEventListener('storage', ev => { if (ev.key === KH || ev.key === null) homeCheck(); });
+  addEventListener('pageshow', homeCheck);                                   // back to a page the browser kept as it was
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') homeCheck(); });   // and the next day
   addEventListener('storage', ev => { if (ev.key === KV || ev.key === KE || ev.key === KN) { if (!XL.visit() && box && box.v) close(); bar(); changed(); } });
 
   function init() {
@@ -763,7 +787,10 @@ const topicName = id => (D().topics.find(t => t.id === id) || {name:id}).name;
 const cls = id => D().classes.find(c => c.id === id);
 function myClass(){ const c = cls(me.cls); return c && (!me.clsName || c.name === me.clsName) ? c : null; } // a renamed class (new school year) asks again
 function openTopics(){ if(me.cls === "*" || D().settings.allOpen) return D().topics.map(t => t.id); const c = myClass(); return ["any"].concat(c ? c.open : []); }
-function visible(){ const o = openTopics(); return D().quests.filter(q => !q.hidden && o.includes(q.topic)); }
+/* "At home only" quests (videos, scissors, music) show only when the student has tapped At home (ID-14, MC-33). The teacher view shows them all. */
+const forHome = q => !!q.home && !TEACH && !XL.home();
+const off = q => q.hidden || forHome(q);
+function visible(){ const o = openTopics(); return D().quests.filter(q => !off(q) && o.includes(q.topic)); }
 function questList(){ return visible().filter(q => q.dir !== "compete"); }
 function locked(){ const o = openTopics(); return D().quests.filter(q => !q.hidden && q.dir !== "compete" && !o.includes(q.topic)).length; }
 function isNew(it){ return it.added && daysAgo(it.added) >= 0 && daysAgo(it.added) <= NEW_DAYS; }
@@ -772,7 +799,7 @@ const myState = id => mine(id) ? mine(id).s : "";
 const done = id => myState(id) === "done";
 
 /* competition ladder */
-function compQuests(n){ return D().quests.filter(q => q.dir === "compete" && !q.hidden && (q.rung || 0) === n); }
+function compQuests(n){ return D().quests.filter(q => q.dir === "compete" && !off(q) && (q.rung || 0) === n); }
 function passed(q){ const c = mine(q.id); return !!c && c.s === "done" && (q.pass == null || (c.v != null && +c.v >= q.pass)); }
 function rungDone(n){ return compQuests(n).some(passed); }
 function ladder(){ return D().rungs.filter(r => r.n > 0).slice().sort((a,b) => a.n - b.n); }
@@ -807,12 +834,12 @@ function dayIndex(){ const d = new Date(); return Math.floor((Date.UTC(d.getFull
 function weekIndex(){ return Math.floor((dayIndex() - 4) / 7); } // weeks start on Monday
 function todaySet(){ // the things to do first: daily puzzle(s), this week's daily, the game of the week, and a quick win
   const td = D().today, out = [];
-  td.daily.map(item).filter(q => q && !q.hidden).forEach(q => out.push({slot:"Daily puzzle", q}));
+  td.daily.map(item).filter(q => q && !off(q)).forEach(q => out.push({slot:"Daily puzzle", q}));
   /* This week's daily (Matt, 22 Dec 2026): a second daily puzzle that changes each Monday, taken in turn from today.weekly.
      Only quests the class can open count, so Angledle waits until Angles is open. */
   const open = questList().map(q => q.id), wk = (td.weekly || []).filter(id => open.includes(id) && !td.daily.includes(id)).map(item).filter(Boolean);
   if(wk.length) out.push({slot:"This week's daily", q:wk[((weekIndex() % wk.length) + wk.length) % wk.length]});
-  const games = td.games.map(item).filter(q => q && !q.hidden);
+  const games = td.games.map(item).filter(q => q && !off(q));
   if(games.length) out.push({slot:"Game of the week", q:games[((weekIndex() % games.length) + games.length) % games.length]});
   const used = out.map(o => o.q.id), c = myClass(), now = c ? c.now : "";
   const narrow = (pool, f) => { const p = pool.filter(f); return p.length ? p : pool; };
@@ -920,6 +947,7 @@ function stateActs(it){
   return acts;
 }
 function viewPage(it){ // rules first, the outside site last
+  if(forHome(it)) return '<div class="stack pagewrap"><div><a class="btn quiet" href="#' + ui.view + '" data-act="back">← Back</a></div><article class="card page k-' + it.dir + '"><div class="top"><span class="kind">' + DIRS[it.dir].n + "</span>" + homeTag(it) + "</div><h2>" + esc(it.title) + siteTag(it) + "</h2>" + homeLine(it) + "<p>When you're at home, tap <b>At home</b> to open it.</p><p>" + XL.where() + "</p></article></div>";
   const inToday = todaySet().some(o => o.q.id === it.id), ml = mineLine(it);
   let h = '<div class="stack pagewrap"><div><a class="btn quiet" href="#' + ui.view + '" data-act="back">← Back</a></div><article class="card page k-' + it.dir + '">' +
     '<div class="top"><span class="kind">' + DIRS[it.dir].n + "</span>" + (it.topic !== "any" ? '<span class="tag">' + esc(topicName(it.topic)) + "</span>" : "") + playersTag(it) + modeTags(it) +
@@ -965,7 +993,7 @@ function filtered(){
 const COMP_WORDS = /compet|contest|olymp|ladder|ukmt|kangaroo|mathcounts|amc|gauss|cemc|bmo|aime|aops|alcumus/;
 const OLY_WORDS = /olymp|bmo|aime|aops|alcumus|cayley|hamilton|maclaurin|art of problem/; // search reaches Going further: olympiads (MC-23)
 function qWords(){ return ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
-function ladderMatches(){ const w = qWords(); return w.length ? D().quests.filter(q => q.dir === "compete" && !q.hidden && (t => w.every(x => t.includes(x)))(searchText(q))) : []; }
+function ladderMatches(){ const w = qWords(); return w.length ? D().quests.filter(q => q.dir === "compete" && !off(q) && (t => w.every(x => t.includes(x)))(searchText(q))) : []; }
 function ladderHitsHTML(){
   const qs = ladderMatches().sort((a,b) => (a.rung || 99) - (b.rung || 99) || a.title.localeCompare(b.title)), asked = COMP_WORDS.test(ui.q.toLowerCase()) || OLY_WORDS.test(ui.q.toLowerCase());
   if(!qs.length && !asked) return "";
@@ -1142,6 +1170,7 @@ XL.describe = id => { const it = PUB && item(id); return it ? {src:"challenges",
 XL.onChange = () => { applyExt(); render(); };
 XL.onLog = () => applyExt();
 XL.showPaper = () => { ui.paper = true; ui.dir = "all"; ui.q = ""; if(location.hash !== "#quests") location.hash = "quests"; else render(); setTimeout(() => { const g = $("#grid"); if(g) g.scrollIntoView(); }, 50); };
+XL.onHome = () => render();
 XL.paperPicks = () => { const ts = todaySet().map(o => o.q.id); return questList().filter(q => q.mode === "paper" && !OPEN_ENDED.includes(q.dir) && !done(q.id)).sort((a, b) => (ts.includes(b.id) - ts.includes(a.id)) || a.pts - b.pts).slice(0, 3).map(q => ({nm:label(q) + " · " + DIRS[q.dir].n, href:"#q/" + q.id})); };
 function applyExt(){ // answers from any page: done, best score, the day; each answer once
   if(TEACH) return;
@@ -1278,7 +1307,7 @@ function render(){
   const c = myClass(), nm = XL.name(); $("#sub").textContent = (nm ? nm + " · " : "") + (c ? c.name + " · " : "") + "Your progress is saved on this device";
   const tabs = {quests:"Quests", compete:"Competitions", mine:"My progress"};
   $("#tabs").innerHTML = Object.keys(tabs).map(k => '<a href="#' + k + '"' + (ui.view === k ? ' aria-current="page"' : "") + ">" + tabs[k] + "</a>").join("") + '<a href="../games/">Games →</a>';  // the Maths Games page, always linked from here (Matt, 22 Nov 2026)
-  let h = pg ? viewPage(pg) : ({quests:viewQuests, compete:viewCompete, mine:viewMine})[ui.view]();
+  let h = (ui.view === "quests" && !pg ? '<div style="margin-bottom:12px">' + XL.where() + '</div>' : "") + (pg ? viewPage(pg) : ({quests:viewQuests, compete:viewCompete, mine:viewMine})[ui.view]());
   if(ui.flash) h = '<p class="note plain">' + esc(ui.flash) + "</p>" + h;
   $("#app").innerHTML = h;
   ui.flash = "";
