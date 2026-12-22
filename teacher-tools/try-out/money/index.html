@@ -216,10 +216,15 @@ const KEY = 'mathsMoney.v1', GKEY = 'mathsGames.v1';
 const fresh = () => ({v: 1, go: 0, seen: {}, off: [], pp: {lv: 1, seen: {}}, cur: null, today: {}, best: {}, played: {}});
 let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 let storageOK = true;
+// After a restore or an erase on the landing page (This device), a page still open must not save the old work back: it loads again.
+const rstAt = () => { try { return localStorage.getItem('mathsSite.reset.v1') || ''; } catch (e) { return ''; } }, rst0 = rstAt();
+const rstCheck = () => { if (rstAt() !== rst0) location.reload(); };
+addEventListener('storage', e => { if (e.key === 'mathsSite.reset.v1') rstCheck(); }); addEventListener('pageshow', rstCheck);
 // Every save is numbered (sv). If another copy of this page (one the browser kept, or another tab) has saved since this copy
 // last did, this copy takes up that newer data instead of writing its old copy over it.
 let svSeen = S.sv || 0;
 function save() {
+  if (rstAt() !== rst0) return;
   try { const cur = JSON.parse(localStorage.getItem(KEY) || '{}');
     if ((cur.sv || 0) > svSeen) { S = Object.assign(fresh(), cur); svSeen = cur.sv; return; }
     S.sv = svSeen = svSeen + 1; localStorage.setItem(KEY, JSON.stringify(S));

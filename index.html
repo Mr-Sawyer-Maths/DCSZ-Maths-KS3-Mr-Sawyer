@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mr Sawyer's Maths</title>
 <style>
-:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;--soft:#eef2f7;
+:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;--soft:#eef2f7;--bad:#b3261e;
 --sp:#2f6f8f;--sc:#a86f00;--sg:#7d4f96}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--bad:#f2928b;
 --sp:#6bb3d6;--sc:#f0b64e;--sg:#c29ad6}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -60,6 +60,17 @@ footer a{color:var(--muted)}
 .xe img{grid-column:1/-1;max-width:160px;max-height:160px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:800;padding:12px;cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;border-radius:8px}
+/* This device (ID-14, 22 Dec 2026) */
+.dev h3{font-size:16px;margin:16px 0 4px}.dev p{margin:4px 0 8px}
+.dev .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dev input[type=text],.dev input[type=password],.dev textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.rec a{color:var(--accent)}.dev #dname{flex:1 1 180px;min-width:0}.dev #dpin{flex:1 1 140px;min-width:0;max-width:220px}.dev textarea{width:100%;min-height:80px}
+.dbtn{display:inline-flex;align-items:center;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.dbtn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.dbtn.bad{border-color:var(--bad);color:var(--bad)}.dbtn.bad.go{background:var(--bad);color:var(--panel)}
+.dbtn:focus-visible,label.dbtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.dask{border:2px solid var(--bad);border-radius:12px;padding:12px 14px;margin:10px 0}
+.dmsg{border-left:4px solid var(--accent);background:var(--soft);padding:8px 12px;border-radius:6px;margin:10px 0}.dmsg.no{border-color:var(--bad)}
+.dev summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent);list-style:none}.dev summary::-webkit-details-marker{display:none}.dev summary::before{content:"▸"}.dev details[open] summary::before{content:"▾"}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:420px){.tiles{grid-template-columns:1fr}.tile{display:flex;gap:10px;align-items:baseline}}
 </style>
 </head>
@@ -78,6 +89,8 @@ footer a{color:var(--muted)}
 <section class="xr" id="ext" aria-labelledby="xh"></section>
 
 <section class="rec" id="record" aria-labelledby="rh"></section>
+
+<section class="rec" id="device" aria-labelledby="dh"></section>
 
 <div class="tip"><b>On an iPad</b>
 <ol class="small">
@@ -145,7 +158,7 @@ body:has(.xl-bar){padding-bottom:84px}
    and may set XL.onLog(entry), XL.onChange(), XL.paperPicks() → [{nm, href}], XL.showPaper(). Nothing is sent anywhere. */
 (function () {
   'use strict';
-  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1';
+  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1', KR = 'mathsSite.reset.v1';
   const CAP = 45 * 60, PHOTO_DAYS = 10, PHOTO_MAX = 10, PX = 800, Q = 0.6;
   const SHOT = 'Screenshot where you got to before you come back.';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -157,6 +170,14 @@ body:has(.xl-bar){padding-bottom:84px}
   const mins = s => s == null ? '' : s >= CAP ? '45 min+' : s < 60 ? 'under a minute' : Math.round(s / 60) + ' min';
   const KIND = {site: 'On the website', book: 'Written in my book', both: 'Both'};
   let root = null, left = false, box = null, ready = false;
+
+  /* ---- This device (ID-14): after a restore or an erase on the landing page, any page still open holds the old student's work.
+     KR is the time of the last one. A page from before it (XL.stale()) must not save, and loads itself again. ---- */
+  const born = get(KR, 0), isStale = () => get(KR, 0) !== born;
+  const staleCheck = () => { if (isStale()) location.reload(); };
+  addEventListener('storage', ev => { if (ev.key === KR) staleCheck(); });
+  addEventListener('pageshow', staleCheck);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') staleCheck(); });
 
   /* ---- In class / At home ---- */
   let homeMem = '';                                                          // for a browser that isn't saving
@@ -170,7 +191,7 @@ body:has(.xl-bar){padding-bottom:84px}
   }
 
   const XL = {
-    home: isHome, setHome, onHome: null,
+    stale: isStale, home: isHome, setHome, onHome: null,
     where: () => `<div class="xl xl-where" role="group" aria-label="Where are you working?"><button type="button" data-where="class" aria-pressed="${!isHome()}">In class</button><button type="button" data-where="home" aria-pressed="${isHome()}">At home</button></div>`,
     SHOT, KIND, mins, describe: () => null, onLog: null, onChange: null, paperPicks: null, showPaper: null, noAsk: false,
     name() { const n = get(KN, ''); if (n) return n; const p = get('mathsPractice.v1', null); return p && p.name ? p.name : ''; },
@@ -375,7 +396,7 @@ body:has(.xl-bar){padding-bottom:84px}
 <script>
 'use strict';
 /* My record: what this device has saved from Maths Practice, Maths Challenges and Maths Games, read together. Nothing is
-   sent anywhere. It only reads the three pages' saved data; it never changes it. The shared record shape is in the README. */
+   sent anywhere. It only reads the three pages' saved data; only This device (at the end) changes it. The shared record shape is in the README. */
 const SEC = {p: {nm: 'Practice', cls: 'sp', href: 'practice/'}, c: {nm: 'Challenges', cls: 'sc', href: 'challenges/#mine'}, g: {nm: 'Games', cls: 'sg', href: 'games/'}};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const pad2 = n => String(n).padStart(2, '0');
@@ -457,7 +478,7 @@ function renderExt() {
   document.getElementById('ext').innerHTML = h;
 }
 XL.onHome = () => { document.getElementById('where').innerHTML = XL.where(); }; XL.onHome();   // In class / At home
-XL.onChange = () => { collect(); render(); };   // a new answer or name: read everything again
+XL.onChange = () => { collect(); render(); if (!DV.ask && !document.getElementById('device').contains(document.activeElement)) device(); };   // a new answer or name: read everything again
 document.addEventListener('click', e => {
   const f = e.target.closest('[data-f]'), m = e.target.closest('[data-more]'), x = e.target.closest('[data-xall]'), z = e.target.closest('[data-zoom]'), zz = e.target.closest('.zoom');
   if (f) { F = f.dataset.f; render(); } else if (m) { every = !every; render(); } else if (x) { xAll = !xAll; renderExt(); }
@@ -465,6 +486,113 @@ document.addEventListener('click', e => {
   else if (zz) zz.remove();
 });
 render();
+
+/* ---------- This device (ID-14, 22 Dec 2026): name, one backup for every page, restore, erase ----------
+   KEEP lists everything a student saves on the site. A new page or game that saves something must be added here (and to the README),
+   or backups will miss it and an erase will leave it behind.
+   Never touched by erase, and never in a backup: mathsSite.starter.v1 (starter settings) and mathsChallenges.teacher.v2 (unpublished
+   Challenges changes). The class list and extra word problems live inside mathsPractice.v1 (cls, packs): erase keeps them, a backup
+   holds them if there are any, and a restore puts both lists together, the newer copy of each student winning. The PIN is never in
+   a backup, and a restore leaves this device's PIN alone.
+   After a restore or an erase, mathsSite.reset.v1 tells any page still open to load again without saving (see XL.stale()). */
+const KP = 'mathsPractice.v1', KN = 'mathsSite.name.v1', KX = 'mathsSite.ext.v1', KF = 'mathsSite.photos.v1', KC = 'mathsChallenges.mine.v1', KB = 'mathsSite.backup.v1', KR = 'mathsSite.reset.v1';
+const KEEP = [KP, KC, 'mathsGames.v1', 'mathsCoords.v1', 'mathsMoney.v1', KN, KX, KF];
+const PASSING = ['mathsSite.away.v1', 'mathsPractice.away.v1', 'mathsChallenges.away.v1', KB];      // a quest left open, and the last backup date: cleared, not backed up
+const obj = x => x && typeof x === 'object' && !Array.isArray(x);
+const today = () => iso(new Date()), nm = () => XL.name() || 'this student';
+const DV = {ask: null, msg: '', ok: true, open: false};
+try { const f = JSON.parse(sessionStorage.getItem('mathsSite.flash') || 'null'); if (f) { DV.msg = f; sessionStorage.removeItem('mathsSite.flash'); } } catch (e) {}
+
+function pinNow() { const p = read(KP)?.pin; return p && p !== '1234' ? String(p) : '6767'; }
+function teacherBits(p) {      // what an erase leaves in Practice's saved data: the class list, extra word problems and a changed PIN
+  const o = {v: 2, name: '', skills: {}, days: {}, trophies: [], log: []}, has = obj(p) && (Object.keys(p.cls || {}).length || (p.packs || []).length || (p.pin && !['1234', '6767'].includes(p.pin)));
+  return has ? Object.assign(o, {cls: p.cls || {}, packs: p.packs || []}, p.pin ? {pin: p.pin} : {}) : null;
+}
+function joinPractice(d) {      // a restored Practice save, with this device's PIN, and both class lists
+  const here = read(KP) || {}, o = Object.assign({}, d), cls = Object.assign({}, obj(d.cls) ? d.cls : {}), packs = Array.isArray(d.packs) ? d.packs.slice() : [];
+  delete o.pin; if (here.pin) o.pin = here.pin;
+  Object.entries(here.cls || {}).forEach(([n, x]) => { if (!cls[n] || String(x.d || '') >= String(cls[n].d || '')) cls[n] = x; });
+  (here.packs || []).forEach(x => { if (!packs.some(y => y.id === x.id)) packs.push(x); });
+  return Object.assign(o, {cls, packs});
+}
+function backup() {
+  const data = {}; KEEP.forEach(k => { const v = read(k); if (v != null) data[k] = v; });
+  if (data[KP]) { delete data[KP].pin; delete data[KP].brk; if (!Object.keys(data[KP].cls || {}).length) delete data[KP].cls; }
+  const file = {app: 'mr-sawyer-maths', v: 1, d: today(), name: XL.name(), data}, a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(file)], {type: 'application/json'}));
+  a.href = url; a.download = `maths-backup-${(XL.name() || 'student').replace(/[^\p{L}\p{N}_-]+/gu, '-')}-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  try { localStorage.setItem(KB, JSON.stringify(today())); } catch (e) {}
+  say('Backup downloaded. On an iPad it goes to the Files app, in Downloads.');
+}
+/* What a restore would do: {who, d, what, set: {key: value, or null to clear it}}. Three kinds: this page's file, a Maths Practice file
+   from before 22 Dec 2026 (Practice only), and a Challenges code (Challenges; its extension log and name only where there are none here). */
+const DATA_IMG = /^data:image\/[\w.+-]+;base64,[A-Za-z0-9+/=]+$/;
+function readFile(txt) {
+  let f; try { f = JSON.parse(txt); } catch (e) { return null; } if (!obj(f)) return null;
+  if (f.app === 'mr-sawyer-maths' && obj(f.data)) {
+    const set = {}; KEEP.forEach(k => { const v = f.data[k]; set[k] = k === KN ? (typeof v === 'string' && v ? v.slice(0, 40) : null) : k === KF ? (Array.isArray(v) ? v.filter(x => obj(x) && DATA_IMG.test(x.data)) : null) : obj(v) ? v : null; });
+    set[KP] = set[KP] ? joinPractice(set[KP]) : teacherBits(read(KP)); PASSING.forEach(k => { if (k !== KB) set[k] = null; });
+    return {who: set[KN] || 'a student', d: f.d, set, what: "It replaces everything on this device: Practice, Challenges, games, the extension log and photos. What's here now will be lost."};
+  }
+  if (obj(f.skills) && obj(f.days)) return {who: f.name || 'a student', set: Object.assign({[KP]: joinPractice(f)}, f.name ? {[KN]: String(f.name).slice(0, 40)} : {}), what: "It's an older Maths Practice backup, so it replaces Maths Practice only. Challenges and games stay as they are. What's in Practice now will be lost."};
+  return null;
+}
+function readCode(txt) {
+  const m = /MC1\.([A-Za-z0-9+/=]+)/.exec(txt || ''); if (!m) return null;
+  let o; try { o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch (e) { return null; } if (!obj(o) || !obj(o.q)) return null;
+  const sh = obj(o._shared) ? o._shared : {}, set = {}; delete o._shared; set[KC] = o;
+  [KX, KN].forEach(k => { if (typeof sh[k] === 'string' && !localStorage.getItem(k)) try { set[k] = JSON.parse(sh[k]); } catch (e) {} });
+  return {who: '', set, what: "It's an older Challenges code, so it replaces your Maths Challenges progress only. Practice and games stay as they are."};
+}
+function apply(set) {      // all of it or none of it: if the browser runs out of room, everything goes back as it was
+  const ks = Object.keys(set), was = {}; ks.forEach(k => { was[k] = localStorage.getItem(k); });
+  try { ks.forEach(k => localStorage.removeItem(k)); ks.forEach(k => { if (set[k] != null) localStorage.setItem(k, JSON.stringify(set[k])); }); localStorage.setItem(KR, String(Date.now())); return true; }
+  catch (e) { ks.forEach(k => localStorage.removeItem(k)); ks.forEach(k => { if (was[k] != null) localStorage.setItem(k, was[k]); }); return false; }
+}
+function finish(set, msg) {
+  let ok = false; try { ok = apply(set); } catch (e) {}
+  if (!ok) { DV.ask = null; return say("That didn't work: this browser couldn't save it. Nothing on this device has changed.", false); }
+  try { sessionStorage.setItem('mathsSite.flash', JSON.stringify(msg)); } catch (e) {} location.reload();
+}
+function say(m, ok = true) { DV.msg = m; DV.ok = ok; device(); }
+const on = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) ? niceD(d).replace(/^(Today|Yesterday)$/, c => c.toLowerCase()) : '';
+function device() {
+  const last = read(KB) || read(KP)?.lastBackup, A = DV.ask, el = document.getElementById('device'); el.classList.add('dev');
+  const kept = teacherBits(read(KP))?.cls, more = read('mathsChallenges.teacher.v2') || read('mathsSite.starter.v1');
+  el.innerHTML = `<h2 id="dh">This device</h2><p class="muted small">Your work is saved in this browser only, for every page of the site.</p>
+  ${DV.msg ? `<p class="dmsg ${DV.ok ? '' : 'no'}" role="status">${esc(DV.msg)}</p>` : ''}
+  <h3>Your name</h3><form class="row" data-dev="name"><input type="text" id="dname" maxlength="40" value="${esc(XL.name())}" aria-label="Your name" autocomplete="off"><button class="dbtn">Save name</button></form>
+  <h3>Backup</h3><p class="small">One file with everything: Practice, Challenges, games, your extension log and photos. It keeps your work safe if this device is reset, or moves it to another one. Last backup: ${on(last) || 'never'}.</p>
+  <div class="row"><button class="dbtn pri" data-dev="backup">Download a backup</button><label class="dbtn">Restore from a file<input type="file" class="vh" id="dfile" accept=".json,application/json"></label></div>
+  <details ${DV.open ? 'open' : ''}><summary class="small">I have an old Challenges code (it starts MC1)</summary><form data-dev="code"><textarea id="dcode" aria-label="Old Challenges backup code" placeholder="MC1. …"></textarea><p><button class="dbtn">Use this code</button></p></form></details>
+  ${A && A.set ? `<div class="dask" role="alertdialog" aria-label="Are you sure?"><p><b>${A.who ? `Put back the backup of ${esc(A.who)}${on(A.d) ? `, made ${on(A.d) === 'today' || on(A.d) === 'yesterday' ? '' : 'on '}${on(A.d)}` : ''}?` : 'Put back this code?'}</b></p><p>${A.what}</p><div class="row"><button class="dbtn pri" data-dev="yes">Yes, put it back</button><button class="dbtn" data-dev="no">Cancel</button></div></div>` : ''}
+  <h3>Erase</h3>${A === 'erase' ? `<form class="dask" data-dev="erase"><p><b>Erase everything saved for ${esc(nm())} on this device?</b></p><p>Practice, Challenges, games, the extension log and photos. This can't be undone, so download a backup first if you might want it.${kept && Object.keys(kept).length || more ? ' <b>Kept:</b> your class list, starter settings and unpublished Challenges changes.' : ''}</p><div class="row"><input type="password" id="dpin" inputmode="numeric" autocomplete="off" placeholder="Teacher PIN" aria-label="Teacher PIN"><button class="dbtn bad go">Erase everything</button><button type="button" class="dbtn" data-dev="no">Cancel</button></div></form>`
+    : `<p class="small">For a new student on this device. Needs the teacher PIN.</p><button class="dbtn bad" data-dev="wipe">Erase this device…</button>`}`;
+}
+document.getElementById('device').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dev]'); if (!b) return; const k = b.dataset.dev;
+  if (k === 'backup') backup();
+  else if (k === 'no') { DV.ask = null; say(''); }
+  else if (k === 'wipe') { DV.ask = 'erase'; say(''); document.getElementById('dpin').focus(); }
+  else if (k === 'yes') finish(DV.ask.set, 'Done. ' + (DV.ask.who ? `The backup of ${DV.ask.who} is on this device now.` : 'Your Challenges progress is back.'));
+});
+document.getElementById('device').addEventListener('submit', e => {
+  e.preventDefault(); const k = e.target.dataset.dev;
+  if (k === 'name') { const n = XL.setName(document.getElementById('dname').value); document.activeElement.blur(); collect(); render(); say(n ? 'Name saved. It changes on every page.' : 'Type a name first.', !!n); }
+  else if (k === 'code') { const r = readCode(document.getElementById('dcode').value); DV.open = !r; DV.ask = r; say(r ? '' : "That doesn't look like a Challenges code. Copy the whole code: it starts MC1.", !!r); ask(); }
+  else if (k === 'erase') {
+    if (document.getElementById('dpin').value.trim() !== pinNow()) { say('That PIN is not right.', false); document.getElementById('dpin').focus(); return; }
+    const set = {}; KEEP.concat(PASSING).forEach(k => { set[k] = null; }); set[KP] = teacherBits(read(KP));
+    finish(set, 'Everything is erased. This device is ready for a new student.');
+  }
+});
+document.getElementById('device').addEventListener('change', e => {
+  if (e.target.id !== 'dfile' || !e.target.files[0]) return;
+  const rd = new FileReader(); rd.onload = () => { const r = readFile(rd.result); DV.ask = r; say(r ? '' : "That file isn't a backup from this site. Nothing has changed.", !!r); ask(); }; rd.readAsText(e.target.files[0]);
+});
+function ask() { const b = document.querySelector('.dask'); if (b) { b.scrollIntoView({block: 'center'}); b.querySelector('button').focus({preventScroll: true}); } }
+device();
+if (DV.msg || location.hash === '#device') document.getElementById('device').scrollIntoView();
+addEventListener('hashchange', () => { if (location.hash === '#device') document.getElementById('device').scrollIntoView(); });
 </script>
 </body>
 </html>

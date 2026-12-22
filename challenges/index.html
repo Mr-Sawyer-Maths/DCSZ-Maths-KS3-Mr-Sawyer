@@ -315,7 +315,7 @@ body:has(.xl-bar){padding-bottom:84px}
    and may set XL.onLog(entry), XL.onChange(), XL.paperPicks() → [{nm, href}], XL.showPaper(). Nothing is sent anywhere. */
 (function () {
   'use strict';
-  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1';
+  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1', KR = 'mathsSite.reset.v1';
   const CAP = 45 * 60, PHOTO_DAYS = 10, PHOTO_MAX = 10, PX = 800, Q = 0.6;
   const SHOT = 'Screenshot where you got to before you come back.';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -327,6 +327,14 @@ body:has(.xl-bar){padding-bottom:84px}
   const mins = s => s == null ? '' : s >= CAP ? '45 min+' : s < 60 ? 'under a minute' : Math.round(s / 60) + ' min';
   const KIND = {site: 'On the website', book: 'Written in my book', both: 'Both'};
   let root = null, left = false, box = null, ready = false;
+
+  /* ---- This device (ID-14): after a restore or an erase on the landing page, any page still open holds the old student's work.
+     KR is the time of the last one. A page from before it (XL.stale()) must not save, and loads itself again. ---- */
+  const born = get(KR, 0), isStale = () => get(KR, 0) !== born;
+  const staleCheck = () => { if (isStale()) location.reload(); };
+  addEventListener('storage', ev => { if (ev.key === KR) staleCheck(); });
+  addEventListener('pageshow', staleCheck);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') staleCheck(); });
 
   /* ---- In class / At home ---- */
   let homeMem = '';                                                          // for a browser that isn't saving
@@ -340,7 +348,7 @@ body:has(.xl-bar){padding-bottom:84px}
   }
 
   const XL = {
-    home: isHome, setHome, onHome: null,
+    stale: isStale, home: isHome, setHome, onHome: null,
     where: () => `<div class="xl xl-where" role="group" aria-label="Where are you working?"><button type="button" data-where="class" aria-pressed="${!isHome()}">In class</button><button type="button" data-where="home" aria-pressed="${isHome()}">At home</button></div>`,
     SHOT, KIND, mins, describe: () => null, onLog: null, onChange: null, paperPicks: null, showPaper: null, noAsk: false,
     name() { const n = get(KN, ''); if (n) return n; const p = get('mathsPractice.v1', null); return p && p.name ? p.name : ''; },
@@ -670,9 +678,9 @@ if(!Array.isArray(me.log)){ // first visit since the record started: what was al
 let T = PUB ? store.get(KEY_T, null) : null; // the teacher's working copy of the content; used only in the teacher view
 if(T) T = fill(T); else if(TEACH && PUB) T = clone(PUB); // saved once something changes
 let checking = false;      // teacher checking a student's progress on this device
-const ui = {view:"quests", dir:"all", q:"", todo:false, claiming:null, tsub:"classes", edit:null, flash:"", code:"", restore:false, opened:{}};
+const ui = {view:"quests", dir:"all", q:"", todo:false, claiming:null, tsub:"classes", edit:null, flash:"", opened:{}};
 
-function saveMe(){ if(TEACH) return; const cut = iso(new Date(Date.now() - 400 * 864e5)); Object.keys(me.days).forEach(k => { if(k < cut) delete me.days[k]; }); if(!store.set(KEY_ME, me)) ui.flash = "This browser isn't saving progress. Ask your teacher."; }
+function saveMe(){ if(TEACH || XL.stale()) return; const cut = iso(new Date(Date.now() - 400 * 864e5)); Object.keys(me.days).forEach(k => { if(k < cut) delete me.days[k]; }); if(!store.set(KEY_ME, me)) ui.flash = "This browser isn't saving progress. Ask your teacher."; }
 /* Ask your teacher (Matt, 5 Dec): a quest that needs something from the teacher (cards, a sheet, a paper copy) shows a pop-up
    with a tick box the first time a student presses Start, Open or Done that day. Start and Open still go through, so the
    instructions are never hidden; finishing (Done it, Done today, New best, I've stopped) waits for the tick. The tick lasts
@@ -859,12 +867,6 @@ function totals(){
   return t;
 }
 
-/* backup code: stays with the student */
-/* SI-4 (7 Dec 2026): the code also carries the shared extension record and name (all four pages use them), not the photos */
-const XK = ["mathsSite.ext.v1", "mathsSite.name.v1"];
-function backupCode(){ const x = Object.assign({}, me), sh = {}; try { XK.forEach(k => { const t = localStorage.getItem(k); if(t) sh[k] = t; }); } catch(_){} if(Object.keys(sh).length) x._shared = sh; return "MC1." + btoa(unescape(encodeURIComponent(JSON.stringify(x)))); }
-function restoreShared(o){ const sh = o._shared; delete o._shared; if(!sh || typeof sh !== "object") return; try { XK.forEach(k => { if(typeof sh[k] === "string" && !localStorage.getItem(k)) localStorage.setItem(k, sh[k]); }); } catch(_){} }
-function readBackup(txt){ const m = /MC1\.([A-Za-z0-9+/=]+)/.exec(txt || ""); if(!m) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return o && typeof o.q === "object" ? o : null; } catch(e){ return null; } }
 
 /* ---------- student views ---------- */
 function pips(n){ return '<span class="pips" aria-hidden="true">' + "●".repeat(Math.min(n, 5)) + "</span>"; }
@@ -1142,10 +1144,7 @@ function viewMine(){
   if(!checking) h += '<p class="lede">Checking work or changing the ladder on this device.</p><form class="row" data-form="checkpin"><label>Teacher PIN<input type="password" id="cpin" inputmode="numeric" autocomplete="off"></label><button class="btn">Unlock</button></form>';
   else h += '<p class="lede">Mark finished work as checked, remove anything that wasn\'t really done, or put this student on a ladder rung. Students move up the ladder by themselves when set to automatic.</p><div class="row"><label>Competition ladder<select id="setrung"><option value="0">Automatic</option>' + ladder().map(r => '<option value="' + r.n + '"' + (me.rung === r.n ? " selected" : "") + ">Rung " + r.n + ": " + esc(r.name) + "</option>").join("") + '</select></label><button class="btn quiet" data-act="lockcheck">Lock</button></div>';
   h += "</section>";
-  // backup
-  h += '<section class="panel"><h2>Backup</h2><p class="lede">Your progress lives in this browser. To keep a copy, make a backup code and save it somewhere of your own, like your notes. Paste it back here on a new device. It also keeps your extension log for every page (not photos). The code isn\'t sent anywhere.</p><div class="row"><button class="btn" data-act="mkcode">Make a backup code</button><button class="btn quiet" data-act="showrestore">Restore from a code</button></div>';
-  if(ui.code) h += '<textarea id="codeout" readonly aria-label="Backup code">' + esc(ui.code) + '</textarea><div class="row"><button class="btn primary" data-act="copy" data-t="codeout">Copy</button></div>';
-  if(ui.restore) h += '<form data-form="restore" class="stack"><textarea id="codein" aria-label="Backup code to restore" placeholder="MC1. …"></textarea><div class="row"><button class="btn primary">Restore (replaces what is on this device)</button></div></form>';
+  h += '<section class="panel" id="backup"><h2>Backup</h2><p class="lede">One backup keeps your work from every page. Make one, or put one back, under <a href="../#device">This device</a> on the front page. An old backup code (it starts MC1) works there too.</p>';
   return h + "</section></div>";
 }
 
@@ -1356,8 +1355,6 @@ document.addEventListener("click", ev => {
     case "recall": ui.recAll = !ui.recAll; break;
     case "chk": { const c = mine(id); if(checking && c){ if(c.chk) delete c.chk; else c.chk = today(); saveMe(); } break; }
     case "lockcheck": checking = false; break;
-    case "mkcode": ui.code = backupCode(); break;
-    case "showrestore": ui.restore = !ui.restore; break;
     case "copy": { const ta = $("#" + el.dataset.t); const ok = () => { el.textContent = "Copied"; }; const fb = () => { ta.focus(); ta.select(); try { document.execCommand("copy"); ok(); } catch(e){ el.textContent = "Select the text and copy it"; } };
       try { navigator.clipboard.writeText(ta.value).then(ok, fb); } catch(e){ fb(); } return; }
     /* teacher */
@@ -1378,7 +1375,6 @@ document.addEventListener("submit", ev => {
   ev.preventDefault();
   const f = ev.target.dataset.form, v = id => ($("#" + id).value || "").trim();
   if(f === "checkpin"){ if(hash(v("cpin")) === PUB.settings.pinHash) checking = true; else ui.flash = "That PIN isn't right."; }
-  if(f === "restore"){ const o = readBackup(v("codein")); if(o){ const hadShared = !!o._shared; restoreShared(o); me = Object.assign({cls:"", clsName:"", q:{}, rung:0, days:{}, log:[]}, o); if(!Array.isArray(me.log)) me.log = []; saveMe(); ui.restore = false; ui.flash = "Progress restored."; if(hadShared) setTimeout(() => location.reload(), 900); } else ui.flash = "That doesn't look like a backup code. It should start with MC1."; }
   if(f === "addclass"){ const n = v("nc"); let id = slug(n), k = 2; while(cls(id)) id = slug(n) + "-" + k++; T.classes.push({id, name:n, open:DEFAULT_OPEN.slice(), now:""}); saveT(); }
   if(f === "addtopic"){ const n = v("nt"); let id = slug(n), k = 2; while(T.topics.some(t => t.id === id)) id = slug(n) + "-" + k++; T.topics.push({id, name:n}); saveT(); }
   if(f === "addres"){ const n = v("r_name"); let id = slug(n), k = 2; while(T.resources.some(r => r.id === id)) id = slug(n) + "-" + k++; T.resources.push(normRes({id, name:n, url:v("r_url"), kind:v("r_kind"), status:v("r_status"), note:v("r_note")})); saveT(); }

@@ -208,7 +208,7 @@ body:has(.xl-bar){padding-bottom:84px}
    and may set XL.onLog(entry), XL.onChange(), XL.paperPicks() → [{nm, href}], XL.showPaper(). Nothing is sent anywhere. */
 (function () {
   'use strict';
-  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1';
+  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1', KR = 'mathsSite.reset.v1';
   const CAP = 45 * 60, PHOTO_DAYS = 10, PHOTO_MAX = 10, PX = 800, Q = 0.6;
   const SHOT = 'Screenshot where you got to before you come back.';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -220,6 +220,14 @@ body:has(.xl-bar){padding-bottom:84px}
   const mins = s => s == null ? '' : s >= CAP ? '45 min+' : s < 60 ? 'under a minute' : Math.round(s / 60) + ' min';
   const KIND = {site: 'On the website', book: 'Written in my book', both: 'Both'};
   let root = null, left = false, box = null, ready = false;
+
+  /* ---- This device (ID-14): after a restore or an erase on the landing page, any page still open holds the old student's work.
+     KR is the time of the last one. A page from before it (XL.stale()) must not save, and loads itself again. ---- */
+  const born = get(KR, 0), isStale = () => get(KR, 0) !== born;
+  const staleCheck = () => { if (isStale()) location.reload(); };
+  addEventListener('storage', ev => { if (ev.key === KR) staleCheck(); });
+  addEventListener('pageshow', staleCheck);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') staleCheck(); });
 
   /* ---- In class / At home ---- */
   let homeMem = '';                                                          // for a browser that isn't saving
@@ -233,7 +241,7 @@ body:has(.xl-bar){padding-bottom:84px}
   }
 
   const XL = {
-    home: isHome, setHome, onHome: null,
+    stale: isStale, home: isHome, setHome, onHome: null,
     where: () => `<div class="xl xl-where" role="group" aria-label="Where are you working?"><button type="button" data-where="class" aria-pressed="${!isHome()}">In class</button><button type="button" data-where="home" aria-pressed="${isHome()}">At home</button></div>`,
     SHOT, KIND, mins, describe: () => null, onLog: null, onChange: null, paperPicks: null, showPaper: null, noAsk: false,
     name() { const n = get(KN, ''); if (n) return n; const p = get('mathsPractice.v1', null); return p && p.name ? p.name : ''; },
@@ -439,8 +447,8 @@ body:has(.xl-bar){padding-bottom:84px}
 'use strict';
 /* ============================================================================
    MATHS PRACTICE  ·  one file, no server. Progress is saved in this browser.
-   The cog opens the progress screen. Changing levels, fact cards and settings
-   needs the teacher PIN (default 6767; change it in Tools).
+   The cog opens the progress screen. Changing levels and fact cards needs
+   the teacher PIN (default 6767; change it in Levels). Name, backup, restore and erase are on the landing page (This device).
    ?teacher in the address opens the teacher view instead: the class list and
    everything to print (Teacher tools > For my classes). See toolsHTML().
    ============================================================================ */
@@ -5770,12 +5778,12 @@ SK.forEach(s => { s.eg = s.st === 'W' ? '' : qText(s.gen()); s.speedOK = isFacts
    - chk[area] = date that area's level check was done. known = level ids that existed when the data was last loaded.
    Version 1 (10-13 Nov 2026) stored list positions; migrate() converts it using OLD_LISTS. Keep migrate() able to read v1. */
 const KEY = 'mathsPractice.v1';      // the storage key stays the same so existing progress is found
-const fresh = () => ({v: 2, name: '', pin: CONFIG.pin, placed: false, chk: {}, exp: {}, maxId: {}, known: null, skills: {}, days: {}, trophies: [], log: [], tokens: 0, best: 0, sessions: 0, wpSeen: [], wpLast: [], wx: {}, packs: [], fc: {}, fcn: 0, set: {games: true, links: true, gamesLink: false}, celebrated: '', cls: {}, lastBackup: ''});
+const fresh = () => ({v: 2, name: '', pin: CONFIG.pin, placed: false, chk: {}, exp: {}, maxId: {}, known: null, skills: {}, days: {}, trophies: [], log: [], tokens: 0, best: 0, sessions: 0, wpSeen: [], wpLast: [], wx: {}, packs: [], fc: {}, fcn: 0, celebrated: '', cls: {}});
 // Saved data without a version number is version 1 (fresh() would otherwise stamp it as 2 and skip the conversion).
 const fromSaved = D => { if (D && typeof D === 'object' && Object.keys(D).length && !D.v) D.v = 1; return Object.assign(fresh(), D); };
 let S; try { S = fromSaved(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 let storageOK = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(TEACH ? withClass() : S)); } catch (e) { storageOK = false; } }
+function save() { if (XL.stale()) return; try { localStorage.setItem(KEY, JSON.stringify(TEACH ? withClass() : S)); } catch (e) { storageOK = false; } }
 /* The class list (S.cls) and the extra word problems (S.packs) belong to the teacher view; everything else in S is the student's.
    So the teacher view writes only those two into whatever is saved now, and any page already open picks up a change to them
    made in another tab. Without this, an open Maths Practice tab would save its old copy over a new class list. */
@@ -6433,17 +6441,18 @@ function keepTimes(s, d) { const m = median(V.tt); if (m == null) return; s.time
 /* Stretch links go through the shared extension log at the top of this file (SI-1, 24 Nov 2026): tapping one starts a visit,
    and "What did you do?" is asked on whichever page of the site the student opens next (time capped at 45 min). Answers go in
    mathsSite.ext.v1 with src 'practice'; the Record tab shows them with S.log. Visits from before stay in S.log as {ext: true}.
-   One name for the whole site: S.name and mathsSite.name.v1 are kept in step. */
+   One name for the whole site, mathsSite.name.v1: it is changed on the landing page (This device), and S.name follows it. */
 XL.noAsk = true;   // the welcome screen asks for the name on this page
 XL.describe = i => { const l = CONFIG.links[+i]; return l ? {src: 'practice', id: l[1], nm: l[0], mode: 'screen', url: l[1]} : null; };
 XL.onHome = () => { breakStart(); if (V.view === 'home' || V.phase === 'done' || V.brk) render(); };      // never in the middle of a question
-XL.onChange = () => { try { render(); } catch (e) {} };
+function pullName() { const n = XL.name(); if (TEACH || !n || n === S.name) return; S.name = n; save(); }
+addEventListener('pageshow', e => { if (e.persisted && XL.name() !== S.name) { pullName(); if (V.view === 'home') render(); } });
+XL.onChange = () => { pullName(); try { render(); } catch (e) {} };
 if (TEACH) XL.visit = () => null;      // the teacher view never asks "What did you do?" about a quest left open on this device
 else (() => {
   let old = null; try { old = JSON.parse(localStorage.getItem('mathsPractice.away.v1') || 'null'); localStorage.removeItem('mathsPractice.away.v1'); } catch (e) {}
   if (old && old.url) XL.adopt({src: 'practice', id: old.url, nm: old.nm, mode: 'screen', url: old.url, t: old.t, at: location.pathname});
-  let shared = ''; try { shared = JSON.parse(localStorage.getItem('mathsSite.name.v1') || '""'); } catch (e) {}
-  if (!S.name && shared) { S.name = shared; save(); } else if (S.name && !shared) XL.setName(S.name);
+  pullName(); if (S.name) XL.setName(S.name);
 })();
 const extLog = () => XL.entries('practice').map(e => Object.assign({ext: true, x: true}, e));
 const extSub = l => !l.x ? '' : [l.kind ? XL.KIND[l.kind] : '', l.kind && l.kind !== 'site' ? (l.dated ? 'dated ✓' : 'not dated') : '', l.ok ? (l.photo ? '📷 photo' : 'not verified') : ''].filter(Boolean).join(' · ');
@@ -6764,7 +6773,7 @@ function breakStart() {      // when the page opens and when the switch changes 
 }
 function breakDue() {      // asked once, as something finishes: is it time to offer a game?
   breakStart();
-  if (!XL.home() || !S.set.games || day().t < S.brk.at) return false;
+  if (!XL.home() || day().t < S.brk.at) return false;
   breakIn(CONFIG.breakMore); return true;
 }
 const breakHTML = () => V.brk && XL.home() ? `<div class="card" style="border-color:var(--accent);border-width:2px"><h2>Time for a break?</h2><p>You've done ${Math.round(day().t / 60)} minutes of practice today.</p><div class="row"><button class="btn pri" data-act="game">🎯 Target game, 3 minutes</button><button class="btn" data-act="brkno">Keep going</button></div><p class="muted small">If you keep going, it comes up again after about ${CONFIG.breakMore} more minutes.</p></div>` : '';
@@ -7186,7 +7195,6 @@ function homeHTML() {
   }
   if (wob.length) h += `<div class="card"><b>Worth another look</b><p class="muted small">These slipped in your warm-ups.</p>${wob.map(k => `<div class="row" style="margin:6px 0"><span>${esc(k.name)}</span><span class="sp"></span><button class="btn sm" data-act="go" data-id="${k.id}">Practise</button></div>`).join('')}</div>`;
   if (newT) h += `<p class="muted small center">${newT} new troph${newT === 1 ? 'y' : 'ies'} to show your teacher.</p>`;
-  if (S.set.gamesLink) h += `<a class="card" href="../games/" style="display:block;color:inherit;text-decoration:none"><div class="row"><span style="font-size:24px">🎮</span><b>Maths Games</b><span class="sp"></span><span class="muted small">Race, and more coming →</span></div></a>`;
   return h;
 }
 const hubCard = () => `<div class="card strand" style="--c:var(--w)"><div class="row"><b>Exam style questions</b><span class="sp"></span><span class="lvl">${tierOpen('ext') ? 'Core and Extended open' : 'Core open'}</span></div><p class="small">Short rounds of about 10 marks, one topic or mixed. <span class="chip">Non-calculator</span></p><button class="btn" data-act="hub">${hubNew() ? 'Try exam style questions' : 'Choose a topic'}</button></div>`;
@@ -7290,7 +7298,7 @@ function doneHTML() {
     if (link) opts.push([`Use it: word and exam questions`, k.id, false, 'linked']);
     others.forEach(o => opts.push([`${STR[o.st].g.name}: ${o.name}`, o.id, false]));
     h += `<div class="card"><b>Still in class? Choose what's next</b>${opts.map(btn).join('')}${speed ? speedRow(k) : ''}
-    ${S.set.links && top ? `<p class="muted small">You are working at the top levels. For a stretch, try one of these:</p>${CONFIG.links.map((l, i) => `<p><a href="${esc(l[1])}" target="_blank" rel="noopener" data-away="${i}">${esc(l[0])} ↗</a></p>`).join('')}<p class="muted small">📸 ${esc(XL.SHOT)}</p>` : ''}</div>`;
+    ${top ? `<p class="muted small">You are working at the top levels. For a stretch, try one of these:</p>${CONFIG.links.map((l, i) => `<p><a href="${esc(l[1])}" target="_blank" rel="noopener" data-away="${i}">${esc(l[0])} ↗</a></p>`).join('')}<p class="muted small">📸 ${esc(XL.SHOT)}</p>` : ''}</div>`;
   } else {
     if (link) opts.push([`Use it: word and exam questions`, k.id, false, 'linked']);
     const one = R.pass || k.bonus ? others[0] : k; opts.push([`One more: ${one.name}`, one.id, false]);
@@ -7318,23 +7326,18 @@ function gameHTML() {
 // ---------- teacher ----------
 const chkTxt = d => !d ? 'not checked' : /^\d{4}-/.test(d) ? 'checked ' + nice(d) : 'checked ' + d;
 function teacherHTML() {
-  const lk = V.unlocked ? '' : ' 🔒', tabs = [['over', 'Overview'], ['levels', 'Levels'], ['log', 'Record'], ['cards', 'Fact cards' + lk], ['tools', 'Tools' + lk]], t = V.tab || 'over';
+  const lk = V.unlocked ? '' : ' 🔒', tabs = [['over', 'Overview'], ['levels', 'Levels'], ['log', 'Record'], ['cards', 'Fact cards' + lk]], t = V.tab || 'over';
   let h = head('Progress: ' + S.name) + `<div class="tabs">${tabs.map(x => `<button class="${t === x[0] ? 'on' : ''}" data-act="ttab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`;
-  if (t === 'over') h += `<div class="card"><label class="f"><span>Your name (the same on every page of the site)</span><input type="text" id="myname" maxlength="40" value="${esc(S.name)}"></label><p><button class="btn" data-act="myname">Save name</button></p></div>` + overviewHTML(snap()) + `<p class="row"><button class="btn" data-act="celebrate">Mark trophies as celebrated</button><button class="btn" data-act="setexp">Set expected levels to where they are now</button></p><p class="muted small">⭐ trophies are given for securing levels beyond the expected level, so resetting expected every few weeks keeps them meaningful.</p>
-    <p class="muted small">Last backup of this device: ${S.lastBackup ? nice(S.lastBackup) : 'never'} (Tools tab).</p>
+  if (t === 'over') h += overviewHTML(snap()) + `<p class="row"><button class="btn" data-act="celebrate">Mark trophies as celebrated</button><button class="btn" data-act="setexp">Set expected levels to where they are now</button></p><p class="muted small">⭐ trophies are given for securing levels beyond the expected level, so resetting expected every few weeks keeps them meaningful.</p>
+    <p class="muted small">To change your name, or to make or restore a backup, go to <a href="../#device">This device</a> on the front page.</p>
     <h3>Fact check sheets</h3><p class="muted small">A paper check of the fact cards on this device, to print here or send to the teacher as a link. No PIN needed.</p><p><button class="btn" data-act="fcsheet">Fact check sheets</button></p>
     <h3>Progress code</h3><p class="muted small">A snapshot of this screen that the student can send you. In Teacher tools, paste it into For my classes.</p><textarea readonly id="code">${esc(enc(snap()))}</textarea><p><button class="btn" data-act="copy" data-el="code">Copy code</button></p>`;
   if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + liveTracks().map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st === 'W' && !tierOpen('ext') ? '<button class="btn sm" data-act="textopen">Open Extended</button>' : ''}<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button></div><table>${L[st].map(k => {
     const s = status(k), r = S.skills[k.id], tm = r?.times?.length ? r.times.map(x => (x.med / 1000).toFixed(1)).join(', ') + ' s' : '';
     return `<tr><td>${k.easy ? '·' : lvNum(k)}${k.id === S.exp[st] ? ' <span title="expected level">◆</span>' : ''}</td><td><b>${esc(k.name)}</b> <span class="muted small">${k.id}</span><br><span class="chip ${s}">${STLAB[s]}</span> <span class="muted small">${r?.rounds ? `${r.rounds} round${r.rounds > 1 ? 's' : ''}, last ${Math.round(r.last.acc * 100)}% (${esc(r.last.rate)})` : ''}${r?.auto ? ` · automatic ${r.auto.f}/${r.auto.n}, average ${secsTxt(r.auto.avg)}` : ''}${tm ? ` · typed: ${tm}` : ''}${r?.quizSecured ? ` · secured by quick quiz ${nice(r.quizSecured)}` : ''}${r?.place ? ` · level check: ${esc(r.place)}` : ''}</span></td><td>${k.easy ? '<span class="muted small">Mixed into later levels</span>' : `<button class="btn sm" data-act="tstart" data-id="${k.id}">Start here</button> <button class="btn sm" data-act="tsec" data-id="${k.id}">Secure</button> <button class="btn sm" data-act="tsup" data-id="${k.id}">Needs support</button> <button class="btn sm ghost" data-act="texp" data-id="${k.id}">Expected ◆</button>`}</td></tr>`; }).join('')}</table>`).join('');
   if (t === 'log') h += S.log.length || extLog().length ? `<table><tr><th>Day</th><th>Skill</th><th>Score</th><th>Felt</th><th>Time</th><th></th></tr>${S.log.concat(extLog()).sort((a, b) => (a.t || 0) - (b.t || 0)).reverse().slice(0, 60).map(l => `<tr><td>${nice(l.d)}${l.t ? `<br><span class="muted small">${new Date(l.t).toTimeString().slice(0, 5)}</span>` : ''}</td><td>${esc(l.nm || BY[l.id]?.name || l.w || l.id)}${l.speed ? ' ⚡ speed round' : ''}${l.quiz ? ' 📝 quick quiz' : ''}</td><td>${l.ext ? `<b>${esc(l.res)}</b>` : `${l.sc}/${l.n}`}${l.nobook ? `<br><b class="small">📓 book not done (${l.bn || '?'} questions)</b>` : ''}${l.wq && l.wq.some(w => w[2]) ? `<br><span class="muted small">${l.wq.filter(w => w[2]).length} of ${l.wq.length} used maths not done yet</span>` : ''}${l.back ? `<br><span class="muted small">back to the questions ${l.back === 1 ? 'once' : l.back + ' times'}</span>` : ''}${l.au ? `<br><span class="muted small">${l.au} automatic</span>` : ''}</td><td>${esc(l.ext ? (l.note ? '“' + l.note + '”' : '') : l.rate)}${extSub(l) ? `<br><span class="muted small">${esc(extSub(l))}</span>` : ''}</td><td>${l.cap ? '45 min+' : l.secs != null ? mmss(l.secs) : l.ext ? '' : (l.mins || 0) + ' min'}${l.tmed ? `<br><span class="muted small">typed ${secsTxt(l.tmed)} each</span>` : ''}${l.bsec ? `<br><span class="muted small">book ${mmss(l.bsec)}</span>` : ''}${l.gq ? `<br><span class="muted small">graphs ${l.gq.ok}/${l.gq.n} right${l.gq.felt ? ', ' + esc(l.gq.felt.split(' ').map(f => GFELT[f]).join(' and ').toLowerCase()) : ''}${l.gq.fail.length ? '; missed: ' + esc(l.gq.fail.join(', ')) : ''}${l.gq.gsec ? '; ' + mmss(l.gq.gsec) + ' each' : ''}</span>` : ''}</td><td>${l.pass ? '<span class="chip secure">pass</span>' : ''}${l.above ? ' <span class="chip">above level</span>' : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No rounds yet.</p>';
+  if (t === 'levels') h += `<div class="card" style="margin-top:24px"><div class="row"><button class="btn" data-act="place">Redo the Fluency challenge</button>${V.pinEdit && V.unlocked ? '' : '<button class="btn" data-act="pinopen">Change the teacher PIN 🔒</button>'}</div>${V.pinEdit && V.unlocked ? `<label class="f"><span>New teacher PIN on this device</span><input type="text" id="spin" value="${esc(S.pin)}" inputmode="numeric" autocomplete="off"></label><button class="btn pri" data-act="pinsave">Save PIN</button>` : ''}</div>`;
   if (t === 'cards') h += fcTeacherHTML();
-  if (t === 'tools') {
-    h += `<div class="card"><b>Backup</b><p class="muted small">Progress lives only in this browser. A backup file keeps it safe if the iPad is reset or Safari's website data is cleared. Last backup: ${S.lastBackup ? nice(S.lastBackup) : 'never'}.</p><div class="row"><button class="btn" data-act="backup">Download a backup</button><label class="btn">Restore from a backup<input type="file" id="rfile" accept=".json,application/json" style="display:none"></label></div><div class="fb ${V.bok ? 'ok' : 'no'}">${esc(V.berr || '')}</div></div>
-    <div class="card"><b>Settings</b><label class="f"><span>Student name</span><input type="text" id="sname" value="${esc(S.name)}"></label><label class="f"><span>Teacher PIN</span><input type="text" id="spin" value="${esc(S.pin)}" inputmode="numeric"></label>
-    <p><label><input type="checkbox" id="sg" ${S.set.games ? 'checked' : ''}> Game breaks: offer the target game at home, after ${CONFIG.breakEvery} minutes of practice</label></p><p><label><input type="checkbox" id="sgl" ${S.set.gamesLink ? 'checked' : ''}> Show the Maths Games link on the home screen (the race and the guessing games)</label></p><p><label><input type="checkbox" id="sl" ${S.set.links ? 'checked' : ''}> Show stretch links at the top levels</label></p>
-    <div class="row"><button class="btn pri" data-act="ssave">Save settings</button><button class="btn" data-act="place">Redo the Fluency challenge</button><button class="btn danger" data-act="wipe">Erase this student's data</button></div></div>`;
-  }
   return h;
 }
 function llmPrompt(lv) {
@@ -7636,20 +7639,6 @@ function fcsPrev() {
 
 // ---------- events ----------
 function copyEl(id) { const el = $('#' + id); if (!el) return; const t = el.value; (navigator.clipboard?.writeText(t) || Promise.reject()).catch(() => { el.style.display = ''; el.select(); try { document.execCommand('copy'); } catch (e) {} }); }
-function backup() {
-  const a_ = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(S)], {type: 'application/json'}));
-  a_.href = url; a_.download = `maths-practice-${(S.name || 'student').replace(/[^\w-]+/g, '-')}-${today()}.json`; document.body.appendChild(a_); a_.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a_.remove(); }, 2000);
-  S.lastBackup = today(); save(); V.berr = 'Backup downloaded. On an iPad it goes to the Files app, in Downloads.'; V.bok = true; render();
-}
-function restore(file) {
-  const rd = new FileReader();
-  rd.onload = () => {
-    let D; try { D = JSON.parse(rd.result); if (!D || typeof D !== 'object' || !D.skills || !D.days) throw 0; } catch (x) { V.berr = 'That file is not a Maths Practice backup.'; V.bok = false; return render(); }
-    guard(`Replace everything on this device with the backup of ${D.name || 'this student'}? What is here now will be lost.`, () => { S = migrate(fromSaved(D)); syncMax(); V.berr = 'Backup restored.'; V.bok = true; });
-  };
-  rd.readAsText(file);
-}
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, k = el.dataset.id ? BY[el.dataset.id] : null;
@@ -7708,7 +7697,6 @@ document.addEventListener('click', e => {
     case 'skey': speedKey(el.dataset.k); break;
     case 'me': V = {view: 'me'}; render(); break;
     case 'prog': V = {view: 'teacher', tab: 'over'}; render(); break;
-    case 'myname': { const n = $('#myname').value.trim(); if (n) { S.name = n; XL.setName(n); save(); } render(); break; }   // students change their own name here, no PIN (SI-1)
     case 'myes': { const m = V.modal; if (m.pin && $('#mpin').value !== S.pin) { m.err = 'That PIN is not right.'; return render(); } if (m.pin) V.unlocked = true; V.modal = null; m.fn(); save(); render(); break; }
     case 'mno': V.modal = null; render(); break;
     case 'unit': V.ask.val = $('#ans').value; V.ask.unit = el.dataset.u; render(); break;
@@ -7747,8 +7735,10 @@ document.addEventListener('click', e => {
     case 'gundo': if (V.g.hist.length) { V.g.t = V.g.hist.pop(); V.g.sel = null; V.g.op = null; V.g.msg = ''; render(); } break;
     case 'greset': V.g.t = V.g.orig.slice(); V.g.hist = []; V.g.sel = null; V.g.op = null; V.g.msg = ''; render(); break;
     case 'gskip': gNew(); render(); break;
-    case 'ttab': { const t = el.dataset.t; V.err = ''; if (['tools', 'cards'].includes(t) && !V.unlocked) guard('This tab is for your teacher', () => { V.tab = t; }); else { V.tab = t; render(); } break; }
-    case 'celebrate': guard('Mark all trophies so far as celebrated?', () => { S.celebrated = today(); }); break;
+    case 'ttab': { const t = el.dataset.t; V.err = ''; if (t === 'cards' && !V.unlocked) guard('This tab is for your teacher', () => { V.tab = t; }); else { V.tab = t; render(); } break; }
+    case 'celebrate': guard('Mark all trophies so far as celebrated?', () => { S.celebrated = today(); }, false); break;
+    case 'pinopen': guard('Change the teacher PIN on this device?', () => { V.pinEdit = true; }); break;
+    case 'pinsave': S.pin = $('#spin').value.trim() || S.pin; V.pinEdit = false; save(); render(); break;
     case 'setexp': guard('Set the expected levels to where ' + S.name + ' is working now?', () => { for (const st in L) S.exp[st] = idAt(st, Math.min(pos(st), L[st].length - 1)); }); break;
     case 'tstart': guard(`Are you sure? This moves ${S.name} to start at "${k.name}".`, () => { setStart(k.st, k.idx); L[k.st].slice(0, k.idx).forEach(x => { const s = S.skills[x.id]; if (s) s.support = false; }); S.chk[k.st] = S.chk[k.st] || 'set by teacher'; syncMax(); }); break;
     case 'tsec': guard(`Are you sure? This marks "${k.name}" as secure.`, () => { const s = ss(k.id); s.st = 'secure'; s.support = false; s.fails = 0; s.wob = 0; s.fast = false; syncMax(); }); break;
@@ -7773,11 +7763,8 @@ document.addEventListener('click', e => {
     case 'cprint': $('#print').innerHTML = `<div class="pg"><h2>Maths practice report: ${esc(V.cv)}</h2>${overviewHTML(S.cls[V.cv])}</div>`; setTimeout(() => window.print(), 60); break;
     case 'shmake': { const {k: sk_, type} = sheetLevel(), sh = makeSheet(sk_, type, sheetSrc().who); V.sheet = sh; V.sherr = sh ? '' : 'There are no earlier levels in this area to mix. Choose Level practice.'; render(); break; }
     case 'shprint': if (V.sheet) { $('#print').innerHTML = V.sheet.page + V.sheet.ans; setTimeout(() => window.print(), 60); } break;
-    case 'backup': backup(); break;
     case 'padd': try { const arr = JSON.parse($('#pin_').value.replace(/^[^\[]*/, '').replace(/[^\]]*$/, '')); const good = arr.filter(p => p && p.id && p.q && typeof p.a === 'number' && packType(p) && !packs().some(x => x.id === p.id)); if (!good.length) throw 0; S.packs.push(...good); V.err = `Added ${good.length} problem${good.length > 1 ? 's' : ''}.`; V.pok = true; save(); } catch (x) { V.err = 'Could not read that. It needs to be the JSON list from the prompt.'; V.pok = false; } render(); break;
     case 'pclear': guard('Remove the extra problems saved on this device?', () => { S.packs = []; }); break;
-    case 'ssave': S.name = $('#sname').value.trim() || S.name; XL.setName(S.name); S.pin = $('#spin').value.trim() || S.pin; S.set.games = $('#sg').checked; S.set.gamesLink = $('#sgl').checked; S.set.links = $('#sl').checked; save(); render(); break;
-    case 'wipe': guard('Erase all progress for ' + S.name + ' on this device? This cannot be undone.', () => { const cls = S.cls, pin = S.pin; try { localStorage.removeItem('mathsSite.name.v1'); } catch (e) {} S = fresh(); S.cls = cls; S.pin = pin; S.known = SK.map(x => x.id); syncMax(); V = {view: 'home'}; }); break;
   }
 });
 document.addEventListener('change', e => {
@@ -7792,7 +7779,6 @@ document.addEventListener('change', e => {
   else if (id === 'fchl') { Object.assign(V, {fhl: v, sheets: null}); render(); }
   else if (id === 'fcsn') { Object.assign(V, {n: +v || 1, sheets: null}); render(); }
   else if (id === 'shtype') { Object.assign(V, {shType: v, sheet: null, sherr: ''}); render(); }
-  else if (id === 'rfile' && e.target.files[0]) restore(e.target.files[0]);
 });
 document.addEventListener('keydown', e => {
   if (V.view === 'fcs' && !V.modal) { if (/^\d$/.test(e.key)) fcKey(e.key); else if (e.key === 'Backspace') fcKey('⌫'); else if (e.key === 'Enter') $('[data-act=fcnext]')?.click(); return; }

@@ -142,7 +142,11 @@ const KEY = 'mathsCoords.v1', GKEY = 'mathsGames.v1';
 const fresh = () => ({v: 1, done: {}, best: {}, today: {}, cur: null});
 let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 let storageOK = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } }
+// After a restore or an erase on the landing page (This device), a page still open must not save the old work back: it loads again.
+const rstAt = () => { try { return localStorage.getItem('mathsSite.reset.v1') || ''; } catch (e) { return ''; } }, rst0 = rstAt();
+const rstCheck = () => { if (rstAt() !== rst0) location.reload(); };
+addEventListener('storage', e => { if (e.key === 'mathsSite.reset.v1') rstCheck(); }); addEventListener('pageshow', rstCheck);
+function save() { if (rstAt() !== rst0) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } }
 // The games record: read it fresh and add to it, so the Games page's own saved data is never overwritten.
 function addRec(e) {
   let G; try { G = JSON.parse(localStorage.getItem(GKEY) || 'null'); } catch (x) { G = null; }

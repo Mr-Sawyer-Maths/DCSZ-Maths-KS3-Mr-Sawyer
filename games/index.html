@@ -217,7 +217,7 @@ body:has(.xl-bar){padding-bottom:84px}
    and may set XL.onLog(entry), XL.onChange(), XL.paperPicks() → [{nm, href}], XL.showPaper(). Nothing is sent anywhere. */
 (function () {
   'use strict';
-  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1';
+  const KN = 'mathsSite.name.v1', KV = 'mathsSite.away.v1', KE = 'mathsSite.ext.v1', KP = 'mathsSite.photos.v1', KH = 'mathsSite.home.v1', KR = 'mathsSite.reset.v1';
   const CAP = 45 * 60, PHOTO_DAYS = 10, PHOTO_MAX = 10, PX = 800, Q = 0.6;
   const SHOT = 'Screenshot where you got to before you come back.';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -229,6 +229,14 @@ body:has(.xl-bar){padding-bottom:84px}
   const mins = s => s == null ? '' : s >= CAP ? '45 min+' : s < 60 ? 'under a minute' : Math.round(s / 60) + ' min';
   const KIND = {site: 'On the website', book: 'Written in my book', both: 'Both'};
   let root = null, left = false, box = null, ready = false;
+
+  /* ---- This device (ID-14): after a restore or an erase on the landing page, any page still open holds the old student's work.
+     KR is the time of the last one. A page from before it (XL.stale()) must not save, and loads itself again. ---- */
+  const born = get(KR, 0), isStale = () => get(KR, 0) !== born;
+  const staleCheck = () => { if (isStale()) location.reload(); };
+  addEventListener('storage', ev => { if (ev.key === KR) staleCheck(); });
+  addEventListener('pageshow', staleCheck);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') staleCheck(); });
 
   /* ---- In class / At home ---- */
   let homeMem = '';                                                          // for a browser that isn't saving
@@ -242,7 +250,7 @@ body:has(.xl-bar){padding-bottom:84px}
   }
 
   const XL = {
-    home: isHome, setHome, onHome: null,
+    stale: isStale, home: isHome, setHome, onHome: null,
     where: () => `<div class="xl xl-where" role="group" aria-label="Where are you working?"><button type="button" data-where="class" aria-pressed="${!isHome()}">In class</button><button type="button" data-where="home" aria-pressed="${isHome()}">At home</button></div>`,
     SHOT, KIND, mins, describe: () => null, onLog: null, onChange: null, paperPicks: null, showPaper: null, noAsk: false,
     name() { const n = get(KN, ''); if (n) return n; const p = get('mathsPractice.v1', null); return p && p.name ? p.name : ''; },
@@ -528,7 +536,7 @@ if (!G.race && P?.race?.best) G.race = {st: P.race.st || 0, best: P.race.best, f
 G.rset = Object.assign(fresh().rset, G.rset || {});
 function addRec(e) { G.log.push(Object.assign({t: Date.now(), d: today()}, e)); if (G.log.length > 400) G.log = G.log.slice(-400); }
 let storageOK = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { storageOK = false; } }
+function save() { if (XL.stale()) return; try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { storageOK = false; } }
 
 // ---------- the race ----------
 /* A timed race against one computer car (Matt, 15-16 Nov 2026; moved here 22 Nov 2026).
