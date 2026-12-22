@@ -1553,12 +1553,12 @@ T({id: 'no-5a', type: 5, needs: ['N15'], areas: ['NO'], skel: 'brackets-to-make-
       if (!Number.isInteger(plain) || !Number.isInteger(claimed) || plain <= 0 || claimed <= 0 || plain === claimed) continue;
       if (o1 === '−' && x <= y) continue;
       if (x === y || y === z) continue;
-      const name = nm(), L = `(${x} ${o1} ${y}) ${o2} ${z}`, R = `${x} ${o1} (${y} ${o2} ${z})`, T3 = `${x} ${o1} ${y} ${o2} (${z})`, base = `${x} ${o1} ${y} ${o2} ${z}`;
+      const name = nm(), L = `(${x} ${o1} ${y}) ${o2} ${z}`, R = `${x} ${o1} (${y} ${o2} ${z})`, base = `${x} ${o1} ${y} ${o2} ${z}`;
       const right_ = needL ? L : R, first = needL ? `${x} ${o1} ${y}` : `${y} ${o2} ${z}`, firstV = needL ? ev(x, o1, y) : ev(y, o2, z);
       const withSteps = needL ? [`${first} = ${firstV}`, `${firstV} ${o2} ${z} = ${claimed}`] : [`${first} = ${firstV}`, `${x} ${o1} ${firstV} = ${claimed}`];
       const m = plain === right ? [`${y} ${o2} ${z} = ${ev(y, o2, z)}`, `${x} ${o1} ${ev(y, o2, z)} = ${plain}`] : [`${x} ${o1} ${y} = ${ev(x, o1, y)}`, `${ev(x, o1, y)} ${o2} ${z} = ${plain}`];
       return W(`${name} writes ${base} = ${claimed}. Where should the brackets go to make it true? Work out what ${base} really equals.`, plain,
-        [`With ${right_}: ${withSteps.join(', ')}, so ${right_} = ${claimed}`, `Without brackets: ${m.join(', ')}`], {pick: {opts: shuf([L, R, T3]), a: right_}});
+        [`With ${right_}: ${withSteps.join(', ')}, so ${right_} = ${claimed}`, `Without brackets: ${m.join(', ')}`], {pick: {opts: shuf([L, R]), a: right_}});
     }
   }});
 T({id: 'gap-x-1a', type: 1, needs: ['X5'], areas: ['X'], skel: 'add-or-take-tens', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
@@ -1736,7 +1736,7 @@ T({id: 'up-np-2a-error', base: 'np-2a', type: 5, needs: ['N11'], areas: ['NP'], 
     } else if (kind === 'factor') { v = ri(21, 95) * 100; truth = v / k; claim = v / 100; key = 'factor'; }
     else { do v = k === 1000 ? ri(21, 95) * 10 : ri(120, 980); while (k === 100 && v % 10 === 0); truth = v / k; claim = v * k; key = 'mul'; }
     const word = {km: 'kilometres', m: 'metres', cm: 'centimetres', kg: 'kilograms', g: 'grams', litres: 'litres', ml: 'millilitres'}, one = big === 'litres' ? 'litre' : big;
-    const opts = {factor: 'Used 100 instead of 1000', div: 'Divided instead of multiplying', mul: 'Multiplied instead of dividing'};
+    const opts = {factor: k === 1000 ? 'Used 100 instead of 1000' : 'Used 1000 instead of 100', div: 'Divided instead of multiplying', mul: 'Multiplied instead of dividing'};
     const fmt = x => uaCom(Number(nstr(x).replace(/,/g, '')));
     const calc = toSmall ? `${nstr(v)} × ${k} = ${nstr(truth)} ${small}` : `${nstr(v)} ÷ ${k} = ${nstr(truth)} ${big}`;
     return W(`${name} changes ${nstr(v)} ${from} into ${word[to]}. ${name} says that ${nstr(v)} ${from} is ${fmt(claim)} ${to}. ${name} is wrong. What mistake did ${name} make? Work out the correct number of ${word[to]}.`, truth,

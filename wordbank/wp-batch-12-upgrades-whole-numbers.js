@@ -136,7 +136,7 @@ T({id: 'up-np-2a-error', base: 'np-2a', type: 5, needs: ['N11'], areas: ['NP'], 
     } else if (kind === 'factor') { v = ri(21, 95) * 100; truth = v / k; claim = v / 100; key = 'factor'; }
     else { do v = k === 1000 ? ri(21, 95) * 10 : ri(120, 980); while (k === 100 && v % 10 === 0); truth = v / k; claim = v * k; key = 'mul'; }
     const word = {km: 'kilometres', m: 'metres', cm: 'centimetres', kg: 'kilograms', g: 'grams', litres: 'litres', ml: 'millilitres'}, one = big === 'litres' ? 'litre' : big;
-    const opts = {factor: 'Used 100 instead of 1000', div: 'Divided instead of multiplying', mul: 'Multiplied instead of dividing'};
+    const opts = {factor: k === 1000 ? 'Used 100 instead of 1000' : 'Used 1000 instead of 100', div: 'Divided instead of multiplying', mul: 'Multiplied instead of dividing'};
     const fmt = x => uaCom(Number(nstr(x).replace(/,/g, '')));
     const calc = toSmall ? `${nstr(v)} × ${k} = ${nstr(truth)} ${small}` : `${nstr(v)} ÷ ${k} = ${nstr(truth)} ${big}`;
     return W(`${name} changes ${nstr(v)} ${from} into ${word[to]}. ${name} says that ${nstr(v)} ${from} is ${fmt(claim)} ${to}. ${name} is wrong. What mistake did ${name} make? Work out the correct number of ${word[to]}.`, truth,
