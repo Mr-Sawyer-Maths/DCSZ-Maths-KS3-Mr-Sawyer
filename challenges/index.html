@@ -522,6 +522,12 @@ body:has(.xl-bar){padding-bottom:84px}
 "use strict";
 /* Maths Challenges. Each student's progress is saved in their own browser only.
    data.js holds the content Mr Sawyer controls (classes, topics, quests, resources) and no student information. */
+/* The teacher view (ID-13, 22 Dec 2026): challenges/?teacher, opened from teacher-tools/ (no student page links to it). It edits the
+   working copy of data.js kept in this browser (KEY_T, unchanged since the old Teacher tab, so unpublished changes carry over) and
+   has no PIN: students only ever see the published file. "See as a class" shows the quests with those changes. It neither reads
+   nor writes the progress of the student on this device. Addresses: #t/classes, #t/quests, #t/resources, #t/publish, #quests, #compete. */
+const TEACH = /[?&]teacher\b/.test(location.search);
+if(!TEACH && location.hash === "#teacher") location.replace(location.pathname + "?teacher"); // the old Teacher tab's address
 const NEW_DAYS = 14, PICKS = 3;
 const KEY_ME = "mathsChallenges.mine.v1", KEY_T = "mathsChallenges.teacher.v2";
 const DIRS = {
@@ -628,7 +634,7 @@ function fill(d){ // tolerate a hand-edited or older data file, and drop anythin
 
 /* ---------- data ---------- */
 const PUB = window.SQ_DATA ? fill(clone(window.SQ_DATA)) : null;
-let me = Object.assign({cls:"", clsName:"", q:{}, rung:0, days:{}}, store.get(KEY_ME, {}));
+let me = Object.assign({cls:"", clsName:"", q:{}, rung:0, days:{}}, TEACH ? {cls:"*", log:[]} : store.get(KEY_ME, {}));
 /* The record (23 Nov 2026): me.log, one entry each time a student finishes, or comes back from, a quest.
    Same shape as Maths Games' record, so the landing page can show them together (see README, "Records"):
    {t: ms, d: "YYYY-MM-DD", id, nm: title, ok: true completed | false not completed | null no answer, res: words shown,
@@ -637,12 +643,12 @@ if(!Array.isArray(me.log)){ // first visit since the record started: what was al
   me.log = PUB ? Object.keys(me.q).filter(id => me.q[id].s === "done" && me.q[id].d).map(id => { const q = PUB.quests.find(x => x.id === id);
     return {t:null, d:me.q[id].d, id, nm:q ? label(q) : id, ok:true, res:"Completed", secs:null, early:true}; }).sort((a, b) => a.d < b.d ? -1 : 1) : [];
 }
-let T = PUB ? store.get(KEY_T, null) : null; // the teacher's working copy of the content; used only while the Teacher tab is unlocked
-if(T) T = fill(T);
-let unlocked = false, checking = false;      // Teacher tab unlocked; teacher checking a student's progress on this device
+let T = PUB ? store.get(KEY_T, null) : null; // the teacher's working copy of the content; used only in the teacher view
+if(T) T = fill(T); else if(TEACH && PUB) T = clone(PUB); // saved once something changes
+let checking = false;      // teacher checking a student's progress on this device
 const ui = {view:"quests", dir:"all", q:"", todo:false, claiming:null, tsub:"classes", edit:null, flash:"", code:"", restore:false, opened:{}};
 
-function saveMe(){ const cut = iso(new Date(Date.now() - 400 * 864e5)); Object.keys(me.days).forEach(k => { if(k < cut) delete me.days[k]; }); if(!store.set(KEY_ME, me)) ui.flash = "This browser isn't saving progress. Ask your teacher."; }
+function saveMe(){ if(TEACH) return; const cut = iso(new Date(Date.now() - 400 * 864e5)); Object.keys(me.days).forEach(k => { if(k < cut) delete me.days[k]; }); if(!store.set(KEY_ME, me)) ui.flash = "This browser isn't saving progress. Ask your teacher."; }
 /* Ask your teacher (Matt, 5 Dec): a quest that needs something from the teacher (cards, a sheet, a paper copy) shows a pop-up
    with a tick box the first time a student presses Start, Open or Done that day. Start and Open still go through, so the
    instructions are never hidden; finishing (Done it, Done today, New best, I've stopped) waits for the tick. The tick lasts
@@ -730,7 +736,7 @@ window.addEventListener("click", ev => {
   const run = stop && XL.visit ? XL.visit() : null, f = ev.target.closest("[data-xdone]") || (run && run.src === "challenges" ? stop : null);
   const id = s ? s.dataset.xstart : f ? (f === stop ? run.id : f.dataset.xdone) : a ? a.dataset.away : "";
   const it = id && (D().quests || []).find(q => q.id === id);
-  if(!it || !askFor(it) || askedToday(id) || checking) return;
+  if(!it || !askFor(it) || askedToday(id) || checking || TEACH) return;
   if(f){ ev.preventDefault(); ev.stopPropagation(); askPop(it, f === stop ? "bar" : "done"); return; } // finishing (here or in the clock bar) waits for the tick
   askPop(it, false); // Start and Open carry on underneath, so the instructions still show
 }, true);
@@ -748,10 +754,10 @@ function siteOf(it){ return it && it.url && it.src && it.src !== "Classic" && !i
 function label(it){ return it.title + (siteOf(it) ? " · " + siteOf(it) : ""); }
 function siteTag(it){ return siteOf(it) ? ' <span class="site">· ' + esc(siteOf(it)) + "</span>" : ""; }
 const doneRec = (it, extra) => addRec(Object.assign({id:it.id, nm:label(it), ok:true, res:"Completed", secs:null}, extra || {}));
-function saveT(){ T.rev = (T.rev||0) + 1; store.set(KEY_T, T); }
-const D = () => (unlocked && T) ? T : PUB;
+function saveT(){ T.rev = (T.rev||0) + 1; if(!store.set(KEY_T, T)) ui.flash = "This browser isn't saving. Copy data.js before you close this page."; }
+const D = () => TEACH ? T : PUB;
 const S = () => D().settings;
-const dirty = () => unlocked && T && T.rev !== PUB.rev;
+const dirty = () => TEACH && T.rev !== PUB.rev;
 const item = id => D().quests.find(x => x.id === id);
 const topicName = id => (D().topics.find(t => t.id === id) || {name:id}).name;
 const cls = id => D().classes.find(c => c.id === id);
@@ -774,7 +780,7 @@ function rungOpen(n){ if(me.cls === "*") return true; if(me.rung) return n <= me
 function topRung(){ let t = 0; ladder().forEach(r => { if(rungDone(r.n)) t = Math.max(t, r.n); }); return t; }
 
 /* Pins end by themselves (Matt, 5 Dec): a pin is {id, until}. It shows until the day before `until` and is off from that
-   day. A new pin runs to the Saturday that ends its school week (pinned Sat or Sun: the coming week). The Teacher tab can move
+   day. A new pin runs to the Saturday that ends its school week (pinned Sat or Sun: the coming week). The teacher view can move
    the date for a longer focus. A plain id (older data) never ends. */
 const pinId = p => typeof p === "string" ? p : p && p.id;
 const pinLive = p => !!pinId(p) && !(p.until && isoToday() >= p.until);
@@ -897,6 +903,7 @@ function partsHTML(it){
 const taskHTML = it => it.task && openHere(it.id) ? '<p class="task"><b>The quest:</b> ' + esc(it.task) + "</p>" : "";
 const startBtn = (it, w) => '<button class="btn primary" data-xstart="' + it.id + '">▶ ' + (w || "Start") + "</button>"; // quests with no link: the clock starts here
 function stateActs(it){
+  if(TEACH) return "";
   const c = mine(it.id), st = c ? c.s : "";
   let acts = "";
   if(it.dir === "report"){
@@ -990,7 +997,7 @@ function listHTML(){ // grouped by topic: the class's current topic first, Any t
   return h;
 }
 function classPicker(){
-  return '<div class="classline"><b>Which class are you in?</b>' + D().classes.map(c => '<button class="btn" data-act="pickcls" data-id="' + c.id + '">' + esc(c.name) + "</button>").join("") + (unlocked ? '<button class="btn quiet" data-act="pickcls" data-id="*">Everything (teacher view)</button>' : "") + "</div>";
+  return '<div class="classline"><b>Which class are you in?</b>' + D().classes.map(c => '<button class="btn" data-act="pickcls" data-id="' + c.id + '">' + esc(c.name) + "</button>").join("") + "</div>";
 }
 function filtersHTML(){
   let h = '<div class="filters"><button class="chip" data-act="dir" data-k="all" aria-pressed="' + (ui.dir === "all") + '">All</button>';
@@ -1004,7 +1011,7 @@ function viewQuests(){
   let h = '<div class="stack">';
   if(dirty()) h += '<p class="note">You are seeing changes on this device that are not published yet. Students see the last published file.</p>';
   if(!c && !star) h += '<div class="note plain">' + (wasSet ? "<p><b>A new school year has started.</b> Choose your class again.</p>" : "") + classPicker() + '<p class="small muted" style="margin-top:6px">Until you choose, you only see the quests that are open to everyone.</p></div>';
-  else if(unlocked) h += '<div class="classline seeas"><b>See as:</b>' + D().classes.map(k => '<button class="btn' + (me.cls === k.id ? "" : " quiet") + '" data-act="pickcls" data-id="' + k.id + '" aria-pressed="' + (me.cls === k.id) + '">' + esc(k.name) + "</button>").join("") +
+  else if(TEACH) h += '<div class="classline seeas"><b>See as:</b>' + D().classes.map(k => '<button class="btn' + (me.cls === k.id ? "" : " quiet") + '" data-act="pickcls" data-id="' + k.id + '" aria-pressed="' + (me.cls === k.id) + '">' + esc(k.name) + "</button>").join("") +
     '<button class="btn' + (star ? "" : " quiet") + '" data-act="pickcls" data-id="*" aria-pressed="' + star + '">Everything</button>' + (c && c.now ? '<span class="muted">Now doing: ' + esc(topicName(c.now)) + "</span>" : "") + "</div>"; // one tap to see what each class sees (Matt, 13 Dec)
   else h += '<div class="classline"><b>' + (star ? "Everything (teacher view)" : esc(c.name)) + "</b>" + (c && c.now ? '<span class="muted">Now doing: ' + esc(topicName(c.now)) + "</span>" : "") + '<button class="btn quiet" data-act="pickcls" data-id="">Change class</button></div>';
   const pk = picks(), lk = locked(), searching = !!ui.q.trim();
@@ -1137,6 +1144,7 @@ XL.onLog = () => applyExt();
 XL.showPaper = () => { ui.paper = true; ui.dir = "all"; ui.q = ""; if(location.hash !== "#quests") location.hash = "quests"; else render(); setTimeout(() => { const g = $("#grid"); if(g) g.scrollIntoView(); }, 50); };
 XL.paperPicks = () => { const ts = todaySet().map(o => o.q.id); return questList().filter(q => q.mode === "paper" && !OPEN_ENDED.includes(q.dir) && !done(q.id)).sort((a, b) => (ts.includes(b.id) - ts.includes(a.id)) || a.pts - b.pts).slice(0, 3).map(q => ({nm:label(q) + " · " + DIRS[q.dir].n, href:"#q/" + q.id})); };
 function applyExt(){ // answers from any page: done, best score, the day; each answer once
+  if(TEACH) return;
   let n = 0;
   XL.entries("challenges").forEach(e => {
     if(e.t <= (me.xt || 0)) return; const it = PUB && item(e.id); me.xt = e.t; n++; if(!it) return;
@@ -1148,18 +1156,23 @@ function applyExt(){ // answers from any page: done, best score, the day; each a
   });
   if(n) saveMe();
 }
-(() => { const old = store.get("mathsChallenges.away.v1", null); if(old && old.id){ const v = XL.describe(old.id); if(v) XL.adopt(Object.assign(v, {t:old.t, at:location.pathname})); } try { localStorage.removeItem("mathsChallenges.away.v1"); } catch(e){} })();
-const openHere = id => { const v = XL.visit(); return v && v.src === "challenges" && v.id === id ? v : null; };
+if(TEACH) Object.assign(XL, {noAsk:true, visit:() => null, start:() => true, finish:() => {}}); // links just open: no clock, no name, no box
+else (() => { const old = store.get("mathsChallenges.away.v1", null); if(old && old.id){ const v = XL.describe(old.id); if(v) XL.adopt(Object.assign(v, {t:old.t, at:location.pathname})); } try { localStorage.removeItem("mathsChallenges.away.v1"); } catch(e){} })();
+const openHere = id => { if(TEACH) return {}; const v = XL.visit(); return v && v.src === "challenges" && v.id === id ? v : null; };
 function extLine(e){ // paper or screen, kind of work, date tick, photo or not verified
   if(!e.src) return "";
   const bits = [MODE[e.mode] || "", e.kind ? XL.KIND[e.kind] : "", e.kind && e.kind !== "site" ? (e.dated ? "dated ✓" : "not dated") : "", e.ok ? (e.photo ? "📷 photo" : "not verified") : ""].filter(Boolean);
   return '<br><span class="muted small">' + esc(bits.join(" · ")) + "</span>";
 }
 /* ---------- teacher view (content only) ---------- */
+function teachTabs(){
+  const subs = {"t/classes":"Classes and topics", "t/quests":"Quests", "t/resources":"Resources", "t/publish":"Setup and publish" + (dirty() ? " •" : ""), quests:"See as a class"};
+  const now = ui.page ? "quests" : ui.view === "teacher" ? "t/" + ui.tsub : "quests";
+  return '<div class="subtabs">' + Object.keys(subs).map(k => '<a class="btn' + (now === k ? " on" : "") + '" href="#' + k + '"' + (now === k ? ' aria-current="page"' : "") + ">" + subs[k] + "</a>").join("") + "</div>" +
+    (ui.view === "compete" && !ui.page ? '<p class="small"><a href="#quests">← Quests</a></p>' : "");
+}
 function viewTeacher(){
-  if(!unlocked) return '<section class="panel" style="max-width:460px"><h2>Teacher</h2><p class="small muted">Classes and topics, quests, resources and publishing. To check a student\'s work, use the box at the bottom of My progress on their device.</p><form class="row" data-form="pin"><label>PIN<input type="password" id="pin" inputmode="numeric" autocomplete="off"></label><button class="btn primary">Unlock</button></form>' + (ui.flash ? '<p class="small" style="color:var(--bad)">' + esc(ui.flash) + "</p>" : "") + "</section>";
-  const subs = {classes:"Classes and topics", quests:"Quests", resources:"Resources", publish:"Setup and publish" + (dirty() ? " •" : "")};
-  let h = '<div class="stack"><div class="subtabs">' + Object.keys(subs).map(k => '<button class="btn' + (ui.tsub === k ? " on" : "") + '" data-act="tsub" data-k="' + k + '">' + subs[k] + '</button>').join("") + '<button class="btn quiet" data-act="locktab">Lock</button></div>';
+  let h = '<div class="stack">';
   if(ui.flash) h += '<p class="note plain">' + esc(ui.flash) + "</p>";
   if(PUB.rev > T.rev) h += '<p class="note">The published file is newer than the copy on this device. <button class="btn" data-act="loadpub" data-confirm="1">Load the published file</button></p>';
   return h + ({classes:tClasses, quests:tQuests, resources:tResources, publish:tPublish})[ui.tsub]() + "</div>";
@@ -1209,7 +1222,7 @@ function tQuests(){
   } else h += '<p class="lede">Found something good? Add it here. It gets a New tag for two weeks.</p><div><button class="btn primary" data-act="edit" data-id="new">Add a quest</button></div>';
   h += '</section><section class="panel"><h2>Import quests or resources</h2><p class="lede">Paste lines written for you (for example by Claude from a list of links), one per line. Anything with an id you already have is replaced.</p><form data-form="import" class="stack"><textarea id="imp" aria-label="Lines to import" placeholder=\'{"id":"...","title":"...","dir":"puzzle","topic":"any","pts":2, ...}\'></textarea><div class="row"><button class="btn primary">Import</button></div></form></section>';
   const ts = todaySet();
-  h += '<section class="panel"><h2>Today</h2><p class="lede">The first thing students see. <b>Daily puzzle:</b> every quest marked Daily (All Ten by default). <b>This week\'s daily:</b> a second daily puzzle, the next in its rota each Monday (only ones the class can open). <b>Game of the week:</b> the next game in the rota each Monday. <b>Quick win:</b> a Level up quest from the class\'s open topics, changing daily, favouring the topic they are doing now and ones not yet done. Open-ended quests (Create and Report) are never suggested here, in "More to try this week" or by Surprise me; students find them in the full list. Mark quests in the table below.</p><p class="small">Right now, for the class you are viewing: ' + ts.map(o => "<b>" + o.slot + ":</b> " + esc(o.q.title)).join(" · ") + "</p><p class=\"small muted\">This week\'s daily order: " + (T.today.weekly || []).map(id => esc((item(id) || {title:id}).title)).join(", ") + "</p><p class=\"small muted\">Game rota order: " + T.today.games.map(id => esc((item(id) || {title:id}).title)).join(", ") + "</p></section>";
+  h += '<section class="panel"><h2>Today</h2><p class="lede">The first thing students see. <b>Daily puzzle:</b> every quest marked Daily (All Ten by default). <b>This week\'s daily:</b> a second daily puzzle, the next in its rota each Monday (only ones the class can open). <b>Game of the week:</b> the next game in the rota each Monday. <b>Quick win:</b> a Level up quest from the class\'s open topics, changing daily, favouring the topic they are doing now and ones not yet done. Open-ended quests (Create and Report) are never suggested here, in "More to try this week" or by Surprise me; students find them in the full list. Mark quests in the table below.</p><p class="small">Right now, for ' + (myClass() ? esc(myClass().name) : "every topic open") + ' (choose a class in See as a class): ' + ts.map(o => "<b>" + o.slot + ":</b> " + esc(o.q.title)).join(" · ") + "</p><p class=\"small muted\">This week\'s daily order: " + (T.today.weekly || []).map(id => esc((item(id) || {title:id}).title)).join(", ") + "</p><p class=\"small muted\">Game rota order: " + T.today.games.map(id => esc((item(id) || {title:id}).title)).join(", ") + "</p></section>";
   h += '<section class="panel"><h2>All quests</h2><p class="lede">Pin a quest to make it one of the "Teacher\'s picks" for every class it is open to. A pin ends by itself on the Saturday after its school week; change the date beside it for a longer focus. With nothing pinned, three are picked automatically each Monday.</p><div class="tw"><table><thead><tr><th>Quest</th><th>Direction</th><th>Topic</th><th class="num">Pts</th><th></th></tr></thead><tbody>';
   T.topics.forEach(t => T.quests.filter(q => q.topic === t.id).forEach(it => {
     const pin = pinned.includes(it.id);
@@ -1242,9 +1255,9 @@ function dataFile(d, note){
 function starter(){ const o = clone(T); o.rev = 1; o.settings.teacher = "your teacher"; o.settings.pinHash = hash("6767"); o.spotlight = []; o.classes.forEach(c => { c.open = DEFAULT_OPEN.slice(); c.now = ""; }); return o; }
 function tPublish(){
   const s = T.settings;
-  let h = '<section class="panel"><h2>Setup</h2><form data-form="settings" class="form"><label>Page title<input type="text" id="s_title" value="' + esc(s.title) + '"></label><label>What students call you<input type="text" id="s_teacher" value="' + esc(s.teacher) + '"></label><label>New teacher PIN (leave blank to keep it)<input type="text" id="s_pin" inputmode="numeric" autocomplete="off"></label><label class="inline full"><input type="checkbox" id="s_nudge"' + (s.nudge ? " checked" : "") + '> Remind students to start each topic with a Level up quest</label><label class="inline full"><input type="checkbox" id="s_allopen"' + (s.allOpen ? " checked" : "") + '> Open every topic to every class (ignore the class calendars and ticks)</label><div><button class="btn primary">Save setup</button></div></form><p class="small muted">The PIN is stored scrambled in data.js. It keeps students out of these screens; it is not real security.</p></section>';
-  h += '<section class="panel"><h2>Publish</h2><p class="lede">Students see whatever is in <b>data.js</b> next to the page. On GitHub: open challenges/data.js, press the pencil, select everything, paste, then Commit changes. The page updates within a few minutes. data.js holds content only, never anything about students.</p><div><span class="small ' + (dirty() ? "" : "muted") + '">' + (dirty() ? "Changed on this device since the published copy." : "Matches the published copy.") + '</span></div><textarea id="out_data" readonly aria-label="data.js">' + esc(dataFile(T, "Written by the Teacher tab on")) + '</textarea><div class="row"><button class="btn primary" data-act="copy" data-t="out_data">Copy data.js</button></div></section>';
-  h += '<section class="panel"><h2>This device</h2><p class="lede">Your working copy lives in this browser and is only used while this tab is unlocked. The published data.js is also your backup.</p><div class="row"><button class="btn" data-act="loadpub" data-confirm="1">Throw away my changes and reload the published file</button></div></section>';
+  let h = '<section class="panel"><h2>Setup</h2><form data-form="settings" class="form"><label>Page title<input type="text" id="s_title" value="' + esc(s.title) + '"></label><label>What students call you<input type="text" id="s_teacher" value="' + esc(s.teacher) + '"></label><label>New teacher PIN (leave blank to keep it)<input type="text" id="s_pin" inputmode="numeric" autocomplete="off"></label><label class="inline full"><input type="checkbox" id="s_nudge"' + (s.nudge ? " checked" : "") + '> Remind students to start each topic with a Level up quest</label><label class="inline full"><input type="checkbox" id="s_allopen"' + (s.allOpen ? " checked" : "") + '> Open every topic to every class (ignore the class calendars and ticks)</label><div><button class="btn primary">Save setup</button></div></form><p class="small muted">The PIN is stored scrambled in data.js. It is for checking work on a student\'s device (the bottom of My progress); it is not real security.</p></section>';
+  h += '<section class="panel"><h2>Publish</h2><p class="lede">Students see whatever is in <b>data.js</b> next to the page. On GitHub: open challenges/data.js, press the pencil, select everything, paste, then Commit changes. The page updates within a few minutes. data.js holds content only, never anything about students.</p><div><span class="small ' + (dirty() ? "" : "muted") + '">' + (dirty() ? "Changed on this device since the published copy." : "Matches the published copy.") + '</span></div><textarea id="out_data" readonly aria-label="data.js">' + esc(dataFile(T, "Written by Teacher tools on")) + '</textarea><div class="row"><button class="btn primary" data-act="copy" data-t="out_data">Copy data.js</button></div></section>';
+  h += '<section class="panel"><h2>This device</h2><p class="lede">Your working copy lives in this browser and only shows here. The published data.js is also your backup.</p><div class="row"><button class="btn" data-act="loadpub" data-confirm="1">Throw away my changes and reload the published file</button></div></section>';
   h += '<section class="panel"><h2>Share with another teacher</h2><p class="lede">A data.js with your quests, topics and resources, the teacher name set to "your teacher" and the PIN back to 6767. Give them this and index.html.</p><textarea id="out_start" readonly aria-label="Starter data.js">' + esc(dataFile(starter(), "Starter copy made on")) + '</textarea><div class="row"><button class="btn" data-act="copy" data-t="out_start">Copy starter data.js</button></div></section>';
   return h;
 }
@@ -1254,12 +1267,19 @@ function render(){
   if(!PUB){ $("#title").textContent = "Maths Challenges"; $("#app").innerHTML = '<p class="note">The quests didn\'t load. Check that <b>data.js</b> is in the same folder as this page.</p>'; return; }
   document.title = S().title;
   $("#title").innerHTML = esc(S().title).replace(/(\S+)$/, "<span>$1</span>");
-  const c = myClass(), nm = XL.name(); $("#sub").textContent = (nm ? nm + " · " : "") + (c ? c.name + " · " : "") + "Your progress is saved on this device";
-  const tabs = {quests:"Quests", compete:"Competitions", mine:"My progress", teacher:"Teacher"};
-  $("#tabs").innerHTML = Object.keys(tabs).map(k => '<a href="#' + k + '"' + (ui.view === k ? ' aria-current="page"' : "") + ">" + tabs[k] + "</a>").join("") + '<a href="../games/">Games →</a>';  // the Maths Games page, always linked from here (Matt, 22 Nov 2026)
   const pg = ui.page && item(ui.page);
-  let h = pg ? viewPage(pg) : ({quests:viewQuests, compete:viewCompete, mine:viewMine, teacher:viewTeacher})[ui.view]();
-  if(ui.flash && ui.view !== "teacher") h = '<p class="note plain">' + esc(ui.flash) + "</p>" + h;
+  if(TEACH){
+    document.title = "Challenges: topics and quests · Teacher tools"; $("#title").textContent = "Challenges: topics and quests";
+    $("#sub").textContent = "Changes stay in this browser until you publish data.js"; $("#tabs").innerHTML = "";
+    const b = $(".mast .home"); b.href = "../teacher-tools/"; b.textContent = "← Teacher tools";
+    $("#app").innerHTML = '<div class="stack">' + teachTabs() + (ui.flash && ui.view !== "teacher" ? '<p class="note plain">' + esc(ui.flash) + "</p>" : "") + (pg ? viewPage(pg) : ({quests:viewQuests, compete:viewCompete, teacher:viewTeacher})[ui.view]()) + "</div>";
+    ui.flash = ""; return;
+  }
+  const c = myClass(), nm = XL.name(); $("#sub").textContent = (nm ? nm + " · " : "") + (c ? c.name + " · " : "") + "Your progress is saved on this device";
+  const tabs = {quests:"Quests", compete:"Competitions", mine:"My progress"};
+  $("#tabs").innerHTML = Object.keys(tabs).map(k => '<a href="#' + k + '"' + (ui.view === k ? ' aria-current="page"' : "") + ">" + tabs[k] + "</a>").join("") + '<a href="../games/">Games →</a>';  // the Maths Games page, always linked from here (Matt, 22 Nov 2026)
+  let h = pg ? viewPage(pg) : ({quests:viewQuests, compete:viewCompete, mine:viewMine})[ui.view]();
+  if(ui.flash) h = '<p class="note plain">' + esc(ui.flash) + "</p>" + h;
   $("#app").innerHTML = h;
   ui.flash = "";
 }
@@ -1271,7 +1291,10 @@ function route(){
   if(rg){ ui.page = null; ui.fromApp = false; ui.view = "compete"; render(); setTimeout(() => { const s = $("#rung-" + rg[1]); if(s) s.scrollIntoView(); }, 50); return; }
   if(v === "olympiads" || v === "guide"){ ui.view = "compete"; ui.opened[v] = true; history.replaceState(null, "", "#compete"); render(); setTimeout(() => { const s = $("#" + v); if(s) s.scrollIntoView(); }, 50); return; } // opens that card (MC-23)
   if(v === "paper"){ ui.paper = true; ui.dir = "all"; history.replaceState(null, "", "#quests"); }
-  ui.view = ["quests","compete","mine","teacher"].includes(v) ? v : v === "boards" ? "mine" : "quests"; render();
+  const ts = /^t\/(classes|quests|resources|publish)$/.exec(v); if(ts && ts[1] !== ui.tsub){ ui.tsub = ts[1]; ui.edit = null; }
+  if(TEACH) ui.view = v === "paper" || v === "quests" ? "quests" : v === "compete" ? v : "teacher";
+  else ui.view = ["quests","compete","mine"].includes(v) ? v : v === "boards" ? "mine" : "quests";
+  render(); if(TEACH && !back && v !== "paper") window.scrollTo(0, 0);
   if(v === "paper") setTimeout(() => { const g = $("#grid"); if(g) g.scrollIntoView(); }, 50);
   if(back) window.scrollTo(0, ui.y || 0);
 }
@@ -1309,8 +1332,6 @@ document.addEventListener("click", ev => {
     case "copy": { const ta = $("#" + el.dataset.t); const ok = () => { el.textContent = "Copied"; }; const fb = () => { ta.focus(); ta.select(); try { document.execCommand("copy"); ok(); } catch(e){ el.textContent = "Select the text and copy it"; } };
       try { navigator.clipboard.writeText(ta.value).then(ok, fb); } catch(e){ fb(); } return; }
     /* teacher */
-    case "tsub": ui.tsub = el.dataset.k; ui.edit = null; break;
-    case "locktab": unlocked = false; if(me.cls === "*") me.cls = ""; break;
     case "edit": ui.edit = id || null; break;
     case "tdaily": { const a = T.today.daily, i = a.indexOf(id); if(i >= 0) a.splice(i,1); else a.push(id); saveT(); break; }
     case "tweekly": { const a = T.today.weekly = T.today.weekly || [], i = a.indexOf(id); if(i >= 0) a.splice(i,1); else a.push(id); saveT(); break; }
@@ -1327,7 +1348,6 @@ document.addEventListener("click", ev => {
 document.addEventListener("submit", ev => {
   ev.preventDefault();
   const f = ev.target.dataset.form, v = id => ($("#" + id).value || "").trim();
-  if(f === "pin"){ if(hash(v("pin")) === PUB.settings.pinHash || (T && hash(v("pin")) === T.settings.pinHash)){ unlocked = true; if(!T){ T = clone(PUB); store.set(KEY_T, T); } } else ui.flash = "That PIN isn't right."; }
   if(f === "checkpin"){ if(hash(v("cpin")) === PUB.settings.pinHash) checking = true; else ui.flash = "That PIN isn't right."; }
   if(f === "restore"){ const o = readBackup(v("codein")); if(o){ const hadShared = !!o._shared; restoreShared(o); me = Object.assign({cls:"", clsName:"", q:{}, rung:0, days:{}, log:[]}, o); if(!Array.isArray(me.log)) me.log = []; saveMe(); ui.restore = false; ui.flash = "Progress restored."; if(hadShared) setTimeout(() => location.reload(), 900); } else ui.flash = "That doesn't look like a backup code. It should start with MC1."; }
   if(f === "addclass"){ const n = v("nc"); let id = slug(n), k = 2; while(cls(id)) id = slug(n) + "-" + k++; T.classes.push({id, name:n, open:DEFAULT_OPEN.slice(), now:""}); saveT(); }

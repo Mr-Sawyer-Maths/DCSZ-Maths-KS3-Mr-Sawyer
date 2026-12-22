@@ -96,6 +96,9 @@ textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal .card{max-width:420px;width:100%}
 #print{display:none}
+/* the teacher view (?teacher): Teacher tools > For my classes */
+.tw{overflow-x:auto}.teach main{max-width:900px}.teach .btn.sm,.teach .tabs button,.teach .seg button{min-height:44px}.teach .homelink{padding:12px 0}
+.clist td,.clist th{padding:8px 5px}.clist tr:not(.ca) td{border-bottom:0}.clist .ca td{padding-top:0}.clist .ca div{position:sticky;left:0;display:flex;flex-wrap:wrap;gap:6px;width:max-content;max-width:min(100%,calc(100vw - 42px))}
 .fcard{border:2px solid var(--line);border-radius:16px;padding:18px 14px;background:var(--panel);text-align:center;max-width:460px;margin:12px auto}
 .fcard.right{border-color:var(--ok)}.fcard.wrong,.fcard.shown{border-color:var(--warn)}
 .fcbig{font-size:40px;font-weight:700;line-height:1.3}.fcslot{display:inline-block;min-width:1.6em;border-bottom:3px solid var(--accent)}
@@ -406,8 +409,10 @@ body:has(.xl-bar){padding-bottom:84px}
 'use strict';
 /* ============================================================================
    MATHS PRACTICE  ·  one file, no server. Progress is saved in this browser.
-   The cog opens the progress screen. Changing levels and the teacher tools
-   need the teacher PIN (default 6767; change it in Tools).
+   The cog opens the progress screen. Changing levels, fact cards and settings
+   needs the teacher PIN (default 6767; change it in Tools).
+   ?teacher in the address opens the teacher view instead: the class list and
+   everything to print (Teacher tools > For my classes). See toolsHTML().
    ============================================================================ */
 const CONFIG = {
   pin: '6767',          // default teacher PIN for a fresh device
@@ -430,6 +435,8 @@ const CONFIG = {
     ['5-a-day · Corbettmaths', 'https://corbettmaths.com/5-a-day/'],
   ],
 };
+
+const TEACH = /[?&]teacher\b/.test(location.search);      // the teacher view (Teacher tools > For my classes)
 
 // ---------- helpers ----------
 const $ = (s, e = document) => e.querySelector(s);
@@ -3511,7 +3518,19 @@ const fresh = () => ({v: 2, name: '', mode: 'class', pin: CONFIG.pin, placed: fa
 const fromSaved = D => { if (D && typeof D === 'object' && Object.keys(D).length && !D.v) D.v = 1; return Object.assign(fresh(), D); };
 let S; try { S = fromSaved(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 let storageOK = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(TEACH ? withClass() : S)); } catch (e) { storageOK = false; } }
+/* The class list (S.cls) and the extra word problems (S.packs) belong to the teacher view; everything else in S is the student's.
+   So the teacher view writes only those two into whatever is saved now, and any page already open picks up a change to them
+   made in another tab. Without this, an open Maths Practice tab would save its old copy over a new class list. */
+function saved() { try { const D = JSON.parse(localStorage.getItem(KEY) || 'null'); return D && typeof D === 'object' ? D : null; } catch (e) { return null; } }
+function withClass() { const D = saved(); return D ? Object.assign(D, {cls: S.cls, packs: S.packs}) : S; }
+function pullClass() {
+  const D = saved(); if (!D) return;
+  const c = D.cls || {}, p = D.packs || []; if (JSON.stringify([c, p]) === JSON.stringify([S.cls, S.packs])) return;
+  S.cls = c; S.packs = p; Object.values(c).forEach(x => readCode(x)); if (TEACH) render();
+}
+addEventListener('storage', e => { if (e.key === KEY) pullClass(); });
+addEventListener('pageshow', e => { if (e.persisted) pullClass(); });
 const ss = id => S.skills[id] || (S.skills[id] = {st: 'new', passes: [], rounds: 0, fails: 0, wob: 0});
 const day = () => S.days[today()] || (S.days[today()] = {t: 0, g: 0, q: 0, c: 0, s: 0});
 function migrate(D) {
@@ -3620,7 +3639,7 @@ function ask(Q, o) { V.ask = {q: Q, left: o.tries || 1, tries0: o.tries || 1, wh
   const u = (Q.pre || Q.suf || '').trim();      // word problems with units: the student picks the unit separately from the number
   if (o.steps && u) { const opts = shuf(UNITS.filter(x => x !== u)).slice(0, 3).concat(u); V.ask.units = UNITS.concat(UNITS.includes(u) ? [] : [u]).filter(x => opts.includes(x)); V.ask.cu = u; V.ask.unit = null; }
 }
-function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked, fn, err: ''}; render(); }
+function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked && !TEACH, fn, err: ''}; render(); }
 function runQ(items, onEach, onEnd) { let i = 0; const step = () => { if (i >= items.length) { V.ask = null; return onEnd(); } const it = items[i++]; ask(it.q, {...it, onDone: (first, fin, auto) => { onEach(it, first, fin, items, auto); step(); }}); render(); }; step(); }
 function submitAns(val) {
   const A = V.ask; if (!A || A.state !== 'open') return;
@@ -3937,7 +3956,8 @@ function keepTimes(s, d) { const m = median(V.tt); if (m == null) return; s.time
 XL.noAsk = true;   // the welcome screen asks for the name on this page
 XL.describe = i => { const l = CONFIG.links[+i]; return l ? {src: 'practice', id: l[1], nm: l[0], mode: 'screen', url: l[1]} : null; };
 XL.onChange = () => { try { render(); } catch (e) {} };
-(() => {
+if (TEACH) XL.visit = () => null;      // the teacher view never asks "What did you do?" about a quest left open on this device
+else (() => {
   let old = null; try { old = JSON.parse(localStorage.getItem('mathsPractice.away.v1') || 'null'); localStorage.removeItem('mathsPractice.away.v1'); } catch (e) {}
   if (old && old.url) XL.adopt({src: 'practice', id: old.url, nm: old.nm, mode: 'screen', url: old.url, t: old.t, at: location.pathname});
   let shared = ''; try { shared = JSON.parse(localStorage.getItem('mathsSite.name.v1') || '""'); } catch (e) {}
@@ -4295,7 +4315,7 @@ function snap() {
 }
 /* The fluency code: the next-up level in each number facts area, in the order addition, subtraction, extending, multiplication,
    division, written as level ids ("A5 S4 X3 M6 D2"); "A*" means every addition level is done. Short enough to read off a
-   screen and type into the Class or Sheets tab on the teacher's device. */
+   screen and type into Teacher tools > For my classes on the teacher's device. */
 const FC_ORDER = ['A', 'S', 'X', 'M', 'D'];
 const fluencyCode = () => FC_ORDER.map(t => pos(t) >= L[t].length ? t + '*' : L[t][pos(t)].id).join(' ');
 function readFluencyCode(txt) {
@@ -4326,12 +4346,12 @@ const sumDays = (days, n, i) => Object.keys(days).filter(d => d >= dOff(n - 1)).
 function overviewHTML(P) {
   const ds_ = Object.keys(P.days).sort().reverse().slice(0, 14), tracks = P.light ? FC_ORDER : liveTracks();
   const lvl = t => { const i = posOf(t, P); return i >= L[t].length ? 'All secure' : `<b>${lvNum(L[t][i])}</b> of ${real(t).length}: ${esc(L[t][i].name)}`; };
-  return (P.fc ? `<p>Fluency code: <b style="font-size:20px;letter-spacing:1px">${esc(P.fc)}</b> <span class="muted small">Type it into Sheets or Class on the teacher's device.</span></p>` : '') + (P.fcp != null ? `<p class="small">Fact cards: <b>${P.fcp}</b> fact${P.fcp === 1 ? '' : 's'} on the pile to learn.</p>` : '') +
+  return (P.fc ? `<p>Fluency code: <b style="font-size:20px;letter-spacing:1px">${esc(P.fc)}</b>${TEACH ? '' : ` <span class="muted small">For your teacher's class list.</span>`}</p>` : '') + (P.fcp != null ? `<p class="small">Fact cards: <b>${P.fcp}</b> fact${P.fcp === 1 ? '' : 's'} on the pile to learn.</p>` : '') +
   (P.light ? '<p class="muted small">Added from a fluency code, so only the number facts levels are known.</p>' : `<div class="row"><div class="card" style="flex:1;margin:4px 0"><div class="muted small">Active practice, last 7 days</div><b style="font-size:24px">${Math.round(sumDays(P.days, 7, 0) / 60)} min</b></div><div class="card" style="flex:1;margin:4px 0"><div class="muted small">Rounds, last 7 days</div><b style="font-size:24px">${sumDays(P.days, 7, 3)}</b></div><div class="card" style="flex:1;margin:4px 0"><div class="muted small">Last 28 days</div><b style="font-size:24px">${Math.round(sumDays(P.days, 28, 0) / 60)} min</b></div></div>`) +
   `<h3>Levels</h3><table><tr><th>Area</th><th>Working at</th><th>Expected</th></tr>${tracks.map(t => { const e = P.ex?.[t] && BY[P.ex[t]]; return `<tr><td>${STR[t].name}</td><td>${lvl(t)}</td><td>${e ? lvNum(e) : ''}</td></tr>`; }).join('')}</table>` +
   (P.light ? '' : `<h3>Things to look at</h3>${P.fl.length ? P.fl.map(f => `<div class="flag">${esc(f)}</div>`).join('') : '<p class="muted">Nothing flagged.</p>'}
   <h3>Trophies since last celebrated${P.cel ? ' (' + nice(P.cel) + ')' : ''}</h3>${P.tr.filter(t => !P.cel || t[0] > P.cel).map(t => `<div class="tro"><span class="ic">${t[1]}</span><span>${esc(t[2])}<br><span class="muted small">${nice(t[0])}</span></span></div>`).join('') || '<p class="muted">None yet.</p>'}
-  <h3>Daily record</h3>${ds_.length ? `<table><tr><th>Day</th><th>Active</th><th>Rounds</th><th>Questions</th><th>Correct</th><th>Game</th></tr>${ds_.map(d => { const x = P.days[d]; return `<tr><td>${nice(d)}</td><td>${Math.round(x[0] / 60)} min</td><td>${x[3]}</td><td>${x[1]}</td><td>${x[1] ? Math.round(100 * x[2] / x[1]) + '%' : ''}</td><td>${Math.round(x[4] / 60)} min</td></tr>`; }).join('')}</table>` : '<p class="muted">No practice recorded yet.</p>'}`);
+  <h3>Daily record</h3>${ds_.length ? `<div class="tw"><table><tr><th>Day</th><th>Active</th><th>Rounds</th><th>Questions</th><th>Correct</th><th>Game</th></tr>${ds_.map(d => { const x = P.days[d]; return `<tr><td>${nice(d)}</td><td>${Math.round(x[0] / 60)} min</td><td>${x[3]}</td><td>${x[1]}</td><td>${x[1] ? Math.round(100 * x[2] / x[1]) + '%' : ''}</td><td>${Math.round(x[4] / 60)} min</td></tr>`; }).join('')}</table></div>` : '<p class="muted">No practice recorded yet.</p>'}`);
 }
 
 S = migrate(S); syncMax();
@@ -4636,17 +4656,17 @@ function keepHistory() {
   const atHome = V.view === 'home' || V.view === 'welcome', extra = history.state && history.state.mp;
   try { if (!atHome && !extra) history.pushState({mp: 1}, ''); else if (atHome && extra) history.back(); } catch (e) {}
 }
-addEventListener('popstate', () => { if (V.view === 'home' || V.view === 'welcome') return; backBtn(); });
+addEventListener('popstate', () => { if (TEACH || V.view === 'home' || V.view === 'welcome') return; backBtn(); });
 
 // ---------- screens ----------
 function render() {
   const app = $('#app');
-  const views = {home: homeHTML, welcome: welcomeHTML, placed: placedHTML, place: placeHTML, placeintro: placeIntroHTML, sess: sessHTML, ladder: ladderHTML, me: meHTML, teacher: teacherHTML, game: gameHTML, group: groupHTML, fc: fcMenuHTML, fcdeck: fcDeckHTML, fcstudy: fcStudyHTML, fcs: fcSessHTML, fcdone: fcDoneHTML, fcsheet: fcSheetHTML, speed: speedHTML, speeddone: speedDoneHTML, gameover: () => head('Time is up') + `<div class="card center"><div style="font-size:48px">🎯</div><h2>${V.n} solved</h2><p class="muted">Your best is ${S.best}.</p><button class="btn pri big" data-act="up">Back to practice</button></div>`};
+  const views = {tools: toolsHTML, home: homeHTML, welcome: welcomeHTML, placed: placedHTML, place: placeHTML, placeintro: placeIntroHTML, sess: sessHTML, ladder: ladderHTML, me: meHTML, teacher: teacherHTML, game: gameHTML, group: groupHTML, fc: fcMenuHTML, fcdeck: fcDeckHTML, fcstudy: fcStudyHTML, fcs: fcSessHTML, fcdone: fcDoneHTML, fcsheet: fcSheetHTML, speed: speedHTML, speeddone: speedDoneHTML, gameover: () => head('Time is up') + `<div class="card center"><div style="font-size:48px">🎯</div><h2>${V.n} solved</h2><p class="muted">Your best is ${S.best}.</p><button class="btn pri big" data-act="up">Back to practice</button></div>`};
   if (!S.name && V.view === 'home') V.view = 'welcome';
   const m = V.modal;
   app.innerHTML = (views[V.view] || homeHTML)() + (m ? `<div class="modal"><div class="card"><p><b>${esc(m.msg)}</b></p>${m.pin ? `<label class="f"><span>Teacher PIN</span><input type="password" id="mpin" inputmode="numeric" autocomplete="off"></label>` : ''}<div class="fb no">${esc(m.err)}</div><div class="row"><button class="btn pri" data-act="myes">${m.pin ? 'Confirm' : 'Yes'}</button><button class="btn" data-act="mno">Cancel</button></div></div></div>` : '');
   const a = $('#mpin') || $('#ans'); if (a) { a.focus(); try { a.setSelectionRange(a.value.length, a.value.length); } catch (e) {} }
-  keepHistory();
+  if (!TEACH) keepHistory();
 }
 const head = (t, back = true) => `<div class="top">${back ? '<button class="btn sm ghost" data-act="up" aria-label="Back">✕</button>' : ''}<h1 style="margin:0">${esc(t)}</h1></div>`;
 function welcomeHTML() {
@@ -4799,33 +4819,19 @@ function gameHTML() {
 // ---------- teacher ----------
 const chkTxt = d => !d ? 'not checked' : /^\d{4}-/.test(d) ? 'checked ' + nice(d) : 'checked ' + d;
 function teacherHTML() {
-  const lk = V.unlocked ? '' : ' 🔒', tabs = [['over', 'Overview'], ['levels', 'Levels'], ['log', 'Record'], ['sheets', 'Sheets' + lk], ['cards', 'Fact cards' + lk], ['class', 'Class' + lk], ['tools', 'Tools' + lk]], t = V.tab || 'over';
+  const lk = V.unlocked ? '' : ' 🔒', tabs = [['over', 'Overview'], ['levels', 'Levels'], ['log', 'Record'], ['cards', 'Fact cards' + lk], ['tools', 'Tools' + lk]], t = V.tab || 'over';
   let h = head('Progress: ' + S.name) + `<div class="tabs">${tabs.map(x => `<button class="${t === x[0] ? 'on' : ''}" data-act="ttab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   if (t === 'over') h += `<div class="card"><label class="f"><span>Your name (the same on every page of the site)</span><input type="text" id="myname" maxlength="40" value="${esc(S.name)}"></label><p><button class="btn" data-act="myname">Save name</button></p></div>` + overviewHTML(snap()) + `<p class="row"><button class="btn" data-act="celebrate">Mark trophies as celebrated</button><button class="btn" data-act="setexp">Set expected levels to where they are now</button></p><p class="muted small">⭐ trophies are given for securing levels beyond the expected level, so resetting expected every few weeks keeps them meaningful.</p>
     <p class="muted small">Last backup of this device: ${S.lastBackup ? nice(S.lastBackup) : 'never'} (Tools tab).</p>
     <h3>Fact check sheets</h3><p class="muted small">A paper check of the fact cards on this device, to print here or send to the teacher as a link. No PIN needed.</p><p><button class="btn" data-act="fcsheet">Fact check sheets</button></p>
-    <h3>Progress code</h3><p class="muted small">A snapshot of this screen that the student can send you. Paste it into the Class tab on your own device.</p><textarea readonly id="code">${esc(enc(snap()))}</textarea><p><button class="btn" data-act="copy" data-el="code">Copy code</button></p>`;
+    <h3>Progress code</h3><p class="muted small">A snapshot of this screen that the student can send you. In Teacher tools, paste it into For my classes.</p><textarea readonly id="code">${esc(enc(snap()))}</textarea><p><button class="btn" data-act="copy" data-el="code">Copy code</button></p>`;
   if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + liveTracks().map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st !== 'W' ? `<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button>` : ''}</div><table>${L[st].map(k => {
     const s = status(k), r = S.skills[k.id], tm = r?.times?.length ? r.times.map(x => (x.med / 1000).toFixed(1)).join(', ') + ' s' : '';
     return `<tr><td>${k.easy ? '·' : lvNum(k)}${k.id === S.exp[st] ? ' <span title="expected level">◆</span>' : ''}</td><td><b>${esc(k.name)}</b> <span class="muted small">${k.id}</span><br><span class="chip ${s}">${STLAB[s]}</span> <span class="muted small">${r?.rounds ? `${r.rounds} round${r.rounds > 1 ? 's' : ''}, last ${Math.round(r.last.acc * 100)}% (${esc(r.last.rate)})` : ''}${r?.auto ? ` · automatic ${r.auto.f}/${r.auto.n}, average ${secsTxt(r.auto.avg)}` : ''}${tm ? ` · typed: ${tm}` : ''}${r?.quizSecured ? ` · secured by quick quiz ${nice(r.quizSecured)}` : ''}${r?.place ? ` · level check: ${esc(r.place)}` : ''}</span></td><td>${k.easy ? '<span class="muted small">Mixed into later levels</span>' : `<button class="btn sm" data-act="tstart" data-id="${k.id}">Start here</button> <button class="btn sm" data-act="tsec" data-id="${k.id}">Secure</button> <button class="btn sm" data-act="tsup" data-id="${k.id}">Needs support</button> <button class="btn sm ghost" data-act="texp" data-id="${k.id}">Expected ◆</button>`}</td></tr>`; }).join('')}</table>`).join('');
   if (t === 'log') h += S.log.length || extLog().length ? `<table><tr><th>Day</th><th>Skill</th><th>Score</th><th>Felt</th><th>Time</th><th></th></tr>${S.log.concat(extLog()).sort((a, b) => (a.t || 0) - (b.t || 0)).reverse().slice(0, 60).map(l => `<tr><td>${nice(l.d)}${l.t ? `<br><span class="muted small">${new Date(l.t).toTimeString().slice(0, 5)}</span>` : ''}</td><td>${esc(l.nm || BY[l.id]?.name || l.id)}${l.speed ? ' ⚡ speed round' : ''}${l.quiz ? ' 📝 quick quiz' : ''}</td><td>${l.ext ? `<b>${esc(l.res)}</b>` : `${l.sc}/${l.n}`}${l.nobook ? `<br><b class="small">📓 book not done (${l.bn || '?'} questions)</b>` : ''}${l.back ? `<br><span class="muted small">back to the questions ${l.back === 1 ? 'once' : l.back + ' times'}</span>` : ''}${l.au ? `<br><span class="muted small">${l.au} automatic</span>` : ''}</td><td>${esc(l.ext ? (l.note ? '“' + l.note + '”' : '') : l.rate)}${extSub(l) ? `<br><span class="muted small">${esc(extSub(l))}</span>` : ''}</td><td>${l.cap ? '45 min+' : l.secs != null ? mmss(l.secs) : l.ext ? '' : (l.mins || 0) + ' min'}${l.tmed ? `<br><span class="muted small">typed ${secsTxt(l.tmed)} each</span>` : ''}${l.bsec ? `<br><span class="muted small">book ${mmss(l.bsec)}</span>` : ''}${l.gq ? `<br><span class="muted small">graphs ${l.gq.ok}/${l.gq.n} right${l.gq.felt ? ', ' + esc(l.gq.felt.split(' ').map(f => GFELT[f]).join(' and ').toLowerCase()) : ''}${l.gq.fail.length ? '; missed: ' + esc(l.gq.fail.join(', ')) : ''}${l.gq.gsec ? '; ' + mmss(l.gq.gsec) + ' each' : ''}</span>` : ''}</td><td>${l.pass ? '<span class="chip secure">pass</span>' : ''}${l.above ? ' <span class="chip">above level</span>' : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No rounds yet.</p>';
-  if (t === 'sheets') h += sheetsHTML();
   if (t === 'cards') h += fcTeacherHTML();
-  if (t === 'class') {
-    const cs = Object.values(S.cls).sort((a, b) => a.n.localeCompare(b.n));
-    h += `<p class="muted small">For your own device. Nothing is sent anywhere.</p>
-    <div class="card"><b>Add a progress code</b><p class="muted small">The full picture. The student copies it from ⚙ on their device and sends it to you.</p><textarea id="cin" placeholder="MP2:..."></textarea><p><button class="btn pri" data-act="cadd">Add progress code</button></p></div>
-    <div class="card"><b>Or add a fluency code</b><p class="muted small">Quicker: the student reads out the short code on their 🏆 screen. It gives the number facts levels only, enough to print the right sheet.</p><div class="row"><input type="text" id="fcn" placeholder="Name" style="flex:1;min-width:120px"><input type="text" id="fcc" placeholder="A5 S4 X3 M6 D2" style="flex:2;min-width:160px" autocapitalize="characters"></div><p><button class="btn" data-act="fcadd">Add fluency code</button></p></div>
-    <div class="fb no">${esc(V.err || '')}</div>
-    ${cs.length ? `<table><tr><th>Student</th><th>Updated</th><th>7 days</th><th>28 days</th>${shownGroups().map(g => `<th>${g.short}</th>`).join('')}<th>New 🏆</th><th>Flags</th><th></th></tr>${cs.map(P => `<tr><td><b>${esc(P.n)}</b></td><td>${nice(P.d)}</td><td>${P.light ? '–' : Math.round(sumDays(P.days, 7, 0) / 60) + ' min'}</td><td>${P.light ? '–' : Math.round(sumDays(P.days, 28, 0) / 60) + ' min'}</td>${shownGroups().map(g => `<td>${P.light && g.id !== 'K' ? '–' : `${gGot(g, P)}/${gTot(g)}`}</td>`).join('')}<td>${P.tr.filter(x => !P.cel || x[0] > P.cel).length}</td><td>${P.fl.length}</td><td><button class="btn sm" data-act="cview" data-n="${esc(P.n)}">View</button> <button class="btn sm" data-act="csheet" data-n="${esc(P.n)}">Sheet</button> <button class="btn sm ghost danger" data-act="cdel" data-n="${esc(P.n)}">✕</button></td></tr>`).join('')}</table>` : ''}
-    ${V.cv && S.cls[V.cv] ? `<div class="card"><div class="row"><h2 style="margin:0">${esc(V.cv)}</h2><span class="sp"></span><button class="btn sm" data-act="cprint">Print report</button></div>${overviewHTML(S.cls[V.cv])}</div>` : ''}`;
-  }
   if (t === 'tools') {
-    const lv = V.plv || 3, pk = packs();
     h += `<div class="card"><b>Backup</b><p class="muted small">Progress lives only in this browser. A backup file keeps it safe if the iPad is reset or Safari's website data is cleared. Last backup: ${S.lastBackup ? nice(S.lastBackup) : 'never'}.</p><div class="row"><button class="btn" data-act="backup">Download a backup</button><label class="btn">Restore from a backup<input type="file" id="rfile" accept=".json,application/json" style="display:none"></label></div><div class="fb ${V.bok ? 'ok' : 'no'}">${esc(V.berr || '')}</div></div>
-    <div class="card"><b>More word problems</b><p class="muted small">${pk.length} extra problem${pk.length === 1 ? '' : 's'} loaded (${S.packs.length} saved on this device, the rest from packs.js). Copy the prompt into any AI assistant, then paste its answer below. The prompt includes a log of what students have already seen so it does not repeat.</p>
-    <div class="row"><label>Level <select id="plv" style="width:auto">${[1, 2, 3, 4, 5, 6].map(i => `<option ${i === lv ? 'selected' : ''}>${i}</option>`).join('')}</select></label><button class="btn" data-act="copy" data-el="prompt">Copy prompt</button></div><textarea readonly id="prompt">${esc(llmPrompt(lv))}</textarea>
-    <label class="f"><span>Paste the JSON it gives you</span><textarea id="pin_"></textarea></label><div class="fb ${V.pok ? 'ok' : 'no'}">${esc(V.err || '')}</div><div class="row"><button class="btn pri" data-act="padd">Add to this device</button><button class="btn" data-act="copy" data-el="pfile">Copy packs.js for all students</button><button class="btn ghost danger sm" data-act="pclear">Clear saved problems</button></div><textarea readonly id="pfile" style="display:none">${esc('window.MP_PACKS = ' + JSON.stringify(pk, null, 1) + ';')}</textarea></div>
     <div class="card"><b>Settings</b><label class="f"><span>Student name</span><input type="text" id="sname" value="${esc(S.name)}"></label><label class="f"><span>Teacher PIN</span><input type="text" id="spin" value="${esc(S.pin)}" inputmode="numeric"></label>
     <p><label><input type="checkbox" id="sg" ${S.set.games ? 'checked' : ''}> Target game: after a round, when working "At home"</label></p><p style="margin-left:24px"><label><input type="checkbox" id="scg" ${classGameToday() ? 'checked' : ''}> Also "In class" today only (turns itself off tomorrow)</label></p><p><label><input type="checkbox" id="sgl" ${S.set.gamesLink ? 'checked' : ''}> Show the Maths Games link on the home screen (the race and the guessing games)</label></p><p><label><input type="checkbox" id="sl" ${S.set.links ? 'checked' : ''}> Show stretch links at the top levels</label></p>
     <div class="row"><button class="btn pri" data-act="ssave">Save settings</button><button class="btn" data-act="place">Redo the Fluency challenge</button><button class="btn danger" data-act="wipe">Erase this student's data</button></div></div>`;
@@ -4854,7 +4860,35 @@ Log of problems these students have already seen:
 ${seen.map(s => '- ' + s).join('\n')}`;
 }
 
-// ---------- worksheets (teacher Sheets tab) ----------
+// ---------- the teacher view: Teacher tools > For my classes (ID-13, 22 Dec 2026) ----------
+/* Opened by address: practice/?teacher (teacher-tools/ links to it; no student page does). One copy of the code: the class list,
+   practice sheets, fact check sheets and the word problem prompt live here because they need this page's levels and question
+   makers. It shows nothing of the student on this device, needs no name and no PIN (it changes only this browser), and saves
+   only the class list and the extra word problems (see save()). The tab is kept on the address: ?teacher#facts. */
+const TTABS = [['list', 'Class list'], ['sheets', 'Practice sheets'], ['facts', 'Fact check sheets'], ['words', 'Word problem prompt']];
+function toolsHTML() {
+  const t = V.tab;
+  return `<a class="homelink" href="../teacher-tools/">← Teacher tools</a><h1>For my classes</h1><p class="muted small">Kept in this browser only. Nothing is sent anywhere.</p>
+  <div class="tabs">${TTABS.map(x => `<button class="${t === x[0] ? 'on' : ''}" ${t === x[0] ? 'aria-current="page"' : ''} data-act="tool" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>${storageOK ? '' : '<p class="fb warn">This browser is not saving, so the class list will be lost when you close this page.</p>'}` +
+    ({list: classHTML, sheets: sheetsHTML, facts: factsHTML, words: wordsHTML}[t])();
+}
+function toolTab(t) { V.tab = t; V.err = ''; try { history.replaceState(null, '', location.pathname + location.search + '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
+function classHTML() {
+  const cs = Object.values(S.cls).sort((a, b) => a.n.localeCompare(b.n));
+  return `<div class="card"><b>Add a progress code</b><p class="muted small">The full picture. The student copies it from ⚙ on their device and sends it to you.</p><textarea id="cin" aria-label="Progress code" placeholder="MP2:..."></textarea><p><button class="btn pri" data-act="cadd">Add progress code</button></p></div>
+  <div class="card"><b>Or add a fluency code</b><p class="muted small">Quicker: the student reads out the short code on their 🏆 screen. It gives the number facts levels only, enough to print the right sheet.</p><div class="row"><input type="text" id="fcn" placeholder="Name" style="flex:1;min-width:120px"><input type="text" id="fcc" placeholder="A5 S4 X3 M6 D2" style="flex:2;min-width:160px" autocapitalize="characters"></div><p><button class="btn" data-act="fcadd">Add fluency code</button></p></div>
+  <div class="fb no">${esc(V.err || '')}</div>
+  ${cs.length ? `<div class="tw"><table class="clist"><tr><th>Student</th><th>Updated</th><th>7 days</th><th>28 days</th>${shownGroups().map(g => `<th>${g.short}</th>`).join('')}<th>New 🏆</th><th>Flags</th></tr>${cs.map(P => `<tr><td><b>${esc(P.n)}</b></td><td>${nice(P.d)}</td><td>${P.light ? '–' : Math.round(sumDays(P.days, 7, 0) / 60) + ' min'}</td><td>${P.light ? '–' : Math.round(sumDays(P.days, 28, 0) / 60) + ' min'}</td>${shownGroups().map(g => `<td>${P.light && g.id !== 'K' ? '–' : `${gGot(g, P)}/${gTot(g)}`}</td>`).join('')}<td>${P.tr.filter(x => !P.cel || x[0] > P.cel).length}</td><td>${P.fl.length}</td></tr><tr class="ca"><td colspan="${7 + shownGroups().length}"><div><button class="btn sm" data-act="cview" data-n="${esc(P.n)}">View</button> <button class="btn sm" data-act="csheet" data-n="${esc(P.n)}">Practice sheet</button> <button class="btn sm" data-act="cfact" data-n="${esc(P.n)}">Fact check</button> <button class="btn sm ghost danger" data-act="cdel" data-n="${esc(P.n)}" aria-label="Remove ${esc(P.n)}">✕ Remove</button></div></td></tr>`).join('')}</table></div>` : '<p class="muted">No one on the class list yet.</p>'}
+  ${V.cv && S.cls[V.cv] ? `<div class="card" id="cvcard"><div class="row"><h2 style="margin:0">${esc(V.cv)}</h2><span class="sp"></span><button class="btn sm" data-act="cprint">Print report</button></div>${overviewHTML(S.cls[V.cv])}</div>` : ''}`;
+}
+function wordsHTML() {
+  const lv = V.plv || 3, pk = packs();
+  return `<div class="card"><b>More word problems</b><p class="muted small">${pk.length} extra problem${pk.length === 1 ? '' : 's'} loaded (${S.packs.length} saved on this device, the rest from packs.js). Copy the prompt into any AI assistant, then paste its answer below. The prompt includes a log of what students have already seen so it does not repeat.</p>
+    <div class="row"><label>Level <select id="plv" style="width:auto">${[1, 2, 3, 4, 5, 6].map(i => `<option ${i === lv ? 'selected' : ''}>${i}</option>`).join('')}</select></label><button class="btn" data-act="copy" data-el="prompt">Copy prompt</button></div><textarea readonly id="prompt">${esc(llmPrompt(lv))}</textarea>
+    <label class="f"><span>Paste the JSON it gives you</span><textarea id="pin_"></textarea></label><div class="fb ${V.pok ? 'ok' : 'no'}">${esc(V.err || '')}</div><div class="row"><button class="btn pri" data-act="padd">Add to this device</button><button class="btn" data-act="copy" data-el="pfile">Copy packs.js for all students</button><button class="btn ghost danger sm" data-act="pclear">Clear saved problems</button></div><textarea readonly id="pfile" style="display:none">${esc('window.MP_PACKS = ' + JSON.stringify(pk, null, 1) + ';')}</textarea></div>`;
+}
+
+// ---------- worksheets (Teacher tools > For my classes > Practice sheets) ----------
 /* One A4 page for the book-work half of practice, plus an answer page. Three kinds:
    - Level practice: the level's questions, mixed with earlier families for number facts, the way a round in the app works.
    - Mixed known: the levels before the chosen one in that area, recent ones more often (retrieval of what is known).
@@ -4928,14 +4962,16 @@ function makeSheet(k, type, who) {
   const ansPage = `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>Answers: ${esc(title)}</h2><div class="sub">${sub}${who ? ' · ' + esc(who) : ''}</div></div></div><div class="ans">${ans.slice(0, kept).map(([i, x, kn]) => `<span><b>${i}.</b> ${kn ? kn.map(ansHTML).join(', ') + ' → ' : ''}${ansHTML(x)}${x.fig?.far ? ' (diagram far from true size)' : ''}</span>`).join('')}</div></div>`;
   return {page: out, ans: ansPage, n: kept, title};
 }
+const clsNames = () => Object.keys(S.cls).sort((a, b) => a.localeCompare(b));
 function sheetSrc() {
-  const src = V.shSrc || 'me', P = src.startsWith('cls:') ? S.cls[src.slice(4)] || null : null;
-  return {src, P, who: src === 'me' ? S.name : P ? P.n : ''};
+  // a student on the class list (the one last looked at, or the first), or 'pick': a level by hand. Never this device's own levels.
+  const n = V.shSrc ? V.shSrc.slice(4) : S.cls[V.cv] ? V.cv : clsNames()[0], P = V.shSrc !== 'pick' && S.cls[n] || null;
+  return {src: P ? 'cls:' + n : 'pick', P, who: P ? P.n : ''};
 }
 function sheetLevel() {
-  const {src, P} = sheetSrc(), tracks = liveTracks().filter(t => t !== 'W' && (!P?.light || FC_ORDER.includes(t)));
-  const nextUp = t => { const i = src === 'pick' ? 0 : posOf(t, src === 'me' ? null : P); let k = L[t][Math.min(i, L[t].length - 1)]; while (k.easy && L[t][k.idx + 1]) k = L[t][k.idx + 1]; return k; };
-  const t = tracks.includes(V.shT) ? V.shT : (FC_ORDER.find(x => posOf(x, src === 'me' ? null : P) < L[x].length) || 'M');
+  const {P} = sheetSrc(), tracks = liveTracks().filter(t => t !== 'W' && (!P?.light || FC_ORDER.includes(t)));
+  const nextUp = t => { const i = P ? posOf(t, P) : 0; let k = L[t][Math.min(i, L[t].length - 1)]; while (k.easy && L[t][k.idx + 1]) k = L[t][k.idx + 1]; return k; };
+  const t = tracks.includes(V.shT) ? V.shT : (P ? FC_ORDER.find(x => posOf(x, P) < L[x].length) || 'M' : 'A');
   const k = BY[V.shK] && BY[V.shK].st === t && !BY[V.shK].easy ? BY[V.shK] : nextUp(t);
   const type = V.shType === 'bridge' && !BRIDGES[k.id] ? 'level' : V.shType === 'known' && !L[t].slice(0, k.idx).length ? 'level' : V.shType || 'level';
   return {tracks, t, k, type, nextUp};
@@ -4943,9 +4979,8 @@ function sheetLevel() {
 function sheetsHTML() {
   const {src, who} = sheetSrc(), {tracks, t, k, type, nextUp} = sheetLevel(), nu = nextUp(t);
   const help = {level: `Questions on ${esc(k.name)}${isFacts(k) && k.olds?.length ? ', mixed with facts from earlier levels' : ''}.`, known: `Questions from the levels before ${esc(k.name)} in ${esc(STR[t].name.toLowerCase())}, recent ones more often: keeping known facts fresh.`, bridge: BRIDGES[k.id] ? `Starts from ${esc(BRIDGES[k.id].from)}, puts each known fact in a box next to the new one, then the new facts, then a mixed section.` : ''};
-  return `<div class="card"><b>Fact check (weekly, from fact cards)</b><p class="muted small">For a student on fact cards: open the fact check link they send you (they make it in Learn with fact cards, or ⚙ Overview). For this device's own cards: <button class="btn sm" data-act="fcsheet">Fact check sheets</button></p></div>
-  <p class="muted small">One A4 page for the book-work half of practice, with an answer page. The student writes the time they start and finish, marks it, then takes the level's <b>quick quiz</b> in the app to secure it. You can still move them on yourself in the Levels tab.</p>
-  <div class="card"><label class="f"><span>Student</span><select id="shsrc"><option value="me" ${src === 'me' ? 'selected' : ''}>This device: ${esc(S.name)}</option>${Object.keys(S.cls).sort().map(n => `<option value="cls:${esc(n)}" ${src === 'cls:' + n ? 'selected' : ''}>Class list: ${esc(n)}${S.cls[n].light ? ' (fluency code)' : ''}</option>`).join('')}<option value="pick" ${src === 'pick' ? 'selected' : ''}>No student: choose a level by hand</option></select></label>
+  return `<p class="muted small">One A4 page for the book-work half of practice, with an answer page. The student writes the time they start and finish, marks it, then takes the level's <b>quick quiz</b> in the app to secure it. You can still move them on yourself: ⚙ Levels on their device.</p>
+  <div class="card"><label class="f"><span>Student</span><select id="shsrc">${clsNames().map(n => `<option value="cls:${esc(n)}" ${src === 'cls:' + n ? 'selected' : ''}>Class list: ${esc(n)}${S.cls[n].light ? ' (fluency code)' : ''}</option>`).join('')}<option value="pick" ${src === 'pick' ? 'selected' : ''}>No student: choose a level by hand</option></select></label>
   <div class="row"><label class="f" style="flex:1;min-width:160px"><span>Area</span><select id="sht">${tracks.map(x => `<option value="${x}" ${x === t ? 'selected' : ''}>${esc(STR[x].name)}</option>`).join('')}</select></label>
   <label class="f" style="flex:2;min-width:200px"><span>Level</span><select id="shk">${real(t).map(x => `<option value="${x.id}" ${x === k ? 'selected' : ''}>${lvNum(x)}. ${esc(x.name)}${src !== 'pick' && x === nu ? ' (next up)' : ''}</option>`).join('')}</select></label></div>
   <label class="f"><span>Sheet</span><select id="shtype"><option value="level" ${type === 'level' ? 'selected' : ''}>Level practice</option><option value="known" ${type === 'known' ? 'selected' : ''} ${k.idx ? '' : 'disabled'}>Mixed known</option><option value="bridge" ${type === 'bridge' ? 'selected' : ''} ${BRIDGES[k.id] ? '' : 'disabled'}>Bridge${BRIDGES[k.id] ? '' : ' (not for this level)'}</option></select></label>
@@ -4988,6 +5023,7 @@ const fcsFam = lv => { const k = BY[lv]; return k ? k.name.replace(/^(Addition|S
 const fcsFams = fs => [...new Set(fs.sort((x, y) => levelIdx(x) - levelIdx(y)).map(f => f.lv))].map(fcsFam).join(', ');
 // Which set a sheet starts on: the most on the pile, then the set the student is working through.
 function fcsDefault(m) {
+  if (m.lv) { const t = FC_ORDER.find(x => m.st[FC_OF_TRACK[x]].includes(2)); return t ? FC_OF_TRACK[t] : 'M'; }      // from levels: the first set they are still learning
   const ds = Object.keys(FCD), pile = d => m.st[d].filter(x => x === 2).length, best = ds.slice().sort((a, b) => pile(b) - pile(a))[0];
   if (pile(best)) return best;
   const t = FC_ORDER.find(x => !m.code.split(' ').includes(x + '*'));
@@ -5033,18 +5069,66 @@ function fcsSheet(d, m, i, n) {
 }
 // One answer page for all the sheets made together.
 const fcsAnswers = sh => `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>Answers: fact check, ${esc(FCD[V.d].name)}</h2><div class="sub">${esc(sh[0].sub)}</div></div></div>${sh.map(x => x.ans).join('')}</div>`;
+/* Two more ways in, from Teacher tools (ID-13, 22 Dec 2026): a student on the class list, or a set and level by hand. Both make the
+   same {d, code, st} as fcsRead, worked out from levels (lv: true): facts in finished levels are known, the facts of the level they
+   are on are the ones being learned, and the rest are not reached, so fcsParts takes its two ★ from the next family. Levels can't
+   say which facts are on a student's pile: only their link can. */
+function fcsFromP(P) {
+  const at = t => { let i = posOf(t, P); while (L[t][i]?.easy) i++; return i; };      // easy levels are mixed into later ones, so no one is "on" one
+  const st = {}; for (const d of Object.keys(FCD)) st[d] = FCL[d].map(f => { const k = BY[f.lv], p = at(k.st); return k.easy || k.idx < p ? 1 : k.idx === p ? 2 : 0; });
+  return {d: P.d, code: P.fc || '', st, lv: true};
+}
+const fcsLevels = d => [...new Set(FCL[d].slice().sort((x, y) => levelIdx(x) - levelIdx(y)).map(f => f.lv))];      // a set's families, in order
+function fcsByHand(d, lv) {
+  const ls = fcsLevels(d), i = ls.indexOf(lv), st = {}; for (const x of Object.keys(FCD)) st[x] = FCL[x].map(f => x !== d ? 0 : ls.indexOf(f.lv) < i ? 1 : f.lv === lv ? 2 : 0);
+  return {d: today(), code: '', st, lv: true};
+}
+// The link out of whatever was pasted: the link alone, a message around it, or Outlook's wrapped version of it.
+function fcsPaste(txt) {
+  let t = String(txt); for (let i = 0; i < 2 && !/#fc=/.test(t) && /fc(=|%3D|%253D)/i.test(t); i++) try { t = decodeURIComponent(t); } catch (e) { break; }
+  const m = t.match(/fc=(v1(?:~|%7E)[\w~%.*-]+)/i); return m ? fcsRead(m[1].replace(/[.~]+$/, '')) : null;
+}
+function factsHTML() {
+  const names = clsNames(), way = V.fway || (names.length ? 'cls' : 'link'), ways = [['link', "A student's link"], ['cls', 'Class list'], ['hand', 'By hand']];
+  let m = null, h = `<p class="muted small">A one-page check of one set of number facts, with an answer page. Do one in class and take one home.</p>
+  <div class="card"><div class="seg" role="group" aria-label="Who is it for">${ways.map(([w, n]) => `<button class="${w === way ? 'on' : ''}" aria-pressed="${w === way}" data-act="fway" data-w="${w}">${n}</button>`).join('')}</div>`;
+  if (way === 'link') {
+    m = V.lm || null;
+    h += `<label class="f"><span>Paste the fact check link the student sent you</span><textarea id="fcslk" style="min-height:70px" placeholder="https://…/practice/#fc=…"></textarea></label><button class="btn pri" data-act="fcslk">Open the link</button>${V.ferr ? `<div class="fb no">${esc(V.ferr)}</div>` : ''}
+    <p class="muted small">${m ? `<b>From a link made on ${nice(m.d)}.</b> It knows which facts were on their pile and which they had just learned.${m.code ? ` Fluency code: <b>${esc(m.code)}</b>.` : ''}` : 'The exact one: it knows which facts are on their pile and which they have just learned. Students make it in Learn with fact cards, or ⚙ Overview.'}</p>`;
+  } else if (way === 'cls') {
+    const n = S.cls[V.fwho] ? V.fwho : S.cls[V.cv] ? V.cv : names[0], P = S.cls[n]; if (P) m = fcsFromP(P);
+    h += P ? `<label class="f"><span>Student</span><select id="fcswho">${names.map(x => `<option value="${esc(x)}" ${x === n ? 'selected' : ''}>${esc(x)}${S.cls[x].light ? ' (fluency code)' : ''}</option>`).join('')}</select></label>
+    <p class="muted small">Worked out from their levels on ${nice(P.d)}: finished levels are known, the level they are on is what they're learning, and the next one is ★ new. <b>It can't see which facts are on their pile${P.fcp ? ` (${P.fcp} when the code was made)` : ''}</b>: for that, use their link.</p>`
+      : '<p>No one on the class list yet. Add a progress or fluency code in <b>Class list</b>, or choose <b>By hand</b>.</p>';
+  } else {
+    const d = V.fhd || 'M', ls = fcsLevels(d), lv = ls.includes(V.fhl) ? V.fhl : ls[0]; m = fcsByHand(d, lv); V.d = d;
+    h += `<div class="row"><label class="f" style="flex:1;min-width:150px"><span>Fact card set</span><select id="fchd">${Object.keys(FCD).map(x => `<option value="${x}" ${x === d ? 'selected' : ''}>${FCD[x].name}</option>`).join('')}</select></label>
+    <label class="f" style="flex:2;min-width:180px"><span>Level they are learning</span><select id="fchl">${ls.map((x, i) => `<option value="${x}" ${x === lv ? 'selected' : ''}>${i + 1}. ${esc(fcsFam(x))}</option>`).join('')}</select></label></div>
+    <p class="muted small">The levels before it count as known, and the next one is ★ new.</p>`;
+  }
+  h += '</div>'; V.m = m; if (!m) return h;
+  if (!V.d || !FCD[V.d]) V.d = fcsDefault(m);
+  return h + fcsForm(way !== 'hand') + fcsPrev();
+}
 function fcsOpen(m, d) { V = {view: 'fcsheet', m: m || fcsMine(), d: null, n: V.fcsN || 1, sheets: null, back: V.view === 'fcsheet' ? V.back : {view: V.view, d: V.d, tab: V.tab, unlocked: V.unlocked, back: V.back}}; V.d = d && FCD[d] ? d : fcsDefault(V.m); render(); window.scrollTo(0, 0); }
 function fcsMake() { V.sheets = Array.from({length: V.n}, (_, i) => fcsSheet(V.d, V.m, i + 1, V.n)); render(); }
 function fcSheetHTML() {
-  const m = V.m, d = V.d, sets = Object.keys(FCD).filter(x => m.st[x].some(y => y) || x === d), c = s => m.st[s].filter(y => y === 2).length;
+  const m = V.m;
   let h = head('Fact check sheets') + (m.link ? `<div class="card"><b>From a link made on ${nice(m.d)}</b><p class="muted small">This shows that student's fact cards as they were then. Nothing on this device is read or changed.${m.code ? ` Fluency code: <b>${esc(m.code)}</b>.` : ''}</p></div>` : '') +
-    `<p class="muted small">A one-page check of ${m.link ? 'the' : 'your'} fact cards, with an answer page. Do one in class and take one home. Facts on the pile come up most, then ones just learned, then facts already known, and two new ★ ones.</p>
-    <div class="card"><div class="row"><label class="f" style="flex:2;min-width:180px"><span>Fact card set</span><select id="fcsd">${sets.map(x => `<option value="${x}" ${x === d ? 'selected' : ''}>${FCD[x].name}${c(x) ? ` (${c(x)} on the pile)` : ''}</option>`).join('')}</select></label>
+    `<p class="muted small">A one-page check of ${m.link ? 'the' : 'your'} fact cards, with an answer page. Do one in class and take one home. Facts on the pile come up most, then ones just learned, then facts already known, and two new ★ ones.</p>` + fcsForm(true);
+  if (!m.link) h += `<div class="card"><b>Send it to your teacher</b><p class="muted small">This link opens the same fact check on your teacher's device, ready to print. It holds your fact cards as they are today, and no name.</p><textarea readonly id="fcslink" style="min-height:60px">${esc(fcsLink(m))}</textarea><div class="row">${navigator.share ? '<button class="btn" data-act="fcsshare">Share the link</button>' : ''}<button class="btn" data-act="copy" data-el="fcslink">Copy the link</button></div></div>`;
+  return h + fcsPrev();
+}
+// The set and how many to print, then the sheets: shared by the student's screen and Teacher tools.
+function fcsForm(pickSet) {
+  const m = V.m, d = V.d, sets = Object.keys(FCD).filter(x => m.st[x].some(y => y) || x === d), c = s => m.st[s].filter(y => y === 2).length;
+  return `<div class="card"><div class="row">${pickSet ? `<label class="f" style="flex:2;min-width:180px"><span>Fact card set</span><select id="fcsd">${sets.map(x => `<option value="${x}" ${x === d ? 'selected' : ''}>${FCD[x].name}${c(x) ? ` (${c(x)} ${m.lv ? 'being learned' : 'on the pile'})` : ''}</option>`).join('')}</select></label>` : ''}
     <label class="f" style="flex:1;min-width:120px"><span>How many sheets</span><select id="fcsn">${[1, 2, 3].map(n => `<option ${V.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
     <div class="row"><button class="btn pri" data-act="fcsmake">${V.sheets ? 'New questions' : 'Make the sheets'}</button>${V.sheets ? '<button class="btn" data-act="fcsprint">Print sheets and answers</button>' : ''}</div></div>`;
-  if (!m.link) h += `<div class="card"><b>Send it to your teacher</b><p class="muted small">This link opens the same fact check on your teacher's device, ready to print. It holds your fact cards as they are today, and no name.</p><textarea readonly id="fcslink" style="min-height:60px">${esc(fcsLink(m))}</textarea><div class="row">${navigator.share ? '<button class="btn" data-act="fcsshare">Share the link</button>' : ''}<button class="btn" data-act="copy" data-el="fcslink">Copy the link</button></div></div>`;
-  if (V.sheets) h += `<p class="muted small">${V.sheets.map(s => s.n).join(' and ')} questions on one side${V.sheets.length > 1 ? ' each' : ''}. The answers for all of them print on one page after the sheets.</p>${V.sheets.map(s => `<div class="shprev">${s.page}</div>`).join('')}`;
-  return h;
+}
+function fcsPrev() {
+  return !V.sheets ? '' : `<p class="muted small">${V.sheets.map(s => s.n).join(' and ')} questions on one side${V.sheets.length > 1 ? ' each' : ''}. The answers for all of them print on one page after the sheets.</p>${V.sheets.map(s => `<div class="shprev">${s.page}</div>`).join('')}`;
 }
 
 // ---------- events ----------
@@ -5151,7 +5235,7 @@ document.addEventListener('click', e => {
     case 'gundo': if (V.g.hist.length) { V.g.t = V.g.hist.pop(); V.g.sel = null; V.g.op = null; V.g.msg = ''; render(); } break;
     case 'greset': V.g.t = V.g.orig.slice(); V.g.hist = []; V.g.sel = null; V.g.op = null; V.g.msg = ''; render(); break;
     case 'gskip': gNew(); render(); break;
-    case 'ttab': { const t = el.dataset.t; V.err = ''; if (['class', 'tools', 'sheets', 'cards'].includes(t) && !V.unlocked) guard('Teacher tools', () => { V.tab = t; }); else { V.tab = t; render(); } break; }
+    case 'ttab': { const t = el.dataset.t; V.err = ''; if (['tools', 'cards'].includes(t) && !V.unlocked) guard('This tab is for your teacher', () => { V.tab = t; }); else { V.tab = t; render(); } break; }
     case 'celebrate': guard('Mark all trophies so far as celebrated?', () => { S.celebrated = today(); }); break;
     case 'setexp': guard('Set the expected levels to where ' + S.name + ' is working now?', () => { for (const st in L) S.exp[st] = idAt(st, Math.min(pos(st), L[st].length - 1)); }); break;
     case 'tstart': guard(`Are you sure? This moves ${S.name} to start at "${k.name}".`, () => { setStart(k.st, k.idx); L[k.st].slice(0, k.idx).forEach(x => { const s = S.skills[x.id]; if (s) s.support = false; }); S.chk[k.st] = S.chk[k.st] || 'set by teacher'; syncMax(); }); break;
@@ -5167,8 +5251,12 @@ document.addEventListener('click', e => {
       Object.assign(P.pos, fp); P.d = today(); P.fc = FC_ORDER.filter(t => P.pos[t]).map(t => P.pos[t] === '#end' ? t + '*' : P.pos[t]).join(' ');
       S.cls[n] = P; V.err = ''; V.cv = n; save(); render(); break;
     }
-    case 'cview': V.cv = el.dataset.n; render(); break;
-    case 'csheet': Object.assign(V, {tab: 'sheets', shSrc: 'cls:' + el.dataset.n, shT: null, shK: null, sheet: null, sherr: ''}); render(); window.scrollTo(0, 0); break;
+    case 'cview': V.cv = el.dataset.n; render(); $('#cvcard')?.scrollIntoView({block: 'start'}); break;
+    case 'csheet': Object.assign(V, {shSrc: 'cls:' + el.dataset.n, shT: null, shK: null, sheet: null, sherr: ''}); toolTab('sheets'); break;
+    case 'cfact': Object.assign(V, {fway: 'cls', fwho: el.dataset.n, d: null, sheets: null}); toolTab('facts'); break;
+    case 'tool': toolTab(el.dataset.t); break;
+    case 'fway': Object.assign(V, {fway: el.dataset.w, d: null, sheets: null, ferr: ''}); render(); break;
+    case 'fcslk': { const m = fcsPaste($('#fcslk').value); Object.assign(V, {lm: m, d: null, sheets: null, ferr: m ? '' : 'That does not look like a fact check link. Copy the whole link again: it has #fc= in it.'}); render(); break; }
     case 'cdel': { const n = el.dataset.n; guard('Remove ' + n + ' from the class list?', () => { delete S.cls[n]; }); break; }
     case 'cprint': $('#print').innerHTML = `<div class="pg"><h2>Maths practice report: ${esc(V.cv)}</h2>${overviewHTML(S.cls[V.cv])}</div>`; setTimeout(() => window.print(), 60); break;
     case 'shmake': { const {k: sk_, type} = sheetLevel(), sh = makeSheet(sk_, type, sheetSrc().who); V.sheet = sh; V.sherr = sh ? '' : 'There are no earlier levels in this area to mix. Choose Level practice.'; render(); break; }
@@ -5187,6 +5275,9 @@ document.addEventListener('change', e => {
   else if (id === 'sht') { Object.assign(V, {shT: v, shK: null, sheet: null, sherr: ''}); render(); }
   else if (id === 'shk') { Object.assign(V, {shK: v, sheet: null, sherr: ''}); render(); }
   else if (id === 'fcsd') { Object.assign(V, {d: v, sheets: null}); render(); }
+  else if (id === 'fcswho') { Object.assign(V, {fwho: v, d: null, sheets: null}); render(); }
+  else if (id === 'fchd') { Object.assign(V, {fhd: v, fhl: null, sheets: null}); render(); }
+  else if (id === 'fchl') { Object.assign(V, {fhl: v, sheets: null}); render(); }
   else if (id === 'fcsn') { Object.assign(V, {n: +v || 1, sheets: null}); render(); }
   else if (id === 'shtype') { Object.assign(V, {shType: v, sheet: null, sherr: ''}); render(); }
   else if (id === 'rfile' && e.target.files[0]) restore(e.target.files[0]);
@@ -5202,9 +5293,15 @@ document.addEventListener('keydown', e => {
   else if (V.ask && V.ask.state !== 'open') { e.preventDefault(); if (!needsCheck(V.ask)) nextAsk(); }
   else if (V.view === 'welcome') $('[data-act=setname]')?.click();
 });
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
-if (/^#fc=/.test(location.hash)) { const m = fcsRead(location.hash); if (m) { V = {view: 'fcsheet', m, d: fcsDefault(m), n: 1, sheets: null, back: null}; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
+if (!TEACH) {      // the teacher view saves as each change is made
+  addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+}
+if (TEACH) {
+  const h = location.hash.slice(1), m = /^fc=/.test(h) ? fcsRead(h) : null;
+  document.title = 'For my classes · Teacher tools'; document.body.classList.add('teach');
+  V = {view: 'tools', tab: m ? 'facts' : TTABS.some(x => x[0] === h) ? h : 'list', n: 1, ...(m ? {fway: 'link', lm: m} : {})};
+} else if (/^#fc=/.test(location.hash)) { const m = fcsRead(location.hash); if (m) { V = {view: 'fcsheet', m, d: fcsDefault(m), n: 1, sheets: null, back: null}; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
 render();
 </script>
 </body>
