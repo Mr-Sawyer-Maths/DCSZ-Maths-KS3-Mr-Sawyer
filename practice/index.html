@@ -3552,8 +3552,9 @@ const lvNum = k => real(k.st).indexOf(k) + 1;
 const UNITS = ['£', '$', 'p', 'mm', 'cm', 'm', 'km', 'g', 'kg', 'ml', 'litres', 'seconds', 'minutes', 'hours', '%', '°C'];
 // The wrong units beside the right one come from the same kind, so picking one shows a real mix-up (Matt, 22 Dec 2026).
 const UNIT_KINDS = [['£', 'p'], ['$', 'p'], ['mm', 'cm', 'm', 'km'], ['g', 'kg'], ['ml', 'litres'], ['seconds', 'minutes', 'hours']];
-// Only the right unit and its own kind (MP-14, 22 Dec 2026): every wrong unit is a real mix-up. % and °C have no kind yet: they keep the old fill until Matt decides.
-function unitOpts(u) { const kin = (UNIT_KINDS.find(k => k.includes(u)) || []).filter(x => x !== u); if (kin.length) return UNITS.filter(x => x === u || kin.includes(x)); const rest = shuf(UNITS.filter(x => x !== u && !kin.includes(x) && !((u === '$' || u === '£') && ['£', '$'].includes(x)))), opts = [u, ...shuf(kin), ...rest].slice(0, 4); return UNITS.concat(UNITS.includes(u) ? [] : [u]).filter(x => opts.includes(x)); }
+// Only the right unit and its own kind (MP-14, 22 Dec 2026): every wrong unit is a real mix-up. A unit with no kind (%, °C) gets no units buttons:
+// students choose units only when there is a real choice (Matt, 22 Dec 2026).
+function unitOpts(u) { const kin = (UNIT_KINDS.find(k => k.includes(u)) || []).filter(x => x !== u); return kin.length ? UNITS.filter(x => x === u || kin.includes(x)) : null; }
 SK.forEach(s => { s.eg = s.st === 'W' ? '' : qText(s.gen()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
 
 // ---------- state ----------
@@ -3887,7 +3888,7 @@ const whyRight = A => { const pk = A.wsel.map(i => A.q.why.opts[i]).sort().join(
 const whyAsk = W => W.n > 1 ? `Which ${['', '', 'two', 'three'][W.n]} facts did you use?` : 'Which fact did you use?';
 function ask(Q, o) { V.ask = {q: Q, left: o.tries || 1, tries0: o.tries || 1, why: !!o.why && !o.quiet, wsel: [], wtry: false, wlock: false, wres: null, steps: !!o.steps, tick: !!o.tick, unsure: !!o.unsure, label: o.label || '', quiet: !!o.quiet, skip: !!o.skip, hint: o.hint || '', onDone: o.onDone, state: 'open', fb: '', cls: '', first: null, val: '', t0: Date.now(), ms: null, lim: o.timed ? autoLimit(Q) : 0, auto: false};
   const u = (Q.pre || Q.suf || '').trim();      // word problems with units: the student picks the unit separately from the number
-  if (o.steps && u) { V.ask.units = unitOpts(u); V.ask.cu = u; V.ask.unit = null; }
+  if (o.steps && u && unitOpts(u)) { V.ask.units = unitOpts(u); V.ask.cu = u; V.ask.unit = null; }
   if (Q.pick) V.ask.pk = null;      // a choice as well as a number (Yes or No, which shop): both are needed
 }
 function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked && !TEACH, fn, err: ''}; render(); }
