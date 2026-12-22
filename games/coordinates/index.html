@@ -8,9 +8,9 @@
 <style>
 :root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
 --n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
---pin:#1f6fb2;--out:#b4682a;
+--new:#c2570c;--pin:#1f6fb2;--out:#b4682a;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--ok:#5cc487;--warn:#e6b455;--bad:#ee8a73;--gold:#e2bd4f;--pin:#8cc4f2;--out:#e3a063}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--ok:#5cc487;--warn:#e6b455;--bad:#ee8a73;--gold:#e2bd4f;--new:#ff9d4d;--pin:#8cc4f2;--out:#e3a063}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
@@ -30,22 +30,24 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:600;background:var(--soft)}
 .ladder .rung{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .ladder .rung:first-of-type{border-top:0}.ladder .rung.lock{opacity:.6}
-.ask{font-size:19px;font-weight:600;text-align:center;margin:4px 0 2px;min-height:28px}
+.ask{font-size:19px;font-weight:600;text-align:center;max-width:520px;margin:4px auto 2px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
+.ask.chg{border-color:var(--new);background:var(--soft);background:color-mix(in srgb,var(--new) 13%,var(--panel))}
+.nw{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;background:var(--new);color:var(--panel);border-radius:6px;padding:0 7px;margin-right:3px;vertical-align:2px}
 .ask .pt{white-space:nowrap}
 .fb{min-height:24px;text-align:center;font-weight:600;margin:4px 0;font-size:15px}.fb.ok{color:var(--ok)}.fb.warn{color:var(--warn)}
 .board{text-align:center;margin:2px auto 0}.board.tight svg{max-height:min(44vh,520px)}
 .board svg{width:100%;max-width:520px;max-height:min(58vh,560px);height:auto;overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:crosshair}
 .board .gl{stroke:var(--line);stroke-width:1;fill:none}
 .board .ax{stroke:var(--ink);stroke-width:2.2;fill:none}.board .tk{stroke:var(--ink);stroke-width:1.6}
-.board text{fill:var(--ink);font-size:13px}.board .num{fill:var(--muted)}.board .axl{font-style:italic;font-weight:700;font-size:15px}
+.board text{fill:var(--ink);font-size:13px}.board .num{fill:var(--muted)}.board .num.lg{font-size:18px}.board .axl{font-style:italic;font-weight:700;font-size:15px}
 .board .dt{fill:var(--muted);opacity:.55}
 .board .pl{stroke:var(--accent);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .board .pl.faint{opacity:.3}
 .board .outl{stroke:var(--accent);stroke-width:3;fill:none;stroke-linejoin:round}
 .board .ul{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:6 4;fill:none;stroke-linecap:round}
 .board .pd{fill:var(--accent)}
-.board .tgt{fill:var(--pin);stroke:var(--panel);stroke-width:2}
-.board .tgr{fill:none;stroke:var(--pin);stroke-width:2;opacity:.6}
+.board .tgt{fill:var(--new);stroke:var(--panel);stroke-width:2}
+.board .tgr{fill:none;stroke:var(--new);stroke-width:2;opacity:.6}
 .board .gh{stroke:var(--muted);stroke-width:2.4;fill:none}
 .board .ghl{fill:var(--muted);font-size:12px;font-weight:600}
 .board .ring{fill:none;stroke:var(--warn);stroke-width:2.6}
@@ -54,6 +56,9 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .board .pin{fill:var(--accent);opacity:.28}.board .pout{fill:url(#hatch);opacity:.9}
 .board .plab{font-weight:700;font-size:14px;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .board .ans{fill:var(--pin)}.board .ansl{fill:var(--pin);font-weight:700;font-size:13px;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.board .eye{fill:var(--accent)}
+.board .tent{stroke:var(--new);stroke-width:2.4;fill:none}.board .tentd{fill:var(--new);stroke:var(--panel);stroke-width:1.5}
+.board .help{stroke:var(--muted);stroke-width:2.2;stroke-dasharray:3 6;stroke-linecap:round;fill:none}
 .board .mid{stroke:var(--pin);stroke-width:1.6;stroke-dasharray:4 4;fill:none}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:.85}}.board .tgr{animation:pulse 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.board .tgr{animation:none}}
@@ -80,7 +85,8 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 <main id="app"></main>
 <script>
 'use strict';
-/* Coordinate hunt (built 21 Dec 2026 by Claude in Duet, Matt's plan agreed the same day; live 21 Dec, card on the games list).
+/* Coordinate hunt (built 21 Dec 2026 by Claude in Duet, Matt's plan agreed the same day; live 21 Dec, card on the games list;
+   looked after by the Games chats from 22 Dec 2026).
    One picture game: coordinates come one at a time and each right tap joins the picture.
    Tiers, each a ladder of rounds (finishing a round opens the next):
    - Plot: tap each point; some points are shown and you type their coordinates. Grid lines go from a full grid to the
@@ -90,8 +96,12 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
    - Area: draw lines dot to dot, tap a piece to shade it and type its area, then type the total. Small, in-your-head numbers.
    - Blueprint: opens once a round of each of the other three is done. Plot a picture from coordinates and midpoints, then
      find the area of its outline.
-   Today's picture: one for everyone each day (seeded from the device's date), a Blueprint. One go counts; it is saved as
+   Today's picture: one for everyone each day (seeded from the device's date), a Blueprint; dayPic deals every picture once before any comes back. One go counts; it is saved as
    it is played, so leaving and coming back carries on.
+   Plotting: a tap puts a mark on the board and Check (or Enter) sends it, so a slip of the finger is never a guess; tapping again
+   moves it. With the full grid the mark snaps to the crossing; in the axes-only rounds it stays where it was tapped, so it gives
+   nothing away. Lines to help (full-grid rounds only: Matt, 22 Dec 2026) joins any two crossings; never marked.
+   Pictures are mirrored, sometimes turned (spec.turn) and sometimes double size (spec.big, full-grid rounds only, on a −8 to 8 board).
    Every go is timed: the time on the clock plus 5 seconds for each wrong try (10 for a wrong total).
    Saved data: mathsCoords.v1 (shape below). Records go in the Maths Games record (mathsGames.v1 → log) as
    coord-round (a round) and coord-day (today's picture), with sc (right first time), n (items) and fx (the marks).
@@ -149,7 +159,7 @@ const MARKW = ['Right first time', 'Second try', 'Third try', 'Shown'];
 
 // ---------- the pictures ----------
 /* Each picture is drawn in squares from (0, 0) to (w, h), y going up. strokes are joined dot to dot; a point already
-   plotted is joined without asking again. out: the stroke that is the picture's outline (its area is found in Blueprint
+   plotted is joined without asking again. A stroke of one point is an eye: plotted as a point, then drawn as a diamond. out: the stroke that is the picture's outline (its area is found in Blueprint
    and today's picture). Original drawings: no characters, logos or brands. */
 const PICS = [
   {id: 'rocket', nm: 'a rocket', em: '🚀', w: 6, h: 8, out: 0, strokes: [[[2, 1], [2, 6], [3, 8], [4, 6], [4, 1], [2, 1]], [[2, 3], [0, 0], [2, 1]], [[4, 3], [6, 0], [4, 1]]]},
@@ -158,7 +168,7 @@ const PICS = [
   {id: 'boat', nm: 'a sailing boat', em: '⛵', w: 8, h: 8, out: 0, strokes: [[[0, 2], [8, 2], [6, 0], [2, 0], [0, 2]], [[4, 2], [4, 8]], [[4, 8], [7, 3], [4, 3]]]},
   {id: 'arrow', nm: 'an arrow', em: '➡️', w: 8, h: 6, out: 0, strokes: [[[0, 2], [5, 2], [5, 0], [8, 3], [5, 6], [5, 4], [0, 4], [0, 2]]]},
   {id: 'tree', nm: 'a tree', em: '🌲', w: 6, h: 8, out: 0, strokes: [[[3, 8], [5, 5], [4, 5], [6, 2], [0, 2], [2, 5], [1, 5], [3, 8]], [[2, 2], [2, 0], [4, 0], [4, 2]]]},
-  {id: 'cat', nm: 'a cat', em: '🐱', w: 8, h: 8, out: 0, strokes: [[[1, 0], [0, 3], [0, 6], [1, 8], [3, 6], [5, 6], [7, 8], [8, 6], [8, 3], [7, 0], [1, 0]], [[3, 4]], [[5, 4]]]},
+  {id: 'cat', nm: 'a cat', em: '🐱', w: 8, h: 8, out: 0, strokes: [[[1, 0], [0, 3], [0, 6], [1, 8], [3, 6], [5, 6], [7, 8], [8, 6], [8, 3], [7, 0], [1, 0]], [[2, 4]], [[6, 4]]]},
   {id: 'crown', nm: 'a crown', em: '👑', w: 8, h: 6, out: 0, strokes: [[[0, 0], [0, 5], [2, 3], [4, 6], [6, 3], [8, 5], [8, 0], [0, 0]]]},
   {id: 'star', nm: 'a star', em: '⭐', w: 8, h: 8, out: 0, strokes: [[[4, 8], [5, 5], [8, 4], [5, 3], [4, 0], [3, 3], [0, 4], [3, 5], [4, 8]]]},
   {id: 'heart', nm: 'a heart', em: '❤️', w: 8, h: 7, out: 0, strokes: [[[4, 0], [0, 4], [0, 6], [1, 7], [3, 7], [4, 6], [5, 7], [7, 7], [8, 6], [8, 4], [4, 0]]]},
@@ -170,21 +180,22 @@ const picOf = id => PICS.find(p => p.id === id);
 /* A round's board: even: from −h to h squares each way (s units a square); off: the origin k squares from the low end,
    n squares across (sx, sy units a square, which can differ). grid: 'full' (all grid lines), or 'help' (the axes only;
    a miss brings in every second grid line, a second miss all of them, a third shows the point).
+   turn, big: how often the picture is turned a quarter, half or three-quarter turn, or drawn double size.
    mix: how often each kind of question comes up (weights): plot (tap it), read (type its coordinates), step (so many
    squares from the last point), halfg (halfway, the two ends drawn), half (halfway), end (the far end from one end and the middle). */
 const TIERS = [
   {id: 'plot', nm: 'Plot', em: '📍', say: 'Tap each point and watch the picture appear.', rounds: [
     {nm: 'Full grid', say: 'Every grid line drawn, −5 to 5.', b: {even: [5], s: [1]}, grid: 'full', mix: {plot: 1}},
-    {nm: 'Read and plot', say: 'Up to −8 to 8. Some points are shown: type where they are.', b: {even: [6, 7, 8], s: [1]}, grid: 'full', mix: {plot: 2, read: 1}},
-    {nm: 'Axes only', say: 'No grid lines. Miss, and some come in to help.', b: {even: [4, 5, 6], s: [1]}, grid: 'help', mix: {plot: 2, read: 1}},
-    {nm: 'Bigger steps', say: 'The axes go up in 2s, 5s or 10s.', b: {even: [4, 5], s: [2, 5, 10]}, grid: 'help', mix: {plot: 2, read: 1}},
-    {nm: 'Off to one side', say: 'The origin is near a corner, and each axis has its own steps.', b: {off: [0, 1, 2], n: [8, 9, 10], sx: [1, 2, 5], sy: [1, 2, 5, 10]}, grid: 'help', mix: {plot: 2, read: 1}}]},
+    {nm: 'Read and plot', say: 'Up to −8 to 8. Some points are shown: type where they are.', b: {even: [6, 7, 8], s: [1]}, grid: 'full', mix: {plot: 2, read: 1}, turn: .4, big: .35},
+    {nm: 'Axes only', say: 'No grid lines. Miss, and some come in to help.', b: {even: [4, 5, 6], s: [1]}, grid: 'help', mix: {plot: 2, read: 1}, turn: .4},
+    {nm: 'Bigger steps', say: 'The axes go up in 2s, 5s or 10s.', b: {even: [4, 5], s: [2, 5, 10]}, grid: 'help', mix: {plot: 2, read: 1}, turn: .4},
+    {nm: 'Off to one side', say: 'The origin is near a corner, and each axis has its own steps.', b: {off: [0, 1, 2], n: [8, 9, 10], sx: [1, 2, 5], sy: [1, 2, 5, 10]}, grid: 'help', mix: {plot: 2, read: 1}, turn: .4}]},
   {id: 'half', nm: 'Halfway', em: '↔️', say: 'Lengths and midpoints: find the next corner from points you know.', rounds: [
-    {nm: 'Steps', say: 'The next corner is so many squares from the last one. Watch the axes.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {step: 4, plot: 1}},
-    {nm: 'Halfway, ends shown', say: 'Halfway between two points that are drawn for you.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {halfg: 2, plot: 1}},
-    {nm: 'Halfway', say: 'Halfway between two points: work it out.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {half: 2, plot: 1}},
-    {nm: 'The other end', say: 'You know one end and the middle. Where is the other end?', b: {even: [6, 7], s: [1]}, grid: 'full', mix: {end: 2, plot: 1}},
-    {nm: 'Axes only', say: 'Steps, halfway and the other end, with no grid lines.', b: {even: [6, 7], s: [1]}, grid: 'help', mix: {step: 1, half: 1, end: 1, plot: 1}}]},
+    {nm: 'Steps', say: 'The next corner is so many squares from the last one. Watch the axes.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {step: 4, plot: 1}, turn: .4, big: .35},
+    {nm: 'Halfway, ends shown', say: 'Halfway between two points that are drawn for you.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {halfg: 2, plot: 1}, turn: .4, big: .35},
+    {nm: 'Halfway', say: 'Halfway between two points: work it out.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {half: 2, plot: 1}, turn: .4, big: .35},
+    {nm: 'The other end', say: 'You know one end and the middle. Where is the other end?', b: {even: [6, 7], s: [1]}, grid: 'full', mix: {end: 2, plot: 1}, turn: .4, big: .35},
+    {nm: 'Axes only', say: 'Steps, halfway and the other end, with no grid lines.', b: {even: [6, 7], s: [1]}, grid: 'help', mix: {step: 1, half: 1, end: 1, plot: 1}, turn: .4}]},
   {id: 'area', nm: 'Area', em: '🔺', say: 'Draw lines dot to dot to split a shape, shade the pieces, add them up.', rounds: [
     {nm: 'Rectangles and L shapes', say: 'Split an L shape into rectangles.', area: 'rect'},
     {nm: 'Right-angled triangles', say: 'A right-angled triangle is half a rectangle.', area: 'rtri'},
@@ -192,10 +203,10 @@ const TIERS = [
     {nm: 'Tilted squares', say: 'Draw a box round it, then take away the corner triangles.', area: 'tsq'},
     {nm: 'Any triangle', say: 'A box round it, take away the triangles outside.', area: 'atri'}]},
   {id: 'bp', nm: 'Blueprint', em: '📐', say: 'Everything at once: plot a picture from coordinates and midpoints, then find its area.', rounds: [
-    {nm: 'Full grid', say: 'Points and midpoints, then the area of the outline.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {plot: 2, half: 1}, bp: true},
-    {nm: 'Axes only', say: 'No grid lines while you plot.', b: {even: [5, 6], s: [1]}, grid: 'help', mix: {plot: 2, half: 1, end: 1}, bp: true},
-    {nm: 'The lot', say: 'Read, plot, steps, halfway and the other end, off to one side.', b: {off: [1, 2], n: [10], sx: [1], sy: [1]}, grid: 'help', mix: {plot: 2, read: 1, step: 1, half: 1, end: 1}, bp: true}]}];
-const DAY = {nm: "Today's picture", b: {even: [5, 6], s: [1]}, grid: 'help', mix: {plot: 2, read: 1, step: 1, half: 1, end: 1}, bp: true};
+    {nm: 'Full grid', say: 'Points and midpoints, then the area of the outline.', b: {even: [5, 6], s: [1]}, grid: 'full', mix: {plot: 2, half: 1}, bp: true, turn: .4},
+    {nm: 'Axes only', say: 'No grid lines while you plot.', b: {even: [5, 6], s: [1]}, grid: 'help', mix: {plot: 2, half: 1, end: 1}, bp: true, turn: .4},
+    {nm: 'The lot', say: 'Read, plot, steps, halfway and the other end, off to one side.', b: {off: [1, 2], n: [10], sx: [1], sy: [1]}, grid: 'help', mix: {plot: 2, read: 1, step: 1, half: 1, end: 1}, bp: true, turn: .4}]}];
+const DAY = {nm: "Today's picture", b: {even: [5, 6], s: [1]}, grid: 'help', mix: {plot: 2, read: 1, step: 1, half: 1, end: 1}, bp: true, turn: .4};
 const tierOf = id => TIERS.find(t => t.id === id);
 const rKey = (t, r) => t + (r + 1);
 // ?all in the address opens every round (for trying it out)
@@ -210,13 +221,18 @@ function makeBoard(b, rng, w, h, margin) {
   // ox0, oy0: the origin's place in squares from the left and the bottom
   return {nx, ny, oi: ox0, oj: oy0, sx, sy};
 }
+// a picture's size once it is double size (k) and turned (turn quarter turns anticlockwise)
+const picBox = (pic, k, turn) => turn % 2 ? [pic.h * k, pic.w * k] : [pic.w * k, pic.h * k];
 // a picture placed on a board: square (i, j) of the board for each picture point, spanning the origin where it can
-function place(pic, B, rng, margin) {
-  const flip = rng.f() < .5, span = (n, w, o) => { const lo = Math.max(margin, o - w + 1), hi = Math.min(n - w - margin, o - 1); return lo <= hi ? rng.i(lo, hi) : rng.i(margin, Math.max(margin, n - w - margin)); };
-  const di = span(B.nx, pic.w, B.oi), dj = span(B.ny, pic.h, B.oj);
-  return {flip, di, dj};
+function place(w, h, B, rng, margin) {
+  const span = (n, w, o) => { const lo = Math.max(margin, o - w + 1), hi = Math.min(n - w - margin, o - 1); return lo <= hi ? rng.i(lo, hi) : rng.i(margin, Math.max(margin, n - w - margin)); };
+  return {di: span(B.nx, w, B.oi), dj: span(B.ny, h, B.oj)};
 }
-const mapPt = (pic, P, p) => [P.di + (P.flip ? pic.w - p[0] : p[0]), P.dj + p[1]];
+function mapPt(pic, P, p) {
+  const W = pic.w * P.k, H = pic.h * P.k, x = (P.flip ? pic.w - p[0] : p[0]) * P.k, y = p[1] * P.k;
+  const q = P.turn === 1 ? [H - y, x] : P.turn === 2 ? [W - x, H - y] : P.turn === 3 ? [y, W - x] : [x, y];
+  return [P.di + q[0], P.dj + q[1]];
+}
 const val = (G, q) => [(q[0] - G.oi) * G.sx, (q[1] - G.oj) * G.sy];
 const inB = (G, q) => q[0] >= 0 && q[1] >= 0 && q[0] <= G.nx && q[1] <= G.ny;
 function pickKind(mix, rng) { const ks = Object.keys(mix), tot = ks.reduce((s, k) => s + mix[k], 0); let x = rng.f() * tot; for (const k of ks) { x -= mix[k]; if (x < 0) return k; } return ks[0]; }
@@ -224,8 +240,9 @@ function makeRound(spec, seed, picId) {
   const rng = seeded(seed), margin = spec.bp ? 1 : 0;
   const pool = PICS.filter(p => !spec.bp || p.out != null);
   const pic = picId ? picOf(picId) : rng.pick(pool);
-  const B = makeBoard(spec.b, rng, pic.w, pic.h, margin), P = place(pic, B, rng, margin);
-  const G = {v: 1, pic: pic.id, flip: P.flip, nx: B.nx, ny: B.ny, oi: B.oi, oj: B.oj, sx: B.sx, sy: B.sy, grid: spec.grid, bp: !!spec.bp,
+  const flip = rng.f() < .5, turn = rng.f() < (spec.turn || 0) ? rng.i(1, 3) : 0, k = rng.f() < (spec.big || 0) ? 2 : 1, [w, h] = picBox(pic, k, turn);
+  const B = makeBoard(k > 1 ? {even: [8], s: spec.b.s} : spec.b, rng, w, h, margin), P = Object.assign({flip, turn, k}, place(w, h, B, rng, margin));
+  const G = {v: 1, pic: pic.id, flip, turn, k, nx: B.nx, ny: B.ny, oi: B.oi, oj: B.oj, sx: B.sx, sy: B.sy, grid: spec.grid, bp: !!spec.bp,
     steps: [], i: 0, miss: 0, marks: [], lines: [], dots: [], rings: [], secs: 0, pen: 0, phase: 'plot', msg: '', typ: ['', ''], box: 0};
   const seen = [];
   pic.strokes.forEach(st => {
@@ -250,6 +267,15 @@ function makeRound(spec, seed, picId) {
   });
   if (spec.bp) G.out = pic.strokes[pic.out].slice(0, -1).map(p => mapPt(pic, P, p));
   return G;
+}
+
+// Today's picture: the pictures with an outline dealt like a shuffled pack, so each comes up once before any comes back,
+// and never two days running.
+function dayPic(d) {
+  const ids = PICS.filter(p => p.out != null).map(p => p.id), [y, m, dd] = d.split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, dd) / 864e5);
+  const deal = b => { const a = ids.slice(), g = seeded('coords|pack|' + b); for (let i = a.length - 1; i > 0; i--) { const j = g.i(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const b = Math.floor(n / ids.length), a = deal(b); if (a[0] === deal(b - 1)[ids.length - 1]) [a[0], a[1]] = [a[1], a[0]];
+  return a[n % ids.length];
 }
 
 // ---------- area: shapes, pieces and the region finder ----------
@@ -339,9 +365,9 @@ function boardSVG(G, o) {
   if (axes) {
     const ax = X(oi), ay = Y(oj); out.push(`<path class="ax" d="M0 ${ay}H${W}M${ax} 0V${H}"/>`);
     let tk = ''; for (let i = 0; i <= nx; i++) tk += `M${X(i)} ${ay - 4}v8`; for (let j = 0; j <= ny; j++) tk += `M${ax - 4} ${Y(j)}h8`; out.push(`<path class="tk" d="${tk}"/>`);
-    const ev = nx > 12 ? 2 : 1, evy = ny > 12 ? 2 : 1;
-    for (let i = 0; i <= nx; i++) { if (i === oi || (i - oi) % ev) continue; out.push(`<text class="num" x="${X(i)}" y="${ay + 16}" text-anchor="middle" dominant-baseline="central">${num((i - oi) * o.sx)}</text>`); }
-    for (let j = 0; j <= ny; j++) { if (j === oj || (j - oj) % evy) continue; out.push(`<text class="num" x="${ax - 8}" y="${Y(j)}" text-anchor="end" dominant-baseline="central">${num((j - oj) * o.sy)}</text>`); }
+    const ev = nx > 12 ? 2 : 1, evy = ny > 12 ? 2 : 1, big = nx > 12 ? ' lg' : '';
+    for (let i = 0; i <= nx; i++) { if (i === oi || (i - oi) % ev) continue; out.push(`<text class="num${big}" x="${X(i)}" y="${ay + 16}" text-anchor="middle" dominant-baseline="central">${num((i - oi) * o.sx)}</text>`); }
+    for (let j = 0; j <= ny; j++) { if (j === oj || (j - oj) % evy) continue; out.push(`<text class="num${big}" x="${ax - 8}" y="${Y(j)}" text-anchor="end" dominant-baseline="central">${num((j - oj) * o.sy)}</text>`); }
     out.push(`<text class="num" x="${ax - 7}" y="${ay + 14}" text-anchor="end" dominant-baseline="central">0</text>`);
     out.push(`<text class="axl" x="${W + 14}" y="${ay}" dominant-baseline="central">x</text><text class="axl" x="${ax}" y="-14" text-anchor="middle">y</text>`);
   }
@@ -357,26 +383,43 @@ function boardSVG(G, o) {
   if (o.tgt) out.push(`<circle class="tgr" cx="${X(o.tgt[0])}" cy="${Y(o.tgt[1])}" r="13"/><circle class="tgt" cx="${X(o.tgt[0])}" cy="${Y(o.tgt[1])}" r="7"/>`);
   if (o.ans) out.push(`<circle class="ans" cx="${X(o.ans[0])}" cy="${Y(o.ans[1])}" r="6"/>`);
   (o.rings || []).forEach(r => { out.push(`<circle class="ring" cx="${X(r.p[0])}" cy="${Y(r.p[1])}" r="8"/>`); if (r.lab) out.push(`<text class="ringl" x="${X(r.p[0]) + 11}" y="${Y(r.p[1]) + 16}">${esc(r.lab)}</text>`); });
+  const er = SQ * .5 * (o.eyeK || 1), ew = SQ * .3 * (o.eyeK || 1);
+  (o.eyes || []).forEach(p => { const x = X(p[0]), y = Y(p[1]), [dx, dy] = o.eyeT ? [er, ew] : [ew, er]; out.push(`<path class="eye" d="M${x} ${f(y - dy)}L${f(x + dx)} ${y}L${x} ${f(y + dy)}L${f(x - dx)} ${y}Z"/>`); });
+  (o.help || []).forEach(([a, b]) => out.push(`<path class="help" d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}"/>`));
+  if (o.hsel) out.push(`<circle class="sel" cx="${X(o.hsel[0])}" cy="${Y(o.hsel[1])}" r="8"/>`);
+  if (o.tent) { const x = f(X(o.tent[0])), y = f(Y(o.tent[1])); out.push(`<path class="tent" d="M${x - 15} ${y}h30M${x} ${y - 15}v30"/><circle class="tentd" cx="${x}" cy="${y}" r="5.5"/>`); }
   const vx = -40, vy = -30, vw = W + 66, vh = H + 58;
   return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${esc(o.aria || 'A coordinate grid')}" data-act="board" data-nx="${nx}" data-ny="${ny}">${out.join('')}</svg>`;
 }
 
 // ---------- a go: state, steps, taps ----------
 let V = {view: 'menu'}, G = null, t0 = 0, tick = null;
+// The eyes plotted so far (single points), and how to draw them: bigger on a double-size picture, on their side on one that is turned
+const eyesOf = () => G.steps ? G.steps.slice(0, G.i).filter(s => s.solo).map(s => s.p) : [];
+const eyeOpts = () => ({eyes: eyesOf(), eyeK: G.k || 1, eyeT: (G.turn || 0) % 2 === 1});
+const noEyes = a => { const e = eyesOf(); return a.filter(q => !e.some(p => same(p, q))); };
+const linesOK = () => G.grid === 'full';      // Lines to help: full-grid rounds only
+const startClock = () => { t0 = G && G.phase === 'reveal' ? 0 : gClock(); };
 const curStep = () => G && G.phase === 'plot' ? G.steps[G.i] : null;
 const gridLv = () => G.grid === 'full' ? 2 : G.phase !== 'plot' ? 0 : Math.min(2, G.miss);
-function stamp() { if (!G) return; const n = gClock(); if (t0 && !G.fin) G.secs += (n - t0) / 1000; t0 = n; }
+function stamp() { if (!G) return; const n = gClock(); if (t0 && !G.fin) G.secs += (n - t0) / 1000; t0 = G.phase === 'reveal' ? 0 : n; }
 function persist() { if (!G) return; if (G.kind === 'day') S.today[G.date] = G; else S.cur = G.fin ? null : G; save(); }
 // run the joins that need no question (a corner already plotted), then stop at the next question
 function advance() {
   while (G.i < G.steps.length && G.steps[G.i].t === 'auto') { const s = G.steps[G.i]; if (s.prev) G.lines.push([s.prev, s.p]); G.i++; }
-  if (G.i >= G.steps.length) { if (G.bp) startArea(); else finish(); }
+  if (G.i >= G.steps.length) { if (G.bp) { G.phase = 'reveal'; G.msg = ''; t0 = 0; } else finish(); return; }
+  // is this a different kind of question from the last one? (chg: '' no, 'chg' yes, 'new' the first of its kind this round)
+  const t = G.steps[G.i].t, kind = t === 'halfg' ? 'half' : t; G.kinds = G.kinds || [];
+  G.chg = !G.kinds.length || G.kind0 === kind ? '' : G.kinds.includes(kind) ? 'chg' : 'new';
+  if (!G.kinds.includes(kind)) G.kinds.push(kind); G.kind0 = kind;
 }
 function rightAt(s) {
   if (s.prev) G.lines.push([s.prev, s.p]); if (!G.dots.some(q => same(q, s.p))) G.dots.push(s.p);
-  G.marks.push(Math.min(G.miss, 3)); G.miss = 0; G.rings = []; G.i++; G.typ = ['', '']; G.box = 0; G.last = null; advance();
+  G.marks.push(Math.min(G.miss, 3)); G.miss = 0; G.rings = []; G.i++; G.typ = ['', '']; G.box = 0; G.last = null; clearMarks(); advance();
 }
+function clearMarks() { G.tent = null; G.tool = 'plot'; G.help = []; G.hsel = null; }
 function wrongAt(s, q) {
+  G.tent = null;
   G.miss++; G.pen += T.pen;
   if (G.miss >= T.tries) { G.shown = {p: s.p, step: s}; G.msg = 'shown'; return; }
   if (q && inB(G, q)) { const [x, y] = val(G, q); G.rings = [{p: q, lab: ptT(x, y)}]; } else G.rings = [];
@@ -385,6 +428,20 @@ function wrongAt(s, q) {
 function tapPlot(q) {
   const s = curStep(); if (!s || G.shown || s.t === 'read') return;
   stamp(); if (same(q, s.p)) { G.msg = 'right'; rightAt(s); } else wrongAt(s, q); persist(); render();
+}
+// A tap marks a place; Check sends it. raw: where the finger went, q: the nearest crossing.
+function mark(x, y) {
+  const s = curStep(); if (!s || G.shown || s.t === 'read') return;
+  const q = [Math.round(x), Math.round(y)]; if (!inB(G, q)) return;
+  G.tent = {q, at: G.grid === 'full' ? q : [x, y]}; persist(); render();
+}
+function checkMark() { if (G.tent && !G.shown) tapPlot(G.tent.q); }
+// Lines to help: tap two crossings to join them. Never a guess.
+function helpTap(x, y) {
+  const q = [Math.round(x), Math.round(y)]; if (!inB(G, q)) return;
+  if (!G.hsel) G.hsel = q; else { if (!same(G.hsel, q)) (G.help = G.help || []).push([G.hsel, q]); G.hsel = null; }
+  if (!S.linesSeen) S.linesSeen = true;
+  persist(); render();
 }
 function checkRead() {
   const s = curStep(); if (!s || s.t !== 'read' || G.shown) return;
@@ -397,7 +454,7 @@ function checkRead() {
 }
 function goOn() { const s = G.shown.step; G.shown = null; G.miss = 3; G.msg = ''; rightAt(s); persist(); render(); }
 function startArea() {
-  G.phase = 'area'; G.msg = '';
+  G.phase = 'area'; G.msg = ''; t0 = gClock();
   if (G.bp) G.area = newArea(G.out, G.nx, G.ny, true);
 }
 function finish() {
@@ -441,23 +498,25 @@ function checkArea() {
   }
   A.typ = ''; persist(); render();
 }
+function toArea() { startArea(); persist(); render(); }
 function areaNext() {
   if (G.bp) { finish(); render(); return; }
   if (G.si < G.shapes.length - 1) { G.si++; persist(); render(); } else { finish(); render(); }
 }
 
 // ---------- starting a go ----------
+let lastPic = null;
 function startRound(tier, r) {
   const T0 = tierOf(tier), sp = T0.rounds[r], seed = 'coords|' + tier + '|' + r + '|' + gClock() + '|' + Math.random();
   if (sp.area) { const rng = seeded(seed); G = {v: 1, phase: 'area', shapes: Array.from({length: T.areaShapes}, () => { const sh = makeShape(sp.area, rng); return newArea(sh.poly, sh.nx, sh.ny, false); }), si: 0, marks: [], secs: 0, pen: 0, msg: ''}; }
-  else { G = makeRound(sp, seed); }
+  else { let n = 0; do G = makeRound(sp, seed + '|' + n); while (G.pic === lastPic && n++ < 8); lastPic = G.pic; }   // not the same picture twice running
   Object.assign(G, {kind: 'round', tier, r}); t0 = gClock(); if (G.steps) advance(); persist(); V = {view: 'play'}; render();
 }
 function startDay() {
   const d = gToday();
   if (S.today[d]) G = S.today[d];
-  else { G = makeRound(DAY, 'coords|day|' + d); Object.assign(G, {kind: 'day', date: d}); advance(); }
-  t0 = gClock(); persist(); V = {view: 'play'}; render();
+  else { G = makeRound(DAY, 'coords|day|' + d, dayPic(d)); Object.assign(G, {kind: 'day', date: d}); advance(); }
+  startClock(); persist(); V = {view: 'play'}; render();
 }
 function leave(stopped) {
   stamp(); clearInterval(tick); tick = null;
@@ -491,7 +550,7 @@ function menuHTML() {
 function askHTML(s) {
   const P = q => pt(...val(G, q));
   if (s.t === 'plot') return `Plot ${P(s.p)}`;
-  if (s.t === 'read') return `Where is the blue dot? Type its coordinates.`;
+  if (s.t === 'read') return `Where is the orange dot? Type its coordinates.`;
   if (s.t === 'step') { const dx = (s.p[0] - s.from[0]) * G.sx, dy = (s.p[1] - s.from[1]) * G.sy, n = Math.abs(dx || dy);
     return `From ${P(s.from)}, go ${num(n)} ${dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'up' : 'down'}`; }
   if (s.t === 'half' || s.t === 'halfg') return `Halfway between ${P(s.a)} and ${P(s.b)}`;
@@ -512,17 +571,28 @@ function plotHTML() {
   const fb = G.shown ? `<div class="fb warn">It's here: ${pt(...val(G, G.shown.p))}. ${whyHTML(G.shown.step)}</div>`
     : G.msg === 'miss' ? `<div class="fb warn">✗ Not there${G.rings.length ? ': you went to ' + esc(G.rings[0].lab) : ''}.${G.swap ? ' Across first, then up.' : ''} +${T.pen} s${G.grid === 'help' ? '. Grid lines are in to help.' : '.'}</div>`
     : G.msg === 'right' ? `<div class="fb ok">✓ ${G.marks.length && G.marks[G.marks.length - 1] === 0 ? 'Right first time' : 'Got it'}</div>` : `<div class="fb"></div>`;
-  const svg = boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl, lines: G.lines, dotsP: G.dots, tgt: read && !G.shown ? s.p : null, rings: G.shown ? [] : G.rings, ghosts, mid, ans: G.shown ? G.shown.p : null, aria: 'The grid for the picture'});
+  const svg = boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl, lines: G.lines, dotsP: noEyes(G.dots), ...eyeOpts(), help: G.shown ? [] : G.help, hsel: G.hsel, tent: !read && G.tent && !G.shown ? G.tent.at : null, tgt: read && !G.shown ? s.p : null, rings: G.shown ? [] : G.rings, ghosts, mid, ans: G.shown ? G.shown.p : null, aria: 'The grid for the picture'});
+  const lining = linesOK() && G.tool === 'line' && !G.shown;
+  const tools = linesOK() && !G.shown ? `<div class="tools">${lining && !read ? '<button class="btn sm" data-act="ptool" data-k="plot">📍 Plot</button>' : ''}<button class="btn sm${lining ? ' on' : ''}" data-act="ptool" data-k="${lining ? 'plot' : 'line'}" aria-pressed="${lining}">${S.linesSeen || lining ? '' : '<span class="nw">NEW</span> '}✏️ Lines to help${lining ? ': on' : ''}</button>${lining ? `<button class="btn sm ghost" data-act="hundo" ${(G.help || []).length || G.hsel ? '' : 'disabled'}>↶ Undo</button>` : ''}</div>${lining ? `<p class="small muted center">${G.hsel ? 'Now tap where the line ends.' : 'Tap two places to join them. Lines are only for you: they are never a guess.'}</p>` : ''}` : '';
   const input = G.shown ? `<div class="center" style="margin-top:8px"><button class="btn pri" data-act="goon">Next point ›</button></div>`
     : read ? `<div class="pair">(<button data-act="box" data-b="0" class="${G.box === 0 ? 'on' : ''}" aria-label="x">${esc(G.typ[0]) || '&nbsp;'}</button>,<button data-act="box" data-b="1" class="${G.box === 1 ? 'on' : ''}" aria-label="y">${esc(G.typ[1]) || '&nbsp;'}</button>)</div>
       <div class="pad">${['1', '2', '3', '4', '5', '⌫', '6', '7', '8', '9', '0', '−'].map(c => `<button data-act="key" data-k="${c}" aria-label="${c === '⌫' ? 'Delete' : c === '−' ? 'Minus' : c}">${c}</button>`).join('')}<button class="ok" data-act="key" data-k="ok" ${G.typ[0] !== '' && G.typ[1] !== '' ? '' : 'disabled'}>Check</button></div>`
-    : `<p class="small muted center">Tap the grid where the point goes.</p>`;
+    : lining ? '' : `<div class="center" style="margin:4px 0"><button class="btn pri" data-act="mark" style="min-width:200px" ${G.tent ? '' : 'disabled'}>Check</button></div><p class="small muted center">${G.tent ? 'Not quite where you want it? Tap again to move it.' : 'Tap where the point goes, then Check.'}</p>`;
   const left = G.steps.slice(G.i).filter(x => x.t !== 'auto').length;
   return `${topBar(`<span class="clock" id="clock">${clockNow()}</span>${G.pen ? ` <span class="chip">+${G.pen} s</span>` : ''}`)}
-    <div class="ask">${s ? askHTML(s) : ''}</div>${fb}
+    <div class="ask${G.chg && !G.shown ? ' chg' : ''}">${G.chg === 'new' && !G.shown ? '<span class="nw">NEW</span> ' : ''}${s ? askHTML(s) : ''}</div>${fb}
     <div class="board${read && !G.shown ? ' tight' : ''}">${svg}</div>
     <div class="marks" aria-label="Points so far">${G.marks.map(m => MARK[m]).join('')}<span class="muted" style="letter-spacing:0"> ${left} to go</span></div>
-    ${input}`;
+    ${read ? input + tools : tools + input}`;
+}
+// Between plotting a picture and finding its area: the finished picture, with the clock stopped
+function revealHTML() {
+  const pic = picOf(G.pic);
+  return `${topBar(`<span class="clock">⏸ ${clockNow()}</span>`)}
+    <div class="center"><p class="big">It's ${esc(pic.nm)}! ${pic.em}</p><p class="small muted">The clock has stopped. Have a look, then find its area.</p></div>
+    <div class="board">${boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl: 0, lines: G.lines, ...eyeOpts(), aria: 'The finished picture: ' + pic.nm})}</div>
+    <div class="marks">${G.marks.map(m => MARK[m]).join('')}</div>
+    <div class="center"><button class="btn pri" data-act="toarea">Find its area ›</button></div>`;
 }
 function areaHTML() {
   const A = areaNow(), shown = !G.bp, tot = shoelace(A.poly);
@@ -535,7 +605,7 @@ function areaHTML() {
   const sum = A.pieces.some(p => p.ok) ? `<p class="small center">${ins.length ? 'Inside: ' + ins.map(p => num(p.area)).join(' + ') : ''}${outs.length ? (ins.length ? ' · ' : '') + 'Outside: ' + outs.map(p => num(p.area)).join(' + ') : ''}</p>` : '';
   const head = shown ? `Shape ${G.si + 1} of ${G.shapes.length}: find its area` : `Find the area of ${esc(picOf(G.pic).nm)}'s outline`;
   const svg = boardSVG(G, {nx: A.nx, ny: A.ny, oi: G.bp ? G.oi : 0, oj: G.bp ? G.oj : 0, sx: G.bp ? G.sx : 1, sy: G.bp ? G.sy : 1, axes: A.axes, dots: true, area: A, outl: A.poly,
-    faint: G.bp ? G.lines.filter(([a, b]) => !(A.poly.some(q => same(q, a)) && A.poly.some(q => same(q, b)))) : [], aria: 'The shape on a dot grid'});
+    faint: G.bp ? G.lines.filter(([a, b]) => !(A.poly.some(q => same(q, a)) && A.poly.some(q => same(q, b)))) : [], ...(G.bp ? eyeOpts() : {}), aria: 'The shape on a dot grid'});
   const keys = ['1', '2', '3', '4', '5', '⌫', '6', '7', '8', '9', '0', '.'];
   const input = A.done ? `<div class="center" style="margin-top:8px"><button class="btn pri" data-act="anext">${G.bp || G.si === G.shapes.length - 1 ? 'Finish ›' : 'Next shape ›'}</button></div>`
     : `<div class="tools"><button class="btn sm${A.tool === 'draw' ? ' on' : ''}" data-act="tool" data-k="draw" aria-pressed="${A.tool === 'draw'}">✏️ Draw lines</button><button class="btn sm${A.tool === 'shade' ? ' on' : ''}" data-act="tool" data-k="shade" aria-pressed="${A.tool === 'shade'}">🖍️ Shade a piece</button><button class="btn sm ghost" data-act="undo" ${A.lines.length ? '' : 'disabled'}>↶ Undo line</button></div>
@@ -543,7 +613,7 @@ function areaHTML() {
       <div class="pad">${keys.map(c => `<button data-act="akey" data-k="${c}" aria-label="${c === '⌫' ? 'Delete' : c === '.' ? 'Point' : c}">${c}</button>`).join('')}<button class="ok" data-act="akey" data-k="ok" ${A.typ !== '' ? '' : 'disabled'}>Check</button></div>
       ${asking === 'piece' ? '<p class="center small"><button class="btn sm ghost" data-act="skipq">Skip this piece</button></p>' : ''}`;
   return `${topBar(`<span class="clock" id="clock">${clockNow()}</span>${G.pen ? ` <span class="chip">+${G.pen} s</span>` : ''}`)}
-    <div class="ask">${head}</div><div class="fb${/ok/.test(A.msg) ? ' ok' : /miss|show|open|odd|straight/.test(A.msg) ? ' warn' : ''}">${esc(say)}</div>
+    <div class="ask${G.bp ? ' chg' : ''}">${G.bp ? '<span class="nw">NEW</span> ' : ''}${head}</div><div class="fb${/ok/.test(A.msg) ? ' ok' : /miss|show|open|odd|straight/.test(A.msg) ? ' warn' : ''}">${esc(say)}</div>
     <div class="board tight">${svg}</div>
     <div class="legend"><span><i class="sw-in"></i>inside: add</span><span><i class="sw-out"></i>outside: take away</span></div>${sum}
     ${input}`;
@@ -551,7 +621,7 @@ function areaHTML() {
 function doneHTML() {
   const tot = Math.round(G.secs + G.pen), pic = G.pic ? picOf(G.pic) : null, d = G.kind === 'day';
   const line = `Coordinate hunt ${d ? dayLabel(G.date) : 'practice'} · ${pic ? pic.em + ' · ' : ''}${mmss(tot)} · ${G.marks.map(m => MARK[m]).join('')}`;
-  const svg = pic ? boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl: 0, lines: G.lines, dotsP: G.dots, outl: G.bp ? G.out : null, aria: 'The finished picture: ' + pic.nm}) : '';
+  const svg = pic ? boardSVG(G, {nx: G.nx, ny: G.ny, oi: G.oi, oj: G.oj, sx: G.sx, sy: G.sy, gl: 0, lines: G.lines, ...eyeOpts(), outl: G.bp ? G.out : null, aria: 'The finished picture: ' + pic.nm}) : '';
   const next = G.kind === 'round' && G.r < tierOf(G.tier).rounds.length - 1 ? `<button class="btn pri" data-act="go" data-t="${G.tier}" data-r="${G.r + 1}">Next round ›</button>` : '';
   return `${topBar('')}
     <div class="center"><p class="big">${pic ? `It's ${esc(pic.nm)}! ${pic.em}` : 'All shapes done!'}</p>
@@ -564,8 +634,8 @@ function doneHTML() {
 function render() {
   const app = document.getElementById('app');
   if (V.view === 'menu' || !G) { app.innerHTML = menuHTML(); clearInterval(tick); tick = null; return; }
-  app.innerHTML = G.phase === 'done' ? doneHTML() : G.phase === 'area' ? areaHTML() : plotHTML();
-  if (V.leave) app.querySelector('.top').insertAdjacentHTML('afterend', `<div class="card" id="leave"><b>Leave this round?</b><p class="small">It goes in your record as stopped early. Your best times are kept.</p><div class="row"><button class="btn pri" data-act="leaveno">Keep playing</button><button class="btn" data-act="leaveyes">Leave</button></div></div>`);
+  app.innerHTML = G.phase === 'done' ? doneHTML() : G.phase === 'reveal' ? revealHTML() : G.phase === 'area' ? areaHTML() : plotHTML();
+  if (V.leave) app.querySelector('.top').insertAdjacentHTML('afterend', `<div class="card" id="leave"><b>Stop this round?</b><p class="small">It goes in your record as stopped early. Your best times are kept.</p><div class="row"><button class="btn pri" data-act="leaveno">Keep playing</button><button class="btn" data-act="restart">↻ Start again</button><button class="btn" data-act="leaveyes">Menu</button></div></div>`);
   if (G.phase !== 'done' && !tick) tick = setInterval(() => { const c = document.getElementById('clock'); if (c && G) c.textContent = clockNow(); }, 1000);
   if (G.phase === 'done') { clearInterval(tick); tick = null; }
 }
@@ -578,12 +648,12 @@ function boardPoint(svg, ev) {
 // A tap at (x, y) in squares from the bottom-left corner (the tests call this directly)
 function tapAt(x, y) {
   if (!G) return;
-  if (G.phase === 'plot') { const q = [Math.round(x), Math.round(y)]; if (Math.hypot(x - q[0], y - q[1]) > .45 || !inB(G, q)) return; tapPlot(q); }
+  if (G.phase === 'plot') { if (G.tool === 'line' && linesOK() && !G.shown) helpTap(x, y); else mark(x, y); }
   else if (G.phase === 'area') tapArea(x, y);
 }
 function key(k) {
   if (!G) return;
-  if (G.phase === 'plot') { if (G.shown && k === 'ok') { stamp(); return goOn(); } const s = curStep(); if (!s || s.t !== 'read' || G.shown) return;
+  if (G.phase === 'plot') { if (G.shown && k === 'ok') { stamp(); return goOn(); } const s = curStep(); if (s && s.t !== 'read' && k === 'ok') return checkMark(); if (!s || s.t !== 'read' || G.shown) return;
     if (k === 'ok') return checkRead();
     const t = G.typ[G.box];
     if (k === '⌫') { if (t) G.typ[G.box] = t.slice(0, -1); else if (G.box) G.box = 0; }
@@ -591,6 +661,7 @@ function key(k) {
     else if (/^\d$/.test(k) && t.replace('−', '').length < 4) { G.typ[G.box] = t + k; }
     else if (k === 'next') G.box = 1 - G.box;
     render(); return; }
+  if (G.phase === 'reveal') { if (k === 'ok') toArea(); return; }
   const A = areaNow(); if (!A || A.done) return;
   if (k === 'ok') return checkArea();
   if (k === '⌫') A.typ = A.typ.slice(0, -1); else if (k === '.' && !A.typ.includes('.')) A.typ += A.typ ? '.' : '0.'; else if (/^\d$/.test(k) && A.typ.length < 5) A.typ += k;
@@ -602,11 +673,16 @@ document.addEventListener('click', e => {
   if (a === 'go') { const t = b.dataset.t, r = Number(b.dataset.r); if (G && G.phase === 'done') { G = null; } if (S.cur && !(G && G.kind === 'round')) { V.ask = {t, r}; V.view = 'menu'; render(); return; } startRound(t, r); return; }
   if (a === 'goyes') { const {t, r} = V.ask; const c = S.cur; addRec({id: 'coord-round', nm: 'Coordinate hunt: ' + tierOf(c.tier).nm + ', ' + tierOf(c.tier).rounds[c.r].nm, ok: false, res: 'Stopped early', secs: Math.round(c.secs)}); S.cur = null; save(); V.ask = null; startRound(t, r); return; }
   if (a === 'gono') { V.ask = null; render(); return; }
-  if (a === 'resume') { G = S.cur; t0 = gClock(); V = {view: 'play'}; render(); return; }
+  if (a === 'resume') { G = S.cur; startClock(); V = {view: 'play'}; render(); return; }
   if (a === 'day') { startDay(); return; }
   if (a === 'x') { if (G && G.kind === 'round' && !G.fin && V.view === 'play') { V.leave = true; render(); } else leave(false); return; }
   if (a === 'leaveyes') { V.leave = false; leave(true); return; }
   if (a === 'leaveno') { V.leave = false; render(); return; }
+  if (a === 'restart') { const {tier, r} = G; V.leave = false; leave(true); startRound(tier, r); return; }
+  if (a === 'mark') { checkMark(); return; }
+  if (a === 'toarea') { toArea(); return; }
+  if (a === 'ptool') { G.tool = b.dataset.k; G.hsel = null; G.tent = null; persist(); render(); return; }
+  if (a === 'hundo') { if (G.hsel) G.hsel = null; else G.help.pop(); persist(); render(); return; }
   if (a === 'goon') { stamp(); goOn(); return; }
   if (a === 'box') { G.box = Number(b.dataset.b); render(); return; }
   if (a === 'key') { key(b.dataset.k); return; }
@@ -623,10 +699,10 @@ document.addEventListener('keydown', e => {
   if (G.phase === 'area' && k === '−') return; if (G.phase === 'area' && k === 'next') return;
   e.preventDefault(); key(k);
 });
-document.addEventListener('visibilitychange', () => { if (!G) return; if (document.hidden) { stamp(); persist(); t0 = 0; } else { t0 = gClock(); } });
-window.CH = {get G() { return G; }, set G(x) { G = x; }, show: g => { G = g; V = {view: 'play'}; t0 = gClock(); render(); }, get S() { return S; }, tapAt, key, render, startRound, startDay, makeRound, makeShape, regions, shoelace, PICS, TIERS, DAY, val, setClock: f => { gClock = f; }, areaNow, dropStale, oddPts, touchesOdd, nudge, inPoly, regionsOf, tapArea: (x, y) => tapArea(x, y)};
+document.addEventListener('visibilitychange', () => { if (!G) return; if (document.hidden) { stamp(); persist(); t0 = 0; } else startClock(); });
+window.CH = {dayPic, get T0() { return t0; }, get G() { return G; }, set G(x) { G = x; }, show: g => { G = g; V = {view: 'play'}; startClock(); render(); }, get S() { return S; }, tapAt, key, render, startRound, startDay, makeRound, makeShape, regions, shoelace, PICS, TIERS, DAY, val, setClock: f => { gClock = f; }, areaNow, dropStale, oddPts, touchesOdd, nudge, inPoly, regionsOf, tapArea: (x, y) => tapArea(x, y)};
 // The games list's Play now opens #today (today's picture) or #cur (a round in progress)
-if (location.hash === '#today') startDay(); else if (location.hash === '#cur' && S.cur) { G = S.cur; t0 = gClock(); V = {view: 'play'}; render(); } else render();
+if (location.hash === '#today') startDay(); else if (location.hash === '#cur' && S.cur) { G = S.cur; startClock(); V = {view: 'play'}; render(); } else render();
 </script>
 </body>
 </html>
