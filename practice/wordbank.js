@@ -320,25 +320,26 @@ T({id: 'nn-5a', type: 5, needs: ['N13'], areas: ['NN'], skel: 'neg-which-is-cold
       [`${n(lo)} is lower than ${n(hi)}, so ${cold} is colder`, `${n(hi)} − ${p(lo)} = ${diff}`], {suf: '°C', pick: {opts: [c1, c2], a: cold}});
   }});
 T({id: 'nn-5b', type: 5, needs: ['N15'], areas: ['NN'], skel: 'order-of-ops-find-the-error', ctx: 'school', style: 'aqa', cur: '', marks: 2,
-  desc: 'a student works left to right: say what went wrong, then find the correct answer',
+  desc: 'a student gets the order of operations wrong in one of three ways (an addition or subtraction before the multiplication, or the sign of the last number): say what went wrong, then find the correct answer',
   gen: () => {
-    const name = nm(), form = pick([1, 2, 3]);
-    let a, b, c, d, expr, wrong, right, steps, op;
-    if (form === 1) {
-      a = ri(2, 12); b = ri(2, 9); c = ri(2, 9); expr = `${a} + ${b} × ${c}`; wrong = (a + b) * c; right = a + b * c; op = 'addition';
-      steps = [`${name} did ${a} + ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} + ${b * c} = ${right}`];
-    } else if (form === 2) {
-      do { a = ri(15, 60); b = ri(2, 6); c = ri(2, 6); } while (b * c >= a - 2);
-      expr = `${a} − ${b} × ${c}`; wrong = (a - b) * c; right = a - b * c; op = 'subtraction';
-      steps = [`${name} did ${a} − ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} − ${b * c} = ${right}`];
-    } else {
-      do { a = ri(2, 12); b = ri(2, 8); c = ri(2, 8); d = ri(2, 9); right = a + b * c - d; } while (right <= 0);
-      expr = `${a} + ${b} × ${c} − ${d}`; wrong = (a + b) * c - d; op = 'addition';
-      steps = [`${name} did ${a} + ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} + ${b * c} − ${d} = ${a + b * c} − ${d} = ${right}`];
+    const name = nm(), plus = Math.random() < .5, k = ri(0, 2);
+    for (;;) {
+      const a = plus ? ri(2, 12) : ri(20, 60), b = ri(2, 6), c = ri(3, 8), d = ri(2, c - 1);
+      const right = plus ? a + b * c - d : a - b * c + d;
+      const mis = plus
+        ? [['Did the addition before the multiplication', (a + b) * c - d, `${name} did ${a} + ${b} first`],
+           ['Did the subtraction before the multiplication', a + b * (c - d), `${name} did ${c} − ${d} first`],
+           ['Added the last number instead of taking it away', a + b * c + d, `${name} added ${d} instead of taking it away`]]
+        : [['Did the subtraction before the multiplication', (a - b) * c + d, `${name} did ${a} − ${b} first`],
+           ['Did the addition before the multiplication', a - b * (c + d), `${name} did ${c} + ${d} first`],
+           ['Took away the last number instead of adding it', a - b * c - d, `${name} took away ${d} instead of adding it`]];
+      const ws = mis.map(m => m[1]);
+      if (right <= 0 || ws.some(w => w <= 0 || w === right) || new Set(ws).size < 3) continue;
+      const expr = plus ? `${a} + ${b} × ${c} − ${d}` : `${a} − ${b} × ${c} + ${d}`, [good, wrong, said] = mis[k];
+      const steps = [said, `Multiplication first: ${b} × ${c} = ${b * c}`, plus ? `${a} + ${b * c} − ${d} = ${a + b * c} − ${d} = ${right}` : `${a} − ${b * c} + ${d} = ${a - b * c} + ${d} = ${right}`];
+      return W(`${name} works out ${expr}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer.`, right, steps,
+        {pick: {opts: shuf(mis.map(m => m[0])), a: good}});
     }
-    const good = `Did the ${op} before the multiplication`;
-    return W(`${name} works out ${expr}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer.`, right, steps,
-      {pick: {opts: shuf([good, `Did the multiplication before the ${op}`, 'Got a times table fact wrong']), a: good}});
   }});
 })();
 // wp-batch-3-powers.js
@@ -1161,7 +1162,7 @@ T({id: 'wn-5d', type: 5, needs: ['WS'], areas: ['NW', 'S'], skel: 'column-subtra
       const good = 'Took the smaller digit from the larger instead of exchanging';
       return W(`${name} works out ${a} − ${b}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer. You must show your working.`, right,
         [`${name} took the smaller digit from the larger in each column`, ...lines, `${a} − ${b} = ${right}`],
-        {pick: {opts: shuf([good, 'Added instead of subtracting', 'Lined up the columns wrongly']), a: good}});
+        {pick: {opts: shuf([good, "Exchanged but didn't take 1 off the next column", 'Lined up the columns wrongly']), a: good}});
     }
   }});
 })();
@@ -1289,6 +1290,7 @@ T({id: 'mp-equiv-1', type: 5, needs: ['F6', 'F9', 'F17'], areas: ['FE', 'FP'], s
       const names = shuf(NAMES).slice(0, 3), ts = shuf([20, 25, 40, 50]).slice(0, 3), ss = ts.map(t => ri(Math.ceil(t * .45), t - 2)), pcts = ss.map((s, i) => s * 100 / ts[i]);
       if (gcd(ss[1], ts[1]) === 1 || new Set(pcts).size < 3) continue;
       const pc = (s, t) => [`100 ÷ ${t} = ${nstr(100 / t)}`, `${s} × ${nstr(100 / t)} = ${nstr(s * 100 / t)}%`], g = gcd(ss[1], ts[1]), top = pcts.indexOf(Math.max(...pcts));
+      const raw = ss.indexOf(Math.max(...ss)); if (ss.filter(x => x === ss[raw]).length > 1 || raw === top) continue;
       return P('Three students take tests. The table shows their scores.', [
         W(`Write ${names[0]}'s score as a percentage.`, pcts[0], pc(ss[0], ts[0]), {suf: '%', marks: 1}),
         W(`Write ${names[1]}'s score as a fraction in its simplest form.`, fs(ss[1], ts[1]), [`${ss[1]}/${ts[1]}: divide the top and bottom by ${g}`, `${ss[1]}/${ts[1]} = ${fs(ss[1], ts[1])}`], {form: 'simplest', marks: 2}),
@@ -1704,7 +1706,7 @@ T({id: 'up-wn-3c-error', base: 'wn-3c', type: 5, needs: ['WM2', 'WS'], areas: ['
       const good = 'Forgot to carry in the multiplication';
       return W(`${place} has ${s} ${item}. It sends out ${b} boxes. Each box has ${n} ${item}. ${name} works out how many ${item} are left. ${name}'s working is ${b} × ${n} = ${wrong}, then ${s} − ${wrong} = ${s - wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct number of ${item} left.`, s - total,
         [`${b} × ${n} = ${total}, not ${wrong}`, `${name} forgot to carry in the multiplication`, `${s} − ${total} = ${s - total}`],
-        {pick: {opts: shuf([good, 'Made a mistake in the subtraction', 'Added instead of subtracting']), a: good}});
+        {pick: {opts: shuf([good, 'Made a mistake in the subtraction', 'Carried into the wrong column']), a: good}});
     }
   }});
 T({id: 'up-np-3a-decide', base: 'np-3a', type: 5, needs: ['NE'], areas: ['NP'], skel: 'estimate-product', ctx: 'leisure', style: 'edexcel', cur: '£', marks: 3,
@@ -1750,6 +1752,8 @@ T({id: 'up-nn-1a-table', base: 'nn-1a', type: 4, needs: ['N13'], areas: ['NN'], 
       const rows = days.map(d => { const mid = ri(-4, 8), fall = ri(3, 14); return [d, mid, mid - fall, fall]; }), mx = Math.max(...rows.map(r => r[3]));
       if (rows.filter(r => r[3] === mx).length > 1 || rows.filter(r => r[2] < 0).length < 3) continue;
       const best = rows.find(r => r[3] === mx)[0];
+      const nos = r => Math.abs(r[1] - Math.abs(r[2])), nmx = Math.max(...rows.map(nos));
+      if (rows.filter(r => nos(r) === nmx).length > 1 || rows.find(r => nos(r) === nmx)[0] === best) continue;
       return W(`The table shows the midday and midnight temperatures in ${city} on five days. On which day did the temperature fall the most from midday to midnight? Work out that fall.`, mx,
         ['Fall = midday − midnight', ...rows.map(r => `${r[0]}: ${uaN(r[1])} − ${uaP(r[2])} = ${r[3]}`), `The biggest fall is ${mx} on ${best}`],
         {suf: '°C', pick: {opts: days, a: best}, table: [['Day', 'Midday (°C)', 'Midnight (°C)'], ...rows.map(r => [r[0], uaN(r[1]), uaN(r[2])])]});

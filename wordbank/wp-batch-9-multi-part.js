@@ -130,6 +130,7 @@ T({id: 'mp-equiv-1', type: 5, needs: ['F6', 'F9', 'F17'], areas: ['FE', 'FP'], s
       const names = shuf(NAMES).slice(0, 3), ts = shuf([20, 25, 40, 50]).slice(0, 3), ss = ts.map(t => ri(Math.ceil(t * .45), t - 2)), pcts = ss.map((s, i) => s * 100 / ts[i]);
       if (gcd(ss[1], ts[1]) === 1 || new Set(pcts).size < 3) continue;
       const pc = (s, t) => [`100 ÷ ${t} = ${nstr(100 / t)}`, `${s} × ${nstr(100 / t)} = ${nstr(s * 100 / t)}%`], g = gcd(ss[1], ts[1]), top = pcts.indexOf(Math.max(...pcts));
+      const raw = ss.indexOf(Math.max(...ss)); if (ss.filter(x => x === ss[raw]).length > 1 || raw === top) continue;      // MP-14: the highest score out of its total is someone else, so picking them shows comparing raw scores
       return P('Three students take tests. The table shows their scores.', [
         W(`Write ${names[0]}'s score as a percentage.`, pcts[0], pc(ss[0], ts[0]), {suf: '%', marks: 1}),
         W(`Write ${names[1]}'s score as a fraction in its simplest form.`, fs(ss[1], ts[1]), [`${ss[1]}/${ts[1]}: divide the top and bottom by ${g}`, `${ss[1]}/${ts[1]} = ${fs(ss[1], ts[1])}`], {form: 'simplest', marks: 2}),

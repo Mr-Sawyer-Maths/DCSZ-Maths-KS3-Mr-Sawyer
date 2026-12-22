@@ -103,23 +103,25 @@ T({id: 'nn-5a', type: 5, needs: ['N13'], areas: ['NN'], skel: 'neg-which-is-cold
       [`${n(lo)} is lower than ${n(hi)}, so ${cold} is colder`, `${n(hi)} − ${p(lo)} = ${diff}`], {suf: '°C', pick: {opts: [c1, c2], a: cold}});
   }});
 T({id: 'nn-5b', type: 5, needs: ['N15'], areas: ['NN'], skel: 'order-of-ops-find-the-error', ctx: 'school', style: 'aqa', cur: '', marks: 2,
-  desc: 'a student works left to right: say what went wrong, then find the correct answer',
+  desc: 'a student gets the order of operations wrong in one of three ways (an addition or subtraction before the multiplication, or the sign of the last number): say what went wrong, then find the correct answer',
   gen: () => {
-    const name = nm(), form = pick([1, 2, 3]);
-    let a, b, c, d, expr, wrong, right, steps, op;
-    if (form === 1) {
-      a = ri(2, 12); b = ri(2, 9); c = ri(2, 9); expr = `${a} + ${b} × ${c}`; wrong = (a + b) * c; right = a + b * c; op = 'addition';
-      steps = [`${name} did ${a} + ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} + ${b * c} = ${right}`];
-    } else if (form === 2) {
-      do { a = ri(15, 60); b = ri(2, 6); c = ri(2, 6); } while (b * c >= a - 2);
-      expr = `${a} − ${b} × ${c}`; wrong = (a - b) * c; right = a - b * c; op = 'subtraction';
-      steps = [`${name} did ${a} − ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} − ${b * c} = ${right}`];
-    } else {
-      do { a = ri(2, 12); b = ri(2, 8); c = ri(2, 8); d = ri(2, 9); right = a + b * c - d; } while (right <= 0);
-      expr = `${a} + ${b} × ${c} − ${d}`; wrong = (a + b) * c - d; op = 'addition';
-      steps = [`${name} did ${a} + ${b} first`, `Multiplication first: ${b} × ${c} = ${b * c}`, `${a} + ${b * c} − ${d} = ${a + b * c} − ${d} = ${right}`];
+    // MP-14 (22 Dec 2026): each of the three options is the mistake made in some questions, and every option fits the expression.
+    const name = nm(), plus = Math.random() < .5, k = ri(0, 2);
+    for (;;) {
+      const a = plus ? ri(2, 12) : ri(20, 60), b = ri(2, 6), c = ri(3, 8), d = ri(2, c - 1);
+      const right = plus ? a + b * c - d : a - b * c + d;
+      const mis = plus
+        ? [['Did the addition before the multiplication', (a + b) * c - d, `${name} did ${a} + ${b} first`],
+           ['Did the subtraction before the multiplication', a + b * (c - d), `${name} did ${c} − ${d} first`],
+           ['Added the last number instead of taking it away', a + b * c + d, `${name} added ${d} instead of taking it away`]]
+        : [['Did the subtraction before the multiplication', (a - b) * c + d, `${name} did ${a} − ${b} first`],
+           ['Did the addition before the multiplication', a - b * (c + d), `${name} did ${c} + ${d} first`],
+           ['Took away the last number instead of adding it', a - b * c - d, `${name} took away ${d} instead of adding it`]];
+      const ws = mis.map(m => m[1]);
+      if (right <= 0 || ws.some(w => w <= 0 || w === right) || new Set(ws).size < 3) continue;
+      const expr = plus ? `${a} + ${b} × ${c} − ${d}` : `${a} − ${b} × ${c} + ${d}`, [good, wrong, said] = mis[k];
+      const steps = [said, `Multiplication first: ${b} × ${c} = ${b * c}`, plus ? `${a} + ${b * c} − ${d} = ${a + b * c} − ${d} = ${right}` : `${a} − ${b * c} + ${d} = ${a - b * c} + ${d} = ${right}`];
+      return W(`${name} works out ${expr}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer.`, right, steps,
+        {pick: {opts: shuf(mis.map(m => m[0])), a: good}});
     }
-    const good = `Did the ${op} before the multiplication`;
-    return W(`${name} works out ${expr}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer.`, right, steps,
-      {pick: {opts: shuf([good, `Did the multiplication before the ${op}`, 'Got a times table fact wrong']), a: good}});
   }});
