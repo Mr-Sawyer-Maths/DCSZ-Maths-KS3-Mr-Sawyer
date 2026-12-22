@@ -1119,6 +1119,45 @@ sk('TM6', 'NT', 'Flights across time zones', 'Do it in two steps. First add the 
     const arr = dep + fl - h * 60; return s14TQ(`A plane leaves ${city} at ${s14T(dep)} local time and the flight to London takes ${s14HM(fl)}. ${city} is ${s14Diff(h)} London. What is the time in London when it lands?`, arr, {show: [`${city} time when it lands: ${s14T(dep)} + ${s14HM(fl)} = ${s14T(dep + fl)}`, `London is ${s14Diff(-h)} ${city}: ${s14T(arr)}`], notes: {[s14T(dep + fl)]: `That is still ${city} time. Change it to London time.`}}); }
   const arr = dep + fl + h * 60; return q(`A plane leaves London at ${s14T(dep)} and lands in ${city} at ${s14T(arr)} local time. ${city} is ${s14Diff(h)} London. How long was the flight, in minutes?`, fl, {suf: ' minutes', show: [`Change the landing time to London time: ${s14T(arr - h * 60)}`, `${s14T(dep)} to ${s14T(arr - h * 60)} is ${fl} minutes (${s14HM(fl)})`]});
 }, {pl: false});
+/* ---- SEC-13 build A (Claude Duet, 22 Dec 2026): Compound measures, a new area in Ratio and proportion (RC1-RC4: speed).
+   Outline: the hub's student-site/docs/practice/duet/sec-13-outline.md. Shaped by the Atoms rates strand (N-RT-11 to N-RT-20):
+   'per' means divide, the units say which way to calculate, minutes are a fraction of 60, total ÷ total, and change the top and
+   bottom units of a rate separately. No formula triangles (Matt, 22 Dec). ---- */
+const s13Sp = n => n >= 10000 ? n.toLocaleString('en-GB').replace(/,/g, ' ') : String(n);
+const s13Who = s => s <= 16 ? 'runner' : s <= 36 ? 'cyclist' : pick(['bus', 'train', 'boat']);
+const s13HT = m => m === 20 ? '⅓ of an hour' : m === 40 ? '⅔ of an hour' : `${s13H(m)} hours`;
+const s13H = m => ({15: '0.25', 30: '0.5', 45: '0.75', 20: '⅓', 40: '⅔', 90: '1.5', 12: '0.2', 6: '0.1'}[m]);
+sk('RC1', 'RC', 'Speed, distance and time', 'The units say what to do. km/h means km per hour, and "per" means divide: speed = km ÷ hours. 150 km in 3 hours is 150 ÷ 3 = 50 km/h. For a distance, multiply: 60 km/h for 4 hours is 60 × 4 = 240 km. For a time, divide the distance by the speed: 240 km at 80 km/h is 240 ÷ 80 = 3 hours.', () => {
+  const r = Math.random(), mps = Math.random() < .3, [dU, tU, sU] = mps ? ['m', 'seconds', 'm/s'] : Math.random() < .15 ? ['miles', 'hours', 'mph'] : ['km', 'hours', 'km/h'];
+  const s = mps ? ri(2, 12) : ri(4, 18) * 5, t = mps ? ri(3, 12) * 5 : ri(2, 6), d = s * t, who = mps ? pick(['A runner', 'A cyclist', 'A swimmer']) : pick(['A car', 'A train', 'A coach', 'A lorry']);
+  if (r < .4 || sU === 'mph') return q(`${who} travels ${d} ${dU} in ${t} ${tU}. What is the ${who.slice(2).toLowerCase()}'s average speed?`, s, {suf: ' ' + sU, show: [`${sU} means ${dU} per ${tU === 'seconds' ? 'second' : 'hour'}: ${dU} ÷ ${tU}`, `${d} ÷ ${t} = ${s} ${sU}`], notes: {[String(d * t)]: `Speed is ${dU} per ${tU === 'seconds' ? 'second' : 'hour'}: divide, ${d} ÷ ${t}.`}});
+  if (r < .7) return q(`${who} travels at ${s} ${sU} for ${t} ${tU}. How far does the ${who.slice(2).toLowerCase()} go?`, d, {suf: ' ' + dU, show: [`${s} ${dU} every ${tU === 'seconds' ? 'second' : 'hour'}, for ${t} ${tU}: multiply`, `${s} × ${t} = ${d} ${dU}`]});
+  return q(`${who} travels ${d} ${dU} at ${s} ${sU}. How long does the ${who.slice(2).toLowerCase()} take?`, t, {suf: ' ' + tU, show: [`Each ${tU === 'seconds' ? 'second' : 'hour'} covers ${s} ${dU}. How many lots of ${s} in ${d}?`, `${d} ÷ ${s} = ${t} ${tU}`], notes: {[String(d * s)]: `Find how many lots of ${s} ${dU} make ${d} ${dU}: divide, ${d} ÷ ${s}.`}});
+});
+sk('RC2', 'RC', 'Speed with minutes', 'Change the minutes into hours first. Minutes are a fraction of 60: 30 minutes is 0.5 hours, 15 minutes is 0.25 hours, and 20 minutes is ⅓ of an hour, not 0.2. 12 km in 30 minutes is 12 ÷ 0.5 = 24 km/h. Check: 24 km in an hour is 12 km in half an hour.', () => {
+  const r = Math.random();
+  if (r < .4) { for (;;) { const m = pick([15, 30, 45, 20, 40, 90]), s = ri(4, 24) * (m % 20 === 0 && m !== 90 ? 3 : 4), d = s * m / 60; if (!Number.isInteger(d) || s > 96) continue; const w = m === 20 ? d / .2 : null; return q(`A ${s13Who(s)} goes ${d} km in ${m === 90 ? '1 hour 30 minutes' : m + ' minutes'}. What is its average speed in km/h?`, s, {suf: ' km/h', show: [`${m === 90 ? '1 hour 30 minutes' : m + ' minutes'} = ${s13HT(m)}`, m % 20 === 0 && m !== 90 ? `In 1 hour it goes ${60 / m === 3 ? '3' : '1.5'} times as far: ${d} × ${nstr(60 / m)} = ${s} km/h` : `${d} ÷ ${s13H(m)} = ${s} km/h`], notes: {[nstr(d / m)]: `That is km per minute. Change ${m} minutes into hours first: ${s13HT(m)}.`, ...(w && w !== s ? {[nstr(w)]: `20 minutes is ⅓ of an hour, not 0.2: there are 60 minutes in an hour.`} : {})}}); } }
+  if (r < .7) { for (;;) { const m = pick([15, 30, 45, 20, 40]), s = ri(3, 20) * 6, d = s * m / 60; if (!Number.isInteger(d)) continue; return q(`A car travels at ${s} km/h for ${m} minutes. How far does it go?`, d, {suf: ' km', show: [`${m} minutes = ${s13HT(m)}`, `${s} × ${s13H(m)} = ${d} km`], notes: {[String(s * m)]: `${s} km/h is per hour, not per minute: change ${m} minutes into ${s13HT(m)} first.`}}); } }
+  for (;;) { const s = pick([12, 15, 20, 24, 30, 36, 40, 45, 48, 60, 72, 80, 90]), m = pick([10, 15, 20, 30, 40, 45, 50]), d = s * m / 60; if (!Number.isInteger(d)) continue; return q(`A train travels ${d} km at ${s} km/h. How many minutes does it take?`, m, {suf: ' minutes', show: [`${d} ÷ ${s} = ${F(...s14Fr(d, s))} of an hour`, `${F(...s14Fr(d, s))} × 60 = ${m} minutes`], notes: {[nstr(d / s)]: `That is in hours. × 60 for minutes.`}}); }
+}, {pl: false});
+sk('RC3', 'RC', 'Converting speeds', 'Change the top unit and the bottom unit separately. 72 km/h is 72 km in 1 hour, which is 72 000 m in 3 600 seconds, so 72 000 ÷ 3 600 = 20 m/s. Going back, 20 m/s is 20 × 3 600 = 72 000 m in an hour, which is 72 km/h. (Shortcut: km/h ÷ 3.6 = m/s.)', () => {
+  const r = Math.random(), k = ri(1, 10), ms = 5 * k, kmh = 18 * k;
+  if (r < .4) return q(`Change ${kmh} km/h into m/s.`, ms, {suf: ' m/s', show: [`${kmh} km in 1 hour = ${s13Sp(kmh * 1000)} m in 3 600 seconds`, `${s13Sp(kmh * 1000)} ÷ 3 600 = ${ms} m/s`], notes: {[nstr(kmh * 3.6)]: 'km/h to m/s makes the number smaller: there are a lot of seconds in an hour. Divide.', [nstr(kmh * 1000)]: 'That is metres per hour. Divide by 3 600 for metres per second.'}});
+  if (r < .75) return q(`Change ${ms} m/s into km/h.`, kmh, {suf: ' km/h', show: [`${ms} m every second = ${ms} × 3 600 = ${s13Sp(ms * 3600)} m in an hour`, `${s13Sp(ms * 3600)} m = ${kmh} km, so ${kmh} km/h`], notes: {[nstr(ms / 3.6)]: 'm/s to km/h makes the number bigger. Multiply.'}});
+  const s = ri(2, 12); return Math.random() < .5 ? q(`A runner goes at ${s} m/s. How many metres does the runner go in 1 minute?`, s * 60, {suf: ' m', show: [`1 minute = 60 seconds`, `${s} × 60 = ${s * 60} m`]})
+    : q(`A walker goes at ${s * 3} km/h. How many metres is that a minute?`, s * 50, {suf: ' m', show: [`${s * 3} km in an hour = ${s13Sp(s * 3000)} m in 60 minutes`, `${s13Sp(s * 3000)} ÷ 60 = ${s * 50} m a minute`]});
+}, {pl: false});
+sk('RC4', 'RC', 'Average speed on a journey', 'Average speed = total distance ÷ total time, for the whole journey. Rests count in the time. Don\'t find the mean of the two speeds: 60 km in 1 hour then 60 km in 2 hours is 120 km in 3 hours, 40 km/h, not 45.', () => {
+  for (;;) {
+    const t1 = ri(1, 4), t2 = ri(1, 4), s1 = ri(4, 16) * 5, s2 = ri(4, 16) * 5, rest = Math.random() < .3 ? pick([1, 2]) : 0, D = s1 * t1 + s2 * t2, T = t1 + t2 + rest, A = D / T, mean = (s1 + s2) / 2;
+    if (!Number.isInteger(A) || s1 === s2 || t1 === t2 || A === mean) continue;
+    const giveD = Math.random() < .5, part = (s, t) => giveD ? `${s * t} km in ${t} hour${t > 1 ? 's' : ''}` : `for ${t} hour${t > 1 ? 's' : ''} at ${s} km/h`;
+    const txt = `A ${pick(['coach', 'car', 'van'])} travels ${part(s1, t1)}${rest ? `, stops for ${rest} hour${rest > 1 ? 's' : ''},` : ','} then ${part(s2, t2)}. What is its average speed for the whole journey?`;
+    const show = [...(giveD ? [] : [`Distances: ${s1} × ${t1} = ${s1 * t1} km and ${s2} × ${t2} = ${s2 * t2} km`]), `Total distance ${D} km, total time ${t1} + ${t2}${rest ? ` + ${rest}` : ''} = ${T} hours`, `${D} ÷ ${T} = ${A} km/h`];
+    const notes = {[nstr(mean)]: 'That is the mean of the two speeds. Use total distance ÷ total time.'}; if (rest) notes[nstr(D / (t1 + t2))] = 'The rest counts: the clock keeps running while it stops.';
+    return q(txt, A, {suf: ' km/h', show, notes});
+  }
+});
 
 /* ---- Strand F: fractions, decimals, percentages ---- */
 const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]];
@@ -3709,7 +3748,8 @@ const GROUPS = [
     ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F18', 'F25', 'F19', 'F20'], {mixBook: 2}]]},
   {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', head: 'Topics', tracks: [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
-    ['RP', 'Proportion', ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'], {mixBook: 2}]]},
+    ['RP', 'Proportion', ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'], {mixBook: 2}],
+    ['RC', 'Compound measures', ['RC1', 'RC2', 'RC3', 'RC4'], {mixBook: 2}]]},
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
     ['LN', 'Algebra basics', ['AL0', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
     ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7', 'EQ8', 'EQ9', 'EQ10'], {mixBook: 2}],
