@@ -46,7 +46,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .chips i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold)}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .opts button{text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}
-.opts button.pick{border-color:var(--accent);background:var(--soft);font-weight:600}
+.opts button.sel{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset;background:var(--soft);font-weight:600}.opts button.pick{border-color:var(--accent);background:var(--soft);font-weight:600}
 .opts button:disabled{cursor:default}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:4px}
 .lgd span{white-space:nowrap}
@@ -525,13 +525,13 @@ function runHTML() {
       <li><b>Dealer's 0% deal:</b> no interest, but the dealer's price is ${money(cr.price + cr.extra)}: ${C.car.n} yearly payments of ${money((cr.price + cr.extra) / C.car.n)}.</li></ul>
       <p class="small muted">Payments come out of your savings. A car loses about ${C.car.dep}% of its value each year.</p></div>` + checkHTML(R, 'Check first');
     if (R.cur.done) h += `<div class="card"><b>How will you pay?</b><div class="opts">
-      <button data-act="car" data-h="cash" ${have < cr.price ? 'disabled' : ''}>💵 Cash: ${money(cr.price)}${have < cr.price ? ` (you have ${money(have)}: not enough)` : ''}</button>
-      <button data-act="car" data-h="loan">🏦 Bank loan: ${C.car.n} × ${money(cr.pay)} = ${money(cr.pay * C.car.n)}</button>
-      <button data-act="car" data-h="dealer">🧾 Dealer's 0%: ${C.car.n} × ${money((cr.price + cr.extra) / C.car.n)} = ${money(cr.price + cr.extra)}</button></div></div>`;
+      <button data-act="car" data-h="cash" class="${R.cur.sel === 'cash' ? 'sel' : ''}" aria-pressed="${R.cur.sel === 'cash'}" ${have < cr.price ? 'disabled' : ''}>💵 Cash: ${money(cr.price)}${have < cr.price ? ` (you have ${money(have)}: not enough)` : ''}</button>
+      <button data-act="car" data-h="loan" class="${R.cur.sel === 'loan' ? 'sel' : ''}" aria-pressed="${R.cur.sel === 'loan'}">🏦 Bank loan: ${C.car.n} × ${money(cr.pay)} = ${money(cr.pay * C.car.n)}</button>
+      <button data-act="car" data-h="dealer" class="${R.cur.sel === 'dealer' ? 'sel' : ''}" aria-pressed="${R.cur.sel === 'dealer'}">🧾 Dealer's 0%: ${C.car.n} × ${money((cr.price + cr.extra) / C.car.n)} = ${money(cr.price + cr.extra)}</button></div><button class="btn pri" style="margin-top:10px" data-act="cargo" ${R.cur.sel ? '' : 'disabled'}>Pay this way ›</button></div>`;
   }
   else if (st === 'pp') { if (!R.cur) { R.cur = ppMake(R); save(); } const o = R.cur;
     h += `<div class="card pp"><h2>🔮 Pause and predict <span class="chip">Level ${o.lv}: ${PP_LEVELS[o.lv - 1]}</span></h2><p>${o.q}</p>
-      ${o.kind === 'choice' ? `<div class="opts">${o.opts.map((t, i) => `<button data-act="ppick" data-i="${i}" class="${o.done && o.pick === i ? 'pick' : ''}" ${o.done ? 'disabled' : ''}>${o.done && i === o.ans ? '✓ ' : o.done && o.pick === i ? '✗ ' : ''}${t}</button>`).join('')}</div>`
+      ${o.kind === 'choice' ? `<div class="opts">${o.opts.map((t, i) => `<button data-act="ppick" data-i="${i}" class="${o.done && o.pick === i ? 'pick' : !o.done && o.sel === i ? 'sel' : ''}" ${o.done ? 'disabled' : `aria-pressed="${o.sel === i}"`}>${o.done && i === o.ans ? '✓ ' : o.done && o.pick === i ? '✗ ' : ''}${t}</button>`).join('')}</div>${o.done ? '' : `<button class="btn pri" style="margin-top:10px" data-act="ppgo" ${o.sel == null ? 'disabled' : ''}>Predict</button>`}`
         : o.done ? `<p>You said <b>${esc(o.unit === '$' ? money(num(o.last)) : o.last + (o.unit === '%' ? '%' : ' ' + o.unit))}</b>.</p>` : `<div class="ans">${o.unit === '$' ? '<span class="u">$</span>' : ''}<input id="ansIn" inputmode="decimal" autocomplete="off" aria-label="Your estimate" value="${esc(o.draft || '')}"><span class="u">${o.unit === '$' ? '' : esc(o.unit)}</span><button class="btn pri" data-act="ppcheck">Predict</button></div><p class="fb no">${esc(o.msg || '')}</p>`}
       ${o.done ? `<p class="fb ${o.ok ? 'ok' : 'warn'}">${o.ok ? '✓ Good prediction.' + (o.lv === 4 || ppLv() >= 5 ? '' : ` Next time: level ${ppLv()}.`) : '✗ Not this time.'}</p><div class="work">${o.explain}</div>` : ''}</div>
       ${o.done ? `<button class="btn pri big" data-act="next">Next ›</button>` : ''}`; }
@@ -603,8 +603,10 @@ function act(a, el) {
     case 'pack': { const id = el.dataset.p; S.off = S.off.includes(id) ? S.off.filter(x => x !== id) : S.off.concat(id); save(); render(); return; }
     case 'check': { const v = $('#ansIn')?.value ?? ''; R.cur.draft = ''; answer(R, v); if (!R.cur.done) R.cur.draft = v; save(); render(); return; }
     case 'next': { if (stepNow(R).startsWith('new:')) S.seen[stepNow(R).slice(4)] = true; R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return; }
-    case 'car': carChoose(R, el.dataset.h); S.seen.car = true; R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return;
-    case 'ppick': ppAnswer(R, +el.dataset.i); save(); render(); return;
+    case 'car': R.cur.sel = el.dataset.h; save(); render(); return;
+    case 'cargo': if (!R.cur.sel) return; carChoose(R, R.cur.sel); S.seen.car = true; R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return;
+    case 'ppick': if (!R.cur.done) { R.cur.sel = +el.dataset.i; save(); render(); } return;   // a tap picks, Predict sends it (FG-35)
+    case 'ppgo': if (R.cur.sel != null) { ppAnswer(R, R.cur.sel); save(); render(); } return;
     case 'ppcheck': { const v = $('#ansIn')?.value ?? ''; ppAnswer(R, v); if (!R.cur.done) R.cur.draft = v; save(); render(); return; }
     case 'chip': { const k = el.dataset.k, d = +el.dataset.d; if (d > 0 && chipsUsed(R) >= 10) return; R.split[k] = Math.max(0, (R.split[k] || 0) + d); save(); render(); return; }
     case 'change': V.change = true; render(); return;

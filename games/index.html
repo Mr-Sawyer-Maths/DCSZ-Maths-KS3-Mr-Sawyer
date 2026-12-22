@@ -7,9 +7,9 @@
 <title>Maths Games</title>
 <style>
 :root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
---k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--ac:#1f7a78;--g:#2a7fc4;--l:#4c55b5;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
+--k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--ac:#1f7a78;--g:#2a7fc4;--l:#4c55b5;--new:#c2570c;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--ac:#6cc6c0;--g:#a6d8ff;--l:#b0b6f5;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--ac:#6cc6c0;--g:#a6d8ff;--l:#b0b6f5;--new:#ff9d4d;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
@@ -62,6 +62,11 @@ svg.ang{display:block;width:100%;height:auto;max-height:var(--mh,40vh);margin:0 
 .ang .asw{fill:var(--accent);fill-opacity:.2}
 .ang .alab{fill:var(--accent);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:var(--font);opacity:0;transition:opacity .3s}.ang .alab.on{opacity:1}
 .aq{font-size:19px;font-weight:600;margin:8px 0 6px}
+.qask{max-width:520px;margin:4px auto;padding:3px 10px;border:2px solid var(--line);border-radius:12px;background:var(--panel);text-align:center;font-size:19px;font-weight:600}
+.qask small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.qask.chg,.ggnts.chg{border:2px solid var(--new);background:var(--soft);background:color-mix(in srgb,var(--new) 13%,var(--panel))}
+.nw{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;background:var(--new);color:var(--panel);border-radius:6px;padding:0 7px;margin-right:3px;vertical-align:2px}
+.btn.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:var(--soft);font-weight:700}
 .fbband{font-size:19px;margin:4px 0}.band{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--soft);font-size:14px;font-weight:600;margin-left:8px}
 .glist{max-width:420px;margin:6px auto}.grow{display:flex;align-items:center;gap:6px;padding:2px;min-height:30px;border-bottom:1px solid var(--line)}.gn{color:var(--muted);font-size:13px;width:16px}
 .share{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px auto;max-width:520px}.share code{font-family:var(--font);font-size:14px;background:var(--soft);padding:6px 10px;border-radius:8px;word-break:break-word}
@@ -104,7 +109,7 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .grfig{max-width:100%;height:auto;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}.grfig .grl{stroke:var(--line);stroke-width:1;fill:none}.grfig .gra{stroke:currentColor;stroke-width:2.2;fill:none}.grfig text{fill:currentColor;font-size:13px}.grfig .grn{fill:var(--muted)}.grfig .grv,.grfig .it{font-style:italic;font-weight:700;font-size:15px}.grfig .grlet{font-weight:700;font-size:15px}.grfig .grlab{font-weight:700;font-size:14px;fill:var(--l);paint-order:stroke;stroke:var(--panel);stroke-width:4px}.grfig .grline{stroke:var(--l);stroke-width:2.6;fill:none;stroke-linecap:round}.grfig .grdash{stroke-dasharray:6 5}.grfig .grjoin{stroke-width:2;opacity:.85}.grfig .grtri{stroke:var(--l);stroke-width:1.8;fill:none;stroke-dasharray:5 4}.grfig .grpt{fill:currentColor}.grfig .grring{fill:none;stroke:var(--warn);stroke-width:2.6}.grplot{cursor:crosshair}.qfig svg.grfig{width:min(100%,520px)}.blist .qfig svg.grfig{width:min(100%,340px)}.sheet .qfig svg.grfig{height:42mm;width:auto;max-width:60mm;color:#000}
 .xyc{position:relative;display:inline-block;padding-bottom:.6em}.xyc small{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:.55em;font-style:italic;color:var(--muted);font-weight:600;line-height:1}
 .ggfig{--l:var(--accent);text-align:center;margin:2px auto 0}.ggfig svg.grfig{width:100%;max-width:440px;max-height:min(42vh,440px);overflow:visible}
-.ggfig .grdash{stroke:var(--w)}.ggfig .ggframe{fill:none;stroke:var(--line);stroke-width:1.5}
+.ggfig .grdash{stroke:var(--w)}.ggfig .grold{opacity:.4}.ggfig .ggframe{fill:none;stroke:var(--line);stroke-width:1.5}
 .ggrev{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px}.ggrev .ggfig{flex:1 1 300px;max-width:440px;margin:0}
 .ggcalc{font-size:19px;white-space:nowrap;padding:8px 12px;border:2px solid var(--accent);border-radius:12px;background:var(--panel);margin:2px auto}.ggcalc .frac{font-size:.82em;margin:0 4px}
 .ggans,.ggeq{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;margin:6px 0 0}
@@ -138,7 +143,7 @@ table.stats{border-collapse:collapse;margin:4px 0}table.stats td,table.stats th{
 .agfig path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.agfig path.arc{stroke-width:1.6}.agfig path.unk{stroke:var(--g)}.agfig text{font-size:16px;font-weight:600;fill:currentColor}.agfig text.unk{fill:var(--g);font-style:italic;font-family:Georgia,'Times New Roman',serif;font-size:19px}
 .fignote{font-size:12px;color:var(--muted);margin-top:2px}.farnote{font-size:14px;color:var(--warn);text-align:center;margin:6px 0}
 .acfig{text-align:center;margin:0 auto}.acfig svg.agfig{width:min(100%,420px);height:auto;max-height:min(36vh,330px);color:var(--ink);overflow:visible}
-.acq{text-align:center;margin:2px 0;font-size:16px}.chip.acok{background:var(--ac);color:var(--panel)}
+.acq{text-align:center;margin:3px auto;font-size:16px;font-weight:600;max-width:520px;border-radius:10px;background:var(--panel);box-shadow:0 0 0 2px var(--line)}.acq.chg{box-shadow:0 0 0 2px var(--new);background:var(--soft);background:color-mix(in srgb,var(--new) 13%,var(--panel))}.chip.acok{background:var(--ac);color:var(--panel)}
 .acans{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;margin:2px 0}.acans i{font-family:Georgia,'Times New Roman',serif;font-weight:700;color:var(--g)}
 .rv.acrv{display:inline-block;margin:0;min-width:96px;font-size:24px;min-height:44px;padding:2px 12px;border-color:var(--accent)}
 .acroute{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;max-width:520px;margin:6px auto;padding:4px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:46px}
@@ -907,6 +912,17 @@ function angFinish() {
 }
 // Leaving a practice go part-way asks first (principle 17); today's goes are saved as they are played, so they never need to.
 const angAsk = () => { const A = V.a; return A.mode === 'practice' && ((A.ph === 'q' || A.ph === 'rev') ? A.ans.length > 0 : A.ph === 'daily' && A.g.length > 0 && !angDDone(A.g, A.it.t)); };
+/* The question in a box (FG-35, 22 Dec 2026, as in Coordinate hunt): it lights up when the kind of question changes, and says NEW
+   the first time that kind comes up in the go. N: the go's state; at: which question this is; kind: what is being asked. */
+const NEWTAG = '<span class="nw">NEW</span> ';
+function qChange(N, at, kind) {
+  if (N.chgAt !== at) { const K = N.kinds = N.kinds || []; N.chg = !K.length || N.kind0 === kind ? '' : K.includes(kind) ? 'chg' : 'new'; if (!K.includes(kind)) K.push(kind); N.kind0 = kind; N.chgAt = at; }
+  return N.chg;
+}
+const qBox = (chg, html) => `<div class="qask${chg ? ' chg' : ''}">${chg === 'new' ? NEWTAG : ''}${html}</div>`;
+// Several answers to pick from: a tap picks one, Check sends it, so a slip of the finger is never the answer
+const pickCheck = (N, act) => `<div class="row nlbtns"><button class="btn pri big" data-act="${act}" ${N.sel == null ? 'disabled' : ''}>Check</button></div>`;
+const selCls = (N, k) => N.sel === k ? ' sel' : '';
 const angTop = (t, right) => `<div class="top"><button class="btn sm ghost" data-act="up" aria-label="Back">✕</button><b class="ttl">${t}</b><span class="sp"></span>${right}</div>`
   + (V.a.ask ? `<div class="card ask"><b>Stop this practice?</b> <span class="muted">Your answers won't be kept.</span><div class="row" style="margin-top:8px"><button class="btn pri" data-act="astay">Keep playing</button><button class="btn" data-act="again" data-l="aleave">↻ Start again</button><button class="btn" data-act="aleave">Menu</button></div></div>` : '');
 const bandChip = off => { const b = angBand(off); return `<span class="band">${b.em} ${b.word}</span>`; };
@@ -934,7 +950,7 @@ function angRoundHTML() {
   const top = angTop(`${ANG_T[A.tier].name} · ${A.mode === 'today' ? "Today's round" : 'Practice'}`, `<span class="small" style="white-space:nowrap">${Math.min(A.i + 1, AR.round)} of ${AR.round}</span><span class="chip">${sc} pts</span>`);
   if (A.ph === 'q') {
     const ask = !it.arc ? (it.t > 180 ? 'How big is the reflex angle?' : 'How big is this angle?') : 'How big is the marked angle?';
-    return top + `<div class="afig">${angSvg(it)}</div><p class="center aq">${ask}</p><div id="av" class="rv">${A.val ? esc(A.val) + '°' : '<span class="muted">?°</span>'}</div>${guessPad(!!A.val)}`;
+    return top + `<div class="afig">${angSvg(it)}</div>${qBox(qChange(A, A.i, ask), ask)}<div id="av" class="rv">${A.val ? esc(A.val) + '°' : '<span class="muted">?°</span>'}</div>${guessPad(!!A.val)}`;
   }
   const g = A.ans[A.i], off = Math.abs(g - it.t), b = angBand(off);
   return top + `<div class="afig">${angSvg(it, {prot: true, guess: g, on: A.swept === 'rev' + A.i})}</div>
@@ -959,7 +975,7 @@ function angDailyHTML() {
   const top = angTop(A.mode === 'today' ? `Today's angle · ${dayLabel(A.date)}` : 'Practice angle', `<span class="chip">${A.g.length} of ${AR.guesses}</span>`);
   // The picture shrinks as guesses are added, so the guesses, the box and the pad all fit on a phone without scrolling.
   if (!done) return top + `<div class="afig" style="--mh:${Math.max(22, 38 - 3.5 * A.g.length)}vh">${angSvg(it)}</div>${rows ? `<div class="glist">${rows}</div>` : ''}
-    <p class="center aq">${A.g.length ? 'Next guess?' : 'Guess the size of the marked angle.'}</p><div id="av" class="rv">${A.val ? esc(A.val) + '°' : '<span class="muted">?°</span>'}</div>${guessPad(!!A.val)}`;
+    ${qBox('', A.g.length ? 'Next guess?' : 'Guess the size of the marked angle.')}<div id="av" class="rv">${A.val ? esc(A.val) + '°' : '<span class="muted">?°</span>'}</div>${guessPad(!!A.val)}`;
   const st = angStats();
   return top + `<div class="afig">${angSvg(it, {prot: true, guess: last, on: A.swept === 'daily' + A.i})}</div>
     <div class="center"><p class="aq" style="margin:4px 0 2px">${sol ? `Found it in ${A.g.length}! It's <span class="acc">${it.t}°</span>.` : `Not this time. It was <span class="acc">${it.t}°</span>.`}</p><p class="muted small">${esc(benchText(it.t))}</p></div>
@@ -1397,7 +1413,7 @@ function nlKeyIn(k) {
 function nlAnswer(a) {
   const N = V.n; if (N.ph !== 'q') return;
   N.ans.push(a); if (N.key) { G.nl.today[N.key].a = N.ans.slice(); save(); }
-  N.ph = 'rev'; N.pos = null; N.val = ''; render();
+  N.ph = 'rev'; N.pos = null; N.val = ''; N.sel = null; render();
 }
 function nlCheck() {
   const N = V.n, g = nlNum(N.val); if (g == null) return; N.val = '';
@@ -1416,6 +1432,8 @@ function nlSetPos(p) {
   document.querySelectorAll('[data-act=ndone],[data-act=nnudge]').forEach(b => { b.disabled = false; });
 }
 const nlFromPos = (it, p) => +(it.lo + p * (it.hi - it.lo)).toPrecision(12);
+// Check on a question with answers to pick from
+function nlPick() { const N = V.n, it = N.items?.[N.i]; if (N.ph !== 'q' || N.sel == null) return; if (it.k === 'near') nlAnswer(N.sel); else if (it.opts) nlAnswer(qv(it.opts[N.sel])); }
 function nlDone() { const N = V.n, it = N.items[N.i]; if (N.ph === 'q' && it.k === 'place' && N.pos != null) nlAnswer(nlFromPos(it, N.pos)); }
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest('.nlplace'); if (!el) return;
@@ -1466,12 +1484,13 @@ function nlMenuHTML() {
       return `<tr><td>${t.tab}</td><td>${pl}</td><td>${bs.length ? Math.max(...bs) + '/' + NL_MAX : '–'}</td><td>${r && r.a.length >= NL.round ? nlScore(nlClimb(t.id, td), r.a) + '/' + NL_MAX : r && r.a.length ? r.a.length + ' of ' + NL.round : '–'}</td></tr>`; }).join('')}</table></div>`;
 }
 function nlAskHTML(it, N) {
-  if (it.k === 'place') return `<p class="center small muted" style="margin:2px 0">Where does it go? Tap or drag on the line, then Done.</p><div class="nlq">${nlLab(it, 'v', true)}</div>${nlLine(it, {mid: it.mid, place: true, pos: N.pos})}
+  const chg = qChange(N, N.i, it.k !== 'read' ? it.k : it.sc ? 'scale' : it.opts ? 'choose' : 'read');
+  if (it.k === 'place') return `${qBox(chg, 'Where does it go? <small>Tap or drag on the line, then Done.</small>')}<div class="nlq">${nlLab(it, 'v', true)}</div>${nlLine(it, {mid: it.mid, place: true, pos: N.pos})}
     <div class="row nlbtns"><button class="btn" data-act="nnudge" data-d="-1" aria-label="Move left" ${N.pos == null ? 'disabled' : ''}>‹</button><button class="btn pri big" data-act="ndone" ${N.pos == null ? 'disabled' : ''}>Done</button><button class="btn" data-act="nnudge" data-d="1" aria-label="Move right" ${N.pos == null ? 'disabled' : ''}>›</button></div>`;
-  if (it.k === 'near') return `<p class="aq center">Which is nearer its end?</p>${[it.a, it.b].map((x, k) => `<p class="nlnear"><b>${'AB'[k]}</b> · <span class="nlqs">${nlLab(x, 'v', true)}</span> on this line</p>${nlLine(x, {sm: true})}`).join('')}
-    <div class="row nlbtns">${[it.a, it.b].map((x, k) => `<button class="btn pri big" data-act="nnear" data-c="${k}">${'AB'[k]}: ${nlLab(x, 'v', true)}</button>`).join('')}</div>`;
-  const q = `<p class="aq center">${it.sc ? 'What number goes at the dot?' : 'What number is at the dot?'}</p>${nlLine(it, {mid: it.mid, mark: it.v})}`;
-  if (it.opts) return q + `<div class="nlopts">${it.opts.map((o, k) => `<button class="btn big" data-act="nchoice" data-c="${k}">${qHTML(o, it.imp)}</button>`).join('')}</div>`;
+  if (it.k === 'near') return `${qBox(chg, 'Which is nearer its end?')}${[it.a, it.b].map((x, k) => `<p class="nlnear"><b>${'AB'[k]}</b> · <span class="nlqs">${nlLab(x, 'v', true)}</span> on this line</p>${nlLine(x, {sm: true})}`).join('')}
+    <div class="row nlbtns">${[it.a, it.b].map((x, k) => `<button class="btn big${selCls(N, k)}" data-act="nnear" data-c="${k}" aria-pressed="${N.sel === k}">${'AB'[k]}: ${nlLab(x, 'v', true)}</button>`).join('')}</div>${pickCheck(N, 'npick')}`;
+  const q = `${qBox(chg, it.sc ? 'What number goes at the dot?' : it.opts ? 'Which number is at the dot?' : 'What number is at the dot?')}${nlLine(it, {mid: it.mid, mark: it.v})}`;
+  if (it.opts) return q + `<div class="nlopts">${it.opts.map((o, k) => `<button class="btn big${selCls(N, k)}" data-act="nchoice" data-c="${k}" aria-pressed="${N.sel === k}">${qHTML(o, it.imp)}</button>`).join('')}</div>` + pickCheck(N, 'npick');
   return q + nlBox(N.val) + nlPad(nlNum(N.val) != null);
 }
 function nlRevHTML(it, a, last) {
@@ -2004,7 +2023,7 @@ function ggKeyIn(k) {
 function ggAnswer(a, raw) {
   const N = V.q; if (N.ph !== 'q') return;
   N.ans.push(a); N.raw[N.i] = raw; if (N.mode === 'today') { G.gg.today[N.date].a = N.ans.slice(); save(); }
-  N.ph = 'rev'; N.val = ''; N.pts = []; render();
+  N.ph = 'rev'; N.val = ''; N.pts = []; N.sel = null; render();
 }
 function ggCheck() {
   const N = V.q;
@@ -2047,14 +2066,15 @@ const ggPad = (ok, frac) => `<div class="pad ggpad">${['1', '2', '3', '4', '5', 
 const ggBox = v => `<span id="gv" class="rv ggrv">${ggShow(v)}</span>`;
 const ggLines = it => [{m: it.m, c: it.c}];
 function ggAskHTML(it, N) {
-  if (it.k === 'grad') return `<p class="aq center">What is the gradient?</p>${ggSvg(it.g, {lines: ggLines(it)}, 'A straight line on a grid')}
+  const chg = qChange(N, N.i, it.k);
+  if (it.k === 'grad') return `${qBox(chg, 'What is the gradient?')}${ggSvg(it.g, {lines: ggLines(it)}, 'A straight line on a grid')}
     <div class="ggans"><i>m</i> = ${ggBox(N.val)}</div>${ggPad(ggNum(N.val) != null, true)}`;
-  if (it.k === 'int') return `<p class="aq center">Where does it cross the y-axis?</p>${ggSvg(it.g, {lines: ggLines(it)}, 'A straight line on a grid')}
+  if (it.k === 'int') return `${qBox(chg, 'Where does it cross the y-axis?')}${ggSvg(it.g, {lines: ggLines(it)}, 'A straight line on a grid')}
     <div class="ggans">(0, ${ggBox(N.val)})</div>${ggPad(ggNum(N.val) != null, false)}`;
-  if (it.k === 'eq') return `<p class="aq center">Which equation is this line?</p>${ggSvg(it.g, {lines: ggLines(it)}, 'A straight line on a grid')}
-    <div class="ggopts">${it.opts.map((o, k) => `<button class="btn big" data-act="gopt" data-c="${k}">${ggEq(o.mq, o.cq, true)}</button>`).join('')}</div>`;
+  if (it.k === 'eq') return `${qBox(chg, 'Which equation is this line?')}${ggSvg(it.g, {lines: ggLines(it)}, 'A straight line on a grid')}
+    <div class="ggopts">${it.opts.map((o, k) => `<button class="btn big${selCls(N, k)}" data-act="gopt" data-c="${k}" aria-pressed="${N.sel === k}">${ggEq(o.mq, o.cq, true)}</button>`).join('')}</div>${pickCheck(N, 'gpick')}`;
   const P = N.pts, two = P.length === 2;
-  return `<p class="aq center">Draw ${ggEq(it.mq, it.c, true)}</p><p class="center small muted" style="margin:0">Tap two points on it. Tap a point again to take it away.</p>
+  return `${qBox(chg, `Draw ${ggEq(it.mq, it.c, true)} <small>Tap two points on it. Tap a point again to take it away.</small>`)}
     ${ggSvg(it.g, {plot: true, pts: P.map(p => ({p})), lines: two ? [{a: P[0], b: P[1]}] : []}, 'A grid to draw on')}
     <div class="row nlbtns"><button class="btn" data-act="gclear" ${P.length ? '' : 'disabled'}>Clear</button><button class="btn pri big" data-act="gdone" ${two ? '' : 'disabled'}>Done</button></div>`;
 }
@@ -2095,11 +2115,14 @@ function ggDayFig(it, lv, st, g, n, tri) {
   const lines = (g || []).map(([a, b], k) => ({m: a, c: b, dash: true, lab: String(k + 1)})).concat(ggLines(it)), k = n ?? (g || []).length;
   const o = lv === 'easy' ? {} : lv === 'mid' ? (st >= 4 ? {} : {grid: false, nums: st >= 2 ? 'all' : {x: [], y: []}})
     : {grid: st >= 1, axes: st >= 2, nums: st >= 4 ? 'all' : st === 3 ? {x: 2 * it.g.sx, y: 2 * it.g.sy} : 'none'};
-  return ggSvg(it.g, Object.assign(o, {day: 30 - 3 * Math.max(0, k + (lv === 'easy' ? 0 : 2) - 3), lines, tri}), 'Today\'s line');
+  const h = ggSvg(it.g, Object.assign(o, {day: 30 - 3 * Math.max(0, k + (lv === 'easy' ? 0 : 2) - 3), lines, tri}), 'Today\'s line');
+  let i = 0; const old = tri ? 0 : (g || []).length - 1;    // while playing, the newest guess stands out and the older ones fade
+  return h.replace(/class="grline grdash"/g, m => i++ < old ? 'class="grline grdash grold"' : m);
 }
 // Hard: to scale, but the units aren't the same; Medium: what is known about the hidden grid.
-const ggUnitsHTML = (N, st) => `<p class="ggnts"><b>To scale, but the units aren't the same.</b> ${st < 4 ? GG_STAGES[st] : ''}<br>x: ${N.units[0]} · y: ${N.units[1]}</p>`;
-const ggMidHTML = st => `<p class="ggnts">${st >= 4 ? 'The grid: one square is 1 each way.' : st >= 2 ? 'Now the numbers. The grid comes after 4 guesses.' : '<b>Both axes go from −10 to 10.</b> No grid or numbers yet.'}</p>`;
+// It lights up on the guess that brings something new to the board.
+const ggUnitsHTML = (N, st, now) => `<p class="ggnts${now ? ' chg' : ''}">${now ? NEWTAG : ''}<b>To scale, but the units aren't the same.</b> ${st < 4 ? GG_STAGES[st] : ''}<br>x: ${N.units[0]} · y: ${N.units[1]}</p>`;
+const ggMidHTML = (st, now) => `<p class="ggnts${now ? ' chg' : ''}">${now ? NEWTAG : ''}${st >= 4 ? 'The grid: one square is 1 each way.' : st >= 2 ? 'Now the numbers. The grid comes after 4 guesses.' : '<b>Both axes go from −10 to 10.</b> No grid or numbers yet.'}</p>`;
 // The hot and cold scale for the clues: each clue has its band's colour.
 const GG_HOTKEY = '<p class="small muted center ggband">🎯 right · 🟪 so close · 🟧 hot · 🟨 warm · ⬜ cold</p>';
 function ggDailyHTML() {
@@ -2112,8 +2135,8 @@ function ggDailyHTML() {
     : `<div class="ggeq"><i>y</i> = ${bx('m', N.vm)}<i>x</i></div>${ggPad(ggOkNow(), true)}`;
   const list = rows ? `<div class="glist">${rows}</div>${GG_HOTKEY}` : '';
   if (!done) { const st = Math.min(N.g.length, 4);
-    if (lv === 'hard') return top + `${ggUnitsHTML(N, st)}${ggDayFig(it, lv, st, null, N.g.length)}${list}${entry}`;
-    if (lv === 'mid') return top + `${ggMidHTML(st)}${ggDayFig(it, lv, st, N.g)}${list}${entry}`;
+    if (lv === 'hard') return top + `${ggUnitsHTML(N, st, N.g.length > 0 && N.g.length <= 4)}${ggDayFig(it, lv, st, null, N.g.length)}${list}${entry}`;
+    if (lv === 'mid') return top + `${ggMidHTML(st, N.g.length === 2 || N.g.length === 4)}${ggDayFig(it, lv, st, N.g)}${list}${entry}`;
     return top + `${N.g.length ? '' : '<p class="center small muted" style="margin:2px 0">How steep is it? One square across, one square up: the grid is even. Your guesses are drawn as you go.</p>'}${ggDayFig(it, lv, 4, N.g)}${N.g.length ? ggKeyHTML('Your guesses, numbered', false) : ''}${list}${entry}`; }
   const st = ggStats(lv), W = ggWhy(Object.assign({}, it, {k: two ? 'eq' : 'grad', opts: null}), null), tri = ggTri(it.g, it.mq, it.c);
   const more = lv === 'easy' ? '<button class="btn" data-act="gdlv" data-lv="mid">Try the medium line</button>' : lv === 'mid' ? '<button class="btn" data-act="gdlv" data-lv="hard">Try the hard line</button>' : '';
@@ -2439,7 +2462,7 @@ function ehPlayHTML() {
   const title = E.mode === 'today' ? `Today's ${EH_NAME[E.size]} · ${dayLabel(E.date)}` : E.hard ? 'Hard practice' : `${EH_NAME[E.size]} practice`;
   let h = ehTop(title, `<span class="chip">${E.g.length} of ${EH.guesses}</span>`) + ehBoard(E) + ehKeyLine();
   if (!done) return h + `<p class="fb warn ehmsg" id="ehmsg" role="status">${esc(E.msg)}</p>
-    ${E.hint ? `<p class="center ehhint">💡 ${esc(E.hint)}</p>` : `<div class="center" style="margin:-4px 0 2px">${ehHintFor(E) ? '<button class="btn sm ghost" data-act="ehint">💡 Hint: name a sign</button>' : '<span class="small muted">💡 No hint left: every sign is in its place.</span>'}</div>`}${ehPad(E)}`;
+    ${E.hint ? `<p class="center ehhint">💡 ${esc(E.hint)}</p>` : `<div class="center" style="margin:-4px 0 2px">${ehHintFor(E) ? (E.hAsk ? '<span class="small"><b>Use your one hint?</b> Your result will show 💡.</span> <button class="btn sm" style="min-height:44px" data-act="ehyes">Use it</button> <button class="btn sm" style="min-height:44px" data-act="ehno">Not now</button>' : '<button class="btn sm ghost" data-act="ehint">💡 Hint: name a sign</button>') : '<span class="small muted">💡 No hint left: every sign is in its place.</span>'}</div>`}${ehPad(E)}`;
   const st = E.mode === 'today' ? ehStats(E.size) : null, same = sol && last !== E.a;
   return h + `<div class="center"><p class="aq" style="margin:10px 0 2px">${sol ? `Found it in ${E.g.length}!` : `Not this time. It was <span class="acc">${esc(ehShow(E.a))}</span>.`}</p>
     ${same ? `<p class="small" style="margin:0">The puzzle had it as <b>${esc(ehShow(E.a))}</b>: the same equation.</p>` : ''}${E.hint ? `<p class="small muted" style="margin:2px 0">💡 ${esc(E.hint)}</p>` : ''}</div>
@@ -3719,7 +3742,7 @@ function acPlayHTML() {
   const q = nP > 1 ? (C.part === 0 ? `Work out angle ${P.L} first.` : `Angle ${it.parts[0].L} is ${it.parts[0].a}°. Now work out angle ${P.L}.`) : it.q;
   return acTop(acTitle(C), `${C.fb ? `<span class="chip acok">✓ Right</span>` : ''}<span class="chip" aria-label="Time">⏱ <span id="acclock">${tSecs(acScore(C))}</span></span><span class="chip">${C.i + 1}/${C.size}</span>`) +
     `<div class="acfw r${Math.min(3, Math.ceil(it.pal.length / 3))}">${acFigHTML(acFigFor(it, C.part), it.qw)}</div>
-    <p class="acq">${(m => m ? `${esc(m[1])}<span class="acwo"> ${esc(m[2])}</span>` : esc(q))(q.match(/^(.+\.) (Work out the size of angle [a-z]\.)$/))}</p>
+    <p class="acq${C.part ? ' chg' : ''}">${C.part && C.i === C.items.findIndex(x => x.parts.length > 1) ? NEWTAG : ''}${(m => m ? `${esc(m[1])}<span class="acwo"> ${esc(m[2])}</span>` : esc(q))(q.match(/^(.+\.) (Work out the size of angle [a-z]\.)$/))}</p>
     <div class="acans"><i>${esc(P.L)}</i> = <span id="acv" class="rv acrv">${C.val ? esc(C.val) : '<span class="muted">?</span>'}</span>°</div>
     <div class="acroute"><b class="small">Route</b>${C.route.length ? C.route.map((f, i) => `<span class="acstep"><small>${i + 1}</small>${esc(AC_SHORT[f])}</span>`).join('') : '<span class="muted small">Tap the facts you used, in order.</span>'}<span class="sp"></span>${C.route.length ? `<button class="btn sm" data-act="cundo">Undo</button>${C.route.length > 1 ? '<button class="btn sm" data-act="cclear">Clear</button>' : ''}` : ''}</div>
     <div class="acfacts" role="group" aria-label="Facts">${it.pal.map(f => `<button class="acfact" data-act="cfact" data-f="${f}" title="${esc(AC_FACT[f])}">${esc(AC_SHORT[f])}</button>`).join('')}</div>
@@ -3953,8 +3976,8 @@ document.addEventListener('click', e => {
     case 'nkey': nlKeyIn(el.dataset.k); break;
     case 'nnudge': nlSetPos((V.n.pos ?? .5) + .005 * +el.dataset.d); break;
     case 'ndone': nlDone(); break;
-    case 'nchoice': { const it = V.n.items[V.n.i]; if (V.n.ph === 'q' && it.opts) nlAnswer(qv(it.opts[+el.dataset.c])); break; }
-    case 'nnear': if (V.n.ph === 'q') nlAnswer(+el.dataset.c); break;
+    case 'nchoice': case 'nnear': if (V.n.ph === 'q') { V.n.sel = +el.dataset.c; render(); } break;
+    case 'npick': nlPick(); break;
     case 'nnext': nlNext(); break;
     case 'nstay': V.n.ask = false; render(); break;
     case 'nleave': { const N = V.n; if (N.ph === 'daily') addRec({id: 'numline-day', nm: 'Number line: one number (practice)', ok: false, res: 'Stopped early', secs: nlSecs(N)});
@@ -3968,7 +3991,8 @@ document.addEventListener('click', e => {
     case 'gdlv': ggDailyStart('today', el.dataset.lv); break;
     case 'gkey': ggKeyIn(el.dataset.k); break;
     case 'gbox': V.q.box = el.dataset.b; render(); break;
-    case 'gopt': if (V.q.ph === 'q') ggAnswer(+el.dataset.c); break;
+    case 'gopt': if (V.q.ph === 'q') { V.q.sel = +el.dataset.c; render(); } break;
+    case 'gpick': if (V.q.ph === 'q' && V.q.sel != null) ggAnswer(V.q.sel); break;
     case 'grtap': ggTap(el, e); break;
     case 'gclear': V.q.pts = []; render(); break;
     case 'gdone': if (V.q.pts.length === 2) ggAnswer(V.q.pts.map(p => p.slice())); break;
@@ -3991,7 +4015,9 @@ document.addEventListener('click', e => {
     case 'etoday': ehStart('today', el.dataset.s); break;
     case 'eprac': ehStart(el.dataset.m === 'hard' ? 'hard' : 'practice', el.dataset.m === 'hard' ? 'classic' : el.dataset.m); break;
     case 'ekey': ehKey(el.dataset.k); break;
-    case 'ehint': ehHint(); break;
+    case 'ehint': V.e.hAsk = true; render(); break;
+    case 'ehno': V.e.hAsk = false; render(); break;
+    case 'ehyes': V.e.hAsk = false; ehHint(); break;
     case 'estay': V.e.ask = false; render(); break;
     case 'eleave': { const E = V.e; addRec({id: 'equation-day', nm: `Equation hunt: ${ehKindName(E)}`, ok: false, res: 'Stopped early', secs: ehSecs(E), fx: ehEmRows(E).join(' ')}); save(); ehMenu(); break; }
   }
@@ -4006,12 +4032,15 @@ document.addEventListener('keydown', e => {
     if (nlTyping()) { if (/^\d$/.test(e.key)) nlKeyIn(e.key); else if (e.key === '-' || e.key === '−') nlKeyIn('−'); else if (e.key === '.') nlKeyIn('.'); else if (e.key === 'Backspace') nlKeyIn('⌫'); else if (e.key === 'Enter') { e.preventDefault(); nlKeyIn('ok'); } }
     else if (it && it.k === 'place' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); nlSetPos((N.pos ?? .5) + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? .02 : .005)); }
     else if (it && it.k === 'place' && e.key === 'Enter') { e.preventDefault(); nlDone(); }
+    else if (it && (it.opts || it.k === 'near') && /^[1-4]$/.test(e.key) && +e.key <= (it.opts || [0, 0]).length) { N.sel = +e.key - 1; render(); }
+    else if (it && (it.opts || it.k === 'near') && e.key === 'Enter' && N.sel != null) { e.preventDefault(); nlPick(); }
     else if (N.ph === 'rev' && e.key === 'Enter') { e.preventDefault(); nlNext(); }
   }
   if (V.view === 'gradient') { const N = V.q, it = N.ph === 'q' ? N.items[N.i] : null;
     if (N.ph === 'daily' && GG_LV[N.lv].two && e.key === 'Tab' && ggTyping()) { e.preventDefault(); N.box = N.box === 'm' ? 'c' : 'm'; render(); }
     else if (ggTyping()) { if (/^\d$/.test(e.key)) ggKeyIn(e.key); else if (e.key === '-' || e.key === '−') ggKeyIn('−'); else if (e.key === '.' || e.key === '/') ggKeyIn(e.key); else if (e.key === 'Backspace') ggKeyIn('⌫'); else if (e.key === 'Enter') { e.preventDefault(); ggKeyIn('ok'); } }
-    else if (it && it.k === 'eq' && /^[1-4]$/.test(e.key)) ggAnswer(+e.key - 1);
+    else if (it && it.k === 'eq' && /^[1-4]$/.test(e.key)) { N.sel = +e.key - 1; render(); }
+    else if (it && it.k === 'eq' && e.key === 'Enter' && N.sel != null) { e.preventDefault(); ggAnswer(N.sel); }
     else if (it && it.k === 'draw' && e.key === 'Enter' && N.pts.length === 2) { e.preventDefault(); ggAnswer(N.pts.map(p => p.slice())); }
     else if (N.ph === 'rev' && e.key === 'Enter') { e.preventDefault(); ggNext(); }
   }
