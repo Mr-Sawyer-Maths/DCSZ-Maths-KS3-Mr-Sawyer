@@ -891,6 +891,86 @@ sk('NX2', 'N', 'Index laws', 'Same base: multiplying adds the powers, dividing s
 sk('NX3', 'N', 'Zero and negative powers', 'Anything to the power 0 is 1. A negative power means "one over": 2⁻³ is 1 over 2³, which is 1/8.', () => { const b = ri(2, 10), c = pick([2, 3]); return pick([q(`${b}⁰`, 1), q(`Write ${b}⁻¹ as a fraction`, `1/${b}`), q(`Write ${b}⁻² as a fraction`, `1/${b * b}`), q(`Write ${c}⁻³ as a fraction`, `1/${c ** 3}`)]); });
 sk('NX4', 'N', 'Standard form', 'The power of 10 says how many places the digits move. 3.4 × 10³ = 3400. A negative power makes the number small: 3.4 × 10⁻² = 0.034.', () => { let m = ri(11, 99); if (m % 10 === 0) m++; const e = ri(2, 6), e2 = pick([1, 2, 3]), s_ = ds(m, 1); return pick([q(`Write ${s_} × 10${sup(e)} as an ordinary number`, m * 10 ** (e - 1)), q(`${m * 10 ** (e - 1)} = □ × 10${sup(e)}`, m / 10), q(`Write ${s_} × 10${sup(-e2)} as an ordinary number`, +nstr(m / 10 ** (e2 + 1)))]); });
 sk('NX5', 'N', 'Prime factors', 'Every whole number above 1 is a product of primes. Divide by the primes you can see to find the missing one.', () => { const ps = Array.from({length: ri(3, 4)}, () => pick([2, 2, 2, 3, 3, 5, 7])).sort((a, b) => a - b), n = ps.reduce((a, b) => a * b, 1), h = ri(0, ps.length - 1); return q(`${n} = ${ps.map((p, i) => i === h ? '□' : p).join(' × ')}`, ps[h]); });
+/* ---- SEC-14 build 1 (Claude Duet, 22 Dec 2026): Year 7 Term 1 backfill in Number skills. Outline: the hub's
+   student-site/docs/practice/duet/sec-14-outline.md. Factors and primes (N23-N27, in NX) and negatives and order of
+   operations (N28-N31, in NN). Every answer is built first, then the question (fill guide 4.2). ---- */
+const s14Fac = n => { const f = []; for (let i = 1; i <= n; i++) if (n % i === 0) f.push(i); return f; };
+const s14Prime = n => n > 1 && s14Fac(n).length === 2;
+const s14PF = n => { const out = []; for (let p = 2; n > 1; p++) { let e = 0; while (n % p === 0) { n /= p; e++; } if (e) out.push([p, e]); } return out; };
+const s14Idx = n => s14PF(n).map(([p, e]) => e > 1 ? `${p}${sup(e)}` : String(p)).join(' × ');
+const s14Neg = v => v < 0 ? `−${-v}` : String(v);
+const s14Br = v => v < 0 ? `(−${-v})` : String(v);
+const S14_FN = [12, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 50, 54, 56, 60, 64, 72, 80, 84, 90, 96, 100];
+sk('N23', 'N', 'Factors and multiples', 'Factors come in pairs that multiply to the number: 24 is 1 × 24, 2 × 12, 3 × 8 and 4 × 6. Multiples are the times table: the multiples of 7 are 7, 14, 21, 28 …', () => {
+  const r = Math.random();
+  if (r < .35) { const n = pick(S14_FN), prs = s14Fac(n).filter(a => a > 1 && a * a <= n && a < n), a = pick(prs); return q(`${n} = ${a} × □`, n / a); }
+  if (r < .6) { const n = pick(S14_FN), c = s14Fac(n).length, sq = Number.isInteger(Math.sqrt(n)); return q(`How many factors does ${n} have?`, c, sq ? {notes: {[String(c + 1)]: `${Math.sqrt(n)} × ${Math.sqrt(n)} is one pair with the same number twice: count ${Math.sqrt(n)} once.`}} : {}); }
+  if (r < .8) { const m = ri(3, 12), k = ri(4, 12), ord = k === 1 ? 'st' : k === 2 ? 'nd' : k === 3 ? 'rd' : 'th'; return q(`Write the ${k}${ord} multiple of ${m}`, k * m, {notes: {[String((k - 1) * m)]: `The 1st multiple of ${m} is ${m} itself, so the ${k}${ord} is ${k} × ${m}.`}}); }
+  const m = ri(6, 12), x = ri(4, 11) * m + ri(1, m - 1); return q(`What is the first multiple of ${m} after ${x}?`, (Math.floor(x / m) + 1) * m);
+}, {pl: false, book: () => { const n = pick(S14_FN), f = s14Fac(n), prs = f.filter(a => a * a <= n).map(a => `${a} × ${n / a}`); return q(`List all the factors of ${n}. Find them in pairs.`, `${f.join(', ')} (pairs: ${prs.join(', ')})`, {self: true}); }});
+const S14_LOOK = [21, 27, 33, 39, 49, 51, 57, 63, 69, 77, 81, 87, 91, 93];
+sk('N24', 'N', 'Recognising primes', 'A prime number has exactly two factors: 1 and itself. 1 is not prime (it has only one factor). 2 is the only even prime. Check by dividing by 2, 3, 5 and 7.', () => {
+  const r = Math.random();
+  if (r < .25) return q('Which of these is a prime number?', '2', {kind: 'choice', opts: shuf(['2', '1', '9'])});
+  if (r < .55) { const p = pick([23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]), w = shuf(S14_LOOK).slice(0, 2), o = shuf([p, ...w].map(String)); return q('Which of these is a prime number?', String(p), {kind: 'choice', opts: o}); }
+  if (r < .8) { const n = ri(10, 90); let p = n + 1; while (!s14Prime(p)) p++; return q(`What is the next prime number after ${n}?`, p); }
+  const a = pick([10, 20, 30, 40, 50, 60, 70]), c = Array.from({length: 19}, (_, i) => a + 1 + i).filter(s14Prime).length; return q(`How many prime numbers are there between ${a} and ${a + 20}?`, c);
+}, {pl: false, book: () => { const ns = shuf([pick([23, 29, 31, 37, 41, 43, 47, 53, 59, 61]), pick([67, 71, 73, 79, 83, 89, 97]), ...shuf(S14_LOOK).slice(0, 3), pick([1, 2, 9, 15])]); return q(`Which of these are prime? ${ns.join(', ')}. For each one that isn't, write a factor pair.`, ns.map(n => s14Prime(n) ? `${n} prime` : n === 1 ? '1 not prime (one factor)' : `${n} = ${s14Fac(n)[1]} × ${n / s14Fac(n)[1]}`).join('; '), {self: true}); }});
+function s14IdxNum() { for (;;) { const e = [ri(1, 4), ri(0, 3), ri(0, 2), Math.random() < .2 ? 1 : 0], n = 2 ** e[0] * 3 ** e[1] * 5 ** e[2] * 7 ** e[3]; if (n >= 24 && n <= 1000 && s14PF(n).length >= 2 && s14PF(n).some(([, x]) => x > 1)) return n; } }
+sk('N25', 'N', 'Product of primes in index form', 'Write the prime factors in order, then group the repeats as powers. 72 = 2 × 2 × 2 × 3 × 3 = 2³ × 3².', () => {
+  const n = s14IdxNum(), f = s14PF(n), h = ri(0, f.length - 1), byBase = Math.random() < .3 && f[h][1] > 1;
+  const txt = f.map(([p, e], i) => i !== h ? (e > 1 ? `${p}${sup(e)}` : String(p)) : byBase ? `□${sup(e)}` : `${p}^□`).join(' × ');
+  return q(`${n} = ${txt}`, byBase ? f[h][0] : f[h][1]);
+}, {pl: false, book: () => { const n = s14IdxNum(); return q(`Write ${n} as a product of its prime factors in index form.`, `${n} = ${s14Idx(n)}`, {self: true}); }});
+function s14Pair(lo, hi, lcmMax) { for (;;) { const g = pick([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24]), [a, b] = rord(pick(COPRIME)), x = g * a, y = g * b; if (x >= lo && y >= lo && x <= hi && y <= hi && g * a * b <= lcmMax && a > 1 && b > 1) return {g, x, y, l: g * a * b}; } }
+sk('N26', 'N', 'HCF and LCM with bigger numbers', 'Write both numbers as products of primes, or put the primes in a Venn diagram. HCF: multiply the primes they share. LCM: multiply every prime in the diagram. 84 = 2² × 3 × 7 and 120 = 2³ × 3 × 5, so the HCF is 2² × 3 = 12.', () => {
+  const P = s14Pair(30, 200, 1000), r = Math.random(), hcf = Math.random() < .5;
+  const notes = hcf ? {[String(P.l)]: `That's the LCM. The HCF is the biggest number that divides into both: multiply only the primes they share.`} : {[String(P.g)]: `That's the HCF. The LCM is the first number in both times tables: multiply every prime in the Venn diagram.`, [String(P.x * P.y)]: `${P.x} × ${P.y} is a common multiple, but not the lowest: shared primes count once.`};
+  if (r < .4) return q(`${P.x} = ${s14Idx(P.x)} and ${P.y} = ${s14Idx(P.y)}. Find the ${hcf ? 'HCF' : 'LCM'} of ${P.x} and ${P.y}.`, hcf ? P.g : P.l, {notes});
+  return q(`Find the ${hcf ? 'HCF' : 'LCM'} of ${P.x} and ${P.y}`, hcf ? P.g : P.l, {notes});
+}, {pl: false, stretch: true, book: () => { const P = s14Pair(30, 200, 1000); return q(`Draw a Venn diagram of the prime factors of ${P.x} and ${P.y}. Use it to find the HCF and the LCM.`, `${P.x} = ${s14Idx(P.x)}, ${P.y} = ${s14Idx(P.y)}. HCF = ${P.g}, LCM = ${P.l}`, {self: true}); }});
+const S14_LCM = [
+  (a, b, l) => q(`Bread rolls come in packs of ${a}. Sausages come in packs of ${b}. What is the smallest number of hot dogs that can be made with none of either left over?`, l),
+  (a, b, l) => q(`Two buses leave the station together. One leaves every ${a} minutes and the other every ${b} minutes. How many minutes until they next leave together?`, l, {suf: ' minutes'}),
+  (a, b, l) => q(`One light flashes every ${a} seconds and another every ${b} seconds. They flash together now. How many seconds until they next flash together?`, l, {suf: ' seconds'})];
+const S14_HCF = [
+  (x, y, g) => q(`${x} red sweets and ${y} blue sweets are shared into identical bags with none left over. What is the greatest number of bags?`, g),
+  (x, y, g) => q(`Two ribbons are ${x} cm and ${y} cm long. They are cut into pieces that are all the same length, with none left over. What is the longest each piece can be?`, g, {suf: ' cm'}),
+  (x, y, g) => q(`A floor is ${x} cm by ${y} cm. It is covered with square tiles, all the same size, with no cutting. What is the side of the largest tile that fits?`, g, {suf: ' cm'})];
+sk('N27', 'N', 'HCF and LCM in problems', 'Ask what the question wants. Splitting into the biggest equal groups or pieces: HCF. Waiting for two things to line up again: LCM.', () => {
+  if (Math.random() < .5) { for (;;) { const a = ri(4, 20), b = ri(4, 20), l = a * b / gcd(a, b); if (a === b || l > 180 || l === Math.max(a, b)) continue; const Q = pick(S14_LCM)(a, b, l); Q.notes = {[String(gcd(a, b))]: 'That is the HCF. Things that line up again need the LCM: the first number in both times tables.'}; return Q; } }
+  for (;;) { const g = ri(3, 15), [a, b] = rord(pick(COPRIME)), x = g * a, y = g * b; if (x > 150 || y > 150 || a < 2) continue; const Q = pick(S14_HCF)(x, y, g); Q.notes = {[String(g * a * b)]: 'That is the LCM. Splitting into the biggest equal groups or pieces needs the HCF.'}; return Q; }
+}, {pl: false});
+sk('N28', 'N', 'Ordering negative numbers', 'On a number line, smaller is further left. −9 is smaller than −2, even though 9 is bigger than 2. Every negative number is smaller than 0.', () => {
+  const r = Math.random();
+  if (r < .3) { const a = ri(1, 8), b = ri(a + 2, 12); return q('Which is the smallest?', s14Neg(-b), {kind: 'choice', opts: shuf([s14Neg(-b), s14Neg(-a), '0'])}); }
+  if (r < .55) { const [c1, c2] = shuf(['Oslo', 'Moscow', 'Helsinki', 'Calgary', 'Reykjavik', 'Warsaw']).slice(0, 2), a = ri(1, 9), b = ri(a + 2, 18); return q(`It is −${a} °C in ${c1} and −${b} °C in ${c2}. How many degrees warmer is ${c1}?`, b - a, {suf: ' °C', notes: {[String(a + b)]: `Both are below zero. Count up from −${b} to −${a}: that is ${b - a} degrees.`}}); }
+  if (r < .8) { for (;;) { const a = ri(1, 12), b = ri(1, 12); if ((b - a) % 2 === 0 && a !== b) return q(`What number is halfway between −${a} and ${b}?`, (b - a) / 2); } }
+  const a = ri(1, 15), b = ri(1, 15); if (a === b) return q(`Which is larger: −${a} or ${a}? Type it.`, a); return q(`Which is larger: −${a} or −${b}? Type it.`, -Math.min(a, b), {notes: {[String(-Math.max(a, b))]: `−${Math.min(a, b)} is closer to 0, so it is larger.`}});
+}, {pl: false, book: () => { const ns = shuf([-ri(10, 15), -ri(5, 9), -ri(1, 4), 0, ri(1, 9)]); return q(`Write these in order, smallest first: ${ns.map(s14Neg).join(', ')}`, ns.slice().sort((x, y) => x - y).map(s14Neg).join(', '), {self: true}); }});
+sk('N29', 'N', 'Powers of negative numbers', 'The bracket matters. (−3)² means −3 × −3 = 9. −3² means "the negative of 3²", so −9. An odd power of a negative number is negative: (−2)³ = −8.', () => {
+  const r = Math.random(), a = ri(2, 9);
+  if (r < .35) return q(`(−${a})²`, a * a, {notes: {[String(-a * a)]: `The bracket holds the −: −${a} × −${a}. Two negatives make a positive.`}});
+  if (r < .65) return q(`−${a}²`, -a * a, {notes: {[String(a * a)]: `No bracket: square ${a} first, then make it negative.`}});
+  if (r < .9) { const b = ri(2, 5); return q(`(−${b})³`, -(b ** 3), {notes: {[String(b ** 3)]: `Three negatives multiplied: −${b} × −${b} is positive, then × −${b} is negative.`}}); }
+  const n = ri(3, 10); return q(`(−1)${sup(n)}`, n % 2 ? -1 : 1);
+}, {pl: false});
+sk('N30', 'N', 'Order of operations with powers and brackets', 'Brackets first, from the inside out. Then powers. Then × and ÷ from left to right, then + and − from left to right. 24 ÷ 4 × 2 is 6 × 2 = 12, not 24 ÷ 8.', () => {
+  const r = Math.random();
+  if (r < .2) { for (;;) { const a = ri(1, 7), b = ri(1, 7), s = a + b, c = pick([2, 3, 4, 5, 6, 8, 9]); if (s * s % c === 0 && s <= 10) { const w = (a * a + b * b) / c; return q(`(${a} + ${b})² ÷ ${c}`, s * s / c, w !== s * s / c ? {notes: {[nstr(w)]: `Work out the bracket first: ${a} + ${b} = ${s}. Then square it: ${s}² = ${s * s}.`}} : {}); } } }
+  if (r < .4) { const c = ri(1, 5), d = ri(1, 5), b = c + d + ri(1, 6), a = ri(2, 6); return q(`${a} × (${b} − (${c} + ${d}))`, a * (b - c - d), {notes: {[String(a * (b - c + d))]: `The inner bracket first: ${c} + ${d} = ${c + d}. Then ${b} − ${c + d}.`}}); }
+  if (r < .6) { const b = ri(2, 6), k = ri(2, 6), c = ri(2, 5), x = b * k, wr = x / (b * c); return q(`${x} ÷ ${b} × ${c}`, k * c, Number.isInteger(wr) ? {notes: {[nstr(wr)]: `× and ÷ go left to right: ${x} ÷ ${b} first, then × ${c}.`}} : {}); }
+  if (r < .8) { const b = ri(3, 9), c = ri(2, 9), a = b + c + ri(1, 9); return q(`${a} − ${b} + ${c}`, a - b + c, {notes: {[String(a - b - c)]: `+ and − go left to right: ${a} − ${b} first, then + ${c}.`}}); }
+  const a = ri(2, 9), b = ri(2, 5), c = ri(2, 4); return q(`${a} + ${b}² × ${c}`, a + b * b * c, {notes: {[String((a + b * b) * c)]: `Powers, then ×, then +: ${b}² = ${b * b}, × ${c} = ${b * b * c}, then + ${a}.`}});
+});
+sk('N31', 'N', 'Order of operations with negatives', 'The same order: brackets, powers, × and ÷, then + and −. Keep each sign with its number. 10 − 3 × −2 is 10 − (−6), which is 16.', () => {
+  const r = Math.random();
+  if (r < .25) { const a = ri(2, 12), b = ri(2, 6), c = ri(2, 6); return q(`${a} − ${b} × −${c}`, a + b * c, {notes: {[String(a - b * c)]: `${b} × −${c} = −${b * c}. Taking away a negative adds: ${a} − (−${b * c}) = ${a + b * c}.`, [String(-(a - b) * c)]: `Multiply first: ${b} × −${c}, then the subtraction.`}}); }
+  if (r < .45) { const a = ri(2, 6), b = ri(1, 6), c = ri(b + 1, 10); return q(`−${a} × (${b} − ${c})`, -a * (b - c), {notes: {[String(a * (b - c))]: `${b} − ${c} = −${c - b}, and −${a} × −${c - b} is positive.`}}); }
+  if (r < .65) { const a = ri(2, 6), b = ri(2, 20); return q(`(−${a})² − ${b}`, a * a - b, {notes: {[String(-a * a - b)]: `(−${a})² is positive: −${a} × −${a} = ${a * a}.`}}); }
+  if (r < .85) { const a = ri(1, 9), b = ri(2, 6), c = ri(2, 6); return q(`−${a} + ${b} × −${c}`, -a - b * c, {notes: {[String((b - a) * -c)]: `Multiply first: ${b} × −${c} = −${b * c}. Then −${a} + −${b * c}.`}}); }
+  const a = ri(2, 6), b = ri(2, 20); return q(`−${a}² + ${b}`, -a * a + b, {notes: {[String(a * a + b)]: `No bracket: −${a}² is −${a * a}.`}});
+}, {pl: false});
 
 /* ---- Strand F: fractions, decimals, percentages ---- */
 const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]];
@@ -3471,8 +3551,8 @@ const GROUPS = [
     ['NM', 'Mental methods', ['N22', 'N21', 'N12']],
     ['NP', 'Place value, rounding and estimating', ['N11', 'N16', 'N17', 'NE']],
     ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WM3', 'WM4', 'WD2', 'WD3']],
-    ['NN', 'Negative numbers and order of operations', ['N13', 'N14', 'N15']],
-    ['NX', 'Powers, roots, factors and primes', ['N18', 'N19', 'NX5', 'NX1', 'NX2', 'NX3', 'NX4']]]},
+    ['NN', 'Negative numbers and order of operations', ['N28', 'N13', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
+    ['NX', 'Powers, roots, factors and primes', ['N18', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX2', 'NX3', 'NX4'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
     ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F4', 'F10', 'F11', 'F12', 'F13', 'F14']],
     ['FD', 'Decimals', ['F5', 'F15', 'F16']],
