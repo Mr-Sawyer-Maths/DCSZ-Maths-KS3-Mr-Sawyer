@@ -955,12 +955,12 @@ sk('N29', 'N', 'Powers of negative numbers', 'The bracket matters. (−3)² mean
   if (r < .9) { const b = ri(2, 5); return q(`(−${b})³`, -(b ** 3), {notes: {[String(b ** 3)]: `Three negatives multiplied: −${b} × −${b} is positive, then × −${b} is negative.`}}); }
   const n = ri(3, 10); return q(`(−1)${sup(n)}`, n % 2 ? -1 : 1);
 }, {pl: false});
-sk('N30', 'N', 'Order of operations with powers and brackets', 'Brackets first, from the inside out. Then powers. Then × and ÷ from left to right, then + and − from left to right. 24 ÷ 4 × 2 is 6 × 2 = 12, not 24 ÷ 8.', () => {
+sk('N30', 'N', 'Order of operations with powers and brackets', 'Brackets first, from the inside out. Then powers. Then × and ÷ from left to right, then + and − from left to right. 36 ÷ 3² × 2 is 36 ÷ 9 × 2 = 4 × 2 = 8, not 36 ÷ 18.', () => {
   const r = Math.random();
   if (r < .2) { for (;;) { const a = ri(1, 7), b = ri(1, 7), s = a + b, c = pick([2, 3, 4, 5, 6, 8, 9]); if (s * s % c === 0 && s <= 10) { const w = (a * a + b * b) / c; return q(`(${a} + ${b})² ÷ ${c}`, s * s / c, w !== s * s / c ? {notes: {[nstr(w)]: `Work out the bracket first: ${a} + ${b} = ${s}. Then square it: ${s}² = ${s * s}.`}} : {}); } } }
   if (r < .4) { const c = ri(1, 5), d = ri(1, 5), b = c + d + ri(1, 6), a = ri(2, 6); return q(`${a} × (${b} − (${c} + ${d}))`, a * (b - c - d), {notes: {[String(a * (b - c + d))]: `The inner bracket first: ${c} + ${d} = ${c + d}. Then ${b} − ${c + d}.`}}); }
-  if (r < .6) { const b = ri(2, 6), k = ri(2, 6), c = ri(2, 5), x = b * k, wr = x / (b * c); return q(`${x} ÷ ${b} × ${c}`, k * c, Number.isInteger(wr) ? {notes: {[nstr(wr)]: `× and ÷ go left to right: ${x} ÷ ${b} first, then × ${c}.`}} : {}); }
-  if (r < .8) { const b = ri(3, 9), c = ri(2, 9), a = b + c + ri(1, 9); return q(`${a} − ${b} + ${c}`, a - b + c, {notes: {[String(a - b - c)]: `+ and − go left to right: ${a} − ${b} first, then + ${c}.`}}); }
+  if (r < .6) { const b = ri(2, 5), k = ri(2, 6), c = ri(2, 5), x = b * b * k, wr = x / (b * b * c); return q(`${x} ÷ ${b}² × ${c}`, k * c, Number.isInteger(wr) ? {notes: {[nstr(wr)]: `Powers first: ${b}² = ${b * b}. Then × and ÷ go left to right: ${x} ÷ ${b * b} first, then × ${c}.`}} : {}); }
+  if (r < .8) { const b = ri(2, 5), c = ri(2, 9), a = b * b + c + ri(1, 12); return q(`${a} − ${b}² + ${c}`, a - b * b + c, {notes: {[String(a - b * b - c)]: `Powers first: ${b}² = ${b * b}. Then + and − go left to right: ${a} − ${b * b} first, then + ${c}.`}}); }
   const a = ri(2, 9), b = ri(2, 5), c = ri(2, 4); return q(`${a} + ${b}² × ${c}`, a + b * b * c, {notes: {[String((a + b * b) * c)]: `Powers, then ×, then +: ${b}² = ${b * b}, × ${c} = ${b * b * c}, then + ${a}.`}});
 });
 sk('N31', 'N', 'Order of operations with negatives', 'The same order: brackets, powers, × and ÷, then + and −. Keep each sign with its number. 10 − 3 × −2 is 10 − (−6), which is 16.', () => {
