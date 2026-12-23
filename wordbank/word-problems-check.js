@@ -38,17 +38,20 @@ PATCH.forEach(([id, o]) => { if (!BANK.some(x => x.id === id) && (!args.length |
 // ---- what is allowed ----
 const TRACKS = {A: ['Addition facts', 'A1 A2 A3 A4 A5 A6 A7'], S: ['Subtraction facts', 'S1 S2 S3 S4 S5 S6 S7 S8'], X: ['Extending facts', 'X1 X2 X3 X4 N3 X5 N4 X6 N5'],
   M: ['Multiplication facts', 'M2 M10 M5 M01 M4 M3 M11 M9 M6 M8 M7 M12'], D: ['Division facts', 'D2 D10 D5 D01 D4 D3 D11 D9 D6 D8 D7 D12 KX'],
-  NM: ['Mental methods', 'N22 N21 N12'], NP: ['Place value, rounding, estimating', 'N11 N16 N17 NE'], NW: ['Written methods', 'WA WS WM1 WM2 WD1 WM3 WM4 WD2 WD3'],
-  NN: ['Negative numbers', 'N13 N14'], NO: ['Order of operations', 'N15'], NX: ['Powers, roots, factors, primes', 'N18 N19 NX5 NX1 NX2 NX3 NX4'],
-  FF: ['Fractions', 'F1 F2 F3 F4 F10 F11 F12 F13 F14'], FD: ['Decimals', 'F5 F15 F16'], FE: ['Equivalence', 'F6 F9'], FP: ['Percentages', 'F7 F8 F17 F18 F19 F20'],
-  RA: ['Ratio', 'R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11'], RP: ['Proportion', 'P1 P2 P3 P4']};
+  NM: ['Mental methods', 'N22 N21 N38 N12 N39 N40'], NP: ['Place value, rounding, estimating', 'N33 N34 N11 N16 N17 N35 N41 NE N32'], NW: ['Written methods', 'WA WS WM1 WM2 WD1 WD4 WM3 WM4 WD2 WD3 WD5'],
+  NN: ['Negative numbers', 'N28 N36 N13 N37 N14 N29 N30 N31'], NO: ['Order of operations', 'N15'], NX: ['Powers, roots, factors, primes', 'N18 NX6 NX7 N23 N24 N19 NX5 N25 N26 N27 NX1 NX8 NX2 NX3 NX12 NX4 NX9 NX10 NX11'],
+  NR: ['Surds', 'SR1 SR2 SR3 SR4 SR5'], NT: ['Time', 'TM1 TM2 TM3 TM4 TM5 TM6'], NC: ['Calculator skills', 'CS1 CS2 CS3 CS4 CS5 CS6 CS7'], FF: ['Fractions', 'F1 F2 F3 F21 F4 F10 F11 F12 F22 F13 F14 F23 F26'],
+  FD: ['Decimals', 'F5 F15 F16 F24'], FE: ['Equivalence', 'F6 F28 F9'], FP: ['Percentages', 'F7 F8 F17 F18 F25 F19 F20 F27'], FM: ['Money', 'MO1 MO2 MO3 MO4 MO5 MO6'], RA: ['Ratio', 'R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11'],
+  RP: ['Proportion', 'P1 P2 P3 P4 P5 P6 P7 P8'], RC: ['Compound measures', 'RC0 RC1 RC2 RC3 RC4 RC5 RC6']};
 // NO (order of operations) is split from NN for the word problems on 17 Nov 2026, so the topics stay clear. The app still has N15 inside NN until the Maths Practice chat splits it; the build maps NO back to NN until then.
+// From NM to RC the levels are taken from GROUPS in practice/index.html (Claude Duet, job D8, 23 Dec 2026): the newer Number, FDP and Ratio levels, and the areas Surds (NR), Time (NT), Calculator skills (NC), Money (FM) and Compound measures (RC). Algebra, Angles and Sequences wait for WP-23.
 // RA: R1-R11, in the app since 17 Nov 2026. RP: P1-P4 from claude/section-proportion-outline.md; templates that need them stay hidden until Proportion ships.
 const LEVEL = {}; for (const t in TRACKS) TRACKS[t][1].split(' ').forEach(id => { LEVEL[id] = t; });
 const FACTS = ['A', 'S', 'X', 'M', 'D'];
 // have/target per area for ladder levels 1-5 (null = the cell doesn't make sense on its own)
 const TARGET = {A: [3, 3, 3, 2, null], S: [3, 3, 3, 2, null], X: [3, 3, 3, null, null], M: [3, 3, 3, 2, 2], D: [3, 3, 3, 2, 2], NM: [3, 2, 3, null, null], NP: [3, 2, 3, 2, 2],
-  NW: [3, 3, 3, 2, null], NN: [3, 3, 3, 2, 2], NO: [2, 2, 2, 2, 2], NX: [3, 3, 3, 2, 2], FF: [3, 3, 3, 2, 2], FD: [3, 3, 3, 2, 2], FE: [3, null, 2, null, 3], FP: [3, 3, 3, 2, 3], RA: [3, 3, 3, 2, 2], RP: [3, 3, 3, 2, 2]};
+  NW: [3, 3, 3, 2, null], NN: [3, 3, 3, 2, 2], NO: [2, 2, 2, 2, 2], NX: [3, 3, 3, 2, 2], FF: [3, 3, 3, 2, 2], FD: [3, 3, 3, 2, 2], FE: [3, null, 2, null, 3], FP: [3, 3, 3, 2, 3], RA: [3, 3, 3, 2, 2], RP: [3, 3, 3, 2, 2],
+  NR: [2, 2, 2, 2, 2], NT: [2, 2, 2, 2, 2], NC: [2, 2, 2, 2, 2], FM: [2, 2, 2, 2, 2], RC: [2, 2, 2, 2, 2]};      // D8: first targets for the new areas
 const TYPES = ['', 'One step, told what to do', 'One step, choose the operation', 'Two steps', 'Several steps or a hidden step', 'Reasoning, working backwards'];
 const CTX = ['shopping', 'money', 'work', 'food', 'travel', 'sport', 'leisure', 'school', 'people', 'nature', 'measures', 'science', 'building'];
 const STYLE = {plain: 'Plain', cam: 'Cambridge', aqa: 'AQA', edexcel: 'Edexcel', ocr: 'OCR', intl: 'Other countries'};
