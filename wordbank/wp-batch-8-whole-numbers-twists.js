@@ -154,6 +154,6 @@ T({id: 'wn-5d', type: 5, needs: ['WS'], areas: ['NW', 'S'], skel: 'column-subtra
       const good = 'Took the smaller digit from the larger instead of exchanging';
       return W(`${name} works out ${a} − ${b}. ${name}'s answer is ${wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct answer. You must show your working.`, right,
         [`${name} took the smaller digit from the larger in each column`, ...lines, `${a} − ${b} = ${right}`],
-        {pick: {opts: shuf([good, 'Added instead of subtracting', 'Lined up the columns wrongly']), a: good}});
+        {pick: {opts: shuf([good, "Exchanged but didn't take 1 off the next column", 'Lined up the columns wrongly']), a: good}});      // MP-14: every option a real subtraction slip
     }
   }});

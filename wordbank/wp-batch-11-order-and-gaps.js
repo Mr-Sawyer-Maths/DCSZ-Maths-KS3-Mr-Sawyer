@@ -92,12 +92,12 @@ T({id: 'no-5a', type: 5, needs: ['N15'], areas: ['NO'], skel: 'brackets-to-make-
       if (!Number.isInteger(plain) || !Number.isInteger(claimed) || plain <= 0 || claimed <= 0 || plain === claimed) continue;
       if (o1 === '−' && x <= y) continue;
       if (x === y || y === z) continue;
-      const name = nm(), L = `(${x} ${o1} ${y}) ${o2} ${z}`, R = `${x} ${o1} (${y} ${o2} ${z})`, T3 = `${x} ${o1} ${y} ${o2} (${z})`, base = `${x} ${o1} ${y} ${o2} ${z}`;
+      const name = nm(), L = `(${x} ${o1} ${y}) ${o2} ${z}`, R = `${x} ${o1} (${y} ${o2} ${z})`, base = `${x} ${o1} ${y} ${o2} ${z}`;
       const right_ = needL ? L : R, first = needL ? `${x} ${o1} ${y}` : `${y} ${o2} ${z}`, firstV = needL ? ev(x, o1, y) : ev(y, o2, z);
       const withSteps = needL ? [`${first} = ${firstV}`, `${firstV} ${o2} ${z} = ${claimed}`] : [`${first} = ${firstV}`, `${x} ${o1} ${firstV} = ${claimed}`];
       const m = plain === right ? [`${y} ${o2} ${z} = ${ev(y, o2, z)}`, `${x} ${o1} ${ev(y, o2, z)} = ${plain}`] : [`${x} ${o1} ${y} = ${ev(x, o1, y)}`, `${ev(x, o1, y)} ${o2} ${z} = ${plain}`];
       return W(`${name} writes ${base} = ${claimed}. Where should the brackets go to make it true? Work out what ${base} really equals.`, plain,
-        [`With ${right_}: ${withSteps.join(', ')}, so ${right_} = ${claimed}`, `Without brackets: ${m.join(', ')}`], {pick: {opts: shuf([L, R, T3]), a: right_}});
+        [`With ${right_}: ${withSteps.join(', ')}, so ${right_} = ${claimed}`, `Without brackets: ${m.join(', ')}`], {pick: {opts: shuf([L, R]), a: right_}});
     }
   }});
 T({id: 'gap-x-1a', type: 1, needs: ['X5'], areas: ['X'], skel: 'add-or-take-tens', ctx: 'leisure', style: 'plain', cur: '', marks: 1,

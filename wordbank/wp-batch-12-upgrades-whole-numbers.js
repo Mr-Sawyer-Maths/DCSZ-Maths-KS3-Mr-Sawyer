@@ -104,7 +104,7 @@ T({id: 'up-wn-3c-error', base: 'wn-3c', type: 5, needs: ['WM2', 'WS'], areas: ['
       const good = 'Forgot to carry in the multiplication';
       return W(`${place} has ${s} ${item}. It sends out ${b} boxes. Each box has ${n} ${item}. ${name} works out how many ${item} are left. ${name}'s working is ${b} × ${n} = ${wrong}, then ${s} − ${wrong} = ${s - wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct number of ${item} left.`, s - total,
         [`${b} × ${n} = ${total}, not ${wrong}`, `${name} forgot to carry in the multiplication`, `${s} − ${total} = ${s - total}`],
-        {pick: {opts: shuf([good, 'Made a mistake in the subtraction', 'Added instead of subtracting']), a: good}});
+        {pick: {opts: shuf([good, 'Made a mistake in the subtraction', 'Carried into the wrong column']), a: good}});      // MP-14: the working shows a subtraction
     }
   }});
 T({id: 'up-np-3a-decide', base: 'np-3a', type: 5, needs: ['NE'], areas: ['NP'], skel: 'estimate-product', ctx: 'leisure', style: 'edexcel', cur: '£', marks: 3,
@@ -136,7 +136,7 @@ T({id: 'up-np-2a-error', base: 'np-2a', type: 5, needs: ['N11'], areas: ['NP'], 
     } else if (kind === 'factor') { v = ri(21, 95) * 100; truth = v / k; claim = v / 100; key = 'factor'; }
     else { do v = k === 1000 ? ri(21, 95) * 10 : ri(120, 980); while (k === 100 && v % 10 === 0); truth = v / k; claim = v * k; key = 'mul'; }
     const word = {km: 'kilometres', m: 'metres', cm: 'centimetres', kg: 'kilograms', g: 'grams', litres: 'litres', ml: 'millilitres'}, one = big === 'litres' ? 'litre' : big;
-    const opts = {factor: 'Used 100 instead of 1000', div: 'Divided instead of multiplying', mul: 'Multiplied instead of dividing'};
+    const opts = {factor: k === 1000 ? 'Used 100 instead of 1000' : 'Used 1000 instead of 100', div: 'Divided instead of multiplying', mul: 'Multiplied instead of dividing'};
     const fmt = x => uaCom(Number(nstr(x).replace(/,/g, '')));
     const calc = toSmall ? `${nstr(v)} × ${k} = ${nstr(truth)} ${small}` : `${nstr(v)} ÷ ${k} = ${nstr(truth)} ${big}`;
     return W(`${name} changes ${nstr(v)} ${from} into ${word[to]}. ${name} says that ${nstr(v)} ${from} is ${fmt(claim)} ${to}. ${name} is wrong. What mistake did ${name} make? Work out the correct number of ${word[to]}.`, truth,
@@ -150,6 +150,9 @@ T({id: 'up-nn-1a-table', base: 'nn-1a', type: 4, needs: ['N13'], areas: ['NN'], 
       const rows = days.map(d => { const mid = ri(-4, 8), fall = ri(3, 14); return [d, mid, mid - fall, fall]; }), mx = Math.max(...rows.map(r => r[3]));
       if (rows.filter(r => r[3] === mx).length > 1 || rows.filter(r => r[2] < 0).length < 3) continue;
       const best = rows.find(r => r[3] === mx)[0];
+      // MP-14: another day has the biggest fall if the minus sign is ignored (midday − 5 instead of midday − (−5)), so picking it shows that mistake
+      const nos = r => Math.abs(r[1] - Math.abs(r[2])), nmx = Math.max(...rows.map(nos));
+      if (rows.filter(r => nos(r) === nmx).length > 1 || rows.find(r => nos(r) === nmx)[0] === best) continue;
       return W(`The table shows the midday and midnight temperatures in ${city} on five days. On which day did the temperature fall the most from midday to midnight? Work out that fall.`, mx,
         ['Fall = midday − midnight', ...rows.map(r => `${r[0]}: ${uaN(r[1])} − ${uaP(r[2])} = ${r[3]}`), `The biggest fall is ${mx} on ${best}`],
         {suf: '°C', pick: {opts: days, a: best}, table: [['Day', 'Midday (°C)', 'Midnight (°C)'], ...rows.map(r => [r[0], uaN(r[1]), uaN(r[2])])]});

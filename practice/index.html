@@ -928,7 +928,9 @@ sk('F6', 'F', 'Converting fractions, decimals, percentages', 'Percent means "out
 sk('F7', 'F', 'Percentages of amounts: 50%, 10%, 25%, 1%', '50% is half. 10% is divide by 10. 25% is half and half again. 1% is divide by 100.', () => { const p = pick([50, 10, 25, 1]), A = p === 50 ? ri(2, 60) * 2 : p === 10 ? ri(2, 40) * 10 : p === 25 ? ri(1, 25) * 4 : ri(1, 9) * 100; return q(`${p}% of ${A}`, A * p / 100); });
 sk('F8', 'F', 'Percentages of amounts: building from 10%', 'Find 10% first, then build. 35% is three lots of 10% plus half of 10%.', () => { const p = pick([20, 30, 40, 60, 70, 5, 15, 35, 45, 75, 80, 90]), A = ri(1, 12) * 20; return q(`${p}% of ${A}`, A * p / 100); },
   {chain: () => { const A = ri(2, 9) * 20; return [q(`10% of ${A}`, A / 10), q(`5% of ${A}`, A / 20), q(`15% of ${A}`, A * .15), q(`35% of ${A}`, A * .35)].map(x => (x.a = +nstr(x.a), x)); }});
-sk('F9', 'F', 'Comparing fractions, decimals, percentages', 'Turn them into the same form first. Decimals are usually easiest to compare.', () => { for (;;) { const a = pick(FDP), b = pick(FDP); if (a[0] * b[1] === b[0] * a[1]) continue; const forms = shuf([0, 1, 2]), sh = (f, k) => k === 0 ? F(f[0], f[1]) : k === 1 ? nstr(f[0] / f[1]) : nstr(100 * f[0] / f[1]) + '%'; const s1 = sh(a, forms[0]), s2 = sh(b, forms[1]); return q(`Which is larger: ${s1} or ${s2}?`, a[0] / a[1] > b[0] / b[1] ? s1 : s2, {kind: 'choice', opts: [s1, s2]}); } });
+// F9's known mix-ups (MP-14, 22 Dec 2026): pairs where a student who mixes up the forms picks the smaller one. [text, value, text, value]
+const F9_MIX = [['0.4', .4, F(1, 4), .25], ['0.3', .3, F(1, 3), 1 / 3], ['0.5', .5, '5%', .05], ['0.25', .25, F(2, 5), .4], ['0.7', .7, '7%', .07], ['0.04', .04, '40%', .4], [F(1, 3), 1 / 3, '30%', .3]];
+sk('F9', 'F', 'Comparing fractions, decimals, percentages', 'Turn them into the same form first. Decimals are usually easiest to compare.', () => { if (Math.random() < .6) { const m = pick(F9_MIX), [A, B] = shuf([[m[0], m[1]], [m[2], m[3]]]); return q(`Which is larger: ${A[0]} or ${B[0]}?`, A[1] > B[1] ? A[0] : B[0], {kind: 'choice', opts: [A[0], B[0]]}); } for (;;) { const a = pick(FDP), b = pick(FDP); if (a[0] * b[1] === b[0] * a[1]) continue; const forms = shuf([0, 1, 2]), sh = (f, k) => k === 0 ? F(f[0], f[1]) : k === 1 ? nstr(f[0] / f[1]) : nstr(100 * f[0] / f[1]) + '%'; const s1 = sh(a, forms[0]), s2 = sh(b, forms[1]); return q(`Which is larger: ${s1} or ${s2}?`, a[0] / a[1] > b[0] / b[1] ? s1 : s2, {kind: 'choice', opts: [s1, s2]}); } });
 sk('F10', 'F', 'Add and subtract fractions: same denominator', 'The denominator stays the same. Just add or subtract the tops.', () => { const d = pick([5, 7, 8, 9, 10, 11, 12]), a = ri(1, d - 2), b = ri(1, d - 1 - a); return pick([q(`${F(a, d)} + ${F(b, d)}`, fs(a + b, d)), q(`${F(a + b, d)} − ${F(a, d)}`, fs(b, d))]); });
 sk('F11', 'F', 'Add and subtract fractions: different denominators', 'Make the denominators the same first, using equivalent fractions. Then add or subtract the tops.', () => { for (;;) { const [d1, d2] = pick([[2, 3], [2, 4], [3, 4], [2, 5], [3, 6], [4, 8], [2, 6], [3, 5], [4, 5], [5, 10], [2, 8], [3, 9], [4, 6]]), n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1), L = d1 * d2, s = n1 * d2 + n2 * d1, df = n1 * d2 - n2 * d1; const o = []; if (s < L) o.push(q(`${F(n1, d1)} + ${F(n2, d2)}`, fs(s, L))); if (df > 0) o.push(q(`${F(n1, d1)} − ${F(n2, d2)}`, fs(df, L))); if (o.length) return pick(o); } });
 sk('F12', 'F', 'Mixed numbers and improper fractions', 'How many whole ones can you make? Seven thirds is two whole ones (six thirds) and one third left.', () => { for (;;) { const d = ri(2, 9), w = ri(1, 5), n = ri(1, d - 1); if (gcd(n, d) !== 1) continue; return pick([q(`Write ${F(w * d + n, d)} as a mixed number`, `${w} ${n}/${d}`, {form: 'mixed'}), q(`Write {${w} ${n}/${d}} as an improper fraction`, `${w * d + n}/${d}`, {form: 'improper'})]); } });
@@ -1689,7 +1691,7 @@ function agIsoQ(type, o = {}) {
   const {d, far} = agDistort([top, 180 - top], ...dist, bOk), bd = (180 - d[0]) / 2, side = Math.random() < .5;
   const labsAt = (gv, xv) => type === 'top' ? (side ? [xv, '', gv] : ['', xv, gv]) : (side ? [gv, '', xv] : ['', gv, xv]);
   const fig = agTri([bd, bd], labsAt(type === 'top' ? top + '°' : b + '°', L), {rot: rot2, far, ticks: [['C', 'A'], ['C', 'B']]});
-  const why = agWhy(['iso', 'tri', 'line', 'vo'], [['iso', 'tri']], 'after');
+  const why = agWhy(['iso', 'tri', 'line'], [['iso', 'tri']], 'after');      // no vo: there are no crossing lines (MP-14)
   if (type === 'top') return q(`The dashes show equal sides. ${agFind(L)}`, b, {suf: '°', L, fig, why, qw: `An isosceles triangle: the angle between the two equal sides is ${top}°. ${L} is one of the other two angles. ${agFind(L)}`,
     show: ['Base angles of an isosceles triangle are equal.', 'Angles in a triangle add up to 180°.', `${L} = (180° − ${top}°) ÷ 2 = ${b}°`], notes: {[2 * b]: "That's both base angles together. Halve it."}});
   return q(`The dashes show equal sides. ${agFind(L)}`, top, {suf: '°', L, fig, why, qw: `An isosceles triangle: one of the two equal base angles is ${b}°. ${L} is the angle between the two equal sides. ${agFind(L)}`,
@@ -1805,7 +1807,7 @@ function agCrossQ(type, o = {}) {
     let p, qv; do { p = ag5(30, 100); qv = ag5(30, 100); } while (180 - p - qv < 30);
     const r = 180 - p - qv, labs = [p + '°', qv + '°', '', '', '', L];
     return q(agFind(L), r, {suf: '°', L, fig: agFan([p, qv, r, p, qv, r], labs, {rot}), qw: `Three straight lines cross at a point, making angles of ${p}° and ${qv}° next to each other. ${L} is opposite the angle next to them. ${agFind(L)}`,
-      why: agWhy(['vo', 'line', 'point', 'tri'], [['line', 'vo']], 'after'), show: ['Angles on a straight line add up to 180°: the third angle on the line is 180° − ' + p + '° − ' + qv + '° = ' + r + '°.', `Vertically opposite angles are equal: ${L} = ${r}°.`]});
+      why: agWhy(['vo', 'line', 'point'], [['line', 'vo']], 'after'), show: ['Angles on a straight line add up to 180°: the third angle on the line is 180° − ' + p + '° − ' + qv + '° = ' + r + '°.', `Vertically opposite angles are equal: ${L} = ${r}°.`]});
   }
   let g = o.g; if (!g) g = agPickA(30, 150);
   const i = o.i ?? ri(0, 3), j = type === 'opp' ? (i + 2) % 4 : (i + pick([1, 3])) % 4, t = i % 2 ? 180 - g : g, parts = [t, 180 - t, t, 180 - t], x = parts[j];
@@ -1839,9 +1841,12 @@ function agCompassQ(type, o = {}) {
   }
   if (type === 'turn') {
     const s = pick(['N', 'E', 'S', 'W', 'NE', 'SE', 'SW', 'NW']), t = pick([90, 90, 180, 270, 45, 135]), cw = Math.random() < .5, who = nm();
-    const end = AG_PTS[((agPtB(s) + (cw ? t : -t)) / 22.5 % 16 + 16) % 16], wrong = AG_PTS[((agPtB(s) + (cw ? -t : t)) / 22.5 % 16 + 16) % 16];
-    const others = AG_PTS.filter((p, k) => k % 2 === 0 && p !== end && p !== wrong && p !== s), opts = shuf([end, wrong === end ? pick(others) : wrong, pick(others)]);
-    return q(`${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`, end, {kind: 'choice', opts: [...new Set(opts)].length === 3 ? opts : shuf([end, ...others.slice(0, 2)]), fig: agRose([agPtB(s)]), qw: `${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`});
+    const to = d => AG_PTS[((agPtB(s) + d) / 22.5 % 16 + 16) % 16], end = to(cw ? t : -t);
+    // Wrong options are real turn mistakes only (MP-14, 22 Dec 2026): turning the wrong way, and counting each of the eight points as 90° (half the turn).
+    // A 180° turn ends in the same place either way, so its mistakes are the quarter turns both ways. Two options when only one real mistake fits.
+    const mis = t === 180 ? [to(90), to(-90)] : [to(cw ? -t : t), ...(t % 90 === 0 ? [to(cw ? t / 2 : -t / 2)] : [])];
+    const opts = shuf([...new Set([end, ...mis])]);
+    return q(`${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`, end, {kind: 'choice', opts, fig: agRose([agPtB(s)]), qw: `${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`});
   }
   let a, b; do { a = pick(AG_PTS.filter((p, k) => k % 2 === 0)); b = pick(AG_PTS.filter((p, k) => k % 2 === 0)); } while (a === b);
   if (o.a) [a, b] = [o.a, o.b];
@@ -1923,8 +1928,6 @@ sk('AN9', 'GA', 'Angles in a quadrilateral', 'The angles in a quadrilateral add 
    book: () => { const Q = agClean(agQuadQ)(pick(['any', 'right', 'arrow'])); return Math.random() < .25 ? agReasonQ(Q, 'Angles in a quadrilateral add up to 360°.') : Q; }});
 
 /* ---- Angles build 3 (18 Nov 2026): AN10, AN12, AN13, AN14, AN15 (stretch), AN16 (stretch). ---- */
-// A reason question's choices: the right facts and others to make up the number shown.
-const agOpts = (ok, n = 5) => [...new Set([...ok, ...shuf(['line', 'tri', 'vo', 'iso', 'quad', 'point', 'alt', 'corr'].filter(f => !ok.includes(f)))])].slice(0, n);
 /* A triangle A (bottom left), B (bottom right), C with extras for angle chases. ang: true angles at A, B, C. labs: inside labels at A, B, C.
    o.extB: label for the outside angle at B (AB carried on past B); o.vo: label for the angle opposite C between AC and BC carried on past C;
    o.iso: the triangle is isosceles with C the top (only the top angle is distorted); o.ticks. */
@@ -1939,30 +1942,31 @@ function agTriFig(ang, labs, o = {}) {
   if (o.vo) { const e1 = agP(d[0], .5, C), e2 = agP(180 - d[1], .5, C); f.el.push({t: 'seg', a: C, b: e1}, {t: 'seg', a: C, b: e2}, {t: 'arc', c: C, a1: d[0], a2: 180 - d[1], lab: o.vo}); }
   return f;
 }
-const agWhyWith = ok => agWhy(agOpts(ok), [ok], 'with');
+// The right facts and the wrong ones that fit this diagram: each wrong fact is a real mix-up, never one the diagram rules out (MP-14, 22 Dec 2026).
+const agWhyWith = (ok, wrong) => agWhy([...ok, ...wrong], [ok], 'with');
 
 // AN10 Two-step angle chases. Five layouts, each two facts; reasons with the answer. Half of diagrams distorted.
 function agChaseQ(type, o = {}) {
   const L = o.L || agLet(), dist = o.dist || [.5, 30];
   if (type === 'triout') {      // two inside angles, the outside angle at B: triangle, then straight line
     const a = o.a ?? ri(30, 80), c = o.c ?? ri(30, 80), b = 180 - a - c; if (b < 25 || Math.abs(b - 90) < 6) return agChaseQ(type, o);
-    return q(agFind(L), 180 - b, {suf: '°', L, fig: agTriFig([a, b, c], [a + '°', '', c + '°'], {dist, extB: L, rot: o.rot}), why: agWhyWith(['tri', 'line']), qw: `A triangle has angles of ${a}° and ${c}°. The side through the third corner is carried on, making an outside angle ${L}. ${agFind(L)}`,
+    return q(agFind(L), 180 - b, {suf: '°', L, fig: agTriFig([a, b, c], [a + '°', '', c + '°'], {dist, extB: L, rot: o.rot}), why: agWhyWith(['tri', 'line'], ['point']), qw: `A triangle has angles of ${a}° and ${c}°. The side through the third corner is carried on, making an outside angle ${L}. ${agFind(L)}`,
       show: [`Angles in a triangle add up to 180°: the third angle is 180° − ${a}° − ${c}° = ${b}°.`, `Angles on a straight line add up to 180°: ${L} = 180° − ${b}° = ${180 - b}°.`]});
   }
   if (type === 'isoout') {      // the outside angle at a base corner, the other base angle: straight line, then isosceles
     let bse; do { bse = ri(35, 80); } while (Math.abs(180 - 2 * bse - 90) < 6 || bse === 60);
     const g = 180 - bse;
-    return q(`The dashes show equal sides. ${agFind(L)}`, bse, {suf: '°', L, fig: agTriFig([bse, bse, 180 - 2 * bse], [L, '', ''], {dist, iso: true, extB: g + '°', ticks: [['C', 'A'], ['C', 'B']], rot: o.rot}), why: agWhyWith(['line', 'iso']), qw: `An isosceles triangle has its base carried on past one corner, making an outside angle of ${g}°. ${L} is the other base angle. ${agFind(L)}`,
+    return q(`The dashes show equal sides. ${agFind(L)}`, bse, {suf: '°', L, fig: agTriFig([bse, bse, 180 - 2 * bse], [L, '', ''], {dist, iso: true, extB: g + '°', ticks: [['C', 'A'], ['C', 'B']], rot: o.rot}), why: agWhyWith(['line', 'iso'], ['tri', 'point']), qw: `An isosceles triangle has its base carried on past one corner, making an outside angle of ${g}°. ${L} is the other base angle. ${agFind(L)}`,
       show: [`Angles on a straight line add up to 180°: the base angle next to ${g}° is ${bse}°.`, `Base angles of an isosceles triangle are equal: ${L} = ${bse}°.`]});
   }
   if (type === 'vo') {      // vertically opposite at the top, then the triangle
     const g = ri(35, 80), h = ri(35, 80), x = 180 - g - h; if (x < 25 || Math.abs(x - 90) < 6 || Math.abs(g - 90) < 6) return agChaseQ(type, o);
-    return q(agFind(L), x, {suf: '°', L, fig: agTriFig([x, h, g], [L, h + '°', ''], {dist, vo: g + '°', rot: o.rot}), why: agWhyWith(['vo', 'tri']), qw: `Two sides of a triangle are carried on past their corner, making an angle of ${g}° opposite the triangle. Another angle of the triangle is ${h}°. ${agFind(L)}`,
+    return q(agFind(L), x, {suf: '°', L, fig: agTriFig([x, h, g], [L, h + '°', ''], {dist, vo: g + '°', rot: o.rot}), why: agWhyWith(['vo', 'tri'], ['line', 'point']), qw: `Two sides of a triangle are carried on past their corner, making an angle of ${g}° opposite the triangle. Another angle of the triangle is ${h}°. ${agFind(L)}`,
       show: [`Vertically opposite angles are equal: the triangle's top angle is ${g}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${g}° − ${h}° = ${x}°.`]});
   }
   if (type === 'lineout') {      // the outside angle at B, then the triangle
     const b = ri(40, 130), a = ri(30, 75), c = 180 - a - b; if (c < 25 || [a, b, c].some(v => Math.abs(v - 90) < 6)) return agChaseQ(type, o);
-    return q(agFind(L), c, {suf: '°', L, fig: agTriFig([a, b, c], [a + '°', '', L], {dist, extB: (180 - b) + '°', rot: o.rot}), why: agWhyWith(['line', 'tri']), qw: `A triangle has one angle of ${a}°. The side through another corner is carried on, making an outside angle of ${180 - b}°. ${L} is the third angle. ${agFind(L)}`,
+    return q(agFind(L), c, {suf: '°', L, fig: agTriFig([a, b, c], [a + '°', '', L], {dist, extB: (180 - b) + '°', rot: o.rot}), why: agWhyWith(['line', 'tri'], ['point']), qw: `A triangle has one angle of ${a}°. The side through another corner is carried on, making an outside angle of ${180 - b}°. ${L} is the third angle. ${agFind(L)}`,
       show: [`Angles on a straight line add up to 180°: the angle inside the triangle is 180° − ${180 - b}° = ${b}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${a}° − ${b}° = ${c}°.`]});
   }
   // quadout: three angles of a quadrilateral, the outside angle at B
@@ -1971,7 +1975,7 @@ function agChaseQ(type, o = {}) {
     if (b < 60 || b > 130 || ang.some(v => Math.abs(v - 90) < 6)) continue;
     const {d, far} = agDistort(ang, ...dist), P = agQuadPts(d); if (!P) continue;
     const fig = agPoly(P, [ang[0] + '°', '', ang[2] + '°', ang[3] + '°'], {rot: o.rot ?? ri(-20, 20), far, extra: [{t: 'seg', a: P[1], b: [1.55, 0]}, {t: 'arc', c: P[1], a1: 0, a2: agDir(P[1], P[2]), lab: L}]});
-    return q(agFind(L), 180 - b, {suf: '°', L, fig, why: agWhyWith(['quad', 'line']), qw: `A quadrilateral has angles of ${ang[0]}°, ${ang[2]}° and ${ang[3]}°. One side is carried on past the fourth corner, making an outside angle ${L}. ${agFind(L)}`,
+    return q(agFind(L), 180 - b, {suf: '°', L, fig, why: agWhyWith(['quad', 'line'], ['tri', 'point']), qw: `A quadrilateral has angles of ${ang[0]}°, ${ang[2]}° and ${ang[3]}°. One side is carried on past the fourth corner, making an outside angle ${L}. ${agFind(L)}`,
       show: [`Angles in a quadrilateral add up to 360°: the fourth angle is 360° − ${ang[0]}° − ${ang[2]}° − ${ang[3]}° = ${b}°.`, `Angles on a straight line add up to 180°: ${L} = 180° − ${b}° = ${180 - b}°.`]});
   }
   return agChaseQ('triout', o);
@@ -2081,19 +2085,19 @@ function agLongQ(type, o = {}) {
     if (ask === 'Q') el.push({t: 'arc', c: Q, a1: 0, a2: ad, lab: L}); else if (ask === 'R') el.push({t: 'arc', c: R, a1: 180 - ad, a2: 180, lab: L}); else el.push({t: 'arc', c: P, a1: 180 + ad, a2: 360 - ad, lab: L});
     const steps = [`Alternate angles are equal: the angle at the bottom left is ${a}°.`, `Base angles of an isosceles triangle are equal: the angle at the bottom right is ${a}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${a}° − ${a}° = ${180 - 2 * a}°.`];
     const k = ask === 'Q' ? 1 : ask === 'R' ? 2 : 3;
-    return q(`The arrows show parallel lines and the dashes equal sides. ${agFind(L)}`, x, {suf: '°', L, fig: {el, rot: o.rot ?? ri(-15, 15), note: AG_NOTE, far}, why: k === 3 ? agWhyWith(['alt', 'iso', 'tri']) : undefined, work: k === 3, show: steps.slice(0, k).map((s, i) => i === k - 1 ? s.replace(/the angle at the bottom (left|right) is/, `${L} =`) : s),
+    return q(`The arrows show parallel lines and the dashes equal sides. ${agFind(L)}`, x, {suf: '°', L, fig: {el, rot: o.rot ?? ri(-15, 15), note: AG_NOTE, far}, why: k === 3 ? agWhyWith(['alt', 'iso', 'tri'], ['corr']) : undefined, work: k === 3, show: steps.slice(0, k).map((s, i) => i === k - 1 ? s.replace(/the angle at the bottom (left|right) is/, `${L} =`) : s),
       qw: `An isosceles triangle stands between two parallel lines, its top on the upper line. The upper line makes ${a}° with one equal side. ${agFind(L)}`});
   }
   if (type === 'isoext') {      // the base carried on: straight line, isosceles, triangle
     let bse; do { bse = ri(35, 80); } while (Math.abs(180 - 2 * bse - 90) < 6 || bse === 60);
     const g = 180 - bse;
-    return q(`The dashes show equal sides. ${agFind(L)}`, 180 - 2 * bse, {suf: '°', L, fig: agTriFig([bse, bse, 180 - 2 * bse], ['', '', L], {dist, iso: true, extB: g + '°', ticks: [['C', 'A'], ['C', 'B']], rot: o.rot}), why: agWhyWith(['line', 'iso', 'tri']), work: true,
+    return q(`The dashes show equal sides. ${agFind(L)}`, 180 - 2 * bse, {suf: '°', L, fig: agTriFig([bse, bse, 180 - 2 * bse], ['', '', L], {dist, iso: true, extB: g + '°', ticks: [['C', 'A'], ['C', 'B']], rot: o.rot}), why: agWhyWith(['line', 'iso', 'tri'], ['point']), work: true,
       qw: `An isosceles triangle has its base carried on past one corner, making an outside angle of ${g}°. ${L} is the angle between the equal sides. ${agFind(L)}`,
       show: [`Angles on a straight line add up to 180°: the base angle is 180° − ${g}° = ${bse}°.`, `Base angles of an isosceles triangle are equal: the other base angle is ${bse}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${bse}° − ${bse}° = ${180 - 2 * bse}°.`]});
   }
   // voext: vertically opposite at the top, the outside angle at B, then the triangle
   const g = ri(35, 80), b = ri(40, 120), x = 180 - g - b; if (x < 25 || [g, b, x].some(v => Math.abs(v - 90) < 6)) return agLongQ(type, o);
-  return q(agFind(L), x, {suf: '°', L, fig: agTriFig([x, b, g], [L, '', ''], {dist, vo: g + '°', extB: (180 - b) + '°', rot: o.rot}), why: agWhyWith(['vo', 'line', 'tri']), work: true,
+  return q(agFind(L), x, {suf: '°', L, fig: agTriFig([x, b, g], [L, '', ''], {dist, vo: g + '°', extB: (180 - b) + '°', rot: o.rot}), why: agWhyWith(['vo', 'line', 'tri'], ['point']), work: true,
     qw: `A triangle's two sides are carried on past the top corner, making ${g}° opposite it, and its base is carried on past another corner, making an outside angle of ${180 - b}°. ${agFind(L)}`,
     show: [`Vertically opposite angles are equal: the top angle is ${g}°.`, `Angles on a straight line add up to 180°: the angle at the bottom right is 180° − ${180 - b}° = ${b}°.`, `Angles in a triangle add up to 180°: ${L} = 180° − ${g}° − ${b}° = ${x}°.`]});
 }
@@ -2437,13 +2441,16 @@ function gxCoordQ(type, o = {}) {
   const how = q_ => q_[0] === 0 ? `on the _y_-axis, ${Math.abs(q_[1])} ${q_[1] < 0 ? 'down' : 'up'}` : q_[1] === 0 ? `on the _x_-axis, ${Math.abs(q_[0])} ${q_[0] < 0 ? 'left' : 'right'}` : `${Math.abs(q_[0])} ${q_[0] < 0 ? 'left' : 'right'} and ${Math.abs(q_[1])} ${q_[1] < 0 ? 'down' : 'up'}`;
   const show = [`${s > 1 ? 'Each square is 2. ' : ''}Across first, then up or down: ${how(p)}, so ${gxXY(p)}.`];
   if (type === 'plot') return q(`Plot the point ${gxPt(p)}.`, p.join(','), {kind: 'plot', fig: g, show, qw: `Plot the point ${gxPt(p)}.`});
-  // other lettered points: the swap and sign flips of p where they fit, then random ones
-  const others = [[p[1], p[0]], [-p[0], p[1]], [p[0], -p[1]], [-p[1], -p[0]]].filter(c => c[0] >= R[0] * s && c[0] <= R[1] * s && c[1] >= R[0] * s && c[1] <= R[1] * s);
-  const used = [p]; for (const c of shuf(others)) if (used.length < 4 && !used.some(u => u[0] === c[0] && u[1] === c[1])) used.push(c);
-  while (used.length < 4) { const c = [rv(), rv()]; if (!used.some(u => Math.abs(u[0] - c[0]) + Math.abs(u[1] - c[1]) < 2 * s)) used.push(c); }
+  // other lettered points: the swap and sign flips of p where they fit, then random ones. For "Which point is …?" no random ones (MP-14, 22 Dec 2026):
+  // with fewer than three, the points one square out (counting a line too many or too few) make it up to three.
+  const fits = c => c[0] >= R[0] * s && c[0] <= R[1] * s && c[1] >= R[0] * s && c[1] <= R[1] * s, isUsed = (L_, c) => L_.some(u => u[0] === c[0] && u[1] === c[1]);
+  const others = [[p[1], p[0]], [-p[0], p[1]], [p[0], -p[1]], [-p[1], -p[0]]].filter(fits);
+  const used = [p]; for (const c of shuf(others)) if (used.length < 4 && !isUsed(used, c)) used.push(c);
+  if (type === 'which') { for (const c of shuf([[p[0] + s, p[1]], [p[0] - s, p[1]], [p[0], p[1] + s], [p[0], p[1] - s]]).filter(fits)) if (used.length < 3 && !isUsed(used, c)) used.push(c); }
+  else while (used.length < 4) { const c = [rv(), rv()]; if (!used.some(u => Math.abs(u[0] - c[0]) + Math.abs(u[1] - c[1]) < 2 * s)) used.push(c); }
   const order = shuf(used.map((u, i) => i)), lets = {}; order.forEach((ui, li) => { lets[ui] = LETS[li]; });
   const fig = {...g, pts: used.map((u, i) => ({p: u, lab: lets[i]}))}, L = lets[0];
-  if (type === 'which') return q(`Which point is ${gxPt(p)}?`, L, {kind: 'choice', opts: LETS.slice(0, 4), fig, show, qw: `Which point on the grid is ${gxPt(p)}?`});
+  if (type === 'which') return q(`Which point is ${gxPt(p)}?`, L, {kind: 'choice', opts: LETS.slice(0, used.length), fig, show, qw: `Which point on the grid is ${gxPt(p)}?`});
   return q(`Write down the coordinates of ${L}.`, `(${p.join(',')})`, {kind: 'pair', fig, show, qw: `Write down the coordinates of ${L} (on a grid).`});
 }
 function gxCoordBook() {
@@ -2486,7 +2493,9 @@ function gxWrongQ(fault) {
   if (fault === 'zig') lines = [{pts, zig: true}];
   g = gxFit(pts.map(p => [Math.round(p[0]), Math.round(p[1])]));
   const fig = {...g, pts: pts.map(p => ({p})), lines, axisOff: fault === 'axisOff', skip: fault === 'scale' ? ri(6, 8) : undefined};
-  const a = GX_WRONG[fault], others = shuf(Object.values(GX_WRONG).filter(x => x !== a && x !== GX_WRONG.none)), opts = shuf([a, ...others.slice(0, fault === 'none' ? 3 : 2), ...(fault === 'none' ? [] : [GX_WRONG.none])]);
+  // The two wrong faults offered are the ones most like the real one (MP-14, 22 Dec 2026): axes with axes, points with points, the line with the line.
+  const near = {axisOff: ['scale', 'between'], scale: ['axisOff', 'wrongy'], between: ['wrongy', 'swap'], swap: ['wrongy', 'between'], wrongy: ['swap', 'between'], stops: ['zig', 'between'], zig: ['stops', 'between']};
+  const a = GX_WRONG[fault], others = fault === 'none' ? shuf(Object.values(GX_WRONG).filter(x => x !== a)).slice(0, 3) : near[fault].map(f => GX_WRONG[f]), opts = shuf([a, ...others, ...(fault === 'none' ? [] : [GX_WRONG.none])]);
   return q(`What's wrong with this graph of ${gxEq(R.m, R.c)}?`, a, {kind: 'choice', opts, fig, tbl: ['swap', 'wrongy'].includes(fault) ? gxTbl(R) : undefined, qw: `What's wrong with this graph of ${gxEq(R.m, R.c)}? (a drawn graph)`,
     show: fault === 'none' ? ['The axes are on grid lines, the scale is even, every point is on a crossing and the ruled line goes to the edges.'] : undefined});
 }
@@ -2533,7 +2542,8 @@ function gxMCQ(type, o = {}) {
   let mT = gxM(m); const show = [...(why ? [why] : []), `Gradient ${mT}; it crosses the _y_-axis at ${gxXY([0, c])}.`], notes = {};
   if (type === 'eq') {
     if (!Number.isInteger(m)) m *= 2;
-    const opts = shuf([gxEq(m, c), gxEq(c || 1, m), gxEq(m, -c || 2), gxEq(-m, c)].filter((x, i, a) => a.indexOf(x) === i)); while (opts.length < 4) opts.push(gxEq(m + opts.length, c));
+    // m and c swapped, c's sign changed, m's sign changed; with c = 0 the swap is y = m and there is no sign of c to change. No random fill (MP-14, 22 Dec 2026).
+    const opts = shuf([gxEq(m, c), c ? gxEq(c, m) : `_y_ = ${gxS(m)}`, ...(c ? [gxEq(m, -c)] : []), gxEq(-m, c)].filter((x, i, a) => a.indexOf(x) === i));
     mT = gxM(m);
     return q(`A line has gradient ${mT} and crosses the _y_-axis at ${gxPt([0, c])}. Which is its equation?`, gxEq(m, c), {kind: 'choice', opts, show: [`_m_ = ${mT} and _c_ = ${gxS(c)}, so ${gxEq(m, c)}.`]});
   }
@@ -2748,8 +2758,8 @@ function gyParQ(type, o = {}) {
       const m1 = [pick([2, 3, -2, -3]), 1], c1 = ri(-5, 5), c2 = ri(-4, 4), m2 = [pick([1, 4, -1, 5].filter(x => x !== m1[0])), 1], c3 = ri(-5, 5);
       if (c1 === c2 || c3 === c1) continue;
       const kk = pick([2, 3]), L = [['P', gyEq(m1, c1)], ['R', `${kk}_y_ = ${gyRhs([kk * m1[0], 1], kk * c2)}`], ['S', gyEq(m2, c1)], ['U', gyEq([kk * m1[0], 1], c3)]], ord = shuf(L), lt = {}; ord.forEach(([id], i) => { lt[id] = LETS[i]; });
-      const pr = (a, b) => [lt[a], lt[b]].sort().join(' and '), right = pr('P', 'R'), opts = shuf([right, pr('P', 'S'), pr('R', 'U'), pr('S', 'U')]);
-      if (new Set(opts).size < 4) continue;
+      const pr = (a, b) => [lt[a], lt[b]].sort().join(' and '), right = pr('P', 'R'), opts = shuf([right, pr('P', 'S'), pr('R', 'U')]);      // no S and U: they share nothing (MP-14)
+      if (new Set(opts).size < 3) continue;
       const nt = {[pr('P', 'S').replace(/\s+/g, '')]: 'Those two cross the y-axis at the same place. Parallel lines have the same gradient, not the same c.', [pr('R', 'U').replace(/\s+/g, '')]: `Get y on its own first: divide everything in line ${lt.R} by ${kk}.`};
       return q(`Which two lines are parallel?\n${ord.map(([, e], i) => `${LETS[i]}: ${e}`).join('\n')}`, right, {kind: 'choice', opts, notes: nt, show: [`Line ${lt.R} divided by ${kk} is ${gyEq(m1, c2)}: gradient ${gxS(m1[0])}, the same as line ${lt.P}.`]});
     }
@@ -2791,8 +2801,9 @@ function gyAxQ(type, o = {}) {
   if (type === 'best') {
     for (let t = 0; t < 100; t++) {
       const K = gyAxLine({form: 'ab'}); if (!K.a || K.a === K.b || K.b === 1 || K.a % K.b === 0 || Math.abs(K.r) === Math.abs(K.x[0]) || Math.abs(K.r) === Math.abs(K.y[1])) continue;
-      const right = `Find where it crosses both axes: ${gxPt(K.x)} and ${gxPt(K.y)}`, opts = shuf([right, 'Make a table with _x_ from −3 to 3', `Use gradient ${K.a} and _y_-intercept ${gxS(K.r)}`, `Plot ${gxPt([K.r, 0])} and ${gxPt([0, K.r])}`]);
-      const nt = {}; nt[opts.find(x => x.startsWith('Make')).replace(/\s+/g, '')] = `A table works, but x = 1 gives y = ${nstr((K.r - K.a) / K.b)}: hard to plot. The two crossings are whole numbers.`;
+      // No correct method among the wrong options (MP-14, 22 Dec 2026): "make a table" works, so the crossings worked out with the wrong number take its place.
+      const sw = `Find where it crosses both axes: ${gxPt([K.y[1], 0])} and ${gxPt([0, K.x[0]])}`, right = `Find where it crosses both axes: ${gxPt(K.x)} and ${gxPt(K.y)}`, opts = shuf([right, sw, `Use gradient ${K.a} and _y_-intercept ${gxS(K.r)}`, `Plot ${gxPt([K.r, 0])} and ${gxPt([0, K.r])}`]);
+      const nt = {}; nt[sw.replace(/\s+/g, '')] = `On the x-axis y = 0, so ${K.a}x = ${K.r} and x = ${nstr(K.r / K.a)}: divide by the number with x.`;
       nt[`Usegradient${K.a}and_y_-intercept${gxS(K.r)}`] = `That needs y on its own first. ${K.eq.replace(/_/g, '')} isn't y = mx + c.`; nt[`Plot${gxPt([K.r, 0])}and${gxPt([0, K.r])}`.replace(/\s+/g, '')] = `On the x-axis y = 0, so ${K.a}x = ${K.r}: x isn't ${K.r}.`;
       return q(`What's the best way to draw ${K.eq}?`, right, {kind: 'choice', opts, notes: nt, show: K.show});
     }
@@ -3879,9 +3890,11 @@ function migrateWords(D) {
 const real = t => L[t].filter(k => !k.easy);
 const lvNum = k => real(k.st).indexOf(k) + 1;
 const UNITS = ['£', '$', 'p', 'mm', 'cm', 'm', 'km', 'g', 'kg', 'ml', 'litres', 'seconds', 'minutes', 'hours', '%', '°C'];
-// The wrong units beside the right one come from the same kind first, so picking one shows a real mix-up (Matt, 22 Dec 2026).
+// The wrong units beside the right one come from the same kind, so picking one shows a real mix-up (Matt, 22 Dec 2026).
 const UNIT_KINDS = [['£', 'p'], ['$', 'p'], ['mm', 'cm', 'm', 'km'], ['g', 'kg'], ['ml', 'litres'], ['seconds', 'minutes', 'hours']];
-function unitOpts(u) { const kin = (UNIT_KINDS.find(k => k.includes(u)) || []).filter(x => x !== u), rest = shuf(UNITS.filter(x => x !== u && !kin.includes(x) && !((u === '$' || u === '£') && ['£', '$'].includes(x)))), opts = [u, ...shuf(kin), ...rest].slice(0, 4); return UNITS.concat(UNITS.includes(u) ? [] : [u]).filter(x => opts.includes(x)); }
+// Only the right unit and its own kind (MP-14, 22 Dec 2026): every wrong unit is a real mix-up. A unit with no kind (%, °C) gets no units buttons:
+// students choose units only when there is a real choice (Matt, 22 Dec 2026).
+function unitOpts(u) { const kin = (UNIT_KINDS.find(k => k.includes(u)) || []).filter(x => x !== u); return kin.length ? UNITS.filter(x => x === u || kin.includes(x)) : null; }
 SK.forEach(s => { s.eg = s.st === 'W' ? '' : qText(s.gen()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
 
 // ---------- state ----------
@@ -4215,7 +4228,7 @@ const whyRight = A => { const pk = A.wsel.map(i => A.q.why.opts[i]).sort().join(
 const whyAsk = W => W.n > 1 ? `Which ${['', '', 'two', 'three'][W.n]} facts did you use?` : 'Which fact did you use?';
 function ask(Q, o) { V.ask = {q: Q, left: o.tries || 1, tries0: o.tries || 1, why: !!o.why && !o.quiet, wsel: [], wtry: false, wlock: false, wres: null, steps: !!o.steps, tick: !!o.tick, unsure: !!o.unsure, label: o.label || '', quiet: !!o.quiet, skip: !!o.skip, hint: o.hint || '', onDone: o.onDone, state: 'open', fb: '', cls: '', first: null, val: '', t0: Date.now(), ms: null, lim: o.timed ? autoLimit(Q) : 0, auto: false};
   const u = (Q.pre || Q.suf || '').trim();      // word problems with units: the student picks the unit separately from the number
-  if (o.steps && u) { V.ask.units = unitOpts(u); V.ask.cu = u; V.ask.unit = null; }
+  if (o.steps && u && unitOpts(u)) { V.ask.units = unitOpts(u); V.ask.cu = u; V.ask.unit = null; }
   if (Q.pick) V.ask.pk = null;      // a choice as well as a number (Yes or No, which shop): both are needed
 }
 function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked && !TEACH, fn, err: ''}; render(); }
