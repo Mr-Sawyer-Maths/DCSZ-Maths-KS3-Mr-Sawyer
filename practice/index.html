@@ -1108,7 +1108,7 @@ const s14HM = m => `${Math.floor(m / 60) ? `${Math.floor(m / 60)} hour${Math.flo
 const s14TQ = (t, m, o = {}) => q(t, s14T(m), {form: 'time', ...o});
 // Hours ahead of London, standard time (no daylight saving). Mumbai is the half-hour zone.
 const S14_TZ = [['Paris', 1], ['Cairo', 2], ['Moscow', 3], ['Dubai', 4], ['Mumbai', 5.5], ['Shanghai', 8], ['Tokyo', 9], ['Sydney', 10], ['Auckland', 12], ['São Paulo', -3], ['Buenos Aires', -3], ['Toronto', -5], ['New York', -5], ['Vancouver', -8], ['Los Angeles', -8]];
-const s14Diff = h => { const a = Math.abs(h), hh = Math.floor(a), t = hh + (a % 1 ? ` hours 30 minutes` : ` hour${hh === 1 ? '' : 's'}`); return `${t} ${h > 0 ? 'ahead of' : 'behind'}`; };
+const s14Diff = h => { const a = Math.abs(h), hh = Math.floor(a), mm = Math.round(a % 1 * 60), t = hh + (mm ? ` hour${hh === 1 ? '' : 's'} ${mm} minutes` : ` hour${hh === 1 ? '' : 's'}`); return `${t} ${h > 0 ? 'ahead of' : 'behind'}`; };
 sk('TM1', 'NT', '12-hour and 24-hour clock', 'From 1 pm, add 12 to the hour: 3:45 pm is 15:45. Going back, take 12 away: 21:10 is 9:10 pm. Morning times keep their hour, with a 0 in front: 7:05 am is 07:05. Midnight is 00:00 and midday is 12:00.', () => {
   const r = Math.random(), m = ri(0, 287) * 5;
   if (r < .5) { const pm = Math.random() < .6, mm = pm ? ri(156, 287) * 5 : ri(12, 143) * 5; return s14TQ(`Write ${s14T12(mm)} as a 24-hour time.`, mm, {show: [pm ? `pm: add 12 to the hour, ${s14T12(mm).split(':')[0]} + 12 = ${Math.floor(mm / 60)}` : 'am: keep the hour, with a 0 in front if it is one digit', `${s14T(mm)}`], notes: pm ? {[s14T(mm - 720)]: 'It is pm, so add 12 to the hour.'} : {}}); }
@@ -1146,14 +1146,27 @@ sk('TM5', 'NT', 'Time zones', 'Ahead means later on the clock, so add. Behind me
   const t = m + d, day = t >= 1440 ? ' (the next day)' : t < 0 ? ' (the day before)' : ''; return s14TQ(`${city} is ${s14Diff(h)} London. It is ${s14T(m)} in London. What time is it in ${city}?`, t, {show: [`${h > 0 ? 'Ahead: add' : 'Behind: take away'} ${s14HM(Math.abs(d))}`, `${s14T(t)}${day}`], ...(Math.abs(h) === 12 ? {} : {notes: {[s14T(m - d)]: h > 0 ? 'Ahead means later: add the hours.' : 'Behind means earlier: take the hours away.'}})});
 });
 // Flight times from London, roughly real (minutes)
+// TM6's less tidy cities (Matt, 23 Dec: after the first questions, not only whole and half hours): half and three-quarter hour zones.
+const S14_FL2 = [['Tehran', 3.5, 360], ['Kathmandu', 5.75, 600], ['Adelaide', 9.5, 1290], ['Darwin', 9.5, 1230], ['St John\'s, Canada', -3.5, 330], ['Colombo', 5.5, 630]];
 const S14_FL = [['Moscow', 3, 240], ['Dubai', 4, 420], ['Mumbai', 5.5, 540], ['Shanghai', 8, 720], ['Tokyo', 9, 780], ['Singapore', 8, 780], ['Sydney', 10, 1320], ['São Paulo', -3, 720], ['Buenos Aires', -3, 810], ['Toronto', -5, 450], ['New York', -5, 480], ['Vancouver', -8, 570], ['Los Angeles', -8, 660]];
-sk('TM6', 'NT', 'Flights across time zones', 'Do it in two steps. First add the flight time to the time it leaves, in the time where it leaves. Then change that to the local time where it lands. 13:00 in London + 11 hours = 00:00 London time; Shanghai is 8 hours ahead, so it lands at 08:00 Shanghai time.', () => {
-  const [city, h, base] = pick(S14_FL), dep = ri(12, 44) * 30, fl = base + pick([-30, 0, 0, 30]), dir = Math.random() < .6;
-  if (Math.random() < .7) { if (dir) { const arr = dep + fl + h * 60; return s14TQ(`A plane leaves London at ${s14T(dep)} and the flight takes ${s14HM(fl)}. ${city} is ${s14Diff(h)} London. What is the local time in ${city} when it lands?`, arr, {show: [`London time when it lands: ${s14T(dep)} + ${s14HM(fl)} = ${s14T(dep + fl)}`, `${h > 0 ? 'Add' : 'Take away'} ${s14HM(Math.abs(h * 60))} for ${city}: ${s14T(arr)}`], notes: {[s14T(dep + fl)]: `That is still London time. Change it to ${city} time.`}}); }
-    const arr = dep + fl - h * 60; return s14TQ(`A plane leaves ${city} at ${s14T(dep)} local time and the flight to London takes ${s14HM(fl)}. ${city} is ${s14Diff(h)} London. What is the time in London when it lands?`, arr, {show: [`${city} time when it lands: ${s14T(dep)} + ${s14HM(fl)} = ${s14T(dep + fl)}`, `London is ${s14Diff(-h)} ${city}: ${s14T(arr)}`], notes: {[s14T(dep + fl)]: `That is still ${city} time. Change it to London time.`}}); }
-  const arr = dep + fl + h * 60, hh = Math.floor(fl / 60), mm = fl % 60, ask = mm ? `How long was the flight? □ hours ${mm} minutes` : 'How long was the flight, in hours?';
-  return q(`A plane leaves London at ${s14T(dep)} and lands in ${city} at ${s14T(arr)} local time${arr >= 2880 ? ' two days later' : arr >= 1440 ? ' the next day' : ''}. ${city} is ${s14Diff(h)} London. ${ask}`, hh, {...(mm ? {} : {suf: ' hours'}), show: [`Change the landing time to London time: ${s14T(arr - h * 60)}`, `${s14T(dep)} to ${s14T(arr - h * 60)} is ${s14HM(fl)}`], notes: {[String(fl)]: 'That is in minutes. Give the hours.'}});
-}, {pl: false});
+sk('TM6', 'NT', 'Flights across time zones', 'Do it in two steps. First add the flight time to the time it leaves, in the time where it leaves. Then change that to the local time where it lands. 13:00 in London + 11 hours = 00:00 London time; Shanghai is 8 hours ahead, so it lands at 08:00 Shanghai time.', () => s14Fl(Math.random() < .25), {pl: false, chain: () => {      // easy first: whole hours, then one thing less tidy at a time
+  const [city, h, base] = pick(S14_FL.filter(c => Number.isInteger(c[1]) && c[1] > 0)), dep = ri(8, 14) * 60, fl = Math.round(base / 60) * 60, [c2, h2, b2] = pick(S14_FL2.filter(c => c[1] > 0)), dep2 = dep + pick([5, 10, 20, 25, 35, 40, 50, 55]), fl2 = Math.round(b2 / 60) * 60 + pick([10, 15, 25, 35, 40, 50]);
+  return [s14FlQ(city, h, dep, fl), s14FlQ(city, h, dep2, fl), s14FlQ(city, h, dep2, fl2 - Math.round(b2 / 60) * 60 + fl), s14FlQ(c2, h2, dep2, fl2)];
+}});
+/* TM6's question, worked two ways round. tidy: the old whole and half hour times; otherwise times in fives, untidy flight lengths,
+   and sometimes a half or three-quarter hour time zone (Matt, 23 Dec). */
+function s14FlQ(city, h, dep, fl, back) {
+  const hm = Math.round(h * 60);
+  if (!back) { const arr = dep + fl + hm; return s14TQ(`A plane leaves London at ${s14T(dep)} and the flight takes ${s14HM(fl)}. ${city} is ${s14Diff(h)} London. What is the local time in ${city} when it lands?`, arr, {show: [`London time when it lands: ${s14T(dep)} + ${s14HM(fl)} = ${s14T(dep + fl)}`, `${h > 0 ? 'Add' : 'Take away'} ${s14HM(Math.abs(hm))} for ${city}: ${s14T(arr)}`], notes: {[s14T(dep + fl)]: `That is still London time. Change it to ${city} time.`}}); }
+  const arr = dep + fl - hm; return s14TQ(`A plane leaves ${city} at ${s14T(dep)} local time and the flight to London takes ${s14HM(fl)}. ${city} is ${s14Diff(h)} London. What is the time in London when it lands?`, arr, {show: [`${city} time when it lands: ${s14T(dep)} + ${s14HM(fl)} = ${s14T(dep + fl)}`, `London is ${s14Diff(-h)} ${city}: ${s14T(arr)}`], notes: {[s14T(dep + fl)]: `That is still ${city} time. Change it to London time.`}});
+}
+function s14Fl(tidy) {
+  const odd = !tidy && Math.random() < .35, [city, h, base] = pick(odd ? S14_FL2 : S14_FL), hm = Math.round(h * 60);
+  const dep = tidy ? ri(12, 44) * 30 : ri(72, 263) * 5, fl = tidy ? base + pick([-30, 0, 0, 30]) : base + ri(-11, 11) * 5;
+  if (Math.random() < .7) return s14FlQ(city, h, dep, fl, Math.random() >= .6);
+  const arr = dep + fl + hm, hh = Math.floor(fl / 60), mm = fl % 60, ask = mm ? `How long was the flight? □ hours ${mm} minutes` : 'How long was the flight, in hours?';
+  return q(`A plane leaves London at ${s14T(dep)} and lands in ${city} at ${s14T(arr)} local time${arr >= 2880 ? ' two days later' : arr >= 1440 ? ' the next day' : ''}. ${city} is ${s14Diff(h)} London. ${ask}`, hh, {...(mm ? {} : {suf: ' hours'}), show: [`Change the landing time to London time: ${s14T(arr - hm)}`, `${s14T(dep)} to ${s14T(arr - hm)} is ${s14HM(fl)}`], notes: {[String(fl)]: 'That is in minutes. Give the hours.'}});
+}
 /* ---- SEC-13 build A (Claude Duet, 22 Dec 2026): Compound measures, a new area in Ratio and proportion (RC1-RC4: speed).
    Outline: the hub's student-site/docs/practice/duet/sec-13-outline.md. Shaped by the Atoms rates strand (N-RT-11 to N-RT-20):
    'per' means divide, the units say which way to calculate, minutes are a fraction of 60, total ÷ total, and change the top and
@@ -1242,6 +1255,21 @@ sk('P8', 'RP', 'Three quantities', 'Find the amount for 1 of everything, then bu
    (number-in-context map, Money strand). ---- */
 const s15M = (p, c = '£') => c === '£' && p < 100 ? `${p}p` : `${c}${(p / 100).toFixed(2)}`;
 const s15C = () => pick([['$', 'cents', 'dollars'], ['€', 'cents', 'euros'], ['NZ$', 'cents', 'NZ dollars']]);
+/* Cash in other countries (Matt, 23 Dec 2026: other currencies, and say at the top which coins exist). Checked 23 Dec 2026:
+   NZ has no 1c, 2c or 5c coins, so cash totals round to the nearest 10 cents (a total ending in 5 is the shop's choice, so none is asked);
+   Australia has no 1c or 2c, so cash totals round to the nearest 5 cents; the US stopped making 1-cent coins in 2025 and a law of
+   November 2026 rounds cash totals to the nearest 5 cents. Card payments are never rounded. [sign, country, coins and notes, rounding step] */
+const S15_CASH = [['NZ$', 'New Zealand', 'coins 10c, 20c, 50c, $1, $2 and notes $5, $10, $20, $50, $100. There are no 1c, 2c or 5c coins, so a cash total is rounded to the nearest 10 cents', 10],
+  ['A$', 'Australia', 'coins 5c, 10c, 20c, 50c, $1, $2 and notes $5, $10, $20, $50, $100. There are no 1c or 2c coins, so a cash total is rounded to the nearest 5 cents', 5],
+  ['$', 'the United States', 'coins 5¢, 10¢, 25¢ and notes $1, $5, $10, $20, $50, $100. 1-cent coins are no longer made, so a cash total is rounded to the nearest 5 cents', 5]];
+function s15Cash(changeToo) {
+  for (;;) { const [c, where, coins, st] = pick(S15_CASH), a = ri(105, 895), b = ri(105, 695), t = a + b, r = Math.round(t / st) * st; if (t % st === 0 || (st === 10 && t % 10 === 5)) continue;
+    const things = pick([['a pie', 'a drink'], ['a book', 'a card'], ['a sandwich', 'a juice'], ['a bus pass top-up', 'a snack'], ['a hat', 'some sunscreen']]), note = t < 1000 ? 1000 : 2000;
+    const head = `In ${where}: ${coins}. ${things[0][0].toUpperCase() + things[0].slice(1)} costs ${c}${(a / 100).toFixed(2)} and ${things[1]} costs ${c}${(b / 100).toFixed(2)}, paid in cash.`;
+    const show = [`${c}${(a / 100).toFixed(2)} + ${c}${(b / 100).toFixed(2)} = ${c}${(t / 100).toFixed(2)}`, `To the nearest ${st} cents: ${c}${(r / 100).toFixed(2)}`];
+    if (!changeToo) return q(`${head} How much is paid?`, r / 100, {pre: c, show, notes: {[nstr(t / 100)]: `That is the card price. In cash it is rounded to the nearest ${st} cents.`}});
+    return q(`${head} You pay with a ${c}${note / 100} note. How much change do you get?`, (note - r) / 100, {pre: c, show: [...show, `${c}${note / 100} − ${c}${(r / 100).toFixed(2)} = ${c}${((note - r) / 100).toFixed(2)}`], notes: {[nstr((note - t) / 100)]: `Round the total for cash first: ${c}${(r / 100).toFixed(2)}.`}}); }
+}
 sk('MO1', 'FM', 'Pounds and pence', '£1 is 100p. To change pence into pounds, divide by 100: 350p is £3.50. To change pounds into pence, multiply by 100: £2.75 is 275p. Money in pounds always has two figures after the point: £3.50, not £3.5, and £0.08 is 8p.', () => {
   const r = Math.random();
   if (r < .35) { const p = ri(11, 99) * 10 + pick([0, 5, ri(1, 9)]); return q(`Write ${p}p in pounds.`, p / 100, {pre: '£', show: [`${p} ÷ 100 = ${(p / 100).toFixed(2)}`, `£${(p / 100).toFixed(2)}`], notes: {[nstr(p / 10)]: '100p make £1: divide by 100, not 10.'}}); }
@@ -1249,17 +1277,19 @@ sk('MO1', 'FM', 'Pounds and pence', '£1 is 100p. To change pence into pounds, d
   if (r < .85) { const p = ri(1, 9); return q(`Write ${p}p in pounds.`, p / 100, {pre: '£', show: [`${p} ÷ 100 = 0.0${p}`, `£0.0${p}`], notes: {[nstr(p / 10)]: `That is ${p * 10}p. ${p}p is ${p} hundredths of a pound: £0.0${p}.`}}); }
   const a = ri(1, 9), b = ri(1, 9) * 10; return q(`Write £${a}.${String(b).padStart(2, '0')} in pence.`, a * 100 + b, {suf: 'p', show: [`£${a} = ${a * 100}p, and .${b} is ${b}p`, `${a * 100 + b}p`]});
 }, {pl: false, chain: () => { const p = ri(2, 9); return [q(`Write ${p}00p in pounds.`, p, {pre: '£'}), q(`Write ${p}50p in pounds.`, p + .5, {pre: '£'}), q(`Write ${p}05p in pounds.`, p + .05, {pre: '£'}), q(`Write £${p}.05 in pence.`, p * 100 + 5, {suf: 'p'})]; }});
-sk('MO2', 'FM', 'Adding money and giving change', 'Line up the points, or work in pence. For change, count up from the price: £3.65 to £4 is 35p, then £4 to £10 is £6, so the change is £6.35.', () => {
+sk('MO2', 'FM', 'Adding money and giving change', 'Line up the points, or work in pence. For change, count up from the price: £3.65 to £4 is 35p, then £4 to £10 is £6, so the change is £6.35. Some countries have no 1-cent coins: there a cash total is rounded first, to the nearest 5 or 10 cents.', () => {
   const r = Math.random();
-  if (r < .35) { const a = ri(105, 995), b = ri(105, 995); return q(`£${(a / 100).toFixed(2)} + £${(b / 100).toFixed(2)}`, (a + b) / 100, {pre: '£', show: [`${a}p + ${b}p = ${a + b}p`, s15M(a + b)]}); }
-  if (r < .55) { const a = ri(105, 795), b = ri(15, 95); return q(`£${(a / 100).toFixed(2)} + ${b}p`, (a + b) / 100, {pre: '£', show: [`${b}p is £0.${String(b).padStart(2, '0')}`, `${(a / 100).toFixed(2)} + 0.${String(b).padStart(2, '0')} = ${((a + b) / 100).toFixed(2)}`], notes: {[nstr(a / 100 + b)]: `${b}p is £0.${String(b).padStart(2, '0')}, not £${b}.`}}); }
+  if (r < .2) return s15Cash(true);
+  if (r < .45) { const a = ri(105, 995), b = ri(105, 995); return q(`£${(a / 100).toFixed(2)} + £${(b / 100).toFixed(2)}`, (a + b) / 100, {pre: '£', show: [`${a}p + ${b}p = ${a + b}p`, s15M(a + b)]}); }
+  if (r < .6) { const a = ri(105, 795), b = ri(15, 95); return q(`£${(a / 100).toFixed(2)} + ${b}p`, (a + b) / 100, {pre: '£', show: [`${b}p is £0.${String(b).padStart(2, '0')}`, `${(a / 100).toFixed(2)} + 0.${String(b).padStart(2, '0')} = ${((a + b) / 100).toFixed(2)}`], notes: {[nstr(a / 100 + b)]: `${b}p is £0.${String(b).padStart(2, '0')}, not £${b}.`}}); }
   const note = pick([500, 1000, 2000]), price = ri(105, note / 100 * 100 - 5), up = Math.ceil(price / 100) * 100, ch = note - price;
   return q(`An item costs £${(price / 100).toFixed(2)}. You pay with a £${note / 100} note. How much change do you get?`, ch / 100, {pre: '£', show: [up !== price ? `£${(price / 100).toFixed(2)} to £${up / 100}: ${up - price}p` : `It costs £${up / 100} exactly`, `£${up / 100} to £${note / 100}: £${(note - up) / 100}`, `Change: ${s15M(ch)}`]});
 }, {chain: () => { const a = ri(2, 6); return [q(`£${a}.50 + £1.50`, a + 2, {pre: '£'}), q(`£${a}.50 + £1.75`, a + 2.25, {pre: '£'}), q(`An item costs £${a}.50. You pay with a £10 note. How much change do you get?`, 10 - a - .5, {pre: '£'}), q(`An item costs £${a}.65. You pay with a £10 note. How much change do you get?`, Math.round((10 - a - .65) * 100) / 100, {pre: '£'})]; }});
 sk('MO3', 'FM', 'Dollars, euros and cents', 'Dollars and euros work just like pounds: 100 cents make 1 dollar or 1 euro. 250 cents is $2.50, and €3.40 + €1.85 = €5.25.', () => {
   const [c, sub, big] = s15C(), r = Math.random();
   if (r < .35) { const p = ri(11, 99) * 10 + pick([0, 5]); return q(`Write ${p} ${sub} in ${big}.`, p / 100, {pre: c, show: [`${p} ÷ 100 = ${(p / 100).toFixed(2)}`, `${c}${(p / 100).toFixed(2)}`], notes: {[nstr(p / 10)]: `100 ${sub} make 1: divide by 100.`}}); }
-  if (r < .7) { const a = ri(105, 995), b = ri(105, 995); return q(`${c}${(a / 100).toFixed(2)} + ${c}${(b / 100).toFixed(2)}`, (a + b) / 100, {pre: c, show: [`${a} + ${b} = ${a + b} ${sub}`, `${c}${((a + b) / 100).toFixed(2)}`]}); }
+  if (r < .6) { const a = ri(105, 995), b = ri(105, 995); return q(`${c}${(a / 100).toFixed(2)} + ${c}${(b / 100).toFixed(2)}`, (a + b) / 100, {pre: c, show: [`${a} + ${b} = ${a + b} ${sub}`, `${c}${((a + b) / 100).toFixed(2)}`]}); }
+  if (r < .8) return s15Cash(false);
   const p = ri(105, 495), n = ri(2, 6); return q(`A drink costs ${c}${(p / 100).toFixed(2)}. How much do ${n} drinks cost?`, p * n / 100, {pre: c, show: [`${p} × ${n} = ${p * n} ${sub}`, `${c}${(p * n / 100).toFixed(2)}`]});
 }, {pl: false, chain: () => [q('Write 300 cents in dollars.', 3, {pre: '$'}), q('Write 350 cents in dollars.', 3.5, {pre: '$'}), q('Write 305 cents in dollars.', 3.05, {pre: '$'}), q('€3.05 + €1.95', 5, {pre: '€'})]});
 sk('MO4', 'FM', 'Money on a calculator', 'A calculator doesn\'t know about money. If the answer is in pounds, 4.5 means £4.50, 0.35 means £0.35 or 35p, and 12.06 means £12.06. Round long answers to the nearest penny, two places: 2.3333 is £2.33.', () => {
@@ -1268,7 +1298,18 @@ sk('MO4', 'FM', 'Money on a calculator', 'A calculator doesn\'t know about money
   if (r < .45) { const p = ri(11, 99); return q(`A calculator shows 0.${p} for a price in pounds. What is the price?`, `${p}p`, {kind: 'choice', opts: shuf([`${p}p`, `£${p}`, `${p / 10}p`]), show: [`0.${p} of a pound is ${p} hundredths of £1: ${p}p`]}); }
   if (r < .7) { const a = ri(2, 19), t = ri(1, 9); return q(`A calculator shows ${a}.${t} for a cost in pounds. How many pence is that?`, a * 100 + t * 10, {suf: 'p', show: [`£${a}.${t}0 = ${a * 100 + t * 10}p`], notes: {[String(a * 100 + t)]: `${a}.${t} is £${a}.${t}0: the ${t} is tenths, ${t}0p.`}}); }
   for (;;) { const tot = ri(5, 60) * 100 + ri(0, 99), n = pick([3, 6, 7, 9]), v = tot / n; if (Number.isInteger(v)) continue; const rr = Math.round(v) / 100; return q(`A bill of £${(tot / 100).toFixed(2)} is shared equally by ${n} people. The calculator shows ${(v / 100).toFixed(5).replace(/0+$/, '')}. How much is each share, to the nearest penny?`, rr, {pre: '£', show: [`Two places for pennies: £${rr.toFixed(2)}`]}); }
-}, {pl: false, chain: () => [q('A calculator shows 6 for a price in pounds. What is the price in pence?', 600, {suf: 'p'}), q('A calculator shows 6.5 for a price in pounds. What is the price in pence?', 650, {suf: 'p'}), q('A calculator shows 6.05 for a price in pounds. What is the price in pence?', 605, {suf: 'p'}), q('A calculator shows 0.65 for a price in pounds. What is the price in pence?', 65, {suf: 'p'})]});
+}, {pl: false, book: () => Math.random() < .5 ? BY.MO4.gen() : s15CalcCheck(), chain: () => [q('A calculator shows 6 for a price in pounds. What is the price in pence?', 600, {suf: 'p'}), q('A calculator shows 6.5 for a price in pounds. What is the price in pence?', 650, {suf: 'p'}), q('A calculator shows 6.05 for a price in pounds. What is the price in pence?', 605, {suf: 'p'}), q('A calculator shows 0.65 for a price in pounds. What is the price in pence?', 65, {suf: 'p'})]});
+/* MO4 book questions: work it out on your own calculator, write the display and the money, then check it yourself
+   (multiply back, or estimate). Self-marked: the answer shows the display, the money and the check (Matt, 23 Dec 2026). */
+function s15CalcCheck() {
+  const r = Math.random(), L = v => `£${(v / 100).toFixed(2)}`;
+  if (r < .35) { const n = ri(3, 9), each = ri(12, 99) * 5, tot = n * each, what = pick(['cinema tickets', 'train tickets', 'T-shirts', 'pizzas', 'books']);
+    return q(`On your calculator: ${n} ${what} cost ${L(tot)} altogether. Work out the price of one. Write what the display shows, the price, then check by multiplying back.`, `Display ${nstr(each / 100)} → ${L(each)}. Check: ${nstr(each / 100)} × ${n} = ${nstr(tot / 100)} ✓`, {self: true}); }
+  if (r < .65) { const a = ri(105, 899), b = ri(105, 899), c = ri(15, 99), t = a + b + c;
+    return q(`On your calculator: add £${(a / 100).toFixed(2)}, £${(b / 100).toFixed(2)} and ${c}p. Write what the display shows and the total in money. Check it with an estimate to the nearest pound.`, `Display ${nstr(t / 100)} → ${L(t)}. Check: about £${Math.round(a / 100)} + £${Math.round(b / 100)} + £${Math.round(c / 100)} = £${Math.round(a / 100) + Math.round(b / 100) + Math.round(c / 100)} ✓`, {self: true}); }
+  for (;;) { const n = pick([3, 6, 7, 9]), tot = ri(10, 90) * 100, v = tot / n; if (Number.isInteger(v)) continue; const rr = Math.round(v), back = rr * n;
+    return q(`On your calculator: £${tot / 100} is shared equally by ${n} people. Write what the display shows and each share to the nearest penny. Check by multiplying back: is it exactly £${tot / 100}?`, `Display ${(v / 100).toFixed(4)}… → ${L(rr)}. Check: ${L(rr)} × ${n} = ${L(back)}, ${back > tot ? `${back - tot}p over` : `${tot - back}p short`}, because each share was rounded`, {self: true}); }
+}
 sk('MO5', 'FM', 'Unit prices', 'Find the price of one, or of 100 g, by dividing. 500 g costs £2.40: that is 5 lots of 100 g, so 100 g costs 240p ÷ 5 = 48p. Work in pence to keep it simple.', () => {
   const r = Math.random();
   if (r < .3) { const k = pick([2, 3, 4, 5, 6, 8]), u = ri(3, 30) * 5, t = k * u, item = pick(['pens', 'rolls', 'cans', 'apples']); return q(`${k} ${item} cost ${s15M(t)}. How much does 1 cost, in pence?`, u, {suf: 'p', show: [`${t}p ÷ ${k} = ${u}p`]}); }
