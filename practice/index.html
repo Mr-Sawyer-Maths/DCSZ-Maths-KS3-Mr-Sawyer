@@ -1390,6 +1390,21 @@ sk('CS7', 'N', 'Sensible answers from a calculator', 'Decide what the answer mea
   const h = ri(1, 5), f = pick([0.25, 0.5, 0.75, 0.2, 0.4, 0.6, 0.1, 0.15]), A = Math.round((h + f) * 60), wrong = h * 100 + Math.round(f * 100);
   return q(`A calculator shows ${nstr(h + f)} for a time in hours. How many minutes is that?`, A, {suf: ' minutes', ...(wrong !== A ? {notes: {[String(wrong)]: `${nstr(f)} of an hour is ${nstr(f)} × 60 = ${Math.round(f * 60)} minutes, not ${Math.round(f * 100)}.`}} : {}), show: [`${nstr(h + f)} × 60 = ${A}`]});
 }, {pl: false, calc: true, chain: () => [q('£10 is shared equally between 3 people. How much does each get, to the nearest penny?', 3.33, {pre: '£'}), q('100 people go on a trip. Each minibus seats 15. How many minibuses are needed?', 7, {suf: ' minibuses', notes: {'6': '6 minibuses leave 10 people behind. Round up.'}}), q('A ribbon is 2 m long. How many whole pieces 0.3 m long can be cut from it?', 6, {suf: ' pieces'}), q('A calculator shows 2.75 for a time in hours. How many minutes is that?', 165, {suf: ' minutes', notes: {'275': '0.75 of an hour is 0.75 × 60 = 45 minutes.'}})]});
+/* ---- SEC-30, Number side (Duet, 23 Dec 2026): N36 invisible signs with numbers (before N13), N37 long sums of positive
+   and negative terms (after N13). Matt, 7 Dec: "everything is addition": 10 = +10, −2 = +(−2). AL0 is the Algebra side. ---- */
+const sgn = n => n < 0 ? `− ${-n}` : `+ ${n}`;
+const sgT = (a, rest) => `${a < 0 ? '−' + -a : a} ${rest.map(sgn).join(' ')}`;
+sk('N36', 'N', 'Invisible signs', 'Every number has a sign. If you can\'t see one, it\'s +: 10 is +10. The sign in front of a number belongs to it, so in 12 − 5 + 8 the numbers are +12, −5 and +8. Taking away is adding a negative: 7 − 3 = 7 + (−3).', () => {
+  const r = Math.random();
+  if (r < .3) { const a = ri(4, 20), b = ri(2, 9), neg = Math.random() < .4, A = neg ? -a : a; return q(`${A < 0 ? '−' + a : a} − ${b} = ${A < 0 ? '−' + a : a} + □`, -b, {notes: {[String(b)]: `The − belongs to the ${b}. Taking away ${b} is adding −${b}.`}, show: [`${A < 0 ? '−' + a : a} − ${b} = ${A < 0 ? '−' + a : a} + (−${b})`]}); }
+  if (r < .55) { const xs = [ri(5, 20), ...Array.from({length: ri(2, 3)}, () => ri(2, 12) * (Math.random() < .5 ? -1 : 1))]; if (!xs.slice(1).some(x => x < 0)) xs[1] = -xs[1]; const i = xs.slice(1).findIndex(x => x < 0) + 1, ord = ['first', 'second', 'third', 'fourth'][i]; return q(`What is the ${ord} number in ${sgT(xs[0], xs.slice(1))}, sign included?`, xs[i], {notes: {[String(-xs[i])]: `The sign in front of ${-xs[i]} belongs to it, so it is ${xs[i]}.`}, show: [`The numbers are ${xs.map(x => (x < 0 ? '−' : '+') + Math.abs(x)).join(', ')}`]}); }
+  if (r < .8) { const a = ri(2, 12), b = ri(2, 9), ok = `${a} + ${b}`; return q(`Which is the same as ${a} − (−${b})?`, ok, {kind: 'choice', opts: shuf([ok, `${a} − ${b}`, `−${a} + ${b}`, `${a} + (−${b})`]), notes: {[csK(`${a} − ${b}`)]: `Taking away −${b} is the same as adding ${b}.`, [csK(`${a} + (−${b})`)]: `That is ${a} − ${b}. Taking away a negative adds.`}, show: [`Taking away −${b} is adding +${b}: ${a} + ${b} = ${a + b}`]}); }
+  const a = ri(3, 15), b = ri(2, 9), c = ri(2, 9), A = a - b + c; return q(`${a} − ${b} + ${c}`, A, {...(a - (b + c) !== A ? {notes: {[String(a - (b + c))]: `The + belongs to the ${c}: only the ${b} is taken away. ${a} + (−${b}) + ${c}.`}} : {}), show: [`${a} + (−${b}) + ${c}`, `${a} + ${c} = ${a + c}, then − ${b}: ${A}`]});
+}, {pl: false, chain: () => [q('10 − 3 = 10 + □', -3, {notes: {'3': 'The − belongs to the 3. Taking away 3 is adding −3.'}}), q('What is the second number in 12 − 5 + 8, sign included?', -5, {notes: {'5': 'The sign in front of 5 belongs to it, so it is −5.'}}), q('−6 − 4 = −6 + □', -4), q('15 − 7 + 3', 11, {notes: {'5': 'The + belongs to the 3: only the 7 is taken away.'}})]});
+sk('N37', 'N', 'Long sums with positives and negatives', 'Every number keeps the sign in front of it, so you can add them in any order. Add all the positives, add all the negatives, then put the two together: 15 − 7 + 3 − 4 is (15 + 3) + (−7 − 4) = 18 + (−11) = 7.', () => {
+  for (;;) { const n = ri(4, 6), xs = Array.from({length: n}, () => ri(1, 15) * (Math.random() < .5 ? -1 : 1)); if (xs.filter(x => x > 0).length < 2 || xs.filter(x => x < 0).length < 2) continue; const P = xs.filter(x => x > 0).reduce((s, x) => s + x, 0), N = xs.filter(x => x < 0).reduce((s, x) => s + x, 0), A = P + N;
+    return q(sgT(xs[0], xs.slice(1)), A, {...(-A !== A ? {notes: {[String(-A)]: `Check the sign: the positives make ${P}, the negatives ${N}.`}} : {}), show: [`Positives: ${xs.filter(x => x > 0).join(' + ')} = ${P}`, `Negatives: −${xs.filter(x => x < 0).map(x => -x).join(' − ')} = ${N < 0 ? '−' + -N : N}`, `${P} + (${N < 0 ? '−' + -N : N}) = ${A < 0 ? '−' + -A : A}`]}); }
+}, {pl: false, chain: () => [q('8 − 3 + 2 − 1', 6), q('15 − 7 + 3 − 4', 7), q('−5 + 9 − 6 + 4 − 2', 0), q('−12 + 4 − 9 + 6 − 3 + 1', -13)]});
 
 /* ---- Strand F: fractions, decimals, percentages ---- */
 const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]];
@@ -3970,7 +3985,7 @@ const GROUPS = [
     ['NM', 'Mental methods', ['N22', 'N21', 'N12']],
     ['NP', 'Place value, rounding and estimating', ['N33', 'N34', 'N11', 'N16', 'N17', 'N35', 'NE', 'N32'], {mixBook: 2}],
     ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WD4', 'WM3', 'WM4', 'WD2', 'WD3']],
-    ['NN', 'Negative numbers and order of operations', ['N28', 'N13', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
+    ['NN', 'Negative numbers and order of operations', ['N28', 'N36', 'N13', 'N37', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
     ['NX', 'Powers, roots, factors and primes', ['N18', 'NX6', 'NX7', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX8', 'NX2', 'NX3', 'NX4', 'NX9', 'NX10', 'NX11'], {mixBook: 2}],
     ['NT', 'Time', ['TM1', 'TM2', 'TM3', 'TM4', 'TM5', 'TM6'], {mixBook: 2}],
     ['NC', 'Calculator skills', ['CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7'], {mixBook: 2}]]},
