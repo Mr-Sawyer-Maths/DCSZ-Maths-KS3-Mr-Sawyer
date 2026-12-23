@@ -68,7 +68,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 @keyframes blink{50%{opacity:0}}
 .ic{display:inline-flex;align-items:center;gap:3px;font-size:16px;vertical-align:middle}.ic .fr{font-size:15px}.ic .fr span{border-color:currentColor}.ic .sq{display:inline-block;width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px}
 p .ic{font-size:12px}p .ic .fr{font-size:11px}p .ic .sq{width:8px;height:8px}
-.pad .wide{grid-column:span 4}.pad.alg{grid-template-columns:repeat(6,1fr);gap:6px}.pad.alg .wide{grid-column:span 6}.pad.alg .mid{grid-column:span 4}.pad.alg button{font-size:21px;min-height:48px;padding:8px 0}.pw{display:inline-flex;align-items:flex-start}.pw .sq+.sq{transform:scale(.6) translateY(-45%);transform-origin:left top;margin-left:1px}
+.pad .wide{grid-column:span 4}.pad.alg{grid-template-columns:repeat(6,1fr);gap:6px}.pad.calc{grid-template-columns:repeat(5,1fr);gap:6px}.pad.calc button{font-size:20px;min-height:46px;padding:8px 0}.ckeys{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:20px}.ck{border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--bg)}.pad.alg .wide{grid-column:span 6}.pad.alg .mid{grid-column:span 4}.pad.alg button{font-size:21px;min-height:48px;padding:8px 0}.pw{display:inline-flex;align-items:flex-start}.pw .sq+.sq{transform:scale(.6) translateY(-45%);transform-origin:left top;margin-left:1px}
 .tline{display:flex;gap:10px;align-items:center;margin:6px 0}.tline .chip{white-space:nowrap}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;max-width:420px;margin-left:auto;margin-right:auto}
 .pad button{font-size:22px;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;min-height:50px}
@@ -607,6 +607,7 @@ function checkBase(Q, inp) {
   if (Q.kind === 'ineq') return checkIneq(Q, inp);
   if (Q.kind === 'pat') return checkPat(Q, inp);
   if (Q.form === 'rec') return checkRec(Q, inp);       // recurring decimals typed with the recurring key (F30)
+  if (Q.form === 'keys') return checkKeys(Q, inp);      // calculator key presses on the key pad (CS1)
   if (Q.form === 'surd') return checkSurd(Q, inp);      // surds typed with the √ key (SEC-12 build 2)
   if (Q.form === 'time') return checkTime(Q, inp);      // 24-hour times typed with the : key (SEC-14 build 3, Time)
   if (isRatio(Q.a)) return checkRatio(Q, inp);
@@ -642,6 +643,7 @@ function ansHTML(Q) {
   else if (Q.form === 'time') s = esc(Q.a);
   else if (Q.form === 'surd') s = esc(String(Q.a).replace(/-/g, '−'));
   else if (Q.form === 'rec') s = esc(recShow(Q.a));
+  else if (Q.form === 'keys') s = esc(Q.a);
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
@@ -1479,14 +1481,60 @@ const cs2 = x => Math.round(x * 100) / 100;
 const csT = '\u2009';                                    // thin space inside stacked fractions (fmt allows no plain spaces there)
 const csFr = (top, bot) => `{${top.split(' ').join(csT)}/${bot.split(' ').join(csT)}}`;
 const csK = s => s.replace(/\s+/g, '').replace(/[−–]/g, '-');
+/* Calculator key pad (CS1, Duet, 24 Dec 2026; Matt: a Casio-style pad, and division written all three ways). Q.form 'keys': the
+   student taps calculator keys, shown as a line of keys in the answer box. Q.a is one right sequence, such as '( 7 + 5 ) ÷ 4 ='.
+   Any sequence that a calculator would work out to the same value counts, if it uses the question's numbers (Q.nums) and ends
+   with =. The calculator does × and ÷ before + and −; √ takes the number or bracket after it; x² the one before; (−) makes negative
+   and is done after x², as on a calculator. Brackets left open are closed at the end, as a calculator does, with a second try.
+   Q.wrongs: {value: note} for the usual slips. On a keyboard: digits, + - * / ( ), r for √, ^ or s for x², n for (−). */
+const CS_KEYS = [['x²', 'x²', 'Square'], ['√', '√', 'Square root'], ['(−)', '(−)', 'Negative'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['AC', 'AC', 'Clear all'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '×', 'Times'], ['÷', '÷', 'Divide'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', 'Plus'], ['−', '−', 'Minus'], ['0', '0'], ['.', '.', 'Decimal point'], ['=', '=', 'Equals']];
+const csTok = v => { const out = []; String(v).replace(/\s+/g, '').replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−').replace(/\^2|s/g, '²').replace(/x²/g, '²').replace(/\(−\)|n/g, 'N').replace(/r|sqrt/g, '√')
+  .replace(/\d*\.?\d+|\d+\.|[()+−×÷²√N=]|./g, t => { out.push(t); return ''; }); return out; };
+const csShow = ts => ts.map(t => t === '²' ? 'x²' : t === 'N' ? '(−)' : t).join(' ');
+function csEval(ts) {      // a calculator's answer to the keys, or null; also how many brackets were left open
+  let i = 0, open = 0; const peek = () => ts[i];
+  const atom = () => { const t = ts[i++]; let v;
+    if (t === 'N') { const x = power(); return x === null ? null : -x; }
+    if (t === '√') { const x = power(); return x === null || x < 0 ? null : Math.sqrt(x); }
+    if (t === '(') { open++; v = sum(); if (v === null) return null; if (peek() === ')') { i++; open--; } else if (peek() !== undefined && peek() !== '=') return null; }
+    else if (/^\d*\.?\d*$/.test(t || '') && /\d/.test(t)) v = +t; else return null;
+    return v; };
+  const power = () => { let v = atom(); while (v !== null && peek() === '²') { i++; v = v * v; } return v; };
+  const prod = () => { let v = power(); while (v !== null && (peek() === '×' || peek() === '÷')) { const o = ts[i++], w = power(); if (w === null) return null; v = o === '×' ? v * w : v / w; } return v; };
+  const sum = () => { let v; if (peek() === '−') { i++; const w = prod(); v = w === null ? null : -w; } else v = prod(); while (v !== null && (peek() === '+' || peek() === '−')) { const o = ts[i++], w = prod(); if (w === null) return null; v = o === '+' ? v + w : v - w; } return v; };
+  const v = sum(); if (v === null || !isFinite(v)) return null; const eq = peek() === '='; if (eq) i++; if (i !== ts.length) return null;
+  return {v, eq, open};
+}
+function checkKeys(Q, inp) {
+  const ts = csTok(inp); if (!ts.length) return {bad: true}; const R = csEval(ts);
+  if (!R) return ts.filter(t => t === '(').length !== ts.filter(t => t === ')').length ? {ok: false, note: 'Check your brackets: a ) comes after its ( and closes it.'} : {bad: true};
+  const near = (x, y) => Math.abs(x - y) < 1e-9 * Math.max(1, Math.abs(y)), nums = ts.filter(t => /\d/.test(t)).map(Number).sort((x, y) => x - y).join(), want = Q.nums.slice().sort((x, y) => x - y).join();
+  if (nums !== want) return near(R.v, Q.val) ? {retry: 'Right value, but use the numbers in the question: the calculator does the working.'} : {ok: false, note: 'Use the numbers in the question, each once.'};
+  if (near(R.v, Q.val)) return R.open ? {retry: 'Right, because a calculator closes brackets left open at the end. Close every bracket you open, so it goes where you mean.'} : !R.eq ? {retry: 'Right keys. Finish with =.'} : {ok: true};
+  const w = Object.keys(Q.wrongs || {}).find(k => near(R.v, +k)); if (w && !R.open) return {ok: false, note: Q.wrongs[w]};
+  return R.open ? {ok: false, note: 'A bracket is still open. Close it where it belongs: a calculator closes it at the very end.'} : {ok: false};
+}
+const csDiv = (top, bot, st) => st === 'bar' ? csFr(top, bot) : `${/ /.test(top) ? `(${top})` : top}${st === 'slash' ? '/' : ' ÷ '}${/ /.test(bot) ? `(${bot})` : bot}`;
+const CS_STYLES = ['bar', 'slash', 'div'];
 const csD = (lo, hi) => ri(lo * 10, hi * 10) / 10;       // a 1 dp number between lo and hi
 const csN = (o, wrong, msg) => { const k = nstr(cs2(wrong)); return k !== nstr(o.a) ? {...o.opt, notes: {[k]: msg}} : o.opt; };
-sk('CS1', 'N', 'Which keys?', 'A calculator does × and ÷ before + and −, unless you use brackets. A fraction line is a bracket round the top and a bracket round the bottom, so {7+5/4} is ( 7 + 5 ) ÷ 4 =. A square of a negative needs brackets too: ( − 3 ) x².', () => {
-  const r = Math.random(), a = ri(2, 20), b = ri(2, 20), c = ri(2, 9), d = ri(2, 9);
-  if (r < .3) { const ok = `( ${a} + ${b} ) ÷ ${c} =`, w = `${a} + ${b} ÷ ${c} =`; return q(`Which key presses work out ${csFr(`${a} + ${b}`, String(c))}?`, ok, {kind: 'choice', opts: shuf([ok, w, `${a} + ( ${b} ÷ ${c} ) =`, `( ${a} + ${b} ÷ ${c} ) =`]), notes: {[csK(w)]: `That divides only ${b} by ${c}. The fraction line puts the whole top over ${c}.`}, show: [`The fraction line is a bracket round the top: ( ${a} + ${b} ) ÷ ${c}`]}); }
-  if (r < .55) { const ok = `${a} ÷ ( ${c} × ${d} ) =`, w = `${a} ÷ ${c} × ${d} =`; return q(`Which key presses work out ${csFr(String(a), `${c} × ${d}`)}?`, ok, {kind: 'choice', opts: shuf([ok, w, `( ${a} ÷ ${c} ) × ${d} =`, `${a} × ${c} ÷ ${d} =`]), notes: {[csK(w)]: `That divides by ${c}, then multiplies by ${d}. The whole bottom needs brackets.`}, show: [`The fraction line is a bracket round the bottom: ${a} ÷ ( ${c} × ${d} )`]}); }
-  if (r < .75) { const n = ri(2, 9), ok = `( − ${n} ) x² =`, w = `− ${n} x² =`; return q(`Which key presses work out (−${n})²?`, ok, {kind: 'choice', opts: shuf([ok, w, `− ( ${n} x² ) =`, `( − ${n} ) × 2 =`]), notes: {[csK(w)]: `Without brackets the calculator squares ${n} first, then makes it negative: −${n * n}.`, [csK(`( − ${n} ) × 2 =`)]: 'Squaring isn\'t doubling: x² multiplies the number by itself.'}, show: [`(−${n})² = −${n} × −${n} = ${n * n}`, `So the − must go inside the brackets.`]}); }
-  const ok = `√ ( ${a} + ${b} ) =`, w = `√ ${a} + ${b} =`; return q(`Which key presses work out √(${a} + ${b})?`, ok, {kind: 'choice', opts: shuf([ok, w, `√ ${a} + √ ${b} =`, `( √ ${a} ) + ${b} =`]), notes: {[csK(w)]: `That takes the root of ${a} only, then adds ${b}.`}, show: [`The root covers the whole sum, so it needs brackets: √ ( ${a} + ${b} )`]});
+sk('CS1', 'N', 'Which keys?', 'A calculator does × and ÷ before + and −, unless you use brackets. Division can be written three ways: 12/(2 × 3), 12 ÷ (2 × 3) or with a fraction line. A fraction line is a bracket round the top and a bracket round the bottom, so {7+5/4} is ( 7 + 5 ) ÷ 4 =. A square of a negative needs brackets too: ( (−) 3 ) x².', () => {
+  const r = Math.random(), a = ri(2, 20), b = ri(2, 20), c = ri(2, 9), d = ri(2, 9), st = CS_STYLES[ri(0, 2)], kind = ri(0, 4), n = ri(2, 9), e = ri(2, 9);
+  // each kind: the sum written, one right key sequence, its value, the numbers, the usual slip and its note, the working, the wrong options
+  const K = [
+    {w: csDiv(`${a} + ${b}`, String(c), st), ok: `( ${a} + ${b} ) ÷ ${c} =`, v: (a + b) / c, nums: [a, b, c], bad: `${a} + ${b} ÷ ${c} =`, bv: a + b / c, note: `That divides only ${b} by ${c}. The whole top is divided by ${c}.`, show: `The top needs a bracket: ( ${a} + ${b} ) ÷ ${c}`, more: [`${a} + ( ${b} ÷ ${c} ) =`, `( ${a} + ${b} ÷ ${c} ) =`]},
+    {w: csDiv(String(a), `${c} × ${d}`, st), ok: `${a} ÷ ( ${c} × ${d} ) =`, v: a / (c * d), nums: [a, c, d], bad: `${a} ÷ ${c} × ${d} =`, bv: a / c * d, note: `That divides by ${c}, then multiplies by ${d}. The whole bottom needs brackets.`, show: `The bottom needs a bracket: ${a} ÷ ( ${c} × ${d} )`, more: [`( ${a} ÷ ${c} ) × ${d} =`, `${a} × ${c} ÷ ${d} =`]},
+    {w: csDiv(`${a} + ${b}`, `${c} + ${d}`, st), ok: `( ${a} + ${b} ) ÷ ( ${c} + ${d} ) =`, v: (a + b) / (c + d), nums: [a, b, c, d], bad: `${a} + ${b} ÷ ${c} + ${d} =`, bv: a + b / c + d, note: 'Without brackets the calculator divides first. The top and the bottom each need a bracket.', show: `Brackets round the top and the bottom: ( ${a} + ${b} ) ÷ ( ${c} + ${d} )`, more: [`( ${a} + ${b} ) ÷ ${c} + ${d} =`, `${a} + ${b} ÷ ( ${c} + ${d} ) =`]},
+    {w: `(−${n})²`, ok: `( (−) ${n} ) x² =`, v: n * n, nums: [n], bad: `(−) ${n} x² =`, bv: -n * n, note: `Without brackets the calculator squares ${n} first, then makes it negative: −${n * n}.`, show: `(−${n})² = −${n} × −${n} = ${n * n}, so the (−) goes inside the brackets`, more: [`(−) ( ${n} x² ) =`, `( (−) ${n} ) × 2 =`]},
+    {w: `√(${a} + ${b})`, ok: `√ ( ${a} + ${b} ) =`, v: Math.sqrt(a + b), nums: [a, b], bad: `√ ${a} + ${b} =`, bv: Math.sqrt(a) + b, note: `That takes the root of ${a} only, then adds ${b}.`, show: `The root covers the whole sum, so it needs brackets: √ ( ${a} + ${b} )`, more: [`√ ${a} + √ ${b} =`, `( √ ${a} ) + ${b} =`]}][kind];
+  if (r < .4) return q(`Which key presses work out ${K.w}?`, K.ok, {kind: 'choice', opts: shuf([K.ok, K.bad, ...K.more]), notes: {[csK(K.bad)]: K.note}, show: [K.show]});
+  if (r < .85) return q(`Tap the keys that work out ${K.w}.`, K.ok, {form: 'keys', val: K.v, nums: K.nums, wrongs: {[K.bv]: K.note}, show: [K.show, `${K.ok} ${nstr(cs2(K.v))}`]});
+  // written two ways: the same sum, or one that has lost its brackets
+  const k2 = ri(0, 2), [s1, s2] = shuf(CS_STYLES).slice(0, 2), same = Math.random() < .5, tp = k2 === 1 ? String(a) : `${a} + ${b}`, bt = k2 === 0 ? String(c) : k2 === 1 ? `${c} × ${d}` : `${c} + ${d}`, sb = pick(['slash', 'div']);
+  const X = csDiv(tp, bt, s1), Y = same ? csDiv(tp, bt, s2) : `${tp}${sb === 'slash' ? '/' : ' ÷ '}${bt}`, both = `${/ /.test(tp) ? `( ${tp} )` : tp} ÷ ${/ /.test(bt) ? `( ${bt} )` : bt}`;
+  return q(`Are these the same calculation? ${X} and ${Y}`, same ? 'The same' : 'Different', {kind: 'choice', opts: ['The same', 'Different'], show: same ? [`Both are ${both}`] : [`The first is ${both}`, `The second has no brackets, so the calculator divides first`]});
 }, {pl: false, chain: () => [
   q('Which key presses work out (6 + 4) ÷ 2?', '( 6 + 4 ) ÷ 2 =', {kind: 'choice', opts: ['( 6 + 4 ) ÷ 2 =', '6 + 4 ÷ 2 =']}),
   q(`Which key presses work out ${csFr('6 + 4', '2')}?`, '( 6 + 4 ) ÷ 2 =', {kind: 'choice', opts: ['6 + 4 ÷ 2 =', '( 6 + 4 ) ÷ 2 =', '6 + ( 4 ÷ 2 ) =']}),
@@ -6084,6 +6132,7 @@ function ansView(v) {
   if (V.ask?.q.kind === 'pair' && V.ask.q.lab) { const [a, b] = v.split(','), two = pairBox(v) === 1, L = V.ask.q.lab; return `<i>${L[0]}</i> = <span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The ${L[0]} box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <i>${L[1]}</i> = <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The ${L[1]} box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
   if (V.ask?.q.form === 'rec') return esc(recShow(v)) + caret;
+  if (V.ask?.q.form === 'keys') return `<span class="ckeys">${csTok(v).map(t => `<span class="ck">${esc(t === '²' ? 'x²' : t === 'N' ? '(−)' : t)}</span>`).join('')}</span>` + caret;
   if (v.includes(':')) return esc(ratioTxt(v)) + caret;
   const part = (x, on) => (x ? esc(x) : (on ? '' : box)) + (on ? caret : '');
   const m = v.match(/^(-?\d+) (\d*)(?:\/(\d*))?$/) || v.match(/^()(-?\d*)\/(\d*)$/);
@@ -6113,6 +6162,9 @@ function padKey(c) {
     if (c === 'rec') { if (m) return setAns(m[2] ? m[1] + m[2].slice(0, -1) + '[' + m[2].slice(-1) + m[3] + ']' : m[1] + m[3]); const t = v.match(/^(-?\d*\.)(\d*)(\d)$/); if (!t) return hintAns('Type the decimal first, with its point and the repeating digits once, then tap the recurring key.'); return setAns(t[1] + t[2] + '[' + t[3] + ']'); }
     if (m) return hintAns('The repeating digits come last. Tap ⌫ to take the mark off first.');
   }
+  if (V.ask?.q.form === 'keys') { const ts = csTok(v);      // calculator keys: whole keys, so ⌫ takes off one key
+    if (c === 'AC') return setAns(''); if (c === '⌫') { const l = ts[ts.length - 1] || ''; return setAns(csShow(/^\d*\.?\d+$|\d+\.$/.test(l) && l.length > 1 ? [...ts.slice(0, -1), l.slice(0, -1)] : ts.slice(0, -1))); }
+    const l = ts[ts.length - 1] || '', k = c === 'x²' ? '²' : c === '(−)' ? 'N' : c; return setAns(csShow(/[\d.]/.test(k) && /^[\d.]+$/.test(l) ? [...ts.slice(0, -1), l + k] : [...ts, k])); }
   if (c === '⌫') return setAns(v.slice(0, -1));
   if (V.ask?.q.kind === 'ineq') return setAns(v + (c === '−' ? '-' : c));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
@@ -6155,8 +6207,8 @@ function askHTML() {
     else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')') && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
-      <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      <div class="pad${isAlgPad(Q) ? ' alg' : Q.form === 'keys' ? ' calc' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
+      ${Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'keys' ? `<p class="center muted small">Tap the keys in the order you would press them on a calculator, ending with =. ⌫ takes off the last key. On a keyboard: + - * / ( ), r for √, s for x², n for (−).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'why') {
@@ -6239,7 +6291,7 @@ function algKey(c, v) {
 }
 const iqPadKeys = Q => { const v = Q.list ? null : iqParse(Q.a).v; return [['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '−', 'Minus'], ['1', '1'], ['2', '2'], ['3', '3'], v ? [v, `<i>${v}</i>`, 'Letter ' + v] : [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma'],
   ['0', '0'], ['.', '.', 'Decimal point'], ...(v ? [['<', '&lt;', 'Less than'], ['>', '&gt;', 'More than'], ['≤', '≤', 'Less than or equal to'], ['≥', '≥', 'More than or equal to']] : [])]; };
-const padKeys = Q => Q.kind === 'ineq' ? iqPadKeys(Q) : isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'rec' ? PADKEYS.filter(x => x[0] !== 'frac' && x[0] !== 'mixed').map(x => x[0] === '%' ? ['rec', '<b>x\u0305</b>', 'Recurring: mark the repeating digits'] : x) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
+const padKeys = Q => Q.kind === 'ineq' ? iqPadKeys(Q) : isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'keys' ? CS_KEYS : Q.form === 'rec' ? PADKEYS.filter(x => x[0] !== 'frac' && x[0] !== 'mixed').map(x => x[0] === '%' ? ['rec', '<b>x\u0305</b>', 'Recurring: mark the repeating digits'] : x) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
