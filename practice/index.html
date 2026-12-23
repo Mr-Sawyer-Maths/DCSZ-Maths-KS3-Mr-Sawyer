@@ -45,6 +45,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 /* grid drawing (Algebra build 2): copy these rules with grDraw */
 .grfig{max-width:100%;height:auto;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}.grfig .grl{stroke:var(--line);stroke-width:1;fill:none}.grfig .gra{stroke:currentColor;stroke-width:2.2;fill:none}.grfig text{fill:currentColor;font-size:13px}.grfig .grn{fill:var(--muted)}.grfig .grv,.grfig .it{font-style:italic;font-weight:700;font-size:15px}.grfig .grlet{font-weight:700;font-size:15px}.grfig .grlab{font-weight:700;font-size:14px;fill:var(--l);paint-order:stroke;stroke:var(--panel);stroke-width:4px}.grfig .grline{stroke:var(--l);stroke-width:2.6;fill:none;stroke-linecap:round}.grfig .grdash{stroke-dasharray:6 5}.grfig .grjoin{stroke-width:2;opacity:.85}.grfig .grtri{stroke:var(--l);stroke-width:1.8;fill:none;stroke-dasharray:5 4}.grfig .grpt{fill:currentColor}.grfig .grring{fill:none;stroke:var(--warn);stroke-width:2.6}.grplot{cursor:crosshair}.qfig svg.grfig{width:min(100%,520px)}.blist .qfig svg.grfig{width:min(100%,340px)}.sheet .qfig svg.grfig{height:42mm;width:auto;max-width:60mm;color:#000}
 .xyc{position:relative;display:inline-block;padding-bottom:.6em}.xyc small{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:.55em;font-style:italic;color:var(--muted);font-weight:600;line-height:1}.pbx{position:relative;display:inline-block;min-width:1.8em;padding:0 4px;border-bottom:2px solid var(--line);text-align:center}.pbx small{position:absolute;left:50%;bottom:-1.25em;transform:translateX(-50%);font-size:12px;font-style:italic;color:var(--muted)}.pbx.on{border-color:var(--accent)}.grkey{font-size:14px;color:var(--muted);text-align:center;margin:2px 0 6px}.grctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px auto;max-width:460px}.grctl .btn{min-height:44px}.patrow{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:flex-end;margin:4px auto 8px}.patrow figure{margin:0;text-align:center}.patrow figcaption{font-size:13px;color:var(--muted)}.patfig{max-width:100%;height:auto}.patg{fill:var(--line)}.patg.big{fill:var(--muted);opacity:.55}.patt{fill:var(--n);fill-opacity:.55;stroke:var(--n);stroke-width:1.2}.patd{fill:var(--accent)}.patl{stroke:var(--accent);stroke-linecap:round}.patl.prev{opacity:.5}.patpad{text-align:center}.patsvg{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}.patans svg{vertical-align:middle}.pad.alg .nonek{grid-column:span 6;font-size:18px}.gchk{list-style:none;padding:0;margin:6px 0;font-size:15px}.gchk li{border:0;padding:2px 0;display:block}.gchk button{font-size:15px;min-height:40px;text-align:left;width:100%}.gchk button.on{background:var(--soft);border-color:var(--accent)}
+.nls{max-width:420px;margin:4px auto}.nl{display:flex;align-items:center;gap:8px}.nl svg{flex:1;min-width:0;height:auto}.blist .nls{margin:4px 0}.sheet .nls{width:70mm;max-width:80mm;margin:1mm 0;--ink:#000;--line:#999;--muted:#444;--panel:#fff}.sheet .nl svg{--panel:#fff}
 .fignote{font-size:12px;color:var(--muted);margin-top:2px}.farnote{font-size:14px;color:var(--warn);text-align:center;margin:6px 0}.blist .qfig{text-align:left}.blist .qfig svg.agfig{max-width:260px}
 .why{max-width:460px;margin:10px auto 4px}.why p{margin:4px 0}.wf{display:block;width:100%;text-align:left;margin:5px 0;font-size:16px;line-height:1.3;padding:8px 14px;min-height:40px}.wf.on{border:2px solid var(--accent);background:var(--soft);font-weight:600}.wf.on::before{content:'✓ '}.wlock{font-size:30px;font-weight:700;text-align:center;margin:6px 0}
 .qpic{max-width:420px;margin:4px auto 10px}.qpic>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.qpic svg{width:26px;height:26px}
@@ -490,7 +491,7 @@ const tipHTML = t => xym(itl(frs(esc(t))));      // a study tip: letters, coordi
 const fmt = s => xym(itl(frs(esc(s)).replace(/\^□/g, '<sup><span class="box"></span></sup>').replace(/□/g, '<span class="box"></span>').replace(/\n/g, '<br>')));
 const q = (t, a, o = {}) => ({q: t, a, ...o});
 // Tells questions apart: by their text, and for drawn ones by their answer and labels too (many share their wording).
-const qKey = x => x.fig ? x.q + '|' + x.a + '|' + (x.fig.el || []).map(e => e.lab || e.s || '').join(',') : x.q;
+const qKey = x => x.fig?.nl ? x.q + '|' + x.a + '|' + JSON.stringify(x.fig.nl) : x.fig ? x.q + '|' + x.a + '|' + (x.fig.el || []).map(e => e.lab || e.s || '').join(',') : x.q;
 const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sup = n => (n < 0 ? '⁻' : '') + String(Math.abs(n)).split('').map(d => SUPS[d]).join('');
 const mmss = x => { x = Math.round(x); return Math.floor(x / 60) + ':' + pad2(x % 60); };
@@ -581,6 +582,7 @@ function checkBase(Q, inp) {
   if (Q.ex) return checkExpr(Q, inp);
   if (Q.kind === 'pair') return checkPair(Q, inp);
   if (Q.kind === 'plot') return checkPlot(Q, inp);
+  if (Q.kind === 'ineq') return checkIneq(Q, inp);
   if (Q.kind === 'pat') return checkPat(Q, inp);
   if (Q.form === 'surd') return checkSurd(Q, inp);      // surds typed with the √ key (SEC-12 build 2)
   if (Q.form === 'time') return checkTime(Q, inp);      // 24-hour times typed with the : key (SEC-14 build 3, Time)
@@ -605,6 +607,8 @@ function ansHTML(Q) {
   let s;
   if (Q.none && Q.a === 'none') return Q.noneLab || 'Not in it';
   if (Q.ex) return preHTML(Q.pre) + exAnsHTML(Q);
+  if (Q.kind === 'ineq') return iqShow(Q.a);
+  if (Q.ansNL) return fmt(Q.a) + nlHTML([Q.ansNL]);
   if (Q.kind === 'pair' && Q.lab) { const [x, y] = grPair(Q.a); return `<i>${Q.lab[0]}</i> = ${grNum(x)}, <i>${Q.lab[1]}</i> = ${grNum(y)}`; }
   if (Q.kind === 'pair' && Q.seq2) { const [x, y] = grPair(Q.a); return `${grNum(x)}, ${grNum(y)}`; }
   if (Q.kind === 'pat') return `<span class="patans">${patSVG(patParse(Q.a), {u: 16, aria: 'The pattern'})}</span>`;
@@ -4738,10 +4742,209 @@ sk('SD3', 'GD', 'Venn drawings (preview)', 'A preview of the drawings for Sets a
   return q(`The Venn diagram shows how many are in sets A, B and C. How many are in ${nm}?`, reg[k], {venn: {n: 3, names: ['A', 'B', 'C'], reg, aria: 'A Venn diagram of three sets'}, qw: `A three-set Venn diagram: A only ${reg.a}, B only ${reg.b}, C only ${reg.c}, A and B only ${reg.ab}, A and C only ${reg.ac}, B and C only ${reg.bc}, all three ${reg.abc}, none ${reg.o}. How many are in ${nm}?`, show: [`${({abc: 'The middle, where all three overlap', ab: 'A and B overlap, outside C', c: 'C, outside A and B', o: 'Outside all three circles'})[k]}: ${reg[k]}`]});
 }, {pl: false});
 
+/* ---- Algebra build 7b (24 Dec 2026): Inequalities, IQ1–IQ7. Two engine pieces. A number line: Q.fig = {nl: [line, …]}, a line being
+   {lo, hi, a, ac, b, bc, lab}: from a to b, an end left out (null) is an arrow, ac/bc true is a filled circle. An answer typed as an
+   inequality or a list, Q.kind 'ineq': Q.a is 'x>3', '-3≤x<1' or (Q.list) '-2,-1,0'. Q.inotes [[answer, note]] are real slips. ---- */
+const IQ_SIGNS = ['<', '≤', '>', '≥'], IQ_FLIP = {'<': '>', '>': '<', '≤': '≥', '≥': '≤'}, IQ_LOOSE = {'<': '≤', '≤': '<', '>': '≥', '≥': '>'};
+const iqNorm = t => String(t).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/<=|=</g, '≤').replace(/>=|=>/g, '≥');
+const IQ_NUM = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:\\/\\d+)?';
+const iqVal = t => { const [n, d] = t.split('/'); return d === undefined ? +n : +n / +d; };
+// An inequality as its two ends: {v, lo, lc, hi, hc}; null where there is no end. Returns null when it isn't one.
+function iqParse(text) {
+  const t = iqNorm(text); let m;
+  if ((m = t.match(new RegExp(`^([a-z])([<>≤≥])(${IQ_NUM})$`)))) return iqOne(m[1], m[2], iqVal(m[3]));
+  if ((m = t.match(new RegExp(`^(${IQ_NUM})([<>≤≥])([a-z])$`)))) return iqOne(m[3], IQ_FLIP[m[2]], iqVal(m[1]));
+  if ((m = t.match(new RegExp(`^(${IQ_NUM})([<≤])([a-z])([<≤])(${IQ_NUM})$`)))) return {v: m[3], lo: iqVal(m[1]), lc: m[2] === '≤', hi: iqVal(m[5]), hc: m[4] === '≤'};
+  if ((m = t.match(new RegExp(`^(${IQ_NUM})([>≥])([a-z])([>≥])(${IQ_NUM})$`)))) return {v: m[3], lo: iqVal(m[5]), lc: m[4] === '≥', hi: iqVal(m[1]), hc: m[2] === '≥'};
+  return null;
+}
+const iqOne = (v, sign, n) => sign === '>' || sign === '≥' ? {v, lo: n, lc: sign === '≥', hi: null, hc: false} : {v, lo: null, lc: false, hi: n, hc: sign === '≤'};
+const iqSame = (A, B) => A.v === B.v && A.lo === B.lo && A.hi === B.hi && A.lc === B.lc && A.hc === B.hc;
+const iqList = t => { const p = iqNorm(t).split(','); return p.every(x => /^-?\d+$/.test(x)) ? p.map(Number).sort((a, b) => a - b) : null; };
+function checkIneq(Q, inp) {
+  const note = (ok) => { if (ok) return null; const hit = (Q.inotes || []).find(([a]) => Q.list ? String(iqList(inp)) === String(iqList(a)) : iqSame(iqParse(inp), iqParse(a))); return hit ? hit[1] : null; };
+  if (Q.list) {
+    const got = iqList(inp); if (!got) return {bad: true, iq: 'list'};
+    const want = iqList(Q.a); if (String(got) === String(want)) return {ok: true};
+    const n = note(false); if (n) return {ok: false, note: n};
+    const ends = got.concat(want).filter(x => got.includes(x) !== want.includes(x)).every(x => x <= want[0] || x >= want[want.length - 1]);
+    return {ok: false, note: new Set(got).size !== got.length ? 'Write each number once.' : ends ? 'Check the ends: ≤ and ≥ keep the number in; < and > leave it out.' : 'Some numbers are missing from the middle, or don\'t belong. Don\'t forget 0 and the negatives.'};
+  }
+  const P = iqParse(inp), A = iqParse(Q.a);
+  if (!P) { const t = iqNorm(inp); if (new RegExp(`^(${IQ_NUM})$|^[a-z]=`).test(t)) return {retry: `Write it as an inequality, with the letter and a sign: ${A.v} and then < ≤ > or ≥.`}; return {bad: true, iq: 'ineq'}; }
+  if (iqSame(P, A)) return {ok: true};
+  const n = note(false); if (n) return {ok: false, note: n};
+  if (P.v === A.v && P.lo === A.lo && P.hi === A.hi) return {ok: false, note: 'The numbers are right. Is each end included? < and > leave it out; ≤ and ≥ keep it in.'};
+  const nums = X => [X.lo, X.hi].filter(x => x !== null);
+  if (P.v === A.v && nums(A).length === 1 && String(nums(P)) === String(nums(A))) return {ok: false, note: 'The number is right, but the sign points the wrong way.'};
+  return {ok: false};
+}
+// As it is read: letters in italics, a proper minus, spaces round the signs.
+const iqShow = t => esc(iqNorm(t)).replace(/&lt;/g, ' < ').replace(/&gt;/g, ' > ').replace(/([≤≥=])/g, ' $1 ').replace(/,/g, ', ').replace(/-/g, '−').replace(/\b([a-z])\b(?![^&]*;)/g, '<i>$1</i>');
+const iqTxt = (v, sign, n) => `_${v}_ ${sign} ${lgN(n)}`, iqAns = (v, sign, n) => `${v}${sign}${n}`;
+function nlSVG(N) {
+  const W = 320, H = 46, lo = N.lo, hi = N.hi, X = x => 22 + (x - lo) * (W - 44) / (hi - lo), y = 16;
+  const tick = i => `<line x1="${X(i)}" y1="${y - 4}" x2="${X(i)}" y2="${y + 4}" stroke="var(--muted)" stroke-width="1.5"/><text x="${X(i)}" y="${y + 24}" font-size="13" text-anchor="middle" fill="var(--ink)">${lgN(i)}</text>`;
+  if (N.blank) return `<div class="nl"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A blank number line from ${lo} to ${hi}"><line x1="6" y1="${y}" x2="${W - 6}" y2="${y}" stroke="var(--muted)" stroke-width="1.5"/>${Array.from({length: hi - lo + 1}, (_, i) => tick(lo + i)).join('')}</svg></div>`;
+  const x1 = N.a === null ? 6 : X(N.a), x2 = N.b === null ? W - 6 : X(N.b);
+  const dot = (x, full) => `<circle cx="${X(x)}" cy="${y}" r="6" fill="${full ? 'var(--ink)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const head = (x, d) => `<path d="M${x} ${y} l${9 * d} -7 v14 z" fill="var(--ink)"/>`;
+  const words = (N.a === null ? 'an arrow to the left' : `a ${N.ac ? 'filled' : 'open'} circle at ${N.a}`) + ' joined to ' + (N.b === null ? 'an arrow to the right' : `a ${N.bc ? 'filled' : 'open'} circle at ${N.b}`);
+  return `<div class="nl">${N.lab ? `<b>${N.lab}</b>` : ''}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Number line${N.lab ? ' ' + N.lab : ''}: ${words}"><line x1="6" y1="${y}" x2="${W - 6}" y2="${y}" stroke="var(--line)" stroke-width="2"/>${Array.from({length: hi - lo + 1}, (_, i) => tick(lo + i)).join('')}<line x1="${x1 + (N.a === null ? 6 : 0)}" y1="${y}" x2="${x2 - (N.b === null ? 6 : 0)}" y2="${y}" stroke="var(--ink)" stroke-width="5"/>${N.a === null ? head(4, 1) : dot(N.a, N.ac)}${N.b === null ? head(W - 4, -1) : dot(N.b, N.bc)}</svg></div>`;
+}
+// What the line's two ends say, for the working after a miss.
+const nlWhy = ans => { const A = iqParse(ans), end = (n, c) => `the ${c ? 'filled' : 'open'} circle at ${lgN(n)} means ${lgN(n)} ${c ? 'counts' : "doesn't count"}`;
+  if (A.lo !== null && A.hi !== null) return [`Between ${lgN(A.lo)} and ${lgN(A.hi)}: ${end(A.lo, A.lc)}, and ${end(A.hi, A.hc)}.`];
+  const n = A.lo ?? A.hi, c = A.lo !== null ? A.lc : A.hc; return [`The arrow goes ${A.lo !== null ? 'right, to bigger numbers' : 'left, to smaller numbers'}; ${end(n, c)}.`]; };
+const nlHTML = lines => `<div class="nls">${lines.map(nlSVG).join('')}</div>`;
+// The line for an inequality, on a window of 10 steps that holds its ends.
+function nlFor(ans, lo) { const A = iqParse(ans), e = [A.lo, A.hi].filter(x => x !== null), mn = Math.floor(Math.min(...e)), mx = Math.ceil(Math.max(...e));
+  lo = lo ?? ri(mx - 8, mn - 2); return {lo, hi: lo + 10, a: A.lo, ac: A.lc, b: A.hi, bc: A.hc}; }
+
+// Questions. n: the end; sign: one of < ≤ > ≥.
+const iqQ = (text, ans, o = {}) => q(text, ans, {kind: 'ineq', ...o});
+function iqReadQ(o = {}) {
+  const v = o.v || 'x', two = o.two; let ans;
+  if (two) { const a = o.a ?? ri(-6, 2), b = o.b ?? a + ri(2, 6); ans = `${a}${o.s ?? pick(['<', '≤'])}${v}${o.t ?? pick(['<', '≤'])}${b}`; }
+  else ans = iqAns(v, o.s ?? pick(IQ_SIGNS), o.n ?? ri(-6, 6));
+  return iqQ(`Write the inequality shown. Use _${v}_.`, ans, {fig: {nl: [nlFor(ans)]}, qw: `Read a number line (${v})`, show: nlWhy(ans)});
+}
+function iqChooseQ(o = {}) {
+  const v = 'x', two = o.two; let right, wrongs, lo;
+  if (two) { const a = ri(-4, 1), b = a + ri(2, 4), [s, t] = pick([['<', '≤'], ['≤', '<']]); right = `${a}${s}${v}${t}${b}`; wrongs = [`${a}${t}${v}${s}${b}`, `${a}≤${v}≤${b}`, `${a}<${v}<${b}`]; lo = a - ri(2, 3); }
+  else { const n = ri(-4, 4), s = pick(IQ_SIGNS); right = iqAns(v, s, n); wrongs = [iqAns(v, IQ_LOOSE[s], n), iqAns(v, IQ_FLIP[s], n), iqAns(v, IQ_FLIP[IQ_LOOSE[s]], n)]; lo = n - 5; }
+  const list = shuf([right, ...wrongs]), labs = ['A', 'B', 'C', 'D'];
+  const words = iqTxtOf(right);
+  return q(`Which number line shows ${words}?`, labs[list.indexOf(right)], {kind: 'choice', opts: labs, show: nlWhy(right), fig: {nl: list.map((a, i) => ({...nlFor(a, lo), lab: labs[i]}))}, qw: `Which number line shows ${words}?`});
+}
+const iqDrawQ = (ans, o = {}) => { const L_ = nlFor(ans); return q(`Draw ${iqTxtOf(ans)} on a number line.`, 'Like this:', {self: true, ansNL: L_, fig: {nl: [{lo: L_.lo, hi: L_.hi, blank: true}]}, ...o}); };
+const iqTxtOf = ans => { const A = iqParse(ans), V_ = lgI(A.v); return A.lo !== null && A.hi !== null ? `${lgN(A.lo)} ${A.lc ? '≤' : '<'} ${V_} ${A.hc ? '≤' : '<'} ${lgN(A.hi)}` : A.lo !== null ? `${V_} ${A.lc ? '≥' : '>'} ${lgN(A.lo)}` : `${V_} ${A.hc ? '≤' : '<'} ${lgN(A.hi)}`; };
+
+// IQ1 What does it mean? Words to symbols (40%), which number fits (30%), the smallest or largest whole number (30%).
+const IQ_WORDS = [['more than', '>'], ['less than', '<'], ['at least', '≥'], ['at most', '≤'], ['no more than', '≤'], ['no less than', '≥']];
+const IQ_STORY = [['To go on the ride, your height must be W N cm. Your height is _h_ cm.', 'h', 100, 150, 'at least|more than|no less than|at most|less than'], ['A lift can carry W N people. There are _p_ people in it.', 'p', 4, 16, 'at most|no more than'],
+  ['A bag on the plane can weigh W N kg. It weighs _w_ kg.', 'w', 5, 30, 'at most|no more than|less than'], ['A club is for people aged W N. Your age is _a_.', 'a', 7, 18, 'at least|at most|no more than|no less than'],
+  ['A ticket costs W £N. It costs £_c_.', 'c', 3, 40, 'more than|less than|at least|at most|no more than|no less than'], ['A class has W N students. It has _s_ students.', 's', 12, 30, 'more than|less than|at least|at most|no more than|no less than']];
+function iqWordQ(o = {}) {
+  const [w, s] = o.w ?? pick(IQ_WORDS);
+  let text, v, n;
+  if (o.plain ?? Math.random() < .5) { v = o.v || pick(['x', 'x', 'n', 't', 'm']); n = o.n ?? ri(-9, 20); text = `_${v}_ is ${w} ${lgN(n)}.`; }
+  else { const [t, L_, a, b] = pick(IQ_STORY.filter(x => x[4].split('|').includes(w))); v = L_; n = ri(a, b); text = t.replace('W', w).replace('N', n); }
+  return iqQ(`${text}\nWrite this as an inequality.`, iqAns(v, s, n), {show: [`"${w[0].toUpperCase() + w.slice(1)}" is ${s}, so ${lgN(n)} itself ${s === '≥' || s === '≤' ? 'counts' : "doesn't count"}.`], inotes: [[iqAns(v, IQ_LOOSE[s], n), `"${w[0].toUpperCase() + w.slice(1)} ${lgN(n)}" ${s === '≥' || s === '≤' ? 'lets it be ' + lgN(n) + ' itself, so use ' + s : "doesn't include " + lgN(n) + ' itself, so use ' + s}.`], [iqAns(v, IQ_FLIP[s], n), `"${w[0].toUpperCase() + w.slice(1)}" means ${s === '>' || s === '≥' ? 'bigger' : 'smaller'}. Read it with a number: does ${lgN(s === '>' || s === '≥' ? n + 5 : n - 5)} fit?`]]});
+}
+function iqFitQ(o = {}) {
+  const s = o.s ?? pick(IQ_SIGNS), n = o.n ?? ri(-6, 9), up = s === '>' || s === '≥', eq = s === '≥' || s === '≤', d = up ? 1 : -1;
+  const right = eq && Math.random() < .5 ? n : pick([n + .5 * d, n + d, n + 6 * d, n + .1 * d]);
+  const opts = shuf([...new Set([right, ...(eq ? [] : [n]), n - .5 * d, n - 3 * d, n - 8 * d])].slice(0, 4));
+  const T = x => lgN(+x.toFixed(1));
+  return q(`Which number fits ${iqTxt('x', s, n)}?`, T(right), {kind: 'choice', opts: opts.map(T), show: [`${iqTxt('x', s, n)} means _x_ is ${up ? 'bigger' : 'smaller'} than ${lgN(n)}${eq ? ', or equal to it' : ''}.`]});
+}
+function iqEndQ(o = {}) {
+  const s = o.s ?? pick(IQ_SIGNS), n = o.n ?? ri(-8, 12), up = s === '>' || s === '≥', eq = s === '≥' || s === '≤', a = eq ? n : n + (up ? 1 : -1);
+  return q(`What is the ${up ? 'smallest' : 'largest'} whole number that fits ${iqTxt('x', s, n)}?`, a, {show: [eq ? `${lgN(n)} itself fits, because of the ${s} sign.` : `${lgN(n)} doesn't fit. The next whole number ${up ? 'up' : 'down'} is ${lgN(a)}.`], notes: {[String(eq ? n + (up ? 1 : -1) : n)]: eq ? `${s} includes ${lgN(n)} itself.` : `${s} leaves ${lgN(n)} out.`}});
+}
+sk('IQ1', 'LI', 'What does it mean?', 'Sometimes there isn\'t one answer, but a range: you must be at least 120 cm to go on a ride. An inequality says it: _h_ ≥ 120. > means more than, < less than, ≥ at least (that number counts), ≤ at most.',
+  () => { const r = Math.random(); return r < .4 ? iqWordQ() : r < .7 ? iqFitQ() : iqEndQ(); },
+  {pl: false, chain: () => [['more than', '>'], ['at least', '≥'], ['less than', '<'], ['at most', '≤']].map(w => iqWordQ({w, v: 'x', n: 5, plain: true}))});
+
+// IQ2 Number lines (gate): read one (60%), choose the right one (40%).
+sk('IQ2', 'LI', 'Number lines', 'A number line shows all the numbers that fit. An open circle means the number is left out (< or >). A filled circle means it is kept in (≤ or ≥). The thick line and arrow show which way the numbers go.',
+  () => Math.random() < .6 ? iqReadQ({v: pick(['x', 'x', 'x', 'n', 't'])}) : iqChooseQ(),
+  {pgen: () => iqReadQ(), chain: () => [iqReadQ({s: '>', n: 2}), iqReadQ({s: '≥', n: 2}), iqReadQ({s: '≤', n: 2}), iqReadQ({s: '<', n: -2})],
+   book: () => Math.random() < .5 ? iqDrawQ(iqAns('x', pick(IQ_SIGNS), ri(-6, 6))) : iqReadQ()});
+
+// IQ3 Two-sided, and listing whole numbers: read a line (30%), list (50%), choose a line (20%).
+function iqListQ(o = {}) {
+  const a = o.a ?? ri(-5, 3), b = o.b ?? a + ri(3, 5), s = o.s ?? pick(['<', '≤']), t = o.t ?? pick(['<', '≤']);
+  const from = s === '≤' ? a : a + 1, to = t === '≤' ? b : b - 1, list = Array.from({length: to - from + 1}, (_, i) => from + i);
+  const alt = (f, g) => Array.from({length: Math.max(0, g - f + 1)}, (_, i) => f + i).join(',');
+  return iqQ(`_x_ is a whole number.\n${lgN(a)} ${s} _x_ ${t} ${lgN(b)}\nList every value _x_ can be.`, list.join(','), {list: true, qw: `List the whole numbers: ${lgN(a)} ${s} _x_ ${t} ${lgN(b)}`,
+    show: [`${s === '≤' ? `${lgN(a)} counts` : `${lgN(a)} doesn't count`}, and ${t === '≤' ? `${lgN(b)} counts` : `${lgN(b)} doesn't count`}.`],
+    inotes: list.includes(0) && list.length > 1 ? [[list.filter(x => x).join(','), '0 is a whole number too.']] : []});
+}
+sk('IQ3', 'LI', 'Between two numbers', '−2 ≤ _x_ < 3 means _x_ is between: at least −2, and less than 3. Each end has its own sign. The whole numbers that fit are −2, −1, 0, 1, 2.',
+  () => { const r = Math.random(); return r < .3 ? iqReadQ({two: true, v: pick(['x', 'x', 'n', 't'])}) : r < .8 ? iqListQ() : iqChooseQ({two: true}); },
+  {pl: false, chain: () => [iqListQ({a: -2, b: 3, s: '≤', t: '<'}), iqListQ({a: -2, b: 3, s: '<', t: '≤'}), iqListQ({a: -2, b: 3, s: '≤', t: '≤'}), iqListQ({a: -2, b: 3, s: '<', t: '<'})],
+   book: () => { const r = Math.random(), a = ri(-5, 1); return r < .4 ? iqDrawQ(`${a}${pick(['<', '≤'])}x${pick(['<', '≤'])}${a + ri(2, 6)}`) : r < .7 ? iqReadQ({two: true}) : iqListQ(); }});
+
+/* Solving. iqSolved: the answer, the working's last line, and the notes for turning the sign or losing the "or equal". */
+const iqSol = (v, s, n, lines, wrong = []) => ({a: iqAns(v, s, n), o: {show: lines, inotes: wrong.filter(([w]) => Number.isInteger(w[1]) && !(w[0] === s && w[1] === n)).map(([w, t]) => [iqAns(v, w[0], w[1]), t])}});
+const iqAsk = (lhs, s, rhs, r) => iqQ(`Solve ${lhs} ${s} ${rhs}`, r.a, r.o);
+// IQ4 One and two steps (gate).
+function iqStepQ(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v), s = o.s ?? pick(IQ_SIGNS), flip = o.flip ?? Math.random() < .2;
+  const ask = (lhs, rhs, n, lines, wrong) => { const r = iqSol(v, s, n, lines, wrong); return flip ? iqAsk(rhs, IQ_FLIP[s], lhs, r) : iqAsk(lhs, s, rhs, r); };
+  if (type === 'add' || type === 'sub') { const b = o.b ?? ri(2, 12), n = o.n ?? (type === 'add' ? ri(-5, 12) : ri(1, 15)), c = type === 'add' ? n + b : n - b;
+    return ask(`${V} ${type === 'add' ? '+' : '−'} ${b}`, lgN(c), n, [`${type === 'add' ? `Take ${b} from` : `Add ${b} to`} both sides: ${iqTxt(v, s, n)}`], [[[s, type === 'add' ? c + b : c - b], `To undo ${type === 'add' ? '+' : '−'} ${b}, ${type === 'add' ? `take ${b} from` : `add ${b} to`} both sides.`]]); }
+  if (type === 'mul') { const a = o.a ?? ri(2, 9), n = o.n ?? ri(-4, 10), c = a * n;
+    return ask(lgT(a, v), lgN(c), n, [`Divide both sides by ${a}: ${iqTxt(v, s, n)}`], [[[s, c - a], `${a}${V} means ${a} × ${V}, so divide by ${a}.`]]); }
+  if (type === 'div') { const a = o.a ?? ri(2, 6), k = o.k ?? ri(1, 9), n = a * k;
+    return ask(lgOver(V, a), k, n, [`Multiply both sides by ${a}: ${iqTxt(v, s, n)}`], [[[s, k + a], `Multiply by ${a} to undo the ÷ ${a}.`]]); }
+  const a = o.a ?? ri(2, 6), n = o.n ?? ri(-3, 10), minus = o.minus ?? Math.random() < .4, b = o.b ?? ri(1, 12), c = minus ? a * n - b : a * n + b;
+  return ask(`${lgT(a, v)} ${minus ? '−' : '+'} ${b}`, lgN(c), n, [`${minus ? `Add ${b} to` : `Take ${b} from`} both sides: ${a}${V} ${s} ${lgN(a * n)}`, `Divide both sides by ${a}: ${iqTxt(v, s, n)}`],
+    [[[s, (minus ? c - b : c + b) / a], `Undo the ${minus ? '−' : '+'} ${b} first: ${minus ? 'add' : 'take'} ${b} ${minus ? 'to' : 'from'} both sides.`]]);
+}
+sk('IQ4', 'LI', 'Solving inequalities', 'Solve it like an equation: do the same to both sides. Keep the sign. 3_x_ + 4 < 19: take 4 from both sides, 3_x_ < 15; divide by 3, _x_ < 5. That is every number under 5, so write the sign, never just "5".',
+  () => { const r = Math.random(); return iqStepQ(r < .15 ? 'add' : r < .25 ? 'sub' : r < .35 ? 'mul' : r < .45 ? 'div' : 'two'); },
+  {chain: () => { const o = {v: 'x', s: '<', flip: false}; return [iqStepQ('add', {...o, b: 4, n: 15}), iqStepQ('mul', {...o, a: 3, n: 5}), iqStepQ('two', {...o, a: 3, b: 4, n: 5, minus: false}), iqStepQ('two', {...o, a: 3, b: 4, n: 5, minus: false, s: '≥'})]; }});
+
+// IQ5 Letters on both sides, and brackets; then the whole numbers that fit.
+function iqBothQ(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v), s = o.s ?? pick(IQ_SIGNS);
+  if (type === 'br') { const a = o.a ?? ri(2, 6), b = o.b ?? (Math.random() < .5 ? -1 : 1) * ri(1, 7), n = o.n ?? ri(-3, 10), c = a * (n + b);
+    return iqAsk(`${a}(${lgE(1, v, b)})`, s, lgN(c), iqSol(v, s, n, [`Divide both sides by ${a}: ${lgE(1, v, b)} ${s} ${lgN(n + b)}`, `${b > 0 ? `Take ${b} from` : `Add ${-b} to`} both sides: ${iqTxt(v, s, n)}`], [[[s, (c - b) / a], `Multiply out every term: ${a}(${lgE(1, v, b)}) = ${lgE(a, v, a * b)}.`]])); }
+  const c = o.c ?? ri(1, 4), a = o.a ?? c + ri(1, 5), n = o.n ?? ri(-4, 10); let b = o.b ?? ri(-10, 12); if (!b) b = 3; let d = (a - c) * n + b; if (!d && o.b == null) { b += 1; d += 1; }
+  return iqAsk(lgE(a, v, b), s, lgE(c, v, d), iqSol(v, s, n, [`Take ${lgT(c, v)} from both sides: ${lgE(a - c, v, b)} ${s} ${lgN(d)}`, `${b > 0 ? `Take ${b} from` : `Add ${-b} to`} both sides: ${lgT(a - c, v)} ${s} ${lgN(d - b)}`].concat(a - c === 1 ? [] : [`Divide both sides by ${a - c}: ${iqTxt(v, s, n)}`]),
+    [[[s, (d + b) / (a - c)], `${b > 0 ? `Take ${b} from` : `Add ${-b} to`} both sides.`]]));
+}
+function iqAfterQ(o = {}) {          // solve, then the smallest or largest whole number, or a list
+  const a = ri(2, 5), b = ri(1, 9), V_ = lgI('x');
+  if (o.list ?? Math.random() < .5) { const top = ri(2, 5), t = pick(['<', '≤']), c = a * (t === '≤' ? top : top + 1) - b, list = Array.from({length: top}, (_, i) => i + 1);
+    return iqQ(`_x_ is a positive whole number.\n${a}_x_ − ${b} ${t} ${lgN(c)}\nList every value _x_ can be.`, list.join(','), {list: true, qw: `List the positive whole numbers: ${a}_x_ − ${b} ${t} ${lgN(c)}`, show: [`Solve: ${V_} ${t} ${t === '≤' ? top : top + 1}. Positive whole numbers start at 1.`], inotes: [[['0'].concat(list).join(','), '0 isn\'t positive.']]}); }
+  const up = Math.random() < .5, s = up ? '>' : '<', k = ri(2, 9), extra = ri(1, a - 1), c = a * k + b + extra, ans = up ? k + 1 : k;
+  return q(`What is the ${up ? 'smallest' : 'largest'} whole number that fits\n${a}_x_ + ${b} ${s} ${c}?`, ans, {show: [`${a}_x_ ${s} ${c - b}, so _x_ ${s} ${lgFr(c - b, a)}.`, `The ${up ? 'first whole number above' : 'last whole number below'} that is ${ans}.`], notes: {[String(up ? k : k + 1)]: `Try ${up ? k : k + 1} in the inequality: it doesn't fit.`}});
+}
+sk('IQ5', 'LI', 'Both sides, and brackets', 'Take the smaller letter term from both sides, just as in an equation. 5_x_ − 3 > 2_x_ + 9: take 2_x_, 3_x_ − 3 > 9, so 3_x_ > 12 and _x_ > 4. The smallest whole number that fits is 5.',
+  () => { const r = Math.random(); return r < .4 ? iqBothQ('both') : r < .7 ? iqBothQ('br') : iqAfterQ(); },
+  {pl: false, chain: () => { const o = {v: 'x', s: '>'}; return [iqBothQ('both', {...o, a: 5, c: 2, b: -3, n: 4}), iqBothQ('both', {...o, a: 6, c: 2, b: -3, n: 4}), iqBothQ('br', {...o, a: 3, b: 2, n: 4}), iqBothQ('br', {...o, a: 3, b: -2, n: 4})]; }});
+
+// IQ6 When the sign turns round: a negative number of x.
+const IQ_TURN = 'When you multiply or divide both sides by a negative number, the sign turns round. Or add the letter term to both sides first, so it is positive.';
+function iqTurnQ(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v), s = o.s ?? pick(IQ_SIGNS), t = IQ_FLIP[s], wrong = (n, extra = []) => [[[s, n], IQ_TURN], ...extra];
+  if (type === 'neg') { const a = o.a ?? ri(2, 8), n = o.n ?? (Math.random() < .5 ? -1 : 1) * ri(1, 9), c = -a * n;
+    return iqAsk(`−${a}${V}`, s, lgN(c), iqSol(v, t, n, [`Divide both sides by −${a}, and turn the sign round: ${iqTxt(v, t, n)}`], wrong(n))); }
+  if (type === 'one') { const b = o.b ?? ri(2, 15); let n = o.n ?? ri(-6, 12); if (n === b) n++; const c = b - n;
+    return iqAsk(`${b} − ${V}`, s, lgN(c), iqSol(v, t, n, [`Add ${V} to both sides: ${b} ${s} ${lgE(1, v, c)}`, `${c > 0 ? `Take ${c} from` : `Add ${-c} to`} both sides: ${lgN(n)} ${s} ${V}, which is ${iqTxt(v, t, n)}`], wrong(n))); }
+  const a = o.a ?? ri(2, 6), b = o.b ?? ri(1, 15), n = o.n ?? (Math.random() < .5 ? -1 : 1) * ri(1, 8), c = b - a * n;
+  return iqAsk(`${b} − ${a}${V}`, s, lgN(c), iqSol(v, t, n, [`Take ${b} from both sides: −${a}${V} ${s} ${lgN(c - b)}`, `Divide both sides by −${a}, and turn the sign round: ${iqTxt(v, t, n)}`], wrong(n, [[[t, (c + b) / -a], `Take ${b} from both sides first.`]])));
+}
+// Which is still true? −2 < 3, both sides × −1.
+function iqTrueQ() {
+  const a = ri(-6, 4), b = a + ri(1, 6), k = -ri(1, 4), s = '<', L_ = lgN(a * k), R = lgN(b * k);
+  return q(`${lgN(a)} ${s} ${lgN(b)} is true.\nMultiply both sides by ${lgN(k)}. Which is true?`, `${L_} > ${R}`, {kind: 'choice', opts: shuf([`${L_} > ${R}`, `${L_} < ${R}`, `${L_} = ${R}`]), show: [`On the number line, ${L_} is to the right of ${R}, so the sign turns round.`]});
+}
+sk('IQ6', 'LI', 'When the sign turns round', '2 < 5 is true. Multiply both by −1: −2 and −5, and now −2 > −5. So multiplying or dividing by a negative turns the sign round. −3_x_ < 12: divide by −3 and turn it, _x_ > −4. Check with _x_ = 0: 0 < 12 ✓.',
+  () => { const r = Math.random(); return r < .3 ? iqTurnQ('neg') : r < .5 ? iqTurnQ('one') : r < .9 ? iqTurnQ('two') : iqTrueQ(); },
+  {pl: false, chain: () => { const o = {v: 'x', s: '<'}; return [iqStepQ('mul', {...o, a: 3, n: 4, flip: false}), iqTurnQ('neg', {...o, a: 3, n: -4}), iqTurnQ('neg', {...o, a: 3, n: 4}), iqTurnQ('two', {...o, a: 3, b: 2, n: -4})]; }});
+
+// IQ7 Two-sided, solved (Stretch): the same to all three parts (65%); then list the whole numbers (35%).
+function iqThreeQ(type, o = {}) {
+  const v = o.v || lgV(), V = lgI(v), b = o.b ?? ri(2, 5), c = o.c ?? (Math.random() < .5 ? -1 : 1) * ri(1, 8), p = o.p ?? ri(-4, 4), r = o.r ?? p + ri(2, 4), s = o.s ?? pick(['<', '≤']), t = o.t ?? pick(['<', '≤']);
+  const q_ = `${lgN(b * p + c)} ${s} ${lgE(b, v, c)} ${t} ${lgN(b * r + c)}`;
+  const show = [`${c > 0 ? `Take ${c} from` : `Add ${-c} to`} all three parts: ${lgN(b * p)} ${s} ${lgT(b, v)} ${t} ${lgN(b * r)}`, `Divide all three by ${b}: ${lgN(p)} ${s} ${V} ${t} ${lgN(r)}`];
+  if (type === 'list') { const from = s === '≤' ? p : p + 1, to = t === '≤' ? r : r - 1, list = Array.from({length: to - from + 1}, (_, i) => from + i);
+    return iqQ(`_${v}_ is a whole number.\n${q_}\nList every value it can be.`, list.join(','), {list: true, qw: `List the whole numbers: ${q_}`, show: show.concat(`So: ${list.map(lgN).join(', ')}`)}); }
+  return iqQ(`Solve ${q_}`, `${p}${s}${v}${t}${r}`, {show, inotes: [[`${b * p}${s}${v}${t}${b * r}`, `Divide all three parts by ${b} too.`], ...(s === t ? [] : [[`${p}${t}${v}${s}${r}`, 'Keep each sign at its own end.']])]});
+}
+sk('IQ7', 'LI', 'Two-sided, solved', 'Do the same to all three parts. −1 < 2_x_ + 3 ≤ 11: take 3 from all three, −4 < 2_x_ ≤ 8; divide all three by 2, −2 < _x_ ≤ 4.',
+  () => iqThreeQ(Math.random() < .65 ? 'solve' : 'list'),
+  {pl: false, stretch: true, chain: () => { const o = {v: 'x', b: 2, p: -2, r: 4, s: '<', t: '≤'}; return [iqThreeQ('solve', {...o, c: 3}), iqThreeQ('solve', {...o, c: -3}), iqThreeQ('solve', {...o, c: -3, b: 4}), iqThreeQ('list', {...o, c: -3, b: 4})]; }});
+
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['MO5', 'MO6', 'CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5'], words: ['mq-', 'mx-', 'pr-']};
+const WAITING = {levels: ['MO5', 'MO6', 'CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'IQ5', 'IQ6', 'IQ7'], words: ['mq-', 'mx-', 'pr-']};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -4773,11 +4976,12 @@ const GROUPS = [
     ['LN', 'Algebra basics', ['AL0', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
     ['LB', 'Brackets', ['BR1', 'BR2', 'BR3', 'BR4', 'BR5', 'BR6', 'BR7', 'BR8'], {mixBook: 2}],
     ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ13', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'EQ8', 'EQ9', 'EQ10'], {mixBook: 2}],
+    ['LI', 'Inequalities', ['IQ1', 'IQ2', 'IQ3', 'IQ4', 'IQ5', 'IQ6', 'IQ7'], {mixBook: 2}],
     ['LQ', 'Sequences', ['SQ1', 'SQ2', 'SQ3', 'SQ4', 'SQ5', 'SQ6', 'SQ7', 'SQ8'], {mixBook: 2}],
     ['LF', 'Formulae', ['FO0', 'FO1', 'FO2', 'FO3', 'FO4'], {mixBook: 2}],
     ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR3', 'GR4', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'GR10'], {mixBook: 2}]],
    // the teaching order across the three areas (Matt, 15 Dec 2026): it picks the suggested area, nothing else (pathTrack)
-   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10', 'BR8']},
+   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10', 'BR8', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
   {id: 'GD', name: 'Shape drawings (preview)', short: 'Shapes', head: 'Topics', col: '--g', tint: '--gt', draft: true, tracks: [['GD', 'Shape drawings', ['SD1', 'SD2', 'SD3']]]},
@@ -4785,7 +4989,7 @@ const GROUPS = [
 ];
 if (!DRAFT_ON) {
   for (let i = SK.length - 1; i >= 0; i--) if (isWaiting(SK[i].id)) { delete BY[SK[i].id]; SK.splice(i, 1); }
-  GROUPS.forEach(g => { g.tracks = g.tracks.map(([t, name, ids, o]) => [t, name, ids.filter(id => !isWaiting(id)), o]).filter(x => x[2].length); });
+  GROUPS.forEach(g => { if (g.path) g.path = g.path.filter(id => !isWaiting(id)); g.tracks = g.tracks.map(([t, name, ids, o]) => [t, name, ids.filter(id => !isWaiting(id)), o]).filter(x => x[2].length); });
 }
 // A group marked draft is built but not on the home screen yet, unless the address has ?draft (for testing a section before it is finished).
 const SHOW_DRAFT = DRAFT_ON;
@@ -5194,6 +5398,7 @@ function submitAns(val) {
   if (r.bad && r.pair) { A.fb = 'Type the x number, tap the comma key, then type the y number.'; A.cls = 'warn'; return render(); }
   if (r.retry && r.col) { if (A.colw) r = {ok: false}; else A.colw = true; }
   if (r.bad && r.ratio) { A.fb = 'Type the ratio: a number, tap the : key, then the next number.'; A.cls = 'warn'; return render(); }
+  if (r.bad && r.iq) { A.fb = r.iq === 'list' ? 'Type the numbers with a comma between them.' : 'Finish the inequality: the letter, a sign and a number.'; A.cls = 'warn'; return render(); }
   if (r.bad && r.ex) { A.fb = 'Finish the expression: check for a missing number, power, fraction bottom or bracket.'; A.cls = 'warn'; return render(); }
   if (r.bad) { A.fb = 'Type a number. For a fraction, type the top, tap the fraction key, then type the bottom.'; A.cls = 'warn'; return render(); }
   if (A.q.pick && A.pk == null) { A.fb = 'Choose your answer above as well.'; A.cls = 'warn'; return render(); }
@@ -5223,6 +5428,7 @@ function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
   if (V.ask?.q.none && v === 'none') return (V.ask.q.noneLab || 'Not in it') + caret;
   if (V.ask?.q.ex) return exView(v, exCur(v));
+  if (V.ask?.q.kind === 'ineq') return iqShow(v) + caret;
   if (V.ask?.q.kind === 'pair' && V.ask.q.seq2) { const [a, b] = v.split(','), two = pairBox(v) === 1; return `<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The next term">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The term after it">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair' && V.ask.q.lab) { const [a, b] = v.split(','), two = pairBox(v) === 1, L = V.ask.q.lab; return `<i>${L[0]}</i> = <span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The ${L[0]} box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <i>${L[1]}</i> = <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The ${L[1]} box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
@@ -5250,6 +5456,7 @@ function padKey(c) {
   if (V.ask && V.ask.q.ex) return algKey(c, v);
   if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
   if (c === '⌫') return setAns(v.slice(0, -1));
+  if (V.ask?.q.kind === 'ineq') return setAns(v + (c === '−' ? '-' : c));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
   if (c === ',') { if (v.includes(',')) return; if (!/\d$/.test(v)) return hintAns('Type the x number first, then tap the comma key.'); return setAns(v + ','); }
   if (c === ':') { if (!/\d$/.test(v)) return hintAns('Type a number first, then tap the : key.'); if ((v.match(/:/g) || []).length >= 2) return; return setAns(v + ':'); }
@@ -5291,7 +5498,7 @@ function askHTML() {
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      ${Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'why') {
@@ -5372,7 +5579,9 @@ function algKey(c, v) {
   if (c === '^') { if (!/[\da-zA-Z)}]/.test(L.slice(-1)) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return put(L + '^' + R, at + 1); }
   put(L + c + R, at + c.length);
 }
-const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
+const iqPadKeys = Q => { const v = Q.list ? null : iqParse(Q.a).v; return [['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '−', 'Minus'], ['1', '1'], ['2', '2'], ['3', '3'], v ? [v, `<i>${v}</i>`, 'Letter ' + v] : [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma'],
+  ['0', '0'], ['.', '.', 'Decimal point'], ...(v ? [['<', '&lt;', 'Less than'], ['>', '&gt;', 'More than'], ['≤', '≤', 'Less than or equal to'], ['≥', '≥', 'More than or equal to']] : [])]; };
+const padKeys = Q => Q.kind === 'ineq' ? iqPadKeys(Q) : isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
@@ -5382,7 +5591,7 @@ const picHTML = pic => `<div class="qpic" role="img" aria-label="${pic.map(([n, 
    Drawn under the question on screen, in the book list and on sheets. Give Q.qw too, a words version for the ladder and home card. */
 const tblHTML = t => `<table class="qtbl${t.cls ? ' ' + t.cls : ''}">${t.map(r => `<tr><th>${fmt(String(r[0]))}</th>${r.slice(1).map(c => `<td>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</table>`;
 // Drawn diagrams (Angles, 18 Nov 2026): Q.fig, drawn by agDraw with its words version (Q.qw) as the label for screen readers.
-const figHTML = (Q, show) => Q.pats ? patRow(Q.pats, Q.patLab) : Q.rfig && (show || (V.ask && V.ask.q === Q && V.ask.state !== 'open')) ? grFig({...Q, fig: Q.rfig, kind: ''}, show) : Q.fig?.grid ? grFig(Q, show) : Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
+const figHTML = (Q, show) => Q.fig?.nl ? nlHTML(Q.fig.nl) : Q.pats ? patRow(Q.pats, Q.patLab) : Q.rfig && (show || (V.ask && V.ask.q === Q && V.ask.state !== 'open')) ? grFig({...Q, fig: Q.rfig, kind: ''}, show) : Q.fig?.grid ? grFig(Q, show) : Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
 const farHTML = Q => Q.fig?.far ? `<p class="farnote">${esc(AG_FAR)}</p>` : '';
 // Word problems (22 Dec 2026): tables with their headings along the top, and a question in parts: the stem, the table, the answers so far, then this part.
 const wtblHTML = t => `<div class="wtw"><table class="qtbl wt">${t.map((r, i) => `<tr>${r.map(c => i ? `<td>${fmt(String(c))}</td>` : `<th>${fmt(String(c))}</th>`).join('')}</tr>`).join('')}</table></div>`;
@@ -6509,7 +6718,7 @@ function sheetSections(k, type) {
 const eqs = s => /[=A-Za-z]/.test(s) ? fmt(s) : fmt(s) + ' =';
 function makeSheet(k, type, who) {
   const secs = sheetSections(k, type); if (!secs) return null;
-  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn) && x.kind !== 'plot')), cols = figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
+  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn) && x.kind !== 'plot')), cols = (k.id === 'IQ2' || k.id === 'IQ3') ? 2 : figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
   let n = 0, tblAt = null; const ans = [];
   // D1 (23 Dec 2026): questions that share one table (TM4's timetables) print it once; the next ones point back to it.
   const tblCell = x => { const key = JSON.stringify(x.tbl); if (tblAt && tblAt[0] === key) return fmt(x.q) + ` <i>(the table in question ${tblAt[1]})</i>`; tblAt = [key, n]; return fmt(x.q) + tblHTML(x.tbl); };
