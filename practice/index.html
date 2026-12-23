@@ -522,6 +522,27 @@ function checkTime(Q, inp) {
   if (mm === am && ah >= 13 && h === ah - 12) return {retry: 'Right time, but write it as a 24-hour time: add 12 to the hour after midday.'};
   return {ok: false};
 }
+/* Surd answers (SEC-12 build 2, Duet, 23 Dec 2026): Q.form 'surd', Q.a a string such as '5√2' or '3 + 2√2'. Typed with the
+   √ and + keys (on a keyboard, r or sqrt also mean √). Terms can come in any order. The right value not in its simplest
+   form (√50, 25√2/5, √2 + √2) gets a second try. */
+function srParse(s) {
+  s = String(s).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/sqrt|[rR]/g, '√');
+  if (!s || /[^0-9√+\-]/.test(s)) return null;
+  const terms = s.match(/[+-]?[^+-]+/g); if (!terms || terms.join('') !== s) return null;
+  const out = [];
+  for (const t of terms) { const m = t.match(/^([+-]?)(\d*)(?:√(\d+))?$/); if (!m || (!m[2] && !m[3])) return null; out.push({c: (m[1] === '-' ? -1 : 1) * (m[2] ? +m[2] : 1), r: m[3] ? +m[3] : 1}); }
+  return out;
+}
+const srSqf = n => { for (let k = 2; k * k <= n; k++) if (n % (k * k) === 0) return false; return true; };
+const srVal = ts => ts.reduce((s, t) => s + t.c * Math.sqrt(t.r), 0);
+const srKey = ts => { const m = {}; ts.forEach(t => { m[t.r] = (m[t.r] || 0) + t.c; }); return Object.keys(m).filter(r => m[r] !== 0).sort((a, b) => a - b).map(r => r + ':' + m[r]).join(','); };
+function checkSurd(Q, inp) {
+  const A = srParse(Q.a), I = srParse(inp); if (!I) return {bad: true};
+  const simplest = I.every(t => t.r === 1 || (t.r > 1 && srSqf(t.r))) && new Set(I.map(t => t.r)).size === I.length && I.every(t => t.c !== 0);
+  if (srKey(I) === srKey(A) && simplest) return {ok: true};
+  if (Math.abs(srVal(I) - srVal(A)) < 1e-9) return {retry: 'Right value. Now write it in its simplest form: take square numbers out from under the √ and collect like terms.'};
+  return {ok: false};
+}
 function checkRatio(Q, inp) {
   const s = String(inp).trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
   if (!s.includes(':')) return parseVal(s) ? {retry: 'Write it as a ratio: a number, the : key, then the next number.'} : {bad: true, ratio: true};
@@ -559,6 +580,7 @@ function checkBase(Q, inp) {
   if (Q.kind === 'pat') return checkPat(Q, inp);
   // "Is it in the sequence, and which term?" (Q.none, Algebra build 5): the answer is a term number or 'none' (the Not in it key)
   if (Q.none && (inp === 'none' || Q.a === 'none')) return inp === Q.a ? {ok: true} : {ok: false, note: inp === 'none' ? Q.noneNote || '' : Q.inNote || ''};
+  if (Q.form === 'surd') return checkSurd(Q, inp);      // surds typed with the √ key (SEC-12 build 2)
   if (Q.form === 'time') return checkTime(Q, inp);      // 24-hour times typed with the : key (SEC-14 build 3, Time)
   if (isRatio(Q.a)) return checkRatio(Q, inp);
   const v = parseVal(inp); if (!v) return {bad: true};
@@ -589,6 +611,7 @@ function ansHTML(Q) {
   if (Q.kind === 'plot') return grPts(Q.a).map(([x, y]) => Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`).join(', ');
   if (Q.kind === 'choice' || Q.self) s = fmt(Q.a);
   else if (Q.form === 'time') s = esc(Q.a);
+  else if (Q.form === 'surd') s = esc(String(Q.a).replace(/-/g, '−'));
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
@@ -1405,6 +1428,58 @@ sk('N37', 'N', 'Long sums with positives and negatives', 'Every number keeps the
   for (;;) { const n = ri(4, 6), xs = Array.from({length: n}, () => ri(1, 15) * (Math.random() < .5 ? -1 : 1)); if (xs.filter(x => x > 0).length < 2 || xs.filter(x => x < 0).length < 2) continue; const P = xs.filter(x => x > 0).reduce((s, x) => s + x, 0), N = xs.filter(x => x < 0).reduce((s, x) => s + x, 0), A = P + N;
     return q(sgT(xs[0], xs.slice(1)), A, {...(-A !== A ? {notes: {[String(-A)]: `Check the sign: the positives make ${P}, the negatives ${N}.`}} : {}), show: [`Positives: ${xs.filter(x => x > 0).join(' + ')} = ${P}`, `Negatives: −${xs.filter(x => x < 0).map(x => -x).join(' − ')} = ${N < 0 ? '−' + -N : N}`, `${P} + (${N < 0 ? '−' + -N : N}) = ${A < 0 ? '−' + -A : A}`]}); }
 }, {pl: false, chain: () => [q('8 − 3 + 2 − 1', 6), q('15 − 7 + 3 − 4', 7), q('−5 + 9 − 6 + 4 − 2', 0), q('−12 + 4 − 9 + 6 − 3 + 1', -13)]});
+/* ---- SEC-12 build 2 (Duet, 23 Dec 2026): NX12 fractional indices (after NX3), and the Surds area SR1–SR5 (all Stretch),
+   answered with the √ key (checkSurd). ---- */
+const SQF = [2, 3, 5, 6, 7, 10, 11];
+const srS = (c, r) => r === 1 ? String(c) : `${c === 1 ? '' : c === -1 ? '−' : c}√${r}`;               // one term, for show lines and answers
+const srA = (p, q2, r) => q2 === 0 ? p : p === 0 ? srS(q2, r) : `${p} ${q2 < 0 ? '−' : '+'} ${srS(Math.abs(q2), r)}`;   // p + q√r
+const srQ = (txt, a, o = {}) => typeof a === 'number' ? q(txt, a, o) : q(txt, a, {form: 'surd', ...o});
+const srK = s => String(s).replace(/\s+/g, '').replace(/[−–]/g, '-');
+const frSup = (n, d, neg) => (neg ? '⁻' : '') + sup(n) + '⁄' + sup(d);
+sk('NX12', 'N', 'Fractional powers', 'The bottom of the power is a root: 25 to the power ½ is √25 = 5, and 8 to the power ⅓ is the cube root, 2. The top is a power: 27 to the power ⅔ is (cube root of 27)² = 3² = 9. Root first, so the numbers stay small. A negative power means 1 over it.', () => {
+  const r = Math.random(), roots = {2: [4, 9, 16, 25, 36, 49, 64, 81, 100], 3: [8, 27, 64, 125], 4: [16, 81], 5: [32]};
+  const d = r < .35 ? 2 : r < .55 ? pick([3, 3, 4]) : pick([2, 3, 3, 4, 5]), base = pick(roots[d]), rt = Math.round(base ** (1 / d));
+  if (r < .55) return q(`${base}${frSup(1, d)}`, rt, {show: [`The bottom of the power is ${d}: the ${d === 2 ? 'square' : d === 3 ? 'cube' : d === 4 ? 'fourth' : 'fifth'} root`, `${rt}${sup(d)} = ${base}, so the answer is ${rt}`], ...(nstr(base / d) !== String(rt) ? {notes: {[nstr(base / d)]: `That divides ${base} by ${d}. The power ${'1⁄' + d} means a root.`}} : {})});
+  const n = pick([2, 3].filter(x => x !== d && gcd(x, d) === 1)), v = rt ** n;
+  if (r < .8 || v > 1000) return q(`${base}${frSup(n, d)}`, v, {show: [`Root first: ${d === 2 ? '√' : d === 3 ? '∛' : `the ${d}th root of `}${base} = ${rt}`, `Then the power: ${rt}${sup(n)} = ${v}`]});
+  return q(`${base}${frSup(1, d, true)}`, `1/${rt}`, {form: 'simplest', notes: {[String(-rt)]: 'A negative power doesn\'t make the answer negative. It means 1 over it.'}, show: [`${base}${frSup(1, d)} = ${rt}`, `The negative power means 1 over it: ${F(1, rt)}`]});
+}, {pl: false, stretch: true, chain: () => [q(`9${frSup(1, 2)}`, 3, {notes: {'4.5': 'That halves 9. The power ½ means the square root.'}}), q(`8${frSup(1, 3)}`, 2), q(`8${frSup(2, 3)}`, 4), q(`4${frSup(1, 2, true)}`, '1/2', {form: 'simplest'})]});
+sk('SR1', 'N', 'Simplifying surds', 'Find the biggest square number that goes into the number under the √. √50 = √25 × √2 = 5√2. Square numbers to look for: 4, 9, 16, 25, 36, 49, 64, 81, 100.', () => {
+  const a = ri(2, 9), b = pick(SQF), n = a * a * b;
+  if (Math.random() < .4) return q(`√${n} = □√${b}`, a, {notes: {[String(a * a)]: `${a * a} is the square number. Its square root, ${a}, comes out in front.`}, show: [`√${n} = √${a * a} × √${b}`, `√${a * a} = ${a}, so √${n} = ${srS(a, b)}`]});
+  const big = [9, 8, 7, 6, 5, 4, 3, 2].find(k => n % (k * k) === 0 && k < a && a % k === 0 && k > 1), o = {show: [`The biggest square number in ${n} is ${a * a}`, `√${n} = √${a * a} × √${b} = ${srS(a, b)}`], notes: {[srK(srS(a * a, b))]: `${a * a} is the square number. Its square root, ${a}, comes out in front.`}};
+  return srQ(`Simplify √${n}`, srS(a, b), big ? {...o, notes: {...o.notes, [srK(srS(big, n / (big * big)))]: `That isn't the biggest square number. ${n / (big * big)} still has a square number in it.`}} : o);
+}, {pl: false, stretch: true, chain: () => [q('√12 = √4 × √3 = □√3', 2), q('√50 = □√2', 5), srQ('Simplify √18', '3√2'), srQ('Simplify √72', '6√2', {notes: {'2√18': 'That isn\'t the biggest square number. 18 still has 9 in it.', '3√8': 'That isn\'t the biggest square number. 8 still has 4 in it.'}})]});
+sk('SR2', 'N', 'Multiplying and dividing surds', 'Multiply the numbers in front, and multiply the numbers under the √: 2√3 × 4√5 = 8√15. √a × √a = a, so (√7)² = 7. Then simplify: √3 × √12 = √36 = 6.', () => {
+  const r = Math.random();
+  if (r < .2) { const n = pick(SQF.concat([13, 15])); if (Math.random() < .5) return q(`(√${n})²`, n, {notes: {[String(2 * n)]: `Squaring isn't doubling: √${n} × √${n} = ${n}.`}, show: [`√${n} × √${n} = ${n}`]}); const k = ri(2, 5); return q(`(${k}√${n})²`, k * k * n, {notes: {[String(k * n)]: `Square the ${k} too: ${k}² × ${n}.`}, show: [`${k}² × (√${n})² = ${k * k} × ${n} = ${k * k * n}`]}); }
+  if (r < .45) { const b = pick(SQF), k = ri(1, 5), m = ri(2, 6), a = b * k * k, c = b * m * m; return q(`√${a} × √${c}`, b * k * m, {show: [`√${a} × √${c} = √${a * c}`, `√${a * c} = ${b * k * m}`]}); }
+  if (r < .7) { for (;;) { const a = ri(1, 5), b = ri(2, 6), x = pick(SQF), y = pick(SQF); if (x === y) continue; const p = x * y; if (!srSqf(p)) continue; return srQ(`${srS(a, x)} × ${srS(b, y)}`, srS(a * b, p), {show: [`Numbers in front: ${a} × ${b} = ${a * b}`, `Under the √: ${x} × ${y} = ${p}`], notes: {[srK(srS(a * b, x + y))]: `Multiply under the √: ${x} × ${y}, not ${x} + ${y}.`}}); } }
+  if (r < .85) { const b = pick(SQF), k = ri(2, 6); return q(`√${b * k * k} ÷ √${b}`, k, {show: [`√${b * k * k} ÷ √${b} = √${k * k}`, `= ${k}`]}); }
+  for (;;) { const x = pick([2, 3, 5]), y = pick([6, 10, 15, 2, 3, 5]), p = x * y, s = Math.round(Math.sqrt(p)); let o = 1, inn = p; for (let k = 9; k > 1; k--) if (inn % (k * k) === 0) { o *= k; inn /= k * k; } if (o === 1 || inn === 1 || s * s === p) continue; return srQ(`√${x} × √${y}`, srS(o, inn), {show: [`√${x} × √${y} = √${p}`, `√${p} = √${o * o} × √${inn} = ${srS(o, inn)}`], notes: {[srK('√' + p)]: `Right so far. Now simplify √${p}: ${o * o} is a square number.`}}); }
+}, {pl: false, stretch: true, chain: () => [q('(√5)²', 5, {notes: {'10': 'Squaring isn\'t doubling: √5 × √5 = 5.'}}), q('√2 × √8', 4), srQ('√3 × √5', '√15'), srQ('2√3 × 4√5', '8√15')]});
+sk('SR3', 'N', 'Adding and subtracting surds', 'Like terms: 3√2 + 5√2 = 8√2, the same as 3x + 5x. You can\'t add under the √: √8 + √18 isn\'t √26. Simplify each surd first, then collect: 2√2 + 3√2 = 5√2.', () => {
+  const r = Math.random(), n = pick(SQF);
+  if (r < .35) { const a = ri(1, 9), b = ri(1, 9), sub = Math.random() < .4 && a > b, c = sub ? a - b : a + b; return srQ(`${srS(a, n)} ${sub ? '−' : '+'} ${srS(b, n)}`, c === 0 ? 0 : srS(c, n), {show: [`Like terms: ${a} ${sub ? '−' : '+'} ${b} = ${c}`, `So ${c === 0 ? 0 : srS(c, n)}`], notes: {[srK(srS(sub ? a - b : a + b, 2 * n))]: 'The number under the √ stays the same, like x + x = 2x.'}}); }
+  for (;;) { const a = ri(1, 5), b = ri(1, 5); if (a === b) continue; const nb = pick(SQF.slice(0, 4)), sub = Math.random() < .35, A = a * a * nb, B = b * b * nb, c = sub ? a - b : a + b; if (c === 0) continue; const L = sub && a < b ? [B, A] : [A, B], cc = Math.abs(c);
+    return srQ(`√${L[0]} ${sub ? '−' : '+'} √${L[1]}`, srS(cc, nb), {show: [[a > 1 ? `√${A} = ${srS(a, nb)}` : '', b > 1 ? `√${B} = ${srS(b, nb)}` : ''].filter(Boolean).join(' and '), `${sub ? `${srS(Math.max(a, b), nb)} − ${srS(Math.min(a, b), nb)}` : `${srS(a, nb)} + ${srS(b, nb)}`} = ${srS(cc, nb)}`], notes: {[srK('√' + (sub ? L[0] - L[1] : A + B))]: 'You can\'t add or take away under the √. Simplify each surd first.'}}); }
+}, {pl: false, stretch: true, chain: () => [srQ('3√2 + 5√2', '8√2'), srQ('7√3 − 2√3', '5√3'), srQ('√8 + √2', '3√2'), srQ('√8 + √18', '5√2', {notes: {'√26': 'You can\'t add under the √. Simplify each surd first.'}})]});
+sk('SR4', 'N', 'Expanding brackets with surds', 'Multiply out as you would with x, then use √a × √a = a. (3 + √2)(3 − √2) = 9 − 3√2 + 3√2 − 2 = 7. Write the whole number first, then the surd.', () => {
+  const r = Math.random(), n = pick(SQF);
+  if (r < .25) { const k = ri(2, 6), b = ri(1, 9); return srQ(`${k}(${b} + √${n})`, srA(k * b, k, n), {show: [`${k} × ${b} = ${k * b} and ${k} × √${n} = ${srS(k, n)}`]}); }
+  if (r < .45) { const b = ri(2, 9); return srQ(`√${n}(${b} + √${n})`, srA(n, b, n), {show: [`√${n} × ${b} = ${srS(b, n)}`, `√${n} × √${n} = ${n}`]}); }
+  if (r < .7) { const a = ri(2, 9); return q(`(${a} + √${n})(${a} − √${n})`, a * a - n, {notes: {[String(a * a + n)]: `The last term is √${n} × −√${n} = −${n}.`}, show: [`${a * a} − ${srS(a, n)} + ${srS(a, n)} − ${n}`, `The middle terms cancel: ${a * a - n}`]}); }
+  if (r < .88) { const a = ri(1, 6); return srQ(`(${a} + √${n})²`, srA(a * a + n, 2 * a, n), {show: [`(${a} + √${n})(${a} + √${n}) = ${a * a} + ${srS(a, n)} + ${srS(a, n)} + ${n}`, `= ${srA(a * a + n, 2 * a, n)}`], notes: {[String(a * a + n)]: `Don't forget the middle terms: ${srS(a, n)} twice.`}}); }
+  const a = ri(1, 6), c = ri(1, 6); return srQ(`(${a} + √${n})(${c} + √${n})`, srA(a * c + n, a + c, n), {show: [`${a * c} + ${srS(a, n)} + ${srS(c, n)} + ${n}`, `= ${srA(a * c + n, a + c, n)}`]});
+}, {pl: false, stretch: true, chain: () => [srQ('2(3 + √5)', '6 + 2√5'), srQ('√3(2 + √3)', '3 + 2√3'), q('(3 + √2)(3 − √2)', 7, {notes: {'11': 'The last term is √2 × −√2 = −2.'}}), srQ('(1 + √2)²', '3 + 2√2', {notes: {'3': 'Don\'t forget the middle terms: √2 twice.'}})]});
+sk('SR5', 'N', 'Rationalising the denominator', 'Get rid of the √ on the bottom. For a single surd, multiply top and bottom by it: {6/√3} = {6√3/3} = 2√3. For a bottom like √5 − 1, multiply by √5 + 1 (change the sign): the bottom becomes 5 − 1 = 4.', () => {
+  const r = Math.random(), n = pick(SQF);
+  if (r < .55) { const k = ri(1, 5); return srQ(`Rationalise the denominator: ${F(k * n, '√' + n)}`, srS(k, n), {show: [`Multiply top and bottom by √${n}: ${F(`${k * n}√${n}`, n)}`, `= ${srS(k, n)}`]}); }
+  if (r < .75) { const k = ri(1, 3), m = ri(2, 5), bb = pick([2, 3, 5]); return srQ(`Rationalise the denominator: ${F(`${k * m * bb}`, `${m}√${bb}`)}`, srS(k, bb), {show: [`Multiply top and bottom by √${bb}: ${F(`${k * m * bb}√${bb}`, m * bb)}`, `= ${srS(k, bb)}`]}); }
+  const nn = pick([2, 3, 5, 7, 10]), d = nn - 1, m = ri(1, 3), sgn2 = Math.random() < .5 ? '−' : '+';
+  const val = sgn2 === '−' ? srA(m, m, nn) : `${srS(m, nn)} − ${m}`;
+  return srQ(`Rationalise the denominator: ${F(String(m * d), `√${nn}${sgn2}1`)}`, val, {show: [`Multiply top and bottom by √${nn} ${sgn2 === '−' ? '+' : '−'} 1`, `Bottom: ${nn} − 1 = ${d}`, `${F(`${m * d}(√${nn}${sgn2 === '−' ? '+' : '−'}1)`, d)} = ${val}`]});
+}, {pl: false, stretch: true, chain: () => [srQ(`Rationalise the denominator: ${F(3, '√3')}`, '√3'), srQ(`Rationalise the denominator: ${F(6, '√3')}`, '2√3'), srQ(`Rationalise the denominator: ${F(10, '2√5')}`, '√5'), srQ(`Rationalise the denominator: ${F(2, '√3−1')}`, '√3 + 1')]});
 
 /* ---- Strand F: fractions, decimals, percentages ---- */
 const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]];
@@ -3986,7 +4061,8 @@ const GROUPS = [
     ['NP', 'Place value, rounding and estimating', ['N33', 'N34', 'N11', 'N16', 'N17', 'N35', 'NE', 'N32'], {mixBook: 2}],
     ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WD4', 'WM3', 'WM4', 'WD2', 'WD3']],
     ['NN', 'Negative numbers and order of operations', ['N28', 'N36', 'N13', 'N37', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
-    ['NX', 'Powers, roots, factors and primes', ['N18', 'NX6', 'NX7', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX8', 'NX2', 'NX3', 'NX4', 'NX9', 'NX10', 'NX11'], {mixBook: 2}],
+    ['NX', 'Powers, roots, factors and primes', ['N18', 'NX6', 'NX7', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX8', 'NX2', 'NX3', 'NX12', 'NX4', 'NX9', 'NX10', 'NX11'], {mixBook: 2}],
+    ['NR', 'Surds', ['SR1', 'SR2', 'SR3', 'SR4', 'SR5'], {mixBook: 2}],
     ['NT', 'Time', ['TM1', 'TM2', 'TM3', 'TM4', 'TM5', 'TM6'], {mixBook: 2}],
     ['NC', 'Calculator skills', ['CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
@@ -4511,7 +4587,7 @@ function askHTML() {
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'why') {
@@ -4591,7 +4667,7 @@ function algKey(c, v) {
   if (c === '^') { if (!/[\da-zA-Z)}]/.test(L.slice(-1)) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return put(L + '^' + R, at + 1); }
   put(L + c + R, at + c.length);
 }
-const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
+const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
