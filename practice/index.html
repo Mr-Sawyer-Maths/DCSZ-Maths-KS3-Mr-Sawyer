@@ -4794,6 +4794,74 @@ sk('IQ7', 'LI', 'Two-sided, solved', 'Do the same to all three parts. −1 < 2_x
   () => iqThreeQ(Math.random() < .65 ? 'solve' : 'list'),
   {pl: false, stretch: true, chain: () => { const o = {v: 'x', b: 2, p: -2, r: 4, s: '<', t: '≤'}; return [iqThreeQ('solve', {...o, c: 3}), iqThreeQ('solve', {...o, c: -3}), iqThreeQ('solve', {...o, c: -3, b: 4}), iqThreeQ('list', {...o, c: -3, b: 4})]; }});
 
+/* ---- Algebra build 7c (24 Dec 2026): the small gaps. GR11 reading a value off a line and matching tables; EQ14 simultaneous
+   equations by substitution. ---- */
+function grReadRule(o = {}) {
+  for (;;) { const m = o.m ?? pick([1, 2, 2, -1, -2, .5]), c = o.c ?? ri(-3, 3), x = o.x ?? (m === .5 ? pick([-4, -2, 2, 4]) : ri(-4, 4)), y = m * x + c;
+    if (Math.abs(y) <= 6 && (o.x != null || x !== 0) && y !== x) return {m, c, x, y}; if (o.x != null) return {m, c, x, y}; }
+}
+const grReadFig = (m, c) => ({...gxGrid(-5, 5, -7, 7), lines: [{m, c}]});
+const grGuide = (fig, x, y) => ({...fig, pts: [{p: [x, y], ring: true}], lines: fig.lines.concat([{a: [x, 0], b: [x, y], seg: true, dash: true}, {a: [0, y], b: [x, y], seg: true, dash: true}])});
+function grReadQ(type, o = {}) {
+  const R = grReadRule(o), {m, c, x, y} = R, fig = grReadFig(m, c), rfig = grGuide(fig, x, y), notes = {};
+  if (type === 'y') { const back = (x - c) / m; if (Number.isInteger(back) && back !== y) notes[String(back)] = `That's where _y_ is ${gxS(x)}. Start on the _x_-axis at ${gxS(x)}, then go to the line.`;
+    return q(`Use the graph. What is _y_ when _x_ = ${gxS(x)}?`, y, {fig, rfig, notes, qw: `Read _y_ off a line at _x_ = ${gxS(x)}.`, show: [`Start at ${gxS(x)} on the _x_-axis, go ${y < 0 ? 'down' : 'up'} to the line, then across to the _y_-axis: ${gxS(y)}.`]}); }
+  const fwd = m * y + c; if (Number.isInteger(fwd) && fwd !== x) notes[String(fwd)] = `That's _y_ when _x_ is ${gxS(y)}. Start on the _y_-axis at ${gxS(y)}, then go to the line.`;
+  return q(`Use the graph. What is _x_ when _y_ = ${gxS(y)}?`, x, {fig, rfig, notes, qw: `Read _x_ off a line at _y_ = ${gxS(y)}.`, show: [`Start at ${gxS(y)} on the _y_-axis, go across to the line, then ${x < 0 || y < 0 ? 'to' : 'down to'} the _x_-axis: ${gxS(x)}.`]});
+}
+// Which of three lines goes with the table? The wrong ones share the crossing or the gradient, or swap the sign.
+function grMatchQ(o = {}) {
+  const m = o.m ?? pick([1, 2, -1, -2]), c = o.c ?? pick([-2, -1, 1, 2]), xs = [-1, 0, 1, 2], R = {m, c, xs, ys: xs.map(x => m * x + c)};
+  const others = shuf([[-m, c], [m, -c], [Math.abs(m) === 1 ? 2 * m : m / 2, c]]).slice(0, 2), list = shuf([[m, c], ...others]), labs = ['A', 'B', 'C'];
+  const right = labs[list.findIndex(l => l[0] === m && l[1] === c)];
+  return q('Which line goes with this table?', right, {kind: 'choice', opts: labs, tbl: gxTbl(R), fig: {...gxGrid(-5, 5, -7, 7), lines: list.map((l, i) => ({m: l[0], c: l[1], lab: labs[i]}))},
+    qw: `Which of three lines goes with a table for ${gxEq(m, c)}?`, show: [`Check two columns: ${gxXY([0, c])} and ${gxXY([1, m + c])} are both on line ${right}.`]});
+}
+// One column of the table is off the line.
+function grBadQ(o = {}) {
+  const m = o.m ?? pick([1, 2, -1]), c = o.c ?? ri(-2, 2), xs = [-2, -1, 0, 1, 2], i = o.i ?? ri(0, 4), d = pick([-2, -1, 1, 2]), R = {m, c, xs, ys: xs.map((x, k) => m * x + c + (k === i ? d : 0))};
+  return q('One column of this table doesn\'t match the line. Which _x_ is it?', xs[i], {tbl: gxTbl(R), fig: grReadFig(m, c), rfig: grGuide(grReadFig(m, c), xs[i], m * xs[i] + c),
+    qw: `Find the wrong column in a table for ${gxEq(m, c)}.`, show: [`At _x_ = ${gxS(xs[i])} the line has _y_ = ${gxS(m * xs[i] + c)}, not ${gxS(R.ys[i])}.`]});
+}
+sk('GR11', 'LG', 'Reading a line, and matching tables', 'A line shows every pair that fits a rule. To find _y_ when _x_ = 3, start at 3 on the _x_-axis, go to the line, then across to the _y_-axis. To find _x_, start on the _y_-axis instead. Each column of a table is one point on its line.',
+  () => { const r = Math.random(); return r < .3 ? grReadQ('y') : r < .6 ? grReadQ('x') : r < .85 ? grMatchQ() : grBadQ(); },
+  {pl: false, chain: () => [['y', 1], ['y', 2], ['y', -2], ['x', 2]].map(([t, x]) => grReadQ(t, {m: 2, c: 1, x}))});
+
+/* EQ14 substitution. One equation gives a letter; put it into the other, in a bracket. */
+const lgsBr = (k, inner) => `${k === 1 ? '' : gxS(k)}(${inner})`;
+function lgsSubQ(type, o = {}) {
+  for (let t = 0; t < 300; t++) {
+    const X = o.X ?? ri(-3, 7), Y = o.Y ?? ri(-4, 9), L = gyRhs; let e1, e2, show, qw, notes = {}, E;
+    const note = (x, y, s) => { if (Number.isInteger(x) && Number.isInteger(y) && (x !== X || y !== Y)) notes[`(${x},${y})`] = s; };
+    if (type === 'mult') { const m = o.m ?? ri(2, 5), a = o.a ?? 1, b = o.b ?? 1; if (!X || Y !== m * X) { if (o.Y != null || o.X === 0) return null; const x = o.X ?? ri(-3, 7); if (!x) continue; return lgsSubQ(type, {...o, X: x, Y: m * x, m}); }
+      const T = a * X + b * Y; e1 = `_y_ = ${L([m, 1], 0)}`; e2 = `${lgsT(a, 'x', true)}${lgsT(b, 'y')} = ${gxS(T)}`;
+      show = [`Put ${L([m, 1], 0)} in place of _y_: ${lgsT(a, 'x', true)} + ${lgsBr(b, L([m, 1], 0))} = ${gxS(T)}`, `${lgsT(a + b * m, 'x', true)} = ${gxS(T)}, so _x_ = ${gxS(X)}`, `_y_ = ${gxS(m)} × ${gyBr(X)} = ${gxS(Y)}`]; }
+    else if (type === 'plus' || type === 'br' || type === 'x') {
+      const flip = type === 'x', k = o.k ?? pick([-5, -4, -3, -2, 2, 3, 4, 5]), m = o.m ?? (type === 'plus' ? 1 : type === 'br' ? pick([1, 2, 2, 3]) : pick([1, 2, 3])), a = o.a ?? (type === 'br' ? ri(2, 5) : ri(1, 4)), b = o.b ?? (type === 'br' ? pick([-3, -2, -1, 2, 3]) : ri(1, 3));
+      const U = flip ? Y : X, W = flip ? X : Y;            // U is found first, W = mU + k
+      if (W !== m * U + k) { if (o.X != null && o.Y != null) return null; if (flip) return lgsSubQ(type, {...o, Y: U, X: m * U + k, k, m, a, b}); return lgsSubQ(type, {...o, X: U, Y: m * U + k, k, m, a, b}); }
+      const u = flip ? 'y' : 'x', w = flip ? 'x' : 'y', sub = `${lgsT(m, u, true)} ${k < 0 ? '−' : '+'} ${Math.abs(k)}`, cu = a, cw = b, tot = cu * U + cw * W, co = cu + cw * m;
+      if (!co) continue;
+      e1 = `_${w}_ = ${sub}`; e2 = flip ? `${lgsT(cw, 'x', true)}${lgsT(cu, 'y')} = ${gxS(tot)}` : `${lgsT(cu, 'x', true)}${lgsT(cw, 'y')} = ${gxS(tot)}`;
+      const inside = `${lgsT(cu, u, true)} ${cw < 0 ? '−' : '+'} ${Math.abs(cw) === 1 ? '' : Math.abs(cw)}(${sub}) = ${gxS(tot)}`, cn = cw * k;
+      show = [`Put (${sub}) in place of _${w}_: ${inside}`, `${lgsT(co, u, true)} ${cn < 0 ? '−' : '+'} ${Math.abs(cn)} = ${gxS(tot)}, so _${u}_ = ${gxS(U)}`, `_${w}_ = ${m === 1 ? '' : gxS(m) + ' × '}${gyBr(U)} ${k < 0 ? '−' : '+'} ${Math.abs(k)} = ${gxS(W)}`];
+      const badU = (tot - k) / co; if (Math.abs(cw) !== 1) note(flip ? m * badU + k : badU, flip ? badU : m * badU + k, `Multiply out the whole bracket: ${gxS(cw)} times both ${lgsT(m, u, true)} and ${gxS(k)}.`); }
+    else { const m1 = o.m1 ?? ri(2, 5), m2 = o.m2 ?? pick([1, 1, -1, -2]), x = o.X ?? ri(-3, 6), c1 = o.c1 ?? ri(-5, 5), y = m1 * x + c1, c2 = y - m2 * x;
+      if (m1 === m2 || Math.abs(y) > 25 || Math.abs(c2) > 25) continue;
+      e1 = gyEq([m1, 1], c1); e2 = gyEq([m2, 1], c2);
+      show = [`Both are _y_, so they are equal: ${L([m1, 1], c1)} = ${L([m2, 1], c2)}`, `So _x_ = ${gxS(x)}`, `_y_ = ${m1} × ${gyBr(x)}${c1 ? ` ${c1 < 0 ? '−' : '+'} ${Math.abs(c1)}` : ''} = ${gxS(y)}`];
+      return q(`Solve the simultaneous equations.\n${e1}\n${e2}`, `(${x},${y})`, {kind: 'pair', lab: ['x', 'y'], work: true, missNote: lgsMiss, show, notes: {}, qw: `Solve ${e1} and ${e2}.`}); }
+    if (Math.abs(Y) > 30 || Math.abs(X) > 30) continue;
+    return q(`Solve the simultaneous equations.\n${e1}\n${e2}`, `(${X},${Y})`, {kind: 'pair', lab: ['x', 'y'], work: true, missNote: lgsMiss, show, notes, qw: `Solve ${e1} and ${e2}.`});
+  }
+  return lgsSubQ(type);
+}
+const lgsSubSelf = Qd => q(Qd.q.replace('Solve the simultaneous equations.', 'Solve. Write the line after you substitute.'), Qd.show.join('; '), {self: true});
+sk('EQ14', 'LE', 'Simultaneous equations: substitution', 'When one equation already says what a letter is, put that in its place in the other, in a bracket. _y_ = _x_ + 3 and 2_x_ + _y_ = 18: 2_x_ + (_x_ + 3) = 18, so 3_x_ + 3 = 18 and _x_ = 5. Then _y_ = 5 + 3 = 8.',
+  () => { const r = Math.random(); return lgsSubQ(r < .2 ? 'mult' : r < .4 ? 'plus' : r < .65 ? 'br' : r < .8 ? 'x' : 'both'); },
+  {pl: false, book: () => { const x = lgsSubQ(pick(['plus', 'br', 'br', 'x', 'both'])); return Math.random() < .5 ? lgsSubSelf(x) : x; },
+   chain: () => [lgsSubQ('mult', {X: 4, m: 2, Y: 8, a: 1, b: 1}), lgsSubQ('plus', {X: 4, k: 3, m: 1, Y: 7, a: 1, b: 1}), lgsSubQ('br', {X: 4, k: 3, m: 1, Y: 7, a: 1, b: 2}), lgsSubQ('br', {X: 4, k: -3, m: 1, Y: 1, a: 1, b: 2})]});
+
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
@@ -4828,13 +4896,13 @@ const GROUPS = [
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
     ['LN', 'Algebra basics', ['AL0', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
     ['LB', 'Brackets', ['BR1', 'BR2', 'BR3', 'BR4', 'BR5', 'BR6', 'BR7', 'BR8'], {mixBook: 2}],
-    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ13', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'EQ8', 'EQ9', 'EQ10'], {mixBook: 2}],
+    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ13', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'EQ8', 'EQ9', 'EQ10', 'EQ14'], {mixBook: 2}],
     ['LI', 'Inequalities', ['IQ1', 'IQ2', 'IQ3', 'IQ4', 'IQ5', 'IQ6', 'IQ7'], {mixBook: 2}],
     ['LQ', 'Sequences', ['SQ1', 'SQ2', 'SQ3', 'SQ4', 'SQ5', 'SQ6', 'SQ7', 'SQ8'], {mixBook: 2}],
     ['LF', 'Formulae', ['FO0', 'FO1', 'FO2', 'FO3', 'FO4'], {mixBook: 2}],
-    ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR3', 'GR4', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'GR10'], {mixBook: 2}]],
+    ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR11', 'GR3', 'GR4', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'GR10'], {mixBook: 2}]],
    // the teaching order across the three areas (Matt, 15 Dec 2026): it picks the suggested area, nothing else (pathTrack)
-   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10', 'BR8', 'IQ7']},
+   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'BR8', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['WT1', 'WT2', 'WT3', 'WT4', 'WT5']]]},
