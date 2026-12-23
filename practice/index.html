@@ -1246,6 +1246,43 @@ sk('MO6', 'FM', 'Money problems', 'Work in pence, then write the answer in pound
   if (r < .8) { for (;;) { const p = ri(45, 240), B = pick([500, 1000, 2000]), k = Math.floor(B / p); if (B % p === 0 || k > 20 || k < 2) continue; return q(`Drinks cost ${s15M(p)} each. How many can you buy with £${B / 100}?`, k, {show: [`${B}p ÷ ${p}p = ${nstr(Math.round(B / p * 100) / 100)}…`, `Round down: ${k} drinks`], notes: {[String(k + 1)]: `${k + 1} drinks cost ${s15M((k + 1) * p)}: too much. Round down.`}}); } }
   const p = ri(105, 595), n = ri(2, 4), B = Math.ceil(p * n / 500) * 500 + pick([0, 500]); return q(`You buy ${n} items at £${(p / 100).toFixed(2)} each and pay with £${B / 100}. How much change do you get?`, (B - p * n) / 100, {pre: '£', show: [`${p}p × ${n} = ${p * n}p`, `${B}p − ${p * n}p = ${B - p * n}p = ${s15M(B - p * n)}`]});
 }, {chain: () => { const p = ri(2, 6) * 100 + 50; return [q(`2 tickets cost £${(p / 100).toFixed(2)} each. What is the total cost?`, p * 2 / 100, {pre: '£'}), q(`4 tickets cost £${(p / 100).toFixed(2)} each. What is the total cost?`, p * 4 / 100, {pre: '£'}), q(`4 tickets cost £${(p / 100).toFixed(2)} each. You pay with £50. How much change?`, (5000 - p * 4) / 100, {pre: '£'}), q(`How many £${(p / 100).toFixed(2)} tickets can you buy with £20?`, Math.floor(2000 / p))]; }});
+/* ---- SEC-14 part 2, build 1 (Claude Duet, 23 Dec 2026): more Number gaps (Matt: "keep building", 23 Dec). Value of a digit
+   (N33), ordering decimals (N34), truncating (N35), division with remainders (WD4), finding the whole (F26, Stretch) and
+   repeated percentage change (F27, Stretch). Atoms: N-PV-09 (0.4 > 0.35: compare place by place), N-MD-05 and N-MD-15
+   (remainders, and making a remainder fit the question). Easy first: build-up chains. ---- */
+const S33_PV = [['thousands', 1000], ['hundreds', 100], ['tens', 10], ['ones', 1], ['tenths', .1], ['hundredths', .01], ['thousandths', .001]];
+sk('N33', 'N', 'Value of a digit', 'Read the column the digit is in. In 3.472, the 4 is in the tenths column, so it is worth 4 tenths, 0.4. The 7 is in the hundredths, so it is worth 0.07. In 5 830, the 8 is worth 800.', () => {
+  for (;;) { const whole = Math.random() < .4, digs = whole ? [ri(1, 9), ri(0, 9), ri(1, 9), ri(1, 9)] : [ri(1, 9), ri(1, 9), ri(1, 9), ri(1, 9)], pl = whole ? S33_PV.slice(0, 4) : S33_PV.slice(3, 7), h = ri(whole ? 0 : 1, 3), d = digs[h];
+    if (d === 0 || digs.filter(x => x === d).length > 1) continue; const num = whole ? digs.join('') : `${digs[0]}.${digs.slice(1).join('')}`, v = d * pl[h][1];
+    return q(`What is the value of the ${d} in ${whole ? Number(num).toLocaleString('en-GB').replace(/,/g, ' ') : num}?`, Math.round(v * 1000) / 1000, {show: [`The ${d} is in the ${pl[h][0]} column`, `${d} ${pl[h][0]} = ${nstr(v)}`], ...(v !== d ? {notes: {[String(d)]: `The ${d} is in the ${pl[h][0]} column, so it is worth ${nstr(v)}.`}} : {})}); }
+}, {pl: false, chain: () => [q('What is the value of the 4 in 3.4?', .4), q('What is the value of the 4 in 3.04?', .04), q('What is the value of the 4 in 3.004?', .004), q('What is the value of the 4 in 34.3?', 4)]});
+sk('N34', 'N', 'Ordering decimals', 'Line the numbers up by the point and compare place by place from the left. 0.4 and 0.35: the tenths are 4 and 3, so 0.4 is larger, even though 0.35 has more digits. Filling with zeros helps: 0.40 and 0.35.', () => {
+  const r = Math.random();
+  if (r < .55) { for (;;) { const a = ri(1, 9), b = ri(10, 99); if (Math.floor(b / 10) === a) continue; const x = `0.${a}`, y = `0.${b}`, big = a * 10 > b ? x : y, sm = big === x ? y : x; return q(`Which is larger: ${x} or ${y}? Type it.`, +big, {show: [`As hundredths: 0.${a}0 and 0.${b}`, `${big} is larger`], notes: {[sm]: `More digits doesn't mean bigger: compare the tenths first. ${x} is 0.${a}0.`}}); } }
+  for (;;) { const w = ri(1, 9), t = ri(1, 9), u = ri(1, 9); const xs = shuf([`${w}.0${t}`, `${w}.${t}`, `${w}.${t === 9 ? 8 : t + 1}${u}`, `${w}.${t}${u}`]).slice(0, 3); if (new Set(xs.map(Number)).size < 3) continue; const lo = xs.reduce((a, b) => +a < +b ? a : b); return q(`Which is the smallest: ${xs.join(', ')}? Type it.`, +lo, {show: [`With the same number of places: ${xs.map(x => (+x).toFixed(2)).join(', ')}`, `${lo} is the smallest`]}); }
+}, {pl: false, chain: () => [q('Which is larger: 0.5 or 0.3? Type it.', .5), q('Which is larger: 0.5 or 0.35? Type it.', .5), q('Which is larger: 0.5 or 0.53? Type it.', .53), q('Which is the smallest: 2.5, 2.05, 2.45? Type it.', 2.05)]});
+sk('N35', 'N', 'Truncating', 'Truncating means cutting off: keep the digits up to the place asked for and drop the rest, without rounding. 4.678 truncated to 1 decimal place is 4.6 (rounding would give 4.7). 8 759 truncated to the nearest hundred below is 8 700.', () => {
+  const r = Math.random();
+  if (r < .6) { for (;;) { const k = pick([1, 2]), n = ri(1000, 9999), v = n / 1000, tr = Math.floor(v * 10 ** k) / 10 ** k, ro = Math.round(v * 10 ** k) / 10 ** k; if (tr === ro && Math.random() < .7) continue; return q(`Truncate ${nstr(v)} to ${k} decimal place${k > 1 ? 's' : ''}.`, tr, {show: [`Keep ${k} decimal place${k > 1 ? 's' : ''} and cut off the rest: ${nstr(tr)}`], ...(tr !== ro ? {notes: {[nstr(ro)]: 'That is rounding. Truncating just cuts off the extra digits.'}} : {})}); } }
+  for (;;) { const n = ri(1100, 9899), k = pick([10, 100]), tr = Math.floor(n / k) * k, ro = Math.round(n / k) * k; if (tr === ro) continue; return q(`Truncate ${n} to the ${k === 10 ? 'ten' : 'hundred'} below.`, tr, {show: [`Keep the ${k === 10 ? 'tens' : 'hundreds'} and make the rest zero: ${tr}`], notes: {[String(ro)]: 'That is rounding. Truncating always goes down.'}}); }
+}, {pl: false, chain: () => [q('Truncate 4.61 to 1 decimal place.', 4.6), q('Truncate 4.69 to 1 decimal place.', 4.6), q('Truncate 4.699 to 2 decimal places.', 4.69), q('Truncate 4 699 to the hundred below.', 4600)]});
+sk('WD4', 'N', 'Division with remainders', 'Divide as far as the whole number goes; what is left is the remainder, and it is always smaller than the number you divide by. 47 ÷ 6: 6 × 7 = 42, so 7 remainder 5. In a problem, decide what the remainder means: 47 people in cars of 6 need 8 cars, but 47 sweets in bags of 6 fill 7 bags.', () => {
+  const r = Math.random(), d = ri(3, 9), qq = ri(4, 30), rm = ri(1, d - 1), n = d * qq + rm;
+  if (r < .35) return q(`${n} ÷ ${d} = ${qq} remainder □`, rm, {show: [`${d} × ${qq} = ${d * qq}`, `${n} − ${d * qq} = ${rm}`]});
+  if (r < .6) return q(`${n} ÷ ${d} = □ remainder ${rm}`, qq, {show: [`${d} × ${qq} = ${d * qq}, and ${d * qq} + ${rm} = ${n}`]});
+  if (r < .8) return q(`${n} people go on a trip in minibuses that seat ${d}. How many minibuses are needed?`, qq + 1, {show: [`${n} ÷ ${d} = ${qq} remainder ${rm}`, `The ${rm} left over need a minibus too: ${qq + 1}`], notes: {[String(qq)]: `${qq} minibuses leave ${rm} people behind: round up.`}});
+  return q(`${n} eggs are packed in boxes of ${d}. How many full boxes are there?`, qq, {show: [`${n} ÷ ${d} = ${qq} remainder ${rm}`, `Only full boxes count: ${qq}`], notes: {[String(qq + 1)]: `The last box isn't full: round down.`}});
+}, {...WR, pl: false, chain: () => [q('20 ÷ 6 = 3 remainder □', 2), q('26 ÷ 6 = 4 remainder □', 2), q('26 people go in cars that seat 6. How many cars are needed?', 5), q('26 eggs are packed in boxes of 6. How many full boxes are there?', 4)]});
+sk('F26', 'F', 'Finding the whole from a fraction', 'If 3/5 of a number is 24, then 1/5 is 24 ÷ 3 = 8, and the whole (5/5) is 8 × 5 = 40. Divide by the top to get one part, then multiply by the bottom.', () => {
+  for (;;) { const [n, d] = pick(BASE.filter(f => f[0] > 1).concat([[1, 4], [1, 3], [1, 5]])), u = ri(2, 15), part = n * u, w = d * u, ctx = Math.random() < .5;
+    const t = ctx ? `${F(n, d)} of the pupils in a year group walk to school. That is ${part} pupils. How many pupils are in the year group?` : `${F(n, d)} of a number is ${part}. What is the number?`;
+    const wrong = Math.round(part * n / d * 100) / 100; return q(t, w, {show: [...(n > 1 ? [`${F(1, d)} is ${part} ÷ ${n} = ${u}`] : []), `The whole is ${u} × ${d} = ${w}`], ...(wrong !== w ? {notes: {[nstr(wrong)]: `That finds ${F(n, d)} of ${part}. Here ${part} is the part: find ${F(1, d)}, then the whole.`}} : {})}); }
+}, {pl: false, stretch: true, chain: () => [q('{1/4} of a number is 6. What is the number?', 24), q('{3/4} of a number is 18. What is the number?', 24), q('{3/4} of a number is 30. What is the number?', 40), q('{3/5} of a number is 30. What is the number?', 50)]});
+sk('F27', 'F', 'Repeated percentage change', 'Do one change at a time, each on the new amount. £200 up 10% is £220; then up 10% again is £220 + £22 = £242, not £240. A 10% rise then a 10% fall doesn\'t get back to the start: £200 → £220 → £198.', () => {
+  const r = Math.random(), A = pick([100, 200, 400, 500, 1000, 2000]);
+  if (r < .5) { const p = pick([10, 20, 50]), up = Math.random() < .7, m = up ? 1 + p / 100 : 1 - p / 100, a1 = A * m, a2 = a1 * m, simple = A * (up ? 1 + 2 * p / 100 : 1 - 2 * p / 100); return q(`£${A} ${up ? 'grows' : 'falls'} by ${p}% one year, then by ${p}% the next year. How much is it worth now?`, Math.round(a2 * 100) / 100, {pre: '£', show: [`Year 1: £${A} ${up ? '+' : '−'} £${nstr(A * p / 100)} = £${nstr(a1)}`, `Year 2: £${nstr(a1)} ${up ? '+' : '−'} £${nstr(a1 * p / 100)} = £${nstr(a2)}`], notes: {[nstr(simple)]: `The second ${p}% is of £${nstr(a1)}, not £${A}.`}}); }
+  const p = pick([10, 20, 50]), a1 = A * (1 + p / 100), a2 = a1 * (1 - p / 100); return q(`A price of £${A} goes up by ${p}%, then down by ${p}%. What is the new price?`, Math.round(a2 * 100) / 100, {pre: '£', show: [`Up: £${A} + £${nstr(A * p / 100)} = £${nstr(a1)}`, `Down: £${nstr(a1)} − £${nstr(a1 * p / 100)} = £${nstr(a2)}`], notes: {[String(A)]: `The fall is ${p}% of £${nstr(a1)}, which is more than the rise: it ends below £${A}.`}});
+}, {pl: false, stretch: true, chain: () => [q('£100 grows by 10%. How much is it worth now?', 110, {pre: '£'}), q('£100 grows by 10%, then by 10% again. How much is it worth now?', 121, {pre: '£'}), q('£200 grows by 10%, then by 10% again. How much is it worth now?', 242, {pre: '£'}), q('A price of £200 goes up by 10%, then down by 10%. What is the new price?', 198, {pre: '£'})]});
 
 /* ---- Strand F: fractions, decimals, percentages ---- */
 const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]];
@@ -3824,16 +3861,16 @@ const GROUPS = [
   {id: 'K', name: 'Number facts', short: 'Facts', col: '--k', head: 'Number', seq: true, tracks: [['A', 'Addition facts', famIds('A')], ['S', 'Subtraction facts', famIds('S')], ['X', 'Extending facts', ['X1', 'X2', 'X3', 'X4', 'N3', 'X5', 'N4', 'X6', 'N5']], ['M', 'Multiplication facts', famIds('M')], ['D', 'Division facts', [...famIds('D'), 'KX']]]},
   {id: 'N', name: 'Number skills', short: 'Skills', col: '--n', head: 'Number', tracks: [
     ['NM', 'Mental methods', ['N22', 'N21', 'N12']],
-    ['NP', 'Place value, rounding and estimating', ['N11', 'N16', 'N17', 'NE', 'N32'], {mixBook: 2}],
-    ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WM3', 'WM4', 'WD2', 'WD3']],
+    ['NP', 'Place value, rounding and estimating', ['N33', 'N34', 'N11', 'N16', 'N17', 'N35', 'NE', 'N32'], {mixBook: 2}],
+    ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WD4', 'WM3', 'WM4', 'WD2', 'WD3']],
     ['NN', 'Negative numbers and order of operations', ['N28', 'N13', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
     ['NX', 'Powers, roots, factors and primes', ['N18', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX2', 'NX3', 'NX4'], {mixBook: 2}],
     ['NT', 'Time', ['TM1', 'TM2', 'TM3', 'TM4', 'TM5', 'TM6'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
-    ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F10', 'F11', 'F12', 'F22', 'F13', 'F14', 'F23'], {mixBook: 2}],
+    ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F10', 'F11', 'F12', 'F22', 'F13', 'F14', 'F23', 'F26'], {mixBook: 2}],
     ['FD', 'Decimals', ['F5', 'F15', 'F16', 'F24'], {mixBook: 2}],
     ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F9']],
-    ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F18', 'F25', 'F19', 'F20'], {mixBook: 2}],
+    ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F18', 'F25', 'F19', 'F20', 'F27'], {mixBook: 2}],
     ['FM', 'Money', ['MO1', 'MO2', 'MO3', 'MO4', 'MO5', 'MO6'], {mixBook: 2}]]},
   {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', head: 'Topics', tracks: [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
