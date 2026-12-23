@@ -4632,7 +4632,7 @@ sk('N44', 'N', 'How many ways?', 'Multiply the number of choices at each step. 3
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['MO5', 'MO6', 'CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5'], words: ['mq-', 'mx-', 'pr-']};
+const WAITING = {levels: ['MO5', 'MO6', 'CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'N42', 'F30'], words: ['mq-', 'mx-', 'pr-']};      // N42, F30: Matt's view on the wording and the input first (D28, 24 Dec)
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
