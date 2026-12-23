@@ -1268,7 +1268,7 @@ function s15Cash(changeToo) {
     const head = `In ${where}: ${coins}. ${things[0][0].toUpperCase() + things[0].slice(1)} costs ${c}${(a / 100).toFixed(2)} and ${things[1]} costs ${c}${(b / 100).toFixed(2)}, paid in cash.`;
     const show = [`${c}${(a / 100).toFixed(2)} + ${c}${(b / 100).toFixed(2)} = ${c}${(t / 100).toFixed(2)}`, `To the nearest ${st} cents: ${c}${(r / 100).toFixed(2)}`];
     if (!changeToo) return q(`${head} How much is paid?`, r / 100, {pre: c, show, notes: {[nstr(t / 100)]: `That is the card price. In cash it is rounded to the nearest ${st} cents.`}});
-    return q(`${head} You pay with a ${c}${note / 100} note. How much change do you get?`, (note - r) / 100, {pre: c, show: [...show, `${c}${note / 100} − ${c}${(r / 100).toFixed(2)} = ${c}${((note - r) / 100).toFixed(2)}`], notes: {[nstr((note - t) / 100)]: `Round the total for cash first: ${c}${(r / 100).toFixed(2)}.`}}); }
+    return q(`${head} You pay with ${c[0] === 'A' ? 'an' : 'a'} ${c}${note / 100} note. How much change do you get?`, (note - r) / 100, {pre: c, show: [...show, `${c}${note / 100} − ${c}${(r / 100).toFixed(2)} = ${c}${((note - r) / 100).toFixed(2)}`], notes: {[nstr((note - t) / 100)]: `Round the total for cash first: ${c}${(r / 100).toFixed(2)}.`}}); }
 }
 sk('MO1', 'FM', 'Pounds and pence', '£1 is 100p. To change pence into pounds, divide by 100: 350p is £3.50. To change pounds into pence, multiply by 100: £2.75 is 275p. Money in pounds always has two figures after the point: £3.50, not £3.5, and £0.08 is 8p.', () => {
   const r = Math.random();
