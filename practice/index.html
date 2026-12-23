@@ -526,6 +526,27 @@ function checkTime(Q, inp) {
   if (mm === am && ah >= 13 && h === ah - 12) return {retry: 'Right time, but write it as a 24-hour time: add 12 to the hour after midday.'};
   return {ok: false};
 }
+/* Recurring decimals (F30, Duet, 24 Dec 2026; Matt: a key that marks the repeating digits, a dot over one digit, a bar over two or more).
+   Q.form 'rec', Q.a a string with the repeating digits in brackets, such as '0.2[7]'. The recurring key marks the last digit, and each
+   press after that stretches the mark over one more digit (once more takes it off). On a keyboard, brackets: 0.2(7). The right value
+   written another way (0.2[72], 0.[27]2...) gets a second try, and so does a decimal that stops. */
+const recParse = v => { const m = String(v).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/\(/g, '[').replace(/\)/g, ']').match(/^(-?)(\d*)\.(\d*)(?:\[(\d+)\])?$/); if (!m || (!m[2] && !m[3] && !m[4])) return null;
+  const sg = m[1] ? -1n : 1n, w = BigInt(m[2] || 0), pre = m[3], rep = m[4] || '', P = 10n ** BigInt(pre.length);
+  let n = w * P + BigInt(pre || 0), d = P; if (rep) { const R = 10n ** BigInt(rep.length) - 1n; n = n * R + BigInt(rep); d = d * R; }
+  return {n: sg * n, d, w: m[2], pre, rep, sg: m[1]}; };
+const recCanon = r => { let {pre, rep} = r; if (!rep) return r; for (;;) { let ch = false;
+    for (let L = 1; L < rep.length; L++) if (rep.length % L === 0 && rep.slice(0, L).repeat(rep.length / L) === rep) { rep = rep.slice(0, L); ch = true; break; }
+    if (pre && pre.slice(-1) === rep.slice(-1)) { rep = rep.slice(-1) + rep.slice(0, -1); pre = pre.slice(0, -1); ch = true; }
+    if (!ch) break; }
+  return {...r, pre, rep}; };
+const recKey = r => `${r.sg}${r.w || '0'}.${r.pre}[${r.rep}]`;
+const recShow = v => String(v).replace(/\[(\d*)\]?/, (x, d) => d.length === 1 ? d + '\u0307' : d.split('').map(c => c + '\u0305').join('')).replace(/-/g, '−');
+function checkRec(Q, inp) {
+  const A = recParse(Q.a), I = recParse(inp); if (!I) return {bad: true};
+  if (I.n * A.d === A.n * I.d) return recKey(recCanon(I)) === recKey(I) ? {ok: true} : {retry: 'Right value. Mark the repeating part as short as it can be, starting as soon as it can.'};
+  if (!I.rep && I.pre.length >= 2 && recShow(Q.a).replace(/[\u0305\u0307]/g, '').startsWith(inp.replace(/0+$/, '').slice(0, -1))) return {retry: 'That decimal stops. This one goes on for ever: tap the recurring key to mark the digits that repeat.'};
+  return {ok: false};
+}
 /* Surd answers (SEC-12 build 2, Duet, 23 Dec 2026): Q.form 'surd', Q.a a string such as '5√2' or '3 + 2√2'. Typed with the
    √ and + keys (on a keyboard, r or sqrt also mean √). Terms can come in any order. The right value not in its simplest
    form (√50, 25√2/5, √2 + √2) gets a second try. */
@@ -585,6 +606,7 @@ function checkBase(Q, inp) {
   if (Q.kind === 'plot') return checkPlot(Q, inp);
   if (Q.kind === 'ineq') return checkIneq(Q, inp);
   if (Q.kind === 'pat') return checkPat(Q, inp);
+  if (Q.form === 'rec') return checkRec(Q, inp);       // recurring decimals typed with the recurring key (F30)
   if (Q.form === 'surd') return checkSurd(Q, inp);      // surds typed with the √ key (SEC-12 build 2)
   if (Q.form === 'time') return checkTime(Q, inp);      // 24-hour times typed with the : key (SEC-14 build 3, Time)
   if (isRatio(Q.a)) return checkRatio(Q, inp);
@@ -619,6 +641,7 @@ function ansHTML(Q) {
   if (Q.kind === 'choice' || Q.self) s = fmt(Q.a);
   else if (Q.form === 'time') s = esc(Q.a);
   else if (Q.form === 'surd') s = esc(String(Q.a).replace(/-/g, '−'));
+  else if (Q.form === 'rec') s = esc(recShow(Q.a));
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
@@ -5452,10 +5475,123 @@ sk('PB12', 'SP', 'Ratios and unknowns', 'A ratio gives the shares: red : blue = 
     return q(`A spinner lands on ${c1}, ${c2} or ${c3}. The table shows the probabilities. ${ask ? 'What is x?' : `What is the probability of ${c2}?`}`, ask ? pbD(x) : pbD(m * x), {tbl, qw: `A spinner lands on ${c1}, ${c2} or ${c3} with probabilities ${ps.join(', ')}. ${ask ? 'What is x?' : `What is the probability of ${c2}?`}`, show: [`They add up to 1: x + ${m === 1 ? 'x' : m + 'x'} + ${nstr(known)} = 1`, `${m + 1}x = ${nstr(pbD(1 - known))}, so x = ${nstr(pbD(x))}`, ...(ask ? [] : [`P(${c2}) = ${m === 1 ? '' : m + ' × '}${nstr(pbD(x))} = ${nstr(pbD(m * x))}`])], notes: ask ? {[nstr(pbD(1 - known))]: `That is ${m + 1}x. Divide by ${m + 1} to find x.`} : {}}); }
 }, {pl: false, stretch: true});
 
+/* ---- D28 (Claude Duet, 24 Dec 2026): small gaps from the full topic check (more-areas-sketch.md, section 15), each in an area
+   that is already live: N42, N43, NX13, F29, F30, F31, F32, AN18, N44. AN19 (angles in a circle) waits for a circle in the
+   angle drawings. ---- */
+sk('N42', 'N', 'Multiply and divide by 0.1 and 0.01', '× 0.1 is the same as ÷ 10, and × 0.01 is ÷ 100: the digits move to the right and the number gets smaller. ÷ 0.1 is × 10, and ÷ 0.01 is × 100: the digits move to the left and it gets bigger. 36 × 0.1 = 3.6, and 3.6 ÷ 0.1 = 36.', () => {
+  const r = Math.random(), m = pick([ri(2, 99), ri(101, 999), ri(11, 999) / 10, ri(11, 99) / 100]), op = pick(['× 0.1', '× 0.01', '÷ 0.1', '÷ 0.01']), f = {'× 0.1': .1, '× 0.01': .01, '÷ 0.1': 10, '÷ 0.01': 100}[op], a = +nstr(m * f), same = {'× 0.1': '÷ 10', '× 0.01': '÷ 100', '÷ 0.1': '× 10', '÷ 0.01': '× 100'}[op];
+  if (r < .6) { const w = +nstr(m / f); return q(`${nstr(m)} ${op}`, a, {show: [`${op} is the same as ${same}`, `The digits move ${f === .01 || f === 100 ? 'two places' : 'one place'} to the ${f < 1 ? 'right' : 'left'}: ${nstr(m)} ${same} = ${nstr(a)}`], notes: w !== a ? {[nstr(w)]: f < 1 ? `Multiplying by ${op.slice(2)} makes it smaller: it is ${same}.` : `Dividing by ${op.slice(2)} makes it bigger: it is ${same}.`} : {}}); }
+  if (r < .8) return q(`Which is the same as ${op}?`, same, {kind: 'choice', opts: shuf(['÷ 10', '× 10', '÷ 100', '× 100']), show: [op[0] === '×' ? `${op.slice(2)} is ${op === '× 0.1' ? 'one tenth' : 'one hundredth'}: multiplying by it shares into ${op === '× 0.1' ? '10' : '100'} parts` : `How many ${op.slice(2)}s make 1? ${op === '÷ 0.1' ? '10' : '100'}`]});
+  return q(`Fill the gap with × 0.1, ÷ 0.1, × 0.01 or ÷ 0.01: ${nstr(m)} □ = ${nstr(a)}`, op, {kind: 'choice', opts: ['× 0.1', '÷ 0.1', '× 0.01', '÷ 0.01'], show: [`${nstr(m)} to ${nstr(a)} is ${same}`, `${same} is the same as ${op}`]});
+}, {pl: false, chain: () => [q('45 ÷ 10', 4.5), q('45 × 0.1', 4.5), q('45 × 0.01', .45), q('4.5 ÷ 0.1', 45)]});
+
+// Kinds of number: [how it is written, its kind, why]
+const N43_W = 'A whole number', N43_R = 'Rational, not whole', N43_I = 'Irrational';
+function n43Num() {
+  const r = Math.random();
+  if (r < .15) { const n = ri(2, 12); return [`√${n * n}`, N43_W, `√${n * n} = ${n}`]; }
+  if (r < .35) { let n; do { n = ri(2, 50); } while (Number.isInteger(Math.sqrt(n))); return [`√${n}`, N43_I, `${n} isn't a square number, so √${n} is a decimal that never ends or repeats`]; }
+  if (r < .45) { const k = pick([2, 3, 4, '', '½']); return [`${k}π`, N43_I, 'π is irrational, and so is any fraction or multiple of it']; }
+  if (r < .6) { const d = pick([3, 4, 5, 7, 8, 9]), n = ri(1, d * 3); if (n % d === 0) return [`{${n}/${d}}`, N43_W, `{${n}/${d}} = ${n / d}`]; return [`{${n}/${d}}`, N43_R, 'a fraction of two whole numbers']; }
+  if (r < .75) { let x; do { x = ri(11, 999) / 100; } while (Number.isInteger(x)); return [nstr(x), N43_R, `${nstr(x)} = ${Math.round(x * 100)}/100`]; }
+  if (r < .85) { const d = pick(['0.3̇', '0.6̇', '0.1̇', '0.4̇5̇', '0.1̇2̇']); return [d, N43_R, 'a repeating decimal can be written as a fraction']; }
+  const n = ri(-20, 40); return [n < 0 ? '−' + -n : String(n), N43_W, n < 0 ? 'a negative whole number (an integer)' : 'a whole number'];
+}
+sk('N43', 'N', 'Kinds of number', 'A rational number can be written as a fraction of two whole numbers: 3/4, 0.25, 0.3̇ and −5 all can. An irrational number can\'t: its decimal never ends or repeats, like √2 or π. √9 is rational, because it is 3.', () => {
+  const r = Math.random();
+  if (r < .6) { const [x, k, why] = n43Num(); return q(`What kind of number is ${x}?`, k, {kind: 'choice', opts: [N43_W, N43_R, N43_I], show: [`${x}: ${why}`]}); }
+  if (r < .8) { for (;;) { const ns = Array.from({length: 4}, n43Num), irr = ns.filter(x => x[1] === N43_I); if (irr.length !== 1 || new Set(ns.map(x => x[0])).size < 4) continue;
+      return q(`Which of these is irrational? ${ns.map(x => x[0]).join(', ')}`, irr[0][0], {kind: 'choice', opts: ns.map(x => x[0]), show: [`${irr[0][0]}: ${irr[0][2]}`]}); } }
+  const [s, t] = pick([['Every whole number is rational', 'True'], ['Every square root is irrational', 'False'], ['0.5 is rational', 'True'], ['π is rational', 'False'], ['A recurring decimal is irrational', 'False'], ['√16 is irrational', 'False'], ['−3 is rational', 'True'], ['A decimal that ends is rational', 'True']]);
+  return q(`True or false? ${s}.`, t, {kind: 'choice', opts: ['True', 'False'], show: [{'Every whole number is rational': '5 = 5/1', 'Every square root is irrational': '√9 = 3, which is rational', '0.5 is rational': '0.5 = 1/2', 'π is rational': 'π\'s decimal never ends or repeats', 'A recurring decimal is irrational': '0.3̇ = 1/3', '√16 is irrational': '√16 = 4', '−3 is rational': '−3 = −3/1', 'A decimal that ends is rational': '0.37 = 37/100'}[s]]});
+}, {pl: false, stretch: true});
+
+sk('NX13', 'N', 'Adding and subtracting in standard form', 'You can\'t just add the front numbers unless the powers are the same. With the same power, add or take away the front numbers and keep the power: 3.2 × 10⁵ + 4.1 × 10⁵ = 7.3 × 10⁵. Otherwise write both as ordinary numbers first. Check the answer is still in standard form.', () => {
+  for (;;) { const r = Math.random(), e = ri(3, 8), a = ri(11, 89) / 10, b = ri(11, 89) / 10;
+    if (r < .35) { if (a + b >= 10) continue; return q(`(${nstr(a)} × 10${sup(e)}) + (${nstr(b)} × 10${sup(e)}) = □ × 10${sup(e)}`, +nstr(a + b), {show: [`Same power: add the front numbers`, `${nstr(a)} + ${nstr(b)} = ${nstr(a + b)}`], }); }
+    if (r < .55) { if (a <= b) continue; return q(`(${nstr(a)} × 10${sup(e)}) − (${nstr(b)} × 10${sup(e)}) = □ × 10${sup(e)}`, +nstr(a - b), {show: [`Same power: take away the front numbers`, `${nstr(a)} − ${nstr(b)} = ${nstr(a - b)}`]}); }
+    if (r < .75) { if (a + b < 10) continue; const s = +nstr((a + b) / 10); return q(`(${nstr(a)} × 10${sup(e)}) + (${nstr(b)} × 10${sup(e)}) = ${nstr(s)} × 10^□`, e + 1, {show: [`${nstr(a)} + ${nstr(b)} = ${nstr(a + b)}, so ${nstr(a + b)} × 10${sup(e)}`, `${nstr(a + b)} is 10 or more: ${nstr(a + b)} = ${nstr(s)} × 10`, `${nstr(s)} × 10${sup(e + 1)}`], notes: {[String(e)]: `${nstr(a + b)} × 10${sup(e)} isn't standard form: the front number must be under 10.`}}); }
+    const p = ri(3, 5), d = ri(1, 2), A = Math.round(a * 10 ** p), B = Math.round(b * 10 ** (p - d)), plus = Math.random() < .6; if (!plus && A <= B) continue;
+    return q(`Work out (${nstr(a)} × 10${sup(p)}) ${plus ? '+' : '−'} (${nstr(b)} × 10${sup(p - d)}). Give your answer as an ordinary number.`, plus ? A + B : A - B, {show: [`${nstr(a)} × 10${sup(p)} = ${A} and ${nstr(b)} × 10${sup(p - d)} = ${B}`, `${A} ${plus ? '+' : '−'} ${B} = ${plus ? A + B : A - B}`], notes: {[String(Math.round((plus ? a + b : a - b) * 10 ** p))]: 'The powers are different. Write both as ordinary numbers first.'}});
+  }
+}, {pl: false, stretch: true, chain: () => [q('3000 + 4000', 7000), q('(3 × 10³) + (4 × 10³) = □ × 10³', 7), q('(3.5 × 10³) + (4.2 × 10³) = □ × 10³', 7.7), q('Work out (3 × 10³) + (4 × 10²). Give your answer as an ordinary number.', 3400)]});
+
+// F29: [amount, the whole, how much each is in a small unit, the unit's name]
+const F29_U = [['minutes', 'hours', 60, 'minutes'], ['cm', 'm', 100, 'cm'], ['g', 'kg', 1000, 'g'], ['p', '£', 100, 'p'], ['days', 'weeks', 7, 'days'], ['months', 'years', 12, 'months'], ['ml', 'litres', 1000, 'ml'], ['seconds', 'minutes', 60, 'seconds']];
+sk('F29', 'F', 'One amount as a fraction of another', 'Write it as a fraction: the part on top, the whole underneath, both in the same units. Then simplify. 45 minutes out of 2 hours is 45/120 = 3/8.', () => {
+  const r = Math.random();
+  for (;;) {
+    if (r < .4) { const W = ri(6, 60), P = ri(1, W - 1), g = gcd(P, W); if (g === 1 && Math.random() < .5) continue; const [thing, of] = pick([['students walk to school', 'a class of'], ['seeds grew', 'a packet of'], ['questions were right', 'a test of'], ['apples were bruised', 'a box of'], ['games were won', 'a season of']]);
+      return q(`In ${of} ${W}, ${P} ${thing}. What fraction is that? Give it in its simplest form.`, `${P / g}/${W / g}`, {form: 'simplest', show: [`${P}/${W}`, g > 1 ? `Divide top and bottom by ${g}: ${P / g}/${W / g}` : 'It is already in its simplest form']}); }
+    if (r < .8) { const [small, big, k, uname] = pick(F29_U), n = ri(1, small === 'p' ? 5 : 4), W = n * k, P = ri(1, W - 1), g = gcd(P, W); if (g < 2 || P % (k / gcd(k, 10)) && Math.random() < .5) continue;
+      const bigTxt = big === '£' ? `£${n}` : `${n} ${n === 1 ? big.replace(/s$/, '') : big}`, smallTxt = small === 'p' ? `${P}p` : `${P} ${small}`;
+      return q(`What fraction of ${bigTxt} is ${smallTxt}? Give it in its simplest form.`, `${P / g}/${W / g}`, {form: 'simplest', show: [`${bigTxt} = ${W} ${uname}`, `${P}/${W} = ${P / g}/${W / g}`], notes: {[`${P}/${n}`]: `Change ${bigTxt} into ${uname} first, so both are in the same units.`}}); }
+    const b = ri(5, 20), gl = ri(5, 20), T = b + gl, g = gcd(gl, T); if (b === gl) continue;
+    return q(`A club has ${b} boys and ${gl} girls. What fraction of the club are girls? Give it in its simplest form.`, `${gl / g}/${T / g}`, {form: 'simplest', show: [`There are ${b} + ${gl} = ${T} in the club`, `${gl}/${T}${g > 1 ? ` = ${gl / g}/${T / g}` : ''}`], notes: {[`${gl / gcd(gl, b)}/${b / gcd(gl, b)}`]: 'That compares girls with boys. The fraction of the club is out of everyone.'}});
+  }
+}, {pl: false});
+
+// Recurring decimals, with a dot over the digit that repeats (combining dot, U+0307)
+const F30_FR = [[1, 3, '0.[3]'], [2, 3, '0.[6]'], [1, 9, '0.[1]'], [4, 9, '0.[4]'], [7, 9, '0.[7]'], [1, 6, '0.1[6]'], [5, 6, '0.8[3]'], [1, 11, '0.[09]'], [3, 11, '0.[27]'], [1, 12, '0.08[3]'], [1, 7, '0.[142857]'], [2, 9, '0.[2]'], [5, 9, '0.[5]'], [8, 9, '0.[8]'], [2, 11, '0.[18]'], [5, 11, '0.[45]'], [7, 11, '0.[63]'], [5, 12, '0.41[6]'], [7, 12, '0.58[3]'], [1, 15, '0.0[6]'], [4, 15, '0.2[6]']];
+const f30Plain = (a, k) => { const r = recParse(a); return (r.w || '0') + '.' + (r.pre + r.rep.repeat(8)).slice(0, k); };
+sk('F30', 'F', 'Recurring decimals', 'A recurring decimal repeats for ever. A dot over one digit shows that it repeats: 1/3 = 0.333… = 0.3\u0307. A bar over a block shows that the block repeats: 3/11 = 0.2727… = 0.2\u03057\u0305. To type one, type the repeating digits once, then tap the recurring key. Ninths give one repeating digit: 4/9 = 0.4\u0307, so 0.4\u0307 = 4/9.', () => {
+  const r = Math.random();
+  if (r < .5) { const typed = r >= .2, [n0, d, a0] = pick(typed ? F30_FR.filter(x => x[1] !== 7) : F30_FR), w = Math.random() < .4 ? ri(1, 9) : 0, n = w ? `${w} {${n0}/${d}}` : `{${n0}/${d}}`, a = w ? w + a0.slice(1) : a0, show = [`${n0} ÷ ${d} = ${f30Plain(a0, 6)}…`, `The repeating part has a ${recParse(a).rep.length === 1 ? 'dot' : 'bar'}: ${recShow(a)}`];
+    if (typed) return q(`Write ${n} as a decimal.`, a, {form: 'rec', show, notes: {[f30Plain(a, 2)]: 'That stops. This decimal goes on for ever: mark the repeating digits.', [f30Plain(a, 3)]: 'That stops. This decimal goes on for ever: mark the repeating digits.'}});
+    const s = recShow(a), other = F30_FR.find(x => x[2] !== a0 && x[1] === d)?.[2] || pick(F30_FR.filter(x => x[2] !== a0))[2], wrong = [...new Set([f30Plain(a, 1), (w + n0 / d).toFixed(2), recShow(w ? w + other.slice(1) : other)])].filter(x => x !== s);
+    return q(`Write ${n} as a decimal.`, s, {kind: 'choice', opts: shuf([s, ...wrong.slice(0, 3)]), show}); }
+  if (r < .7) { const k = ri(1, 8), d = recShow(`0.[${k}]`).slice(2), w = Math.random() < .4 ? ri(1, 9) : 0; if (w) return q(`Write ${w}.${d} as a mixed number.`, `${w} ${k / gcd(k, 9)}/${9 / gcd(k, 9)}`, {form: 'mixed', show: ['One repeating digit: ninths', `0.${d} = ${k}/9, so ${w}.${d} = ${w} ${k / gcd(k, 9)}/${9 / gcd(k, 9)}`]});
+    return q(`Write 0.${d} as a fraction.`, `${k / gcd(k, 9)}/${9 / gcd(k, 9)}`, {form: 'simplest', show: [`One repeating digit: it is ninths`, `0.${d} = ${k}/9${gcd(k, 9) > 1 ? ` = ${k / gcd(k, 9)}/${9 / gcd(k, 9)}` : ''}`], notes: {[`${k}/10`]: `That is 0.${k}, which stops. 0.${d} goes on for ever: it is ${k}/9.`}}); }
+  if (r < .85) { const k = ri(10, 98); if (k % 11 === 0) return q(`Write ${recShow('0.[5]')} as a fraction.`, '5/9', {form: 'simplest', show: [`${recShow('0.[5]')} = 5/9`]}); const g = gcd(k, 99), t = recShow(`0.[${String(k).padStart(2, '0')}]`); return q(`Write ${t} as a fraction.`, `${k / g}/${99 / g}`, {form: 'simplest', stretch: true, show: ['Two repeating digits: it is ninety-ninths', `${t} = ${k}/99${g > 1 ? ` = ${k / g}/${99 / g}` : ''}`], notes: {[`${k}/100`]: 'That is a decimal that stops. Two repeating digits are ninety-ninths.'}}); }
+  const [n, d, s] = pick(F30_FR); return q(`Does {${n}/${d}} give a decimal that stops, or one that recurs?`, 'It recurs', {kind: 'choice', opts: ['It stops', 'It recurs'], show: [`${n}/${d} = ${recShow(s)}`, `${d} has a prime factor other than 2 and 5, so it recurs`]});
+}, {pl: false, chain: () => [q('Write 1/3 as a decimal.', recShow('0.[3]'), {kind: 'choice', opts: ['0.3', recShow('0.[3]'), '0.33']}), q('Write 2/3 as a decimal.', '0.[6]', {form: 'rec'}), q(`Write ${recShow('0.[1]')} as a fraction.`, '1/9', {form: 'simplest'}), q(`Write ${recShow('0.[4]')} as a fraction.`, '4/9', {form: 'simplest'})]});
+
+sk('F31', 'F', 'Percentages over 100% and under 1%', '100% is all of it, so 250% is two and a half times as much: 250% of 40 = 100. 1% is a hundredth, so 0.5% is half of 1%: 0.5% of 600 = 3.', () => {
+  const r = Math.random();
+  if (r < .4) { const p = pick([110, 120, 125, 150, 175, 200, 250, 300, 400, 120, 150]), A = ri(2, 30) * (p % 100 === 0 ? 1 : p % 50 === 0 ? 2 : p % 25 === 0 ? 4 : 10), a = A * p / 100; return q(`Work out ${p}% of ${A}.`, a, {show: [`${p}% = ${nstr(p / 100)}`, `${A} × ${nstr(p / 100)} = ${nstr(a)}`], notes: {[nstr(A * (p - 100) / 100)]: `That is ${p - 100}%. ${p}% is all of it and ${p - 100}% more.`}}); }
+  if (r < .75) { const p = pick([.5, .1, .2, .25, .3, .5, .75]), A = ri(1, 20) * (p === .25 || p === .75 ? 400 : p === .5 ? 200 : 1000), a = +nstr(A * p / 100); return q(`Work out ${nstr(p)}% of ${A}.`, a, {show: [`1% of ${A} = ${nstr(A / 100)}`, `${nstr(p)}% = ${nstr(p)} × ${nstr(A / 100)} = ${nstr(a)}`], notes: {[nstr(A * p / 10)]: `${nstr(p)}% is less than 1%. 1% of ${A} is ${nstr(A / 100)}.`, [nstr(A * p)]: `${nstr(p)}% is ${nstr(p)} hundredths, not ${nstr(p)} times.`}}); }
+  const B = ri(2, 20) * 10, p = pick([120, 125, 150, 200, 250, 300]), A = B * p / 100; if (!Number.isInteger(A)) return q(`Work out 150% of ${B * 2}.`, B * 3, {show: [`150% = 1.5`, `${B * 2} × 1.5 = ${B * 3}`]});
+  return q(`${A} is what percentage of ${B}?`, p, {suf: '%', show: [`${A} ÷ ${B} = ${nstr(p / 100)}`, `${nstr(p / 100)} × 100 = ${p}%`], notes: {[nstr(100 * B / A)]: `That is ${B} as a percentage of ${A}. The amount you start from goes underneath.`}});
+}, {pl: false, chain: () => [q('Work out 100% of 40.', 40), q('Work out 200% of 40.', 80), q('Work out 250% of 40.', 100), q('Work out 0.5% of 600.', 3)]});
+
+sk('F32', 'F', 'Simple and compound interest', 'Simple interest is the same each year: the percentage of the amount you started with. Compound interest is worked out on the new amount each year, so it grows faster: £1000 at 10% is £1100 after a year, then £1210.', () => {
+  const r = Math.random(), P = ri(2, 50) * 100, p = pick([2, 3, 4, 5, 10, 20]), y = ri(2, 6), I = P * p / 100;
+  if (r < .35) return q(`£${P} is saved at ${p}% simple interest a year. How much interest is paid in ${y} years?`, I * y, {pre: '£', show: [`${p}% of £${P} = £${nstr(I)} a year`, `£${nstr(I)} × ${y} = £${nstr(I * y)}`], notes: {[nstr(I)]: `That is one year. It is paid every year for ${y} years.`}});
+  if (r < .5) return q(`£${P} is saved at ${p}% simple interest a year. How much is in the account after ${y} years?`, P + I * y, {pre: '£', show: [`Interest: £${nstr(I)} × ${y} = £${nstr(I * y)}`, `£${P} + £${nstr(I * y)} = £${nstr(P + I * y)}`], notes: {[nstr(I * y)]: `That is only the interest. Add the £${P} you started with.`}});
+  if (r < .8) { const pc = pick([5, 10, 20]), Pc = ri(1, 20) * (pc === 5 ? 400 : 100), a1 = Pc * (1 + pc / 100), a2 = +nstr(a1 * (1 + pc / 100));
+    return q(`£${Pc} is saved at ${pc}% compound interest a year. How much is in the account after 2 years?`, a2, {pre: '£', show: [`Year 1: £${Pc} + ${pc}% = £${nstr(a1)}`, `Year 2: £${nstr(a1)} + ${pc}% = £${nstr(a2)}`], notes: {[nstr(Pc * (1 + 2 * pc / 100))]: 'That is simple interest. Compound interest works out the percentage of the new amount each year.'}}); }
+  const pc = pick([5, 10]), Pc = ri(2, 20) * (pc === 5 ? 400 : 100), c2 = +nstr(Pc * (1 + pc / 100) ** 2), sp2 = pick([pc + 1, pc]), s2 = Pc * (1 + 2 * sp2 / 100), best = c2 > s2 ? 'Compound' : c2 < s2 ? 'Simple' : 'They are the same';
+  return q(`£${Pc} for 2 years: account A pays ${sp2}% simple interest a year, account B pays ${pc}% compound interest a year. Which pays more?`, best === 'Compound' ? 'Account B' : best === 'Simple' ? 'Account A' : 'They pay the same', {kind: 'choice', opts: ['Account A', 'Account B', 'They pay the same'], show: [`A: £${Pc} + 2 × ${sp2}% = £${nstr(s2)}`, `B: £${Pc} → £${nstr(Pc * (1 + pc / 100))} → £${nstr(c2)}`]});
+}, {pl: false, chain: () => [q('10% of £200', 20, {pre: '£'}), q('£200 at 10% simple interest: how much interest in 3 years?', 60, {pre: '£'}), q('£200 at 10% compound interest: how much after 1 year?', 220, {pre: '£'}), q('£200 at 10% compound interest: how much after 2 years?', 242, {pre: '£'})]});
+
+AG_FACT.ext = 'The outside angle of a triangle equals the two inside angles opposite it added together';
+function agExtQ(type, o = {}) {
+  const L = o.L || agLet(), dist = o.dist || [.5, 30], why = agWhy(['ext', 'tri', 'line', 'point'], [['ext']], 'with');
+  for (;;) { const a = type === 'right' ? 90 : o.a ?? ri(30, 80), c = o.c ?? ri(30, 80), b = 180 - a - c; if (b < 25 || [b, c, ...(a === 90 ? [] : [a])].some(v => Math.abs(v - 90) < 6)) { if (o.a) return null; continue; }
+    if (type === 'back') return q(agFind(L), c, {suf: '°', L, fig: agTriFig([a, b, c], [a + '°', '', L], {dist, extB: (a + c) + '°', rot: o.rot}), why, qw: `A triangle has one angle of ${a}°. The side through another corner is carried on, making an outside angle of ${a + c}°. ${L} is the inside angle opposite it that is not ${a}°. ${agFind(L)}`,
+      show: [`The outside angle equals the two opposite inside angles added: ${a}° + ${L} = ${a + c}°.`, `${L} = ${a + c}° − ${a}° = ${c}°.`], notes: b !== c ? {[String(b)]: 'That is the inside angle next to the outside angle. Use the two opposite it.'} : {}});
+    return q(agFind(L), a + c, {suf: '°', L, fig: agTriFig([a, b, c], [a === 90 ? 'R' : a + '°', '', c + '°'], {dist, extB: L, rot: o.rot}), why, qw: `A triangle has angles of ${a}°${a === 90 ? ' (a right angle)' : ''} and ${c}°. The side through the third corner is carried on, making an outside angle ${L}. ${agFind(L)}`,
+      show: [`The outside angle equals the two opposite inside angles added together.`, `${L} = ${a}° + ${c}° = ${a + c}°.`], notes: {[String(b)]: `That is the inside angle at that corner. The outside angle is 180° − ${b}°.`}});
+  }
+}
+sk('AN18', 'GA', 'The outside angle of a triangle', 'Carry one side of a triangle on past a corner and you get an outside angle. It equals the two inside angles opposite it added together, because both it and those two make 180° with the third angle. 50° and 70° inside make 120° outside.',
+  () => agClean(agExtQ)(pick(['find', 'find', 'back', 'right'])),
+  {pl: false, chain: () => { const o = {L: 'x', rot: 0, dist: [0, 0]}; return [agExtQ('find', {...o, a: 50, c: 70}), agExtQ('find', {...o, a: 50, c: 60}), agExtQ('right', {...o, c: 40}), agExtQ('back', {...o, a: 50, c: 60})]; },
+   book: () => { const Q = agClean(agExtQ)(pick(['find', 'back'])); return Math.random() < .25 ? agReasonQ(Q, AG_FACT.ext + '.') : Q; }});
+
+sk('N44', 'N', 'How many ways?', 'Multiply the number of choices at each step. 3 starters and 4 mains make 3 × 4 = 12 meals. To arrange things in order: the first place has every choice, the next one fewer, and so on: 3 letters can go in 3 × 2 × 1 = 6 orders. To check a small one, list them in order.', () => {
+  const r = Math.random();
+  if (r < .5) { const [a, b, c] = pick([['starters', 'mains', 'desserts'], ['T-shirts', 'pairs of shorts', 'caps'], ['breads', 'fillings', 'drinks'], ['colours', 'sizes', 'patterns'], ['routes to town', 'routes from town to the beach', 'ways back']]), x = ri(2, 6), y = ri(2, 6), z = ri(2, 5), three = Math.random() < .4;
+    return q(`There are ${x} ${a} and ${y} ${b}${three ? `, and ${z} ${c}` : ''}. Choosing one of each, how many different ways are there?`, three ? x * y * z : x * y, {show: [three ? `${x} × ${y} × ${z} = ${x * y * z}` : `${x} × ${y} = ${x * y}`], notes: (three ? x + y + z !== x * y * z : x + y !== x * y) ? {[String(three ? x + y + z : x + y)]: 'That adds the choices. Each one goes with every other: multiply.'} : {}}); }
+  if (r < .75) { const n = ri(3, 5), f = [1, 1, 2, 6, 24, 120][n], what = pick([['letters of a word with no letter repeated', 'the letters'], ['friends in a row for a photo', 'them'], ['books on a shelf', 'them'], ['runners finishing a race (no ties)', 'the finishing orders']]);
+    return q(`In how many different orders can ${n} ${what[0]} be arranged?`, f, {show: [Array.from({length: n}, (_, i) => n - i).join(' × ') + ` = ${f}`], notes: {[String(n * n)]: `The first place has ${n} choices, the next ${n - 1}, and so on.`, [String(n)]: `There are more than ${n}: list a few to see.`}}); }
+  const ds = shuf([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, ri(3, 5)), k = ds.length; return q(`How many 2-digit numbers can you make from the digits ${ds.join(', ')}, using each digit at most once in a number?`, k * (k - 1), {show: [`${k} choices for the tens digit, then ${k - 1} for the ones`, `${k} × ${k - 1} = ${k * (k - 1)}`], notes: {[String(k * k)]: 'That lets a digit be used twice, like 33.'}});
+}, {pl: false, stretch: true, chain: () => [q('2 starters and 3 mains: how many different meals?', 6), q('3 starters and 3 mains: how many different meals?', 9), q('3 starters, 3 mains and 2 desserts: how many different meals?', 18), q('In how many orders can 3 books go on a shelf?', 6)]});
+
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5'], words: ['mq-', 'mx-', 'pr-']};
+const WAITING = {levels: ['CS1', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'N42', 'F30'], words: ['mq-', 'mx-', 'pr-']};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -5465,19 +5601,19 @@ const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
 const GROUPS = [
   {id: 'K', name: 'Number facts', short: 'Facts', col: '--k', head: 'Number', seq: true, tracks: [['A', 'Addition facts', famIds('A')], ['S', 'Subtraction facts', famIds('S')], ['X', 'Extending facts', ['X1', 'X2', 'X3', 'X4', 'N3', 'X5', 'N4', 'X6', 'N5']], ['M', 'Multiplication facts', famIds('M')], ['D', 'Division facts', [...famIds('D'), 'KX']]]},
   {id: 'N', name: 'Number skills', short: 'Skills', col: '--n', head: 'Number', tracks: [
-    ['NM', 'Mental methods', ['N22', 'N21', 'N38', 'N12', 'N39', 'N40']],
-    ['NP', 'Place value, rounding and estimating', ['N33', 'N34', 'N11', 'N16', 'N17', 'N35', 'N41', 'NE', 'N32'], {mixBook: 2}],
+    ['NM', 'Mental methods', ['N22', 'N21', 'N38', 'N12', 'N39', 'N40', 'N44']],
+    ['NP', 'Place value, rounding and estimating', ['N33', 'N34', 'N11', 'N42', 'N16', 'N17', 'N35', 'N41', 'NE', 'N32'], {mixBook: 2}],
     ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WD4', 'WM3', 'WM4', 'WD2', 'WD3', 'WD5']],
     ['NN', 'Negative numbers and order of operations', ['N28', 'N36', 'N13', 'N37', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
-    ['NX', 'Powers, roots, factors and primes', ['N18', 'NX6', 'NX7', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX8', 'NX2', 'NX3', 'NX12', 'NX4', 'NX9', 'NX10', 'NX11'], {mixBook: 2}],
+    ['NX', 'Powers, roots, factors and primes', ['N18', 'NX6', 'NX7', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'N43', 'NX1', 'NX8', 'NX2', 'NX3', 'NX12', 'NX4', 'NX9', 'NX10', 'NX11', 'NX13'], {mixBook: 2}],
     ['NR', 'Surds', ['SR1', 'SR2', 'SR3', 'SR4', 'SR5'], {mixBook: 2}],
     ['NT', 'Time', ['TM1', 'TM2', 'TM3', 'TM4', 'TM5', 'TM6'], {mixBook: 2}],
     ['NC', 'Calculator skills', ['CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
-    ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F10', 'F11', 'F12', 'F22', 'F13', 'F14', 'F23', 'F26'], {mixBook: 2}],
+    ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F29', 'F10', 'F11', 'F12', 'F22', 'F13', 'F14', 'F23', 'F26'], {mixBook: 2}],
     ['FD', 'Decimals', ['F5', 'F15', 'F16', 'F24'], {mixBook: 2}],
-    ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F28', 'F9']],
-    ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F18', 'F25', 'F19', 'F20', 'F27'], {mixBook: 2}],
+    ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F28', 'F9', 'F30']],
+    ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F31', 'F18', 'F25', 'F19', 'F20', 'F27', 'F32'], {mixBook: 2}],
     ['FM', 'Money', ['MO1', 'MO2', 'MO3', 'MO4', 'MO5', 'MO6'], {mixBook: 2}]]},
   {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', head: 'Topics', tracks: [
     ['RA', 'Ratio', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11'], {mixBook: 2}],
@@ -5496,7 +5632,7 @@ const GROUPS = [
    // the teaching order across the three areas (Matt, 15 Dec 2026): it picks the suggested area, nothing else (pathTrack)
    path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'BR8', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
-    ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
+    ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', draft: true, tracks: [      // a draft until Matt has looked (D9, 24 Dec 2026)
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
     ['SP', 'Probability', ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], {mixBook: 2}]]},
@@ -5947,6 +6083,7 @@ function ansView(v) {
   if (V.ask?.q.kind === 'pair' && V.ask.q.seq2) { const [a, b] = v.split(','), two = pairBox(v) === 1; return `<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The next term">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The term after it">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair' && V.ask.q.lab) { const [a, b] = v.split(','), two = pairBox(v) === 1, L = V.ask.q.lab; return `<i>${L[0]}</i> = <span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The ${L[0]} box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <i>${L[1]}</i> = <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The ${L[1]} box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
+  if (V.ask?.q.form === 'rec') return esc(recShow(v)) + caret;
   if (v.includes(':')) return esc(ratioTxt(v)) + caret;
   const part = (x, on) => (x ? esc(x) : (on ? '' : box)) + (on ? caret : '');
   const m = v.match(/^(-?\d+) (\d*)(?:\/(\d*))?$/) || v.match(/^()(-?\d*)\/(\d*)$/);
@@ -5970,6 +6107,12 @@ function padKey(c) {
   if (V.ask?.q.none) { if (c === 'none') { V.ask.cur = null; return setAns('none'); } if (v === 'none') { if (c === '⌫') return setAns(''); v = ''; $('#ans').value = ''; V.ask.cur = null; } }
   if (V.ask && V.ask.q.ex) return algKey(c, v);
   if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
+  if (V.ask?.q.form === 'rec') {      // recurring decimals: the key marks the last digit, then one more each press
+    const m = v.match(/^(.*\.)(\d*)\[(\d+)\]$/);
+    if (c === '⌫') return setAns(m ? m[1] + m[2] + m[3] : v.slice(0, -1));
+    if (c === 'rec') { if (m) return setAns(m[2] ? m[1] + m[2].slice(0, -1) + '[' + m[2].slice(-1) + m[3] + ']' : m[1] + m[3]); const t = v.match(/^(-?\d*\.)(\d*)(\d)$/); if (!t) return hintAns('Type the decimal first, with its point and the repeating digits once, then tap the recurring key.'); return setAns(t[1] + t[2] + '[' + t[3] + ']'); }
+    if (m) return hintAns('The repeating digits come last. Tap ⌫ to take the mark off first.');
+  }
   if (c === '⌫') return setAns(v.slice(0, -1));
   if (V.ask?.q.kind === 'ineq') return setAns(v + (c === '−' ? '-' : c));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
@@ -6013,7 +6156,7 @@ function askHTML() {
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      ${Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'why') {
@@ -6096,7 +6239,7 @@ function algKey(c, v) {
 }
 const iqPadKeys = Q => { const v = Q.list ? null : iqParse(Q.a).v; return [['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '−', 'Minus'], ['1', '1'], ['2', '2'], ['3', '3'], v ? [v, `<i>${v}</i>`, 'Letter ' + v] : [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma'],
   ['0', '0'], ['.', '.', 'Decimal point'], ...(v ? [['<', '&lt;', 'Less than'], ['>', '&gt;', 'More than'], ['≤', '≤', 'Less than or equal to'], ['≥', '≥', 'More than or equal to']] : [])]; };
-const padKeys = Q => Q.kind === 'ineq' ? iqPadKeys(Q) : isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
+const padKeys = Q => Q.kind === 'ineq' ? iqPadKeys(Q) : isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'rec' ? PADKEYS.filter(x => x[0] !== 'frac' && x[0] !== 'mixed').map(x => x[0] === '%' ? ['rec', '<b>x\u0305</b>', 'Recurring: mark the repeating digits'] : x) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
