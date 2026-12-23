@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
 <title>Compounding Money</title>
 <style>
 :root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
@@ -23,6 +24,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.big{font-size:19px;padding:12px 22px}.btn.ghost{background:transparent}.btn.sm{min-height:44px;padding:5px 12px;font-size:15px}
 .btn:disabled{opacity:.45;cursor:default}
+.olink{color:var(--accent);font-weight:600}
 .homelink{display:inline-block;margin:4px 12px 2px 0;color:var(--muted);font-size:14px;text-decoration:none}.homelink:hover{text-decoration:underline}
 .top{display:flex;align-items:center;gap:10px;margin:0 -16px 4px;padding:8px 16px;position:sticky;top:0;z-index:10;background:var(--bg)}
 .top .ttl{font-size:18px}
@@ -86,7 +88,13 @@ details summary{cursor:pointer}
    Today's ten years: the same market, events and car for everyone today (seeded from the date).
    Beat it: end ahead of the bank (all savings in the bank) and pass every check (right on the first or second try).
    Later (planned, not built): Nest Egg (to retirement), harder modes (FG-25), investor runs (FG-26), life runs (FG-27).
-   Records go in the Maths Games record (mathsGames.v1 → log) so My record and 📋 My games record show them. */
+   Records go in the Maths Games record (mathsGames.v1 → log) so My record and 📋 My games record show them.
+   Where it lives (Matt, 24 Dec 2026): Teacher tools > Games to try out (teacher-tools/try-out/money/), for Mr Sawyer to try
+   before it joins the games list. Saved data belongs to the site, not the folder, so moving it to games/money/ later keeps
+   everyone's progress. When it moves: add the shared extension log block, so the outside links (marked data-away) ask
+   "What did you do?" when the student comes back, and give it a card on the games list.
+   Outside links: Build Your Stax once Ten years is beaten (both goes); Jones in the Fast Lane once the student ticks that
+   they've finished a game of Build Your Stax (Matt, 24 Dec 2026: it pops up later, not straight away). */
 
 // ---------- tuning: every number to try out and change is here (Matt, 15 Dec 2026: expect to iterate) ----------
 const C = {
@@ -199,7 +207,7 @@ const save$ = (M, y) => Math.round(M.pay[y] * C.saveRate / 100);
 /* mathsMoney.v1 = {v: 1, go: goes beaten (0, 1 the first ten years, 2 the car too), seen: {bank, co, fund, car: true once
    its card and check are done}, off: [pack ids the student switched off], pp: {lv: 1-4 the lowest level not yet passed
    (5 = all passed), seen: {family: times}}, cur: the ten years in progress or finished last (one at a time), today: {date: run}
-   (kept two weeks), best: {kind: wealth}, played: {kind: runs finished}}.
+   (kept two weeks), best: {kind: wealth}, played: {kind: runs finished}, stax: true once the student ticks they've finished Build Your Stax}.
    A run: {kind, seed, d, y: year 1-10 (11 = finished), st: step within the year, P: pots {bank, fund, c: [3], car, loan},
    gb, gm: the bank and the market average (every dollar saved in the bank, or in the fund, from year 1), loan: {kind, bal, pay, left},
    split: {bank, c0, c1, c2, fund} chips of 10%, hist: [{you, gb, gm}] from year 0, chk: {n, ok, miss}, cur: the open check or
@@ -208,7 +216,15 @@ const KEY = 'mathsMoney.v1', GKEY = 'mathsGames.v1';
 const fresh = () => ({v: 1, go: 0, seen: {}, off: [], pp: {lv: 1, seen: {}}, cur: null, today: {}, best: {}, played: {}});
 let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 let storageOK = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } }
+// Every save is numbered (sv). If another copy of this page (one the browser kept, or another tab) has saved since this copy
+// last did, this copy takes up that newer data instead of writing its old copy over it.
+let svSeen = S.sv || 0;
+function save() {
+  try { const cur = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if ((cur.sv || 0) > svSeen) { S = Object.assign(fresh(), cur); svSeen = cur.sv; return; }
+    S.sv = svSeen = svSeen + 1; localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (e) { storageOK = false; }
+}
 let P = null; try { P = JSON.parse(localStorage.getItem('mathsPractice.v1') || 'null'); } catch (e) { P = null; }
 const lvDone = id => { const r = P?.skills?.[id]; return !!(r && !r.support && (r.st === 'secure' || r.as)); };
 // The games record: read it fresh and add to it, so the Games page's own saved data is never overwritten.
@@ -464,14 +480,14 @@ function menuHTML() {
   const pk = PACKS.map(p => { const o = packOpen(p), on = o && (p.id === 'pct' || !S.off.includes(p.id));
     return `<button class="pk${on ? ' on' : ''}" data-act="pack" data-p="${p.id}" ${!o || p.id === 'pct' ? 'disabled' : ''} aria-pressed="${on}">${on ? '✓ ' : o ? '' : '🔒 '}${p.nm}</button>`; }).join('');
   const ask = V.ask ? `<div class="card new"><b>Start a new ${esc(KINDS[V.ask].nm.toLowerCase())}?</b><p class="small">Your ten years in progress (year ${cur.y}) will end and go in your record as stopped early.</p><div class="row"><button class="btn pri" data-act="ownyes" data-k="${V.ask}">Start again</button><button class="btn" data-act="ownno">Keep playing it</button></div></div>` : '';
-  return `<div class="row" style="gap:0"><a class="homelink" href="../">← Maths Games</a><a class="homelink" href="../../">Mr Sawyer's Maths</a></div>
+  return `<div class="row" style="gap:0"><a class="homelink" href="../">← Games to try out</a><a class="homelink" href="../../">Teacher tools</a></div>
   <h1>💰 Compounding Money</h1>
   <p class="muted">Ten years of saving and investing. Each year you earn, save and choose where your savings go. Calculator allowed: real money isn't neat.</p>
   ${ask}
   <div class="card"><div class="row"><div style="flex:1;min-width:200px"><b style="font-size:19px">📅 Today's ten years</b><br><span class="small">${tdLine}</span></div>
     ${td && td.fin ? `<button class="btn" data-act="today">See it</button>` : `<button class="btn pri" data-act="today">${td ? 'Carry on' : 'Play'}</button>`}</div></div>
   <div class="card ladder"><b style="font-size:19px">Your ten years</b>${['first', 'car'].map((k, i) => rung(k, i + 1)).join('')}
-    ${S.go >= 2 ? `<div class="rung"><div><b>Ten years beaten ✓</b><br><span class="small muted">Next: <b>Nest Egg</b>, saving and investing to retirement (coming later). Want more now? Build Your Stax is on the Games page: 20 years of investing in 20 minutes.</span></div></div>` : ''}
+    ${S.go >= 2 ? `<div class="rung"><div><b>Ten years beaten ✓</b><br><span class="small muted">Next: <b>Nest Egg</b>, saving and investing to retirement (coming later).</span>${outsideHTML()}</div></div>` : ''}
     ${cur && cur.fin ? `<p class="small muted" style="margin:6px 0 0">Last go: ${esc(K(cur).nm)}, ${money(wealth(cur))} (bank ${money(gbW(cur))}) ${cur.beat ? '✓' : ''} <button class="btn sm ghost" data-act="cont">See it</button></p>` : ''}</div>
   <div class="card"><b>Pay-day questions</b><p class="small muted" style="margin:2px 0 0">Types open when you've done them in Maths Practice, or as you beat the ten years. Haven't learned one yet? Tap it to switch it off.</p><div class="packs">${pk}</div></div>
   <div class="card"><b>Pause and predict</b><p class="small" style="margin:2px 0 0">${ppLv() >= 5 ? 'All four levels passed ✓. The hardest ones still come up.' : `Level ${ppLv()} of 4: <b>${PP_LEVELS[ppLv() - 1]}</b>. Get one right and you move up; easier ones don't come back.`}</p></div>
@@ -483,6 +499,12 @@ function menuHTML() {
     <li>Your game saves after every step. Leave whenever you like and carry on later.</li></ul>
     <p class="small muted">The companies and numbers are made up. The patterns aren't: over long periods most single companies do worse than the whole market, and a few do far better. It's a game, not financial advice.</p></details>
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}`;
+}
+// Outside links once Ten years is beaten (S.go 2). Jones in the Fast Lane waits until Build Your Stax is ticked as finished.
+function outsideHTML() {
+  return `<div class="outside"><p class="small" style="margin:8px 0 4px">Want more? <a class="olink" href="https://buildyourstax.com/" target="_blank" rel="noopener" data-away="stax">Build Your Stax ↗</a>: 20 years of investing in 20 minutes, on another site.</p>
+    <button class="btn sm${S.stax ? '' : ' pri'}" data-act="stax" aria-pressed="${!!S.stax}">${S.stax ? '✓ I\'ve finished a game of Build Your Stax' : 'Tick when you\'ve finished a game of Build Your Stax'}</button>
+    ${S.stax ? `<p class="small" style="margin:8px 0 0">Next: <a class="olink" href="https://jonesinthefastlane.com/" target="_blank" rel="noopener" data-away="jones">Jones in the Fast Lane ↗</a>: an old computer game (1990) about a whole life. Choose your goals for money, happiness, education and career, then work, study and spend to reach them. On another site.</p>` : ''}</div>`;
 }
 function potsTable(R, withChips) {
   const keys = potKeys(R), S0 = netSave(R);
@@ -566,14 +588,14 @@ function yearHTML(R) {
 function doneHTML(R) {
   const w = wealth(R), b = gbW(R), m = gmW(R), ahead = w > b;
   const tag = R.beat ? '✓ You beat the ten years!' : ahead ? `Ahead of the bank, but ${R.chk.miss} question${R.chk.miss === 1 ? '' : 's'} missed.` : 'Behind the bank this time.';
-  const next = R.beat && R.kind === 'first' ? `<p><b>Next: Ten years with a car</b> is open. Everything is open from year 1, and you'll buy a car in year 5.</p>` : R.beat && R.kind === 'car' ? `<p><b>Ten years beaten.</b> Next comes Nest Egg (to retirement), later. Build Your Stax is on the Games page if you want more now.</p>` : '';
+  const next = R.beat && R.kind === 'first' ? `<p><b>Next: Ten years with a car</b> is open. Everything is open from year 1, and you'll buy a car in year 5.</p>` : R.beat && R.kind === 'car' ? `<p><b>Ten years beaten.</b> Next comes Nest Egg (to retirement), later.</p>${outsideHTML()}` : '';
   const lesson = m > b ? `The market average beat the bank by ${money(m - b)}. Your choices ${w >= m ? 'beat the market average too: well done, and some of that is luck' : `came in ${money(m - w)} behind the market average`}.` : `The bank beat the market average this time: a rough ten years. Over longer times, the market usually wins.`;
   return topBar(R.kind === 'today' ? "Today's ten years" : esc(K(R).nm)) + `<div class="card"><p class="verdict">${tag}</p>
     <table class="pots"><tr><td><b>You</b></td><td class="r money"><b>${money(w)}</b></td></tr><tr><td>🏦 Bank line (everything in the bank)</td><td class="r money">${money(b)}</td></tr><tr><td>📊 Market average (everything in the index fund)</td><td class="r money">${money(m)}</td></tr><tr><td>Questions right</td><td class="r">${R.chk.ok} of ${R.chk.n}</td></tr></table>
     <p class="small">${lesson}</p>${next}</div>
     <div class="card">${chartSVG(R)}</div>
     <div class="card"><b>Share your result</b><div class="share"><code id="gline">${esc(resultLine(R))}</code><button class="btn sm${V.copied ? '' : ' pri'}" data-act="copy">${V.copied ? 'Copied ✓' : 'Copy'}</button></div></div>
-    <div class="row">${R.kind !== 'today' ? `<button class="btn pri" data-act="own" data-k="${R.beat && R.kind === 'first' ? 'car' : R.kind}">${R.beat && R.kind === 'first' ? 'Ten years with a car ›' : 'Play again'}</button>` : ''}<button class="btn" data-act="menu">Menu</button><a class="btn ghost" href="../">Maths Games</a></div>`;
+    <div class="row">${R.kind !== 'today' ? `<button class="btn pri" data-act="own" data-k="${R.beat && R.kind === 'first' ? 'car' : R.kind}">${R.beat && R.kind === 'first' ? 'Ten years with a car ›' : 'Play again'}</button>` : ''}<button class="btn" data-act="menu">Menu</button><a class="btn ghost" href="../">Games to try out</a></div>`;
 }
 function render() {
   $('#app').innerHTML = V.view === 'run' ? runHTML() : menuHTML();
@@ -600,6 +622,7 @@ function act(a, el) {
     case 'own': { const k = el.dataset.k; if (S.cur && !S.cur.fin && S.cur.y > 1) { V = {view: 'menu', ask: k}; render(); window.scrollTo(0, 0); return; } startOwn(k); window.scrollTo(0, 0); return; }
     case 'ownyes': startOwn(el.dataset.k); window.scrollTo(0, 0); return;
     case 'ownno': V = {view: 'menu'}; render(); return;
+    case 'stax': S.stax = !S.stax; save(); render(); return;
     case 'pack': { const id = el.dataset.p; S.off = S.off.includes(id) ? S.off.filter(x => x !== id) : S.off.concat(id); save(); render(); return; }
     case 'check': { const v = $('#ansIn')?.value ?? ''; R.cur.draft = ''; answer(R, v); if (!R.cur.done) R.cur.draft = v; save(); render(); return; }
     case 'next': { if (stepNow(R).startsWith('new:')) S.seen[stepNow(R).slice(4)] = true; R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return; }
@@ -622,7 +645,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 document.addEventListener('input', e => { if (e.target && e.target.id === 'ansIn') { const R = runOf(V.which); if (R && R.cur) R.cur.draft = e.target.value; } });
 addEventListener('popstate', () => { if (V.view !== 'menu') { V = {view: 'menu'}; render(); } });
 // Coming back to a page the browser kept: read the saved data again, in case another page changed it.
-addEventListener('pageshow', ev => { if (ev.persisted) { try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {} render(); } });
+addEventListener('pageshow', ev => { if (ev.persisted) { try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); svSeen = S.sv || 0; } catch (e) {} render(); } });
 addEventListener('pagehide', () => save());
 // A reload part-way through a ten years keeps the browser's extra history entry: forget it, so the menu doesn't step Back off the page.
 try { if (history.state && history.state.mm) history.replaceState(null, ''); } catch (e) {}
