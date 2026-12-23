@@ -4518,6 +4518,11 @@ sk('FO4', 'LF', 'Changing the subject', 'To get a letter on its own, use the sam
   {chain: () => [['_y_ = _x_ + 4', 'y-4'], ['_y_ = 4_x_', 'y/4'], ['_y_ = 4_x_ + 4', '{y-4}/{4}', 'y/4-1'], ['_y_ = 4_x_ − 4', '{y+4}/{4}', 'y/4+1']].map(([g, ...r]) => foQ(g, 'x', r)),
    book: () => fo4(pick(['one', 'two', 'two', 'letters']))});
 
+/* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
+   that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
+   nothing else changes. */
+const WAITING = {levels: ['MO5', 'MO6', 'CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5'], words: ['mq-', 'mx-', 'pr-']};
+const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
 /* The home screen shows one card per GROUP. Each group holds one or more TRACKS (areas), and each track is an ordered list of levels.
@@ -4557,6 +4562,10 @@ const GROUPS = [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['WT1', 'WT2', 'WT3', 'WT4', 'WT5']]]},
 ];
+if (!DRAFT_ON) {
+  for (let i = SK.length - 1; i >= 0; i--) if (isWaiting(SK[i].id)) { delete BY[SK[i].id]; SK.splice(i, 1); }
+  GROUPS.forEach(g => { g.tracks = g.tracks.map(([t, name, ids, o]) => [t, name, ids.filter(id => !isWaiting(id)), o]).filter(x => x[2].length); });
+}
 // A group marked draft is built but not on the home screen yet, unless the address has ?draft (for testing a section before it is finished).
 const SHOW_DRAFT = DRAFT_ON;
 const shownGroups = () => GROUPS.filter(g => !g.draft || SHOW_DRAFT);
@@ -4728,6 +4737,7 @@ const WBANK = (() => {
   let b = null;
   try { b = typeof window.MP_WORDS === 'function' ? window.MP_WORDS({ri, pick, shuf, gcd, nstr, F, fs, sup, NAMES, nm, two, mon, cur2: () => pick(['£', '$']), W, P: (stem, parts, o = {}) => ({stem, parts, ...o})}) : null; } catch (e) { console.error('wordbank.js could not be read: ' + e.message); }
   if (!b) b = Object.keys(WP).flatMap(l => WP[l].map((t, i) => ({id: `w${l}-${i + 1}`, ref: [+l, i], type: WT_OF_WP[l][i], needs: [], areas: t[2], style: 'plain', skel: t[0]})));
+  if (!DRAFT_ON) b = b.filter(e => !e.needs.some(isWaiting) && !WAITING.words.some(w => e.id.startsWith(w)));
   return b.map(e => ({...e, gen: e.gen || (e.ref && WP[e.ref[0]]?.[e.ref[1]]?.[1]), needs: e.needs.filter(id => BY[id]), areas: [...new Set(e.areas.map(a => a === 'NO' ? 'NN' : a))].filter(a => STR[a])}))      // NO: order of operations, inside NN until it is its own area (ID-3)
     .filter(e => e.gen && e.areas.length && e.type >= 1 && e.type <= 5);
 })();
