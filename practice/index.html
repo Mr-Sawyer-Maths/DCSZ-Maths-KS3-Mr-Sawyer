@@ -574,12 +574,12 @@ function check(Q, inp) {
   return r;
 }
 function checkBase(Q, inp) {
+  // The extra key (Q.none, label Q.noneLab): "Not in it" (Algebra build 5), "Nothing cancels" and "Doesn't factorise" (build 6)
+  if (Q.none && (inp === 'none' || Q.a === 'none')) return inp === Q.a ? {ok: true} : {ok: false, note: inp === 'none' ? Q.noneNote || '' : Q.inNote || ''};
   if (Q.ex) return checkExpr(Q, inp);
   if (Q.kind === 'pair') return checkPair(Q, inp);
   if (Q.kind === 'plot') return checkPlot(Q, inp);
   if (Q.kind === 'pat') return checkPat(Q, inp);
-  // "Is it in the sequence, and which term?" (Q.none, Algebra build 5): the answer is a term number or 'none' (the Not in it key)
-  if (Q.none && (inp === 'none' || Q.a === 'none')) return inp === Q.a ? {ok: true} : {ok: false, note: inp === 'none' ? Q.noneNote || '' : Q.inNote || ''};
   if (Q.form === 'surd') return checkSurd(Q, inp);      // surds typed with the √ key (SEC-12 build 2)
   if (Q.form === 'time') return checkTime(Q, inp);      // 24-hour times typed with the : key (SEC-14 build 3, Time)
   if (isRatio(Q.a)) return checkRatio(Q, inp);
@@ -601,11 +601,11 @@ function checkBase(Q, inp) {
 }
 function ansHTML(Q) {
   let s;
+  if (Q.none && Q.a === 'none') return Q.noneLab || 'Not in it';
   if (Q.ex) return preHTML(Q.pre) + exAnsHTML(Q);
   if (Q.kind === 'pair' && Q.lab) { const [x, y] = grPair(Q.a); return `<i>${Q.lab[0]}</i> = ${grNum(x)}, <i>${Q.lab[1]}</i> = ${grNum(y)}`; }
   if (Q.kind === 'pair' && Q.seq2) { const [x, y] = grPair(Q.a); return `${grNum(x)}, ${grNum(y)}`; }
   if (Q.kind === 'pat') return `<span class="patans">${patSVG(patParse(Q.a), {u: 16, aria: 'The pattern'})}</span>`;
-  if (Q.none && Q.a === 'none') return 'Not in it';
   if (Q.kind === 'pair') { const [x, y] = grPair(Q.a); return Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`; }
   if (Q.kind === 'plot' && Q.aTxt) return fmt(Q.aTxt);
   if (Q.kind === 'plot') return grPts(Q.a).map(([x, y]) => Q.xy !== false ? xym(`[[${x},${y}]]`) : `(${grNum(x)}, ${grNum(y)})`).join(', ');
@@ -748,11 +748,30 @@ function exNeed(P, need, A) {
   if (need === 'collect' && !collected) return 'The value is right, but the like terms aren\'t all collected. The question asks you to collect them.';
   if (need === 'power' && !(ms.every(m => !m.grp && !m.rep && !m.npow && m.nums.length <= 1 && m.dnums.length <= 1) && new Set(sigs).size === sigs.length))
     return 'The value is right, but it isn\'t in power form. Multiply the numbers, then write each letter once with its power.';
+  if (need === 'expand' && !collected) return ms.some(m => m.grp) ? 'The value is right, but there is still a bracket. Expand (multiply out) every bracket.' : 'The value is right, but it isn\'t finished: collect the like terms.';
+  // one fraction with a sum on top, in any order: (5x − 3)/6 or (−3 + 5x)/6
+  if (need === 'onefrac') {
+    const t = P.sum[0], g = P.sum.length === 1 && t.den && t.num.length === 1 && t.num[0].k === 'g' ? t.num[0] : null;
+    if (!g) return exNeed(P, 'simplify', {sum: [0, 0, 0]});
+    const top = g.sum.map(exMono), d = t.den.length === 1 && t.den[0].k === 'n' ? t.den[0].v : 0;
+    if (exNeed({sum: g.sum}, 'collect') || !d || top.some(m => m.dnums.length || !Number.isInteger(m.c)) || gcd(d, top.reduce((a, m) => gcd(a, Math.abs(m.c)), 0)) > 1) return 'The value is right, but it isn\'t fully simplified.';
+  }
   if (need === 'simplify') {
     const low = ms.every(m => m.dnums.length <= 1 && !(m.nums.length === 1 && m.dnums.length === 1 && Number.isInteger(m.nums[0]) && Number.isInteger(m.dnums[0]) && gcd(m.nums[0], m.dnums[0]) > 1) && !m.dnums.includes(1));
     if (!collected || !low || P.sum.length > A.sum.length) return 'The value is right, but it isn\'t fully simplified.';
   }
   return '';
+}
+/* Build 6 (Brackets): is it factorised all the way? One term, whole numbers and letters outside one bracket, and nothing left in the
+   bracket that goes into every part of it. Returns '' or what is still to do. */
+function exFactored(P) {
+  const t = P.sum[0], gs = t ? t.num.filter(f => f.k === 'g') : [];
+  if (P.sum.length !== 1 || t.den || !gs.length) return 'The value is right. Now write it factorised: what goes outside, then a bracket.';
+  if (gs.length !== 1 || gs[0].pow != null || t.num.some(f => f.k === 'n' && !Number.isInteger(f.v))) return 'The value is right. Write one whole-number term, then one bracket.';
+  const ms = gs[0].sum.map(exMono);
+  if (ms.some(m => m.grp || m.rep || m.npow || m.nums.length > 1 || m.dnums.length || !Number.isInteger(m.c)) || new Set(ms.map(m => m.sig)).size !== ms.length) return 'The value is right. Now tidy up inside the bracket.';
+  const g = ms.reduce((a, m) => gcd(a, Math.abs(m.c)), 0), common = Object.keys(ms[0].pw).some(v => ms.every(m => m.pw[v] > 0));
+  return g > 1 || common ? 'Right so far, but not all the way: something in the bracket still goes into every term.' : '';
 }
 // The usual way of writing a term, as a key: '+12ab', '-x^2', '+5x/6'; anything with brackets is kept as typed.
 function exKey(t) {
@@ -779,6 +798,10 @@ function checkExpr(Q, inp) {
   if (P.eq) return {ok: false};
   if (!exSame(P.sum, forms[0].sum)) return {ok: false};
   if (forms.some(F => exStd(P, F))) return {ok: true};
+  if (Q.need === 'factor') {                 // build 6: a second try while learning (once), a miss on the harder level (Q.strict)
+    const why = exFactored(P); if (!why) return {ok: true, style: 'usual'};
+    return Q.strict ? {ok: false, note: why} : {retry: why, col: true};
+  }
   const miss = exNeed(P, Q.need, forms[0]); if (miss) return {ok: false, note: miss};
   return {ok: true, style: 'usual'};
 }
@@ -4137,6 +4160,12 @@ function lgbFrac(type) {
   }
   if (type === 'add') { let c1, a, c2, b; do { c1 = ri(1, 3); a = pick([2, 3, 4, 5, 6]); c2 = ri(1, 3); b = pick([2, 3, 4, 5, 6]); } while (a === b || gcd(c1, a) > 1 || gcd(c2, b) > 1); return lgbAdd(c1, a, c2, b, Math.random() < .5 ? 1 : -1); }
   const v = 'x', X = lgI(v);
+  if (type === 'div') {                       // build 6: dividing, flip the second and multiply
+    const a = pick([2, 3, 4, 5]), m = a * pick([2, 3]), c = pick([1, 2, 3]);
+    if (Math.random() < .5) return lgbQ(`Simplify {${X}/${a}} ÷ {${lgbT(c, [[v, 1]])}/${m}}`, lgbFrA(m, a * c, []), {need: 'simplify', show: [`Flip the second and multiply: {${X}/${a}} × {${m}/${lgbT(c, [[v, 1]])}}, then cancel.`]});
+    let n; do { n = ri(2, 5); } while (gcd(n, m) > 1);
+    return lgbQ(`Simplify {${X}/${a}} ÷ {${n}/${m}}`, lgbFrA(m, a * n, [[v, 1]]), {need: 'simplify', show: [`Flip the second and multiply: {${X}/${a}} × {${m}/${n}}, then cancel.`]});
+  }
   if (Math.random() < .6) {
     let p, qq, r, s, w; do { qq = ri(2, 5); s = ri(2, 5); w = ri(1, 6); p = pick([1, 2, 3, 4, 5, 6].filter(x => w * qq * s % x === 0)); r = w * qq * s / p; } while (r > 12 || gcd(p, qq) > 1 || gcd(r, s) > 1);
     return lgbQ(`Simplify {${lgbT(p, [[v, 1]])}/${qq}} × {${r}/${lgbT(s, [[v, 1]])}}`, String(w), {need: 'simplify', show: [`Tops: ${lgbT(p, [[v, 1]])} × ${r} = ${lgbT(p * r, [[v, 1]])}. Bottoms: ${qq} × ${lgbT(s, [[v, 1]])} = ${lgbT(qq * s, [[v, 1]])}.`, `{${lgbT(p * r, [[v, 1]])}/${lgbT(qq * s, [[v, 1]])}} = ${w}`]});
@@ -4151,8 +4180,8 @@ function lgbAdd(c1, a, c2, b, sg) {
   return lgbQ(`Simplify ${lgbFrT(c1, a, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2, b, ls)}`, ans, {need: 'simplify', show: [`The common denominator is ${L}: ${lgbFrT(c1 * L / a, L, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2 * L / b, L, ls)} = ${lgbFrT(n, L, ls)}${gcd(Math.abs(n), L) > 1 ? ' = ' + exAnsT(ans) : ''}`]});
 }
 const exAnsT = a => { const m = String(a).match(/^(-?)(\d*)([a-z])\/(\d+)$/); return m ? `${m[1] ? '−' : ''}{${m[2]}${lgI(m[3])}/${m[4]}}` : String(a).replace(/-/g, '−').replace(/([a-z])/g, '_$1_').replace(/\^(\d+)/g, (_, d) => sup(+d)); };
-sk('AL7', 'LN', 'Simple algebraic fractions', 'Simplify like a number fraction: 6_x_² over 3_x_ is 2_x_. To add or take away, use a common denominator: _x_/2 + _x_/3 = 3_x_/6 + 2_x_/6 = 5_x_/6. To multiply, multiply the tops and the bottoms, then simplify.',
-  () => { const r = Math.random(); return lgbFrac(r < .4 ? 'simp' : r < .8 ? 'add' : 'mul'); },
+sk('AL7', 'LN', 'Simple algebraic fractions', 'Simplify like a number fraction: 6_x_² over 3_x_ is 2_x_. To add or take away, use a common denominator: _x_/2 + _x_/3 = 3_x_/6 + 2_x_/6 = 5_x_/6. To multiply, multiply the tops and the bottoms, then simplify. To divide, flip the second fraction and multiply.',
+  () => { const r = Math.random(); return lgbFrac(r < .3 ? 'simp' : r < .65 ? 'add' : r < .82 ? 'mul' : 'div'); },
   {pl: false, chain: () => [lgbAdd(1, 2, 1, 3, 1), lgbAdd(1, 2, 1, 4, 1), lgbAdd(1, 2, 1, 4, -1), lgbAdd(3, 2, 1, 4, -1)]});
 
 // AL8 Powers of terms and mixed index laws (stretch)
@@ -4173,6 +4202,310 @@ function lgbPow(type) {
 sk('AL8', 'LN', 'Powers of terms and mixed index laws', 'Raise every part of the term to the power: (2_x_³)² = 2² × (_x_³)² = 4_x_⁶. A power of a power: multiply the powers. Then use the rules together: multiply the numbers and add the powers, divide the numbers and take away the powers.',
   () => { const r = Math.random(); return lgbPow(r < .45 ? 'one' : r < .7 ? 'two' : 'mix'); },
   {pl: false, stretch: true, chain: () => [lgbQ('Simplify (_x_³)²', 'x^6', {need: 'simplify'}), lgbQ('Simplify (2_x_³)²', '4x^6', {need: 'simplify'}), lgbQ('Simplify (2_x_³)³', '8x^9', {need: 'simplify'}), lgbQ('Simplify (3_x_³)³', '27x^9', {need: 'simplify'})]});
+
+/* ---- Brackets (LB: BR1-BR8) and Formulae (LF: FO0-FO4), Algebra build 6 (23 Dec 2026; outline section 3, "Build 6 detail").
+   Letters vary. Terms are [c, [[letter, power], …]], written with the lgb… helpers above. A multiplication grid is a small table (tbl). ---- */
+const brL = () => pick(['a', 'b', 'd', 'k', 'm', 'n', 'p', 't', 'x', 'x', 'y', 'y']);
+const brK = (c, v, p = 1) => [c, v ? [[v, p]] : []];
+const brMul = ([a, x], [b, y]) => { const pw = {}; [...x, ...y].forEach(([v, p]) => { pw[v] = (pw[v] || 0) + p; }); return [a * b, Object.keys(pw).sort().map(v => [v, pw[v]])]; };
+const brSig = t => t[1].map(([v, p]) => v + p).join('');
+const brCol = ts => { const m = new Map(); ts.forEach(t => { const k = brSig(t); m.set(k, [(m.get(k)?.[0] || 0) + t[0], t[1]]); }); return [...m.values()].filter(t => t[0]); };
+// one part of an expression: [outside term, [terms inside the bracket]]; a part with no bracket is [term]
+const brNb = t => t.replace(/ /g, '\u00a0');          // a sum on the top or bottom of a stacked fraction stays together
+const brOutT = ([c, ls]) => ls.length ? lgbT(c, ls) : c === 1 ? '' : c === -1 ? '−' : lgN(c);
+const brPartsT = ps => ps.map(([o, inn], i) => { const neg = o[0] < 0, a = [Math.abs(o[0]), o[1]]; const body = inn ? `${brOutT(a)}(${brNb(lgbSumT(inn))})` : lgbT(a[0], a[1]); return (i === 0 ? (neg ? '−' : '') : neg ? ' − ' : ' + ') + body; }).join('');
+const brOpen = ps => ps.flatMap(([o, inn]) => inn ? inn.map(t => brMul(o, t)) : [o]);
+function brExpandQ(ps, o = {}) {
+  const open = brOpen(ps), col = brCol(open), a = lgbSumA(col);
+  return lgbQ(`${o.ask || (ps.length > 1 ? 'Expand and simplify' : 'Expand')}${ps.length > 1 ? '\n' : ' '}${brPartsT(ps)}`, a, {need: 'expand', notes: o.notes, show: [`Multiply out: ${lgbSumT(open)}`, ...(col.length < open.length ? [`Collect like terms: ${lgbSumT(col)}`] : [])]});
+}
+const brNotes = (list, right) => { const n = {}; list.forEach(([w, t]) => { const k = lgbSumA(brCol(w)); if (k !== right) n[k] = t; }); return n; };
+
+// BR1 One bracket: starts with the grid, then numbers, letters and negatives outside, then three terms inside
+function br1(type, v = brL()) {
+  const k = ri(2, 6), c = ri(2, 9), V = lgI(v);
+  if (type === 'nums') { const t = pick([10, 20]), u = ri(3, 6), n = ri(2, 5); return q(`The grid works out ${n} × ${t + u}. What number goes in the empty box?`, n * u, {tbl: [['×', String(t), String(u)], [String(n), String(n * t), '□']], notes: {[String(n + u)]: `Multiply: ${n} × ${u}.`}, show: [`${n} × ${t + u} = ${n * t} + ${n * u} = ${n * (t + u)}`]}); }
+  if (type === 'grid') {
+    const sg = pick([1, 1, -1]), first = Math.random() < .4;
+    return lgbQ(`The grid expands ${k}(${lgbSumT([brK(1, v), brK(sg * c)])}). What goes in the empty box?`, first ? lgbA(k, [[v, 1]]) : String(sg * k * c), {need: 'expand', tbl: [['×', V, lgS(sg * c).trim()], [String(k), first ? '□' : lgbT(k, [[v, 1]]), first ? lgN(sg * k * c) : '□']], notes: first ? {[v]: `The box is ${k} × ${v}.`} : {[String(sg * c)]: `Multiply ${lgN(sg * c)} by the ${k} too.`}});
+  }
+  if (type === 'num') {
+    const sg = pick([1, -1]), m = pick([1, 1, 2, 3, 5]), inn = [brK(m, v), brK(sg * c)];
+    return brExpandQ([[brK(k), inn]], {notes: brNotes([[[brK(k * m, v), brK(sg * c)], `Multiply both terms by the ${k}.`], [[brK(k * m, v), brK(sg * (k + c))], `Multiply, don't add: ${k} × ${c} = ${k * c}.`]], lgbSumA([brK(k * m, v), brK(sg * k * c)]))});
+  }
+  if (type === 'letter') {
+    const w = pick(['a', 'b', 'm', 'x', 'y', 'p'].filter(x => x !== v)), m = pick([1, 1, 2, 3]), o = brK(pick([1, 1, 2, 3]), v), inn = [brK(m, v), Math.random() < .5 ? brK(pick([1, -1]) * c) : brK(pick([1, -1]), w)];
+    const x = brExpandQ([[o, inn]]);
+    if (o[0] === 1 && m === 1 && !inn[1][1].length) x.notes = {[lgbSumA([brK(2, v), brK(inn[1][0], v)])]: `${v} × ${v} is ${v}², not 2${v}.`};
+    return x;
+  }
+  if (type === 'neg') {
+    const sg = pick([1, -1, -1]), inn = [brK(1, v), brK(sg * c)];
+    return brExpandQ([[brK(-k), inn]], {notes: brNotes([[[brK(-k, v), brK(sg * k * c)], `The ${lgN(-k)} multiplies both terms: ${lgN(-k)} × ${lgN(sg * c)} = ${lgN(-k * sg * c)}.`]], lgbSumA([brK(-k, v), brK(-sg * k * c)]))});
+  }
+  const ls = shuf(['a', 'b', 'c', 'd', 'm', 'n', 'p', 'x', 'y', 'z']).slice(0, 3).sort(), o = brK(pick([2, 3, 4, 5]));
+  return brExpandQ([[o, [brK(ri(1, 4), ls[0]), brK(-ri(1, 4), ls[1]), Math.random() < .5 ? brK(1, ls[2]) : brK(pick([1, -1]) * ri(1, 6))]]]);
+}
+sk('BR1', 'LB', 'Expanding one bracket', '3(_x_ + 4) means 3 lots of _x_ + 4. To expand (multiply out), multiply every term inside by what is outside: 3_x_ + 12. In a grid, put 3 down the side and _x_ and + 4 along the top. A negative outside: −2(_x_ − 5) = −2_x_ + 10.',
+  () => { const r = Math.random(); return br1(r < .06 ? 'nums' : r < .18 ? 'grid' : r < .48 ? 'num' : r < .68 ? 'letter' : r < .85 ? 'neg' : 'three'); },
+  {pl: false, chain: () => { const v = brL(); return [[2, 5], [3, 5], [3, -5], [-3, -5]].map(([k, c]) => brExpandQ([[brK(k), [brK(1, v), brK(c)]]])); },
+   book: () => Math.random() < .2 ? (() => { const v = brL(), m = ri(2, 5), c = ri(1, 6); return q(`Expand {1/2}(${lgbSumT([brK(2 * m, v), brK(2 * c)])}), then check it by putting in ${lgI(v)} = 2.`, `${lgbSumT([brK(m, v), brK(c)])}. Both give ${2 * m + c} when ${lgI(v)} = 2.`, {self: true}); })() : br1(pick(['num', 'letter', 'neg', 'three']))});
+
+// BR2 Expand and simplify: two brackets, or a number and a bracket
+function br2(type, v = brL()) {
+  const a = ri(2, 5), b = ri(2, 4), s1 = pick([1, -1]), s2 = pick([1, -1]), c = ri(1, 6), d = ri(1, 5);
+  if (type === 'front') {
+    const k = ri(2, 4), n = ri(3, 12), e = s2 * d, right = lgbSumA(brCol([brK(n), brK(-k, v), brK(-k * e)]));
+    return brExpandQ([[brK(n)], [brK(-k), [brK(1, v), brK(e)]]], {notes: brNotes([[[brK(n - k, v), brK((n - k) * e)], `Multiply out the bracket before doing anything with the ${n}.`], [[brK(-k, v), brK(n + k * e)], `−${k} × ${lgN(e)} = ${lgN(-k * e)}.`]], right)});
+  }
+  if (type === 'two') { const [u, w] = shuf(['a', 'b', 'm', 'n', 'p', 'x', 'y']).slice(0, 2).sort(); return brExpandQ([[brK(a), [brK(1, u), brK(pick([1, -1]) * ri(1, 4), w)]], [brK(s1 * b), [brK(1, u), brK(s2 * ri(1, 3), w)]]]); }
+  if (type === 'letter') return brExpandQ([[brK(1, v), [brK(1, v), brK(c)]], [brK(s1 * b), [brK(1, v), brK(s2 * d)]]]);
+  const p = pick([1, 1, 2, 3, 4]), o2 = type === 'take' ? -b : b, x = brExpandQ([[brK(a), [brK(p, v), brK(s1 * c)]], [brK(o2), [brK(1, v), brK(s2 * d)]]]);
+  if (type === 'take') { const w = brNotes([[[brK(a * p, v), brK(a * s1 * c), brK(-b, v), brK(b * s2 * d)], `The second bracket is multiplied by −${b}: every term in it.`]], x.a); x.notes = w; }
+  return x.a === '0' ? br2(type, v) : x;
+}
+sk('BR2', 'LB', 'Expand and simplify', 'Expand (multiply out) each bracket, then collect like terms. 3(_x_ + 2) + 2(_x_ − 1) = 3_x_ + 6 + 2_x_ − 2 = 5_x_ + 4. A minus before a bracket goes with the number: 5 − 2(_x_ − 3) = 5 − 2_x_ + 6 = 11 − 2_x_.',
+  () => { const r = Math.random(); return br2(r < .3 ? 'add' : r < .5 ? 'front' : r < .82 ? 'take' : r < .91 ? 'two' : 'letter'); },
+  {chain: () => { const v = brL(); return [[2, 1], [2, -1], [-2, 1], [-2, -1]].map(([b, d]) => brExpandQ([[brK(3), [brK(1, v), brK(4)]], [brK(b), [brK(1, v), brK(d)]]])); },
+   book: () => br2(pick(['add', 'front', 'take', 'two', 'letter']))});
+
+// BR3 Longer expanding: a number, or a number and a letter, outside; up to three terms inside
+function br3(type) {
+  const [u, w] = shuf(['a', 'b', 'm', 'n', 'p', 'x', 'y']).slice(0, 2).sort(), z = pick(['c', 'd', 't', 'z'].filter(x => x !== u && x !== w)), k = () => ri(2, 4), sg = () => pick([1, -1]);
+  let ps;
+  if (type === 'three') ps = [[brK(k()), [brK(ri(1, 3), u), brK(-ri(1, 3), w), brK(1, z)]], [brK(sg() * k()), [brK(1, u), brK(sg() * ri(1, 3), w), brK(sg(), z)]]];
+  else if (type === 'numlet') ps = [[brK(k(), u), [brK(ri(2, 3), u), brK(-1, w)]], [brK(-pick([2, 3])), [brK(1, u, 2), brK(ri(2, 4), '', 1), brK(-1, z)]]];
+  else if (type === 'two') ps = [[brK(pick([1, 2, 3]), u), [brK(1, u), brK(sg() * ri(1, 6))]], [brK(sg() * k(), u), [brK(pick([1, 2]), u), brK(sg() * ri(1, 5))]]];
+  else ps = [[brK(pick([1, 2, 3]), u), [brK(1, u), brK(sg(), w)]], [brK(sg() * pick([1, 2, 3]), w), [brK(1, u), brK(sg() * ri(1, 3), w)]]];
+  if (type === 'numlet') ps[1][1][1] = [ri(1, 4), [[u, 1], [w, 1]].sort()];
+  const x = brExpandQ(ps);
+  return brCol(brOpen(ps)).length < 2 ? br3(type) : x;
+}
+sk('BR3', 'LB', 'Longer expanding and simplifying', 'Take one bracket at a time. Whatever is outside, a number or a number with a letter, multiplies every term inside, and keeps its sign. Then collect like terms. 3_a_(2_a_ − _b_) − 2(_a_² + 4_ab_ − _c_) = 6_a_² − 3_ab_ − 2_a_² − 8_ab_ + 2_c_ = 4_a_² − 11_ab_ + 2_c_.',
+  () => { const r = Math.random(); return br3(r < .3 ? 'three' : r < .55 ? 'two' : r < .75 ? 'mixed' : 'numlet'); },
+  {pl: false, chain: () => [1, -1].flatMap(s => [2, -2].map(k => brExpandQ([[brK(2, 'a'), [brK(1, 'a'), brK(3 * s, 'b')]], [brK(k), [brK(1, 'a', 2), brK(1, 'c')]]]))),
+   book: () => br3(pick(['three', 'two', 'mixed', 'numlet']))});
+
+// BR4 and BR5 Factorising. brFac: what goes outside (o) and what is left inside (inn, with nothing left to take out)
+function brFacQ(o, inn, x = {}) {
+  const open = inn.map(t => brMul(o, t)), a = `${o[1].length ? lgbA(o[0], o[1]) : o[0]}(${lgbSumA(inn)})`;
+  return lgbQ(`${x.ask || 'Factorise'}${x.expr ? '\n' : ' '}${x.expr || brNb(lgbSumT(open))}`, a, {need: 'factor', strict: x.strict, notes: x.notes, show: [...(x.show || []), `${brPartsT([[o, inn]])}. Check by expanding: ${lgbSumT(open)}.`]});
+}
+const brCop = hi => { let m, c; do { m = ri(1, hi); c = ri(1, 9); } while (gcd(m, c) > 1); return [m, c]; };
+function br4(type, v = brL()) {
+  const k = pick([2, 2, 3, 3, 4, 5, 5, 6, 7]), [m, c] = brCop(4), sg = pick([1, -1]), w = pick(['a', 'b', 'm', 'n', 'x', 'y'].filter(x => x !== v));
+  if (type === 'num') return brFacQ(brK(k), Math.random() < .25 ? [brK(m, v), brK(sg, w)] : [brK(m, v), brK(sg * c)]);
+  if (type === 'letter') return brFacQ(brK(1, v), Math.random() < .3 ? [brK(1, v), brK(sg, w)] : [brK(pick([1, 1, m]), v), brK(sg * c)]);
+  if (type === 'both') return brFacQ(brK(k, v), [brK(m, v), brK(sg * c)]);
+  if (type === 'three') { const [u, y, z] = shuf(['a', 'b', 'c', 'd', 'm', 'n', 'x', 'y']).slice(0, 3).sort(); return brFacQ(brK(pick([2, 3, 5])), [brK(pick([1, 2, 4]), u), brK(-pick([1, 3]), y), Math.random() < .5 ? brK(1, z) : brK(sg * pick([1, 7]))]); }
+  const inn = [brK(m === 1 ? 2 : m, v), brK(sg * c)];
+  if (gcd(inn[0][0], c) > 1) return br4(type, v);
+  return q(`What number goes in the box? ${lgbSumT(inn.map(t => brMul(brK(k), t)))} = □(${lgbSumT(inn)})`, k, {show: [`Each term has been divided by ${k}.`]});
+}
+sk('BR4', 'LB', 'Factorising', 'Factorising is the opposite of expanding. Find the biggest thing that goes into every term and write it outside a bracket: 6_x_ + 9 = 3(2_x_ + 3). It can have a letter: 4_x_² + 6_x_ = 2_x_(2_x_ + 3). Check by multiplying out.',
+  () => { const r = Math.random(); return br4(r < .35 ? 'num' : r < .55 ? 'letter' : r < .78 ? 'both' : r < .9 ? 'three' : 'gap'); },
+  {chain: () => { const v = brL(); return [[2, 0, 1, 3], [4, 0, 1, 3], [4, 1, 1, 3], [4, 1, 1, -3]].map(([k, l, m, c]) => brFacQ(brK(k, l ? v : ''), [brK(m, v), brK(c)])); },
+   book: () => br4(pick(['num', 'letter', 'both', 'three']))});
+
+function br5(type) {
+  const [u, w] = pick([['a', 'b'], ['x', 'y'], ['m', 'n'], ['p', 'q']]), k = pick([2, 3, 4, 5]), sg = () => pick([1, -1]), x = {strict: true};
+  if (type === 'two') { const [m, c] = brCop(4); return brFacQ(brMul(brK(k, u), brK(1, w)), [brK(m, u), brK(sg() * c, w)], x); }
+  if (type === 'three') { const [m, c] = brCop(3); return brFacQ(brMul(brK(k, u), brK(1, w)), [brK(m, u), brK(-c, w), brK(sg())], x); }
+  if (type === 'pow') { const [m, c] = brCop(3); return brFacQ(brK(k, u, 2), [brK(m, u), brK(sg() * c), ...(Math.random() < .4 ? [brK(sg(), w)] : [])], x); }
+  if (type === 'sq') { const [m, c] = brCop(3); return brFacQ(brK(k, u), [brK(m, u, 2), brK(sg(), w), brK(sg() * c)], x); }
+  // expand and simplify first, then factorise
+  const v = brL(); let t, K, a, b, p, r;
+  do { K = pick([3, 5, 2, 4]); t = pick([1, 2, 3, -1, -2, -3]); a = ri(2, 4); b = K - a; p = ri(-4, 6); r = b ? (K * t - a * p) / b : 0.5; } while (!b || !Number.isInteger(r) || !r || !p || r === p || Math.abs(r) > 9);
+  const ps = [[brK(a), [brK(1, v), brK(p)]], [brK(b), [brK(1, v), brK(r)]]], col = brCol(brOpen(ps));
+  return brFacQ(brK(K), [brK(1, v), brK(t)], {strict: true, ask: 'Expand and simplify, then factorise', expr: brPartsT(ps), show: [`${lgbSumT(brOpen(ps))} = ${lgbSumT(col)}`]});
+}
+sk('BR5', 'LB', 'Longer factorising', 'Take out everything that goes into every term: the biggest number, then each letter they all have, with its lowest power. 8_x_²_y_ − 12_xy_² + 4_xy_ = 4_xy_(2_x_ − 3_y_ + 1). A term that is all taken out leaves 1. If there are brackets already, expand and collect first.',
+  () => { const r = Math.random(); return br5(r < .2 ? 'two' : r < .4 ? 'three' : r < .55 ? 'pow' : r < .7 ? 'sq' : 'exp'); },
+  {pl: false, chain: () => [brFacQ(brK(2), [brK(2, 'x', 2), brK(3, 'y')], {strict: true}), brFacQ(brK(2, 'x'), [brK(2, 'x'), brK(3, 'y')], {strict: true}), brFacQ(brMul(brK(2, 'x'), brK(1, 'y')), [brK(2, 'x'), brK(3, 'y')], {strict: true}), brFacQ(brMul(brK(2, 'x'), brK(1, 'y')), [brK(2, 'x'), brK(3, 'y'), brK(1)], {strict: true})],
+   book: () => br5(pick(['two', 'three', 'pow', 'sq', 'exp']))});
+
+// BR6 Does anything cancel? Does it factorise? Every question has the extra key, so the key gives nothing away.
+function brFrQ(top, bot, a, x = {}) {
+  const T = lgbSumT(top), B = lgbSumT(bot);
+  return lgbQ(`${x.ask || 'Simplify'} {${brNb(T)}/${brNb(B)}}`, a, {need: x.need || 'simplify', ...x});
+}
+function br6(type, v = brL()) {
+  const k = pick([2, 3, 4, 5]), c = ri(1, 5), V = lgI(v), X = [brK(1, v), brK(c)], none = {none: true, noneLab: 'Nothing cancels'};
+  if (type === 'yes') return brFrQ([brK(k, v), brK(k * c)], X, String(k), {...none, noneNote: 'Factorise the top first. Is the same bracket on the bottom?', show: [`The top is ${k}(${lgbSumT(X)}). The bracket cancels, leaving ${k}.`]});
+  if (type === 'no') { let d; do { d = ri(1, 9); } while (d === c || d === k * c); return brFrQ([brK(k, v), brK(k * c)], [brK(1, v), brK(d)], 'none', {...none, inNote: 'Factorise the top. Is that bracket the same as the bottom?', ex: true, show: [`The top is ${k}(${lgbSumT(X)}). The bottom is ${lgbSumT([brK(1, v), brK(d)])}: a different bracket, so nothing cancels.`]}); }
+  if (type === 'num') { const m = pick([1, 2, 3, 5]); return brFrQ([brK(k * m, v), brK(k * c)], [brK(k)], lgbSumA([brK(m, v), brK(c)]), {...none, noneNote: `${k} goes into both terms on top.`, show: [`${k}(${lgbSumT([brK(m, v), brK(c)])}) over ${k}: the ${k}s cancel.`]}); }
+  if (type === 'fac') {
+    const factor = {none: true, noneLab: 'Doesn\'t factorise'};
+    let d; do { d = ri(2, 11); } while (gcd(k, d) > 1);
+    const [top, why] = pick([[[brK(k, v), brK(d)], `Nothing goes into both ${k}${V} and ${d}.`], [[brK(1, v, 2), brK(d)], `${V}² and ${d} share nothing.`], [[brK(k, v), brK(2 * k, 'w'), brK(d)], `${k} goes into two terms, but not into ${d}.`]]);
+    if (Math.random() < .5) return lgbQ(`Factorise ${lgbSumT(top)}`, 'none', {...factor, inNote: 'Is there anything that goes into every term?', show: [why]});
+    return {...br4(pick(['num', 'letter', 'both']), v), ...factor, strict: true, noneNote: 'Something does go into every term.'};
+  }
+  // which is equal: dividing an addition by a number
+  const m = pick([2, 3, 5]), j = ri(2, 4), right = `${V}/${m} + ${j}`, opts = shuf([right, `${V} + ${j}`, `${V}/${m} + ${m * j}`, `${V} + ${m * j}`]);
+  return q(`Which is the same as (${lgbSumT([brK(1, v), brK(m * j)])}) ÷ ${m}?`, right, {kind: 'choice', opts, show: [`The ${m} divides both terms: ${V} ÷ ${m} and ${m * j} ÷ ${m} = ${j}. ${V} has no ${m} to cancel, so it stays over ${m}.`]});
+}
+sk('BR6', 'LB', 'Does anything cancel?', 'You can only cancel something that goes into the whole top and the whole bottom. Factorise first and look. (3_x_ + 6) ÷ (_x_ + 2): the top is 3(_x_ + 2), so the answer is 3. (3_x_ + 6) ÷ (_x_ + 3): different brackets, nothing cancels. Some expressions don\'t factorise at all, such as 3_x_ + 5.',
+  () => { const r = Math.random(); return br6(r < .2 ? 'yes' : r < .4 ? 'no' : r < .55 ? 'num' : r < .9 ? 'fac' : 'which'); },
+  {pl: false, chain: () => { const v = brL(), none = {none: true, noneLab: 'Nothing cancels'}; return [brFrQ([brK(3, v), brK(6)], [brK(3)], lgbSumA([brK(1, v), brK(2)]), none), brFrQ([brK(3, v), brK(6)], [brK(1, v), brK(2)], '3', none), brFrQ([brK(3, v), brK(6)], [brK(1, v), brK(3)], 'none', none), brFrQ([brK(3, v), brK(9)], [brK(1, v), brK(3)], '3', none)]; },
+   book: () => br6(pick(['yes', 'no', 'num', 'fac']))});
+
+// BR7 Algebraic fractions with common factors
+function br7(type, v = brL()) {
+  const k = pick([2, 3, 4, 5]), c = ri(1, 6), V = lgI(v), X = [brK(1, v), brK(c)];
+  if (type === 'num') { const m = pick([2, 3, 5]); let a, b; do { a = ri(1, 4); b = ri(1, 7); } while (gcd(a, m) > 1); return brFrQ([brK(k * a, v), brK(k * b)], [brK(k * m)], `{${lgbSumA([brK(a, v), brK(b)])}}/{${m}}`, {need: 'onefrac', show: [`${k}(${lgbSumT([brK(a, v), brK(b)])}) over ${k * m}: divide top and bottom by ${k}.`]}); }
+  if (type === 'br') { const j = pick([1, 1, 2, 3]); let m; do { m = ri(2, 6); } while (gcd(m, j) > 1); return j === 1 ? brFrQ([brK(m, v), brK(m * c)], X, String(m), {show: [`${m}(${lgbSumT(X)}) over ${lgbSumT(X)} = ${m}.`]}) : brFrQ([brK(m, v), brK(m * c)], [brK(j, v), brK(j * c)], `${m}/${j}`, {show: [`${m}(${lgbSumT(X)}) over ${j}(${lgbSumT(X)}) = {${m}/${j}}.`]}); }
+  if (type === 'let') { const j = pick([2, 3, 4, 5]); return Math.random() < .5 ? brFrQ([brK(1, v, 2), brK(c, v)], [brK(j, v), brK(j * c)], `${v}/${j}`, {show: [`${V}(${lgbSumT(X)}) over ${j}(${lgbSumT(X)}) = {${V}/${j}}.`]}) : brFrQ([brK(j, v), brK(j * c)], [brK(1, v, 2), brK(c, v)], `${j}/${v}`, {show: [`${j}(${lgbSumT(X)}) over ${V}(${lgbSumT(X)}) = {${j}/${V}}.`]}); }
+  if (type === 'add') {
+    const sg = pick([1, -1]); let a, b, p, r;
+    do { a = pick([2, 3, 4, 5]); b = pick([2, 3, 4, 5, 6]); p = pick([1, -1]) * ri(1, 5); r = pick([1, -1]) * ri(1, 5); } while (a === b || gcd(a, Math.abs(p)) > 1 || gcd(b, Math.abs(r)) > 1);
+    const L_ = lgbLcm(a, b), n = L_ / a + sg * L_ / b, m = L_ / a * p + sg * (L_ / b) * r, g = gcd(gcd(Math.abs(n), Math.abs(m)), L_);
+    if (!n || !m) return br7(type, v);
+    const top = lgbSumA([brK(n / g, v), brK(m / g)]), d = L_ / g, T1 = lgbSumT([brK(1, v), brK(p)]), T2 = lgbSumT([brK(1, v), brK(r)]);
+    const x = lgbQ(`Write as one fraction:\n{${brNb(T1)}/${a}} ${sg > 0 ? '+' : '−'} {${brNb(T2)}/${b}}`, d === 1 ? top : `{${top}}/{${d}}`, {need: d === 1 ? 'collect' : 'onefrac', show: [`The common denominator is ${L_}. Top: ${L_ / a}(${T1}) ${sg > 0 ? '+' : '−'} ${L_ / b}(${T2}) = ${lgbSumT([brK(n, v), brK(m)])}.`]});
+    if (sg < 0) { const wm = L_ / a * p + (L_ / b) * r; if (wm !== m) x.enotes = [[`{${lgbSumA([brK(n, v), brK(wm)])}}/{${L_}}`, 'Take away the whole of the second top: every term in it.']]; }
+    return x;
+  }
+  // dividing: flip the second fraction, then cancel
+  const p = pick([2, 3, 4, 5]), s_ = pick([1, 2, 3]), j = pick([1, 2, 3]), m = p * s_, g = gcd(m, p * j);
+  const a = lgbFrA(m, p * j, []);
+  return lgbQ(`Simplify {${V}/${p}} ÷ {${j === 1 ? '' : j}${V}/${m}}`, a, {need: 'simplify', show: [`Flip the second and multiply: {${V}/${p}} × {${m}/${j === 1 ? '' : j}${V}} = {${m}${V}/${p * j}${V}}. The ${V}s cancel.`]});
+}
+sk('BR7', 'LB', 'Algebraic fractions with common factors', 'Factorise first, then cancel what divides the whole top and the whole bottom: (2_x_ + 4) ÷ 2 = 2(_x_ + 2) ÷ 2 = _x_ + 2. You can\'t cancel part of an addition. To add or take away, use a common denominator, and put each top in a bracket. To divide, flip the second fraction and multiply.',
+  () => { const r = Math.random(); return br7(r < .15 ? 'num' : r < .35 ? 'br' : r < .55 ? 'let' : r < .85 ? 'add' : 'div'); },
+  {pl: false, chain: () => { const v = brL(), V = lgI(v); return [brFrQ([brK(4, v), brK(8)], [brK(4)], lgbSumA([brK(1, v), brK(2)])), brFrQ([brK(4, v), brK(8)], [brK(2)], lgbSumA([brK(2, v), brK(4)])), brFrQ([brK(4, v), brK(8)], [brK(1, v), brK(2)], '4'), brFrQ([brK(1, v), brK(2)], [brK(4, v), brK(8)], '1/4')]; },
+   book: () => br7(pick(['num', 'br', 'let', 'add', 'div']))});
+
+// BR8 Two brackets: every term in one bracket times every term in the other
+function br8(type, v = brL()) {
+  const c = ri(1, 7), d = ri(1, 6), V = lgI(v);
+  const ex = (a, p, b, r, o = {}) => {
+    const x = [brK(a, v), brK(p)], y = [brK(b, v), brK(r)], open = x.flatMap(s_ => y.map(t => brMul(s_, t))), col = brCol(open), ans = lgbSumA(col);
+    const sq = a === b && p === r, text = sq ? `(${brNb(lgbSumT(x))})²` : `(${brNb(lgbSumT(x))})(${brNb(lgbSumT(y))})`;
+    const notes = brNotes([[[open[0], open[3]], sq ? `Write it twice: (${v} ${p < 0 ? '−' : '+'} ${Math.abs(p)})(${v} ${p < 0 ? '−' : '+'} ${Math.abs(p)}). There are four products.` : 'There are four products: each term in the first bracket times each term in the second.']], ans);
+    return lgbQ(`Expand and simplify\n${text}`, ans, {need: 'expand', notes, show: [`${lgbSumT(open)} = ${lgbSumT(col)}`], ...o});
+  };
+  if (type === 'grid') {
+    const x = ex(1, c, 1, d), cells = [lgI(v) + '²', lgbT(d, [[v, 1]]), lgbT(c, [[v, 1]]), String(c * d)], i = pick([0, 1, 2, 3]), vals = [`${v}^2`, lgbA(d, [[v, 1]]), lgbA(c, [[v, 1]]), String(c * d)];
+    cells[i] = '□';
+    return lgbQ(`The grid expands (${V} + ${c})(${V} + ${d}). What goes in the empty box?`, vals[i], {need: 'expand', tbl: [['×', V, `+ ${d}`], [V, cells[0], cells[1]], [`+ ${c}`, cells[2], cells[3]]], notes: i === 3 && c + d !== c * d ? {[String(c + d)]: `Multiply in the grid: ${c} × ${d}.`} : undefined, qw: x.q});
+  }
+  if (type === 'plus') return ex(1, c, 1, d);
+  if (type === 'neg') { const s1 = pick([1, -1]), s2 = s1 > 0 ? -1 : pick([1, -1]); return ex(1, s1 * c, 1, s2 * (d === c && s1 !== s2 ? d + 1 : d)); }
+  if (type === 'dots') return ex(1, c, 1, -c);
+  if (type === 'sq') { const p = pick([1, -1]) * ri(1, 6); return ex(1, p, 1, p); }
+  return ex(pick([2, 3]), pick([1, -1]) * c, 1, pick([1, -1]) * d);
+}
+sk('BR8', 'LB', 'Expanding two brackets', 'Each term in the first bracket multiplies each term in the second: four boxes in a grid. (_x_ + 3)(_x_ − 2) = _x_² − 2_x_ + 3_x_ − 6 = _x_² + _x_ − 6. A squared bracket is the bracket written twice: (_x_ + 4)² = (_x_ + 4)(_x_ + 4).',
+  () => { const r = Math.random(); return br8(r < .15 ? 'grid' : r < .4 ? 'plus' : r < .7 ? 'neg' : r < .77 ? 'dots' : r < .85 ? 'sq' : 'two'); },
+  {pl: false, chain: () => { const v = brL(); return [[3, 2], [3, -2], [-3, -2], [-3, 3]].map(([p, r]) => { const x = [brK(1, v), brK(p)], y = [brK(1, v), brK(r)]; return lgbQ(`Expand and simplify (${lgbSumT(x)})(${lgbSumT(y)})`, lgbSumA(brCol(x.flatMap(a => y.map(b => brMul(a, b))))), {need: 'expand'}); }); },
+   book: () => br8(pick(['plus', 'neg', 'sq', 'two', 'dots']))});
+
+/* Formulae (LF) */
+const FO_KINDS = ['An expression', 'An equation', 'A formula'];
+function fo0(type) {
+  const v = pick(['n', 'x', 'y', 'm', 'k']), V = lgI(v), k = ri(2, 6), c = ri(1, 9), x = ri(2, 8);
+  const F = pick([['_P_ = 2_l_ + 2_w_', '_l_ = 5 and _w_ = 3', 'P', 16], ['_A_ = _lw_', '_l_ = 6 and _w_ = 4', 'A', 24], [`_C_ = ${k}_n_ + ${c}`, `_n_ = ${x}`, 'C', k * x + c], ['_d_ = _st_', `_s_ = ${k * 10} and _t_ = 3`, 'd', k * 30]]);
+  if (type === 'which') {
+    const opts = shuf([F[0], `${k}${V} + ${c}`, `${k}${V} + ${c} = ${k * x + c}`, `${V}² − ${c}`]);
+    return q('Which one is a formula?', F[0], {kind: 'choice', opts, show: ['A formula has = and links amounts that can change.']});
+  }
+  const kind = pick([0, 1, 2]);
+  const why = ['There is no = sign, so it is an expression.', `There is =, and only one number works for ${V}: an equation.`, 'It has = and links amounts that can change: a formula.'];
+  const shown = [`${k}${V} + ${c}`, `${k}${V} + ${c} = ${k * x + c}`, F[0]][kind];
+  const next = [q(`Work out ${k}${V} + ${c} when ${V} = ${x}.`, k * x + c, {stepAsk: 'use it.'}), q(`Solve ${k}${V} + ${c} = ${k * x + c}`, x, {stepAsk: 'solve it.'}), q(`${F[0]}. Find _${F[2]}_ when ${F[1]}.`, F[3], {stepAsk: 'use it.'})][kind];
+  next.show = [why[kind]]; next.alg = true;
+  return q(`Is ${shown} an expression, an equation or a formula?`, FO_KINDS[kind], {kind: 'choice', opts: FO_KINDS.slice(), show: [why[kind]], then: next});
+}
+sk('FO0', 'LF', 'Expression, equation or formula?', 'An expression has no = sign: 3_x_ + 2. An equation has =, and you can find the number the letter stands for: 3_x_ + 2 = 11. A formula has = and links amounts that can change: _A_ = _lw_.',
+  () => fo0(Math.random() < .65 ? 'name' : 'which'),
+  {pl: false, chain: () => [['5_n_ + 3', 0], ['5_n_ + 3 = 18', 1], ['_C_ = 5_n_ + 3', 2], ['18 = 5_n_ + 3', 1]].map(([t, i]) => q(`Is ${t} an expression, an equation or a formula?`, FO_KINDS[i], {kind: 'choice', opts: FO_KINDS.slice()})),
+   book: () => { const p = pick([['Cinema tickets cost £5 each', 't'], ['Pens cost £2 each', 'p'], ['A bus fare is £3', 'b']]); return Math.random() < .5 ? q(`${p[0]}. Write one expression, one equation and one formula about this.`, 'For example: an expression such as 5_n_; an equation such as 5_n_ = 20; a formula such as _C_ = 5_n_, with your own price.', {self: true}) : q(`Sort these into expressions, equations and formulae: 4_y_ − 1, _A_ = _bh_, 2_x_ = 10, _a_² + 3, _v_ = _u_ + _at_, _m_ + 4 = 9.`, 'Expressions: 4_y_ − 1, _a_² + 3. Equations: 2_x_ = 10, _m_ + 4 = 9. Formulae: _A_ = _bh_, _v_ = _u_ + _at_.', {self: true}); }});
+
+// FO1 Using formulae
+function fo1(type) {
+  const a = ri(2, 6), b = ri(2, 9), n = ri(2, 9);
+  if (type === 'money') { const f = ri(2, 6) * 5, h = pick([8, 9, 11, 12, 15]); return pick([
+    () => q(`Hiring a room costs _C_ = ${f} + ${h}_h_ pounds for _h_ hours. Find _C_ when _h_ = ${n}.`, f + h * n, {pre: '£', notes: {[String((f + h) * n)]: '× before +.'}}),
+    () => q(`A plumber charges _C_ = ${h}_h_ + ${f} pounds for _h_ hours. Find _C_ when _h_ = ${n}.`, h * n + f, {pre: '£', notes: {[String(h * (n + f))]: `Only the ${h} multiplies _h_.`.replace(/_/g, '')}}),
+    () => q(`Your change from £${f * 4} after buying _n_ books is _C_ = ${f * 4} − ${a}_n_. Find _C_ when _n_ = ${n}.`, f * 4 - a * n, {pre: '£', notes: {[String((f * 4 - a) * n)]: '× before −.'}})])(); }
+  if (type === 'shape') { const l = ri(6, 12), w = ri(2, 5), t = pick([3, 4, 5, 6]), s_ = pick([20, 25, 30, 40, 50]); return pick([
+    () => q(`_P_ = 2_l_ + 2_w_. Find _P_ when _l_ = ${l} and _w_ = ${w}.`, 2 * l + 2 * w, {show: [`2 × ${l} + 2 × ${w} = ${2 * l} + ${2 * w} = ${2 * l + 2 * w}`]}),
+    () => q(`Speed is _s_ = {_d_/_t_}. Find _s_ when _d_ = ${s_ * t} and _t_ = ${t}.`, s_),
+    () => q(`_v_ = _u_ + _at_. Find _v_ when _u_ = ${b}, _a_ = ${a} and _t_ = ${n}.`, b + a * n, {notes: {[String((b + a) * n)]: '× before +.'}}),
+    () => q(`The area of a triangle is _A_ = {1/2}_bh_. Find _A_ when _b_ = ${2 * a} and _h_ = ${b}.`, a * b)])(); }
+  if (type === 'power') { const x = ri(3, 9); return pick([
+    () => q(`The area of a square is _A_ = _s_². Find _A_ when _s_ = ${x}.`, x * x, {notes: {[String(2 * x)]: '_s_² is _s_ × _s_.'.replace(/_/g, '')}}),
+    () => q(`_h_ = 5_t_². Find _h_ when _t_ = ${a}.`, 5 * a * a, {notes: {[String((5 * a) ** 2)]: 'Square first, then multiply by 5.', ...(a === 2 ? {} : {[String(10 * a)]: 't² is t × t.'})}}),
+    () => q(`_E_ = {1/2}_mv_². Find _E_ when _m_ = ${2 * a} and _v_ = ${b}.`, a * b * b)])(); }
+  return pick([
+    () => { const x = ri(2, 9); return q(`_y_ = ${b * 3} − ${a}_x_. Find _y_ when _x_ = −${x}.`, b * 3 + a * x, {notes: {[String(b * 3 - a * x)]: `${a} × (−${x}) is −${a * x}, and taking that away adds it.`}}); },
+    () => q(`_P_ = 4_s_. Find _P_ when _s_ = ${n}.5.`, 4 * n + 2),
+    () => q(`_C_ = ${a}_n_ + ${b}. Find _C_ when _n_ = {1/2}.`, (a + 2 * b) % 2 === 0 ? a / 2 + b : `${a + 2 * b}/2`)])();
+}
+sk('FO1', 'LF', 'Using formulae', 'A formula is a rule for working one amount out from others. Put each number in place of its letter, then × and ÷ before + and −. _v_ = _u_ + _at_ with _u_ = 3, _a_ = 2, _t_ = 5: _v_ = 3 + 10 = 13.',
+  () => { const r = Math.random(); return fo1(r < .4 ? 'money' : r < .75 ? 'shape' : r < .9 ? 'power' : 'other'); },
+  {chain: () => [1, 2, 3, 10].map(h => q(`_C_ = 30 + 12_h_. Find _C_ when _h_ = ${h}.`, 30 + 12 * h, {pre: '£'})),
+   book: () => Math.random() < .25 ? (() => { const a = ri(2, 6), b = ri(1, 9); return q(`_y_ = ${a}_x_ + ${b}. Work out _y_ for _x_ = 0, 1, 2, 5 and 10.`, [0, 1, 2, 5, 10].map(x => a * x + b).join(', '), {self: true}); })() : fo1(pick(['money', 'shape', 'power', 'other']))});
+
+// FO2 Writing formulae
+function fo2(type, two) {
+  const r = ri(2, 6), f = pick([2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== r)), n = ri(3, 8);
+  const S = type === 'taxi' ? {t: `A taxi costs £${f}, plus £${r} for each km.`, v: 'k', num: `What does ${n} km cost?`, val: f + r * n, a: `C=${f}+${r}k`, notes: [[`C=${f}k+${r}`, 'Which amount is paid for every km?'], [`C=${f + r}k`, `The £${f} is paid once.`]], w: `the cost, £_C_, of _k_ km`}
+    : type === 'fee' ? {t: `Tickets cost £${r} each, plus a booking fee of £1.50 for the order.`, v: 'n', num: `What do ${n} tickets cost?`, val: r * n + 1.5, a: `C=${r}n+1.5`, notes: [[`C=1.5n+${r}`, 'Which amount is paid for every ticket?'], [`C=${r + 1.5}n`, 'The booking fee is paid once.']], w: `the total cost, £_C_, of _n_ tickets`}
+    : type === 'change' ? {t: `You have £50 and buy books that cost £${r} each.`, v: 'b', num: `How much is left after ${n} books?`, val: 50 - r * n, a: `C=50-${r}b`, notes: [[`C=${r}b-50`, 'Start with £50 and take away.']], w: `the money left, £_C_, after _b_ books`}
+    : {t: `Pencils cost £${r} a box.`, v: 'n', num: `What do ${n} boxes cost?`, val: r * n, a: `C=${r}n`, notes: [[`C=n+${r}`, `Every box costs £${r}: multiply.`]], w: `the cost, £_C_, of _n_ boxes`};
+  const form = lgbQ(two ? `Now write a formula for ${S.w}.` : `${S.t} Write a formula for ${S.w}.`, S.a, {enotes: S.notes, stepAsk: 'write the formula.'}); form.alg = true;
+  return two ? q(`${S.t} ${S.num}`, S.val, {pre: '£', then: form}) : form;
+}
+sk('FO2', 'LF', 'Writing formulae', 'Try a number first. A taxi is £3 plus £2 a km. 4 km costs 3 + 2 × 4, so _k_ km costs 3 + 2 × _k_: _C_ = 3 + 2_k_. The part paid for each one goes with the letter; the part paid once stands alone.',
+  () => fo2(pick(['taxi', 'taxi', 'fee', 'change', 'one']), Math.random() < .5),
+  {pl: false, chain: () => [['C=2k', 'A ride costs £2 a km.'], ['C=2k+3', 'A ride costs £2 a km, plus £3 once.'], ['C=5k+3', 'A ride costs £5 a km, plus £3 once.'], ['C=5k-3', 'A ride costs £5 a km, with £3 off the total.']].map(([a, t]) => lgbQ(`${t} Write a formula for the cost, £_C_, of _k_ km.`, a)),
+   book: () => Math.random() < .3 ? (() => { const a = ri(2, 6), b = ri(5, 12); return q(`Write a story for the formula _C_ = ${b} + ${a}_n_.`, `For example: a £${b} joining fee, then £${a} for each of _n_ visits.`, {self: true}); })() : fo2(pick(['taxi', 'fee', 'change', 'one']), false)});
+
+// FO3 Finding the other letter
+function fo3(type) {
+  const a = ri(2, 6), x = ri(2, 9), b = ri(2, 9);
+  if (type === 'one') return pick([() => q(`_P_ = 4_s_. Find _s_ when _P_ = ${4 * x}.`, x, {show: [`${4 * x} = 4_s_, so _s_ = ${x}.`]}),
+    () => { const t = pick([2, 3, 5]), s_ = x * 10; return q(`_s_ = {_d_/_t_}. Find _d_ when _s_ = ${s_} and _t_ = ${t}.`, s_ * t, {show: [`${s_} = {_d_/${t}}, so _d_ = ${s_} × ${t}.`]}); },
+    () => q(`_A_ = _lw_. Find _w_ when _A_ = ${a * x} and _l_ = ${a}.`, x, {show: [`${a * x} = ${a}_w_, so _w_ = ${x}.`]})])();
+  if (type === 'br') { const w = ri(2, 6), l = ri(7, 12); return q(`_P_ = 2(_l_ + _w_). Find _w_ when _P_ = ${2 * (l + w)} and _l_ = ${l}.`, w, {show: [`${2 * (l + w)} = 2(${l} + _w_), so ${l} + _w_ = ${l + w} and _w_ = ${w}.`]}); }
+  return pick([() => { const f = ri(2, 8) * 5, h = pick([8, 9, 12]); return q(`_C_ = ${f} + ${h}_h_. Find _h_ when _C_ = ${f + h * x}.`, x, {notes: {[String(x + f / h)]: `Take the ${f} away before dividing.`}, show: [`${f + h * x} = ${f} + ${h}_h_, so ${h}_h_ = ${h * x} and _h_ = ${x}.`]}); },
+    () => q(`_v_ = _u_ + _at_. Find _a_ when _v_ = ${b + a * x}, _u_ = ${b} and _t_ = ${x}.`, a, {show: [`${b + a * x} = ${b} + ${x}_a_, so ${x}_a_ = ${a * x} and _a_ = ${a}.`]}),
+    () => { const l = ri(7, 12), w = ri(2, 6); return q(`_P_ = 2_l_ + 2_w_. Find _w_ when _P_ = ${2 * l + 2 * w} and _l_ = ${l}.`, w, {show: [`${2 * l + 2 * w} = ${2 * l} + 2_w_, so 2_w_ = ${2 * w} and _w_ = ${w}.`]}); },
+    () => q(`_y_ = ${a}_x_ − ${b}. Find _x_ when _y_ = ${a * x - b}.`, x, {show: [`${a * x - b} = ${a}_x_ − ${b}, so ${a}_x_ = ${a * x} and _x_ = ${x}.`]})])();
+}
+sk('FO3', 'LF', 'Finding the other letter', 'Put in the numbers you know, then solve. _v_ = _u_ + _at_ with _v_ = 23, _u_ = 5, _t_ = 6: 23 = 5 + 6_a_, so 6_a_ = 18 and _a_ = 3.',
+  () => { const r = Math.random(); return fo3(r < .25 ? 'one' : r < .85 ? 'two' : 'br'); },
+  {pl: false, chain: () => [1, 2, 5, 10].map(h => q(`_C_ = 30 + 12_h_. Find _h_ when _C_ = ${30 + 12 * h}.`, h)), book: () => fo3(pick(['one', 'two', 'br']))});
+
+// FO4 Rearranging. foQ: the subject s, the formula given, the right side of the answer (and other standard forms of it)
+const foQ = (given, s_, rhs, o = {}) => lgbQ(`Make ${lgI(s_)} the subject (get ${lgI(s_)} on its own):\n${brNb(given)}`, `${s_}=${rhs[0]}`, {alts: rhs.slice(1).map(r => `${s_}=${r}`), enotes: (o.wrong || []).map(([w, n]) => [`${s_}=${w}`, n]), show: o.show});
+function fo4(type) {
+  const a = ri(2, 6), b = ri(2, 9), [y, x] = pick([['y', 'x'], ['y', 'x'], ['p', 'q'], ['m', 'n'], ['d', 'k']]), Y = lgI(y), X = lgI(x);
+  if (type === 'one') return pick([
+    () => foQ(`${Y} = ${X} + ${b}`, x, [`${y}-${b}`], {wrong: [[`${y}+${b}`, `Undo + ${b} by taking ${b} away.`]], show: [`Take ${b} from both sides: ${Y} − ${b} = ${X}.`]}),
+    () => foQ(`${Y} = ${X} − ${b}`, x, [`${y}+${b}`], {wrong: [[`${y}-${b}`, `Undo − ${b} by adding ${b}.`]], show: [`Add ${b} to both sides: ${Y} + ${b} = ${X}.`]}),
+    () => foQ(`${Y} = ${a}${X}`, x, [`${y}/${a}`], {wrong: [[`${a}${y}`, `Undo × ${a} by dividing by ${a}.`]], show: [`Divide both sides by ${a}.`]}),
+    () => foQ(`${Y} = {${X}/${a}}`, x, [`${a}${y}`], {show: [`Multiply both sides by ${a}.`]})])();
+  if (type === 'two') { const s_ = pick([1, -1]), sg = s_ > 0 ? '+' : '−', un = s_ > 0 ? '-' : '+'; return pick([
+    () => foQ(`${Y} = ${a}${X} ${sg} ${b}`, x, [`{${y}${un}${b}}/{${a}}`, b % a === 0 ? `${y}/${a}${un}${b / a}` : `${y}/${a}${un}${b}/${a}`], {wrong: [[`${y}${un}${b}/${a}`, `All of ${y} ${s_ > 0 ? '−' : '+'} ${b} is divided by ${a}.`]], show: [`${Y} ${s_ > 0 ? '−' : '+'} ${b} = ${a}${X}, then divide all of the left side by ${a}.`]}),
+    () => foQ(`${Y} = {${X}/${a}} ${sg} ${b}`, x, [`${a}(${y}${un}${b})`, `${a}${y}${un}${a * b}`], {show: [`${Y} ${s_ > 0 ? '−' : '+'} ${b} = {${X}/${a}}, then multiply all of the left side by ${a}.`]})])(); }
+  if (type === 'letters') return pick([
+    () => foQ('_v_ = _u_ + _at_', 't', ['{v-u}/{a}', 'v/a-u/a'], {wrong: [['v-u/a', 'All of v − u is divided by a.']], show: ['_v_ − _u_ = _at_, then divide by _a_: _t_ = {(_v_\u00a0−\u00a0_u_)/_a_}.']}),
+    () => foQ('_y_ = _mx_ + _c_', 'x', ['{y-c}/{m}', 'y/m-c/m'], {wrong: [['y-c/m', 'All of y − c is divided by m.']], show: ['_y_ − _c_ = _mx_, then divide by _m_.']}),
+    () => foQ('_P_ = 2_l_ + 2_w_', 'w', ['{P-2l}/{2}', 'P/2-l'], {show: ['_P_ − 2_l_ = 2_w_, then divide by 2.']}),
+    () => foQ('_A_ = _lw_', 'w', ['A/l'], {show: ['Divide both sides by _l_.']})])();
+  // solve with numbers, then the same steps with letters
+  const k = ri(2, 5), n = ri(2, 8), first = q(`Solve ${k}${X} + ${b} = ${k * n + b}`, n, {show: [`${k}${X} = ${k * n}, so ${X} = ${n}.`]});
+  first.then = foQ(`${Y} = ${k}${X} + ${b}`, x, [`{${y}-${b}}/{${k}}`, b % k === 0 ? `${y}/${k}-${b / k}` : `${y}/${k}-${b}/${k}`], {show: [`The same steps: take ${b} away, then divide by ${k}.`]});
+  Object.assign(first.then, {alg: true, stepAsk: 'the same steps with a letter.'});
+  return first;
+}
+sk('FO4', 'LF', 'Changing the subject', 'To get a letter on its own, use the same steps as solving, undoing in reverse order. _v_ = _u_ + _at_: take away _u_, so _v_ − _u_ = _at_; divide by _a_, so _t_ = {(_v_\u00a0−\u00a0_u_)/_a_}. The letter on its own is called the subject.',
+  () => { const r = Math.random(); return fo4(r < .25 ? 'solve' : r < .55 ? 'one' : r < .88 ? 'two' : 'letters'); },
+  {chain: () => [['_y_ = _x_ + 4', 'y-4'], ['_y_ = 4_x_', 'y/4'], ['_y_ = 4_x_ + 4', '{y-4}/{4}', 'y/4-1'], ['_y_ = 4_x_ − 4', '{y+4}/{4}', 'y/4+1']].map(([g, ...r]) => foQ(g, 'x', r)),
+   book: () => fo4(pick(['one', 'two', 'two', 'letters']))});
 
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -4202,11 +4535,13 @@ const GROUPS = [
     ['RC', 'Compound measures', ['RC0', 'RC1', 'RC2', 'RC3', 'RC4', 'RC5', 'RC6'], {mixBook: 2}]]},
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
     ['LN', 'Algebra basics', ['AL0', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
+    ['LB', 'Brackets', ['BR1', 'BR2', 'BR3', 'BR4', 'BR5', 'BR6', 'BR7', 'BR8'], {mixBook: 2}],
     ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ4', 'EQ5', 'EQ6', 'EQ7', 'EQ8', 'EQ9', 'EQ10'], {mixBook: 2}],
     ['LQ', 'Sequences', ['SQ1', 'SQ2', 'SQ3', 'SQ4', 'SQ5', 'SQ6', 'SQ7', 'SQ8'], {mixBook: 2}],
+    ['LF', 'Formulae', ['FO0', 'FO1', 'FO2', 'FO3', 'FO4'], {mixBook: 2}],
     ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR3', 'GR4', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'GR10'], {mixBook: 2}]],
    // the teaching order across the three areas (Matt, 15 Dec 2026): it picks the suggested area, nothing else (pathTrack)
-   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'AL3', 'AL4', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ7', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR3', 'GR4', 'AL5', 'AL6', 'AL7', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10']},
+   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ7', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10', 'BR8']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['WT1', 'WT2', 'WT3', 'WT4', 'WT5']]]},
@@ -4390,7 +4725,7 @@ const STYLES = {cam: 'Cambridge style', aqa: 'AQA style', edexcel: 'Edexcel styl
 const marksTxt = (n, st) => st === 'aqa' ? `[${n} mark${n > 1 ? 's' : ''}]` : ['cam', 'ocr'].includes(st) ? `[${n}]` : `(${n} mark${n > 1 ? 's' : ''})`;
 // The shared topic list (the hub's progressions): which areas each exam topic takes in. A topic shows once it has questions.
 const SPINE = [['number-facts', 'Number facts and mental methods', ['A', 'S', 'X', 'M', 'D', 'NM']], ['place-value', 'Place value, rounding, estimating, written methods', ['NP', 'NW']], ['negatives', 'Negative numbers and order of operations', ['NN']],
-  ['factors-powers', 'Factors, primes, powers and roots', ['NX']], ['fdp', 'Fractions, decimals, percentages', ['FF', 'FD', 'FE', 'FP']], ['ratio', 'Ratio and proportion', ['RA', 'RP']], ['algebra', 'Expressions, equations, formulae', ['LN', 'LE']], ['sequences', 'Sequences', ['LQ']], ['graphs', 'Straight-line graphs', ['LG']], ['angles', 'Angles and bearings', ['GA']]];
+  ['factors-powers', 'Factors, primes, powers and roots', ['NX']], ['fdp', 'Fractions, decimals, percentages', ['FF', 'FD', 'FE', 'FP']], ['ratio', 'Ratio and proportion', ['RA', 'RP']], ['algebra', 'Expressions, equations, formulae', ['LN', 'LB', 'LE', 'LF']], ['sequences', 'Sequences', ['LQ']], ['graphs', 'Straight-line graphs', ['LG']], ['angles', 'Angles and bearings', ['GA']]];
 
 /* How a question fits this student. 0, ready: every level it needs is done. 1, not checked yet: what is missing is all in areas they
    have never checked or practised, so it is unknown, not missing. 2, ahead: it needs a level they haven't reached in an area they
@@ -4642,8 +4977,8 @@ function submitAns(val) {
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
+  if (V.ask?.q.none && v === 'none') return (V.ask.q.noneLab || 'Not in it') + caret;
   if (V.ask?.q.ex) return exView(v, exCur(v));
-  if (V.ask?.q.none && v === 'none') return 'Not in it' + caret;
   if (V.ask?.q.kind === 'pair' && V.ask.q.seq2) { const [a, b] = v.split(','), two = pairBox(v) === 1; return `<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The next term">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The term after it">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair' && V.ask.q.lab) { const [a, b] = v.split(','), two = pairBox(v) === 1, L = V.ask.q.lab; return `<i>${L[0]}</i> = <span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The ${L[0]} box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <i>${L[1]}</i> = <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The ${L[1]} box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
@@ -4667,8 +5002,8 @@ function pairKey(c, v) {
 function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); if (V.ask?.q.ex) { const k = exCur(v); try { i.setSelectionRange(k, k); } catch (e) {} } if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
 function padKey(c) {
   let v = $('#ans')?.value ?? '';
+  if (V.ask?.q.none) { if (c === 'none') { V.ask.cur = null; return setAns('none'); } if (v === 'none') { if (c === '⌫') return setAns(''); v = ''; $('#ans').value = ''; V.ask.cur = null; } }
   if (V.ask && V.ask.q.ex) return algKey(c, v);
-  if (V.ask?.q.none) { if (c === 'none') return setAns('none'); if (v === 'none') { if (c === '⌫') return setAns(''); v = ''; $('#ans').value = ''; } }
   if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
   if (c === '⌫') return setAns(v.slice(0, -1));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
@@ -4745,7 +5080,8 @@ function algPadKeys(Q) {
   return [['7', '7'], ['8', '8'], ['9', '9'], ['+', '+', 'Plus'], ['−', '−', 'Minus'], ['⌫', '⌫', 'Delete'],
     ['4', '4'], ['5', '5'], ['6', '6'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket'], ['frac', `<span class="ic">${FRAC_IC}</span>`, 'Fraction'],
     ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0'], ['.', '.', 'Decimal point'], ['^', POW_IC, 'Power'],
-    ...(Q.none ? [['none', 'Not in it', 'Not in the sequence']] : lets.map(c => [c, `<i>${c}</i>`, 'Letter ' + c])), ...(eq ? [['=', '=', 'Equals']] : [])];
+    ...(Q.none && !Q.ex ? [] : lets.map(c => [c, `<i>${c}</i>`, 'Letter ' + c])), ...(eq ? [['=', '=', 'Equals']] : []),
+    ...(Q.none ? [['none', Q.noneLab || 'Not in it', Q.noneLab || 'Not in the sequence']] : [])];
 }
 
 // The caret (Algebra pad, 15 Dec 2026): V.ask.cur, a place in the typed text; null means the end. Places inside the fraction marks
