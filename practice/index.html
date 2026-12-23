@@ -8,9 +8,9 @@
 <title>Maths Practice</title>
 <style>
 :root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
---k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--r:#1f7a78;--g:#2a7fc4;--gt:#eef6fd;--l:#4c55b5;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
+--k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--s:#9b4d7a;--r:#1f7a78;--g:#2a7fc4;--gt:#eef6fd;--l:#4c55b5;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--r:#6cc6c0;--g:#a6d8ff;--gt:#1b2633;--l:#b0b6f5;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--s:#d98bb8;--r:#6cc6c0;--g:#a6d8ff;--gt:#1b2633;--l:#b0b6f5;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -4518,10 +4518,171 @@ sk('FO4', 'LF', 'Changing the subject', 'To get a letter on its own, use the sam
   {chain: () => [['_y_ = _x_ + 4', 'y-4'], ['_y_ = 4_x_', 'y/4'], ['_y_ = 4_x_ + 4', '{y-4}/{4}', 'y/4-1'], ['_y_ = 4_x_ − 4', '{y+4}/{4}', 'y/4+1']].map(([g, ...r]) => foQ(g, 'x', r)),
    book: () => fo4(pick(['one', 'two', 'two', 'letters']))});
 
+/* ---- D9 (Claude Duet, 24 Dec 2026): Averages and range (AV1-AV12), the first area of a new group, Statistics and probability,
+   built as a draft (hidden unless ?draft). Outline: the hub's student-site/docs/practice/duet/av-outline.md, from the Site
+   planner's sketch and the averages map (S-AV, S-SP, S-FT, S-GR, S-CP atoms). Every setting has its own smallest and largest. ---- */
+const avK = s => String(s).replace(/\s+/g, '').replace(/−/g, '-');
+// [what the values are, in words with {n} for how many | smallest | largest | unit on the answer | step]
+const AV_SET = [['the numbers of goals a team scored in {n} matches', 0, 6, '', 1], ['the scores out of 20 on a spelling test for {n} students', 6, 20, '', 1],
+  ['the heights of {n} sunflower seedlings, in cm', 12, 48, ' cm', 1], ['the shoe sizes of {n} students', 3, 11, '', 1], ['the numbers of pets in {n} homes', 0, 5, '', 1],
+  ['the ages of {n} children at a party', 6, 14, '', 1], ['the highest temperatures on {n} days in July, in °C', 16, 33, '°C', 1], ['the numbers of pages {n} students read last night', 8, 60, '', 1],
+  ['the numbers of people on {n} buses', 12, 55, '', 1], ['the marks out of 50 of {n} students in a test', 18, 50, '', 1], ['the numbers of push-ups {n} students did in a minute', 10, 45, '', 1]];
+const avSet = () => pick(AV_SET);
+const avTxt = (set, n) => set[0].replace('{n}', n);
+const avL = xs => xs.map(x => d6sn(x)).join(', ');
+const avAnd = xs => xs.length < 2 ? avL(xs) : avL(xs.slice(0, -1)) + ' and ' + d6sn(xs[xs.length - 1]);
+const d6sn = x => x < 0 ? '−' + nstr(-x) : nstr(x);
+const avSort = xs => xs.slice().sort((a, b) => a - b);
+const avSum = xs => xs.reduce((a, b) => a + b, 0);
+function avVals(set, n) { const [, lo, hi] = set; return Array.from({length: n}, () => ri(lo, hi)); }
+// n values in the setting's range with this mean (a whole number, or a half when n is even)
+function avWithMean(set, n, m) { const [, lo, hi] = set, T = Math.round(n * m); for (let t = 0; t < 200; t++) { const xs = Array.from({length: n - 1}, () => ri(lo, hi)), last = T - avSum(xs); if (last >= lo && last <= hi) return shuf([...xs, last]); } return null; }
+function avMeanSet(nLo, nHi, halves) { for (;;) { const set = avSet(), n = ri(nLo, nHi), [, lo, hi] = set, m = ri(Math.ceil(lo + (hi - lo) / 4), Math.floor(hi - (hi - lo) / 4)) + (halves && n % 2 === 0 && Math.random() < .3 ? .5 : 0), xs = avWithMean(set, n, m); if (xs && new Set(xs).size > 1) return {set, n, m, xs}; } }
+const AV_WORDS = [['favourite colours', ['red', 'blue', 'green', 'yellow', 'purple']], ['favourite fruits', ['apple', 'banana', 'mango', 'orange', 'grape']], ['ways to school', ['walk', 'bus', 'car', 'bike', 'train']], ['favourite sports', ['football', 'netball', 'swimming', 'tennis', 'basketball']]];
+
+sk('AV1', 'SA', 'Mode and range', 'The mode is the value that comes up most often. The range is the largest value take away the smallest: it shows how spread out the values are. For 3, 7, 3, 9, 5 the mode is 3 and the range is 9 − 3 = 6. An average is one number that stands for the whole set.', () => {
+  const r = Math.random();
+  if (r < .1) { const [what, all] = pick(AV_WORDS), cats = shuf(all).slice(0, 4), m = cats[0], xs = shuf([m, m, m, ...cats.slice(1).flatMap((c, i) => i === 0 ? [c, c] : [c])]);
+    return q(`Here are ${xs.length} students' ${what}: ${xs.join(', ')}. What is the mode?`, m, {kind: 'choice', opts: shuf(cats), show: [`${m} comes up 3 times, more than any other`]}); }
+  if (r < .25) { let set, ys; const two = Math.random() < .5, n = ri(5, 7); do { set = avSet(); ys = shuf(Array.from({length: set[2] - set[1] + 1}, (_, i) => set[1] + i)).slice(0, two ? n - 2 : n); } while (ys.length < (two ? n - 2 : n));
+    const xs = two ? shuf([...ys, ys[0], ys[1]]) : shuf(ys), [a, b] = two ? avSort([ys[0], ys[1]]) : [0, 0], ans = two ? `${d6sn(a)} and ${d6sn(b)}` : 'There is no mode', o = two ? [ans, d6sn(a), d6sn(b), 'There is no mode'] : [ans, d6sn(Math.max(...xs)), d6sn(xs[0]), d6sn(Math.min(...xs))];
+    return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the mode?`, ans, {kind: 'choice', opts: shuf([...new Set(o)]), show: [two ? `${d6sn(a)} and ${d6sn(b)} each come up twice: two modes` : 'Every value comes up once: no mode']}); }
+  for (;;) { const set = avSet(), [, lo, hi, u] = set, n = ri(5, 9), m = ri(lo, hi), c = ri(2, 3), rest = shuf(Array.from({length: hi - lo + 1}, (_, i) => lo + i).filter(x => x !== m)).slice(0, n - c); if (rest.length < n - c) continue;
+    const xs = shuf([...Array(c).fill(m), ...rest]), mx = Math.max(...xs), mn = Math.min(...xs);
+    if (r < .6) { if (m === mx) continue; return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the mode?`, m, {suf: u, show: [`${d6sn(m)} comes up ${c} times, more than any other value`], notes: {[avK(mx)]: 'That is the largest value. The mode is the one that comes up most often.', ...(c !== m ? {[String(c)]: `${d6sn(m)} comes up ${c} times. The mode is the value, ${d6sn(m)}.`} : {})}}); }
+    if (mx === mn) continue;
+    return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the range?`, mx - mn, {suf: u, show: [`Largest ${d6sn(mx)}, smallest ${d6sn(mn)}`, `${d6sn(mx)} − ${d6sn(mn)} = ${d6sn(mx - mn)}`], notes: mx - mn !== mx ? {[avK(mx)]: `That is the largest value. Take away the smallest, ${d6sn(mn)}.`} : {}}); }
+}, {pl: false, chain: () => [q('What is the mode of 4, 6, 4, 8, 5?', 4), q('What is the mode of 4, 6, 4, 8, 6, 6?', 6), q('What is the range of 4, 6, 4, 8, 5?', 4), q('What is the range of 14, 6, 4, 8, 5?', 10)]});
+
+sk('AV2', 'SA', 'Median: an odd number of values', 'Put the values in order first, then take the middle one. You can cross off one from each end until one is left. 7, 2, 9, 4, 5 in order is 2, 4, 5, 7, 9, so the median is 5.', () => {
+  for (;;) { const set = avSet(), [, lo, hi, u] = set, n = pick([5, 5, 7, 7, 9]), r = Math.random(), xs = avVals(set, n), s = avSort(xs), md = s[(n - 1) / 2], mid = xs[(n - 1) / 2];
+    if (r < .8 && mid === md) continue;
+    if (r < .2 && new Set(xs).size === n) continue;
+    const show = [`In order: ${avL(s)}`, `The middle one is number ${(n + 1) / 2}: ${d6sn(md)}`], notes = mid !== md ? {[avK(mid)]: 'That is the middle of the list as it was written. Put the values in order first.'} : {};
+    if (r < .55 || r < .2) return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the median?`, md, {suf: u, show, notes});
+    if (r < .8) { const who = nm(); return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. ${who} says the median is ${d6sn(mid)}, because it is in the middle. What is the median really?`, md, {suf: u, show: [`${who} didn't put them in order`, ...show], notes}); }
+    return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the median?`, md, {suf: u, show, notes});
+  }
+}, {chain: () => [q('What is the median of 3, 5, 8?', 5), q('What is the median of 8, 3, 5?', 5), q('What is the median of 8, 3, 5, 9, 1?', 5), q('What is the median of 8, 3, 5, 9, 5?', 5)]});
+
+sk('AV3', 'SA', 'Median: an even number of values', 'With an even number of values there are two in the middle. The median is halfway between them. 2, 4, 6, 9 in order: the middle two are 4 and 6, so the median is 5. For n values the median is at position (n + 1) ÷ 2: for 20 values, the 10.5th, between the 10th and 11th.', () => {
+  const r = Math.random();
+  if (r < .2) { const n = ri(7, 41); return q(`There are ${n} values in order. Which position is the median at? (For example, 3 for the 3rd value, 3.5 for halfway between the 3rd and 4th.)`, (n + 1) / 2, {show: [`(${n} + 1) ÷ 2 = ${nstr((n + 1) / 2)}`], notes: {[nstr(n / 2)]: 'Add 1 before halving: (n + 1) ÷ 2.'}}); }
+  for (;;) { const dec = r > .8, set = dec ? pick([['the times, in seconds, of {n} runners in a 100 m race', 120, 175, ' seconds', 10], ['the lengths of {n} leaves, in cm', 40, 95, ' cm', 10], ['the weights of {n} apples, in kg', 10, 30, ' kg', 100]]) : avSet(),
+      n = pick([4, 6, 6, 8]), xs = avVals(set, n).map(x => dec ? x / set[4] : x), s = avSort(xs), a = s[n / 2 - 1], b = s[n / 2], md = +nstr((a + b) / 2); if (a === b && Math.random() < .7) continue;
+    const notes = {}; if (a !== b) { notes[avK(nstr(a))] = `That is one of the middle two. The median is halfway between ${d6sn(a)} and ${d6sn(b)}.`; notes[avK(nstr(b))] = notes[avK(nstr(a))]; }
+    return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the median?`, md, {suf: set[3], show: [`In order: ${avL(s)}`, `The middle two are ${d6sn(a)} and ${d6sn(b)}`, a === b ? `Both are ${d6sn(a)}, so the median is ${d6sn(a)}` : `Halfway: (${d6sn(a)} + ${d6sn(b)}) ÷ 2 = ${d6sn(md)}`], notes}); }
+}, {pl: false, chain: () => [q('What is the median of 2, 4, 6, 8?', 5), q('What is the median of 8, 2, 6, 4?', 5), q('What is the median of 8, 2, 7, 4?', 5.5), q('What is the median of 8, 2, 7, 4, 1, 9?', 5.5)]});
+
+sk('AV4', 'SA', 'Mean', 'Add up the values, then divide by how many there are. 3, 8, 4, 9: the total is 24, and 24 ÷ 4 = 6. The mean shares the total out equally, so it is often not one of the values. It is the balance point: the values above it and below it even out.', () => {
+  const r = Math.random();
+  if (r < .2) { for (;;) { const n = ri(3, 5), m = ri(4, 15), who = shuf(NAMES).slice(0, n), xs = avWithMean(['', 2, 20], n, m); if (!xs || new Set(xs).size < 2) continue; const [thing, act] = pick([['sweets', 'share them out equally'], ['stickers', 'share them out equally'], ['marbles', 'put them together and share them equally'], ['shells', 'share them out so everyone has the same']]);
+      return q(`${who.slice(0, -1).join(', ')} and ${who[n - 1]} have ${avL(xs.slice(0, -1))} and ${xs[n - 1]} ${thing}. They ${act}. How many does each person get?`, m, {show: [`Total: ${xs.join(' + ')} = ${n * m}`, `${n * m} ÷ ${n} = ${m}`, 'That is the mean'], notes: {[String(n * m)]: `That is the total. Share it between ${n}.`}}); } }
+  const {set, n, m, xs} = avMeanSet(3, 8, true), T = avSum(xs), [, , , u] = set, wrong = n > 2 ? +nstr(T / (n - 1)) : null;
+  if (r < .4) { const md = (() => { const s = avSort(xs); return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; })(), o = [...new Set([nstr(m), nstr(T), nstr(wrong), nstr(md)].filter(x => x !== 'null'))]; if (o.length < 3) return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the mean?`, m, {suf: u, show: [`Total: ${xs.join(' + ')} = ${T}`, `${T} ÷ ${n} = ${nstr(m)}`]});
+    return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. Which of these is the mean?`, nstr(m), {kind: 'choice', opts: shuf(o), show: [`Total: ${xs.join(' + ')} = ${T}`, `${T} ÷ ${n} = ${nstr(m)}`], notes: {[avK(T)]: `That is the total. Divide by ${n}.`, ...(md !== m ? {[avK(nstr(md))]: 'That is the median, the middle value.'} : {})}}); }
+  return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. What is the mean?`, m, {suf: u, show: [`Total: ${xs.join(' + ')} = ${T}`, `${T} ÷ ${n} = ${nstr(m)}`], notes: {[nstr(T)]: `That is the total. Divide by ${n}, the number of values.`, ...(wrong !== m ? {[nstr(wrong)]: `There are ${n} values. Count them again.`} : {})}});
+}, {chain: () => [q('What is the mean of 4, 6, 8?', 6), q('What is the mean of 4, 6, 8, 10?', 7), q('What is the mean of 4, 6, 8, 11?', 7.25), q('What is the mean of 4, 6, 8, 11, 6?', 7)]});
+
+sk('AV5', 'SA', 'Which average?', 'The mode is the only average for words, like favourite colours. The median is best when one value is far from the rest (an outlier), because it hardly moves. The mean uses every value, so an outlier drags it towards itself.', () => {
+  const r = Math.random();
+  if (r < .15) { const [what, all] = pick(AV_WORDS), cats = shuf(all).slice(0, 4), xs = shuf([cats[0], cats[0], cats[0], cats[1], cats[1], cats[2], cats[3]]);
+    return q(`Here are 7 students' ${what}: ${xs.join(', ')}. Which average can you find for this data?`, 'The mode', {kind: 'choice', opts: ['The mode', 'The median', 'The mean'], show: ['These are words, not numbers: you can\'t put them in order of size or add them', `The mode: ${cats[0]}`]}); }
+  for (;;) { const [what, lo, hi, out, u] = pick([['the times, in minutes, {n} students took to get to school', 8, 20, [55, 70, 85], ' minutes'], ['the pocket money, in £, of {n} children', 4, 10, [40, 50, 60], ''], ['the numbers of goals {n} players scored this season', 2, 9, [28, 31, 35], ''], ['the ages of {n} people on a walk', 11, 15, [42, 47, 63], ''], ['the weights, in kg, of {n} dogs at a show', 8, 16, [45, 52, 60], ' kg'], ['the numbers of texts {n} friends sent yesterday', 12, 20, [3, 1, 2], '']]),
+      n = ri(6, 8), o = pick(out), base = Array.from({length: n - 1}, () => ri(lo, hi)), xs = shuf([...base, o]), T = avSum(xs), mean = T / n, low = o < lo, nm2 = T - o, m2 = nm2 / (n - 1);
+    if (Math.abs(m2 - mean) < .2 || Math.min(...base.map(x => Math.abs(x - o))) < Math.max(...base) - Math.min(...base)) continue;      // the outlier is clearly the one far away
+    if (r < .5) return q(`Here are ${what.replace('{n}', n)}: ${avL(xs)}. Which average gives the best idea of a typical value?`, 'The median', {kind: 'choice', opts: ['The mode', 'The median', 'The mean'], show: [`${o} is far from the rest: an outlier`, `The mean is ${nstr(Math.round(mean * 10) / 10)}, dragged ${low ? 'down' : 'up'} by ${o}`, 'The median hardly moves, so it is the best choice']});
+    if (r < .75) return q(`Here are ${what.replace('{n}', n)}: ${avL(xs)}. One value is an outlier. Which one?`, o, {suf: u, show: [`The others are all between ${Math.min(...base)} and ${Math.max(...base)}`, `${o} is far from the rest`]});
+    const ans = low ? 'It goes up' : 'It goes down';
+    return q(`Here are ${what.replace('{n}', n)}: ${avL(xs)}. If you leave out ${o}, what happens to the mean?`, ans, {kind: 'choice', opts: ['It goes up', 'It goes down', 'It stays the same'], show: [`${o} is ${low ? 'much smaller' : 'much bigger'} than the rest, so it pulls the mean ${low ? 'down' : 'up'}`, `Without it the mean ${low ? 'goes up' : 'goes down'}`]}); }
+}, {pl: false});
+
+sk('AV6', 'SA', 'A missing value', 'Work back from the average. For the mean: total = mean × how many. The mean of 4 values is 6, so they add up to 24; if three of them add up to 17, the fourth is 7. For the range: largest = smallest + range.', () => {
+  const r = Math.random();
+  if (r < .45) { const {set, n, m, xs} = avMeanSet(3, 6, false), [, , , u] = set, known = xs.slice(0, -1), miss = xs[n - 1], T = n * m;
+    return q(`The mean of ${n} values is ${nstr(m)}. ${n - 1} of them are ${avAnd(known)}. What is the other one?`, miss, {suf: u, show: [`Total = ${nstr(m)} × ${n} = ${T}`, `The ${n - 1} add up to ${avSum(known)}`, `${T} − ${avSum(known)} = ${miss}`], notes: miss !== m ? {[nstr(m)]: 'That is the mean. Find the total first: mean × how many.'} : {}}); }
+  if (r < .6) { const n = ri(3, 12), m = ri(4, 40), [thing] = pick([['packs of cards'], ['bags of flour'], ['test scores'], ['jumps'], ['boxes of pencils']]); return q(`The mean of ${n} ${thing} is ${m}. What is their total?`, n * m, {show: [`Total = mean × how many = ${m} × ${n} = ${n * m}`], notes: {[nstr(m / n)]: 'The total is the mean times how many, not divided.'}}); }
+  if (r < .8) { const set = avSet(), [, lo, hi, u] = set, n = ri(4, 6), mn = ri(lo, hi - 3), mx = ri(mn + 3, hi), rng = mx - mn, mid = Array.from({length: n - 2}, () => ri(mn, mx)), big = Math.random() < .5, xs = shuf([...mid, big ? mn : mx]);
+    return q(`Here are ${n - 1} of ${avTxt(set, n)}: ${avL(xs)}. The range of all ${n} values is ${rng}. The missing value is ${big ? 'the largest' : 'the smallest'}. What is it?`, big ? mx : mn, {suf: u, show: big ? [`The smallest is ${mn}`, `Largest = ${mn} + ${rng} = ${mx}`] : [`The largest is ${mx}`, `Smallest = ${mx} − ${rng} = ${mn}`]}); }
+  for (;;) { const set = avSet(), [, lo, hi, u] = set, s = avSort(avVals(set, 4)); if (s[1] === s[2]) continue; const md = (s[1] + s[2]) / 2, hideHi = Math.random() < .5, shown = s.map((x, i) => i === (hideHi ? 2 : 1) ? '?' : d6sn(x));
+    return q(`Four values in order are ${shown.join(', ')}. The median is ${nstr(md)}. What is the missing value?`, hideHi ? s[2] : s[1], {suf: u, show: [`The median is halfway between the 2nd and 3rd values`, `So they add up to 2 × ${nstr(md)} = ${2 * md}`, `${2 * md} − ${hideHi ? s[1] : s[2]} = ${hideHi ? s[2] : s[1]}`], notes: {[nstr(md)]: 'The median is halfway between the middle two, so the missing one is not the median itself.'}}); }
+}, {chain: () => [q('The mean of 3 numbers is 5. What is their total?', 15), q('The mean of 3 numbers is 5. Two of them are 4 and 6. What is the third?', 5), q('The mean of 3 numbers is 5. Two of them are 4 and 7. What is the third?', 4), q('The mean of 4 numbers is 5. Three of them are 4, 7 and 2. What is the fourth?', 7)]});
+
+sk('AV7', 'SA', 'What changes?', 'Add the same to every value and the mean and median go up by it, but the range stays the same. Take a value away: find the total, take the value off, and divide by one fewer. A new value above the mean pulls the mean up; one below pulls it down.', () => {
+  const r = Math.random(), {set, n, m, xs} = avMeanSet(4, 7, false), T = avSum(xs), [, , , u] = set;
+  if (r < .25) { const k = ri(2, 10); return q(`The mean of ${avTxt(set, n)} is ${nstr(m)}. Every value goes up by ${k}. What is the new mean?`, m + k, {suf: u, show: [`Each value is ${k} more, so the total is ${n} × ${k} more`, `Shared between ${n}, the mean is ${k} more: ${nstr(m)} + ${k} = ${nstr(m + k)}`], notes: {[nstr(m + n * k)]: `The total goes up by ${n} × ${k}, but shared between ${n} the mean goes up by ${k}.`}}); }
+  if (r < .45) { const k = ri(2, 10), s = avSort(xs); return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. Every value goes up by ${k}. What happens to the range?`, 'It stays the same', {kind: 'choice', opts: ['It goes up', 'It goes down', 'It stays the same'], show: [`The largest and smallest both go up by ${k}`, `${s[n - 1] + k} − ${s[0] + k} = ${s[n - 1]} − ${s[0]} = ${s[n - 1] - s[0]}, the same`]}); }
+  if (r < .75) { for (let t = 0; t < 50; t++) { const i = ri(0, n - 1), v = xs[i], nm2 = (T - v) / (n - 1); if (!Number.isInteger(nm2 * 2) || v === m) continue;
+      return q(`The mean of ${n} values is ${nstr(m)}. One of them, ${v}, is taken away. What is the mean of the other ${n - 1}?`, nm2, {suf: u, show: [`Total = ${nstr(m)} × ${n} = ${T}`, `${T} − ${v} = ${T - v}`, `${T - v} ÷ ${n - 1} = ${nstr(nm2)}`], notes: {[nstr((T - v) / n)]: `There are ${n - 1} values left. Divide by ${n - 1}.`}}); }
+    return q(`The mean of ${n} values is ${nstr(m)}. What is their total?`, T, {suf: u, show: [`${nstr(m)} × ${n} = ${T}`]}); }
+  const [, lo, hi] = set, below = Array.from({length: hi - lo + 1}, (_, i) => lo + i).filter(x => x !== m), v = Math.random() < .2 ? m : pick(below), ans = v > m ? 'It goes up' : v < m ? 'It goes down' : 'It stays the same';
+  return q(`Here are ${avTxt(set, n)}: ${avL(xs)}. Their mean is ${nstr(m)}. One more value, ${v}, is added. What happens to the mean?`, ans, {kind: 'choice', opts: ['It goes up', 'It goes down', 'It stays the same'], show: [v === m ? `${v} is the mean itself, so the mean doesn't change` : `${v} is ${v > m ? 'above' : 'below'} the mean of ${nstr(m)}, so it pulls the mean ${v > m ? 'up' : 'down'}`]});
+}, {pl: false});
+
+// Frequency tables: [what is counted, the heading for the values, the first value]
+const AV_FT = [['goals scored in a match', 'Goals', 0], ['people in each car passing a school', 'People in the car', 1], ['pets per home', 'Pets', 0], ['brothers and sisters per student', 'Brothers and sisters', 0], ['scores on a dice', 'Score', 1], ['books read in a month', 'Books', 1], ['shoe sizes', 'Shoe size', 4], ['goals in a netball quarter', 'Goals', 2]];
+function avFT(fLo = 1, fHi = 12) { const [what, head, v0] = pick(AV_FT), vs = [0, 1, 2, 3, 4].map(i => v0 + i), fs = vs.map(() => ri(fLo, fHi)); return {what, head, vs, fs, tbl: [[head, ...vs.map(String)], ['Frequency', ...fs.map(String)]], N: avSum(fs), T: avSum(vs.map((v, i) => v * fs[i]))}; }
+const avFTw = F => `a frequency table of ${F.what}: ${F.vs.map((v, i) => `${v}: ${F.fs[i]}`).join(', ')}`;
+function avFTmed(F) { const pos = k => { let c = 0; for (let i = 0; i < 5; i++) { c += F.fs[i]; if (c >= k) return F.vs[i]; } }; return F.N % 2 ? pos((F.N + 1) / 2) : (pos(F.N / 2) + pos(F.N / 2 + 1)) / 2; }
+
+sk('AV8', 'SA', 'From a frequency table', 'The frequency says how many times each value comes up. The mode is the value with the highest frequency, not the frequency itself. The range uses the values. For the median, add up the frequencies to find where the middle one falls.', () => {
+  const r = Math.random();
+  for (;;) { const F = avFT(), mf = Math.max(...F.fs);
+    if (r < .25) { if (F.fs.filter(f => f === mf).length > 1) continue; const mo = F.vs[F.fs.indexOf(mf)]; return q(`The table shows the ${F.what}. What is the mode?`, mo, {tbl: F.tbl, qw: `The table shows ${avFTw(F)}. What is the mode?`, show: [`The highest frequency is ${mf}, for ${mo}`], notes: mf !== mo ? {[String(mf)]: `That is the frequency. The mode is the value that has it: ${mo}.`} : {}}); }
+    if (r < .5) { const fs2 = F.fs.slice(); const z = Math.random() < .4 ? (Math.random() < .5 ? 0 : 4) : -1; if (z >= 0) fs2[z] = 0; const G = {...F, fs: fs2, tbl: [F.tbl[0], ['Frequency', ...fs2.map(String)]]}, has = G.vs.filter((v, i) => fs2[i] > 0), rg = Math.max(...has) - Math.min(...has), frg = Math.max(...fs2) - Math.min(...fs2);
+      return q(`The table shows the ${F.what}. What is the range?`, rg, {tbl: G.tbl, qw: `The table shows ${avFTw(G)}. What is the range?`, show: [`The values that come up go from ${Math.min(...has)} to ${Math.max(...has)}`, z >= 0 ? `${G.vs[z]} has a frequency of 0, so it isn't in the data` : `${Math.max(...has)} − ${Math.min(...has)} = ${rg}`, ...(z >= 0 ? [`${Math.max(...has)} − ${Math.min(...has)} = ${rg}`] : [])], notes: frg !== rg ? {[String(frg)]: 'That uses the frequencies. The range uses the values.'} : {}}); }
+    if (r < .85) { const md = avFTmed(F), run = []; let c = 0; F.fs.forEach((f, i) => { c += f; run.push(`${F.vs[i]}: up to the ${c}th`); });
+      return q(`The table shows the ${F.what}. What is the median?`, md, {tbl: F.tbl, qw: `The table shows ${avFTw(F)}. What is the median?`, show: [`${F.N} values: the median is the ${nstr((F.N + 1) / 2)}th`, `Running total: ${run.join(', ')}`, `So the median is ${nstr(md)}`], notes: md !== F.vs[2] ? {[String(F.vs[2])]: 'That is the middle of the table. Count through the frequencies to the middle value.'} : {}}); }
+    return q(`The table shows the ${F.what}. How many values are there altogether?`, F.N, {tbl: F.tbl, qw: `The table shows ${avFTw(F)}. How many values are there altogether?`, show: [`Add the frequencies: ${F.fs.join(' + ')} = ${F.N}`], notes: {'5': 'There are 5 different values, but add the frequencies to count them all.'}});
+  }
+}, {pl: false});
+
+sk('AV9', 'SA', 'Mean from a frequency table', 'Multiply each value by its frequency and add them up: that is the total. Divide by the total of the frequencies, how many values there are. Goals 0, 1, 2 with frequencies 3, 5, 2: total 0 + 5 + 4 = 9, and 9 ÷ 10 = 0.9.', () => {
+  const r = Math.random();
+  if (r < .2) { for (;;) { const F = avFT(1, 9), k = ri(0, 4), fk = F.fs[k], m = F.T / F.N; if (!Number.isInteger(m * 10) || Math.abs(F.vs[k] - m) < .001) continue; const shown = F.fs.map((f, i) => i === k ? 'x' : String(f)), Tk = F.T - F.vs[k] * fk, Nk = F.N - fk;
+      return q(`The table shows the ${F.what}. The mean is ${nstr(m)}. What is the missing frequency x?`, fk, {tbl: [F.tbl[0], ['Frequency', ...shown]], qw: `The table shows a frequency table of ${F.what}: ${F.vs.map((v, i) => `${v}: ${shown[i]}`).join(', ')}. The mean is ${nstr(m)}. What is the missing frequency x?`, show: [`Total: ${Tk} + ${F.vs[k]}x; how many: ${Nk} + x`, `${Tk} + ${F.vs[k]}x = ${nstr(m)}(${Nk} + x)`, `x = ${fk}`]}); } }
+  for (;;) { const F = avFT(), m = F.T / F.N; if (r >= .5 && !Number.isInteger(m * 10)) continue;
+    const prods = F.vs.map((v, i) => `${v} × ${F.fs[i]}`).join(' + ');
+    if (r < .5) return q(`The table shows the ${F.what}. What is the total of all the values?`, F.T, {tbl: F.tbl, qw: `The table shows ${avFTw(F)}. What is the total of all the values?`, show: [`${prods} = ${F.T}`], notes: {[String(F.N)]: 'That is how many values there are. Multiply each value by its frequency and add.', [String(avSum(F.vs))]: 'That adds the values once each. Multiply each by its frequency.'}});
+    return q(`The table shows the ${F.what}. What is the mean?`, +nstr(m), {tbl: F.tbl, qw: `The table shows ${avFTw(F)}. What is the mean?`, show: [`Total: ${prods} = ${F.T}`, `How many: ${F.fs.join(' + ')} = ${F.N}`, `${F.T} ÷ ${F.N} = ${nstr(m)}`], notes: {...(F.T / 5 !== m ? {[nstr(F.T / 5)]: `That divides by 5, the number of different values. Divide by the total frequency, ${F.N}.`} : {}), ...(F.N / 5 !== m && F.N / 5 !== F.T / 5 ? {[nstr(F.N / 5)]: 'That is the mean of the frequencies. Find the total of the values first.'} : {})}});
+  }
+}, {chain: () => [q('Goals 0, 1, 2 with frequencies 1, 1, 1. What is the mean?', 1), q('Goals 0, 1, 2 with frequencies 2, 2, 2. What is the mean?', 1), q('Goals 0, 1, 2 with frequencies 2, 2, 6. What is the total number of goals?', 14), q('Goals 0, 1, 2 with frequencies 2, 2, 6. What is the mean?', 1.4)]});
+
+sk('AV10', 'SA', 'Comparing two groups', 'Compare an average and the range, each in a sentence about the data. The higher mean or median is higher on average. The smaller range is more consistent. For groups of different sizes, compare the means, not the totals.', () => {
+  const r = Math.random(), [A, B] = two();
+  for (;;) { const [lab, lo, hi] = pick([['scores in five spelling tests', 8, 20], ['marks out of 50 in five tests', 20, 50], ['numbers of runs in five cricket matches', 4, 40], ['goals in five netball games', 6, 25], ['numbers of push-ups in five tries', 10, 40], ['scores in five rounds of a quiz', 3, 10]]),
+      set = ['', lo, hi], ma = ri(lo + 2, hi - 2), mb = ri(lo + 2, hi - 2), xa = avWithMean(set, 5, ma), xb = avWithMean(set, 5, mb); if (!xa || !xb) continue;
+    const ra = Math.max(...xa) - Math.min(...xa), rb = Math.max(...xb) - Math.min(...xb);
+    if (r < .45) { if (ma === mb) continue; const w = ma > mb ? A : B; return q(`${A}'s ${lab}: ${avL(xa)}. ${B}'s: ${avL(xb)}. Who has the higher mean?`, w, {kind: 'choice', opts: [A, B], show: [`${A}: ${avSum(xa)} ÷ 5 = ${nstr(ma)}`, `${B}: ${avSum(xb)} ÷ 5 = ${nstr(mb)}`, `${w} is higher on average`]}); }
+    if (r < .8) { if (ra === rb) continue; const w = ra < rb ? A : B; return q(`${A}'s ${lab}: ${avL(xa)}. ${B}'s: ${avL(xb)}. Who is more consistent?`, w, {kind: 'choice', opts: [A, B], show: [`${A}'s range: ${Math.max(...xa)} − ${Math.min(...xa)} = ${ra}`, `${B}'s range: ${Math.max(...xb)} − ${Math.min(...xb)} = ${rb}`, `The smaller range is more consistent: ${w}`]}); }
+    const na = ri(18, 32), nb = ri(18, 32), mA = ri(10, 30), mB = mA + pick([-3, -2, -1, 1, 2, 3]), tA = na * mA, tB = nb * mB; if (na === nb || (tA > tB) === (mA > mB)) continue; const w = mA > mB ? 'Class A' : 'Class B';
+    return q(`Class A has ${na} students, who scored ${tA} points altogether in a quiz. Class B has ${nb} students, who scored ${tB} points. Which class did better on average?`, w, {kind: 'choice', opts: ['Class A', 'Class B'], show: [`Class A: ${tA} ÷ ${na} = ${mA}`, `Class B: ${tB} ÷ ${nb} = ${mB}`, `${w} has the higher mean, though its total is smaller`]});
+  }
+}, {pl: false, book: () => Math.random() < .3 ? (() => { const [A, B] = two(), ma = ri(12, 16), mb = ma + pick([-2, -1, 1, 2]), ra = ri(3, 9), rb = ra + pick([-3, -2, 2, 3]); return q(`${A}'s mean score is ${ma} with a range of ${ra}. ${B}'s mean score is ${mb} with a range of ${rb}. Write two sentences comparing their scores.`, `${ma > mb ? A : B} scored higher on average (mean ${Math.max(ma, mb)} against ${Math.min(ma, mb)}). ${ra < rb ? A : B} was more consistent (range ${Math.min(ra, rb)} against ${Math.max(ra, rb)}).`, {self: true}); })() : BY.AV10.gen()});
+
+sk('AV11', 'SA', 'Combining two groups', 'To combine two groups, add their totals, not their means. 10 students with a mean of 6 and 30 with a mean of 2: totals 60 and 60, so the mean of all 40 is 120 ÷ 40 = 3, not (6 + 2) ÷ 2 = 4.', () => {
+  for (;;) { const n1 = ri(4, 30), n2 = ri(4, 30), m1 = ri(5, 40), m2 = ri(5, 40), T = n1 * m1 + n2 * m2, N = n1 + n2, M = T / N; if (n1 === n2 || m1 === m2 || !Number.isInteger(M * 10) || Math.abs(M - (m1 + m2) / 2) < .05) continue;
+    const [g1, g2, what] = pick([['The boys', 'the girls', 'score in a test'], ['Class 7A', 'Class 7B', 'mark on a quiz'], ['The morning group', 'the afternoon group', 'number of laps'], ['The juniors', 'the seniors', 'time in minutes on a puzzle']]);
+    if (Math.random() < .6) return q(`${g1} (${n1} of them) have a mean ${what} of ${m1}. ${g2[0].toUpperCase() + g2.slice(1)} (${n2} of them) have a mean of ${m2}. What is the mean for all ${N}?`, +nstr(M), {show: [`Totals: ${n1} × ${m1} = ${n1 * m1} and ${n2} × ${m2} = ${n2 * m2}`, `${n1 * m1} + ${n2 * m2} = ${T}`, `${T} ÷ ${N} = ${nstr(M)}`], notes: {[nstr((m1 + m2) / 2)]: 'That is the mean of the two means. The groups are different sizes: add the totals.'}});
+    return q(`${g1} (${n1} of them) have a mean ${what} of ${m1}. The mean for all ${N}, with ${g2} (${n2} of them), is ${nstr(M)}. What is the mean for ${g2}?`, m2, {show: [`All ${N}: ${nstr(M)} × ${N} = ${T}`, `${g1}: ${n1} × ${m1} = ${n1 * m1}`, `${T} − ${n1 * m1} = ${n2 * m2}, and ${n2 * m2} ÷ ${n2} = ${m2}`], notes: {[nstr(2 * M - m1)]: 'That treats the two groups as the same size. Work with the totals.'}});
+  }
+}, {pl: false, stretch: true});
+
+sk('AV12', 'SA', 'Grouped data', 'In a grouped table the exact values are lost. The modal class has the highest frequency. To estimate the mean, use the midpoint of each class: multiply by the frequency, add up, and divide by the total frequency. It is only an estimate.', () => {
+  for (;;) { const [what, unit, w, s0] = pick([['the times, in minutes, {n} students spent on homework', 'Time (t minutes)', 10, 0], ['the heights, in cm, of {n} plants', 'Height (h cm)', 5, 10], ['the masses, in g, of {n} apples', 'Mass (m g)', 20, 100], ['the lengths, in cm, of {n} fish', 'Length (l cm)', 10, 20]]),
+      k = ri(4, 5), fs = Array.from({length: k}, () => ri(1, 15)), N = avSum(fs), v = unit.match(/\((\w)/)[1], cls = fs.map((_, i) => `${s0 + i * w} ≤ ${v} < ${s0 + (i + 1) * w}`), mids = fs.map((_, i) => s0 + i * w + w / 2), T = avSum(mids.map((m, i) => m * fs[i])), M = T / N, r = Math.random();
+    const tbl = [[unit, ...cls], ['Frequency', ...fs.map(String)]], qw = `a grouped frequency table of ${what.replace('{n}', N)}: ${cls.map((c, i) => `${c}: ${fs[i]}`).join(', ')}`, mf = Math.max(...fs);
+    if (r < .25) { if (fs.filter(f => f === mf).length > 1) continue; const a = cls[fs.indexOf(mf)]; return q(`The table shows ${what.replace('{n}', N)}. What is the modal class?`, a, {kind: 'choice', opts: cls, tbl, qw: `The table shows ${qw}. What is the modal class?`, show: [`The highest frequency is ${mf}: ${a}`]}); }
+    if (r < .5) { const p = (N + 1) / 2, cls_ = pos => { let c = 0; for (let i = 0; i < k; i++) { c += fs[i]; if (c >= pos) return i; } }, j = cls_(Math.ceil(p)); if (cls_(Math.floor(p)) !== j) continue;
+      return q(`The table shows ${what.replace('{n}', N)}. Which class contains the median?`, cls[j], {kind: 'choice', opts: cls, tbl, qw: `The table shows ${qw}. Which class contains the median?`, show: [`${N} values: the median is the ${nstr(p)}th`, `Running total: ${fs.map((f, i) => avSum(fs.slice(0, i + 1))).join(', ')}`, `So it is in ${cls[j]}`]}); }
+    if (r < .85) { if (!Number.isInteger(M * 10)) continue; return q(`The table shows ${what.replace('{n}', N)}. Work out an estimate of the mean.`, +nstr(M), {tbl, qw: `The table shows ${qw}. Work out an estimate of the mean.`, show: [`Midpoints: ${mids.map(nstr).join(', ')}`, `${mids.map((m, i) => `${nstr(m)} × ${fs[i]}`).join(' + ')} = ${nstr(T)}`, `${nstr(T)} ÷ ${N} = ${nstr(M)}`], notes: {[nstr(avSum(fs.map((f, i) => (s0 + i * w) * f)) / N)]: 'That uses the start of each class. Use the midpoint.', [nstr(T / k)]: `That divides by ${k}, the number of classes. Divide by the total frequency, ${N}.`}}); }
+    return q(`The table shows ${what.replace('{n}', N)}. Why is the mean worked out from it only an estimate?`, 'The exact values are not known', {kind: 'choice', opts: shuf(['The exact values are not known', 'The frequencies might be wrong', 'The classes are too wide to add', 'The mean is always an estimate']), tbl, qw: `The table shows ${qw}. Why is the mean worked out from it only an estimate?`, show: ['Each value is only known to be somewhere in its class, so the midpoint stands in for it']}); }
+}, {pl: false, stretch: true});
+
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['MO5', 'MO6', 'CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5'], words: ['mq-', 'mx-', 'pr-']};
+const WAITING = {levels: ['CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5'], words: ['mq-', 'mx-', 'pr-']};      // MO5, MO6, CS1-CS3 OK'd by Matt, 23 Dec
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -4560,6 +4721,8 @@ const GROUPS = [
    path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ7', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10', 'BR8']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
+  {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', draft: true, tracks: [      // a draft until Matt has looked (D9, 24 Dec 2026)
+    ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['WT1', 'WT2', 'WT3', 'WT4', 'WT5']]]},
 ];
 if (!DRAFT_ON) {
