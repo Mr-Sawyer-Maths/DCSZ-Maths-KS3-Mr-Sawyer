@@ -5093,7 +5093,7 @@ const mgHTML = F => `${F.jar ? `<svg class="mgjar" viewBox="0 0 90 70" role="img
 function rlWhichQ(type, o = {}) {
   const labs = ['A', 'B', 'C', 'D'];
   if (type === 'jar') { const [words, jar, right, wrong, why] = o.j != null ? RL_JARS[o.j] : pick(RL_JARS), list = shuf([right, ...wrong]);
-    return q(`Water pours steadily into a container that is ${words}. Which graph shows the depth of the water?`, labs[list.indexOf(right)], {kind: 'choice', opts: labs, fig: {mg: list, jar, jarWords: words, yl: 'depth'}, show: [why], qw: `Which graph shows water filling a container ${words}?`}); }
+    return q(`Water pours steadily into a container that is ${words}. Which graph shows the depth of the water?`, labs[list.indexOf(right)], {kind: 'choice', opts: labs, fig: {mg: list, jar, jarWords: words, yl: 'depth'}, show: [why], qw: `Which graph shows water filling a container that is ${words}?`}); }
   const [words, right, wrong] = o.s != null ? RL_STORY[o.s] : pick(RL_STORY), list = shuf([right, ...wrong]), n = pick(RL_NAME);
   return q(`${n} ${words}. Which graph shows ${n}'s distance from home?`, labs[list.indexOf(right)], {kind: 'choice', opts: labs, fig: {mg: list, yl: 'distance'}, show: ['Up is away from home, flat is stopped, down is coming back. Steeper is faster.'], qw: `Which distance–time graph: someone ${words}?`});
 }
