@@ -1480,6 +1480,49 @@ sk('SR5', 'N', 'Rationalising the denominator', 'Get rid of the √ on the botto
   const val = sgn2 === '−' ? srA(m, m, nn) : `${srS(m, nn)} − ${m}`;
   return srQ(`Rationalise the denominator: ${F(String(m * d), `√${nn}${sgn2}1`)}`, val, {show: [`Multiply top and bottom by √${nn} ${sgn2 === '−' ? '+' : '−'} 1`, `Bottom: ${nn} − 1 = ${d}`, `${F(`${m * d}(√${nn}${sgn2 === '−' ? '+' : '−'}1)`, d)} = ${val}`]});
 }, {pl: false, stretch: true, chain: () => [srQ(`Rationalise the denominator: ${F(3, '√3')}`, '√3'), srQ(`Rationalise the denominator: ${F(6, '√3')}`, '2√3'), srQ(`Rationalise the denominator: ${F(10, '2√5')}`, '√5'), srQ(`Rationalise the denominator: ${F(2, '√3−1')}`, '√3 + 1')]});
+/* ---- SEC-14 part 2, build 2 (Duet, 23 Dec 2026): N38 near multiples and N39 dividing by splitting (Mental methods), N40 halving
+   and doubling, F28 eighths and thirds (Equivalence), N41 bounds and error intervals (Stretch, after N35), WD5 long division
+   (a written level, after WD3). ---- */
+sk('N38', 'N', 'Multiplying by near tens and hundreds', '× 9 is × 10 take away one lot: 23 × 9 = 230 − 23 = 207. × 11 is × 10 add one lot. × 99 is × 100 take away one lot: 34 × 99 = 3400 − 34 = 3366. Take away the number, not the 9.', () => {
+  const r = Math.random(), a = ri(12, 49);
+  const [m, base, sg] = r < .3 ? [9, 10, -1] : r < .5 ? [11, 10, 1] : r < .7 ? pick([[19, 20, -1], [21, 20, 1], [29, 30, -1], [31, 30, 1]]) : pick([[99, 100, -1], [101, 100, 1], [999, 1000, -1]]), A = a * m;
+  const w2 = sg < 0 ? a * base - (base - m) : a * base + (m - base);
+  return q(`${a} × ${m}`, A, {...(w2 !== A ? {notes: {[String(w2)]: `Take away (or add) one lot of ${a}, not ${Math.abs(base - m)}.`}} : {}), show: [`${a} × ${base} = ${a * base}`, `${sg < 0 ? 'Take away' : 'Add'} one lot of ${a}: ${a * base} ${sg < 0 ? '−' : '+'} ${a} = ${A}`]});
+}, {pl: false, chain: () => [q('6 × 9 = 60 − □', 6), q('23 × 9', 207, {notes: {'229': 'Take away one lot of 23, not 1.'}}), q('23 × 11', 253), q('34 × 99', 3366)]});
+sk('N39', 'N', 'Dividing by splitting', 'Split the number into parts you can divide easily, usually a multiple of 10 lots: 156 ÷ 12 = 120 ÷ 12 + 36 ÷ 12 = 10 + 3 = 13.', () => {
+  const d = ri(3, 15), t = pick([10, 20, 10, 30]), u = ri(1, 9), n = d * (t + u);
+  if (Math.random() < .4) return q(`${n} ÷ ${d} = ${d * t} ÷ ${d} + □ ÷ ${d}`, d * u, {show: [`${n} − ${d * t} = ${d * u}`]});
+  return q(`${n} ÷ ${d}`, t + u, {show: [`${n} = ${d * t} + ${d * u}`, `${d * t} ÷ ${d} = ${t} and ${d * u} ÷ ${d} = ${u}`, `${t} + ${u} = ${t + u}`]});
+}, {pl: false, chain: () => [q('48 ÷ 4 = 40 ÷ 4 + 8 ÷ 4 = □', 12), q('72 ÷ 6', 12), q('156 ÷ 12 = 120 ÷ 12 + □ ÷ 12', 36), q('156 ÷ 12', 13)]});
+sk('N40', 'N', 'Halving and doubling', 'To halve an odd number, halve the even part and add 0.5: half of 37 is half of 36 + half of 1 = 18 + 0.5 = 18.5. For decimals, halve each part: half of 7.4 is 3.5 + 0.2 = 3.7. To double, add it to itself: double 3.65 is 7.3.', () => {
+  const r = Math.random();
+  if (r < .3) { const n = ri(5, 49) * 2 + 1; return q(`Half of ${n}`, n / 2, {notes: {[String((n - 1) / 2)]: 'Half of the 1 left over is 0.5. Add it on.'}, show: [`Half of ${n - 1} is ${(n - 1) / 2}, half of 1 is 0.5`, `${(n - 1) / 2} + 0.5 = ${n / 2}`]}); }
+  if (r < .45) { const n = ri(50, 499) * 2 + 1; return q(`Half of ${n}`, n / 2, {notes: {[String((n - 1) / 2)]: 'Half of the 1 left over is 0.5. Add it on.'}, show: [`Half of ${n - 1} is ${(n - 1) / 2}, half of 1 is 0.5`, `${(n - 1) / 2} + 0.5 = ${n / 2}`]}); }
+  if (r < .7) { const w = ri(1, 19), t = ri(1, 9), x = w + t / 10, h = x / 2; return q(`Half of ${nstr(x)}`, h, {show: [`Half of ${w} is ${nstr(w / 2)}, half of 0.${t} is ${nstr(t / 20)}`, `${nstr(w / 2)} + ${nstr(t / 20)} = ${nstr(h)}`], ...(w % 2 === 1 && nstr(Math.floor(w / 2) + t / 20) !== nstr(h) ? {notes: {[nstr(Math.floor(w / 2) + t / 20)]: `Half of ${w} is ${nstr(w / 2)}, not ${Math.floor(w / 2)}.`}} : {})}); }
+  const w = ri(1, 9), c = ri(11, 99), x = w + c / 100, D = Math.round(x * 200) / 100; return q(`Double ${nstr(x)}`, D, {show: [`${nstr(x)} + ${nstr(x)}`, `${2 * w} + ${nstr(2 * c / 100)} = ${nstr(D)}`]});
+}, {pl: false, chain: () => [q('Half of 36', 18), q('Half of 37', 18.5, {notes: {'18': 'Half of the 1 left over is 0.5. Add it on.'}}), q('Half of 7.4', 3.7), q('Double 3.65', 7.3)]});
+const F28_E = [[1, 8, '0.125', 12.5], [3, 8, '0.375', 37.5], [5, 8, '0.625', 62.5], [7, 8, '0.875', 87.5]];
+sk('F28', 'F', 'Eighths and thirds', 'Learn these: 1/8 = 0.125 = 12.5%, so 3/8 = 0.375 = 37.5%. 1/3 = 0.333… ≈ 33.3% and 2/3 = 0.666… ≈ 66.7%. A fraction is top ÷ bottom: 3 ÷ 8 = 0.375.', () => {
+  const r = Math.random(), [n, d, dec, pc] = pick(F28_E);
+  if (r < .25) return q(`Write ${F(n, d)} as a decimal.`, +dec, {notes: {[nstr(Math.round(+dec * 100) / 100)]: `That's rounded. ${n} ÷ ${d} is exactly ${dec}.`, [`${n}.${d}`]: `A fraction isn't top-point-bottom. It is ${n} ÷ ${d}.`}, show: n === 1 ? [`1 ÷ 8 = 0.125`] : [`${F(1, 8)} = 0.125`, `${n} × 0.125 = ${dec}`]});
+  if (r < .45) return q(`Write ${F(n, d)} as a percentage.`, pc, {suf: '%', show: n === 1 ? [`${F(1, 8)} = 0.125 = 12.5%`] : [`${F(1, 8)} = 12.5%`, `${n} × 12.5 = ${pc}%`]});
+  if (r < .65) return Math.random() < .5 ? q(`Write ${dec} as a fraction in its simplest form.`, `${n}/${d}`, {form: 'simplest', show: n === 1 ? [`0.125 = ${F(1, 8)}`] : [`0.125 = ${F(1, 8)}`, `${dec} = ${n} × 0.125 = ${F(n, d)}`]}) : q(`Write ${pc}% as a fraction in its simplest form.`, `${n}/${d}`, {form: 'simplest', show: n === 1 ? [`12.5% = ${F(1, 8)}`] : [`12.5% = ${F(1, 8)}`, `${pc}% = ${n} × 12.5% = ${F(n, d)}`]});
+  const th = pick([1, 2]); if (r < .82) return q(`Write ${F(th, 3)} as a decimal, to 2 decimal places.`, th === 1 ? 0.33 : 0.67, {notes: th === 2 ? {'0.66': 'That cuts it off. 0.666… rounds up to 0.67.'} : {'0.3': 'Give 2 decimal places: 0.33.'}, show: [`${th} ÷ 3 = 0.${String(th * 3).repeat(4)}…`, `To 2 decimal places: ${th === 1 ? '0.33' : '0.67'}`]});
+  return q(`Write ${F(th, 3)} as a percentage, to 1 decimal place.`, th === 1 ? 33.3 : 66.7, {suf: '%', notes: th === 2 ? {'66.6': 'That cuts it off. 66.666… rounds up to 66.7.'} : {}, show: [`${F(th, 3)} = 0.${String(th * 3).repeat(4)}… = ${th === 1 ? '33.333' : '66.666'}…%`, `To 1 decimal place: ${th === 1 ? '33.3' : '66.7'}%`]});
+}, {pl: false, chain: () => [q('Write {1/8} as a decimal.', 0.125, {notes: {'1.8': 'A fraction isn\'t top-point-bottom. It is 1 ÷ 8.'}}), q('Write {3/8} as a decimal.', 0.375), q('Write {3/8} as a percentage.', 37.5, {suf: '%'}), q('Write {2/3} as a decimal, to 2 decimal places.', 0.67, {notes: {'0.66': 'That cuts it off. 0.666… rounds up to 0.67.'}})]});
+sk('N41', 'N', 'Bounds and error intervals', 'A number rounded to the nearest 10 could be up to 5 either side: 340 means 335 to 345. To 1 decimal place, 0.05 either side: 7.4 means 7.35 to 7.45. The lower bound is in (≤); the upper bound rounds up, so it is out (<): 7.35 ≤ x < 7.45.', () => {
+  const r = Math.random(), up = Math.random() < .5;
+  if (r < .3) { const n = ri(11, 99) * 10, A = up ? n + 5 : n - 5; return q(`A crowd is ${n}, to the nearest 10. What is its ${up ? 'upper' : 'lower'} bound?`, A, {notes: {[String(up ? n + 10 : n - 10)]: 'Half of 10 either side: 5, not 10.'}, show: [`Half of 10 is 5`, `${n} ${up ? '+' : '−'} 5 = ${A}`]}); }
+  if (r < .6) { const n = (k => k % 10 ? k : k + 1)(ri(11, 98)) / 10, A = Math.round((up ? n + .05 : n - .05) * 100) / 100; return q(`A length is ${nstr(n)} cm, to 1 decimal place. What is its ${up ? 'upper' : 'lower'} bound?`, A, {suf: ' cm', notes: {[nstr(Math.round((up ? n + .1 : n - .1) * 100) / 100)]: 'Half of 0.1 either side: 0.05.'}, show: [`Half of 0.1 is 0.05`, `${nstr(n)} ${up ? '+' : '−'} 0.05 = ${nstr(A)}`]}); }
+  if (r < .8) { const n = (k => k % 10 ? k : k + 1)(ri(11, 98)) / 10, lo = nstr(Math.round((n - .05) * 100) / 100), hi = nstr(Math.round((n + .05) * 100) / 100), ok = `${lo} ≤ x < ${hi}`; return q(`x = ${nstr(n)}, rounded to 1 decimal place. Which is the error interval for x?`, ok, {kind: 'choice', opts: shuf([ok, `${lo} < x ≤ ${hi}`, `${nstr(Math.round((n - .1) * 10) / 10)} ≤ x < ${nstr(Math.round((n + .1) * 10) / 10)}`, `${nstr(n)} ≤ x < ${nstr(Math.round((n + .1) * 10) / 10)}`]), notes: {[csK(`${nstr(n)} ≤ x < ${nstr(Math.round((n + .1) * 10) / 10)}`)]: 'That is for a truncated number. Rounding goes half a step either side.', [csK(`${lo} < x ≤ ${hi}`)]: `${hi} would round up, so it is out (<), and ${lo} rounds to ${nstr(n)}, so it is in (≤).`}, show: [`Half of 0.1 either side: ${lo} and ${hi}`, `${lo} rounds up to ${nstr(n)}, so ≤. ${hi} rounds up past it, so <.`]}); }
+  const n = (k => k % 10 ? k : k + 1)(ri(11, 98)) / 10, A = up ? Math.round((n + .1) * 10) / 10 : n; return q(`x is truncated to 1 decimal place and gives ${nstr(n)}. What is the ${up ? 'upper' : 'lower'} bound of x?`, A, {notes: up ? {[nstr(Math.round((n + .05) * 100) / 100)]: 'Truncating cuts off, it doesn\'t round. Anything up to (not including) the next 0.1 truncates to it.'} : {[nstr(Math.round((n - .05) * 100) / 100)]: `Truncating cuts off: nothing below ${nstr(n)} truncates to ${nstr(n)}.`}, show: [`Truncating cuts off the rest, so x could be from ${nstr(n)} up to (not including) ${nstr(Math.round((n + .1) * 10) / 10)}`]});
+}, {pl: false, stretch: true, chain: () => [q('A crowd is 340, to the nearest 10. What is its lower bound?', 335, {notes: {'330': 'Half of 10 either side: 5, not 10.'}}), q('A crowd is 340, to the nearest 10. What is its upper bound?', 345), q('A length is 7.4 cm, to 1 decimal place. What is its lower bound?', 7.35, {suf: ' cm'}), q('x = 7.4, rounded to 1 decimal place. Which is the error interval for x?', '7.35 ≤ x < 7.45', {kind: 'choice', opts: ['7.35 ≤ x < 7.45', '7.35 < x ≤ 7.45', '7.3 ≤ x < 7.5']})]});
+const wd5Steps = (n, d) => { const out = []; let cur = 0, started = false; for (const ch of String(n)) { cur = cur * 10 + +ch; if (!started && cur < d) continue; started = true; const qd = Math.floor(cur / d); out.push(`${cur} ÷ ${d} = ${qd}${qd ? `, ${qd} × ${d} = ${qd * d}` : ''}, ${cur - qd * d} left`); cur -= qd * d; } return out; };
+sk('WD5', 'N', 'Long division', 'Like short division, but write the working down. Divide, multiply, take away, bring down the next digit. Writing out the times table first (16, 32, 48, …) makes each step quick. 672 ÷ 16: 67 ÷ 16 = 4 (64), 3 left; bring down 2: 32 ÷ 16 = 2. Answer 42.', () => {
+  const d = ri(12, 35), qq = ri(12, 99), r = Math.random();
+  if (r < .75) return q(`${d * qq} ÷ ${d}`, qq, {show: wd5Steps(d * qq, d)});
+  const rm = ri(1, d - 1), n = d * qq + rm; return q(`${n} ÷ ${d} = ${qq} remainder □`, rm, {show: [...wd5Steps(n, d).slice(-1), `So ${qq} remainder ${rm}`]});
+}, {...WR, pl: false, chain: () => [q('252 ÷ 12', 21), q('672 ÷ 16', 42), q('851 ÷ 23', 37), q('860 ÷ 23 = 37 remainder □', 9)]});
 
 /* ---- Strand F: fractions, decimals, percentages ---- */
 const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]];
@@ -4057,9 +4100,9 @@ const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
 const GROUPS = [
   {id: 'K', name: 'Number facts', short: 'Facts', col: '--k', head: 'Number', seq: true, tracks: [['A', 'Addition facts', famIds('A')], ['S', 'Subtraction facts', famIds('S')], ['X', 'Extending facts', ['X1', 'X2', 'X3', 'X4', 'N3', 'X5', 'N4', 'X6', 'N5']], ['M', 'Multiplication facts', famIds('M')], ['D', 'Division facts', [...famIds('D'), 'KX']]]},
   {id: 'N', name: 'Number skills', short: 'Skills', col: '--n', head: 'Number', tracks: [
-    ['NM', 'Mental methods', ['N22', 'N21', 'N12']],
-    ['NP', 'Place value, rounding and estimating', ['N33', 'N34', 'N11', 'N16', 'N17', 'N35', 'NE', 'N32'], {mixBook: 2}],
-    ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WD4', 'WM3', 'WM4', 'WD2', 'WD3']],
+    ['NM', 'Mental methods', ['N22', 'N21', 'N38', 'N12', 'N39', 'N40']],
+    ['NP', 'Place value, rounding and estimating', ['N33', 'N34', 'N11', 'N16', 'N17', 'N35', 'N41', 'NE', 'N32'], {mixBook: 2}],
+    ['NW', 'Written methods', ['WA', 'WS', 'WM1', 'WM2', 'WD1', 'WD4', 'WM3', 'WM4', 'WD2', 'WD3', 'WD5']],
     ['NN', 'Negative numbers and order of operations', ['N28', 'N36', 'N13', 'N37', 'N14', 'N29', 'N15', 'N30', 'N31'], {mixBook: 2}],
     ['NX', 'Powers, roots, factors and primes', ['N18', 'NX6', 'NX7', 'N23', 'N24', 'N19', 'NX5', 'N25', 'N26', 'N27', 'NX1', 'NX8', 'NX2', 'NX3', 'NX12', 'NX4', 'NX9', 'NX10', 'NX11'], {mixBook: 2}],
     ['NR', 'Surds', ['SR1', 'SR2', 'SR3', 'SR4', 'SR5'], {mixBook: 2}],
@@ -4068,7 +4111,7 @@ const GROUPS = [
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
     ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F10', 'F11', 'F12', 'F22', 'F13', 'F14', 'F23', 'F26'], {mixBook: 2}],
     ['FD', 'Decimals', ['F5', 'F15', 'F16', 'F24'], {mixBook: 2}],
-    ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F9']],
+    ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F28', 'F9']],
     ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F18', 'F25', 'F19', 'F20', 'F27'], {mixBook: 2}],
     ['FM', 'Money', ['MO1', 'MO2', 'MO3', 'MO4', 'MO5', 'MO6'], {mixBook: 2}]]},
   {id: 'R', name: 'Ratio and proportion', short: 'Ratio', col: '--r', head: 'Topics', tracks: [
