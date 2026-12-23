@@ -522,6 +522,27 @@ function checkTime(Q, inp) {
   if (mm === am && ah >= 13 && h === ah - 12) return {retry: 'Right time, but write it as a 24-hour time: add 12 to the hour after midday.'};
   return {ok: false};
 }
+/* Recurring decimals (F30, Duet, 24 Dec 2026; Matt: a key that marks the repeating digits, a dot over one digit, a bar over two or more).
+   Q.form 'rec', Q.a a string with the repeating digits in brackets, such as '0.2[7]'. The recurring key marks the last digit, and each
+   press after that stretches the mark over one more digit (once more takes it off). On a keyboard, brackets: 0.2(7). The right value
+   written another way (0.2[72], 0.[27]2...) gets a second try, and so does a decimal that stops. */
+const recParse = v => { const m = String(v).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/\(/g, '[').replace(/\)/g, ']').match(/^(-?)(\d*)\.(\d*)(?:\[(\d+)\])?$/); if (!m || (!m[2] && !m[3] && !m[4])) return null;
+  const sg = m[1] ? -1n : 1n, w = BigInt(m[2] || 0), pre = m[3], rep = m[4] || '', P = 10n ** BigInt(pre.length);
+  let n = w * P + BigInt(pre || 0), d = P; if (rep) { const R = 10n ** BigInt(rep.length) - 1n; n = n * R + BigInt(rep); d = d * R; }
+  return {n: sg * n, d, w: m[2], pre, rep, sg: m[1]}; };
+const recCanon = r => { let {pre, rep} = r; if (!rep) return r; for (;;) { let ch = false;
+    for (let L = 1; L < rep.length; L++) if (rep.length % L === 0 && rep.slice(0, L).repeat(rep.length / L) === rep) { rep = rep.slice(0, L); ch = true; break; }
+    if (pre && pre.slice(-1) === rep.slice(-1)) { rep = rep.slice(-1) + rep.slice(0, -1); pre = pre.slice(0, -1); ch = true; }
+    if (!ch) break; }
+  return {...r, pre, rep}; };
+const recKey = r => `${r.sg}${r.w || '0'}.${r.pre}[${r.rep}]`;
+const recShow = v => String(v).replace(/\[(\d*)\]?/, (x, d) => d.length === 1 ? d + '\u0307' : d.split('').map(c => c + '\u0305').join('')).replace(/-/g, '−');
+function checkRec(Q, inp) {
+  const A = recParse(Q.a), I = recParse(inp); if (!I) return {bad: true};
+  if (I.n * A.d === A.n * I.d) return recKey(recCanon(I)) === recKey(I) ? {ok: true} : {retry: 'Right value. Mark the repeating part as short as it can be, starting as soon as it can.'};
+  if (!I.rep && I.pre.length >= 2 && recShow(Q.a).replace(/[\u0305\u0307]/g, '').startsWith(inp.replace(/0+$/, '').slice(0, -1))) return {retry: 'That decimal stops. This one goes on for ever: tap the recurring key to mark the digits that repeat.'};
+  return {ok: false};
+}
 /* Surd answers (SEC-12 build 2, Duet, 23 Dec 2026): Q.form 'surd', Q.a a string such as '5√2' or '3 + 2√2'. Typed with the
    √ and + keys (on a keyboard, r or sqrt also mean √). Terms can come in any order. The right value not in its simplest
    form (√50, 25√2/5, √2 + √2) gets a second try. */
@@ -580,6 +601,7 @@ function checkBase(Q, inp) {
   if (Q.kind === 'pair') return checkPair(Q, inp);
   if (Q.kind === 'plot') return checkPlot(Q, inp);
   if (Q.kind === 'pat') return checkPat(Q, inp);
+  if (Q.form === 'rec') return checkRec(Q, inp);       // recurring decimals typed with the recurring key (F30)
   if (Q.form === 'surd') return checkSurd(Q, inp);      // surds typed with the √ key (SEC-12 build 2)
   if (Q.form === 'time') return checkTime(Q, inp);      // 24-hour times typed with the : key (SEC-14 build 3, Time)
   if (isRatio(Q.a)) return checkRatio(Q, inp);
@@ -612,6 +634,7 @@ function ansHTML(Q) {
   if (Q.kind === 'choice' || Q.self) s = fmt(Q.a);
   else if (Q.form === 'time') s = esc(Q.a);
   else if (Q.form === 'surd') s = esc(String(Q.a).replace(/-/g, '−'));
+  else if (Q.form === 'rec') s = esc(recShow(Q.a));
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
@@ -4575,17 +4598,19 @@ sk('F29', 'F', 'One amount as a fraction of another', 'Write it as a fraction: t
 }, {pl: false});
 
 // Recurring decimals, with a dot over the digit that repeats (combining dot, U+0307)
-const f30Dot = s => s.split('').map(c => c + '\u0307').join('');
-const F30_FR = [[1, 3, '0.' + f30Dot('3')], [2, 3, '0.' + f30Dot('6')], [1, 9, '0.' + f30Dot('1')], [4, 9, '0.' + f30Dot('4')], [7, 9, '0.' + f30Dot('7')], [1, 6, '0.1' + f30Dot('6')], [5, 6, '0.8' + f30Dot('3')], [1, 11, '0.' + f30Dot('09')], [3, 11, '0.' + f30Dot('27')], [1, 12, '0.08' + f30Dot('3')], [1, 7, '0.' + f30Dot('1') + '4285' + f30Dot('7')], [2, 9, '0.' + f30Dot('2')], [5, 9, '0.' + f30Dot('5')], [8, 9, '0.' + f30Dot('8')], [2, 11, '0.' + f30Dot('18')], [5, 11, '0.' + f30Dot('45')], [7, 11, '0.' + f30Dot('63')], [5, 12, '0.41' + f30Dot('6')], [7, 12, '0.58' + f30Dot('3')], [1, 15, '0.0' + f30Dot('6')], [4, 15, '0.2' + f30Dot('6')]];
-sk('F30', 'F', 'Recurring decimals', 'A recurring decimal repeats for ever. A dot over a digit shows it repeats: 1/3 = 0.333… = 0.3̇. Dots over the first and last digits show a block that repeats: 3/11 = 0.2727… = 0.2̇7̇. Ninths give one repeating digit: 4/9 = 0.4̇, so 0.4̇ = 4/9.', () => {
+const F30_FR = [[1, 3, '0.[3]'], [2, 3, '0.[6]'], [1, 9, '0.[1]'], [4, 9, '0.[4]'], [7, 9, '0.[7]'], [1, 6, '0.1[6]'], [5, 6, '0.8[3]'], [1, 11, '0.[09]'], [3, 11, '0.[27]'], [1, 12, '0.08[3]'], [1, 7, '0.[142857]'], [2, 9, '0.[2]'], [5, 9, '0.[5]'], [8, 9, '0.[8]'], [2, 11, '0.[18]'], [5, 11, '0.[45]'], [7, 11, '0.[63]'], [5, 12, '0.41[6]'], [7, 12, '0.58[3]'], [1, 15, '0.0[6]'], [4, 15, '0.2[6]']];
+const f30Plain = (a, k) => { const r = recParse(a); return (r.w || '0') + '.' + (r.pre + r.rep.repeat(4)).slice(0, k); };
+sk('F30', 'F', 'Recurring decimals', 'A recurring decimal repeats for ever. A dot over one digit shows that it repeats: 1/3 = 0.333… = 0.3\u0307. A bar over a block shows that the block repeats: 3/11 = 0.2727… = 0.2\u03057\u0305. To type one, type the repeating digits once, then tap the recurring key. Ninths give one repeating digit: 4/9 = 0.4\u0307, so 0.4\u0307 = 4/9.', () => {
   const r = Math.random();
-  if (r < .45) { const [n0, d, s0] = pick(F30_FR), w = Math.random() < .4 ? ri(1, 9) : 0, n = w ? `${w} {${n0}/${d}}` : `{${n0}/${d}}`, s = w ? w + s0.slice(1) : s0, wrong = [...new Set([s, s.replace(/\u0307/g, ''), (w + n0 / d).toFixed(2), w + (F30_FR.find(x => x[2] !== s0 && x[1] === d)?.[2] || pick(F30_FR.filter(x => x[2] !== s0))[2]).slice(1)])];
-    return q(`Write ${n} as a decimal.`, s, {kind: 'choice', opts: shuf([s, ...wrong.filter(x => x !== s).slice(0, 3)]), show: [`${n0} ÷ ${d} = ${(n0 / d).toFixed(6)}…`, `The repeating part has a dot: ${s}`]}); }
-  if (r < .7) { const k = ri(1, 8), d = f30Dot(String(k)), w = Math.random() < .4 ? ri(1, 9) : 0; if (w) return q(`Write ${w}.${d} as a mixed number.`, `${w} ${k / gcd(k, 9)}/${9 / gcd(k, 9)}`, {form: 'mixed', show: ['One repeating digit: ninths', `0.${d} = ${k}/9, so ${w}.${d} = ${w} ${k / gcd(k, 9)}/${9 / gcd(k, 9)}`]});
+  if (r < .5) { const typed = r >= .2, [n0, d, a0] = pick(typed ? F30_FR.filter(x => x[1] !== 7) : F30_FR), w = Math.random() < .4 ? ri(1, 9) : 0, n = w ? `${w} {${n0}/${d}}` : `{${n0}/${d}}`, a = w ? w + a0.slice(1) : a0, show = [`${n0} ÷ ${d} = ${(n0 / d).toFixed(6)}…`, `The repeating part has a ${recParse(a).rep.length === 1 ? 'dot' : 'bar'}: ${recShow(a)}`];
+    if (typed) return q(`Write ${n} as a decimal.`, a, {form: 'rec', show, notes: {[f30Plain(a, 2)]: 'That stops. This decimal goes on for ever: mark the repeating digits.', [f30Plain(a, 3)]: 'That stops. This decimal goes on for ever: mark the repeating digits.'}});
+    const s = recShow(a), other = F30_FR.find(x => x[2] !== a0 && x[1] === d)?.[2] || pick(F30_FR.filter(x => x[2] !== a0))[2], wrong = [...new Set([f30Plain(a, 1), (w + n0 / d).toFixed(2), recShow(w ? w + other.slice(1) : other)])].filter(x => x !== s);
+    return q(`Write ${n} as a decimal.`, s, {kind: 'choice', opts: shuf([s, ...wrong.slice(0, 3)]), show}); }
+  if (r < .7) { const k = ri(1, 8), d = recShow(`0.[${k}]`).slice(2), w = Math.random() < .4 ? ri(1, 9) : 0; if (w) return q(`Write ${w}.${d} as a mixed number.`, `${w} ${k / gcd(k, 9)}/${9 / gcd(k, 9)}`, {form: 'mixed', show: ['One repeating digit: ninths', `0.${d} = ${k}/9, so ${w}.${d} = ${w} ${k / gcd(k, 9)}/${9 / gcd(k, 9)}`]});
     return q(`Write 0.${d} as a fraction.`, `${k / gcd(k, 9)}/${9 / gcd(k, 9)}`, {form: 'simplest', show: [`One repeating digit: it is ninths`, `0.${d} = ${k}/9${gcd(k, 9) > 1 ? ` = ${k / gcd(k, 9)}/${9 / gcd(k, 9)}` : ''}`], notes: {[`${k}/10`]: `That is 0.${k}, which stops. 0.${d} goes on for ever: it is ${k}/9.`}}); }
-  if (r < .85) { const k = ri(10, 98); if (k % 11 === 0) return q('Write 0.' + f30Dot('5') + ' as a fraction.', '5/9', {form: 'simplest', show: ['0.5̇ = 5/9']}); const g = gcd(k, 99); return q(`Write 0.${f30Dot(String(k))} as a fraction.`, `${k / g}/${99 / g}`, {form: 'simplest', stretch: true, show: ['Two repeating digits: it is ninety-ninths', `0.${f30Dot(String(k))} = ${k}/99${g > 1 ? ` = ${k / g}/${99 / g}` : ''}`], notes: {[`${k}/100`]: 'That is a decimal that stops. Two repeating digits are ninety-ninths.'}}); }
-  const [n, d, s] = pick(F30_FR); return q(`Does {${n}/${d}} give a decimal that stops, or one that recurs?`, 'It recurs', {kind: 'choice', opts: ['It stops', 'It recurs'], show: [`${n}/${d} = ${s}`, `${d} has a prime factor other than 2 and 5, so it recurs`]});
-}, {pl: false, chain: () => [q('Write 1/3 as a decimal.', '0.' + f30Dot('3'), {kind: 'choice', opts: ['0.3', '0.' + f30Dot('3'), '0.33']}), q('Write 2/3 as a decimal.', '0.' + f30Dot('6'), {kind: 'choice', opts: ['0.6', '0.67', '0.' + f30Dot('6')]}), q('Write 0.' + f30Dot('1') + ' as a fraction.', '1/9', {form: 'simplest'}), q('Write 0.' + f30Dot('4') + ' as a fraction.', '4/9', {form: 'simplest'})]});
+  if (r < .85) { const k = ri(10, 98); if (k % 11 === 0) return q(`Write ${recShow('0.[5]')} as a fraction.`, '5/9', {form: 'simplest', show: [`${recShow('0.[5]')} = 5/9`]}); const g = gcd(k, 99), t = recShow(`0.[${String(k).padStart(2, '0')}]`); return q(`Write ${t} as a fraction.`, `${k / g}/${99 / g}`, {form: 'simplest', stretch: true, show: ['Two repeating digits: it is ninety-ninths', `${t} = ${k}/99${g > 1 ? ` = ${k / g}/${99 / g}` : ''}`], notes: {[`${k}/100`]: 'That is a decimal that stops. Two repeating digits are ninety-ninths.'}}); }
+  const [n, d, s] = pick(F30_FR); return q(`Does {${n}/${d}} give a decimal that stops, or one that recurs?`, 'It recurs', {kind: 'choice', opts: ['It stops', 'It recurs'], show: [`${n}/${d} = ${recShow(s)}`, `${d} has a prime factor other than 2 and 5, so it recurs`]});
+}, {pl: false, chain: () => [q('Write 1/3 as a decimal.', recShow('0.[3]'), {kind: 'choice', opts: ['0.3', recShow('0.[3]'), '0.33']}), q('Write 2/3 as a decimal.', '0.[6]', {form: 'rec'}), q(`Write ${recShow('0.[1]')} as a fraction.`, '1/9', {form: 'simplest'}), q(`Write ${recShow('0.[4]')} as a fraction.`, '4/9', {form: 'simplest'})]});
 
 sk('F31', 'F', 'Percentages over 100% and under 1%', '100% is all of it, so 250% is two and a half times as much: 250% of 40 = 100. 1% is a hundredth, so 0.5% is half of 1%: 0.5% of 600 = 3.', () => {
   const r = Math.random();
@@ -5116,6 +5141,7 @@ function ansView(v) {
   if (V.ask?.q.kind === 'pair' && V.ask.q.seq2) { const [a, b] = v.split(','), two = pairBox(v) === 1; return `<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The next term">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The term after it">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair' && V.ask.q.lab) { const [a, b] = v.split(','), two = pairBox(v) === 1, L = V.ask.q.lab; return `<i>${L[0]}</i> = <span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The ${L[0]} box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}</span>, <i>${L[1]}</i> = <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The ${L[1]} box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}</span>`; }
   if (V.ask?.q.kind === 'pair') { const [a, b] = v.split(','), two = pairBox(v) === 1; const lb = V.ask.q.xyBox; return `(<span class="pbx ${two ? '' : 'on'}" data-act="pbox" data-b="0" role="button" aria-label="The x box">${esc((a || '').replace('-', '−'))}${two ? '' : caret}${lb ? '<small>x</small>' : ''}</span>, <span class="pbx ${two ? 'on' : ''}" data-act="pbox" data-b="1" role="button" aria-label="The y box">${esc((b || '').replace('-', '−'))}${two ? caret : ''}${lb ? '<small>y</small>' : ''}</span>)`; }
+  if (V.ask?.q.form === 'rec') return esc(recShow(v)) + caret;
   if (v.includes(':')) return esc(ratioTxt(v)) + caret;
   const part = (x, on) => (x ? esc(x) : (on ? '' : box)) + (on ? caret : '');
   const m = v.match(/^(-?\d+) (\d*)(?:\/(\d*))?$/) || v.match(/^()(-?\d*)\/(\d*)$/);
@@ -5139,6 +5165,12 @@ function padKey(c) {
   if (V.ask?.q.none) { if (c === 'none') { V.ask.cur = null; return setAns('none'); } if (v === 'none') { if (c === '⌫') return setAns(''); v = ''; $('#ans').value = ''; V.ask.cur = null; } }
   if (V.ask && V.ask.q.ex) return algKey(c, v);
   if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
+  if (V.ask?.q.form === 'rec') {      // recurring decimals: the key marks the last digit, then one more each press
+    const m = v.match(/^(.*\.)(\d*)\[(\d+)\]$/);
+    if (c === '⌫') return setAns(m ? m[1] + m[2] + m[3] : v.slice(0, -1));
+    if (c === 'rec') { if (m) return setAns(m[2] ? m[1] + m[2].slice(0, -1) + '[' + m[2].slice(-1) + m[3] + ']' : m[1] + m[3]); const t = v.match(/^(-?\d*\.)(\d*)(\d)$/); if (!t) return hintAns('Type the decimal first, with its point and the repeating digits once, then tap the recurring key.'); return setAns(t[1] + t[2] + '[' + t[3] + ']'); }
+    if (m) return hintAns('The repeating digits come last. Tap ⌫ to take the mark off first.');
+  }
   if (c === '⌫') return setAns(v.slice(0, -1));
   if (c === 'frac') { if (v.includes('/')) return; if (!/\d$/.test(v)) return hintAns('Type the top number first, then tap the fraction key.'); return setAns(v + '/'); }
   if (c === ',') { if (v.includes(',')) return; if (!/\d$/.test(v)) return hintAns('Type the x number first, then tap the comma key.'); return setAns(v + ','); }
@@ -5181,7 +5213,7 @@ function askHTML() {
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
       <div class="pad${isAlgPad(Q) ? ' alg' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      ${Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'why') {
@@ -5262,7 +5294,7 @@ function algKey(c, v) {
   if (c === '^') { if (!/[\da-zA-Z)}]/.test(L.slice(-1)) || afterPow) return hintAns('Type the letter first, then tap the power key, then the power.'); return put(L + '^' + R, at + 1); }
   put(L + c + R, at + c.length);
 }
-const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
+const padKeys = Q => isAlgPad(Q) ? algPadKeys(Q) : Q.form === 'rec' ? PADKEYS.filter(x => x[0] !== 'frac' && x[0] !== 'mixed').map(x => x[0] === '%' ? ['rec', '<b>x\u0305</b>', 'Recurring: mark the repeating digits'] : x) : Q.form === 'surd' ? PADKEYS.map(x => x[0] === '%' ? ['√', '<b>√</b>', 'Root'] : x[0] === 'mixed' ? ['+', '<b>+</b>', 'Plus'] : x) : Q.kind === 'pair' ? PADKEYS.map(x => x[0] === 'mixed' ? [',', '<b style="font-size:28px;line-height:.6">,</b>', 'Comma: now type y'] : x) : isRatio(Q.a) ? PADKEYS.map(x => x[0] === 'mixed' ? [':', '<b>:</b>', Q.form === 'time' ? 'Colon' : 'Ratio colon'] : x) : PADKEYS;
 /* Drawn counters (R1): Q.pic = [[3, 'circle'], [7, 'triangle']]. Shapes differ as well as colours, so they read in black and white.
    Q.qw is the same question in words, used on printed sheets, in the ladder and in the log. */
 const PIC = {circle: ['--n', '<circle cx="12" cy="12" r="9"/>'], triangle: ['--w', '<path d="M12 3 L21 20 L3 20 Z"/>'], square: ['--k', '<rect x="4" y="4" width="16" height="16" rx="2"/>'], star: ['--f', '<path d="M12 2 l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-4.7 7.1-.6z"/>']};
