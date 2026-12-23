@@ -4705,6 +4705,39 @@ sk('SD2', 'GD', 'Solid drawings (preview)', 'A preview of the drawings for Volum
   const ok = Math.random() < .55, cells = pick(ok ? SO_NETS : SO_NOT); return q('Does this net fold up into a cube?', ok ? 'Yes' : 'No', {kind: 'choice', opts: ['Yes', 'No'], solid: {k: 'net', cells, aria: 'A net of six squares'}, qw: `A net of six squares at ${cells.map(c => `(${c[0]}, ${c[1]})`).join(', ')}. Does it fold up into a cube?`, show: [ok ? 'Fold it in your head: every face finds a place, none overlap' : 'Two of the squares would land on the same face when folded']});
 }, {pl: false});
 
+/* Venn diagrams (D18, Duet, 24 Dec 2026): the drawing piece for Sets and Venn diagrams, as a draft for Mr Sawyer to look at.
+   Q.venn = {n: 2 or 3, names, reg, shade} is drawn by vnDraw: a box (ξ) with two or three circles. reg puts text in a region,
+   keyed a, b, ab and o (outside) for two sets, and a, b, c, ab, ac, bc, abc, o for three; shade lists regions to hatch. Hatching,
+   not colour, so it prints and reads in dark mode. */
+const VN_POS = {2: {c: [[115, 112, 68], [185, 112, 68]], t: {a: [82, 112], ab: [150, 112], b: [218, 112], o: [24, 200]}, nm: [[70, 34], [230, 34]]},
+  3: {c: [[122, 92, 58], [178, 92, 58], [150, 142, 58]], t: {a: [98, 76], b: [202, 76], c: [150, 172], ab: [150, 66], ac: [118, 132], bc: [182, 132], abc: [150, 108], o: [22, 204]}, nm: [[60, 26], [240, 26], [222, 186]]}};
+let vnId = 0;
+function vnDraw(f) {
+  const P = VN_POS[f.n], id = 'vn' + (++vnId), L = 'abc'.slice(0, f.n), C = P.c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`);
+  const T = (x, y, s, sz = 15, w) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${sz}"${w ? ' font-weight="600"' : ''}>${esc(String(s))}</text>`;
+  let defs = `<pattern id="${id}h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.6" opacity=".8"/></pattern>` + C.map((c, i) => `<clipPath id="${id}c${i}">${c}</clipPath>`).join('');
+  let shade = '';
+  (f.shade || []).forEach(r => { const inc = [...r].filter(ch => L.includes(ch)).map(ch => L.indexOf(ch)), exc = r === 'o' ? [...L].map((_, i) => i) : [...L].map((_, i) => i).filter(i => !inc.includes(i));
+    let shape = inc.length ? C[inc[0]].replace('/>', ' fill="white"/>') : '<rect x="2" y="2" width="296" height="216" fill="white"/>';
+    inc.slice(1).forEach(i => { shape = `<g clip-path="url(#${id}c${i})">${shape}</g>`; });
+    defs += `<mask id="${id}m${r}"><rect x="0" y="0" width="300" height="220" fill="black"/>${shape}${exc.map(i => C[i].replace('/>', ' fill="black"/>')).join('')}</mask>`;
+    shade += `<rect x="2" y="2" width="296" height="216" fill="url(#${id}h)" mask="url(#${id}m${r})"/>`; });
+  const body = shade + `<rect x="2" y="2" width="296" height="216" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>` + T(14, 16, 'ξ', 16) + P.c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="currentColor" stroke-width="2"/>`).join('') +
+    (f.names || []).map((s, i) => T(P.nm[i][0], P.nm[i][1], s, 15, true)).join('') + Object.entries(f.reg || {}).map(([k, v]) => T(P.t[k][0], P.t[k][1], v, String(v).length > 8 ? 12 : 15)).join('');
+  return `<svg class="shfig vnfig" viewBox="0 0 300 ${f.n === 3 ? 222 : 222}" role="img" aria-label="${esc(f.aria || 'A Venn diagram')}" fill="currentColor"><defs>${defs}</defs>${body}</svg>`;
+}
+const vnHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${vnDraw(Q.venn)}</div>`;
+const VN_SHADE = [['ab', 'A ∩ B'], ['a,ab,b', 'A ∪ B'], ['b,o', 'A′'], ['a', 'A ∩ B′'], ['o', '(A ∪ B)′'], ['a,b', 'Only one of A and B']];
+sk('SD3', 'GD', 'Venn drawings (preview)', 'A preview of the drawings for Sets and Venn diagrams. The overlap is both; each circle on its own is only that one; outside the circles is neither. ∩ means and (the overlap), ∪ means or (anything in either circle), and A′ means not A.', () => {
+  const r = Math.random();
+  if (r < .4) { const [A, B, who, v] = pick([['Football', 'Tennis', 'students', 'like'], ['Cats', 'Dogs', 'families', 'have'], ['Tea', 'Coffee', 'people', 'like']]), a = ri(2, 15), ab = ri(1, 10), b = ri(2, 15), o = ri(0, 9), k = pick(['both', 'only', 'neither', 'all', 'A']);
+    const ans = {both: ab, only: a, neither: o, all: a + ab + b + o, A: a + ab}[k], txt = {both: `How many ${v} both ${A.toLowerCase()} and ${B.toLowerCase()}?`, only: `How many ${v} ${A.toLowerCase()} but not ${B.toLowerCase()}?`, neither: `How many ${v} neither?`, all: `How many ${who} are there altogether?`, A: `How many ${v} ${A.toLowerCase()}?`}[k];
+    return q(`The Venn diagram shows ${who}. ${txt}`, ans, {venn: {n: 2, names: [A, B], reg: {a, ab, b, o}, aria: `${A} only ${a}, both ${ab}, ${B} only ${b}, neither ${o}`}, qw: `A Venn diagram of ${who}: ${A} only ${a}, both ${ab}, ${B} only ${b}, neither ${o}. ${txt}`, show: [{both: `The overlap: ${ab}`, only: `${A}'s circle, not the overlap: ${a}`, neither: `Outside both circles: ${o}`, all: `${a} + ${ab} + ${b} + ${o} = ${a + ab + b + o}`, A: `The whole of ${A}'s circle: ${a} + ${ab} = ${a + ab}`}[k]], notes: k === 'A' ? {[String(a)]: `That is ${A.toLowerCase()} only. The overlap is in ${A}'s circle too.`} : k === 'only' ? {[String(a + ab)]: 'That counts the overlap too. "But not" leaves it out.'} : {}}); }
+  if (r < .7) { const [rs, ans] = pick(VN_SHADE), opts = shuf(VN_SHADE.map(x => x[1])).filter(x => x !== ans).slice(0, 3).concat(ans); return q('Which set is shaded?', ans, {kind: 'choice', opts: shuf(opts), venn: {n: 2, names: ['A', 'B'], shade: rs.split(','), aria: 'A Venn diagram with a region shaded'}, qw: `In a Venn diagram of A and B, these parts are shaded: ${rs.split(',').map(x => ({a: 'A only', b: 'B only', ab: 'the overlap', o: 'outside both'})[x]).join(', ')}. Which set is shaded?`, show: [`${ans}: ${rs.split(',').map(x => ({a: 'A only', b: 'B only', ab: 'the overlap', o: 'outside both'})[x]).join(' and ')}`]}); }
+  const reg = {a: ri(1, 9), b: ri(1, 9), c: ri(1, 9), ab: ri(1, 6), ac: ri(1, 6), bc: ri(1, 6), abc: ri(1, 5), o: ri(0, 8)}, [nm, k] = pick([['all three', 'abc'], ['A and B but not C', 'ab'], ['only C', 'c'], ['none of them', 'o']]);
+  return q(`The Venn diagram shows how many are in sets A, B and C. How many are in ${nm}?`, reg[k], {venn: {n: 3, names: ['A', 'B', 'C'], reg, aria: 'A Venn diagram of three sets'}, qw: `A three-set Venn diagram: A only ${reg.a}, B only ${reg.b}, C only ${reg.c}, A and B only ${reg.ab}, A and C only ${reg.ac}, B and C only ${reg.bc}, all three ${reg.abc}, none ${reg.o}. How many are in ${nm}?`, show: [`${({abc: 'The middle, where all three overlap', ab: 'A and B overlap, outside C', c: 'C, outside A and B', o: 'Outside all three circles'})[k]}: ${reg[k]}`]});
+}, {pl: false});
+
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
@@ -4747,7 +4780,7 @@ const GROUPS = [
    path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'EQ8', 'EQ9', 'GR10', 'BR8']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
-  {id: 'GD', name: 'Shape drawings (preview)', short: 'Shapes', head: 'Topics', col: '--g', tint: '--gt', draft: true, tracks: [['GD', 'Shape drawings', ['SD1', 'SD2']]]},
+  {id: 'GD', name: 'Shape drawings (preview)', short: 'Shapes', head: 'Topics', col: '--g', tint: '--gt', draft: true, tracks: [['GD', 'Shape drawings', ['SD1', 'SD2', 'SD3']]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['WT1', 'WT2', 'WT3', 'WT4', 'WT5']]]},
 ];
 if (!DRAFT_ON) {
@@ -5355,7 +5388,7 @@ const farHTML = Q => Q.fig?.far ? `<p class="farnote">${esc(AG_FAR)}</p>` : '';
 const wtblHTML = t => `<div class="wtw"><table class="qtbl wt">${t.map((r, i) => `<tr>${r.map(c => i ? `<td>${fmt(String(c))}</td>` : `<th>${fmt(String(c))}</th>`).join('')}</tr>`).join('')}</table></div>`;
 const wordHTML = Q => (Q.stem ? `<div class="qbig wp stem">${fmt(Q.stem)}</div>` : '') + (Q.stem && Q.wtbl ? wtblHTML(Q.wtbl) : '') + (Q.before?.length ? `<div class="sofar small">${Q.before.map(p => `<div>(${p.part}) ${fmt(p.q)} <b>${ansHTML(p)}</b></div>`).join('')}</div>` : '') +
   `<div class="qbig wp">${Q.part ? `<b>(${Q.part})</b> ` : ''}${fmt(Q.q)}${Q.mk ? ` <span class="mks">${Q.mk}</span>` : ''}</div>` + (!Q.stem && Q.wtbl ? wtblHTML(Q.wtbl) : '');
-const qHTML = (Q, wp) => Q.wp ? wordHTML(Q) : Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + (Q.shape ? shHTML(Q) : Q.solid ? soHTML(Q) : '') + (Q.rfig?.small ? '' : figHTML(Q)) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + (Q.rfig?.small ? figHTML(Q) : '');
+const qHTML = (Q, wp) => Q.wp ? wordHTML(Q) : Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + (Q.shape ? shHTML(Q) : Q.solid ? soHTML(Q) : Q.venn ? vnHTML(Q) : '') + (Q.rfig?.small ? '' : figHTML(Q)) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + (Q.rfig?.small ? figHTML(Q) : '');
 // Model working (Q.show, a list of lines) shown after the answer. With Q.work the student must tick that they have checked their working against it.
 const showHTML = Q => Q.show?.length ? `<div class="sol"><b>Model working</b><br>${Q.show.map(fmt).join('<br>')}</div>` : '';
 const needsCheck = A => !!(A && (A.state === 'why' || (A.snote && A.state === 'right' && !A.sok) || (A.tick && A.state !== 'open' && !A.wok) || (A.q.work && !A.quiet && A.state !== 'open' && !A.wok)));
@@ -6476,11 +6509,11 @@ function sheetSections(k, type) {
 const eqs = s => /[=A-Za-z]/.test(s) ? fmt(s) : fmt(s) + ' =';
 function makeSheet(k, type, who) {
   const secs = sheetSections(k, type); if (!secs) return null;
-  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid) && x.kind !== 'plot')), cols = figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
+  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn) && x.kind !== 'plot')), cols = figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
   let n = 0, tblAt = null; const ans = [];
   // D1 (23 Dec 2026): questions that share one table (TM4's timetables) print it once; the next ones point back to it.
   const tblCell = x => { const key = JSON.stringify(x.tbl); if (tblAt && tblAt[0] === key) return fmt(x.q) + ` <i>(the table in question ${tblAt[1]})</i>`; tblAt = [key, n]; return fmt(x.q) + tblHTML(x.tbl); };
-  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? tblCell(x) : x.shape || x.solid ? (x.shape ? shHTML(x, true) : soHTML(x, true)) + `<div class="sqt">${fmt(x.q)}</div>` : eqs(qText(x))}</span></div>`; };
+  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? tblCell(x) : x.shape || x.solid || x.venn ? (x.shape ? shHTML(x, true) : x.solid ? soHTML(x, true) : vnHTML(x, true)) + `<div class="sqt">${fmt(x.q)}</div>` : eqs(qText(x))}</span></div>`; };
   // MP-1 (5 Dec 2026): a bridge pair is one question: its boxes and the fact they lead to share one number.
   const pairCell = p => { n++; ans.push([n, p[p.length - 1], p.slice(0, -1)]); return `<div class="bq" data-n="${n}"><b>${n}</b><div class="pair">${p.map((x, i) => `<div class="${i < p.length - 1 ? 'known' : 'new'}"><span>${eqs(qText(x))}</span></div>`).join('')}</div></div>`; };
   const body = secs.map(s => `<div class="sect">${s.h ? `<div class="sec">${esc(s.h)}</div>` : ''}${s.tip ? `<div class="stip">${esc(s.tip)}</div>` : ''}` +
