@@ -4621,7 +4621,7 @@ sk('AV7', 'SA', 'What changes?', 'Add the same to every value and the mean and m
 }, {pl: false});
 
 // Frequency tables: [what is counted, the heading for the values, the first value]
-const AV_FT = [['goals scored in a match', 'Goals', 0], ['people in each car passing a school', 'People', 1], ['pets per home', 'Pets', 0], ['brothers and sisters per student', 'Siblings', 0], ['scores on a dice', 'Score', 1], ['books read in a month', 'Books', 1], ['shoe sizes', 'Shoe size', 4], ['goals in a netball quarter', 'Goals', 2]];
+const AV_FT = [['goals scored in a match', 'Goals', 0], ['people in each car passing a school', 'People', 1], ['pets per home', 'Pets', 0], ['brothers and sisters per student', 'Siblings', 0], ['scores on a spinner numbered 1 to 5', 'Score', 1], ['books read in a month', 'Books', 1], ['shoe sizes', 'Shoe size', 4], ['goals in a netball quarter', 'Goals', 2]];
 function avFT(fLo = 1, fHi = 12) { const [what, head, v0] = pick(AV_FT), vs = [0, 1, 2, 3, 4].map(i => v0 + i), fs = vs.map(() => ri(fLo, fHi)); return {what, head, vs, fs, tbl: Object.assign([[head, ...vs.map(String)], ['Frequency', ...fs.map(String)]], {cls: 'ts'}), N: avSum(fs), T: avSum(vs.map((v, i) => v * fs[i]))}; }
 const avOrd = n => { const k = n % 100; return n + (k >= 11 && k <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
 const avPos = p => Number.isInteger(p) ? `the ${avOrd(p)}` : `halfway between the ${avOrd(p - .5)} and the ${avOrd(p + .5)}`;
@@ -4657,7 +4657,7 @@ sk('AV10', 'SA', 'Comparing two groups', 'Compare an average and the range, each
       set = ['', lo, hi], ma = ri(lo + 2, hi - 2), mb = ri(lo + 2, hi - 2), xa = avWithMean(set, 5, ma), xb = avWithMean(set, 5, mb); if (!xa || !xb) continue;
     const ra = Math.max(...xa) - Math.min(...xa), rb = Math.max(...xb) - Math.min(...xb);
     if (r < .45) { if (ma === mb) continue; const w = ma > mb ? A : B; return q(`${A}'s ${lab}: ${avL(xa)}. ${B}'s: ${avL(xb)}. Who has the higher mean?`, w, {kind: 'choice', opts: [A, B], show: [`${A}: ${avSum(xa)} ÷ 5 = ${nstr(ma)}`, `${B}: ${avSum(xb)} ÷ 5 = ${nstr(mb)}`, `${w} is higher on average`]}); }
-    if (r < .8) { if (ra === rb) continue; const w = ra < rb ? A : B; return q(`${A}'s ${lab}: ${avL(xa)}. ${B}'s: ${avL(xb)}. Who is more consistent?`, w, {kind: 'choice', opts: [A, B], show: [`${A}'s range: ${Math.max(...xa)} − ${Math.min(...xa)} = ${ra}`, `${B}'s range: ${Math.max(...xb)} − ${Math.min(...xb)} = ${rb}`, `The smaller range is more consistent: ${w}`]}); }
+    if (r < .8) { if (Math.abs(ra - rb) < Math.max(3, (hi - lo) / 4)) continue; const w = ra < rb ? A : B; return q(`${A}'s ${lab}: ${avL(xa)}. ${B}'s: ${avL(xb)}. Who is more consistent?`, w, {kind: 'choice', opts: [A, B], show: [`${A}'s range: ${Math.max(...xa)} − ${Math.min(...xa)} = ${ra}`, `${B}'s range: ${Math.max(...xb)} − ${Math.min(...xb)} = ${rb}`, `The smaller range is more consistent: ${w}`]}); }
     const na = ri(18, 32), nb = ri(18, 32), mA = ri(10, 30), mB = mA + pick([-3, -2, -1, 1, 2, 3]), tA = na * mA, tB = nb * mB; if (na === nb || (tA > tB) === (mA > mB)) continue; const w = mA > mB ? 'Class A' : 'Class B';
     return q(`Class A has ${na} students, who scored ${tA} points altogether in a quiz. Class B has ${nb} students, who scored ${tB} points. Which class did better on average?`, w, {kind: 'choice', opts: ['Class A', 'Class B'], show: [`Class A: ${tA} ÷ ${na} = ${mA}`, `Class B: ${tB} ÷ ${nb} = ${mB}`, `${w} has the higher mean, though its total is smaller`]});
   }
