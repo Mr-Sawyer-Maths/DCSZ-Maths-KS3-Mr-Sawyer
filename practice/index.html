@@ -141,7 +141,7 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 .sheet .qfig{text-align:left;margin:1mm 0}.sheet .qfig svg.agfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig svg.shfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig svg.shfig.tri{height:36mm;max-width:58mm}.qfig svg.shfig{width:100%;max-width:310px;height:auto}
 .qfig svg.shfig.chfig{max-width:400px}
 .chcap{margin:6px 0 0;font-weight:700;text-align:center}
-.sheet .qfig svg.shfig.chfig{width:58mm;height:auto;max-width:100%;--line:#bbb;--panel:#fff;--g:#1b6b43;--w:#9a4d0b;--s:#1d4f8c}
+.sheet .qfig svg.shfig.chfig{width:58mm;height:auto;max-width:100%;--line:#bbb;--panel:#fff;--f:#7a4a8e;--g:#1b6b43;--w:#9a4d0b;--s:#1d4f8c}
 .sheet .chfig text{font-size:15px}
 .sheet .chpies{display:flex;gap:1mm}
 .sheet .qfig .chpies svg.shfig.chfig{width:43mm;max-width:43mm}.sheet .chpies .chfig text{font-size:18px}
@@ -2388,11 +2388,39 @@ const fkF = (hi = 12, lo = 1) => pick(FK.filter(([n, d]) => d <= hi && n >= lo))
 function fkW(N, D, list) { const o = {}, got = []; for (const [n, d, t] of list) { if (!(n > 0 && d > 0) || n * D === N * d || got.some(([a, b]) => a * d === n * b)) continue; got.push([n, d]); o[`${n}/${d}`] = t; } return got.length ? {wrongs: o} : {}; }
 const fkC = (text, a, opts, notes, o = {}) => q(text, a, {kind: 'choice', opts, notes: Object.fromEntries(Object.entries(notes).filter(([k]) => k !== a).map(([k, v]) => [csK(k), v])), ...o});
 // The book can't show buttons: the options go in the question (unless its words already give them, inq) and the answer says why (bk).
-const fkBook = g => () => { const Q = g(); return Q.kind === 'choice' ? q(Q.inq ? Q.q : `${Q.q} (${Q.opts.join(', ')})`, Q.bk || Q.a, {self: true, show: Q.show}) : Q; };
+const fkBook = g => () => { const Q = g(); return Q.kind === 'choice' ? q(Q.inq ? Q.q : `${Q.q} (${Q.opts.join(', ')})`, Q.bk || Q.a, {self: true, show: Q.show, wide: !!Q.bk, ...(Q.chart ? {chart: Q.chart, qw: Q.qw} : {})}) : Q; };
 const fkMix = (f, w) => { const T = Object.entries(w), tot = T.reduce((a, x) => a + x[1], 0); return () => { let r = Math.random() * tot; for (const [t, v] of T) if ((r -= v) < 0) return f(t); return f(T[0][0]); }; };
 // A fraction worked out as N/D: the lines that finish it (simplest form, then a mixed number).
 const fkEnd = (N, D) => { const g = gcd(N, D), n = N / g, d = D / g; return [...(g > 1 && d > 1 ? [`Divide top and bottom by ${g}: ${F(n, d)}`] : []), ...(d === 1 ? [`${F(N, D)} = ${n}`] : n > d ? [`${F(n, d)} = ${s14MixT(n, d)}`] : [])]; };
 const fkMore = x => [`More than ${x}`, `Less than ${x}`, `Exactly ${x}`];
+
+/* F36: the first pictures. Every question is drawn from the numbers in it; qw is the same question in words. */
+sk('F36', 'F', 'Fractions of a shape and on a number line', 'The bottom number counts the equal parts in the whole. The top number counts how many of them you have. 3 out of 5 equal parts is {3/5}. On a number line, count the equal jumps from 0 to 1, not the marks.', ...(() => {
+  const seq = n => Array.from({length: n}, (_, i) => i), pc = (text, a, items, qw, o = {}) => q(text, a, {chart: {type: 'frac', items, aria: qw}, qw: `${qw} ${text}`, wide: true, ...o});
+  const shade = (n, d, not, on = seq(n)) => { const k = not ? d - n : n; return pc(`What fraction of the bar is ${not ? 'not ' : ''}shaded?`, `${k}/${d}`, [{d, on}], `A bar in ${d} equal parts, ${n} shaded.`, {show: [`${d} equal parts, and ${k} ${k === 1 ? 'is' : 'are'} ${not ? 'not ' : ''}shaded: ${F(k, d)}${k === d ? ' = 1' : ''}`], ...fkW(k, d, [[k, d - k, `The bottom counts all the parts, shaded or not: ${d}.`], [d - k, d, `That is the part that is ${not ? '' : 'not '}shaded.`], [d, k, 'All the parts go on the bottom.']])}); };
+  const f36 = t => {
+    for (;;) {
+      const d = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12]), n = ri(1, d - 1), X = F(n, d);
+      if (t === 'shade') return Math.random() < .08 ? shade(d, d) : shade(n, d, false, Math.random() < .5 ? seq(n) : shuf(seq(d)).slice(0, n).sort((a, b) => a - b));
+      if (t === 'not') return shade(n, d, true, Math.random() < .5 ? seq(n) : shuf(seq(d)).slice(0, n).sort((a, b) => a - b));
+      if (t === 'arrow') return pc('What fraction is the arrow pointing to?', `${n}/${d}`, [{ln: d, at: [[n, '?']]}], `A number line from 0 to 1 in ${d} equal jumps, with an arrow after jump ${n}.`, {show: [`${d} equal jumps from 0 to 1, so each one is ${F(1, d)}`, ...(n > 1 ? [`${n} jumps from 0: ${X}`] : [])], ...fkW(n, d, [[n + 1, d + 1, 'That counts the marks. Count the jumps between them, starting from 0.'], [n, d + 1, `That counts the marks. There are ${d} jumps from 0 to 1.`], [n + 1, d, 'Start at 0 and count jumps: the 0 mark is not a jump.'], [n, d - n, `The bottom counts all the jumps from 0 to 1: ${d}.`], [d - n, d, 'Count from 0, not back from 1.'], [n, 1, `The arrow is between 0 and 1. ${n} jump${n === 1 ? '' : 's'} out of ${d}.`]])});
+      if (t === 'same') {
+        const m = pick([2, 2, 3, 4]), D = d * m, sh = Math.random() < .5; if (d > 6 || D > 12) continue; if (gcd(n, d) > 1) continue;
+        return pc(`Both bars are the same length.\n${X} = ${F('□', D)}`, n * m, [{d, on: seq(n)}, {d: D, on: sh ? seq(n * m) : []}, ...(sh ? [{ln: D}] : [])], `Two bars the same length: ${n} of ${d} equal parts shaded, and one in ${D} equal parts${sh ? `, ${n * m} shaded` : ''}.`, {show: [`Each part of the top bar is ${m} parts of the bottom bar`, `${n} × ${m} = ${n * m}, so ${X} = ${F(n * m, D)}: the same length`], ...fkW(n * m, 1, [[n, 1, `The parts in the bottom bar are smaller, so it takes more of them: ${m} for each one above.`], [n + D - d, 1, `Look at the bars: each part above matches ${m} below, so multiply by ${m}.`], [D - n * m, 1, 'That is the part that is not shaded.']])});
+      }
+      if (t === 'bars') {      // the right bar, one with unequal parts, one with n shaded and d not
+        if (d > 6 || n + d > 10 || d === 2) continue; const cut = shuf([.45, .7, 1, 1.3, 1.6, 1.9].slice(0, d)), s = cut.reduce((a, b) => a + b); let e = 0; const cuts = cut.map(v => +(e += v / s).toFixed(4)); cuts[d - 1] = 1; if (Math.abs(cuts[n - 1] - n / d) < .06) continue;
+        const L3 = ['A', 'B', 'C'], K = shuf(['ok', 'un', 'pp']), it = {ok: {d, on: seq(n)}, un: {d, on: seq(n), cuts}, pp: {d: n + d, on: seq(n)}}, at = k => L3[K.indexOf(k)];
+        const no = {[at('un')]: `${at('un')} has ${d} parts, but they are not equal.`, [at('pp')]: `${at('pp')} has ${n} shaded and ${d} not shaded. That is ${n} out of ${n + d}: ${F(n, n + d)}.`};
+        const Q = fkC(`Which bar shows ${X}: A, B or C?`, at('ok'), L3, no, {inq: true, show: [`${at('ok')} has ${d} equal parts, and ${n} ${n === 1 ? 'is' : 'are'} shaded`], bk: `${at('ok')}. ${at('un')}'s parts are not equal, and ${at('pp')} is ${F(n, n + d)}`}); Q.chart = {type: 'frac', items: K.map((k, i) => ({...it[k], lab: L3[i]})), aria: `Three bars. ${K.map((k, i) => `${L3[i]}: ${k === 'ok' ? `${d} equal parts` : k === 'un' ? `${d} unequal parts` : `${n + d} equal parts`}, ${n} shaded`).join('. ')}.`}; Q.qw = `${Q.chart.aria} ${Q.q}`; return Q;
+      }
+      const m = pick([2, 2, 3, 4]), D = d * m, r = n * m, P = [r, n, d]; if (D > 12 || gcd(n, d) > 1 || new Set(P).size < 3) continue;      // which arrow: the right place, n jumps along, d jumps along
+      const S = P.slice().sort((a, b) => a - b), at = v => 'ABC'[S.indexOf(v)], Q = fkC(`Which arrow points to ${X}: A, B or C?`, at(r), ['A', 'B', 'C'], {[at(n)]: `That is ${n} jump${n === 1 ? '' : 's'}, but there are ${D} jumps from 0 to 1, so each is only ${F(1, D)}. It is at ${F(n, D)}.`, [at(d)]: `That is ${d} jumps out of ${D}: ${F(d, D)}.`}, {inq: true, show: [`There are ${D} jumps, so each ${F(1, d)} is ${m} jumps`, `${n} × ${m} = ${r} jumps from 0`], bk: `${at(r)}: ${r} jumps out of ${D} is ${F(r, D)} = ${X}`});
+      Q.chart = {type: 'frac', items: [{ln: D, at: S.map((v, i) => [v, 'ABC'[i]])}], aria: `A number line from 0 to 1 in ${D} equal jumps, with ${S.map((v, i) => `arrow ${'ABC'[i]} after jump ${v}`).join(', ')}.`}; Q.qw = `${Q.chart.aria} ${Q.q}`; return Q;
+    }
+  }, g = fkMix(f36, {shade: 24, not: 10, arrow: 25, same: 16, bars: 13, where: 12});
+  return [g, {pl: false, egen: () => shade(3, 5), book: fkBook(g), chain: () => [shade(1, 8), shade(3, 8), shade(3, 8, true), shade(8, 8)]}];
+})());
 
 sk('F1', 'F', 'Unit fractions of amounts', 'To find one quarter, divide by 4. The bottom number tells you how many equal parts to share into. {1/4} of 24 is 24 ÷ 4 = 6.', ...(() => {
   const f1 = t => {
@@ -8583,7 +8611,7 @@ function scFitBook() {
 /* ---- Chart drawings (SEC-39, job D16; Practice: Statistics, 24 Dec 2026). Q.chart = {type, ...} is drawn by chDraw. Types: 'pict' (pictogram), 'bar' (one set,
    side by side or stacked), 'stick' (vertical line chart), 'dot' (dot plot), 'line' (line graph), 'poly' (frequency polygon),
    'pie', 'pies' (two side by side), 'stem' (stem-and-leaf, one side or back to back), 'tally', 'hist' (histogram) and
-   'cf' (cumulative frequency). Colour tells sets apart, and so does the shading, so it still reads
+   'cf' (cumulative frequency), 'frac' (fraction bars and number lines, F36). Colour tells sets apart, and so does the shading, so it still reads
    printed in black and white; bw: true draws it black and white (exam style). ---- */
 const CH_COL = ['--g', '--w', '--s'];
 let chId = 0;
@@ -8688,6 +8716,17 @@ function chDraw(f) {
     for (let i = 0; i <= f.rows.length + 1; i++) t += chLn(2, i * rh + 2, width - 2, i * rh + 2, 'stroke-width="1" opacity=".6"');
     [2, x0, x0 + tw, width - 2].forEach(x => { t += chLn(x, 2, x, H - 2, 'stroke-width="1" opacity=".6"'); });
     return chSvg(width, H, t, f.aria);
+  }
+  if (f.type === 'frac') {      // fraction bars and 0 to 1 number lines, one under another (F36, 25 Dec 2026). A bar: {d, on: [parts shaded], cuts?: where unequal parts end, lab?}. A line: {ln: d, at: [[jumps, label]]}
+    const x0 = 30, w = 290, c = bw ? 'currentColor' : 'var(--f)', bh = f.items.length > 1 ? 36 : 48; let y = 6, t = '';
+    f.items.forEach(b => {
+      if (b.ln) { if (b.at) y += 42; const Y = y + 8, X = v => x0 + v / b.ln * w; t += chLn(x0 - 8, Y, x0 + w + 8, Y, 'stroke-width="2"');
+        for (let i = 0; i <= b.ln; i++) { const e = i % b.ln === 0; t += chLn(X(i), Y - (e ? 10 : 7), X(i), Y + (e ? 10 : 7), `stroke-width="${e ? 2.2 : 1.6}"`) + (e ? chT(X(i), Y + 23, i ? 1 : 0, {sz: 16}) : ''); }
+        (b.at || []).forEach(([v, s]) => { t += `<path d="M${X(v)} ${Y - 11}l-7 -13h14z" style="fill:${c}"/>` + chT(X(v), Y - 36, s, {sz: 17, b: true}); }); y = Y + 34; return; }
+      const E = [0, ...(b.cuts || Array.from({length: b.d}, (_, i) => (i + 1) / b.d))]; if (b.lab) t += chT(12, y + bh / 2, b.lab, {sz: 17, b: true});
+      for (let i = 0; i < b.d; i++) t += `<rect x="${(x0 + E[i] * w).toFixed(2)}" y="${y}" width="${((E[i + 1] - E[i]) * w).toFixed(2)}" height="${bh}" ${b.on.includes(i) ? `style="fill:${c}" fill-opacity=".72"` : 'fill="none"'} stroke="currentColor" stroke-width="1.8"/>`;
+      y += bh + 14; });
+    return chSvg(W, y - 4, t, f.aria);
   }
   if (f.type === 'hist' || f.type === 'cf') {      // a number line across (minor lines every f.mx) and up (every f.my)
     const x0 = 46, y0 = 30, ph = 220, pw = W - x0 - 14, lo = f.x[0], hi = f.x[1], X = v => x0 + (v - lo) / (hi - lo) * pw, Y = v => y0 + ph - v / f.ymax * ph, c = bw ? 'currentColor' : 'var(--s)';
@@ -9182,7 +9221,7 @@ const GROUPS = [
     ['NC', 'Calculator skills', ['CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7'], {mixBook: 2}],
     ['NU', 'Units and measures', ['UM1', 'UM2', 'UM3', 'UM4', 'UM5', 'UM6'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
-    ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F26', 'F29', 'F38', 'F12', 'F10', 'F37', 'F11', 'F22', 'F13', 'F33', 'F39', 'F14', 'F23', 'F34'], {mixBook: 2}],
+    ['FF', 'Fractions', ['F36', 'F1', 'F2', 'F3', 'F21', 'F4', 'F26', 'F29', 'F38', 'F12', 'F10', 'F37', 'F11', 'F22', 'F13', 'F33', 'F39', 'F14', 'F23', 'F34'], {mixBook: 2}],
     ['FD', 'Decimals', ['F5', 'F15', 'F16', 'F24'], {mixBook: 2}],
     ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F28', 'F9', 'F30']],
     ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F31', 'F18', 'F25', 'F19', 'F20', 'F27', 'F32'], {mixBook: 2}],
@@ -10992,7 +11031,7 @@ function sheetSections(k, type) {
 const eqs = s => /[=A-Za-z]/.test(s) ? fmt(s) : fmt(s) + ' =';
 function makeSheet(k, type, who, force, tries = 0) {
   const secs = sheetSections(k, type); if (!secs) return null;
-  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn || x.chart) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn || x.chart) && x.kind !== 'plot')), cols = force || ((k.id === 'IQ2' || k.id === 'IQ3' || /^D[GC]/.test(k.id)) ? 2 : figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3);
+  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn || x.chart) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn || x.chart) && x.kind !== 'plot')), cols = force || ((k.id === 'IQ2' || k.id === 'IQ3' || /^D[GC]|^F36$/.test(k.id)) ? 2 : figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3);
   let n = 0, tblAt = null; const ans = [];
   // D1 (23 Dec 2026): questions that share one table (TM4's timetables) print it once; the next ones point back to it.
   const tblCell = x => { const key = JSON.stringify(x.tbl); if (tblAt && tblAt[0] === key) return fmt(x.q) + ` <i>(the table in question ${tblAt[1]})</i>`; tblAt = [key, n]; return /\bfr\b/.test(x.tbl.cls || '') ? tblHTML(x.tbl) + fmt(x.q) : fmt(x.q) + tblHTML(x.tbl); };      // a table marked fr sits beside the words
