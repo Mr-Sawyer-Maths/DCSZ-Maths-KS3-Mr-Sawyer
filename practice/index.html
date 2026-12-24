@@ -1827,6 +1827,85 @@ sk('TF10', 'GT', 'Describe any transformation', 'Name the kind and everything it
 sk('TF11', 'GT', 'Negative scale factors, and two in a row', 'A negative scale factor goes through the centre and out the other side, upside down. For two in a row, do one, then the other, then find the single move from start to finish.', tf11Gen,
   {pl: false, stretch: true, book: tfBook(tf11Gen)});
 
+/* ---- SEC-40: Shapes and symmetry, build A (24 Dec 2026; outline: the hub's Duet sh-py-outline). Shapes are drawn with pmDraw,
+   accurately. SH5 and SH6 first: Matt asked for counting mirror lines and the order of rotational symmetry. Helpers start with sy. ---- */
+const syRot = (P, t) => { const c = Math.cos(t * Math.PI / 180), s = Math.sin(t * Math.PI / 180); return P.map(([x, y]) => [+(x * c - y * s).toFixed(3), +(x * s + y * c).toFixed(3)]); };
+const syRing = (n, f) => [...Array(n)].map((_, i) => { const [r, a] = f(i); return [+(r * Math.cos(a)).toFixed(3), +(r * Math.sin(a)).toFixed(3)]; });
+const syReg = n => syRing(n, i => [5, Math.PI / 2 + 2 * Math.PI * i / n]);
+const syStar = (n, r) => syRing(2 * n, i => [i % 2 ? r : 5, Math.PI / 2 + Math.PI * i / n]);
+const syWheel = n => syRing(3 * n, i => { const s = 2 * Math.PI / n, a = Math.floor(i / 3) * s; return [[1.4, a], [5, a], [3, a + .55 * s]][i % 3]; });
+// [name, corners, lines of symmetry, order of rotational symmetry, note for a tempting wrong number of lines]
+const SY_SHAPES = [
+  ['equilateral triangle', syReg(3), 3, 3], ['square', syReg(4), 4, 4], ['regular pentagon', syReg(5), 5, 5], ['regular hexagon', syReg(6), 6, 6], ['regular heptagon', syReg(7), 7, 7], ['regular octagon', syReg(8), 8, 8],
+  ['rectangle', [[0, 0], [8, 0], [8, 4.5], [0, 4.5]], 2, 2, [4, 'The diagonals of a rectangle are not lines of symmetry: fold along one and the corners miss.']],
+  ['rectangle', [[0, 0], [9, 0], [9, 3.5], [0, 3.5]], 2, 2, [4, 'The diagonals of a rectangle are not lines of symmetry: fold along one and the corners miss.']],
+  ['rhombus', [[5, 0], [0, 2.8], [-5, 0], [0, -2.8]], 2, 2, [4, 'A rhombus has two: its diagonals. A line across the middle of the sides does not fold it onto itself.']],
+  ['parallelogram', [[0, 0], [6, 0], [8.5, 3.5], [2.5, 3.5]], 0, 2, [2, 'A parallelogram has no lines of symmetry. Fold along a diagonal and the halves miss.']],
+  ['parallelogram', [[0, 0], [8, 0], [10, 3], [2, 3]], 0, 2, [2, 'A parallelogram has no lines of symmetry. Fold along a diagonal and the halves miss.']],
+  ['kite', [[0, 3], [3, 0], [0, -6], [-3, 0]], 1, 1, [2, 'A kite has one: only one of its diagonals folds it onto itself.']],
+  ['arrowhead', [[0, 6], [4, -3], [0, 0], [-4, -3]], 1, 1],
+  ['isosceles trapezium', [[-4.5, 0], [4.5, 0], [2, 4], [-2, 4]], 1, 1],
+  ['right-angled trapezium', [[0, 0], [8, 0], [4, 4], [0, 4]], 0, 1],
+  ['isosceles triangle', [[-2.5, 0], [2.5, 0], [0, 8]], 1, 1, [3, 'Only an equilateral triangle has 3. Here just one fold works.']],
+  ['isosceles triangle', [[-5, 0], [5, 0], [0, 2.8]], 1, 1, [3, 'Only an equilateral triangle has 3. Here just one fold works.']],
+  ['right-angled isosceles triangle', [[0, 0], [6, 0], [0, 6]], 1, 1],
+  ['scalene triangle', [[0, 0], [8, 0], [2, 4.5]], 0, 1],
+  ['cross', [[1, 1], [3, 1], [3, -1], [1, -1], [1, -3], [-1, -3], [-1, -1], [-3, -1], [-3, 1], [-1, 1], [-1, 3], [1, 3]], 4, 4],
+  ['L shape', [[0, 0], [6, 0], [6, 2], [2, 2], [2, 6], [0, 6]], 1, 1],
+  ['L shape', [[0, 0], [7, 0], [7, 2], [2, 2], [2, 4.5], [0, 4.5]], 0, 1],
+  ['T shape', [[2, 0], [4, 0], [4, 4], [6, 4], [6, 6], [0, 6], [0, 4], [2, 4]], 1, 1],
+  ['H shape', [[0, 0], [2, 0], [2, 3], [4, 3], [4, 0], [6, 0], [6, 8], [4, 8], [4, 5], [2, 5], [2, 8], [0, 8]], 2, 2, [4, 'Only up-and-down and across work: the H is taller than it is wide.']],
+  ['step shape', [[0, 0], [4, 0], [4, 4], [6, 4], [6, 6], [2, 6], [2, 2], [0, 2]], 0, 2, [2, 'No fold works, but a half turn does.']],
+  ['block arrow', [[0, 1], [4, 1], [4, 3], [7, 0], [4, -3], [4, -1], [0, -1]], 1, 1],
+  ['four-pointed star', syStar(4, 1.8), 4, 4], ['five-pointed star', syStar(5, 2), 5, 5], ['six-pointed star', syStar(6, 2.6), 6, 6],
+  ['pinwheel', syWheel(3), 0, 3, [3, 'The blades all lean the same way, so no fold works. A turn does.']],
+  ['pinwheel', syWheel(4), 0, 4, [4, 'The blades all lean the same way, so no fold works. A turn does.']]];
+const syTurned = P => syRot(P, 15 * ri(0, 23));
+const syMid = P => [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length];
+const syShape = (P, aria, more = []) => ({k: 'pm', acc: true, aria, it: [{t: 'poly', p: P, fill: true}, ...more]});
+// does folding along the line through the middle at angle a (degrees) put every corner on a corner?
+const syFolds = (P, a) => { const [cx, cy] = syMid(P), c = Math.cos(a * Math.PI / 90), s = Math.sin(a * Math.PI / 90); return P.every(([x, y]) => { const u = x - cx, v = y - cy, X = cx + u * c + v * s, Y = cy + u * s - v * c; return P.some(p => Math.hypot(p[0] - X, p[1] - Y) < .05); }); };
+// the angles worth trying: through each corner and the middle of each side
+const syAxes = P => { const [cx, cy] = syMid(P), out = []; P.forEach((p, i) => { const n = P[(i + 1) % P.length]; for (const [x, y] of [p, [(p[0] + n[0]) / 2, (p[1] + n[1]) / 2]]) if (Math.hypot(x - cx, y - cy) > .3) { const a = ((Math.atan2(y - cy, x - cx) * 180 / Math.PI) % 180 + 180) % 180; if (!out.some(b => Math.min(Math.abs(a - b), 180 - Math.abs(a - b)) < 2)) out.push(a); } }); return out; };
+const syDash = (P, a) => { const [cx, cy] = syMid(P), R = 1.12 * Math.max(...P.map(p => Math.hypot(p[0] - cx, p[1] - cy))), c = Math.cos(a * Math.PI / 180) * R, s = Math.sin(a * Math.PI / 180) * R; return {t: 'line', a: [cx - c, cy - s], b: [cx + c, cy + s], s: 'dash'}; };
+const syFold = 'Fold along each possible line in your head: the two halves must match exactly.';
+// a half shape on squares with its mirror line, to finish in the book (G-SY-03)
+const syFinish = () => {
+  const across = Math.random() < .5, top = ri(5, 6), bot = ri(0, 1), ys = shuf([1, 2, 3, 4, 5].filter(y => y > bot && y < top)).slice(0, ri(2, 3)).sort((a, b) => b - a);
+  const half = [[4, top], ...ys.map(y => [ri(0, 3), y]), [4, bot]], turn = p => across ? [p[1], p[0]] : p, segs = pts => pts.slice(1).map((p, i) => ({t: 'line', a: turn(pts[i]), b: turn(p)}));
+  const base = [{t: 'grid', nx: across ? 6 : 8, ny: across ? 8 : 6}, {t: 'line', a: turn([4, -.4]), b: turn([4, 6.4]), s: 'dash'}, ...segs(half)];
+  const shape = {k: 'pm', nonote: true, tall: 190, it: base, aria: 'Half of a shape drawn on squares, with a dashed mirror line'};
+  return q('Copy the drawing on squared paper. Finish the shape so that the dashed line is a line of symmetry.', 'the other half is its mirror image: each corner the same number of squares from the line', {self: true, wide: true, shape, ashape: {...shape, it: [...base, ...segs(half.map(([x, y]) => [8 - x, y]))]}, show: ['Each corner goes straight across the mirror line, the same number of squares out the other side.']});
+};
+const sh5Gen = () => {
+  const S = pick(SY_SHAPES), [name, P0, n, , trap] = S, P = syTurned(P0);
+  if (Math.random() < .7) return q('How many lines of symmetry does this shape have?', n, {shape: syShape(P, `A ${name}`), show: [syFold, `This ${name} has ${n || 'no'} line${n === 1 ? '' : 's'} of symmetry.`], notes: trap ? {[trap[0]]: trap[1]} : {}});
+  const all = syAxes(P), yes = all.filter(a => syFolds(P, a)), no = all.filter(a => !syFolds(P, a)), want = yes.length && (!no.length || Math.random() < .5), a = want ? pick(yes) : no.length ? pick(no) : (yes[0] + 27) % 180;
+  const ans = syFolds(P, a) ? 'yes' : 'no';
+  return q('Is the dashed line a line of symmetry of this shape?', ans, {kind: 'choice', opts: ['yes', 'no'], shape: syShape(P, `A ${name} with a dashed line`, [syDash(P, a)]), show: [ans === 'yes' ? 'Yes: folded along the line, the two halves match.' : 'No: folded along the line, the two halves do not match.'], cnotes: ans === 'yes' ? {no: 'Folded along this line, every corner lands on a corner.'} : {yes: 'Fold along the line in your head: do the corners land on corners?'}});
+};
+const SY_REG = [[3, 'equilateral triangle'], [4, 'square'], [5, 'regular pentagon'], [6, 'regular hexagon'], [7, 'regular heptagon'], [8, 'regular octagon'], [9, 'regular nonagon'], [10, 'regular decagon'], [12, 'regular 12-sided polygon'], [15, 'regular 15-sided polygon'], [18, 'regular 18-sided polygon'], [20, 'regular 20-sided polygon']];
+const SY_ORDER2 = ['parallelogram', 'rectangle', 'rhombus'], SY_NOT2 = ['kite', 'isosceles triangle', 'equilateral triangle', 'square', 'isosceles trapezium', 'regular pentagon', 'arrowhead'];
+const SY_ORD = {kite: 1, 'isosceles triangle': 1, 'equilateral triangle': 3, square: 4, 'isosceles trapezium': 1, 'regular pentagon': 5, arrowhead: 1};
+const syOnce = 'Every shape fits onto itself once in a full turn, so the order is at least 1.';
+const sh6Gen = () => {
+  const r = Math.random();
+  if (r < .65) {
+    const [name, P0, n, ord] = pick(SY_SHAPES), P = syTurned(P0);
+    return q('What is the order of rotational symmetry of this shape?', ord, {shape: syShape(P, `A ${name}`), show: ['Turn it through one full turn and count the times it looks the same.', `This ${name} has order ${ord}.`], notes: ord === 1 ? {0: syOnce} : n !== ord && n ? {[n]: 'That counts lines of symmetry. Count the turns that look the same.'} : {}});
+  }
+  if (r < .85) {
+    const [k, name] = pick(SY_REG), lines = Math.random() < .5;
+    return q(lines ? `How many lines of symmetry does a ${name} have?` : `What is the order of rotational symmetry of a ${name}?`, k, {show: [`A regular polygon with ${k} sides has ${k} lines of symmetry and rotational symmetry of order ${k}.`]});
+  }
+  const a = pick(SY_ORDER2), wrong = shuf(SY_NOT2).slice(0, 3);
+  return q('Which of these has rotational symmetry of order 2?', a, {kind: 'choice', opts: shuf([a, ...wrong]), show: [`A ${a} looks the same after a half turn and after a full turn: order 2.`], cnotes: Object.fromEntries(wrong.map(w => [w, `The order for this one is ${SY_ORD[w]}.`]))});
+};
+sk('SH5', 'GS', 'Lines of symmetry', 'A line of symmetry is a mirror line: fold along it and the two halves match exactly. Check every direction, and turn your page if the shape is tilted.', sh5Gen,
+  {pl: false, book: () => Math.random() < .25 ? syFinish() : sh5Gen()});
+sk('SH6', 'GS', 'Rotational symmetry', 'Turn the shape through one full turn and count how many times it looks exactly the same. That number is the order. Every shape has order at least 1.', sh6Gen,
+  {});
+
 /* ---- SEC-14 part 2, build 1 (Claude Duet, 23 Dec 2026): more Number gaps (Matt: "keep building", 23 Dec). Value of a digit
    (N33), ordering decimals (N34), truncating (N35), division with remainders (WD4), finding the whole (F26, Stretch) and
    repeated percentage change (F27, Stretch). Atoms: N-PV-09 (0.4 > 0.35: compare place by place), N-MD-05 and N-MD-15
@@ -7692,7 +7771,11 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
+<<<<<<< Updated upstream
 const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], words: []};
+=======
+const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11', 'SH5', 'SH6'], words: []};
+>>>>>>> Stashed changes
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -7738,7 +7821,8 @@ const GROUPS = [
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8'], {mixBook: 2}],
     ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
     ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}],
-    ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}]]},
+    ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}],
+    ['GS', 'Shapes and symmetry', ['SH5', 'SH6'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
     ['SP', 'Probability', ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], {mixBook: 2}]]},
