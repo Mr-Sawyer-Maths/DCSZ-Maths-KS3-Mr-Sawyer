@@ -6262,10 +6262,62 @@ function eq12Form() {
   const w = ri(2, 12), k = ri(1, 6), N = w * (w + k);
   return q(`Two positive numbers differ by ${k} and multiply to make ${N}. Call the smaller one _x_. Write an equation and solve it to find both numbers.`, `_x_(_x_ + ${k}) = ${N}, so (_x_ − ${w})(_x_ + ${w + k}) = 0. _x_ is positive, so the numbers are ${w} and ${w + k}.`, {self: true});
 }
-sk('EQ12', 'LE', 'Solving quadratics by factorising', 'If two things multiply to 0, one of them is 0. So (_x_ − 3)(_x_ + 2) = 0 gives _x_ = 3 or _x_ = −2. For _x_² + 5_x_ + 6 = 0, factorise first. Make one side 0 before you factorise: _x_² + 5_x_ = 14 becomes _x_² + 5_x_ − 14 = 0. Never divide by _x_: _x_² = 9_x_ has two answers, 0 and 9.',
-  () => { const r = Math.random(); return eq12(r < .12 ? 'br' : r < .48 ? 'mon' : r < .63 ? 'com' : r < .73 ? 'dots' : 'move'); },
-  {pl: false, chain: () => { const o = {p: 2, r: 5, v: 'x'}; return [eq12('br', {...o, zero: false}), eq12('mon', o), eq12('move', {...o, form: 'right'}), eq12('plain', o)]; },
-   book: () => Math.random() < .3 ? eq12Form() : eq12(pick(['mon', 'mon', 'com', 'dots', 'move']))});
+/* Solving quadratics, in the same steps as factorising (Matt, 25 Dec 2026): EQ16 already in brackets, EQ12 small numbers,
+   EQ18 choosing the pair, EQ17 common factor and two squares, EQ19 make one side 0 first, EQ20 harder ones (stretch). */
+// The roots of x² + bx + c = 0 are the bracket numbers with their signs changed.
+const eqRoots = size => { const [a, b] = qdPR(pick(['plus', 'minus', 'mixed', 'mixed']), size); return {p: -a, r: -b}; };
+// (ax + b)(x + d) = 0 and ax² + … = 0: a is 2 or 5, so both answers are exact decimals.
+function eqAB() { for (;;) { const a = pick([2, 2, 2, 5]), b = qdPick(9), d = qdPick(7); if (gcd(a, Math.abs(b)) !== 1 || a * d + b === 0 || a * d === b) continue; return [a, b, d]; } }
+const eqFr = (n, d) => `${n < 0 ? '−' : ''}{${Math.abs(n)}/${d}}`;
+function eqLin(type, o = {}) {      // type 'br': already in brackets; 'full': factorise it first
+  const v = o.v ?? pick(['x', 'x', 'x', 'y', 'n']), V = lgI(v), [a, b, d] = o.n ?? eqAB(), x1 = -b / a, x2 = -d;
+  const fac = `${qdP([a, b], v)}${qdP([1, d], v)} = 0`, notes = {...qdBoth(-b, x2, `${brNb(qdFT([a, b], v))} = 0 gives ${a}${V} = ${lgN(-b)}. Then divide by ${a}.`), ...qdBoth(-x1, -x2, 'Each bracket equals 0, so solve each one: the signs change.')};
+  const show = [...(type === 'full' ? [fac] : []), `${brNb(qdFT([a, b], v))} = 0 gives ${V} = ${eqFr(-b, a)}`, `${brNb(qdFT([1, d], v))} = 0 gives ${V} = ${lgN(x2)}`];
+  return qdRoots(`Solve ${brNb(type === 'full' ? `${qdT(a, a * d + b, b * d, v)} = 0` : fac)}`, x1, x2, v, {notes, show, ...(type === 'full' ? {work: true} : {})});
+}
+function eq16(type, o = {}) {
+  if (type === 'coef') return eqLin('br', o);
+  return eq12('br', {zero: type === 'zero', ...o});
+}
+sk('EQ16', 'LE', 'Solving: already in brackets', 'If two things multiply to 0, one of them is 0. So (_x_ − 3)(_x_ + 2) = 0 means _x_ − 3 = 0 or _x_ + 2 = 0: _x_ = 3 or _x_ = −2. In _x_(_x_ − 5) = 0 the _x_ outside can be 0 too: _x_ = 0 or _x_ = 5. For (2_x_ − 1) = 0, add 1 and divide by 2.',
+  () => { const r = Math.random(); return eq16(r < .6 ? 'br' : r < .8 ? 'zero' : 'coef'); },
+  {pl: false, chain: () => [[3, 5], [3, -5], [-3, -5]].map(([p, r]) => eq16('br', {p, r, v: 'x'})).concat(eq16('zero', {p: -5, v: 'x'})),
+   book: () => eq16(pick(['br', 'br', 'zero', 'coef']))});
+sk('EQ12', 'LE', 'Solving quadratics: small numbers', 'Factorise first, then each bracket equals 0. _x_² + 5_x_ + 6 = 0 gives (_x_ + 2)(_x_ + 3) = 0, so _x_ = −2 or _x_ = −3. The signs change. Check by putting each answer back in.',
+  () => eq12('mon', eqRoots('small')),
+  {pl: false, chain: () => [[-2, -3], [2, 3], [-3, 2], [3, -2]].map(([p, r]) => eq12('mon', {p, r, v: 'x'})), book: () => eq12('mon', eqRoots('small'))});
+sk('EQ18', 'LE', 'Solving quadratics: choosing the pair', 'The same steps with bigger numbers: choose the pair by the signs, then the size. _x_² − 2_x_ − 48 = 0: 6 × 8 = 48 and 6 − 8 = −2, so (_x_ + 6)(_x_ − 8) = 0 and _x_ = −6 or _x_ = 8.',
+  () => eq12('mon', eqRoots('mid')),
+  {pl: false, chain: () => [[-6, -8], [4, 12], [-8, 6], [16, -3]].map(([p, r]) => eq12('mon', {p, r, v: 'x'})), book: () => eq12('mon', eqRoots('mid'))});
+// x² = kx, ax² = bx, x² − a² = 0 and 4x² − a² = 0.
+function eq17(type, o = {}) {
+  const v = o.v ?? pick(['x', 'x', 'x', 'y', 'n', 'm']), V = lgI(v);
+  if (type === 'com' || type === 'dots') return eq12(type, {...o, v});
+  if (type === 'scaled') { const a = ri(2, 6), k = o.k ?? qdPick(9), b = a * k, moved = Math.random() < .6;
+    return qdRoots(`Solve ${brNb(moved ? `${a}${V}² = ${lgN(b)}${V}` : `${qdT(a, -b, 0, v)} = 0`)}`, 0, k, v, {work: true, notes: {...qdBoth(b, b, `Don't divide by ${v}: factorise. One answer is ${v} = 0.`), ...qdBoth(0, b, `Take the ${a} out too: ${a}${v}(${v} ${k > 0 ? '−' : '+'} ${Math.abs(k)}) = 0.`), ...qdBoth(0, -k, 'Check the sign of the second answer.')},
+      show: [...(moved ? [`Make one side 0: ${qdT(a, -b, 0, v)} = 0`] : []), `${a}${V}${qdP([1, -k], v)} = 0`, `${V} = 0 or ${V} = ${lgN(k)}`]}); }
+  const c = o.a ?? pick([1, 3, 5, 7, 9, 11]), x = c / 2;      // 4x² − a² = 0
+  return qdRoots(`Solve ${brNb(`4${V}² − ${c * c} = 0`)}`, x, -x, v, {work: true, notes: {...qdBoth(c, -c, `That is 2${v}. Halve it.`), ...qdBoth(x, x, 'There are two different answers: one is negative.')}, show: [`${qdP([2, c], v)}${qdP([2, -c], v)} = 0`, `${V} = ${eqFr(c, 2)} or ${V} = ${eqFr(-c, 2)}`]});
+}
+sk('EQ17', 'LE', 'Solving: common factor and two squares', 'No number on its own? Take _x_ out: _x_² − 5_x_ = 0 is _x_(_x_ − 5) = 0, so _x_ = 0 or _x_ = 5. Never divide by _x_: you lose the answer 0. No _x_ term? It may be two squares: _x_² − 25 = (_x_ + 5)(_x_ − 5) = 0, so _x_ = 5 or _x_ = −5.',
+  () => { const r = Math.random(); return eq17(r < .42 ? 'com' : r < .68 ? 'dots' : r < .86 ? 'scaled' : 'four'); },
+  {pl: false, chain: () => [eq17('com', {k: 5, moved: false, v: 'x'}), eq17('com', {k: 5, moved: true, v: 'x'}), eq17('dots', {a: 5, v: 'x'}), eq17('four', {a: 5, v: 'x'})],
+   book: () => eq17(pick(['com', 'com', 'dots', 'scaled', 'four']))});
+// Rearrange, or divide through, so one side is 0.
+function eq19(type, o = {}) {
+  const v = o.v ?? pick(['x', 'x', 'x', 'y', 'n']), V = lgI(v), {p, r} = o.p !== undefined ? o : eqRoots('small');
+  if (type === 'num') { const k = ri(2, 5), b = -(p + r), c = p * r;
+    return qdRoots(`Solve ${brNb(`${qdT(k, k * b, k * c, v)} = 0`)}`, p, r, v, {work: true, notes: qdBoth(-p, -r, 'Those are the numbers in the brackets. Each bracket equals 0, so the sign changes.'), show: [`Divide every term by ${k}: ${qdT(1, b, c, v)} = 0`, `${qdP([1, -p], v)}${qdP([1, -r], v)} = 0`, `${V} = ${lgN(p)} or ${V} = ${lgN(r)}`]}); }
+  if (type === 'plain') return eq12('plain', {p, r, v});
+  return eq12('move', {p, r, v, form: type});
+}
+sk('EQ19', 'LE', 'Solving: make one side 0 first', 'A product only tells you something when it equals 0. _x_² + 5_x_ = 14: take 14 from both sides, _x_² + 5_x_ − 14 = 0, so (_x_ + 7)(_x_ − 2) = 0 and _x_ = −7 or _x_ = 2. If every term has the same number in it, divide by it first: 2_x_² + 10_x_ + 12 = 0 is _x_² + 5_x_ + 6 = 0.',
+  () => { const r = Math.random(); return eq19(r < .22 ? 'right' : r < .44 ? 'lin' : r < .6 ? 'prod' : r < .8 ? 'plain' : 'num'); },
+  {pl: false, chain: () => { const o = {p: 2, r: -5, v: 'x'}; return [eq12('mon', o), eq19('right', o), eq19('lin', o), eq19('prod', o)]; },
+   book: () => Math.random() < .3 ? eq12Form() : eq19(pick(['right', 'lin', 'prod', 'plain', 'num']))});
+sk('EQ20', 'LE', 'Solving harder quadratics', 'When _x_² has a number in front, factorise, then solve each bracket. 2_x_² + 7_x_ + 3 = 0 is (2_x_ + 1)(_x_ + 3) = 0. 2_x_ + 1 = 0 gives _x_ = −{1/2}, and _x_ + 3 = 0 gives _x_ = −3. Type a fraction as it is, or as a decimal.',
+  () => eqLin('full'),
+  {pl: false, stretch: true, chain: () => [[2, 1, 3], [2, -1, 3], [2, 1, -3], [2, -1, -3]].map(n => eqLin('full', {n, v: 'x'})), book: () => eqLin('full')});
 
 // BR10 Fractions with quadratics: factorise, then cancel a whole bracket.
 function br10(type, v = lgV(), o = {}) {
@@ -7198,6 +7250,43 @@ sk('PY9', 'GY', 'In solids, and as surds', 'For the diagonal through a cuboid, u
   chain: () => [[3, 4, 12], [6, 8, 24]].flatMap(([w, d, h]) => [q(`A rectangle is ${w} cm by ${d} cm. How long is its diagonal?`, Math.hypot(w, d), {suf: ' cm', show: [`${w}² + ${d}² = ${w * w + d * d}`]}),
     q(`Now a cuboid ${w} cm by ${d} cm by ${h} cm. How long is the diagonal through the inside?`, Math.sqrt(w * w + d * d + h * h), {suf: ' cm', show: [`${Math.hypot(w, d)}² + ${h}² = ${w * w + d * d + h * h}`]})])});
 
+/* ---- CG6 Distance between two points (SEC-51; A-CC-01, G-PY-07). Matt, 25 Dec 2026: with midpoints, before the perpendicular levels. ---- */
+const CG_TRIPLES = [[3, 4], [4, 3], [6, 8], [8, 6], [5, 12], [12, 5], [9, 12], [12, 9]];
+// Two points a whole-number distance apart, on the grid (within 6) unless wide.
+function cgTripleAB(wide) {
+  for (;;) { const [a, b] = pick(wide ? CG_TRIPLES.concat([[8, 15], [15, 8]]) : CG_TRIPLES.slice(0, 4)), n = wide ? 9 : 6;
+    const A = [ri(-n, n), ri(-n, n)], B = [A[0] + pick([-a, a]), A[1] + pick([-b, b])]; if (wide || Math.abs(B[0]) <= 6 && Math.abs(B[1]) <= 6) return [A, B]; }
+}
+function cgLegsAB(n) { for (;;) { const A = [ri(-n, n), ri(-n, n)], B = [ri(-n, n), ri(-n, n)], d = Math.hypot(A[0] - B[0], A[1] - B[1]); if (Math.abs(A[0] - B[0]) >= 2 && Math.abs(A[1] - B[1]) >= 2 && pyRounds(d)) return [A, B]; } }
+const cgGridFig = (A, B) => ({fig: {...cgGrid(), pts: [{p: A, lab: 'A'}, {p: B, lab: 'B'}], lines: cgPoly([A, B])}});
+const cgD2 = (A, B) => (A[0] - B[0]) ** 2 + (A[1] - B[1]) ** 2;
+function cgDistQ(type, o = {}) {
+  const [A, B] = o.A ? [o.A, o.B] : type === 'legs' ? cgLegsAB(6) : type === 'grid' ? cgTripleAB() : type === 'round' ? cgLegsAB(9) : cgTripleAB(true);
+  const dx = Math.abs(A[0] - B[0]), dy = Math.abs(A[1] - B[1]), d = Math.hypot(dx, dy), words = `Find the distance between ${cgPt(A)} and ${cgPt(B)}.`;
+  const work = [`Across ${dx}, up or down ${dy}.`, `${dx}² + ${dy}² = ${dx * dx + dy * dy}`, `Distance = √${dx * dx + dy * dy}${Number.isInteger(d) ? ` = ${d}` : ''}`];
+  const slips = [[dx + dy, 'That goes across and then up. AB is the straight line: square, add, square root.'], [dx * dx + dy * dy, 'Now square root it.'], [Math.sqrt(Math.abs(dx * dx - dy * dy)), 'This is the long side, so add the squares.']];
+  if (type === 'legs') return q('How far apart are A and B across, and how far up or down?\nGive both as positive numbers: across first.', `(${dx},${dy})`,
+    {kind: 'pair', xy: false, lab: ['across', 'up or down'], ...cgGridFig(A, B), show: [`Across ${dx}, up or down ${dy}.`], qw: `How far apart are ${cgPt(A)} and ${cgPt(B)} across, and up or down?`});
+  if (type === 'mid') {      // M is halfway: the step from A to M is the triple itself
+    const [a, m] = o.A ? [A, B] : cgTripleAB(), b = [2 * m[0] - a[0], 2 * m[1] - a[1]], h = Math.hypot(a[0] - m[0], a[1] - m[1]), t = `M is the midpoint of AB. A is ${cgPt(a)} and B is ${cgPt(b)}. Find the length of AM.`;
+    return pyNum(t, t, h, {slips: [[2 * h, 'That is all of AB. M is halfway.']], show: [`M is ${cgPt(m)}.`, `From A to M: across ${Math.abs(a[0] - m[0])}, up or down ${Math.abs(a[1] - m[1])}.`, `AM = √(${(a[0] - m[0]) ** 2} + ${(a[1] - m[1]) ** 2}) = ${h}`]}); }
+  if (type === 'which') { let P, X, Y; for (;;) { P = [ri(-4, 4), ri(-4, 4)]; X = [P[0] + pick([-1, 1]) * ri(1, 7), P[1] + pick([-1, 1]) * ri(0, 7)]; Y = [P[0] + pick([-1, 1]) * ri(0, 7), P[1] + pick([-1, 1]) * ri(1, 7)]; if (Math.abs(cgD2(P, X) - cgD2(P, Y)) <= 16 && cgKey(X) !== cgKey(Y)) break; }
+    const a = cgD2(P, X), b = cgD2(P, Y), ans = a > b ? 'A' : a < b ? 'B' : 'The same distance';
+    return q(`P is ${cgPt(P)}, A is ${cgPt(X)} and B is ${cgPt(Y)}. Which is farther from P?`, ans, {kind: 'choice', opts: ['A', 'B', 'The same distance'], show: [`PA² = ${a} and PB² = ${b}. No square root is needed to compare them.`]}); }
+  if (type === 'k') { const [a, b] = o.A ? [A, B] : cgTripleAB(true), D = Math.hypot(b[0] - a[0], b[1] - a[1]), up = b[1] > a[1], ax = Math.abs(b[0] - a[0]), ay = Math.abs(b[1] - a[1]);
+    return q(`The distance from ${cgPt(a)} to (${lgN(b[0])}, _k_) is ${D}. _k_ is ${up ? 'more' : 'less'} than ${lgN(a[1])}. Find _k_.`, b[1], {pre: 'k = ', notes: {[String(a[1] + (up ? -ay : ay))]: `That is the other point. _k_ is ${up ? 'more' : 'less'} than ${lgN(a[1])}.`, ...(ay !== b[1] ? {[String(ay)]: 'That is how far up or down. Now start from the first point.'} : {})},
+      show: [`Across ${ax}, so (up or down)² = ${D}² − ${ax}² = ${D * D - ax * ax}.`, `Up or down ${ay}: _k_ = ${lgN(a[1])} ${up ? '+' : '−'} ${ay} = ${lgN(b[1])}`]}); }
+  const grid = type === 'grid' || type === 'round' && cgIn([A, B]) && Math.random() < .4;
+  return pyNum(grid ? 'Find the length of AB.' : words, words, d, {...(grid ? cgGridFig(A, B) : {}), slips, show: work});
+}
+// Three points with AB = AC: a written one.
+function cgIsoQ() { const A = [ri(-4, 4), ri(-4, 4)], [a, b] = pick([[3, 4], [1, 5], [2, 5], [2, 3], [1, 4]]), sx = pick([-1, 1]), sy = pick([-1, 1]), B = [A[0] + sx * a, A[1] + sy * b], C = [A[0] + sx * b, A[1] + sy * a];
+  return q(`A is ${cgPt(A)}, B is ${cgPt(B)} and C is ${cgPt(C)}. Show that triangle ABC is isosceles.`, `AB² = ${a}² + ${b}² = ${a * a + b * b} and AC² = ${b}² + ${a}² = ${a * a + b * b}. AB = AC, so two sides are equal.`, {self: true}); }
+sk('CG6', 'LC', 'Distance between two points', 'The distance between two points is the long side of a right-angled triangle. Find how far across and how far up or down, then use Pythagoras: square, add, square root. From (1, 2) to (4, 6): 3 across and 4 up, 9 + 16 = 25, so the distance is 5. New to Pythagoras? Do Find the hypotenuse (in Geometry, Pythagoras) first.',
+  () => { const r = Math.random(); return cgDistQ(r < .12 ? 'legs' : r < .35 ? 'grid' : r < .6 ? 'num' : r < .77 ? 'round' : r < .87 ? 'mid' : r < .95 ? 'which' : 'k'); },
+  {pl: false, calc: true, chain: () => [[[1, 1], [4, 5]], [[1, 1], [7, 9]], [[1, 1], [-2, 5]], [[1, 1], [-5, -7]]].map(([A, B]) => cgDistQ('num', {A, B})),
+   book: () => Math.random() < .15 ? cgIsoQ() : cgDistQ(pick(['grid', 'num', 'num', 'round', 'mid']))});
+
 /* ---- SEC-35 and SEC-28: Perimeter and area (PA1-PA13, with PA1a-PA1c), and Circles (CI1-CI8), built 24 Dec 2026 from the hub's
    student-site/docs/practice/duet/pa-ci-outline.md, with Matt's changes of 24 Dec. Helpers start pm (area) and cr (circles). ---- */
 const pmU = () => pick(['cm', 'm', 'mm']);
@@ -7998,7 +8087,7 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
+const WAITING = {levels: ['EQ15', 'EQ16', 'EQ12', 'EQ18', 'EQ17', 'EQ19', 'EQ20', 'CG6', 'BR10', 'BR11', 'BR13', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -8030,15 +8119,15 @@ const GROUPS = [
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
     ['LN', 'Algebra basics', ['AL0', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
     ['LB', 'Brackets', ['BR1', 'BR2', 'BR3', 'BR4', 'BR5', 'BR6', 'BR7', 'BR8', 'BR9', 'BR14', 'BR12', 'BR15', 'BR10', 'BR11', 'BR13'], {mixBook: 2}],
-    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ13', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'EQ8', 'EQ9', 'EQ10', 'EQ14', 'EQ15', 'EQ12'], {mixBook: 2}],
+    ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ13', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'EQ8', 'EQ9', 'EQ10', 'EQ14', 'EQ15', 'EQ16', 'EQ12', 'EQ18', 'EQ17', 'EQ19', 'EQ20'], {mixBook: 2}],
     ['LI', 'Inequalities', ['IQ1', 'IQ2', 'IQ3', 'IQ4', 'IQ5', 'IQ6', 'IQ7'], {mixBook: 2}],
     ['LQ', 'Sequences', ['SQ1', 'SQ2', 'SQ3', 'SQ4', 'SQ5', 'SQ6', 'SQ7', 'SQ8'], {mixBook: 2}],
     ['LF', 'Formulae', ['FO0', 'FO1', 'FO2', 'FO3', 'FO4'], {mixBook: 2}],
     ['LG', 'Straight-line graphs', ['GR1', 'GR2', 'GR11', 'GR3', 'GR4', 'GR5', 'GR6', 'GR7', 'GR8', 'GR9', 'GR10'], {mixBook: 2}],
-    ['LC', 'Coordinate geometry', ['CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'CG7', 'CG8', 'CG9'], {mixBook: 2}],
+    ['LC', 'Coordinate geometry', ['CG1', 'CG2', 'CG3', 'CG6', 'CG4', 'CG5', 'CG7', 'CG8', 'CG9'], {mixBook: 2}],
     ['LR', 'Real-life graphs', ['RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6'], {mixBook: 2}]],
    // the teaching order across the three areas (Matt, 15 Dec 2026): it picks the suggested area, nothing else (pathTrack)
-   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'CG7', 'CG8', 'CG9', 'BR8', 'EQ15', 'BR9', 'BR14', 'BR12', 'BR15', 'EQ12', 'BR10', 'BR11', 'BR13', 'IQ7']},
+   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG6', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'CG7', 'CG8', 'CG9', 'BR8', 'EQ15', 'BR9', 'BR14', 'BR12', 'BR15', 'EQ16', 'EQ12', 'EQ18', 'EQ17', 'EQ19', 'BR10', 'BR11', 'BR13', 'EQ20', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'PY9'], {mixBook: 2}],
