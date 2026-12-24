@@ -138,7 +138,7 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 #print .pg{page-break-after:always}#print .pg:last-child{page-break-after:auto}
 #print .pq{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;font-size:19px;margin-top:14px}#print .pq div{padding-bottom:16px;border-bottom:1px dotted #999}
 #print .pa{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}}
-.sheet .qfig{text-align:left;margin:1mm 0}.sheet .qfig svg.agfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig .fignote{font-size:9px;margin:0}.sheet .sqt{font-size:13px;line-height:1.3}
+.sheet .qfig{text-align:left;margin:1mm 0}.sheet .qfig svg.agfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig svg.shfig{height:30mm;width:auto;max-width:54mm;color:#000}.qfig svg.shfig{width:100%;max-width:310px;height:auto}.sheet .qfig .fignote{font-size:9px;margin:0}.sheet .sqt{font-size:13px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -4675,6 +4675,159 @@ sk('FO4', 'LF', 'Changing the subject', 'To get a letter on its own, use the sam
   {chain: () => [['_y_ = _x_ + 4', 'y-4'], ['_y_ = 4_x_', 'y/4'], ['_y_ = 4_x_ + 4', '{y-4}/{4}', 'y/4-1'], ['_y_ = 4_x_ − 4', '{y+4}/{4}', 'y/4+1']].map(([g, ...r]) => foQ(g, 'x', r)),
    book: () => fo4(pick(['one', 'two', 'two', 'letters']))});
 
+/* Shape drawings (D12, Duet, 24 Dec 2026): the drawing piece for Perimeter and area, and Circles, as a draft for Mr Sawyer
+   to look at before any level uses it. Q.shape = {k, ...sizes, lab} is drawn by shDraw as inline SVG, on screen and on sheets:
+   rect (w, h), L (W, H, a, b: the full width and height, and the width and height of the part that stays at the bottom left),
+   tri (b, h, o: base, height and how far along the base the top sits, which may be outside it), para (b, h, s), trap (a, b, h, s:
+   top, bottom, height and where the top starts), circle (r, show 'r' or 'd'). lab maps a side to its text ('8 cm', 'x', '?'), or
+   leaves it out to show no label. Shapes keep their proportions within 1 : 3, so a long thin one is drawn a little fatter; every
+   figure says "Not drawn accurately". Labels sit outside the shape, at least 14 px from it, so they never cross a line or each other. */
+function shDraw(f) {
+  const P = []; let hgt = null, ra = [], circ = null;
+  if (f.k === 'rect') { P.push([0, 0], [f.w, 0], [f.w, f.h], [0, f.h]); ra = [0, 1, 2, 3]; }
+  if (f.k === 'L') { P.push([0, 0], [f.W, 0], [f.W, f.b], [f.a, f.b], [f.a, f.H], [0, f.H]); ra = [0, 1, 2, 4, 5]; }
+  if (f.k === 'tri') { P.push([0, 0], [f.b, 0], [f.o, f.h]); hgt = [f.o, f.h]; }
+  if (f.k === 'para') { P.push([0, 0], [f.b, 0], [f.b + f.s, f.h], [f.s, f.h]); hgt = [(Math.max(0, f.s) + Math.min(f.b, f.b + f.s)) / 2, f.h]; }
+  if (f.k === 'trap') { P.push([0, 0], [f.b, 0], [f.s + f.a, f.h], [f.s, f.h]); hgt = [(Math.max(0, f.s) + Math.min(f.b, f.s + f.a)) / 2, f.h]; }
+  if (f.k === 'circle') circ = f.r;
+  const L = f.lab || {}, T = (x, y, s, a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" dominant-baseline="middle">${esc(String(s))}</text>`;
+  let body = '', vb;
+  if (circ) { const R = 70, cx = 110, cy = 90; body += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="currentColor"/>`;
+    if (f.show === 'd') body += `<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="currentColor" stroke-width="1.6"/>` + T(cx, cy - 13, L.d || '');
+    else body += `<line x1="${cx}" y1="${cy}" x2="${cx + R * .8}" y2="${cy - R * .6}" stroke="currentColor" stroke-width="1.6"/>` + T(cx + R * .4 - 12, cy - R * .3 - 12, L.r || '');
+    vb = '-50 -10 320 200'; }
+  else {
+    // fit: proportions kept within 1 : 3, about 240 by 150 px, y up
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs, hgt ? hgt[0] : 0), x1 = Math.max(...xs), y1 = Math.max(...ys), W = x1 - x0, H = y1;
+    const sx = 210 / W, sy = 140 / H, k = Math.min(sx, sy), kx = Math.min(sx, k * 3), ky = Math.min(sy, k * 3), X = x => 50 + (x - x0) * kx, Y = y => 34 + (H - y) * ky, placed = [];
+    const S = P.map(p => [X(p[0]), Y(p[1])]), cx = S.reduce((a, p) => a + p[0], 0) / S.length, cy = S.reduce((a, p) => a + p[1], 0) / S.length;
+    body += `<polygon points="${S.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
+    ra.forEach(i => body += shRA(S[i], S[(i + 1) % S.length], S[(i + S.length - 1) % S.length]));
+    let hLab = '';      // the height's label goes first, so the side labels keep clear of it
+    if (hgt && L.h != null) { const top = [X(hgt[0]), Y(hgt[1])], foot = [X(hgt[0]), Y(0)], bx0 = S[0][0], bx1 = S[1][0], dir = foot[0] < bx0 + 2 ? -1 : foot[0] + 10 < bx1 || foot[0] > bx1 ? 1 : -1, hx = foot[0] + 8 * dir, hy = (top[1] + foot[1]) / 2, wd = 8.8 * String(L.h).length;
+      placed.push(dir > 0 ? [hx - 2, hy - 9, hx + wd + 2, hy + 9] : [hx - wd - 2, hy - 9, hx + 2, hy + 9]); hLab = T(hx, hy, L.h, dir > 0 ? 'start' : 'end').replace('<text ', '<text style="fill:var(--g)" font-weight="600" '); }
+    // side labels: the outward side of each edge, 14 px out, anchored away from the shape
+    S.forEach((p, i) => { const q2 = S[(i + 1) % S.length], key = 's' + i; if (L[key] == null) return; const mx = (p[0] + q2[0]) / 2, my = (p[1] + q2[1]) / 2; let nx = q2[1] - p[1], ny = p[0] - q2[0]; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
+      const test = [mx + nx * 4, my + ny * 4], inside = shIn(test, S); if (inside) { nx = -nx; ny = -ny; }
+      const anc = Math.abs(nx) > .35 ? (nx > 0 ? 'start' : 'end') : 'middle', wd = 8.8 * String(L[key]).length; let off = 16, tx, ty, box;
+      for (let t = 0; t < 6; t++, off += 10) { tx = mx + nx * off + (anc === 'start' ? -6 : anc === 'end' ? 6 : 0); ty = my + ny * off; const bx = anc === 'start' ? tx : anc === 'end' ? tx - wd : tx - wd / 2; box = [bx - 4, ty - 10, bx + wd + 4, ty + 10]; if (!placed.some(o => box[0] < o[2] && o[0] < box[2] && box[1] < o[3] && o[1] < box[3])) break; }
+      placed.push(box); body += T(tx, ty, L[key], anc); });
+    if (hgt) { const top = [X(hgt[0]), Y(hgt[1])], foot = [X(hgt[0]), Y(0)], bx0 = S[0][0], bx1 = S[1][0];
+      body += `<line x1="${top[0]}" y1="${top[1]}" x2="${foot[0]}" y2="${foot[1]}" style="stroke:var(--g)" stroke-width="1.8" stroke-dasharray="8 3 2 3"/>`;
+      if (foot[0] < bx0 - 1 || foot[0] > bx1 + 1) body += `<line x1="${foot[0] < bx0 ? foot[0] : bx1}" y1="${foot[1]}" x2="${foot[0] < bx0 ? bx0 : foot[0]}" y2="${foot[1]}" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+      const dir = foot[0] >= bx0 - 1 && foot[0] + 10 <= bx1 ? 1 : -1; body += `<path d="M${foot[0] + 10 * dir} ${foot[1]} V${foot[1] - 10} H${foot[0]}" fill="none" style="stroke:var(--g)" stroke-width="1.5"/>`;
+      body += hLab; }
+    vb = '-50 0 410 210'; }
+  return `<svg class="shfig" viewBox="${vb}" role="img" aria-label="${esc(f.aria || '')}" font-size="15" fill="currentColor">${body}</svg>`;
+}
+const shRA = (p, a, b, col) => { const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1, k = 10, P1 = [p[0] + u[0] / lu * k, p[1] + u[1] / lu * k], P2 = [P1[0] + v[0] / lv * k, P1[1] + v[1] / lv * k], P3 = [p[0] + v[0] / lv * k, p[1] + v[1] / lv * k];
+  return `<path d="M${P1.map(n => n.toFixed(1)).join(' ')} L${P2.map(n => n.toFixed(1)).join(' ')} L${P3.map(n => n.toFixed(1)).join(' ')}" fill="none" ${col ? 'style="stroke:var(--g)" stroke-width="1.5"' : 'stroke="currentColor" stroke-width="1.2"'}/>`; };      // a right-angle mark at corner p, between the sides to a and to b
+function shIn(pt, S) { let c = false; for (let i = 0, j = S.length - 1; i < S.length; j = i++) { const [xi, yi] = S[i], [xj, yj] = S[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; }
+const shHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${shDraw(Q.shape)}<div class="fignote">Not drawn accurately</div></div>`;
+// A preview level, so Mr Sawyer can try the drawings: a draft group, and not a level of its own yet (PA and CI come after his look).
+sk('SD1', 'GD', 'Shape drawings (preview)', 'A preview of the drawings for Perimeter and area, and Circles. Perimeter: add every side. Area of a rectangle: length × width. Triangle: half of base × height, where the height is square to the base. Parallelogram: base × height. Trapezium: half of (a + b) × height. Circle: area πr², circumference πd.', () => {
+  const r = Math.random(), u = pick(['cm', 'm', 'mm']);
+  if (r < .2) { const w = ri(3, 15), h = ri(2, 12); const per = Math.random() < .5; return q(`Work out the ${per ? 'perimeter' : 'area'} of the rectangle.`, per ? 2 * (w + h) : w * h, {suf: per ? ' ' + u : ` ${u}²`, shape: {k: 'rect', w, h, lab: {s0: `${w} ${u}`, s1: `${h} ${u}`}, aria: `A rectangle ${w} ${u} by ${h} ${u}`}, qw: `A rectangle ${w} ${u} by ${h} ${u}. Work out the ${per ? 'perimeter' : 'area'}.`, show: per ? [`${w} + ${h} + ${w} + ${h} = ${2 * (w + h)}`] : [`${w} × ${h} = ${w * h}`]}); }
+  if (r < .4) { const a = ri(2, 6), b = ri(2, 6), W = a + ri(2, 8), H = b + ri(2, 8), per = Math.random() < .5, A = W * b + a * (H - b);
+    return q(`Work out the ${per ? 'perimeter' : 'area'} of the L-shape.`, per ? 2 * (W + H) : A, {suf: per ? ' ' + u : ` ${u}²`, shape: {k: 'L', W, H, a, b, lab: {s0: `${W} ${u}`, s1: `${b} ${u}`, s2: `${W - a} ${u}`, s3: `${H - b} ${u}`, s4: `${a} ${u}`, s5: `${H} ${u}`}, aria: `An L-shape`}, qw: `An L-shape: ${W} ${u} along the bottom, ${H} ${u} up the left side; the top part is ${a} ${u} wide and the bottom part ${b} ${u} high. Work out the ${per ? 'perimeter' : 'area'}.`, show: per ? [`${W} + ${b} + ${W - a} + ${H - b} + ${a} + ${H} = ${2 * (W + H)}`] : [`${W} × ${b} = ${W * b}`, `${a} × ${H - b} = ${a * (H - b)}`, `${W * b} + ${a * (H - b)} = ${A}`]}); }
+  if (r < .6) { const b = ri(4, 14), h = ri(3, 10), o = pick([ri(Math.ceil(b * .3), Math.floor(b * .7)), b + ri(Math.ceil(b * .3), Math.ceil(b * .5)), -ri(Math.ceil(b * .3), Math.ceil(b * .5))]), s1 = Math.hypot(b - o, h), s2 = Math.hypot(o, h);
+    return q('Work out the area of the triangle.', b * h / 2, {suf: ` ${u}²`, shape: {k: 'tri', b, h, o, lab: {s0: `${b} ${u}`, h: `${h} ${u}`, ...(o > b ? {} : {s1: `${Math.round(s1 * 10) / 10} ${u}`})}, aria: `A triangle, base ${b} ${u}, height ${h} ${u}`}, qw: `A triangle with base ${b} ${u} and height ${h} ${u}; a sloping side is ${Math.round(s1 * 10) / 10} ${u}. Work out the area.`, show: [`½ × ${b} × ${h} = ${nstr(b * h / 2)}`, 'The height is the dashed line, square to the base, not the sloping side'], notes: {[nstr(Math.round(b * s1 * 5) / 10)]: 'That uses the sloping side. Use the height, which is square to the base.'}}); }
+  if (r < .72) { const b = ri(4, 14), h = ri(3, 9), s = ri(2, 5); return q('Work out the area of the parallelogram.', b * h, {suf: ` ${u}²`, shape: {k: 'para', b, h, s, lab: {s0: `${b} ${u}`, h: `${h} ${u}`, s1: `${nstr(Math.round(Math.hypot(s, h) * 10) / 10)} ${u}`}, aria: 'A parallelogram'}, qw: `A parallelogram with base ${b} ${u} and height ${h} ${u}. Work out the area.`, show: [`${b} × ${h} = ${b * h}`]}); }
+  if (r < .84) { const a = ri(3, 9), b = a + ri(2, 8), h = ri(2, 8), s = ri(0, b - a); return q('Work out the area of the trapezium.', (a + b) * h / 2, {suf: ` ${u}²`, shape: {k: 'trap', a, b, h, s, lab: {s0: `${b} ${u}`, s2: `${a} ${u}`, h: `${h} ${u}`}, aria: 'A trapezium'}, qw: `A trapezium with parallel sides ${a} ${u} and ${b} ${u}, height ${h} ${u}. Work out the area.`, show: [`½ × (${a} + ${b}) × ${h} = ${nstr((a + b) * h / 2)}`]}); }
+  const rr = ri(2, 12), d = Math.random() < .5, ar = Math.random() < .5, val = ar ? Math.PI * rr * rr : 2 * Math.PI * rr;
+  return q(`Work out the ${ar ? 'area' : 'circumference'} of the circle, to 1 decimal place.`, Math.round(val * 10) / 10, {suf: ar ? ` ${u}²` : ' ' + u, shape: {k: 'circle', r: rr, show: d ? 'd' : 'r', lab: d ? {d: `${2 * rr} ${u}`} : {r: `${rr} ${u}`}}, qw: `A circle with ${d ? `diameter ${2 * rr}` : `radius ${rr}`} ${u}. Work out the ${ar ? 'area' : 'circumference'}, to 1 decimal place.`, show: ar ? [d ? `r = ${2 * rr} ÷ 2 = ${rr}` : `r = ${rr}`, `π × ${rr}² = ${nstr(Math.round(val * 10) / 10)}`] : [d ? `π × ${2 * rr} = ${nstr(Math.round(val * 10) / 10)}` : `d = ${2 * rr}, π × ${2 * rr} = ${nstr(Math.round(val * 10) / 10)}`]});
+}, {pl: false});
+
+/* Solid drawings (D17, Duet, 24 Dec 2026): the drawing piece for Volume and surface area, and Solids, as a draft for Mr Sawyer
+   to look at. Q.solid is drawn by soDraw: a prism from its end shape, pushed back up and to the right (cuboid: a rectangle end,
+   cubes: a cuboid with its unit cubes drawn, tri and trap: a triangle or trapezium end), a cylinder (r, h) or a net of squares
+   (cells). Edges at the back are dashed. Labels sit outside the solid. "Not drawn accurately" under each, except nets. */
+function soDraw(f) {
+  const T = (x, y, s, a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" dominant-baseline="middle">${esc(String(s))}</text>`;
+  const Ln = (a, b, dash) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="currentColor" stroke-width="${dash ? 1.2 : 2}"${dash ? ' stroke-dasharray="5 4"' : ''} stroke-linecap="round"/>`;
+  const L = f.lab || {}; let body = '', vb = '-50 -10 400 240';
+  if (f.k === 'net') { const s = 34, xs = f.cells.map(c => c[0]), ys = f.cells.map(c => c[1]), w = Math.max(...xs) + 1, h = Math.max(...ys) + 1, ox = (300 - w * s) / 2, oy = (200 - h * s) / 2;
+    body = f.cells.map(([x, y]) => `<rect x="${ox + x * s}" y="${oy + y * s}" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2"/>`).join(''); vb = '0 0 300 200'; }
+  else if (f.k === 'cyl') { const rx = 60, ry = 18, H = Math.min(150, Math.max(60, 60 * f.h / f.r)), cx = 150, top = 44, bot = top + H;
+    body = `<ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" fill="none" stroke="currentColor" stroke-width="2"/>` + Ln([cx - rx, top], [cx - rx, bot]) + Ln([cx + rx, top], [cx + rx, bot]) +
+      `<path d="M${cx - rx} ${bot} A${rx} ${ry} 0 0 0 ${cx + rx} ${bot}" fill="none" stroke="currentColor" stroke-width="2"/><path d="M${cx - rx} ${bot} A${rx} ${ry} 0 0 1 ${cx + rx} ${bot}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>` +
+      `<circle cx="${cx}" cy="${top}" r="2.5" fill="currentColor"/>` + Ln([cx, top], [cx + rx, top]) + (f.show === 'd' ? '' : T(cx + rx / 2, top - ry - 10, L.r || '')) + (f.show === 'd' ? Ln([cx - rx, top], [cx, top]) + T(cx, top - ry - 10, L.d || '') : '') + T(cx + rx + 8, (top + bot) / 2, L.h || '', 'start');
+    vb = `0 0 300 ${bot + 30}`; }
+  else {
+    // the end shape in its own units (x along, y up), then fitted; depth goes back at 30°, drawn at half its length
+    const E = f.k === 'tri' ? [[0, 0], [f.b, 0], [f.o, f.h]] : f.k === 'trap' ? [[0, 0], [f.b, 0], [f.s + f.a, f.h], [f.s, f.h]] : [[0, 0], [f.w, 0], [f.w, f.h], [0, f.h]];
+    const dl = f.k === 'cuboid' || f.k === 'cubes' ? f.d : f.l, W = Math.max(...E.map(p => p[0])), H = Math.max(...E.map(p => p[1])), D = dl * .5;
+    const k = Math.min(200 / (W + D * .87), 150 / (H + D * .5)), kx = Math.min(k * 2.2, 200 / (W + D * .87)), ky = Math.min(Math.max(k, W * kx / (2.5 * H)), 130 / H), dx = D * .87 * k, dy = D * .5 * k;      // a flat end is drawn a little taller
+    const F = E.map(p => [20 + p[0] * kx, 20 + dy + (H - p[1]) * ky]), B = F.map(p => [p[0] + dx, p[1] - dy]), n = E.length;
+    const cx = E.reduce((a, p) => a + p[0], 0) / n, cy = E.reduce((a, p) => a + p[1], 0) / n;
+    const vis = E.map((p, i) => { const q2 = E[(i + 1) % n]; let nx = q2[1] - p[1], ny = p[0] - q2[0]; const mx = (p[0] + q2[0]) / 2 - cx, my = (p[1] + q2[1]) / 2 - cy; if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; } return nx * .87 + ny * .5 > 1e-9; });
+    if (f.k === 'cubes') { const u = (F[1][0] - F[0][0]) / f.w;      // unit cubes on the three faces you can see
+      for (let i = 1; i < f.w; i++) body += Ln([F[0][0] + i * u, F[0][1]], [F[0][0] + i * u, F[3][1]]) + Ln([F[3][0] + i * u, F[3][1]], [B[3][0] + i * u, B[3][1]]);
+      for (let j = 1; j < f.h; j++) { const y = F[0][1] - j * (F[0][1] - F[3][1]) / f.h; body += Ln([F[0][0], y], [F[1][0], y]) + Ln([F[1][0], y], [F[1][0] + dx, y - dy]); }
+      for (let t = 1; t < f.d; t++) { const ox = dx * t / f.d, oy = dy * t / f.d; body += Ln([F[3][0] + ox, F[3][1] - oy], [F[2][0] + ox, F[2][1] - oy]) + Ln([F[1][0] + ox, F[1][1] - oy], [F[2][0] + ox, F[2][1] - oy]); } }
+    const solid = f.k === 'cubes';      // a block of cubes has nothing hidden to show
+    E.forEach((_, i) => { const j = (i + 1) % n; body += Ln(F[i], F[j]) + (vis[i] || !solid ? Ln(B[i], B[j], !vis[i]) : ''); });
+    E.forEach((_, i) => { const v = vis[i] || vis[(i + n - 1) % n]; if (v || !solid) body += Ln(F[i], B[i], !v); });
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (L.w || L.b) { const m = mid(F[0], F[1]); body += T(m[0], m[1] + 16, L.w || L.b); }
+    if (L.h) { if (f.k === 'tri' || f.k === 'trap') { const ox = f.k === 'tri' ? f.o : (Math.max(0, f.s) + Math.min(f.b, f.s + f.a)) / 2, top = [20 + ox * kx, F[0][1] - H * ky], foot = [top[0], F[0][1]], edge = f.k === 'tri' && ox === 0 ? -1 : f.k === 'tri' && ox === f.b ? 1 : 0;      // a side that is the height gets no dashed line
+      const hT = (x, a) => T(x, (top[1] + foot[1]) / 2, L.h, a).replace('<text ', '<text style="fill:var(--g)" font-weight="600" ');
+      body += edge ? shRA(foot, [foot[0] - 30 * edge, foot[1]], top) + hT(top[0] + 8 * edge, edge > 0 ? 'start' : 'end') : `<line x1="${top[0].toFixed(1)}" y1="${top[1].toFixed(1)}" x2="${foot[0].toFixed(1)}" y2="${foot[1].toFixed(1)}" style="stroke:var(--g)" stroke-width="1.8" stroke-dasharray="8 3 2 3"/>` + shRA(foot, [foot[0] + 30, foot[1]], top, true) + hT(top[0] + 6, 'start'); } else { const m = mid(F[0], F[3]); body += T(m[0] - 8, m[1], L.h, 'end'); } }
+    if (L.a) body += T(F[3][0] - 6, F[3][1] - 4, L.a, 'end');
+    if (L.d || L.l) { const m = mid(F[1], B[1]); body += T(m[0] + 8, m[1] + 8, L.d || L.l, 'start'); }
+  }
+  return `<svg class="shfig" viewBox="${vb}" role="img" aria-label="${esc(f.aria || '')}" font-size="15" fill="currentColor">${body}</svg>`;
+}
+const soHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${soDraw(Q.solid)}${Q.solid.k === 'net' ? '' : '<div class="fignote">Not drawn accurately</div>'}</div>`;
+const SO_NETS = [[[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [2, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]]];
+const SO_NOT = [[[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [3, 1]], [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1]], [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1]]];
+sk('SD2', 'GD', 'Solid drawings (preview)', 'A preview of the drawings for Volume and surface area, and Solids. Cuboid: length × width × height. Prism: the area of the end × the length. Cylinder: πr² × the height. A net is the solid opened out flat: a cube has 6 square faces.', () => {
+  const r = Math.random(), u = pick(['cm', 'm']);
+  if (r < .2) { const w = ri(2, 12), h = ri(2, 9), d = ri(2, 10); return q('Work out the volume of the cuboid.', w * h * d, {suf: ` ${u}³`, solid: {k: 'cuboid', w, h, d, lab: {w: `${w} ${u}`, h: `${h} ${u}`, d: `${d} ${u}`}, aria: 'A cuboid'}, qw: `A cuboid ${w} ${u} by ${d} ${u} by ${h} ${u}. Work out the volume.`, show: [`${w} × ${d} × ${h} = ${w * h * d}`]}); }
+  if (r < .4) { const w = ri(2, 5), h = ri(1, 4), d = ri(2, 4); return q('The cuboid is made of centimetre cubes. How many cubes are there?', w * h * d, {solid: {k: 'cubes', w, h, d, aria: `A cuboid of cubes, ${w} by ${d} by ${h}`}, qw: `A cuboid made of cubes, ${w} along, ${d} back and ${h} high. How many cubes?`, show: [`One layer: ${w} × ${d} = ${w * d}`, `${h} layers: ${w * d} × ${h} = ${w * h * d}`]}); }
+  if (r < .6) { const b = ri(3, 10), h = ri(2, 8), o = pick([0, b, ri(Math.ceil(b * .3), Math.floor(b * .7))]), l = ri(4, 15), tr = Math.random() < .6;
+    if (tr) return q('Work out the volume of the triangular prism.', b * h * l / 2, {suf: ` ${u}³`, solid: {k: 'tri', b, h, o, l, lab: {b: `${b} ${u}`, h: `${h} ${u}`, l: `${l} ${u}`}, aria: 'A triangular prism'}, qw: `A triangular prism: the triangle has base ${b} ${u} and height ${h} ${u}; the prism is ${l} ${u} long. Work out the volume.`, show: [`End: ½ × ${b} × ${h} = ${nstr(b * h / 2)}`, `${nstr(b * h / 2)} × ${l} = ${nstr(b * h * l / 2)}`]});
+    const a = ri(2, b - 1), s = ri(0, b - a); return q('Work out the volume of the prism. Its end is a trapezium.', (a + b) * h * l / 2, {suf: ` ${u}³`, solid: {k: 'trap', a, b, h, s, l, lab: {a: `${a} ${u}`, b: `${b} ${u}`, h: `${h} ${u}`, l: `${l} ${u}`}, aria: 'A prism with a trapezium end'}, qw: `A prism whose end is a trapezium with parallel sides ${a} ${u} and ${b} ${u} and height ${h} ${u}; it is ${l} ${u} long. Work out the volume.`, show: [`End: ½ × (${a} + ${b}) × ${h} = ${nstr((a + b) * h / 2)}`, `× ${l} = ${nstr((a + b) * h * l / 2)}`]}); }
+  if (r < .8) { const rr = ri(2, 10), h = ri(3, 20), d = Math.random() < .4, v = Math.round(Math.PI * rr * rr * h * 10) / 10; return q('Work out the volume of the cylinder, to 1 decimal place.', v, {suf: ` ${u}³`, solid: {k: 'cyl', r: rr, h, show: d ? 'd' : 'r', lab: d ? {d: `${2 * rr} ${u}`, h: `${h} ${u}`} : {r: `${rr} ${u}`, h: `${h} ${u}`}, aria: 'A cylinder'}, qw: `A cylinder with ${d ? `diameter ${2 * rr}` : `radius ${rr}`} ${u} and height ${h} ${u}. Work out the volume, to 1 decimal place.`, show: [`π × ${rr}² × ${h} = ${nstr(v)}`]}); }
+  const ok = Math.random() < .55, cells = pick(ok ? SO_NETS : SO_NOT); return q('Does this net fold up into a cube?', ok ? 'Yes' : 'No', {kind: 'choice', opts: ['Yes', 'No'], solid: {k: 'net', cells, aria: 'A net of six squares'}, qw: `A net of six squares at ${cells.map(c => `(${c[0]}, ${c[1]})`).join(', ')}. Does it fold up into a cube?`, show: [ok ? 'Fold it in your head: every face finds a place, none overlap' : 'Two of the squares would land on the same face when folded']});
+}, {pl: false});
+
+/* Venn diagrams (D18, Duet, 24 Dec 2026): the drawing piece for Sets and Venn diagrams, as a draft for Mr Sawyer to look at.
+   Q.venn = {n: 2 or 3, names, reg, shade} is drawn by vnDraw: a box (ξ) with two or three circles. reg puts text in a region,
+   keyed a, b, ab and o (outside) for two sets, and a, b, c, ab, ac, bc, abc, o for three; shade lists regions to hatch. Hatching,
+   not colour, so it prints and reads in dark mode. */
+const VN_POS = {2: {c: [[115, 112, 68], [185, 112, 68]], t: {a: [82, 112], ab: [150, 112], b: [218, 112], o: [24, 200]}, nm: [[70, 34], [230, 34]]},
+  3: {c: [[122, 92, 58], [178, 92, 58], [150, 142, 58]], t: {a: [98, 76], b: [202, 76], c: [150, 172], ab: [150, 66], ac: [118, 132], bc: [182, 132], abc: [150, 108], o: [22, 204]}, nm: [[60, 26], [240, 26], [222, 186]]}};
+let vnId = 0;
+function vnDraw(f) {
+  const P = VN_POS[f.n], id = 'vn' + (++vnId), L = 'abc'.slice(0, f.n), C = P.c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`);
+  const T = (x, y, s, sz = 15, w) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${sz}"${w ? ' font-weight="600"' : ''}>${esc(String(s))}</text>`;
+  let defs = `<pattern id="${id}h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.6" opacity=".8"/></pattern>` + C.map((c, i) => `<clipPath id="${id}c${i}">${c}</clipPath>`).join('');
+  let shade = '';
+  (f.shade || []).forEach(r => { const inc = [...r].filter(ch => L.includes(ch)).map(ch => L.indexOf(ch)), exc = r === 'o' ? [...L].map((_, i) => i) : [...L].map((_, i) => i).filter(i => !inc.includes(i));
+    let shape = inc.length ? C[inc[0]].replace('/>', ' fill="white"/>') : '<rect x="2" y="2" width="296" height="216" fill="white"/>';
+    inc.slice(1).forEach(i => { shape = `<g clip-path="url(#${id}c${i})">${shape}</g>`; });
+    defs += `<mask id="${id}m${r}"><rect x="0" y="0" width="300" height="220" fill="black"/>${shape}${exc.map(i => C[i].replace('/>', ' fill="black"/>')).join('')}</mask>`;
+    shade += `<rect x="2" y="2" width="296" height="216" fill="url(#${id}h)" mask="url(#${id}m${r})"/>`; });
+  // colour on the earlier levels (each set its own), black and white with bw: true (exam style). The universal set's symbol is
+  // the Cambridge one, ℰ, eased in: u 0 leaves it out, 1 shows it with its name, 2 shows it alone.
+  const col = i => f.bw ? '' : ` style="stroke:var(${['--g', '--w', '--s'][i]})"`, tcol = i => f.bw ? '' : ` style="fill:var(${['--g', '--w', '--s'][i]})"`, u = f.u == null ? 2 : f.u;
+  const body = shade + `<rect x="2" y="2" width="296" height="216" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>` + (u ? T(u === 1 ? 72 : 14, 16, u === 1 ? 'ℰ (the universal set)' : 'ℰ', u === 1 ? 12 : 16) : '') + P.c.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="currentColor"${col(i)} stroke-width="${f.bw ? 2 : 2.4}"/>`).join('') +
+    (f.names || []).map((s, i) => T(P.nm[i][0], P.nm[i][1], s, 15, true).replace('<text ', `<text${tcol(i)} `)).join('') + Object.entries(f.reg || {}).map(([k, v]) => T(P.t[k][0], P.t[k][1], v, String(v).length > 8 ? 12 : 15)).join('');
+  return `<svg class="shfig vnfig" viewBox="0 0 300 ${f.n === 3 ? 222 : 222}" role="img" aria-label="${esc(f.aria || 'A Venn diagram')}" fill="currentColor"><defs>${defs}</defs>${body}</svg>`;
+}
+const vnHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${vnDraw(Q.venn)}</div>`;
+const VN_SHADE = [['ab', 'A ∩ B'], ['a,ab,b', 'A ∪ B'], ['b,o', 'A′'], ['a', 'A ∩ B′'], ['o', '(A ∪ B)′'], ['a,b', 'Only one of A and B']];
+sk('SD3', 'GD', 'Venn drawings (preview)', 'A preview of the drawings for Sets and Venn diagrams. The overlap is both; each circle on its own is only that one; outside the circles is neither. ∩ means and (the overlap), ∪ means or (anything in either circle), and A′ means not A. ℰ, a curly E, is the universal set: everything in the question.', () => {
+  const r = Math.random();
+  if (r < .4) { const [A, B, who, v] = pick([['Football', 'Tennis', 'students', 'like'], ['Cats', 'Dogs', 'families', 'have'], ['Tea', 'Coffee', 'people', 'like']]), a = ri(2, 15), ab = ri(1, 10), b = ri(2, 15), o = ri(0, 9), k = pick(['both', 'only', 'neither', 'all', 'A']);
+    const ans = {both: ab, only: a, neither: o, all: a + ab + b + o, A: a + ab}[k], txt = {both: `How many ${v} both ${A.toLowerCase()} and ${B.toLowerCase()}?`, only: `How many ${v} ${A.toLowerCase()} but not ${B.toLowerCase()}?`, neither: `How many ${v} neither?`, all: `How many ${who} are there altogether?`, A: `How many ${v} ${A.toLowerCase()}?`}[k];
+    return q(`The Venn diagram shows ${who}. ${txt}`, ans, {venn: {n: 2, names: [A, B], reg: {a, ab, b, o}, u: Math.random() < .5 ? 0 : 1, aria: `${A} only ${a}, both ${ab}, ${B} only ${b}, neither ${o}`}, qw: `A Venn diagram of ${who}: ${A} only ${a}, both ${ab}, ${B} only ${b}, neither ${o}. ${txt}`, show: [{both: `The overlap: ${ab}`, only: `${A}'s circle, not the overlap: ${a}`, neither: `Outside both circles: ${o}`, all: `${a} + ${ab} + ${b} + ${o} = ${a + ab + b + o}`, A: `The whole of ${A}'s circle: ${a} + ${ab} = ${a + ab}`}[k]], notes: k === 'A' ? {[String(a)]: `That is ${A.toLowerCase()} only. The overlap is in ${A}'s circle too.`} : k === 'only' ? {[String(a + ab)]: 'That counts the overlap too. "But not" leaves it out.'} : {}}); }
+  if (r < .7) { const [rs, ans] = pick(VN_SHADE), opts = shuf(VN_SHADE.map(x => x[1])).filter(x => x !== ans).slice(0, 3).concat(ans); return q('Which set is shaded?', ans, {kind: 'choice', opts: shuf(opts), venn: {n: 2, names: ['A', 'B'], shade: rs.split(','), aria: 'A Venn diagram with a region shaded'}, qw: `In a Venn diagram of A and B, these parts are shaded: ${rs.split(',').map(x => ({a: 'A only', b: 'B only', ab: 'the overlap', o: 'outside both'})[x]).join(', ')}. Which set is shaded?`, show: [`${ans}: ${rs.split(',').map(x => ({a: 'A only', b: 'B only', ab: 'the overlap', o: 'outside both'})[x]).join(' and ')}`]}); }
+  const reg = {a: ri(1, 9), b: ri(1, 9), c: ri(1, 9), ab: ri(1, 6), ac: ri(1, 6), bc: ri(1, 6), abc: ri(1, 5), o: ri(0, 8)}, [nm, k] = pick([['all three', 'abc'], ['A and B but not C', 'ab'], ['only C', 'c'], ['none of them', 'o']]);
+  return q(`The Venn diagram shows how many are in sets A, B and C. How many are in ${nm}?`, reg[k], {venn: {n: 3, names: ['A', 'B', 'C'], reg, bw: true, aria: 'A Venn diagram of three sets'}, qw: `A three-set Venn diagram: A only ${reg.a}, B only ${reg.b}, C only ${reg.c}, A and B only ${reg.ab}, A and C only ${reg.ac}, B and C only ${reg.bc}, all three ${reg.abc}, none ${reg.o}. How many are in ${nm}?`, show: [`${({abc: 'The middle, where all three overlap', ab: 'A and B overlap, outside C', c: 'C, outside A and B', o: 'Outside all three circles'})[k]}: ${reg[k]}`]});
+}, {pl: false});
+
 /* ---- Algebra build 7b (24 Dec 2026): Inequalities, IQ1–IQ7. Two engine pieces. A number line: Q.fig = {nl: [line, …]}, a line being
    {lo, hi, a, ac, b, bc, lab}: from a to b, an end left out (null) is an arrow, ac/bc true is a filled circle. An answer typed as an
    inequality or a list, Q.kind 'ineq': Q.a is 'x>3', '-3≤x<1' or (Q.list) '-2,-1,0'. Q.inotes [[answer, note]] are real slips. ---- */
@@ -5704,6 +5857,7 @@ const GROUPS = [
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
     ['SP', 'Probability', ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], {mixBook: 2}]]},
+  {id: 'GD', name: 'Shape drawings (preview)', short: 'Shapes', head: 'Topics', col: '--g', tint: '--gt', draft: true, tracks: [['GD', 'Shape drawings', ['SD1', 'SD2', 'SD3']]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['WT1', 'WT2', 'WT3', 'WT4', 'WT5']]]},
 ];
 if (!DRAFT_ON) {
@@ -6327,7 +6481,7 @@ const farHTML = Q => Q.fig?.far ? `<p class="farnote">${esc(AG_FAR)}</p>` : '';
 const wtblHTML = t => `<div class="wtw"><table class="qtbl wt">${t.map((r, i) => `<tr>${r.map(c => i ? `<td>${fmt(String(c))}</td>` : `<th>${fmt(String(c))}</th>`).join('')}</tr>`).join('')}</table></div>`;
 const wordHTML = Q => (Q.stem ? `<div class="qbig wp stem">${fmt(Q.stem)}</div>` : '') + (Q.stem && Q.wtbl ? wtblHTML(Q.wtbl) : '') + (Q.before?.length ? `<div class="sofar small">${Q.before.map(p => `<div>(${p.part}) ${fmt(p.q)} <b>${ansHTML(p)}</b></div>`).join('')}</div>` : '') +
   `<div class="qbig wp">${Q.part ? `<b>(${Q.part})</b> ` : ''}${fmt(Q.q)}${Q.mk ? ` <span class="mks">${Q.mk}</span>` : ''}</div>` + (!Q.stem && Q.wtbl ? wtblHTML(Q.wtbl) : '');
-const qHTML = (Q, wp) => Q.wp ? wordHTML(Q) : Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + (Q.rfig?.small ? '' : figHTML(Q)) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + (Q.tree ? pbTreeSVG(Q.tree) : '') + (Q.rfig?.small ? figHTML(Q) : '');
+const qHTML = (Q, wp) => Q.wp ? wordHTML(Q) : Q.kind === 'plot' ? `<div class="qbig long">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + figHTML(Q) : (Q.pic ? picHTML(Q.pic) : '') + (Q.shape ? shHTML(Q) : Q.solid ? soHTML(Q) : Q.venn ? vnHTML(Q) : '') + (Q.rfig?.small ? '' : figHTML(Q)) + `<div class="qbig ${wp ? 'wp' : String(Q.q).length > 60 || Q.fig ? 'long' : ''}">${fmt(Q.q)}</div>` + (Q.tbl ? tblHTML(Q.tbl) : '') + (Q.tree ? pbTreeSVG(Q.tree) : '') + (Q.rfig?.small ? figHTML(Q) : '');
 // Model working (Q.show, a list of lines) shown after the answer. With Q.work the student must tick that they have checked their working against it.
 const showHTML = Q => Q.show?.length ? `<div class="sol"><b>Model working</b><br>${Q.show.map(fmt).join('<br>')}</div>` : '';
 const needsCheck = A => !!(A && (A.state === 'why' || (A.snote && A.state === 'right' && !A.sok) || (A.tick && A.state !== 'open' && !A.wok) || (A.q.work && !A.quiet && A.state !== 'open' && !A.wok)));
@@ -7443,11 +7597,11 @@ function sheetSections(k, type) {
 const eqs = s => /[=A-Za-z]/.test(s) ? fmt(s) : fmt(s) + ' =';
 function makeSheet(k, type, who) {
   const secs = sheetSections(k, type); if (!secs) return null;
-  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig) || secs.some(c => (c.qs || []).slice(0, 20).some(x => x.fig && x.kind !== 'plot')), cols = (k.id === 'IQ2' || k.id === 'IQ3') ? 2 : figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
+  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn) && x.kind !== 'plot')), cols = (k.id === 'IQ2' || k.id === 'IQ3') ? 2 : figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
   let n = 0, tblAt = null; const ans = [];
   // D1 (23 Dec 2026): questions that share one table (TM4's timetables) print it once; the next ones point back to it.
   const tblCell = x => { const key = JSON.stringify(x.tbl); if (tblAt && tblAt[0] === key) return fmt(x.q) + ` <i>(the table in question ${tblAt[1]})</i>`; tblAt = [key, n]; return /\bfr\b/.test(x.tbl.cls || '') ? tblHTML(x.tbl) + fmt(x.q) : fmt(x.q) + tblHTML(x.tbl); };      // a table marked fr sits beside the words
-  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? tblCell(x) : x.tree ? pbTreeSVG(x.tree, true) + fmt(x.q) : eqs(qText(x))}</span></div>`; };
+  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? tblCell(x) : x.tree ? pbTreeSVG(x.tree, true) + fmt(x.q) : x.shape || x.solid || x.venn ? (x.shape ? shHTML(x, true) : x.solid ? soHTML(x, true) : vnHTML(x, true)) + `<div class="sqt">${fmt(x.q)}</div>` : eqs(qText(x))}</span></div>`; };
   // MP-1 (5 Dec 2026): a bridge pair is one question: its boxes and the fact they lead to share one number.
   const pairCell = p => { n++; ans.push([n, p[p.length - 1], p.slice(0, -1)]); return `<div class="bq" data-n="${n}"><b>${n}</b><div class="pair">${p.map((x, i) => `<div class="${i < p.length - 1 ? 'known' : 'new'}"><span>${eqs(qText(x))}</span></div>`).join('')}</div></div>`; };
   const body = secs.map(s => `<div class="sect">${s.h ? `<div class="sec">${esc(s.h)}</div>` : ''}${s.tip ? `<div class="stip">${esc(s.tip)}</div>` : ''}` +
