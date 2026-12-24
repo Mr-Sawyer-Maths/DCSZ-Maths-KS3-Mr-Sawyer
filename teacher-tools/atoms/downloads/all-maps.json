@@ -40862,10 +40862,10 @@
    "example": "A triangle and its flipped copy are congruent",
    "next_atoms": "",
    "depends_on": "G-SH-03",
-   "supports": "G-CG-02;G-CG-04",
+   "supports": "G-CG-02;G-CG-04;G-SM-01",
    "alternatives": "",
-   "row": "6",
-   "band": "early secondary",
+   "row": "3",
+   "band": "late primary",
    "atom_type": "categorical",
    "keeps_growing": "",
    "tested": "",
@@ -40886,7 +40886,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Cambridge Stage 7 introduces it with transformations."
+   "notes": "Cambridge Stage 7 introduces it with transformations. Moved to late primary (Matt, 24 Dec 2026) so that congruent shapes come before similar shapes, as they are usually taught; the sources put it at Cambridge Stage 7 and England KS3."
   },
   {
    "map": "transformations",
@@ -40902,7 +40902,7 @@
    "depends_on": "G-CG-01;G-RF-01;G-RO-01;G-TR-01",
    "supports": "G-CG-03",
    "alternatives": "",
-   "row": "7",
+   "row": "6",
    "band": "early secondary",
    "atom_type": "fact",
    "keeps_growing": "",
@@ -40978,7 +40978,7 @@
    "depends_on": "G-CG-01;G-LA-14",
    "supports": "G-CG-05;G-EXIT-19;G-CI-05;G-CI-06",
    "alternatives": "",
-   "row": "8",
+   "row": "7",
    "band": "early secondary",
    "atom_type": "fact",
    "keeps_growing": "",
@@ -41241,7 +41241,7 @@
    "atom": "Similar shapes: one is an enlargement of the other, so the angles are equal and the lengths are in the same ratio",
    "example": "Two rectangles 2 by 3 and 4 by 6 are similar; 2 by 3 and 3 by 4 are not",
    "next_atoms": "",
-   "depends_on": "G-EN-01",
+   "depends_on": "G-EN-01;G-CG-01",
    "supports": "G-SM-02;G-SM-03;G-SM-04",
    "alternatives": "",
    "row": "4",
@@ -41266,7 +41266,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Congruent shapes are similar with scale factor 1. Close call: late primary from England Year 6 ratio (NZ Year 10)."
+   "notes": "Congruent shapes are similar with scale factor 1, so similar shapes build on congruent shapes (Matt, 24 Dec 2026). Close call: late primary from England Year 6 ratio (NZ Year 10)."
   },
   {
    "map": "transformations",
@@ -41662,7 +41662,7 @@
    "depends_on": "G-CG-04;G-RF-05",
    "supports": "",
    "alternatives": "",
-   "row": "9",
+   "row": "8",
    "band": "",
    "atom_type": "",
    "keeps_growing": "",
