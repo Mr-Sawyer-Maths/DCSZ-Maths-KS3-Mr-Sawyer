@@ -602,6 +602,8 @@ function check(Q, inp) {
   if (/^π/.test(Q.suf || '')) inp = String(inp).replace(/\s*(π|pi)\s*$/i, '');
   const r = checkBase(Q, inp);
   if (r.ok === false && !r.note && Q.notes) { const n = Q.notes[String(inp).replace(/\s+/g, '').replace(/[−–]/g, '-')]; if (n) r.note = n; }
+  // SEC-53: notes for a wrong number or fraction, matched by value ({'5/14': 'note'} also catches 10/28), except surds and calculator keys, which match their own
+  if (r.ok === false && !r.note && Q.wrongs && Q.form !== 'surd' && Q.form !== 'keys') { const v = parseVal(inp), w = v && Object.keys(Q.wrongs).find(k => { const t = parseVal(k); return t && t.n * v.d === v.n * t.d; }); if (w) r.note = Q.wrongs[w]; }
   // Algebra build 4: notes for a wrong equation, matched by value ([['y=3x+5', 'note'], …]), and a note for any other miss
   if (r.ok === false && !r.note && Q.enotes) { const e = Q.enotes.find(([a]) => checkExpr({ex: true, a}, inp).ok); if (e) r.note = e[1]; }
   if (r.ok === false && !r.note && Q.missNote) r.note = Q.missNote;
@@ -1165,7 +1167,11 @@ sk('N32', 'N', 'Estimating with division', 'Round every number to 1 significant 
 const S14_FD = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
 const s14Cmp = (fr) => { const L = fr.reduce((a, [, d]) => s14Lcm(a, d), 1); return fr.map(([n, d]) => `${F(n, d)} = ${F(n * L / d, L)}`).join(', '); };
 function s14TwoFr(trap) { for (;;) { const d1 = pick(S14_FD), d2 = pick(S14_FD), n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1); if (d1 === d2 || gcd(n1, d1) > 1 || gcd(n2, d2) > 1 || n1 * d2 === n2 * d1) continue; const big = n1 * d2 > n2 * d1 ? 0 : 1, f = [[n1, d1], [n2, d2]], bigD = d1 > d2 ? 0 : 1; if (trap !== (big !== bigD)) continue; if (Math.abs(n1 / d1 - n2 / d2) > .25) continue; return {f, big}; } }
-sk('F21', 'F', 'Comparing and ordering fractions', 'Make the bottoms the same, then compare the tops. 5/6 or 7/9: both go into 18, so 15/18 and 14/18, and 5/6 is larger. A bigger bottom on its own does not make a bigger fraction: the pieces are smaller.', () => {
+sk('F21', 'F', 'Comparing and ordering fractions', 'Make the bottoms the same, then compare the tops. 5/6 or 7/9: both go into 18, so 15/18 and 14/18, and 5/6 is larger. A bigger bottom on its own does not make a bigger fraction: the pieces are smaller. Sometimes there is a quicker way: 5/9 is more than a half and 3/8 is less.', () => {
+  if (Math.random() < .26) {
+    if (Math.random() < .55) { for (;;) { const [A, B] = [pick(FK), pick(FK)]; if (A[1] < 5 || B[1] < 5 || A[1] === B[1] || A[0] * 2 <= A[1] || B[0] * 2 >= B[1] || A[0] / A[1] - B[0] / B[1] > .4) continue; const [x, y] = rord([A, B]); return q(`Which is larger: ${F(...x)} or ${F(...y)}? Compare each one with a half. Type it.`, `${A[0]}/${A[1]}`, {show: [`Half of ${A[1]} is ${nstr(A[1] / 2)}, so ${F(...A)} is more than a half`, `Half of ${B[1]} is ${nstr(B[1] / 2)}, so ${F(...B)} is less than a half`], notes: {[`${B[0]}/${B[1]}`]: `Compare the top with half of the bottom: half of ${B[1]} is ${nstr(B[1] / 2)}, so ${F(...B)} is less than a half.`}}); } }
+    for (;;) { const k = pick([1, 1, 1, 2]), [c, d] = shuf([3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20]).slice(0, 2), hi = Math.max(c, d), lo = Math.min(c, d); if (lo <= k + 1 || gcd(k, hi) > 1 || gcd(k, lo) > 1) continue; const [x, y] = [c, d].map(e => F(e - k, e)); return q(`Which is closer to 1: ${x} or ${y}? Type it.`, `${hi - k}/${hi}`, {show: [`${F(hi - k, hi)} is ${F(k, hi)} away from 1, and ${F(lo - k, lo)} is ${F(k, lo)} away`, `${F(k, hi)} is the smaller gap`], notes: {[`${lo - k}/${lo}`]: `Look at the gap to 1: ${F(k, lo)} is bigger than ${F(k, hi)}, because the pieces are bigger.`}}); }
+  }
   const r = Math.random();
   if (r < .5) { const {f, big} = s14TwoFr(Math.random() < .6), [x, y] = f; return q(`Which is larger: ${F(...x)} or ${F(...y)}? Type it.`, `${f[big][0]}/${f[big][1]}`, {show: [s14Cmp(f), `So ${F(...f[big])} is larger`], notes: {[`${f[1 - big][0]}/${f[1 - big][1]}`]: `Make the bottoms the same first: ${s14Cmp(f)}.`}}); }
   if (r < .7) { const n = ri(1, 4), d1 = ri(n + 1, 8), d2 = ri(d1 + 1, 12); if (gcd(n, d1) > 1 || gcd(n, d2) > 1) return q(`Which is larger: ${F(1, d1)} or ${F(1, d2)}? Type it.`, `1/${d1}`, {show: [`Same top: the smaller bottom means bigger pieces, so ${F(1, d1)}`], notes: {[`1/${d2}`]: `${d2} pieces are smaller than ${d1} pieces of the same whole.`}}); const [a, b] = rord([[n, d1], [n, d2]]); return q(`Which is larger: ${F(...a)} or ${F(...b)}? Type it.`, `${n}/${d1}`, {show: [`Same top: the smaller bottom means bigger pieces, so ${F(n, d1)}`], notes: {[`${n}/${d2}`]: `Same top: the bigger bottom means smaller pieces, so ${F(n, d2)} is the smaller one.`}}); }
@@ -1174,17 +1180,28 @@ sk('F21', 'F', 'Comparing and ordering fractions', 'Make the bottoms the same, t
 const S14_DP = [[2, 3], [2, 4], [3, 4], [2, 5], [3, 6], [4, 8], [2, 6], [3, 5], [4, 6], [2, 8], [4, 5], [3, 9], [5, 10]];
 const s14Mx = (w, n, d) => `{${w} ${n}/${d}}`;
 function s14MixPair(ex) { for (;;) { const [da, db] = rord(pick(S14_DP)), a = ri(1, da - 1), b = ri(1, db - 1); if (gcd(a, da) > 1 || gcd(b, db) > 1) continue; const L = s14Lcm(da, db), sum = a * L / da + b * L / db; if (ex !== (sum > L)) continue; return {da, db, a, b, L}; } }
-sk('F22', 'F', 'Adding and subtracting mixed numbers', 'Wholes first, then the fractions with the same bottom. 3 1/5 − 1 2/3: 3 − 1 = 2, and 1/5 − 2/3 is 3/15 − 10/15, which you can\'t do, so exchange a whole: 1 18/15 − 10/15 = 1 8/15. Or turn both into improper fractions first.', () => {
+/* Estimate with whole numbers first (F22, F23; SEC-53): each mixed number is clearly nearer one whole number, and at least one rounds up. */
+function s14Est(op) {
+  for (;;) {
+    const M = () => { const [n, d] = pick(FK.filter(([n, d]) => d <= 9 && Math.abs(n / d - .5) > .15)), w = ri(1, op === '×' ? 6 : 9); return {w, n, d, up: n * 2 > d, r: w + (n * 2 > d ? 1 : 0), t: s14Mx(w, n, d)}; }, A = M(), B = M();
+    if (!A.up && !B.up || op === '−' && A.r <= B.r + 1 || op === '÷' && (A.r % B.r || A.r === B.r || B.r < 2)) continue;
+    const V = {'+': A.r + B.r, '−': A.r - B.r, '×': A.r * B.r, '÷': A.r / B.r}[op], W = {'+': A.w + B.w, '−': A.w - B.w, '×': A.w * B.w, '÷': A.w / B.w}[op], sd = X => `${X.t} is nearer ${X.r}`;
+    return q(`Estimate ${A.t} ${op} ${B.t}: round each one to the nearest whole number first.`, V, {show: [`${sd(A)} and ${sd(B)}`, `${A.r} ${op} ${B.r} = ${V}`], ...fkW(V, 1, Number.isInteger(W) ? [[W, 1, `That leaves the fractions off. ${A.up ? sd(A) : sd(B)}, because ${A.up ? F(A.n, A.d) : F(B.n, B.d)} is more than a half.`]] : [])});
+  }
+}
+sk('F22', 'F', 'Adding and subtracting mixed numbers', 'Wholes first, then the fractions with the same bottom. 3 1/5 − 1 2/3: 3 − 1 = 2, and 1/5 − 2/3 is 3/15 − 10/15, which you can\'t do, so exchange a whole: 1 18/15 − 10/15 = 1 8/15. Or turn both into improper fractions first. Estimate with whole numbers to check: 3 1/5 − 1 2/3 is about 3 − 2 = 1.', () => {
+  if (Math.random() < .2) return s14Est(pick(['+', '−']));
   const r = Math.random();
   if (r < .4) { const P = s14MixPair(Math.random() < .5), w1 = ri(1, 5), w2 = ri(1, 5), N = (w1 + w2) * P.L + P.a * P.L / P.da + P.b * P.L / P.db; return q(`${s14Mx(w1, P.a, P.da)} + ${s14Mx(w2, P.b, P.db)}`, s14MixA(N, P.L), {...s14Form(N, P.L), show: [`Wholes: ${w1} + ${w2} = ${w1 + w2}`, `Fractions: ${F(P.a * P.L / P.da, P.L)} + ${F(P.b * P.L / P.db, P.L)} = ${F(P.a * P.L / P.da + P.b * P.L / P.db, P.L)}`, `Altogether ${s14MixT(N, P.L)}`]}); }
-  if (r < .8) { for (;;) { const P = s14MixPair(Math.random() < .5), w2 = ri(1, 4), w1 = w2 + ri(1, 4), t1 = P.a * P.L / P.da, t2 = P.b * P.L / P.db, N = (w1 - w2) * P.L + t1 - t2; if (N <= 0) continue; const ex = t1 < t2; return q(`${s14Mx(w1, P.a, P.da)} − ${s14Mx(w2, P.b, P.db)}`, s14MixA(N, P.L), {...s14Form(N, P.L), show: [`Same bottom: ${s14Mx(w1, t1, P.L)} − ${s14Mx(w2, t2, P.L)}`, ex ? `${t1}/${P.L} − ${t2}/${P.L} won't go, so exchange a whole: ${s14Mx(w1 - 1, t1 + P.L, P.L)} − ${s14Mx(w2, t2, P.L)}` : `Wholes: ${w1} − ${w2} = ${w1 - w2}, fractions: ${t1}/${P.L} − ${t2}/${P.L} = ${t1 - t2}/${P.L}`, `= ${s14MixT(N, P.L)}`]}); } }
+  if (r < .8) { for (;;) { const P = s14MixPair(Math.random() < .5), w2 = ri(1, 4), w1 = w2 + ri(1, 4), t1 = P.a * P.L / P.da, t2 = P.b * P.L / P.db, N = (w1 - w2) * P.L + t1 - t2; if (N <= 0) continue; const ex = t1 < t2; return q(`${s14Mx(w1, P.a, P.da)} − ${s14Mx(w2, P.b, P.db)}`, s14MixA(N, P.L), {...s14Form(N, P.L), show: [`Same bottom: ${s14Mx(w1, t1, P.L)} − ${s14Mx(w2, t2, P.L)}`, ex ? `${t1}/${P.L} − ${t2}/${P.L} won't go, so exchange a whole: ${s14Mx(w1 - 1, t1 + P.L, P.L)} − ${s14Mx(w2, t2, P.L)}` : `Wholes: ${w1} − ${w2} = ${w1 - w2}, fractions: ${t1}/${P.L} − ${t2}/${P.L} = ${t1 - t2}/${P.L}`, `= ${s14MixT(N, P.L)}`], ...(ex ? fkW(N, P.L, [[(w1 - w2) * P.L + t2 - t1, P.L, `You took ${F(t1, P.L)} from ${F(t2, P.L)}. The fraction to take away is the bigger one, so exchange a whole first.`]]) : {})}); } }
   const d = pick([3, 4, 5, 6, 8]), n = ri(1, d - 1), w2 = ri(1, 3), W = w2 + ri(1, 4); if (gcd(n, d) > 1) return q(`${W} − ${s14Mx(w2, 1, d)}`, s14MixA(W * d - w2 * d - 1, d), {...s14Form(W * d - w2 * d - 1, d), show: [`${W} = ${s14Mx(W - 1, d, d)}`, `${s14Mx(W - 1, d, d)} − ${s14Mx(w2, 1, d)} = ${s14MixT(W * d - w2 * d - 1, d)}`]}); return q(`${W} − ${s14Mx(w2, n, d)}`, s14MixA(W * d - w2 * d - n, d), {...s14Form(W * d - w2 * d - n, d), show: [`${W} = ${s14Mx(W - 1, d, d)}`, `${s14Mx(W - 1, d, d)} − ${s14Mx(w2, n, d)} = ${s14MixT(W * d - w2 * d - n, d)}`], notes: {[s14MixA((W - w2) * d + n, d).toString().replace(/\s+/g, '')]: `${W} has no fraction to take ${F(n, d)} from: write ${W} as ${s14Mx(W - 1, d, d)} first.`}});
 }, {pl: false});
 function s14Mixed() { for (;;) { const d = pick([2, 3, 4, 5]), n = ri(1, d - 1), w = ri(1, 3); if (gcd(n, d) === 1) return {w, n, d, top: w * d + n}; } }
-sk('F23', 'F', 'Multiplying and dividing mixed numbers', 'Turn every mixed number into an improper fraction first: 1 1/2 = 3/2 and 2 2/3 = 8/3. Then multiply tops and bottoms, or keep, flip and multiply. Turn the answer back into a mixed number. Don\'t multiply the wholes and the fractions separately.', () => {
+sk('F23', 'F', 'Multiplying and dividing mixed numbers', 'Turn every mixed number into an improper fraction first: 1 1/2 = 3/2 and 2 2/3 = 8/3. Then multiply tops and bottoms. To divide, multiply by the reciprocal of the second one. Turn the answer back into a mixed number. Don\'t multiply the wholes and the fractions separately.', () => {
+  if (Math.random() < .2) return s14Est(pick(['×', '×', '÷']));
   const r = Math.random(), A = s14Mixed(), B = s14Mixed();
   if (r < .45) { const N = A.top * B.top, D = A.d * B.d, wrongN = A.w * B.w * A.d * B.d + A.n * B.n; return q(`${s14Mx(A.w, A.n, A.d)} × ${s14Mx(B.w, B.n, B.d)}`, s14MixA(N, D), {...s14Form(N, D), show: [`${s14Mx(A.w, A.n, A.d)} = ${F(A.top, A.d)} and ${s14Mx(B.w, B.n, B.d)} = ${F(B.top, B.d)}`, `${F(A.top, A.d)} × ${F(B.top, B.d)} = ${F(N, D)} = ${s14MixT(N, D)}`], ...(wrongN * 1 !== N ? {notes: {[String(s14MixA(wrongN, D)).replace(/\s+/g, '')]: 'That multiplies the wholes and the fractions separately. Turn both into improper fractions first.'}} : {})}); }
-  if (r < .75) { if (A.top * B.d === B.top * A.d) return q(`${s14Mx(A.w, A.n, A.d)} × 4`, s14MixA(A.top * 4, A.d), {...s14Form(A.top * 4, A.d), show: [`${F(A.top, A.d)} × 4 = ${F(A.top * 4, A.d)} = ${s14MixT(A.top * 4, A.d)}`]}); const N = A.top * B.d, D = A.d * B.top; return q(`${s14Mx(A.w, A.n, A.d)} ÷ ${s14Mx(B.w, B.n, B.d)}`, s14MixA(N, D), {...s14Form(N, D), show: [`${s14Mx(A.w, A.n, A.d)} = ${F(A.top, A.d)} and ${s14Mx(B.w, B.n, B.d)} = ${F(B.top, B.d)}`, `Keep, flip, multiply: ${F(A.top, A.d)} × ${F(B.d, B.top)} = ${F(N, D)}${s14Fr(N, D)[1] === D && N < D ? '' : ` = ${s14MixT(N, D)}`}`]}); }
+  if (r < .75) { if (A.top * B.d === B.top * A.d) return q(`${s14Mx(A.w, A.n, A.d)} × 4`, s14MixA(A.top * 4, A.d), {...s14Form(A.top * 4, A.d), show: [`${F(A.top, A.d)} × 4 = ${F(A.top * 4, A.d)} = ${s14MixT(A.top * 4, A.d)}`]}); const N = A.top * B.d, D = A.d * B.top; return q(`${s14Mx(A.w, A.n, A.d)} ÷ ${s14Mx(B.w, B.n, B.d)}`, s14MixA(N, D), {...s14Form(N, D), show: [`${s14Mx(A.w, A.n, A.d)} = ${F(A.top, A.d)} and ${s14Mx(B.w, B.n, B.d)} = ${F(B.top, B.d)}`, `Multiply by the reciprocal: ${F(A.top, A.d)} × ${F(B.d, B.top)} = ${F(N, D)}${s14Fr(N, D)[1] === D && N < D ? '' : ` = ${s14MixT(N, D)}`}`]}); }
   const k = ri(2, 6); return Math.random() < .5 ? q(`${s14Mx(A.w, A.n, A.d)} × ${k}`, s14MixA(A.top * k, A.d), {...s14Form(A.top * k, A.d), show: [`${s14Mx(A.w, A.n, A.d)} = ${F(A.top, A.d)}`, `${F(A.top, A.d)} × ${k} = ${F(A.top * k, A.d)} = ${s14MixT(A.top * k, A.d)}`]})
     : q(`${s14Mx(A.w, A.n, A.d)} ÷ ${k}`, s14MixA(A.top, A.d * k), {...s14Form(A.top, A.d * k), show: [`${s14Mx(A.w, A.n, A.d)} = ${F(A.top, A.d)}`, `${F(A.top, A.d)} ÷ ${k} = ${F(A.top, A.d)} × ${F(1, k)} = ${F(A.top, A.d * k)}${s14Fr(A.top, A.d * k)[1] === A.d * k && A.top < A.d * k ? '' : ` = ${s14MixT(A.top, A.d * k)}`}`]});
 }, {pl: false});
@@ -2047,11 +2064,6 @@ sk('WD4', 'N', 'Division with remainders', 'Divide as far as the whole number go
   if (r < .8) return q(`${n} people go on a trip in minibuses that seat ${d}. How many minibuses are needed?`, qq + 1, {show: [`${n} ÷ ${d} = ${qq} remainder ${rm}`, `The ${rm} left over need a minibus too: ${qq + 1}`], notes: {[String(qq)]: `${qq} minibuses leave ${rm} people behind: round up.`}});
   return q(`${n} eggs are packed in boxes of ${d}. How many full boxes are there?`, qq, {show: [`${n} ÷ ${d} = ${qq} remainder ${rm}`, `Only full boxes count: ${qq}`], notes: {[String(qq + 1)]: `The last box isn't full: round down.`}});
 }, {...WR, pl: false, chain: () => [q('20 ÷ 6 = 3 remainder □', 2), q('26 ÷ 6 = 4 remainder □', 2), q('26 people go in cars that seat 6. How many cars are needed?', 5), q('26 eggs are packed in boxes of 6. How many full boxes are there?', 4)]});
-sk('F26', 'F', 'Finding the whole from a fraction', 'If 3/5 of a number is 24, then 1/5 is 24 ÷ 3 = 8, and the whole (5/5) is 8 × 5 = 40. Divide by the top to get one part, then multiply by the bottom.', () => {
-  for (;;) { const [n, d] = pick(BASE.filter(f => f[0] > 1).concat([[1, 4], [1, 3], [1, 5]])), u = ri(2, 15), part = n * u, w = d * u, ctx = Math.random() < .5;
-    const t = ctx ? `${F(n, d)} of the pupils in a year group walk to school. That is ${part} pupils. How many pupils are in the year group?` : `${F(n, d)} of a number is ${part}. What is the number?`;
-    const wrong = Math.round(part * n / d * 100) / 100; return q(t, w, {show: [...(n > 1 ? [`${F(1, d)} is ${part} ÷ ${n} = ${u}`] : []), `The whole is ${u} × ${d} = ${w}`], ...(wrong !== w ? {notes: {[nstr(wrong)]: `That finds ${F(n, d)} of ${part}. Here ${part} is the part: find ${F(1, d)}, then the whole.`}} : {})}); }
-}, {pl: false, stretch: true, chain: () => [q('{1/4} of a number is 6. What is the number?', 24), q('{3/4} of a number is 18. What is the number?', 24), q('{3/4} of a number is 30. What is the number?', 40), q('{3/5} of a number is 30. What is the number?', 50)]});
 sk('F27', 'F', 'Repeated percentage change', 'Do one change at a time, each on the new amount. £200 up 10% is £220; then up 10% again is £220 + £22 = £242, not £240. A 10% rise then a 10% fall doesn\'t get back to the start: £200 → £220 → £198.', () => {
   const r = Math.random(), A = ri(1, 20) * 100, P = [10, 20, 50], m = (p, up) => up ? 1 + p / 100 : 1 - p / 100, M = v => Math.round(v * 100) / 100;
   if (r < .3) { const p = pick(P), up = Math.random() < .65, a1 = A * m(p, up), a2 = a1 * m(p, up), simple = A * (up ? 1 + 2 * p / 100 : 1 - 2 * p / 100), who = up ? pick(['Savings of £' + A + ' grow', 'A painting worth £' + A + ' goes up']) : pick(['A bike worth £' + A + ' loses', 'A phone worth £' + A + ' loses']);
@@ -2350,11 +2362,325 @@ sk('WD5', 'N', 'Long division', 'Like short division, but write the working down
 /* ---- Strand F: fractions, decimals, percentages ---- */
 const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]];
 const FDP = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [9, 10], [1, 20], [3, 20], [1, 25], [1, 50], [1, 100], [1, 8], [3, 8]];
-sk('F1', 'F', 'Unit fractions of amounts', 'To find one quarter, divide by 4. The bottom number tells you what to divide by.', () => { const d = pick([2, 3, 4, 5, 10]), k = ri(2, 12); return q(`${F(1, d)} of ${d * k}`, k); });
-sk('F2', 'F', 'Equivalent fractions', 'Multiply or divide the top and bottom by the same number.', () => { const [n, d] = pick(BASE), m = ri(2, 6); return pick([q(`${F(n, d)} = ${F('□', d * m)}`, n * m), q(`${F(n, d)} = ${F(n * m, '□')}`, d * m), q(`${F(n * m, d * m)} = ${F('□', d)}`, n)]); });
-sk('F3', 'F', 'Simplifying fractions', 'Divide top and bottom by the same number. Keep going until nothing else divides into both.', () => { const [n, d] = pick(BASE), m = ri(2, 9); return q(`Simplify ${F(n * m, d * m)}`, `${n}/${d}`, {form: 'simplest'}); });
-sk('F4', 'F', 'Fractions of amounts', 'Divide by the bottom, then multiply by the top. For three quarters of 20: 20 ÷ 4 = 5, then 5 × 3 = 15.', () => { const [n, d] = pick(BASE.filter(f => f[0] > 1)), k = ri(2, 10); return q(`${F(n, d)} of ${d * k}`, n * k); },
-  {chain: () => { const [n, d] = pick([[3, 4], [3, 5], [5, 6], [5, 8], [7, 10]]), k = ri(2, 6); return [q(`${F(1, d)} of ${d * k}`, k), q(`${F(2, d)} of ${d * k}`, 2 * k), q(`${F(n, d)} of ${d * k}`, n * k), q(`${F(n, d)} of ${d * k * 2}`, n * k * 2)]; }});
+/* ---- Fractions, brought up to standard (SEC-53, 25 Dec 2026). Order and reasons: level-plan.csv. Each level is one function, fN(type),
+   and fkMix() turns its shares into the level's generator. Every question has working (show). Q.wrongs {'n/d': note} is matched by value,
+   so one note covers 5/14, 10/28 and a mixed number. The sense questions with a choice stay out of the level check (pgen) and are written
+   out for the book (fkBook). F33 (how many fit), F39 (reciprocals), then F14 is Matt's order for dividing. ---- */
+const FK = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12].flatMap(d => Array.from({length: d - 1}, (_, i) => [i + 1, d])).filter(([n, d]) => gcd(n, d) === 1);
+const FKN = {2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 12: ['twelfth', 'twelfths']};
+const fkN = (n, d) => `${n} ${FKN[d][n === 1 ? 0 : 1]}`, fkMx = (w, n, d) => `{${w} ${n}/${d}}`, fkWh = w => w === 1 ? '1 whole is' : `${w} wholes are`;
+const fkF = (hi = 12, lo = 1) => pick(FK.filter(([n, d]) => d <= hi && n >= lo));
+// Notes for wrong answers, [top, bottom, note] in order of likelihood: the first note for a value wins, and the right value never gets one.
+function fkW(N, D, list) { const o = {}, got = []; for (const [n, d, t] of list) { if (!(n > 0 && d > 0) || n * D === N * d || got.some(([a, b]) => a * d === n * b)) continue; got.push([n, d]); o[`${n}/${d}`] = t; } return got.length ? {wrongs: o} : {}; }
+const fkC = (text, a, opts, notes, o = {}) => q(text, a, {kind: 'choice', opts, notes: Object.fromEntries(Object.entries(notes).filter(([k]) => k !== a).map(([k, v]) => [csK(k), v])), ...o});
+// The book can't show buttons: the options go in the question (unless its words already give them, inq) and the answer says why (bk).
+const fkBook = g => () => { const Q = g(); return Q.kind === 'choice' ? q(Q.inq ? Q.q : `${Q.q} (${Q.opts.join(', ')})`, Q.bk || Q.a, {self: true, show: Q.show}) : Q; };
+const fkMix = (f, w) => { const T = Object.entries(w), tot = T.reduce((a, x) => a + x[1], 0); return () => { let r = Math.random() * tot; for (const [t, v] of T) if ((r -= v) < 0) return f(t); return f(T[0][0]); }; };
+// A fraction worked out as N/D: the lines that finish it (simplest form, then a mixed number).
+const fkEnd = (N, D) => { const g = gcd(N, D), n = N / g, d = D / g; return [...(g > 1 && d > 1 ? [`Divide top and bottom by ${g}: ${F(n, d)}`] : []), ...(d === 1 ? [`${F(N, D)} = ${n}`] : n > d ? [`${F(n, d)} = ${s14MixT(n, d)}`] : [])]; };
+const fkMore = x => [`More than ${x}`, `Less than ${x}`, `Exactly ${x}`];
+
+sk('F1', 'F', 'Unit fractions of amounts', 'To find one quarter, divide by 4. The bottom number tells you how many equal parts to share into. {1/4} of 24 is 24 ÷ 4 = 6.', ...(() => {
+  const f1 = t => {
+    const d = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12]), k = ri(2, 12), N = d * k, U = F(1, d);
+    if (t === 'find') return q(`${U} of ${N}`, k, {show: [`${N} ÷ ${d} = ${k}`], ...fkW(k, 1, [[N - d, 1, `That takes ${d} away. ${U} means share into ${d} equal parts: divide by ${d}.`], [N * d, 1, `That multiplies by ${d}. ${U} of ${N} is one of ${d} equal parts, so it is smaller than ${N}.`]])});
+    if (t === 'back') return q(`${U} of □ = ${k}`, N, {show: [`${k} is one part, and there are ${d} parts`, `${k} × ${d} = ${N}`], ...fkW(N, 1, [[k, d, `That is ${U} of ${k}. Here ${k} is the part, so the whole amount is bigger.`]])});
+    if (t === 'bottom') return q(`${F(1, '□')} of ${N} = ${k}`, d, {show: [`How many ${k}s make ${N}? ${N} ÷ ${k} = ${d}`], ...fkW(d, 1, [[N - k, 1, `The bottom is how many equal parts there are: how many ${k}s make ${N}?`]])});
+    for (;;) {
+      const [a, b] = shuf([2, 3, 4, 5, 6, 8, 10]).slice(0, 2), same = Math.random() < .5, L = s14Lcm(a, b), M = same ? L * ri(1, 6) : a * ri(2, 12), M2 = same ? M : b * ri(2, 12), x = M / a, y = M2 / b;
+      if (M > 120 || M2 > 120 || x < 2 || y < 2 || (!same && (M === M2 || (M - M2) * (x - y) > 0))) continue;
+      const A = `${F(1, a)} of ${M}`, B = `${F(1, b)} of ${M2}`, S = 'They are the same', big = x > y ? A : x < y ? B : S, why = same ? `Sharing ${M} into ${Math.max(a, b)} parts makes each part smaller than sharing it into ${Math.min(a, b)}.` : `Work out both: ${x} and ${y}.`;
+      return fkC(`Which is more: ${A} or ${B}?`, big, [A, B, S], {[A]: why, [B]: why, [S]: why}, {inq: true, show: [`${A} = ${x}`, `${B} = ${y}`], bk: big === S ? `They are the same: both are ${x}` : `${big} (${x} and ${y})`});
+    }
+  }, typed = {find: 45, back: 22, bottom: 13};
+  return [fkMix(f1, {...typed, more: 20}), {pgen: fkMix(f1, typed), egen: () => f1('find'), book: fkBook(fkMix(f1, {...typed, more: 20}))}];
+})());
+
+sk('F2', 'F', 'Equivalent fractions', 'Multiply or divide the top and bottom by the same number. {2/3} = {8/12}: both × 4. Adding the same number to both doesn\'t work: it changes the fraction.', ...(() => {
+  const f2 = t => {
+    for (;;) {
+      const [n, d] = fkF(10), m = ri(2, 9), A = n * m, B = d * m; if (B > 72) continue;
+      const add = 'Adding or taking away the same number changes the fraction. Multiply or divide both by the same number.';
+      if (t === 'utop') return q(`${F(n, d)} = ${F('□', B)}`, A, {show: [`${d} × ${m} = ${B}, so ${n} × ${m} = ${A}`], ...fkW(A, 1, [[n + B - d, 1, add], [n, 1, `The bottom was multiplied by ${m}, so the top is too.`]])});
+      if (t === 'ubot') return q(`${F(n, d)} = ${F(A, '□')}`, B, {show: [`${n} × ${m} = ${A}, so ${d} × ${m} = ${B}`], ...fkW(B, 1, [[d + A - n, 1, add], [d, 1, `The top was multiplied by ${m}, so the bottom is too.`]])});
+      if (t === 'dtop') return q(`${F(A, B)} = ${F('□', d)}`, n, {show: [`${B} ÷ ${m} = ${d}, so ${A} ÷ ${m} = ${n}`], ...fkW(n, 1, [[A - B + d, 1, add], [A, 1, `The bottom was divided by ${m}, so the top is too.`]])});
+      if (t === 'dbot') return q(`${F(A, B)} = ${F(n, '□')}`, d, {show: [`${A} ÷ ${m} = ${n}, so ${B} ÷ ${m} = ${d}`], ...fkW(d, 1, [[B - A + n, 1, add], [B, 1, `The top was divided by ${m}, so the bottom is too.`]])});
+      const [m1, m2] = rord(pick([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [4, 6], [5, 6]])); if (d * Math.max(m1, m2) > 60) continue;
+      if (t === 'both') return q(`${F(n * m1, d * m1)} = ${F('□', d * m2)}`, n * m2, {show: [`Simplify first: ${F(n * m1, d * m1)} = ${F(n, d)}`, `Then multiply top and bottom by ${m2}: ${F(n * m2, d * m2)}`], ...fkW(n * m2, 1, [[n * m1 + d * (m2 - m1), 1, add]])});
+      const j = ri(1, 5), W = F(n + j, d + j), E = [m1, m2].map(x => [F(n * x, d * x), `${F(n * x, d * x)} is ${F(n, d)} with top and bottom × ${x}, so it is equal.`]);
+      return fkC(`Which one is not equal to ${F(n, d)}?`, W, shuf([W, ...E.map(e => e[0])]), Object.fromEntries(E), {show: [`${W} adds ${j} to the top and the bottom, and that changes the fraction`, `The others multiply both by ${m1} or by ${m2}`]});
+    }
+  }, typed = {utop: 20, ubot: 15, dtop: 15, dbot: 12, both: 15};
+  return [fkMix(f2, {...typed, not: 23}), {pgen: fkMix(f2, typed), egen: () => f2('utop'), book: fkBook(fkMix(f2, {...typed, not: 23}))}];
+})());
+
+// F3's sense question: fractions that are finished but look as if they aren't, and ones that look finished but aren't, with a number that goes into both
+const F3_OK = [[8, 15], [9, 16], [10, 21], [14, 25], [15, 16], [9, 20], [8, 21], [12, 25], [15, 22], [16, 21], [5, 18], [11, 15], [4, 15], [10, 27], [9, 14], [14, 15], [16, 25], [20, 21], [15, 28], [6, 25]];
+const F3_NO = [[9, 21, 3], [15, 27, 3], [6, 21, 3], [14, 35, 7], [15, 35, 5], [21, 28, 7], [10, 35, 5], [12, 27, 3], [22, 33, 11], [13, 26, 13], [17, 34, 17], [21, 27, 3], [25, 35, 5], [14, 21, 7], [9, 15, 3], [12, 15, 3], [33, 44, 11], [7, 21, 7], [5, 15, 5]];
+sk('F3', 'F', 'Simplifying fractions', 'Divide top and bottom by the same number. Keep going until nothing else divides into both. {18/24}: divide both by 6 to get {3/4}, or by 2 and then by 3.', ...(() => {
+  const f3 = t => {
+    for (;;) {
+      if (t === 'done') { const [a, b] = pick(F3_OK), W = shuf(F3_NO).slice(0, 3), R = F(a, b); return fkC('Which one is already in its simplest form?', R, shuf([R, ...W.map(([x, y]) => F(x, y))]), Object.fromEntries(W.map(([x, y, c]) => [F(x, y), `${c} goes into both ${x} and ${y}, so it isn't finished.`])), {show: [`Nothing bigger than 1 goes into both ${a} and ${b}`, W.map(([x, y, c]) => `${F(x, y)}: ÷ ${c}`).join(', ')]}); }
+      const [n, d] = fkF(12), m = t === 'finish' ? pick([4, 6, 8, 9, 10, 12]) : ri(2, 12), A = n * m, B = d * m; if (B > 96) continue;
+      if (t === 'by' && n === 1) continue;
+      const c = [2, 3, 5, 7].find(x => m % x === 0), steps = c !== m ? [`Or in steps: ÷ ${c}, then ÷ ${m / c}`] : [];
+      const no = [[n, B, `Divide the bottom by ${m} as well as the top.`], [A, d, `Divide the top by ${m} as well as the bottom.`], ...(n > 1 ? [[n - 1, d - 1, 'Taking the same number from both changes the fraction. Divide both by the same number.']] : [])];
+      if (t === 'simp') return q(`Simplify ${F(A, B)}`, `${n}/${d}`, {form: 'simplest', show: [`Divide top and bottom by ${m}: ${F(n, d)}`, ...steps], ...fkW(n, d, no)});
+      if (t === 'by') { const low = [2, 3, 4, 5, 6].filter(x => x < m && m % x === 0).reverse(); return q(`What is the biggest number you can divide the top and bottom of ${F(A, B)} by?`, m, {show: [`${A} = ${m} × ${n} and ${B} = ${m} × ${d}`, `So ${F(A, B)} = ${F(n, d)} in one go`], ...fkW(m, 1, low.map(x => [x, 1, `${x} goes into both, but ${m} does too, and it gets there in one go.`]))}); }
+      return q(`${nm()} simplifies ${F(A, B)} to ${F(A / c, B / c)}, but it isn't finished. Simplify it fully.`, `${n}/${d}`, {form: 'simplest', show: [`${m / c} still goes into both ${A / c} and ${B / c}`, `${F(A / c, B / c)} = ${F(n, d)}`], ...fkW(n, d, n > 1 ? [no[2]] : [])});
+    }
+  }, typed = {simp: 50, by: 15, finish: 13};
+  return [fkMix(f3, {...typed, done: 22}), {pgen: fkMix(f3, typed), egen: () => f3('simp'), book: fkBook(fkMix(f3, {...typed, done: 22}))}];
+})());
+
+sk('F4', 'F', 'Fractions of amounts', 'Divide by the bottom, then multiply by the top. For {3/4} of 20: {1/4} is 20 ÷ 4 = 5, so {3/4} is 5 × 3 = 15.', ...(() => {
+  const f4 = t => {
+    for (;;) {
+      const [n, d] = fkF(12, 2), k = ri(2, 12), N = d * k, X = F(n, d), U = F(1, d); if (N > 100) continue;
+      if (t === 'find') return q(`${X} of ${N}`, n * k, {show: [`${U} of ${N} is ${N} ÷ ${d} = ${k}`, `${X} is ${k} × ${n} = ${n * k}`], ...fkW(n * k, 1, [[k, 1, `That is ${U}. You need ${n} of them: ${k} × ${n}.`], [N * d, n, 'Divide by the bottom and multiply by the top. That is the other way round.'], [N * n, 1, `Divide by ${d} as well: ${X} of ${N} is less than ${N}.`]])});
+      if (t === 'unit') return q(`${U} of a number is ${k}. What is ${X} of it?`, n * k, {show: [`${X} is ${n} lots of ${U}: ${k} × ${n} = ${n * k}`], ...fkW(n * k, 1, [[N, 1, `That is the whole number. ${X} is only ${n} of the ${d} parts.`], [k * d + n, 1, `${X} is ${n} lots of ${U}, so multiply ${k} by ${n}.`]])});
+      if (t === 'half') {
+        const ex = Math.random() < .2, D = ex ? pick([4, 6, 8, 10, 12]) : d, T = ex ? D / 2 : n, G = D * 2 * ri(1, 8), a = T * 2 > D ? 'More than half' : T * 2 < D ? 'Less than half' : 'Exactly half'; if (G > 100) continue;
+        const why = `Half of ${D} is ${nstr(D / 2)}, and ${T} is ${T * 2 > D ? 'more than that' : T * 2 < D ? 'less than that' : 'exactly that'}.`;
+        return fkC(`Without working it out: is ${F(T, D)} of ${G} more than half of ${G}, less than half, or exactly half?`, a, ['More than half', 'Less than half', 'Exactly half'], Object.fromEntries(['More than half', 'Less than half', 'Exactly half'].map(o => [o, `Compare the top with half of the bottom. ${why}`])), {inq: true, show: [why], bk: `${a}. ${why}`});
+      }
+      const M = n * d * ri(1, 6); if (M > 144 || M < 12) continue;
+      const A = `${M} ÷ ${d} × ${n}`, B = `${M} ÷ ${n} × ${d}`, C = `${M} ÷ ${d}`;
+      return fkC(`Which working finds ${X} of ${M}?`, A, shuf([A, B, C]), {[B]: `Dividing by ${n} makes ${n} parts. The bottom says there are ${d} parts.`, [C]: `That finds only ${U}. There are ${n} of them.`}, {show: [`÷ ${d} finds ${U}, then × ${n} finds ${X}`, `${M} ÷ ${d} × ${n} = ${M / d * n}`]});
+    }
+  }, typed = {find: 55, unit: 18};
+  return [fkMix(f4, {...typed, half: 16, work: 11}), {pgen: fkMix(f4, typed), egen: () => f4('find'), book: fkBook(fkMix(f4, {...typed, half: 16, work: 11})),
+    chain: () => { const [n, d] = pick([[3, 4], [3, 5], [5, 6], [5, 8], [7, 10]]), k = ri(2, 6); return [q(`${F(1, d)} of ${d * k}`, k), q(`${F(2, d)} of ${d * k}`, 2 * k), q(`${F(n, d)} of ${d * k}`, n * k), q(`${F(n, d)} of ${d * k * 2}`, n * k * 2)]; }}];
+})());
+
+/* Settings for the mixed levels: [who, what they did, what they didn't, "A class has", "In a class", fewest, most, something else about them] */
+const FK_S = [['students', 'walk to school', 'don\'t walk to school', 'A class has', 'In a class', 15, 36, 'are in Year 7'], ['cars', 'are blue', 'are not blue', 'A car park has', 'In a car park', 20, 96, 'are electric'], ['books', 'are new', 'are not new', 'A shelf has', 'On a shelf', 12, 60, 'are maths books'], ['pages', 'have pictures', 'have no pictures', 'A book has', 'In a book', 24, 120, 'are in colour'], ['runners', 'finished', 'didn\'t finish', 'A race had', 'In a race', 20, 120, 'are adults'], ['singers', 'play the piano', 'don\'t play the piano', 'A choir has', 'In a choir', 20, 72, 'are in Year 8'], ['eggs', 'are brown', 'are not brown', 'A tray has', 'On a tray', 12, 60, 'are cracked'], ['players', 'are under 14', 'are not under 14', 'A club has', 'In a club', 20, 90, 'are girls'], ['sweets', 'are red', 'are not red', 'A bag has', 'In a bag', 12, 60, 'are sour'], ['seeds', 'grew', 'didn\'t grow', 'A packet had', 'In a packet', 20, 80, 'are sunflowers']];
+function fkStory(o = {}) {      // W altogether, P of them did it, n/d
+  for (;;) { const S = pick(FK_S), [n, d] = fkF(10), k = ri(2, 15), W = d * k, P = n * k; if (W < S[5] || W > S[6] || o.ok && !o.ok(W, P, n, d)) continue;
+    return {W, P, n, d, k, X: F(n, d), U: F(1, d), who: S[0], did: S[1], not: S[2], also: S[7],
+      part: `${S[3]} ${W} ${S[0]}. ${F(n, d)} of them ${S[1]}.`, whole: `${S[4]}, ${P} ${S[0]} ${S[1]}. That is ${F(n, d)} of all the ${S[0]}.`, frac: `${S[3]} ${W} ${S[0]}. ${P} of them ${S[1]}.`,
+      askP: 'How many is that?', askW: `How many ${S[0]} are there altogether?`, askF: 'What fraction is that?'}; }
+}
+const fkPart = (t, {W, P, n, d, k, X, U}) => q(t, P, {show: [`${U} of ${W} is ${W} ÷ ${d} = ${k}`, ...(n > 1 ? [`${X} is ${k} × ${n} = ${P}`] : [])], ...fkW(P, 1, [[W * d, n, `${W} is the whole amount, so ${X} of it is smaller.`], [k, 1, `That is ${U}. You need ${n} of them.`]])});
+const fkWhole = (t, {W, P, n, d, k, X, U}) => q(t, W, {show: [n > 1 ? `${P} is ${n} parts, so ${U} is ${P} ÷ ${n} = ${k}` : `${P} is 1 part out of ${d}`, `The whole is ${k} × ${d} = ${W}`], ...fkW(W, 1, [[P * n, d, `That finds ${X} of ${P}. Here ${P} is the part, so the whole is bigger.`], [k, 1, `That is ${U}. The whole is ${d} of them.`]])});
+const fkFrac = (t, {W, P, n, d}) => q(`${t} Give it in its simplest form.`, `${n}/${d}`, {form: 'simplest', show: [`${P} out of ${W} is ${F(P, W)}`, `Divide top and bottom by ${gcd(P, W)}: ${F(n, d)}`], ...fkW(n, d, [[W, P, 'The whole goes on the bottom.'], [P, W - P, `That compares the ${P} with the other ${W - P}. The fraction is out of all ${W}.`]])});
+sk('F26', 'F', 'Finding the whole from a fraction', 'If {3/5} of a number is 24, then {1/5} is 24 ÷ 3 = 8, and the whole ({5/5}) is 8 × 5 = 40. Divide by the top to get one part, then multiply by the bottom.', ...(() => { const g = () => {
+  if (Math.random() < .22) { const s = fkStory({ok: (W, P, n, d) => n > 1 && P % d === 0}), R = `${s.P} ÷ ${s.n} × ${s.d}`, B = `${s.P} ÷ ${s.d} × ${s.n}`, C = `${s.P} × ${s.d}`; return fkC(`${s.X} of a number is ${s.P}. Which working finds the number?`, R, shuf([R, B, C]), {[B]: `That finds ${s.X} of ${s.P}. ${s.P} is only a part, so the number is bigger than ${s.P}.`, [C]: `${s.P} is ${s.n} parts, not 1. Find one part first: ÷ ${s.n}.`}, {show: [`÷ ${s.n} finds ${s.U}, then × ${s.d} finds the whole`, `${R} = ${s.W}`]}); }
+  for (;;) { const [n, d] = pick(BASE.filter(f => f[0] > 1).concat([[1, 4], [1, 3], [1, 5]])), u = ri(2, 15), part = n * u, w = d * u, ctx = w >= 12 && Math.random() < .5;
+    const t = ctx ? `${F(n, d)} of the students in ${w < 60 ? 'a club' : 'a year group'} walk to school. That is ${part} students. How many students are in the ${w < 60 ? 'club' : 'year group'}?` : `${F(n, d)} of a number is ${part}. What is the number?`;
+    const wrong = Math.round(part * n / d * 100) / 100; return q(t, w, {show: [...(n > 1 ? [`${F(1, d)} is ${part} ÷ ${n} = ${u}`] : []), `The whole is ${u} × ${d} = ${w}`], ...(wrong !== w ? {notes: {[nstr(wrong)]: `That finds ${F(n, d)} of ${part}. Here ${part} is the part: find ${F(1, d)}, then the whole.`}} : {})}); }
+}; return [g, {pl: false, book: fkBook(g), chain: () => [q('{1/4} of a number is 6. What is the number?', 24), q('{3/4} of a number is 18. What is the number?', 24), q('{3/4} of a number is 30. What is the number?', 40), q('{3/5} of a number is 30. What is the number?', 50)]}]; })());
+sk('F38', 'F', 'Part, whole or fraction? (mixed)', 'Before you start, ask: what do I know, and what is missing? {3/4} of 24: the part is missing, so 24 ÷ 4 × 3. {3/4} of a number is 24: the whole is missing, so 24 ÷ 3 × 4. What fraction of 24 is 6? The fraction is missing, so {6/24} = {1/4}.', ...(() => {
+  const f38 = t => {
+    const s = fkStory(), bare = Math.random() < .4;
+    if (t === 'part') return fkPart(bare ? `What is ${s.X} of ${s.W}?` : `${s.part} ${s.askP}`, s);
+    if (t === 'whole') return fkWhole(bare ? `${s.X} of a number is ${s.P}. What is the number?` : `${s.whole} ${s.askW}`, s);
+    if (t === 'frac') return fkFrac(bare ? `What fraction of ${s.W} is ${s.P}?` : `${s.frac} ${s.askF}`, s);
+    if (t === 'ask') {
+      const k = pick(['part', 'whole', 'frac']), T = {part: `${s.part} ${s.askP}`, whole: `${s.whole} ${s.askW}`, frac: `${s.frac} ${s.askF}`}[k], N = {part: 'The part', whole: 'The whole', frac: 'The fraction'};
+      const why = {part: `You know the whole (${s.W}) and the fraction (${s.X}), so the part is missing.`, whole: `${s.P} is only a part, and you know the fraction (${s.X}), so the whole is missing.`, frac: `You know the part (${s.P}) and the whole (${s.W}), so the fraction is missing.`}[k];
+      return fkC(`${T}\nDon't work it out. What is missing: the part, the whole or the fraction?`, N[k], Object.values(N), Object.fromEntries(Object.values(N).map(o => [o, why])), {inq: true, show: [why], bk: `${N[k]}. ${why}`});
+    }
+    const isP = Math.random() < .5, z = fkStory({ok: (W, P, n, d) => n > 1 && (isP ? W % n === 0 : P % d === 0)}), M = isP ? z.W : z.P, R = `${M} ÷ ${z.d} × ${z.n}`, B = `${M} ÷ ${z.n} × ${z.d}`, C = isP ? `${M} ÷ ${z.d}` : `${M} × ${z.d}`, a = isP ? R : B;
+    const line = isP ? `${M} is the whole: ÷ ${z.d} finds ${z.U}, × ${z.n} finds ${z.X}` : `${M} is ${z.n} parts: ÷ ${z.n} finds ${z.U}, × ${z.d} finds the whole`;
+    return fkC(`${isP ? `${z.part} ${z.askP}` : `${z.whole} ${z.askW}`}\nWhich working is right?`, a, shuf([R, B, C]), isP ? {[B]: `That treats ${M} as the part. Here ${M} is the whole, so the answer is smaller than ${M}.`, [C]: `That finds only ${z.U}.`} : {[R]: `That treats ${M} as the whole. Here ${M} is only a part, so the answer is bigger than ${M}.`, [C]: `${M} is ${z.n} parts, not 1. Find one part first: ÷ ${z.n}.`}, {show: [line, `${a} = ${isP ? z.P : z.W}`]});
+  };
+  const hard = () => { for (;;) { const s = fkStory(), R = s.W - s.P, r = Math.random();
+    if (r < .35) return q(`${s.part} How many ${s.not}?`, R, {show: [`${s.X} of ${s.W} is ${s.P}`, `${s.W} − ${s.P} = ${R}`]});
+    if (r < .7) return q(`${s.whole} How many ${s.not}?`, R, {show: [`The whole is ${s.W}`, `${s.W} − ${s.P} = ${R}`]});
+    if (r < .85) return q(`${s.frac} What fraction ${s.not}? Give it in its simplest form.`, `${s.d - s.n}/${s.d}`, {form: 'simplest', show: [`${s.W} − ${s.P} = ${R}, and ${F(R, s.W)} = ${F(s.d - s.n, s.d)}`]});
+    const [n, d] = fkF(10); if (s.W % d || d === s.d) continue; return q(`${s.X} of a number is ${s.P}. What is ${F(n, d)} of the number?`, s.W / d * n, {show: [`The number is ${s.P} ÷ ${s.n} × ${s.d} = ${s.W}`, `${F(n, d)} of ${s.W} is ${s.W / d * n}`]}); } };
+  const g = fkMix(f38, {part: 21, whole: 25, frac: 19, ask: 18, work: 17}), b = fkBook(g);
+  return [g, {pl: false, egen: () => f38(pick(['part', 'whole', 'frac'])), book: () => Math.random() < .55 ? hard() : b()}];
+})());
+
+sk('F12', 'F', 'Mixed numbers and improper fractions', 'How many whole ones can you make? {7/3}: 3 thirds make a whole, and 7 ÷ 3 = 2 remainder 1, so {7/3} = {2 1/3}. Going back: 2 wholes are 6 thirds, and 1 more is 7 thirds.', ...(() => {
+  const f12 = t => {
+    const [n, d] = fkF(10), w = ri(1, 6), T = w * d + n, M = fkMx(w, n, d), ps = FKN[d][1];
+    const mix = {form: 'mixed', show: [`${T} ÷ ${d} = ${w} remainder ${n}`, `The remainder is ${fkN(n, d)}, so ${M}`], ...fkW(T, d, [...(d !== 10 ? [[w * 10 + n, 10, `The remainder is ${fkN(n, d)}, not ${n} tenths.`]] : []), [w * T + n, T, `The bottom stays ${d}: the pieces are still ${ps}.`], [d, T, 'The number you share goes on top.']])};
+    if (t === 'mix') return q(`Write ${F(T, d)} as a mixed number`, `${w} ${n}/${d}`, mix);
+    if (t === 'div') return q(`Write ${T} ÷ ${d} as a mixed number`, `${w} ${n}/${d}`, mix);
+    if (t === 'imp') return q(`Write ${M} as an improper fraction`, `${T}/${d}`, {form: 'improper', show: [`${fkWh(w)} ${fkN(w * d, d)}`, `${w * d} + ${n} = ${T}, so ${F(T, d)}`], ...fkW(T, d, [[w + n, d, `Each whole is ${fkN(d, d)}, not 1. ${fkWh(w)} ${fkN(w * d, d)}.`], [w * n, d, `Multiply the whole number by the bottom, then add the top: ${w} × ${d} + ${n}.`], [w * d, d, `Don't forget the extra ${fkN(n, d)}.`]])});
+    if (t === 'below') return q(`Which whole number is just below ${F(T, d)}?`, w, {show: [`${w} is ${F(w * d, d)} and ${w + 1} is ${F((w + 1) * d, d)}`, `${T} is between ${w * d} and ${(w + 1) * d}`], ...fkW(w, 1, [[w + 1, 1, `${w + 1} is ${F((w + 1) * d, d)}, so that is just above it.`]])});
+    const v = ri(2, 9); return q(`How many ${ps} make ${v} wholes?`, v * d, {show: [`1 whole is ${fkN(d, d)}`, `${v} × ${d} = ${v * d}`], ...fkW(v * d, 1, [[v + d, 1, `Each whole has ${fkN(d, d)}, so multiply.`]])});
+  };
+  return [fkMix(f12, {mix: 30, imp: 32, div: 14, below: 13, how: 11}), {egen: () => f12('mix')}];
+})());
+
+const fkSum = (a, b, d) => `${fkN(a, d)} + ${fkN(b, d)} = ${fkN(a + b, d)}`;
+sk('F10', 'F', 'Add and subtract fractions: same denominator', 'The denominator says what size the pieces are, so it stays the same. Add or subtract the tops: 3 eighths + 2 eighths = 5 eighths. To take a fraction from 1, write 1 as {8/8} first.', ...(() => {
+  const f10 = t => {
+    const d = pick([3, 4, 5, 6, 7, 8, 9, 10, 12]), bot = 'The bottoms are not added: they say what size the pieces are, and that stays the same.';
+    if (t === 'add' || t === 'slip') { const D = Math.max(d, 4), a = ri(1, D - 2), b = ri(1, D - 1 - a), o = {show: [fkSum(a, b, D), ...fkEnd(a + b, D)], ...fkW(a + b, D, [[a + b, 2 * D, bot]])};
+      return t === 'add' ? q(`${F(a, D)} + ${F(b, D)}`, fs(a + b, D), o) : q(`${nm()} says ${F(a, D)} + ${F(b, D)} = ${F(a + b, 2 * D)}. What should the answer be?`, fs(a + b, D), o); }
+    if (t === 'sub') { const a = ri(2, d - 1), b = ri(1, a - 1); return q(`${F(a, d)} − ${F(b, d)}`, fs(a - b, d), {show: [`${fkN(a, d)} − ${fkN(b, d)} = ${fkN(a - b, d)}`, ...fkEnd(a - b, d)], ...fkW(a - b, d, [[a - b, 1, `The pieces are still ${FKN[d][1]}: ${F(a - b, d)}.`], [a + b, d, 'That adds. Look at the sign.']])}); }
+    if (t === 'past') { const a = ri(2, d - 1), b = ri(d - a + 1, d - 1); return q(`${F(a, d)} + ${F(b, d)}`, s14MixA(a + b, d), {show: [fkSum(a, b, d), ...fkEnd(a + b, d)], ...fkW(a + b, d, [[a + b, 2 * d, bot]])}); }
+    if (t === 'one') { const w = pick([1, 1, 1, 2, 3]), [n, e] = fkF(12), W = w > 1 ? fkMx(w - 1, e, e) : F(e, e); return q(`${w} − ${F(n, e)}`, s14MixA(w * e - n, e), {show: [`${w} = ${W}`, `${W} − ${F(n, e)} = ${s14MixT(w * e - n, e)}`], ...fkW(w * e - n, e, [[(w - 1) * e + n, e, `That keeps ${F(n, e)}, but it is what you take away. Write ${w} as ${W} first.`], [w * e + n, e, 'That adds. Look at the sign.']])}); }
+    if (t === 'gap') { const a = ri(1, d - 2), c = ri(a + 1, d); return q(`${F(a, d)} + □ = ${c === d ? 1 : F(c, d)}`, fs(c - a, d), {show: [...(c === d ? [`1 = ${F(d, d)}`] : []), `${c} − ${a} = ${c - a}, so ${F(c - a, d)}`, ...fkEnd(c - a, d)], ...fkW(c - a, d, [[a + c, d, `That adds. The missing number and ${F(a, d)} make ${c === d ? 1 : F(c, d)}.`]])}); }
+    const a = ri(1, d - 1), b = Math.random() < .25 ? d - a : ri(1, d - 1), o = fkMore(1), s = a + b, A = o[s > d ? 0 : s < d ? 1 : 2], why = `${a} + ${b} = ${s}, and ${fkN(d, d)} make 1.`;
+    return fkC(`Is ${F(a, d)} + ${F(b, d)} more than 1, less than 1, or exactly 1?`, A, o, Object.fromEntries(o.map(x => [x, why])), {inq: true, show: [why], bk: `${A}. ${why}`});
+  }, typed = {add: 18, sub: 18, past: 15, one: 17, gap: 11, slip: 9};
+  return [fkMix(f10, {...typed, more: 12}), {pgen: fkMix(f10, typed), egen: () => f10('add'), book: fkBook(fkMix(f10, {...typed, more: 12}))}];
+})());
+
+// Adding and subtracting with different bottoms: one question from two fractions (F37, F11, F34)
+function fkAS([a, d], [b, e], op) {
+  const L = s14Lcm(d, e), x = a * L / d, y = b * L / e, N = op === '+' ? x + y : x - y, same = [d !== L ? `${F(a, d)} = ${F(x, L)}` : '', e !== L ? `${F(b, e)} = ${F(y, L)}` : ''].filter(Boolean);
+  const both = op === '+' ? [a + b, d + e, `That adds the tops and adds the bottoms. Make the pieces the same size first: ${L} on both bottoms.`] : [Math.abs(a - b), Math.abs(d - e), `That subtracts the tops and subtracts the bottoms. Make the pieces the same size first: ${L} on both bottoms.`];
+  return {N, L, x, y, text: `${F(a, d)} ${op === '+' ? '+' : '−'} ${F(b, e)}`, a: s14MixA(N, L), o: {show: [same.join(' and '), `${F(x, L)} ${op === '+' ? '+' : '−'} ${F(y, L)} = ${F(N, L)}`, ...fkEnd(N, L)], ...fkW(N, L, [both, [op === '+' ? a + b : Math.abs(a - b), L, `The bottoms are changed to ${L}, but the tops have to change too.`], [op === '+' ? Math.abs(x - y) : x + y, L, `That ${op === '+' ? 'subtracts' : 'adds'}. Look at the sign.`]])}};
+}
+// Two fractions from a list of pairs of bottoms, the bigger one first
+function fkPair(D) { for (;;) { const [d, e] = pick(D), A = pick(FK2.filter(f => f[1] === d)), B = pick(FK2.filter(f => f[1] === e)); if (A[0] * e !== B[0] * d) return A[0] * e > B[0] * d ? [A, B] : [B, A]; } }
+const FK2 = FK.concat([15, 16, 20].flatMap(d => Array.from({length: d - 1}, (_, i) => [i + 1, d]).filter(([n]) => gcd(n, d) === 1)));
+const F37_D = [[2, 4], [2, 6], [2, 8], [2, 10], [3, 6], [3, 9], [3, 12], [4, 8], [4, 12], [5, 10], [6, 12], [2, 12], [3, 15], [5, 15], [5, 20], [4, 16]];
+const F11_D = [[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [4, 6], [6, 8], [6, 9], [5, 6], [3, 8], [3, 7], [2, 7], [4, 10], [6, 10], [2, 9], [3, 10], [4, 9], [8, 12], [5, 8], [4, 7], [9, 12]];
+function fkUn(t, D) {
+  let [A, B] = fkPair(D), P = fkAS(A, B, '+'); for (let i = 0; i < 20 && P.N > P.L && Math.random() < .6; i++) { [A, B] = fkPair(D); P = fkAS(A, B, '+'); }      // past 1 less often
+  const [X, Y] = rord([A, B]), S = fkAS(X, Y, '+');
+  if (t === 'add') return q(S.text, S.a, S.o);
+  if (t === 'sub') { const M = fkAS(A, B, '-'); return q(M.text, M.a, M.o); }
+  if (t === 'slip') return q(`${nm()} says ${S.text} = ${F(X[0] + Y[0], X[1] + Y[1])}. What should the answer be?`, S.a, S.o);
+  if (t === 'bottom') { const [d, e] = [X[1], Y[1]], L = S.L; return q(`What is the smallest number you can use for both bottoms in ${S.text}?`, L, {show: [L === Math.max(d, e) ? `${Math.min(d, e)} goes into ${L}, so only one fraction changes` : `${L} is the first number that ${d} and ${e} both go into`, `${S.text} = ${F(S.x, L)} + ${F(S.y, L)}`], ...fkW(L, 1, [[d * e, 1, `${d * e} works, but ${L} is smaller.`], [d + e, 1, `Don't add the bottoms. Find a number that ${d} and ${e} both go into.`], [Math.max(d, e), 1, `${Math.min(d, e)} doesn't go into ${Math.max(d, e)}.`], [2 * L, 1, `${2 * L} works, but ${L} is smaller.`]])}); }
+  if (t === 'step') { const [s, b] = A[1] < B[1] ? [A, B] : [B, A], m = b[1] / s[1]; return q(`${F(...s)} + ${F(...b)} = ${F('□', b[1])} + ${F(...b)}`, s[0] * m, {show: [`${s[1]} × ${m} = ${b[1]}, so ${s[0]} × ${m} = ${s[0] * m}`], ...fkW(s[0] * m, 1, [[s[0], 1, `The bottom was multiplied by ${m}, so the top is too.`], [s[0] + b[1] - s[1], 1, 'Multiply the top and bottom by the same number. Adding changes the fraction.']])}); }
+  const o = fkMore(1), a = o[S.N > S.L ? 0 : S.N < S.L ? 1 : 2], big = A[0] * 2 > A[1] && B[0] * 2 > B[1], small = A[0] * 2 < A[1] && B[0] * 2 < B[1];
+  const why = big ? 'Both are more than a half, so together they are more than 1.' : small ? 'Both are less than a half, so together they are less than 1.' : S.N === S.L ? `${F(S.x, S.L)} + ${F(S.y, S.L)} is exactly 1.` : `${F(...A)} needs ${F(A[1] - A[0], A[1])} more to make 1, and ${F(...B)} is ${S.N > S.L ? 'bigger' : 'smaller'} than that.`;
+  return fkC(`Is ${S.text} more than 1, less than 1, or exactly 1?`, a, o, Object.fromEntries(o.map(x => [x, why])), {inq: true, show: [why], bk: `${a}. ${why}`});
+}
+sk('F37', 'F', 'Add and subtract fractions: one denominator fits into the other', 'You can only add pieces of the same size. {1/3} + {1/6}: 3 goes into 6, so change the thirds into sixths. {2/6} + {1/6} = {3/6} = {1/2}. Only one fraction changes.', ...(() => {
+  const g = fkMix(t => fkUn(t, F37_D), {add: 28, sub: 26, step: 14, bottom: 8, slip: 12, more: 12});
+  return [g, {pl: false, egen: () => fkUn('add', F37_D), book: fkBook(g), chain: () => [q('{1/4} + {1/8}', '3/8'), q('{1/4} + {3/8}', '5/8'), q('{3/4} + {3/8}', '1 1/8'), q('{3/4} − {3/8}', '3/8')]}];
+})());
+sk('F11', 'F', 'Add and subtract fractions: different denominators', 'Find a number that both bottoms go into, and change both fractions. {1/4} + {1/6}: 4 and 6 both go into 12, so {3/12} + {2/12} = {5/12}.', ...(() => {
+  const f = t => fkUn(t, F11_D), typed = {add: 33, sub: 30, bottom: 11, slip: 12}, g = fkMix(f, {...typed, more: 14});
+  return [g, {pgen: fkMix(f, typed), egen: () => f('add'), book: fkBook(g), chain: () => [q('{1/4} + {1/6}', '5/12'), q('{3/4} + {1/6}', '11/12'), q('{3/4} − {1/6}', '7/12'), q('{3/4} + {5/6}', '1 7/12')]}];
+})());
+
+/* × and ÷ by something less than 1, exactly 1 or more than 1: is the answer more or less than you started with? (F13, F33, F14, F34) */
+function fkSize(op, start) {
+  const r = Math.random(), [n, d] = fkF(9, r < .6 ? 1 : 2), [a, b] = r < .6 ? [n, d] : r < .85 ? [d, n] : [d, d];
+  const X = F(a, b), N = start || (Math.random() < .6 ? ri(5, 40) : F(...pick(FK.filter(f => f[1] < 10 && f[1] !== b)))), s = a < b ? -1 : a > b ? 1 : 0, up = op === '×' ? s : -s, o = fkMore(N), A = o[up > 0 ? 0 : up < 0 ? 1 : 2];
+  const than = s < 0 ? 'less than 1' : s > 0 ? 'more than 1' : 'exactly 1', why = op === '×' ? `${X} is ${than}, so you get ${s < 0 ? `only part of ${N}` : s > 0 ? `more than one lot of ${N}` : `one lot of ${N}`}.` : `${X} is ${than}, so ${s === 0 ? 'dividing changes nothing' : typeof N === 'number' ? `${s < 0 ? 'more' : 'fewer'} than ${N} of them fit` : `dividing by it gives a ${s < 0 ? 'bigger' : 'smaller'} answer`}.`;
+  return fkC(`Without working it out: is ${N} ${op} ${X} more than ${N}, less than ${N}, or exactly ${N}?`, A, o, Object.fromEntries(o.map(x => [x, why])), {inq: true, show: [why], bk: `${A}. ${why}`});
+}
+// An answer N/D from multiplying or dividing: any lowest form is right (1 2/5 or 7/5)
+const fkA = (N, D) => ({a: s14MixA(N, D), form: 'simplest'});
+function fkTimes(text, [a, d], [b, e], first) {
+  const N = a * b, D = d * e, g1 = gcd(a, e), g2 = gcd(b, d), A = fkA(N, D), c = g1 > 1 ? [a, e, g1] : g2 > 1 ? [b, d, g2] : null;
+  return q(text, A.a, {form: A.form, show: [...(first ? [first] : []), `Tops: ${a} × ${b} = ${N}. Bottoms: ${d} × ${e} = ${D}. That is ${F(N, D)}`, ...fkEnd(N, D), ...(c ? [`Quicker: cancel before you multiply. ${c[2]} goes into the ${c[0]} on top and the ${c[1]} underneath`] : [])],
+    ...fkW(N, D, [...(d === e ? [[N, d, `Multiply the bottoms as well: ${d} × ${e}.`]] : []), [a * e, d * b, 'That is the answer to dividing. To multiply, go straight across: tops, then bottoms.'], [a + b, d + e, 'That adds. Multiply the tops and multiply the bottoms.'], [b * d, a * e, 'Go straight across: top times top, bottom times bottom.']])});
+}
+sk('F13', 'F', 'Multiplying fractions', 'Multiply the tops, multiply the bottoms, then simplify. {2/3} × {4/5} = {8/15}. "Of" means the same as ×: {1/2} of {1/3} is {1/2} × {1/3} = {1/6}. For a whole number, only the top is multiplied: 3 × {2/5} is 3 lots of 2 fifths, {6/5}.', ...(() => {
+  const f13 = t => {
+    for (;;) {
+      const A = fkF(9), B = fkF(9), [a, d] = A, [b, e] = B, k = ri(2, 9); if (d * e > 72) continue;
+      if (t === 'ff') return fkTimes(`${F(...A)} × ${F(...B)}`, A, B);
+      if (t === 'of') return fkTimes(`${F(...A)} of ${F(...B)}`, A, B, `"Of" means ×: ${F(...A)} × ${F(...B)}`);
+      if (t === 'fw') { const N = a * k, R = fkA(N, d); return q(Math.random() < .5 ? `${F(a, d)} × ${k}` : `${k} × ${F(a, d)}`, R.a, {form: R.form, show: [`${k} lots of ${fkN(a, d)} is ${fkN(N, d)}: ${F(N, d)}`, ...fkEnd(N, d)], ...fkW(N, d, [[a, d * k, `That makes the bottom ${k} times as big, which divides. ${k} lots of ${fkN(a, d)}: multiply the top.`], [a, d, `Multiplying the top and the bottom by ${k} leaves the fraction the same. Multiply only the top.`], [a + k, d, `That adds. ${k} lots of ${fkN(a, d)} is ${k} × ${a} ${FKN[d][1]}.`], [k * d + a, d, `That is ${k} + ${F(a, d)}.`]])}); }
+      if (t === 'gap') { if (gcd(a * b, d * e) > 1) continue; return q(`${F(a, d)} × □ = ${F(a * b, d * e)}`, `${b}/${e}`, {form: 'simplest', show: [`Tops: ${a} × ${b} = ${a * b}. Bottoms: ${d} × ${e} = ${d * e}`, `So the missing fraction is ${F(b, e)}`], ...fkW(b, e, [[a * b - a, d * e - d, `Think × not +: ${a} times what is ${a * b}, and ${d} times what is ${d * e}?`]])}); }
+      return fkSize('×');
+    }
+  }, typed = {ff: 34, fw: 20, of: 15, gap: 11}, g = fkMix(f13, {...typed, size: 20});
+  return [g, {pgen: fkMix(f13, typed), egen: () => f13('ff'), book: fkBook(g)}];
+})());
+
+const FK_MD = [2, 3, 4, 5, 8, 10];      // bottoms people really use for kg, km, m and litres
+const F33_S = [(w, X) => `A ribbon ${w} m long is cut into pieces ${X} m long. How many pieces are there?`, (w, X) => `A jug holds ${w} litres. Each glass holds ${X} litre. How many glasses can it fill?`, (w, X) => `${w} kg of rice is put into bags of ${X} kg. How many bags are there?`, (w, X) => `One lap is ${X} km. How many laps make ${w} km?`, (w, X) => `Each cake needs ${X} kg of flour. How many cakes can you make with ${w} kg?`];
+sk('F33', 'F', 'Dividing by a fraction: how many fit?', '12 ÷ 3 asks how many 3s fit in 12. In the same way, 3 ÷ {1/4} asks how many quarters fit in 3. There are 4 quarters in 1, so there are 12 in 3. For 4 ÷ {2/3}: 4 is 12 thirds, and 2 thirds fit into 12 thirds 6 times.', ...(() => {
+  const f33 = t => {
+    for (;;) {
+      const [n, d] = fkF(10), w = ri(2, 12), X = F(n, d), T = w * d, R = T / n;
+      const uo = {show: [`1 whole is ${fkN(d, d)}`, `${w} × ${d} = ${T}`], ...fkW(T, 1, [[w, d, `That is ${w} ÷ ${d}. Ask how many ${FKN[d][1]} fit in ${w}: it is more than ${w}.`], [w + d, 1, `Every whole has ${fkN(d, d)}, so multiply: ${w} × ${d}.`]])};
+      if (t === 'count') return q(`How many ${FKN[d][1]} are there in ${w}?`, T, uo);
+      if (t === 'unit') return q(`${w} ÷ ${F(1, d)}`, T, {...uo, show: [`How many ${FKN[d][1]} fit in ${w}?`, ...uo.show]});
+      if (t === 'same' || t === 'rel') {      // both in the same pieces, or one changed into the other's
+        const m = t === 'same' ? 1 : pick([2, 2, 3, 4]), a = ri(1, d - 1), e = d * m; if (gcd(a, d) > 1 || !FKN[e]) continue; const [p] = fkF(12) , z = p, up = a * m; if (gcd(z, e) > 1 || z >= e || up % z || up / z < 2) continue;
+        return q(`${F(a, d)} ÷ ${F(z, e)}`, up / z, {show: [...(m > 1 ? [`${F(a, d)} = ${F(up, e)}`] : []), `How many lots of ${fkN(z, e)} fit in ${fkN(up, e)}?`, `${up} ÷ ${z} = ${up / z}`], ...fkW(up / z, 1, [[up, z * e, `Both are in ${FKN[e][1]}, so just divide ${up} by ${z}.`], [a * z, d * e, 'That multiplies. Ask how many fit.'], [a, z, `Change ${F(a, d)} into ${FKN[e][1]} first.`]])}); }
+      if (t === 'size') return fkSize('÷', ri(2, 24));
+      if (T % n || n === 1 && t === 'fit' || R > 40) continue;
+      const o = {show: [`${w} is ${fkN(T, d)}`, `${n === 1 ? `So ${T} fit` : `How many lots of ${n}? ${T} ÷ ${n} = ${R}`}`], ...fkW(R, 1, [[T, 1, `That counts the ${FKN[d][1]}. Each one is ${fkN(n, d)}, so divide by ${n}.`], [w * n, d, `That is ${w} × ${X}. Ask how many ${X} fit in ${w}.`], ...(n > 1 ? [[w * n, 1, `First change ${w} into ${FKN[d][1]}, then see how many lots of ${n} fit.`]] : [])])};
+      if (t === 'fit') return q(Math.random() < .6 ? `${w} ÷ ${X}` : `How many lots of ${X} fit in ${w}?`, R, o);
+      if (FK_MD.includes(d)) return q(pick(F33_S)(w, X), R, o);
+    }
+  };
+  const part = () => { for (;;) { const [n, d] = fkF(8, 2), w = ri(1, 6), T = w * d; if (T % n === 0 || T < n) continue; const k = Math.floor(T / n), r = T % n, [a, b] = s14Fr(r, n); return q(`${w} ÷ ${F(n, d)}`, `${k} ${a}/${b}`, {show: [`${w} is ${fkN(T, d)}`, `${T} ÷ ${n} = ${k} remainder ${r}: ${k} fit, and ${F(a, b)} of another one`]}); } };
+  const g = fkMix(f33, {count: 12, unit: 14, fit: 26, same: 9, rel: 10, story: 14, size: 15}), b = fkBook(g);
+  return [g, {pl: false, egen: () => f33('unit'), book: () => Math.random() < .3 ? part() : b(), chain: () => [q('How many halves are there in 3?', 6), q('How many quarters are there in 3?', 12), q('3 ÷ {1/4}', 12), q('3 ÷ {3/4}', 4)]}];
+})());
+
+sk('F39', 'F', 'Reciprocals', 'Two numbers are reciprocals if they multiply to make 1. {3/4} × {4/3} = {12/12} = 1, so the reciprocal of {3/4} is {4/3}: turn it upside down. Write a whole number over 1 first: 5 is {5/1}, so its reciprocal is {1/5}.', ...(() => {
+  const f39 = t => {
+    const r = Math.random(), k = ri(2, 20), [n, d] = r < .55 ? fkF(12, 2) : r < .8 ? [k, 1] : [1, k], X = d === 1 ? String(n) : F(n, d), R = n === 1 ? String(d) : F(d, n), a = n === 1 ? d : `${d}/${n}`;
+    const o = {show: [d === 1 ? `${n} is ${F(n, 1)}. Turn it upside down: ${R}` : `Turn it upside down: ${n === 1 ? `${F(d, 1)} = ${d}` : R}`, `Check: ${X} × ${R} = 1`], ...fkW(d, n, [...(d > 1 ? [[d - n, d, `${X} + ${F(d - n, d)} = 1. A reciprocal multiplies to make 1.`]] : []), [n, d, d === 1 ? `${F(n, 1)} is still ${n}. Turn it upside down.` : 'That is the same number. Turn it upside down.']])};
+    if (t === 'rec') return q(`Write the reciprocal of ${X}`, a, o);
+    if (t === 'one') return q(Math.random() < .7 ? `${X} × □ = 1` : `□ × ${X} = 1`, a, o);
+    if (t === 'slip') return q(`${nm()} says the reciprocal of ${k} is ${F(k, 1)}. What should it be?`, `1/${k}`, {show: [`${F(k, 1)} is still ${k}, and ${k} × ${k} isn't 1`, `${k} × ${F(1, k)} = 1`], ...fkW(1, k, [[k, 1, `${F(k, 1)} is still ${k}. Turn it upside down.`]])});
+    if (t === 'mix') { const [p, e] = fkF(6), w = ri(1, 3), T = w * e + p; return q(`Write the reciprocal of ${fkMx(w, p, e)}`, `${e}/${T}`, {show: [`${fkMx(w, p, e)} = ${F(T, e)}`, `Turn it upside down: ${F(e, T)}`], ...fkW(e, T, [[w * p + e, p, `That turns over only ${F(p, e)}. Write ${fkMx(w, p, e)} as an improper fraction first.`], [T, e, 'Now turn it upside down.']])}); }
+    const [x, y] = fkF(10, 2), A = `${F(x, y)} and ${F(y, x)}`, B = `${F(x, y)} and ${F(y - x, y)}`, C = `${k} and ${F(k, 1)}`;
+    return fkC('Which two multiply to make 1?', A, shuf([A, B, C]), {[B]: 'Those add to make 1.', [C]: `${F(k, 1)} is still ${k}, so that is ${k} × ${k}.`}, {show: [`${F(x, y)} × ${F(y, x)} = ${F(x * y, x * y)} = 1`, `${B} add to make 1`]});
+  };
+  const g = fkMix(f39, {rec: 36, one: 26, slip: 7, mix: 12, pair: 19});
+  return [g, {pl: false, egen: () => f39('rec'), book: fkBook(g), chain: () => [q('Write the reciprocal of {3/4}', '4/3'), q('Write the reciprocal of {1/4}', 4), q('Write the reciprocal of 4', '1/4'), q('Write the reciprocal of {1 1/4}', '4/5')]}];
+})());
+
+// a/d ÷ b/e, with the working: multiply by the reciprocal (e is 1 for a whole number)
+function fkDiv(text, [a, d], [b, e]) {
+  const s = (n, m) => m === 1 ? String(n) : F(n, m), N = a * e, D = d * b, R = fkA(N, D), rc = b === 1 ? String(e) : F(e, b);
+  return q(text, R.a, {form: R.form, show: [`Dividing by ${s(b, e)} is the same as multiplying by ${rc}`, `${s(a, d)} × ${rc} = ${s(N, D)}`, ...(D === 1 ? [] : fkEnd(N, D))],
+    ...fkW(N, D, [[a * b, d * e, `That multiplies by ${s(b, e)}. Use its reciprocal, ${rc}.`], [D, N, `You turned over the first number. Turn over the one you divide by: ${s(b, e)}.`], [d * e, a * b, `Turn over only the one you divide by: ${s(b, e)}.`]])});
+}
+sk('F14', 'F', 'Dividing fractions', 'How many quarters fit in 3? There are 4 in every whole, so 3 ÷ {1/4} = 3 × 4. Dividing by a number is the same as multiplying by its reciprocal. {2/3} ÷ {4/5} = {2/3} × {5/4} = {10/12} = {5/6}. Turn over only the one you divide by.', ...(() => {
+  const f14 = t => {
+    for (;;) {
+      const A = fkF(9), B = fkF(9), [a, d] = A, [b, e] = B, k = ri(2, 9); if (a * e > 72 || d * b > 72 || a === b && d === e) continue;
+      if (t === 'ff') return fkDiv(`${F(...A)} ÷ ${F(...B)}`, A, B);
+      if (t === 'fw') return fkDiv(`${F(...A)} ÷ ${k}`, A, [k, 1]);
+      if (t === 'wf') return fkDiv(`${k} ÷ ${F(...B)}`, [k, 1], B);
+      if (t === 'write') { const wh = Math.random() < .3, [x, y] = wh ? [k, 1] : B, X = wh ? String(k) : F(b, e), rc = x === 1 ? y : `${y}/${x}`; return q(`${F(a, d)} ÷ ${X} = ${F(a, d)} × □`, rc, {show: [`Dividing by ${X} is multiplying by its reciprocal: ${x === 1 ? y : F(y, x)}`], ...fkW(y, x, [[x, y, `That is ${X} again. Turn it over.`]])}); }
+      return fkSize('÷');
+    }
+  }, typed = {ff: 36, fw: 16, wf: 14, write: 14}, g = fkMix(f14, {...typed, size: 20});
+  return [g, {pgen: fkMix(f14, typed), egen: () => f14('ff'), book: fkBook(g), chain: () => [q('3 ÷ {1/4}', 12), q('3 ÷ {3/4}', 4), q('{1/2} ÷ {3/4}', '2/3'), q('{3/4} ÷ {1/2}', '1 1/2')]}];
+})());
+
+/* F34, which operation? Each story gives the question, the sum it needs and why, so one story makes both the answer question and "which calculation?" */
+const FK_OP = {'+': 'Adding puts two amounts together.', '−': 'Taking away finds what is left, or the difference.', '×': '× is for lots of something, or a fraction of it.', '÷': 'Dividing shares equally, or asks how many fit.'};
+function f34Story() {
+  for (;;) {
+    const op = pick(['+', '−', '×', '×', '÷', '÷']), [A, B] = fkPair([...F37_D.slice(0, 11), ...F11_D.slice(0, 11)]), X = F(...A), Y = F(...B), [p1, p2] = two(), k = ri(2, 8), real = [A, B].every(f => FK_MD.includes(f[1]));
+    if (op === '+') { const P = fkAS(A, B, '+'), T = [...(real ? [[`${p1} walks ${X} km, then runs ${Y} km. How many kilometres is that altogether?`, ' km'], [`A cake uses ${X} kg of flour and ${Y} kg of sugar. How many kilograms is that altogether?`, ' kg']] : []), ...(P.N < P.L ? [[`${p1} eats ${X} of a pizza and ${p2} eats ${Y} of it. What fraction have they eaten altogether?`, '']] : [])], s = pick(T); if (!s) continue; return {op, t: s[0], x: X, y: Y, Q: q(s[0], P.a, {...P.o, suf: s[1]}), why: 'Here two amounts are put together.'}; }
+    if (op === '−') { if (!real) continue; const P = fkAS(A, B, '-'), s = pick([[`A jug has ${X} litre of juice in it. ${p1} pours out ${Y} litre. How many litres are left?`, ' litre'], [`A plank is ${X} m long. ${p1} cuts ${Y} m off it. How many metres long is it now?`, ' m'], [`A bag has ${X} kg of rice in it. ${p1} uses ${Y} kg. How many kilograms are left?`, ' kg'], [`${p1} runs ${X} km and ${p2} runs ${Y} km. How many kilometres further does ${p1} run?`, ' km']]); return {op, t: s[0], x: X, y: Y, Q: q(s[0], P.a, {...P.o, suf: s[1]}), why: s[0].includes('further') ? `Here you want how much bigger ${X} is than ${Y}.` : `Here ${Y}${s[1]} is an amount taken away, not a fraction of the ${X}${s[1]}.`}; }
+    if (op === '×' && Math.random() < .6) { const [C, D] = [fkF(8), fkF(8)], G = F(...C), H = F(...D); if (C[1] * D[1] > 48) continue; const s = pick([[`A bag has ${H} kg of rice in it. ${p1} uses ${G} of the rice. How many kilograms is that?`, ' kg'], [`${H} of a garden is grass. ${p1} cuts ${G} of the grass. What fraction of the garden is that?`, ''], [`A jug has ${H} litre of juice in it. ${p1} drinks ${G} of the juice. How many litres is that?`, ' litre'], [`${H} of the students in a school play a sport. ${G} of those students play football. What fraction of the school is that?`, '']]), Q = fkTimes(s[0], C, D, `A fraction of something is ×: ${G} × ${H}`); if (s[1] && !FK_MD.includes(D[1])) continue; Q.suf = s[1]; return {op, t: s[0], x: H, y: G, Q, why: `Here you want ${G} of ${H}.`}; }
+    if (op === '×') { const [a, d] = fkF(8); if (!FK_MD.includes(d)) continue; const G = F(a, d), N = a * k, s = pick([[`One lap is ${G} km. How many kilometres is ${k} laps?`, ' km'], [`A bottle holds ${G} litre. How many litres do ${k} bottles hold?`, ' litres'], [`Each cake needs ${G} kg of flour. How many kilograms do ${k} cakes need?`, ' kg']]); return {op, t: s[0], x: String(k), y: G, Q: q(s[0], s14MixA(N, d), {form: 'simplest', suf: s[1], show: [`${k} lots of ${G} is ${k} × ${G} = ${F(N, d)}`, ...fkEnd(N, d)], ...fkW(N, d, [[k * d, a, `That asks how many ${G} fit in ${k}. Here you want ${k} lots of ${G}.`], [k * d + a, d, `That adds. Here you want ${k} lots of ${G}.`]])}), why: `Here you want ${k} lots of ${G}.`}; }
+    if (Math.random() < .6) { const [n, d] = fkF(8), w = ri(2, 9), G = F(n, d), R = w * d / n; if (!Number.isInteger(R) || R > 36 || !FK_MD.includes(d)) continue; const t = pick(F33_S)(w, G); return {op, t, x: String(w), y: G, Q: q(t, R, {show: [`How many ${G} fit in ${w}? ${w} ÷ ${G} = ${w} × ${n === 1 ? d : F(d, n)} = ${R}`], ...fkW(R, 1, [[w * n, d, `That is ${w} × ${G}. Ask how many ${G} fit in ${w}.`], [w * d, 1, `That counts the ${FKN[d][1]}. Each piece is ${fkN(n, d)}.`]])}), why: `Here you want to know how many ${G} fit in ${w}.`}; }
+    const C = fkF(9), G = F(...C), j = ri(2, 6), s = pick([[`${j} people share ${G} of a cake equally. What fraction of the cake does each person get?`, ''], [`${G} litre of juice is poured equally into ${j} cups. How many litres are in each cup?`, ' litre'], [`${G} kg of nuts is split equally into ${j} bags. How many kilograms are in each bag?`, ' kg']]), Q = fkDiv(s[0], C, [j, 1]); if (s[1] && !FK_MD.includes(C[1])) continue; Q.suf = s[1]; Q.wrongs = fkW(C[0], C[1] * j, [[C[0] * j, C[1], `That is ${j} lots of ${G}. Each share is smaller than ${G}.`], [C[1] * j, C[0], `That is ${j} ÷ ${G}. Here ${G} is shared into ${j}.`]]).wrongs;
+    return {op, t: s[0], x: G, y: String(j), Q, why: `Here ${G} is shared equally into ${j}.`};
+  }
+}
+function f34Change(back) { for (;;) { const [n, d] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 10], [3, 10]]), k = ri(2, 20), O = d * k, up = Math.random() < .5, C = n * k, V = up ? O + C : O - C, cur = pick(['£', '$']), X = F(n, d), m = v => cur + v; if (O < 12 || O > 120) continue;
+  const it = pick(O < 40 ? ['A ticket', 'A book', 'A T-shirt'] : ['A pair of shoes', 'A coat', 'A bike helmet']);
+  if (!back) return q(`${it} costs ${m(O)}. The price goes ${up ? 'up' : 'down'} by ${X}. What is the new price?`, V, {pre: cur, show: [`${X} of ${m(O)} is ${m(C)}`, `${m(O)} ${up ? '+' : '−'} ${m(C)} = ${m(V)}`], ...fkW(V, 1, [[C, 1, `That is how much the price ${up ? 'rises' : 'falls'}. ${up ? 'Add it on' : 'Take it off'}.`], [up ? O - C : O + C, 1, `The price goes ${up ? 'up' : 'down'}.`]])});
+  const T = up ? d + n : d - n; return q(`The price of ${it.replace('A ', 'a ')} goes ${up ? 'up' : 'down'} by ${X}. It now costs ${m(V)}. What did it cost before?`, O, {pre: cur, show: [`${m(V)} is ${F(T, d)} of the old price`, T > 1 ? `${F(1, d)} is ${m(V)} ÷ ${T} = ${m(k)}, so the old price is ${m(k)} × ${d} = ${m(O)}` : `The old price is ${m(k)} × ${d} = ${m(O)}`]}); } }
+sk('F34', 'F', 'Which operation? (mixed)', 'Read it, then ask what is happening. Putting together: +. What is left, or how much more: −. Lots of something, or a fraction of it: ×. How many fit, or sharing equally: ÷. Watch for "{1/4} kg of it" (an amount, so −) and "{1/4} of it" (a fraction of it, so ×).', ...(() => {
+  const f34 = t => {
+    if (t === 'story') return f34Story().Q;
+    if (t === 'part') { const s = fkStory(); return fkPart(`${s.part} ${s.askP}`, s); }
+    if (t === 'whole') { const s = fkStory(); return fkWhole(`${s.whole} ${s.askW}`, s); }
+    if (t === 'change') return f34Change();
+    if (t === 'bare') { for (;;) { const [A, B] = fkPair([...F37_D.slice(0, 8), ...F11_D.slice(0, 9)]), op = pick('+−×÷'.split('')); if (op === '+' || op === '−') { const P = fkAS(A, B, op === '+' ? '+' : '-'); return q(P.text, P.a, P.o); } return op === '×' ? fkTimes(`${F(...A)} × ${F(...B)}`, A, B) : fkDiv(`${F(...A)} ÷ ${F(...B)}`, A, B); } }
+    if (t === 'sum') { const s = f34Story(), S = Object.fromEntries('+−×÷'.split('').map(o => [o, `${s.x} ${o} ${s.y}`])), W = shuf('+−×÷'.split('').filter(o => o !== s.op)).slice(0, 2), O = '+−×÷'.split('').filter(o => o === s.op || W.includes(o)); return fkC(`${s.t}\nDon't work it out. Which calculation does it need?`, S[s.op], O.map(o => S[o]), Object.fromEntries(W.map(o => [S[o], `${FK_OP[o]} ${s.why}`])), {show: [`${FK_OP[s.op]} ${s.why}`]}); }
+    for (;;) { const [n, d] = fkF(8), w = ri(2, 12), X = F(n, d), V = {'+': w + n / d, '−': w - n / d, '×': w * n / d, '÷': w * d / n}, O = pick([['−', '×', '÷'], ['+', '×', '÷'], ['+', '−', '÷'], ['+', '−', '×']]), hi = Math.random() < .6, v = O.map(o => V[o]).sort((a, b) => a - b); if (v[1] - v[0] < .2 || v[2] - v[1] < .2) continue;
+      const a = O.find(o => V[o] === (hi ? v[2] : v[0])), T = o => `${w} ${o} ${X}`, val = {'+': s14MixT(w * d + n, d), '−': s14MixT(w * d - n, d), '×': s14MixT(w * n, d), '÷': s14MixT(w * d, n)}, note = {'+': `${T('+')} is only a little more than ${w}.`, '−': `${T('−')} is only a little less than ${w}.`, '×': `${X} is less than 1, so ${T('×')} is only part of ${w}.`, '÷': `${X} is less than 1, so more than ${w} of them fit: ${T('÷')} is bigger than ${w}.`};
+      return fkC(`Without working them out: which gives the ${hi ? 'biggest' : 'smallest'} answer, ${T(O[0])}, ${T(O[1])} or ${T(O[2])}?`, T(a), O.map(T), Object.fromEntries(O.map(o => [T(o), note[o]])), {inq: true, show: [O.map(o => `${T(o)} = ${val[o]}`).join(', ')], bk: `${T(a)} (${O.map(o => val[o]).join(', ')})`}); }
+  };
+  const hard = () => { for (;;) { const r = Math.random(), [p1, p2] = two();
+    if (r < .25) { const [A, B] = fkPair([...F37_D.slice(0, 11), ...F11_D.slice(0, 11)]), P = fkAS(A, B, '+'), M = P.L - P.N; if (M < 1) continue; return q(`${p1} eats ${F(...A)} of a pizza and ${p2} eats ${F(...B)} of it. What fraction is left?`, fs(M, P.L), {show: [`${F(P.x, P.L)} + ${F(P.y, P.L)} = ${F(P.N, P.L)} is eaten`, `1 − ${F(P.N, P.L)} = ${F(M, P.L)}`, ...fkEnd(M, P.L)]}); }
+    if (r < .5) { const [n, d] = fkF(8), c = ri(2, 9), N = n * c; if (!FK_MD.includes(d) || N <= d || N % d === 0) continue; const L = s14MixT(N, d); return q(`A ribbon is ${L} m long. It is cut into pieces ${F(n, d)} m long. How many pieces are there?`, c, {show: [`${L} = ${F(...s14Fr(N, d))}`, `${F(...s14Fr(N, d))} ÷ ${F(n, d)} = ${c}`]}); }
+    if (r < .75) return f34Change(true);
+    const s = fkStory(), [n, d] = fkF(6); if (s.P % d) continue; return q(`${s.part} ${F(n, d)} of those ${s.who} ${s.also}. How many is that?`, s.P / d * n, {show: [`${s.X} of ${s.W} is ${s.P}`, `${F(n, d)} of ${s.P} is ${s.P / d * n}`]}); } };
+  const g = fkMix(f34, {story: 32, part: 7, whole: 8, change: 9, bare: 11, sum: 21, size: 12}), b = fkBook(g);
+  return [g, {pl: false, egen: () => f34('story'), book: () => Math.random() < .5 ? hard() : b()}];
+})());
+
 sk('F5', 'F', 'Tenths and hundredths as decimals', 'The first decimal place is tenths, the second is hundredths. 0.07 is seven hundredths.', () => { const t = ri(1, 9); let h = ri(11, 99); if (h % 10 === 0) h++; return pick([q(`Write 0.${t} as a fraction`, `${t}/10`), q(`Write ${F(t, 10)} as a decimal`, t / 10), q(`Write ${F(h, 100)} as a decimal`, h / 100), q(`Write 0.0${t} as a fraction`, `${t}/100`), q(`Write 0.${h} as a fraction`, `${h}/100`), q(`Write ${F(t, 100)} as a decimal`, t / 100)]); });
 sk('F6', 'F', 'Converting fractions, decimals, percentages', 'Percent means "out of 100". 0.25 is 25 hundredths, so 25%, which simplifies to one quarter.', () => { const [n, d] = pick(FDP), dec = nstr(n / d), pct = nstr(100 * n / d); return pick([q(`Write ${F(n, d)} as a decimal`, n / d), q(`Write ${F(n, d)} as a percentage`, 100 * n / d, {suf: '%'}), q(`Write ${dec} as a percentage`, 100 * n / d, {suf: '%'}), q(`Write ${dec} as a fraction in its simplest form`, `${n}/${d}`, {form: 'simplest'}), q(`Write ${pct}% as a decimal`, n / d), q(`Write ${pct}% as a fraction in its simplest form`, `${n}/${d}`, {form: 'simplest'})]); });
 sk('F7', 'F', 'Percentages of amounts: 50%, 10%, 25%, 1%', '50% is half. 10% is divide by 10. 25% is half and half again. 1% is divide by 100.', () => { const p = pick([50, 10, 25, 1]), A = p === 50 ? ri(2, 60) * 2 : p === 10 ? ri(2, 40) * 10 : p === 25 ? ri(1, 25) * 4 : ri(1, 9) * 100; return q(`${p}% of ${A}`, A * p / 100); });
@@ -2363,11 +2689,6 @@ sk('F8', 'F', 'Percentages of amounts: building from 10%', 'Find 10% first, then
 // F9's known mix-ups (MP-14, 22 Dec 2026): pairs where a student who mixes up the forms picks the smaller one. [text, value, text, value]
 const F9_MIX = [['0.4', .4, F(1, 4), .25], ['0.3', .3, F(1, 3), 1 / 3], ['0.5', .5, '5%', .05], ['0.25', .25, F(2, 5), .4], ['0.7', .7, '7%', .07], ['0.04', .04, '40%', .4], [F(1, 3), 1 / 3, '30%', .3]];
 sk('F9', 'F', 'Comparing fractions, decimals, percentages', 'Turn them into the same form first. Decimals are usually easiest to compare.', () => { if (Math.random() < .6) { const m = pick(F9_MIX), [A, B] = shuf([[m[0], m[1]], [m[2], m[3]]]); return q(`Which is larger: ${A[0]} or ${B[0]}?`, A[1] > B[1] ? A[0] : B[0], {kind: 'choice', opts: [A[0], B[0]]}); } for (;;) { const a = pick(FDP), b = pick(FDP); if (a[0] * b[1] === b[0] * a[1]) continue; const forms = shuf([0, 1, 2]), sh = (f, k) => k === 0 ? F(f[0], f[1]) : k === 1 ? nstr(f[0] / f[1]) : nstr(100 * f[0] / f[1]) + '%'; const s1 = sh(a, forms[0]), s2 = sh(b, forms[1]); return q(`Which is larger: ${s1} or ${s2}?`, a[0] / a[1] > b[0] / b[1] ? s1 : s2, {kind: 'choice', opts: [s1, s2]}); } });
-sk('F10', 'F', 'Add and subtract fractions: same denominator', 'The denominator stays the same. Just add or subtract the tops.', () => { const d = pick([5, 7, 8, 9, 10, 11, 12]), a = ri(1, d - 2), b = ri(1, d - 1 - a); return pick([q(`${F(a, d)} + ${F(b, d)}`, fs(a + b, d)), q(`${F(a + b, d)} − ${F(a, d)}`, fs(b, d))]); });
-sk('F11', 'F', 'Add and subtract fractions: different denominators', 'Make the denominators the same first, using equivalent fractions. Then add or subtract the tops.', () => { for (;;) { const [d1, d2] = pick([[2, 3], [2, 4], [3, 4], [2, 5], [3, 6], [4, 8], [2, 6], [3, 5], [4, 5], [5, 10], [2, 8], [3, 9], [4, 6]]), n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1), L = d1 * d2, s = n1 * d2 + n2 * d1, df = n1 * d2 - n2 * d1; const o = []; if (s < L) o.push(q(`${F(n1, d1)} + ${F(n2, d2)}`, fs(s, L))); if (df > 0) o.push(q(`${F(n1, d1)} − ${F(n2, d2)}`, fs(df, L))); if (o.length) return pick(o); } });
-sk('F12', 'F', 'Mixed numbers and improper fractions', 'How many whole ones can you make? Seven thirds is two whole ones (six thirds) and one third left.', () => { for (;;) { const d = ri(2, 9), w = ri(1, 5), n = ri(1, d - 1); if (gcd(n, d) !== 1) continue; return pick([q(`Write ${F(w * d + n, d)} as a mixed number`, `${w} ${n}/${d}`, {form: 'mixed'}), q(`Write {${w} ${n}/${d}} as an improper fraction`, `${w * d + n}/${d}`, {form: 'improper'})]); } });
-sk('F13', 'F', 'Multiplying fractions', 'Multiply the tops, multiply the bottoms, then simplify.', () => { const [a, b] = pick(BASE), [c, d] = pick(BASE), k = ri(2, 6); return pick([q(`${F(a, b)} × ${F(c, d)}`, fs(a * c, b * d), {form: 'simplest'}), q(`${F(a, b)} × ${F(c, d)}`, fs(a * c, b * d), {form: 'simplest'}), q(`${F(a, b)} × ${k}`, fs(a * k, b), {form: 'simplest'})]); });
-sk('F14', 'F', 'Dividing fractions', 'Keep the first fraction, flip the second, and multiply.', () => { const [a, b] = pick(BASE), [c, d] = pick(BASE), k = ri(2, 6); return pick([q(`${F(a, b)} ÷ ${F(c, d)}`, fs(a * d, b * c), {form: 'simplest'}), q(`${F(a, b)} ÷ ${F(c, d)}`, fs(a * d, b * c), {form: 'simplest'}), q(`${F(a, b)} ÷ ${k}`, fs(a, b * k), {form: 'simplest'})]); });
 sk('F15', 'F', 'Adding and subtracting decimals', 'Line up the decimal points. Fill gaps with zeros: 5 − 1.36 is 5.00 − 1.36.', () => { const A = ri(11, 99) * 10, B = ri(101, 899); if (B % 10 === 0) return q(`${nstr(A / 100)} + ${nstr((B + 3) / 100)}`, (A + B + 3) / 100); const n = ri(Math.ceil(B / 100) + 1, 12); return pick([q(`${nstr(A / 100)} + ${nstr(B / 100)}`, (A + B) / 100), q(`${nstr(Math.max(A, B) / 100)} − ${nstr(Math.min(A, B) / 100)}`, Math.abs(A - B) / 100), q(`${n} − ${nstr(B / 100)}`, (n * 100 - B) / 100)]); });
 sk('F16', 'F', 'Multiplying and dividing decimals', 'Do it with whole numbers first, then put the decimal places back. 0.3 × 0.4: 3 × 4 = 12, two decimal places, so 0.12.', () => { const a = ri(2, 9), b = ri(2, 9); return pick([q(`0.${a} × ${b}`, a * b / 10), q(`0.${a} × 0.${b}`, a * b / 100), q(`0.0${a} × ${b}`, a * b / 100), q(`${nstr(a * b / 10)} ÷ ${b}`, a / 10), q(`1.${a} × ${b}`, (10 + a) * b / 10)]); });
 sk('F17', 'F', 'Writing one amount as a percentage of another', 'Write it as a fraction, then make the denominator 100. 12 out of 40 is 6 out of 20, which is 30 out of 100.', () => { const d = pick([10, 20, 25, 50, 5, 4, 40, 200]), n = d === 40 ? 2 * ri(1, 19) : d === 200 ? 2 * ri(1, 99) : ri(1, d - 1); return q(`Write ${n} out of ${d} as a percentage`, 100 * n / d, {suf: '%'}); });
@@ -8018,7 +8339,7 @@ const GROUPS = [
     ['NC', 'Calculator skills', ['CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7'], {mixBook: 2}],
     ['NU', 'Units and measures', ['UM1', 'UM2', 'UM3', 'UM4', 'UM5', 'UM6'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
-    ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F29', 'F10', 'F11', 'F12', 'F22', 'F13', 'F14', 'F23', 'F26'], {mixBook: 2}],
+    ['FF', 'Fractions', ['F1', 'F2', 'F3', 'F21', 'F4', 'F26', 'F29', 'F38', 'F12', 'F10', 'F37', 'F11', 'F22', 'F13', 'F33', 'F39', 'F14', 'F23', 'F34'], {mixBook: 2}],
     ['FD', 'Decimals', ['F5', 'F15', 'F16', 'F24'], {mixBook: 2}],
     ['FE', 'Fraction, decimal, percentage equivalence', ['F6', 'F28', 'F9', 'F30']],
     ['FP', 'Percentages', ['F7', 'F8', 'F17', 'F31', 'F18', 'F25', 'F19', 'F20', 'F27', 'F32'], {mixBook: 2}],
@@ -8093,6 +8414,8 @@ const showClock = (k, Q) => isFacts(k) && isWholeQ(Q);
 // Area lists as they were on 13 Nov 2026 (build b264b8a). Used only to read progress saved by that build, which stored list positions.
 const OLD_LISTS = {A: 'A1 A2 A3 A4 A5 A6 A7', S: 'S1 S2 S3 S4 S5 S6 S7 S8', M: 'M2 M10 M5 M01 M4 M3 M11 M9 M6 M8 M7 M12', D: 'D2 D10 D5 D01 D4 D3 D11 D9 D6 D8 D7 D12 KX', NM: 'N3 N4 N5 N12', NP: 'N11 N16 N17 NE', NW: 'WA WS WM1 WM2 WD1 WM3 WM4 WD2 WD3', NN: 'N13 N14 N15', NX: 'N18 N19 NX5 NX1 NX2 NX3 NX4', FF: 'F1 F2 F3 F4 F10 F11 F12 F13 F14', FD: 'F5 F15 F16', FE: 'F6 F9', FP: 'F7 F8 F17 F18 F19 F20', W: 'W1 W2 W3 W4 W5 W6'};
 for (const t in OLD_LISTS) OLD_LISTS[t] = OLD_LISTS[t].split(' ');
+// Levels moved to an earlier place, listed under a new level that arrived in the same build (SEC-53, 25 Dec 2026): see migrate().
+const MOVED = {F33: ['F26', 'F12']};
 /* Word problems went from W1-W6 to WT1-WT5 on 22 Dec 2026 (WP-8). W1-W6 are never used again; old records keep their names.
    What a student had done carries over from the highest old level done: W1 or W2 = the first new level, W3 or W4 = three, W5 = four,
    W6 = all five. W_NEXT turns an old "next up" into a new one, W_EXP an old expected level. */
@@ -8114,7 +8437,7 @@ const UNIT_KINDS = [['£', 'p'], ['$', 'p'], ['mm', 'cm', 'm', 'km'], ['g', 'kg'
 // Only the right unit and its own kind (MP-14, 22 Dec 2026): every wrong unit is a real mix-up. A unit with no kind (%, °C) gets no units buttons:
 // students choose units only when there is a real choice (Matt, 22 Dec 2026).
 function unitOpts(u) { const kin = (UNIT_KINDS.find(k => k.includes(u)) || []).filter(x => x !== u); return kin.length ? UNITS.filter(x => x === u || kin.includes(x)) : null; }
-SK.forEach(s => { s.eg = s.st === 'W' ? '' : (x => x.shape?.k === 'pm' || x.nb ? x.q : qText(x))(s.gen()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
+SK.forEach(s => { s.eg = s.st === 'W' ? '' : (x => x.shape?.k === 'pm' || x.nb ? x.q : qText(x))((s.egen || s.gen)()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
 
 // ---------- state ----------
 /* Saved data, version 2 (14 Nov 2026). Everything about a level is stored under its id, never its position in a list,
@@ -8162,10 +8485,11 @@ function migrate(D) {
   }
   if (!(D.known || []).includes('WT1')) migrateWords(D);
   // Levels added since the data was last loaded count as passed if the student is already beyond them in that area.
-  const known = new Set(D.known || Object.values(OLD_LISTS).flat());
+  // A level moved to an earlier place (MOVED) is treated the same way once, or it would send a student back to it.
+  const known = new Set(D.known || Object.values(OLD_LISTS).flat()), moved = new Set(Object.entries(MOVED).flatMap(([n, ids]) => known.has(n) ? [] : ids));
   for (const t in L) {
-    let last = -1; L[t].forEach((k, i) => { const r = D.skills[k.id]; if (r && (r.as || r.st === 'secure') && known.has(k.id)) last = i; });
-    L[t].forEach((k, i) => { if (!known.has(k.id) && i < last && !D.skills[k.id]) D.skills[k.id] = {st: 'new', passes: [], rounds: 0, fails: 0, wob: 0, as: true}; });
+    let last = -1; L[t].forEach((k, i) => { const r = D.skills[k.id]; if (r && (r.as || r.st === 'secure') && known.has(k.id) && !moved.has(k.id)) last = i; });
+    L[t].forEach((k, i) => { if (!known.has(k.id) && i < last && !D.skills[k.id]) D.skills[k.id] = {st: 'new', passes: [], rounds: 0, fails: 0, wob: 0, as: true}; else if (moved.has(k.id) && i < last && D.skills[k.id]?.st !== 'secure') { if (!D.skills[k.id]) D.skills[k.id] = {st: 'new', passes: [], rounds: 0, fails: 0, wob: 0}; D.skills[k.id].as = true; } });
   }
   D.known = SK.map(k => k.id);
   Object.values(D.cls || {}).forEach(P => readCode(P));
@@ -8595,7 +8919,7 @@ function askHTML() {
   const A = V.ask, Q = A.q, wp = !!Q.steps;
   let h = `${A.label ? `<div class="muted small center">${esc(A.label)}</div>` : ''}${qHTML(Q, wp)}${A.hint && A.state === 'open' ? `<p class="muted small center">${esc(A.hint)}</p>` : ''}${A.state === 'open' ? (A.lim ? `<p class="center small"><span class="chip">⏱ Timed</span> <span id="qt" class="chip timer">${secsTxt(Date.now() - A.t0)}</span> <span class="muted">Automatic goal: under ${A.lim} s</span></p>` : wp ? `<p class="center small"><span class="chip">Not timed</span> <span class="chip">Non-calculator</span>${Q.sty ? ` <span class="chip">${Q.sty}</span>` : ''}</p>` : `<p class="center small"><span class="chip">No time goal</span> <span class="muted">Take your time</span></p>`) : ''}`;
   if (A.state === 'open') {
-    h += `<div class="fb ${A.cls}">${itl(esc(A.fb))}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : wp ? '<p class="wnote">Write your working in your book, then type your final answer.</p>' : ''}`;
+    h += `<div class="fb ${A.cls}">${itl(frs(esc(A.fb)))}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : wp ? '<p class="wnote">Write your working in your book, then type your final answer.</p>' : ''}`;
     if (Q.pick) h += `<div class="row wpk" role="group" aria-label="Your choice">${Q.pick.opts.map((o, i) => `<button class="btn ${A.pk === o ? 'pri' : ''}" data-act="wpk" data-i="${i}" aria-pressed="${A.pk === o}">${fmt(String(o))}</button>`).join('')}</div>`;
     if (Q.kind === 'choice') h += `<div class="row" style="justify-content:center">${Q.opts.map((o, i) => `<button class="btn big" data-act="choice" data-i="${i}">${fmt(o)}</button>`).join('')}</div>`;
     else if (Q.kind === 'plot') h += grCtl(A);
@@ -8611,7 +8935,7 @@ function askHTML() {
   } else if (A.state === 'why') {
     h += `<div class="fb ok">${esc(A.fb || '✓ Correct')}</div>${whyBtns(A)}<div class="fb warn">${esc(A.wfb || '')}</div><div style="max-width:460px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="whygo">Check the facts</button></div>`;
   } else {
-    h += `<div class="fb ${A.state === 'right' ? 'ok' : 'no'}">${A.state === 'right' ? esc(A.fb && A.fb.startsWith('✓ Within') ? A.fb : '✓ Correct') : A.unsureUsed ? 'That\'s fine. Here is one way to do it.' : 'The answer is ' + ansHTML(Q)}</div>${A.state === 'wrong' && A.note ? `<p class="center small">${itl(esc(A.note))}</p>` : ''}`;
+    h += `<div class="fb ${A.state === 'right' ? 'ok' : 'no'}">${A.state === 'right' ? esc(A.fb && A.fb.startsWith('✓ Within') ? A.fb : '✓ Correct') : A.unsureUsed ? 'That\'s fine. Here is one way to do it.' : 'The answer is ' + ansHTML(Q)}</div>${A.state === 'wrong' && A.note ? `<p class="center small">${itl(frs(esc(A.note)))}</p>` : ''}`;
     if (A.wres === true && Q.why.mode === 'after') h += `<p class="center small">✓ Yes, those are the facts.</p>`;
     if (A.wres === false && Q.why.mode === 'after') h += `<p class="center small">Not quite: here are the facts.</p>${whyAns(Q)}`;
     if (whyOn(A) && Q.why.mode === 'with' && A.state === 'wrong') h += whyAns(Q);
@@ -9616,7 +9940,7 @@ function sessHTML() {
     <p class="small" style="margin-top:12px"><b>From your sheet</b>, if you wrote the times on it:</p><div class="row"><label class="f" style="flex:1;margin:0"><span>Time started</span><input type="text" id="qs1" placeholder="10:05" maxlength="8" autocomplete="off"></label><label class="f" style="flex:1;margin:0"><span>Time finished</span><input type="text" id="qs2" placeholder="10:17" maxlength="8" autocomplete="off"></label></div>
     <p class="muted small">Not ready yet? Practise the level on screen instead. Nothing changes unless you pass.</p><button class="btn pri big" data-act="qgo">Start the quiz</button></div>`;
   } else if (V.phase === 'learn') {
-    const ex = wp ? null : (x => x.paper || x)(k.gen());      // a question gone through in steps shows its one-line form
+    const ex = wp ? null : (x => x.paper || x)((k.egen || k.gen)());      // a question gone through in steps shows its one-line form
     const typedLine = isFacts(k)
       ? `<div class="tline"><span class="chip">⏱ Timed</span><span class="small"><b>${tn} quick questions on screen.</b> Goal: each one straight away, without counting: under ${CONFIG.autoSecs} seconds for small numbers, longer for bigger ones.${k.old ? ' They mix these facts with ones from earlier levels.' : ''}${k.speedOK ? '' : ' Questions with decimals have no clock.'}</span></div>`
       : `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${tn} quick questions on screen.</b> No clock to beat; how long you take is noted for your teacher.${k.written ? ' Use your book for the working.' : ''}</span></div>`;
