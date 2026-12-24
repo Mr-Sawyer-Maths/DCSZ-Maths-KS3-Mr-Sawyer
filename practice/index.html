@@ -6511,7 +6511,7 @@ const pmRuler = (s, e) => { const it = [pmPoly([[-.35, 0], [10.35, 0], [10.35, 1
   it.push({t: 'line', a: [s, 1.9], b: [e, 1.9], s: 'hi'}, {t: 'line', a: [s, 2.2], b: [s, 1.35], s: 'dash'}, {t: 'line', a: [e, 2.2], b: [e, 1.35], s: 'dash'});
   return pmFig(it, {wide: 300, tall: 90, nonote: true, aria: `A ruler. The line starts at ${s} cm and ends at ${e} cm`}); };
 function pmRead() {
-  const fromZero = Math.random() < .25, s = fromZero ? 0 : Math.random() < .5 ? ri(1, 3) : ri(2, 30) / 10, len10 = ri(12, Math.round((10 - s) * 10)), e = nstr(pm1(s + len10 / 10)) * 1, L = len10 / 10, mm = Math.random() < .3;
+  const fromZero = Math.random() < .25, s = fromZero ? 0 : Math.random() < .5 ? ri(1, 3) : ri(2, 30) / 10, len10 = ri(12, Math.round((10 - s) * 10)), e = nstr(pm1(s + len10 / 10)) * 1, L = len10 / 10, mm = false;
   const A = mm ? len10 : L;
   return q(`How long is the line, in ${mm ? 'millimetres' : 'centimetres'}?`, A, {suf: mm ? ' mm' : ' cm', shape: pmRuler(nstr(s) * 1, e),
     qw: `A line starts at the ${nstr(s)} cm mark on a ruler and ends at the ${nstr(e)} cm mark. How long is it, in ${mm ? 'mm' : 'cm'}?`,
@@ -6556,7 +6556,7 @@ function pmDrawQ() {
   return make(text, angle ? `Angle: ${ang}°` : `Third side: ${c.toFixed(1)} cm`, pmFig(it, {acc: true, aria: 'The model triangle'}));
 }
 sk('PA1', 'GP', 'Draw it accurately', 'Sharp pencil and a ruler. Start at the 0 mark, not at the end of the ruler. For a right angle use a set square, a protractor or the squares on your page. 1 cm = 10 mm, so 7 cm and 4 small steps is 7.4 cm.', () => {
-  const r = Math.random(); return r < .5 ? pmRead() : r < .65 ? pmMmQ() : pmCorner();
+  const r = Math.random(); return r < .6 ? pmRead() : pmCorner();      // pmMmQ (mm to cm and back) is for a later level
 }, {pl: false, tn: 4, bn: 4, book: pmDrawQ});
 
 /* ----- area on a grid (PA1a-PA1c) ----- */
@@ -6762,8 +6762,8 @@ function pmPerWords() {
   const P = v.reduce((x, y) => x + y);
   return q(`A ${PM_SHAPE[n]} has sides of ${v.slice(0, -1).join(' ' + u + ', ')} ${u} and ${v[n - 1]} ${u}. What is its perimeter?`, P, {suf: ' ' + u, show: [`${pmSides(v)} = ${P} ${u}`]});
 }
-sk('PA2', 'GP', 'Perimeter: add every side', 'Perimeter is the distance all the way round the outside. Add every side, all in the same unit: 3 cm + 20 mm is 3 cm + 2 cm = 5 cm.', () => {
-  const r = Math.random(); return r < .5 ? pmPerAdd() : r < .7 ? pmPerUnits() : r < .85 ? pmLonger() : pmPerWords();
+sk('PA2', 'GP', 'Perimeter: add every side', 'Perimeter is the distance all the way round the outside. Add every side. A triangle with sides 3 cm, 4 cm and 5 cm has a perimeter of 3 + 4 + 5 = 12 cm.', () => {
+  const r = Math.random(); return r < .6 ? pmPerAdd() : r < .8 ? pmLonger() : pmPerWords();      // one unit a question: mixed units (pmPerUnits) are for a later level
 }, {pl: false});
 
 const pmRect = (w, h, l0, l1) => ({k: 'rect', w, h, lab: {s0: l0, s1: l1}, aria: 'A rectangle'});
@@ -6805,19 +6805,19 @@ sk('PA4', 'GP', 'Missing sides of L-shapes', 'In a shape made of right angles, t
 /* ----- area of rectangles (PA5-PA7) ----- */
 const pmLenD = (lo, hi) => Math.random() < 1 / 3 ? ri(lo * 2, hi * 2 - 1) / 2 + (Math.random() < .4 ? pick([.1, .2, -.1]) : 0) : ri(lo, hi);
 function pmAreaRect() {
-  const u = pmU(), square = Math.random() < .25; let w = nstr(pmLenD(2, 20)) * 1, h = square ? w : ri(2, 12); if (!square && w === h) h++;
+  const u = pmU(), square = Math.random() < .25; let w = ri(2, 20), h = square ? w : ri(2, 12); if (!square && w === h) h++;
   const A = nstr(w * h) * 1, P = nstr(2 * (w + h)) * 1, drawn = Math.random() < .6, name = square ? 'square' : 'rectangle';
   const base = drawn ? {shape: pmRect(w, h, `${nstr(w)} ${u}`, `${h === w ? nstr(w) : h} ${u}`), qw: `A ${name} ${nstr(w)} ${u} by ${nstr(h)} ${u}. Work out the area.`} : {};
   return q(drawn ? `Work out the area of the ${name}.` : square ? `A square has sides of ${nstr(w)} ${u}. What is its area?` : `A rectangle is ${nstr(w)} ${u} long and ${h} ${u} wide. What is its area?`, A, {suf: ` ${u}²`, ...base,
     show: [`${nstr(w)} × ${nstr(h)} = ${nstr(A)} ${u}²`], ...pmNotes(A, [[P, 'That is the perimeter. Area is length × width.'], [nstr(w + h) * 1, 'Multiply the sides for area, don\'t add them.']])});
 }
 function pmSideFromArea() {
-  const u = pmU(), w = ri(2, 12), h = nstr(pmLenD(2, 20)) * 1, A = nstr(w * h) * 1, drawn = Math.random() < .5 && h > w;
+  const u = pmU(), w = ri(2, 12), h = ri(2, 20), A = nstr(w * h) * 1, drawn = Math.random() < .5 && h > w;
   return q(drawn ? `The area of the rectangle is ${nstr(A)} ${u}². Find the missing side.` : `A rectangle has area ${nstr(A)} ${u}². One side is ${w} ${u}. How long is the other side?`, h, {suf: ' ' + u, ...(drawn ? {shape: pmRect(h, w, '?', `${w} ${u}`), qw: `A rectangle has area ${nstr(A)} ${u}² and one side ${w} ${u}. How long is the other side?`} : {}),
     show: [`${nstr(A)} ÷ ${w} = ${nstr(h)} ${u}`], ...pmNotes(h, [[nstr(A - w) * 1, 'Area is side × side, so undo it by dividing.'], [nstr(A / 2 - w) * 1, 'That works back from a perimeter. This is an area: divide by the side.']])});
 }
 function pmRootSide() {
-  const u = pmU(), s = Math.random() < .25 ? pick([1.5, 2.5, 3.5, 4.5, .5, 1.2, 1.1, .4, .9, 30, 40, 50, 25]) : ri(2, 20), A = nstr(s * s) * 1;
+  const u = pmU(), s = Math.random() < .15 ? pick([25, 30, 40, 50]) : ri(2, 20), A = s * s;
   return q(Math.random() < .5 ? `A square has an area of ${nstr(A)} ${u}². How long is each side?` : `The area of a square is ${nstr(A)} ${u}². What is the length of one side?`, s, {suf: ' ' + u, show: [`Side × side = ${nstr(A)}, so the side is √${nstr(A)} = ${nstr(s)} ${u}`], ...pmNotes(s, [[nstr(A / 4) * 1, 'Dividing by 4 works for a perimeter. For an area, take the square root.'], [nstr(A / 2) * 1, 'Halving isn\'t the square root: which number times itself gives the area?']])});
 }
 sk('PA5', 'GP', 'Area of a rectangle', 'Area of a rectangle = length × width, in square units: 7 cm × 5 cm = 35 cm². To find a side, divide the area by the side you know. A square\'s side is the square root of its area: 64 cm² gives √64 = 8 cm.', () => {
@@ -6887,55 +6887,61 @@ sk('PA7', 'GP', 'Area of L-shapes', 'Split the shape into two rectangles, work o
 
 /* ----- triangles, parallelograms, trapezia (PA8-PA10) ----- */
 const pmTri = (b, h, o, lab) => ({k: 'tri', b, h, o, lab, aria: 'A triangle'});
-function pmTriNums() { let b, h; do { b = ri(3, 16); h = ri(2, 12); } while (b === h || h > 2.5 * b || b > 3.5 * h); return {b, h}; }
+function pmTriNums() { let b, h; do { b = ri(3, 16); h = ri(2, 12); } while (b === h || h > 2.5 * b || b > 3.5 * h || (b * h) % 2); return {b, h}; }
+// [across, height, sloping side], all whole, so a labelled sloping side is exact
+const PM_TRIPLES = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15]];
 // where the top sits: over the base, or past one end of it
 const pmApex = (b, past) => past ? (Math.random() < .5 ? b + ri(1, Math.max(1, Math.round(b * .45))) : -ri(1, Math.max(1, Math.round(b * .45)))) : ri(Math.ceil(b * .25), Math.floor(b * .75));
 const pmTriNotes = (A, b, h, s) => pmNotes(A, [[b * h, 'A triangle is half of base × height.'], ...(s ? [[nstr(pm1(b * s / 2)) * 1, 'That uses the sloping side. Use the height, at right angles to the base.'], [nstr(pm1(b * s)) * 1, 'Use the height, not the sloping side, and halve.']] : [])]);
 const pmHalfShow = (b, h, u) => [`½ × ${b} × ${h} = ${nstr(b * h / 2)} ${u}²`];
 function pmTriRight() {
-  const u = pmU(), {b, h} = pmTriNums(), o = Math.random() < .5 ? 0 : b, A = b * h / 2, hyp = Math.random() < .35, slant = nstr(pm1(Math.hypot(b, h))) * 1;
+  const u = pmU(), hyp = Math.random() < .35, [b, h, slant] = hyp ? pick(PM_TRIPLES) : [...Object.values(pmTriNums()), 0], o = Math.random() < .5 ? 0 : b, A = b * h / 2;
   const lab = o === 0 ? {s0: `${b} ${u}`, s2: `${h} ${u}`, ...(hyp ? {s1: `${slant} ${u}`} : {})} : {s0: `${b} ${u}`, s1: `${h} ${u}`, ...(hyp ? {s2: `${slant} ${u}`} : {})};
   return q('Work out the area of the triangle.', A, {suf: ` ${u}²`, shape: pmTri(b, h, o, lab), qw: `A right-angled triangle with sides ${b} ${u} and ${h} ${u} at the right angle${hyp ? `, and a longest side of ${slant} ${u}` : ''}. Work out the area.`,
     show: ['Half of a rectangle', ...pmHalfShow(b, h, u)], ...pmTriNotes(A, b, h, hyp ? slant : 0)});
 }
 function pmTriH(past, slantShown) {
-  const u = pmU(), {b, h} = pmTriNums(), o = pmApex(b, past), A = b * h / 2, s = nstr(pm1(o > b ? Math.hypot(o, h) : Math.hypot(b - o, h))) * 1, key = o > b ? 's2' : 's1';
-  if (slantShown && Math.abs(s - h) < .3) return pmTriH(past, slantShown);
+  const u = pmU(); let {b, h} = pmTriNums(), o = pmApex(b, past), s = 0; const key = 's1';
+  if (slantShown) { do { const [x, y, z] = pick(PM_TRIPLES); b = x + ri(2, 6); h = y; o = b - x; s = z; } while (b === h || s === b || (b * h) % 2); }
+  const A = b * h / 2;
   const lab = {s0: `${b} ${u}`, h: `${h} ${u}`, ...(slantShown ? {[key]: `${s} ${u}`} : {})};
   return q('Work out the area of the triangle.', A, {suf: ` ${u}²`, shape: pmTri(b, h, o, lab), qw: `A triangle with base ${b} ${u} and height ${h} ${u}${slantShown ? `; a sloping side is ${s} ${u}` : ''}${past ? '; its top is past the end of the base' : ''}. Work out the area.`,
     show: [...pmHalfShow(b, h, u), ...(slantShown ? ['The height is the dashed line, square to the base, not the sloping side'] : [])], ...pmTriNotes(A, b, h, slantShown ? s : 0)});
 }
 // which of three labelled lengths is the height
 function pmWhichH(kind) {
-  const u = pick(['cm', 'm']), {b, h} = pmTriNums();
-  if (kind === 'tri') { const o = pmApex(b, false), s = nstr(pm1(Math.hypot(b - o, h))) * 1; if (Math.abs(s - h) < .3 || s === b) return pmWhichH(kind);
+  const u = pick(['cm', 'm']), [x, h, sl] = pick(PM_TRIPLES);
+  if (kind === 'tri') { const b = x + ri(2, 6), o = b - x, s = sl; if (b === h || b === s) return pmWhichH(kind);
     return q('Which length is the height of this triangle, for the base at the bottom?', `${h} ${u}`, {kind: 'choice', alone: true, opts: shuf([`${h} ${u}`, `${b} ${u}`, `${s} ${u}`]), shape: pmTri(b, h, o, {s0: `${b} ${u}`, s1: `${s} ${u}`, h: `${h} ${u}`}), qw: `A triangle has base ${b} ${u}, a sloping side of ${s} ${u} and a dashed line of ${h} ${u} at right angles to the base. Which is the height?`, show: [`The height is at right angles to the base: ${h} ${u}`]}); }
-  const s = ri(2, 6), sl = nstr(pm1(Math.hypot(s, h))) * 1; if (Math.abs(sl - h) < .3 || sl === b) return pmWhichH(kind);
+  const s = x, b = ri(3, 16); if (b === h || b === sl) return pmWhichH(kind);
   return q('Which length is the height of this parallelogram, for the base at the bottom?', `${h} ${u}`, {kind: 'choice', alone: true, opts: shuf([`${h} ${u}`, `${b} ${u}`, `${sl} ${u}`]), shape: {k: 'para', b, h, s, lab: {s0: `${b} ${u}`, s1: `${sl} ${u}`, h: `${h} ${u}`}, aria: 'A parallelogram'}, qw: `A parallelogram has base ${b} ${u}, a sloping side of ${sl} ${u} and a dashed line of ${h} ${u} at right angles to the base. Which is the height?`, show: [`The height is at right angles to the base: ${h} ${u}`]});
 }
 sk('PA8', 'GP', 'Area of a triangle', 'Area of a triangle = ½ × base × height. The height is at right angles to the base, not along a sloping side. Base 10 cm, height 6 cm: ½ × 10 × 6 = 30 cm². The top can even be past the end of the base.', () => {
   const r = Math.random(); return r < .25 ? pmTriRight() : r < .7 ? pmTriH(Math.random() < 1 / 3, false) : r < .85 ? pmWhichH('tri') : pmTriH(false, true);
 }, {chain: () => [[8, 6, 0], [8, 6, 4], [8, 6, 10], [16, 6, 5]].map(([b, h, o]) => q('Work out the area of the triangle.', b * h / 2, {suf: ' cm²', shape: pmTri(b, h, o, o ? {s0: `${b} cm`, h: `${h} cm`} : {s0: `${b} cm`, s2: `${h} cm`}), qw: `A triangle with base ${b} cm and height ${h} cm${o > b ? ', its top past the end of the base' : ''}. Work out the area.`}))});
 function pmPara(slantShown) {
-  const u = pmU(), {b, h} = pmTriNums(), s = (Math.random() < .5 ? 1 : -1) * ri(2, Math.max(2, Math.min(6, Math.round(b * .6)))), sl = nstr(pm1(Math.hypot(s, h))) * 1, A = b * h;
-  if (slantShown && Math.abs(sl - h) < .3) return pmPara(slantShown);
+  const u = pmU(); let {b, h} = pmTriNums(), s = (Math.random() < .5 ? 1 : -1) * ri(2, Math.max(2, Math.min(6, Math.round(b * .6)))), sl = 0;
+  if (slantShown) { const [x, y, z] = pick(PM_TRIPLES); h = y; sl = z; s = (Math.random() < .5 ? 1 : -1) * x; do b = ri(Math.max(3, x + 1), x + 8); while (b === h || b === sl); }
+  const A = b * h;
   return q('Work out the area of the parallelogram.', A, {suf: ` ${u}²`, shape: {k: 'para', b, h, s, lab: {s0: `${b} ${u}`, h: `${h} ${u}`, ...(slantShown ? {s1: `${sl} ${u}`} : {})}, aria: 'A parallelogram'}, qw: `A parallelogram with base ${b} ${u} and height ${h} ${u}${slantShown ? ` and a sloping side of ${sl} ${u}` : ''}. Work out the area.`,
     show: [`${b} × ${h} = ${A} ${u}²`], ...pmNotes(A, [[b * h / 2, 'No halving: a parallelogram is a whole base × height.'], ...(slantShown ? [[nstr(pm1(b * sl)) * 1, 'That uses the sloping side. Use the height, at right angles to the base.'], [2 * (b + sl), 'That is the perimeter.']] : [])])});
 }
 sk('PA9', 'GP', 'Area of a parallelogram', 'Cut a triangle off one end and move it to the other: a rectangle. So area = base × height, with the height at right angles to the base. Base 8 cm, height 4 cm: 32 cm².', () => {
   const r = Math.random(); return r < .6 ? pmPara(false) : r < .85 ? pmPara(true) : pmWhichH('para');
 }, {pl: false});
-function pmTrapNums() { let a, b, h; do { a = ri(2, 12); b = ri(a + 2, 15); h = ri(2, 10); } while (b > 3 * h || h > b); return {a, b, h, s: ri(1, Math.max(1, b - a - 1))}; }
+function pmTrapNums() { let a, b, h; do { a = ri(2, 12); b = ri(a + 2, 15); h = ri(2, 10); } while (b > 3 * h || h > b || ((a + b) * h) % 2); return {a, b, h, s: ri(1, Math.max(1, b - a - 1))}; }
+// a trapezium whose right-hand sloping side is whole: the parts of the longer side are s, a and the triple's x
+function pmTrapSlant() { let a, b, h, s, sl; do { const [x, y, z] = pick(PM_TRIPLES); h = y; sl = z; a = ri(2, 9); s = ri(1, 4); b = s + a + x; } while (b > 3 * h || h > b || ((a + b) * h) % 2); return {a, b, h, s, sl}; }
 const pmTrapShow = (a, b, h, u) => [`½ × (${a} + ${b}) × ${h} = ½ × ${a + b} × ${h} = ${nstr((a + b) * h / 2)} ${u}²`];
 const pmTrapNotes = (A, a, b, h, sl) => pmNotes(A, [[(a + b) * h, 'Halve it: two trapezia make the parallelogram.'], [a * b * h, 'Add the parallel sides, don\'t multiply them.'], ...(sl ? [[nstr(pm1((a + b) * sl / 2)) * 1, 'That uses a sloping side. h is the height, at right angles to the parallel sides.']] : [])]);
 function pmTrap() {
-  const u = pmU(), {a, b, h, s} = pmTrapNums(), A = (a + b) * h / 2, sl = nstr(pm1(Math.hypot(b - s - a, h))) * 1, shown = Math.random() < .3 && Math.abs(sl - h) > .3, right = Math.random() < .2;
+  const u = pmU(), shown = Math.random() < .3, right = !shown && Math.random() < .25, {a, b, h, s, sl = 0} = shown ? pmTrapSlant() : pmTrapNums(), A = (a + b) * h / 2;
   const S = right ? 0 : s;
   return q('Work out the area of the trapezium.', A, {suf: ` ${u}²`, shape: {k: 'trap', a, b, h, s: S, lab: {s0: `${b} ${u}`, s2: `${a} ${u}`, h: `${h} ${u}`, ...(shown && !right ? {s1: `${sl} ${u}`} : {})}, aria: 'A trapezium'}, qw: `A trapezium with parallel sides ${a} ${u} and ${b} ${u} and height ${h} ${u}. Work out the area.`,
     show: pmTrapShow(a, b, h, u), ...pmTrapNotes(A, a, b, h, shown && !right ? sl : 0)});
 }
 function pmTrapWhich() {
-  const u = pick(['cm', 'm']), {a, b, h, s} = pmTrapNums(), sl = nstr(pm1(Math.hypot(b - s - a, h))) * 1; if (Math.abs(sl - h) < .3 || sl === a || sl === b || h === a || h === b) return pmTrapWhich();
+  const u = pick(['cm', 'm']), {a, b, h, s, sl} = pmTrapSlant(); if (sl === a || sl === b || h === a || h === b) return pmTrapWhich();
   const shape = {k: 'trap', a, b, h, s, lab: {s0: `${b} ${u}`, s2: `${a} ${u}`, h: `${h} ${u}`, s1: `${sl} ${u}`}, aria: 'A trapezium'}, words = `A trapezium has parallel sides ${a} ${u} and ${b} ${u}, a dashed height of ${h} ${u} and a sloping side of ${sl} ${u}.`;
   if (Math.random() < .5) return q('In ½ × (a + b) × h, which lengths are a and b?', `${a} ${u} and ${b} ${u}`, {kind: 'choice', alone: false, nb: true, opts: shuf([`${a} ${u} and ${b} ${u}`, `${b} ${u} and ${sl} ${u}`, `${h} ${u} and ${b} ${u}`]), shape, qw: `${words} Which are a and b in ½ × (a + b) × h?`, show: ['a and b are the two parallel sides']});
   return q('In ½ × (a + b) × h, which length is h?', `${h} ${u}`, {kind: 'choice', alone: false, nb: true, opts: shuf([`${h} ${u}`, `${sl} ${u}`, `${a} ${u}`]), shape, qw: `${words} Which is h in ½ × (a + b) × h?`, show: [`h is at right angles to the parallel sides: ${h} ${u}`]});
@@ -7056,7 +7062,7 @@ function crName() {
     show: [{radius: 'A radius goes from the centre to the edge', diameter: 'A diameter goes right across, through the centre', circumference: 'The circumference is the whole way round', centre: 'The centre is the middle point, the same distance from every point on the circle', chord: 'A chord joins two points on the circle without going through the centre'}[part]]});
 }
 function crRD() {
-  const u = pmU(), r = Math.random() < .25 ? ri(2, 39) / 2 : ri(1, 20), d = 2 * r, toR = Math.random() < .5, drawn = Math.random() < .5;
+  const u = pmU(), r = ri(1, 20), d = 2 * r, toR = Math.random() < .5, drawn = Math.random() < .5;
   const A = toR ? r : d, shape = drawn ? {shape: crCircle(r, toR ? 'd' : 'r', `${nstr(toR ? d : r)} ${u}`), qw: `A circle has ${toR ? 'diameter' : 'radius'} ${nstr(toR ? d : r)} ${u}. What is its ${toR ? 'radius' : 'diameter'}?`} : {};
   return q(drawn ? `What is the ${toR ? 'radius' : 'diameter'} of this circle?` : toR ? `A circle has a diameter of ${nstr(d)} ${u}. What is its radius?` : `A circle has a radius of ${nstr(r)} ${u}. What is its diameter?`, A, {suf: ' ' + u, ...shape,
     show: [toR ? `The radius is half the diameter: ${nstr(d)} ÷ 2 = ${nstr(r)} ${u}` : `The diameter is twice the radius: 2 × ${nstr(r)} = ${nstr(d)} ${u}`], ...pmNotes(A, [toR ? [2 * d, 'The radius is half the diameter, not double.'] : [r / 2, 'The diameter is twice the radius, not half.']])});
@@ -7198,7 +7204,7 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'VO1'], words: []};
+const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
