@@ -6772,7 +6772,7 @@ const pySq = (a, b) => `${nstr(a)}² ${b}`;
 function pyHyp(o = {}) {
   let a = o.a, b = o.b;
   if (a == null) { if (o.whole ?? Math.random() < .4) [a, b] = pick(PY_SCALED.filter(t => t[0] >= 2 && t[1] <= 20));
-    else for (;;) { a = pyLen(2, 20); b = pyLen(2, 20); if (pyRounds(Math.hypot(a, b)) && Math.max(a, b) <= 4 * Math.min(a, b)) break; }
+    else for (;;) { a = o.ints ? ri(2, 20) : pyLen(2, 20); b = o.ints ? ri(2, 20) : pyLen(2, 20); if (pyRounds(Math.hypot(a, b)) && Math.max(a, b) <= 4 * Math.min(a, b)) break; }
     if (Math.random() < .5) [a, b] = [b, a]; }
   const u = o.u ?? pyUnit(), c = Math.hypot(a, b), ss = +nstr(a * a + b * b);
   return pyNum(o.text ?? 'Find _x_, the hypotenuse.', `A right-angled triangle has shorter sides ${nstr(a)} ${u} and ${nstr(b)} ${u}. Find the hypotenuse.`, c,
@@ -6783,7 +6783,7 @@ function pyHyp(o = {}) {
 function pyLeg(o = {}) {
   let c = o.c, a = o.a;
   if (c == null) { if (o.whole ?? Math.random() < .4) { const t = pick(PY_SCALED.filter(t => t[2] >= 5 && t[2] <= 30)); c = t[2]; a = pick([t[0], t[1]]); }
-    else for (;;) { c = ri(5, 30); a = pyLen(2, c - 1); const b = Math.sqrt(c * c - a * a); if (a < c && a <= .95 * c && pyRounds(b) && b >= 2 && b <= 4 * a && a <= 4 * b) break; } }
+    else for (;;) { c = ri(5, 30); a = o.ints ? ri(2, c - 1) : pyLen(2, c - 1); const b = Math.sqrt(c * c - a * a); if (a < c && a <= .95 * c && pyRounds(b) && b >= 2 && b <= 4 * a && a <= 4 * b) break; } }
   const u = o.u ?? pyUnit(), b = Math.sqrt(c * c - a * a), d = +nstr(c * c - a * a);
   return pyNum(o.text ?? 'Find _x_.', `A right-angled triangle has hypotenuse ${nstr(c)} ${u} and one shorter side ${nstr(a)} ${u}. Find the other shorter side.`, b,
     {suf: ' ' + u, shape: pyTri(b, a, 'x', `${nstr(a)} ${u}`, `${nstr(c)} ${u}`, o),
@@ -6818,33 +6818,72 @@ sk('PY1', 'GY', 'Which side is the hypotenuse?', 'The hypotenuse is the side opp
   () => py1Q(), {pl: false, book: () => pyInBook(py1Q())});
 
 sk('PY2', 'GY', 'Find the hypotenuse', 'Square the two shorter sides, add them, then square root. Shorter sides 6 cm and 9 cm: _x_² = 36 + 81 = 117, so _x_ = √117 = 10.8 cm (1 d.p.). Check: the hypotenuse must be the longest side.',
-  () => pyHyp(), {calc: true, pgen: () => pyHyp({whole: true}), chain: () => [[3, 4], [6, 8], [30, 40], [3, 5]].map(([a, b]) => pyHyp({a, b, u: 'cm', rot: 0, flip: false}))});
+  () => pyHyp({ints: true}), {calc: true, pgen: () => pyHyp({whole: true}), chain: () => [[3, 4], [6, 8], [30, 40], [3, 5]].map(([a, b]) => pyHyp({a, b, u: 'cm', rot: 0, flip: false}))});
 
 sk('PY3', 'GY', 'Find a shorter side', 'Square both lengths, take the smaller from the larger, then square root. Hypotenuse 13 cm, one side 5 cm: _x_² = 169 − 25 = 144, so _x_ = 12 cm. Check: the answer must be shorter than the hypotenuse.',
-  () => pyLeg(), {calc: true, pgen: () => pyLeg({whole: true}), chain: () => [[5, 3], [10, 6], [10, 8], [10, 5]].map(([c, a]) => pyLeg({c, a, u: 'cm', rot: 0, flip: false}))});
+  () => pyLeg({ints: true}), {calc: true, pgen: () => pyLeg({whole: true}), chain: () => [[5, 3], [10, 6], [10, 8], [10, 5]].map(([c, a]) => pyLeg({c, a, u: 'cm', rot: 0, flip: false}))});
 
-function py4Q(type) {
-  type ??= (r => r < .7 ? (Math.random() < .5 ? 'hyp' : 'leg') : r < .88 ? 'longer' : 'which')(Math.random());
-  if (type === 'hyp') { const Q = pyHyp({text: 'Find _x_.'}); return Q; }
-  if (type === 'leg') return pyLeg();
-  const isHyp = Math.random() < .5, u = pyUnit();
-  let s, t; do { s = ri(3, 20); t = ri(3, 20); } while (Math.abs(s - t) < 2);
-  const big = Math.max(s, t), small = Math.min(s, t), len = isHyp ? Math.hypot(s, t) : Math.sqrt(big * big - small * small);
-  const shape = isHyp ? pyTri(s, t, `${s} ${u}`, `${t} ${u}`, 'x') : pyTri(len, small, 'x', `${small} ${u}`, `${big} ${u}`);
-  const qw = isHyp ? `A right-angled triangle has shorter sides ${s} ${u} and ${t} ${u}; the hypotenuse is x.` : `A right-angled triangle has hypotenuse ${big} ${u}, one shorter side ${small} ${u} and the other x.`;
-  const why = isHyp ? '_x_ is opposite the right angle, so it is the hypotenuse: the longest side' : `${big} ${u} is opposite the right angle, so it is the hypotenuse: every other side is shorter`;
-  if (type === 'longer') { const L = `Longer than ${big} ${u}`, S = `Shorter than ${big} ${u}`, miss = 'Look for the right angle. The side opposite it is the longest, so you can tell before working anything out.';
-    return pyChoice(`Without working it out: how does _x_ compare with ${big} ${u}?`, isHyp ? L : S, [[isHyp ? S : L, isHyp ? '_x_ is opposite the right angle: it is the hypotenuse, the longest side.' : `${big} ${u} is the hypotenuse, so nothing in this triangle is longer.`], ['You can\'t tell without working it out', miss]], {shape, qw: `${qw} Without working it out, how does x compare with ${big} ${u}?`, show: [why]}); }
+/* PY4: decide before working anything out (Matt, 24 Dec 2026: name the side, then say longest, middle or shortest). A shorter
+   side can be the middle or the shortest, and only the working says which, so those two share a button. */
+const PY_NAMES = ['Hypotenuse: the longest side', 'Shorter side: the middle or shortest', 'Hypotenuse: the middle or shortest', 'Shorter side: the longest side'];
+function py4Q(type, o = {}) {
+  type ??= Math.random() < .65 ? 'name' : 'which';
+  const isHyp = o.hyp ?? Math.random() < .5, u = o.u ?? pyUnit();
+  let s, t;
+  if (o.nums) [s, t] = o.nums; else do { s = ri(3, 20); t = ri(3, 20); } while (Math.abs(s - t) < 2);
+  const big = Math.max(s, t), small = Math.min(s, t), len = isHyp ? Math.hypot(s, t) : Math.sqrt(big * big - small * small), look = {rot: o.rot, flip: o.flip};
+  const shape = isHyp ? pyTri(s, t, `${s} ${u}`, `${t} ${u}`, 'x', look) : pyTri(len, small, 'x', `${small} ${u}`, `${big} ${u}`, look);
+  const qw = isHyp ? `A right-angled triangle has shorter sides ${s} ${u} and ${t} ${u}; the third side is x.` : `A right-angled triangle has hypotenuse ${big} ${u}, one shorter side ${small} ${u} and the third side x.`;
+  const why = isHyp ? '_x_ is opposite the right angle, so it is the hypotenuse: the longest side' : `${big} ${u} is opposite the right angle, so it is the hypotenuse. _x_ is a shorter side, so it can't be the longest`;
+  if (type === 'name') { const [HL, SM, HM, SL] = PY_NAMES;
+    return pyChoice('Name side _x_. Is it the longest, the middle or the shortest side?', isHyp ? HL : SM, isHyp
+      ? [[SM, '_x_ is opposite the right angle, so it is the hypotenuse, not a shorter side.'], [HM, 'You named it correctly. The hypotenuse is always the longest side.'], [SL, '_x_ is opposite the right angle, so it is the hypotenuse.']]
+      : [[HL, `${big} ${u} is opposite the right angle, so that side is the hypotenuse. _x_ touches the right angle.`], [SL, 'You named it correctly. A shorter side is never the longest: the hypotenuse is.'], [HM, '_x_ touches the right angle, so it is not the hypotenuse.']],
+      {shape, qw: `${qw} Name side x: is it the longest, the middle or the shortest side?`, show: [why]}); }
   const P = `√(${s}² + ${t}²)`, M = `√(${big}² − ${small}²)`;
   return pyChoice('Which calculation gives _x_?', isHyp ? P : M, isHyp ? [[`√(${big}² − ${small}²)`, '_x_ is the hypotenuse, so add the squares.'], [`${s} + ${t}`, 'Square each side first, add, then square root.'], [`${s}² + ${t}²`, 'That gives _x_². You still need to square root.']]
     : [[`√(${big}² + ${small}²)`, `${big} ${u} is the hypotenuse, so subtract.`], [`${big} − ${small}`, 'Square the sides before you subtract, then square root.'], [`${big}² − ${small}²`, 'That gives _x_². You still need to square root.']], {shape, qw: `${qw} Which calculation gives x?`, show: [why, `_x_ = ${isHyp ? P : M}`]});
 }
-sk('PY4', 'GY', 'Which is it?', 'First find the right angle. The side opposite it is the hypotenuse. If _x_ is the hypotenuse, add the squares: your answer is longer than the other two. If _x_ is a shorter side, subtract: your answer is shorter than the hypotenuse.',
-  () => py4Q(), {pl: false, calc: true, book: () => pyInBook(py4Q()),
-  chain: () => [[5, 12], [6, 10]].flatMap(([s, t]) => [pyHyp({a: s, b: t, u: 'cm', text: 'Find _x_.', rot: 0, flip: false}), pyLeg({c: t, a: s, u: 'cm', rot: 0, flip: false})])});
+// On paper the naming question is written out in words, without the four buttons, so a sheet holds a full set.
+const py4Book = Q => PY_NAMES.includes(Q.a) ? q('Name side _x_. Longest, middle or shortest?', Q.a.replace(':', ','), {shape: Q.shape, qw: Q.qw, show: Q.show, self: true}) : pyInBook(Q);
+sk('PY4', 'GY', 'Which is it?', 'Decide before you work anything out. Find the right angle: the side opposite it is the hypotenuse, always the longest. If _x_ is the hypotenuse, you will add the squares. If _x_ is a shorter side, it will be the middle or the shortest side, and you will subtract.',
+  () => py4Q(), {pl: false, book: () => py4Book(py4Q()),
+  chain: () => [[6, 8], [5, 12]].flatMap(([s, t]) => [true, false].map(hyp => py4Book(py4Q('name', {hyp, nums: [s, t], u: 'cm', rot: 0, flip: false}))))});
+
+/* PY5: hypotenuse and shorter side mixed, gone through in steps: choose the first line, work out x², square root (Matt,
+   24 Dec 2026). On paper, on the start card and in Find my level it is the plain one-line question. */
+function py5Nums(hyp) {      // [shorter, shorter] or [hypotenuse, shorter]
+  for (;;) {
+    if (Math.random() < .25) { const t = pick(PY_SCALED.filter(t => t[2] >= 5 && t[2] <= 30)), [p, r] = shuf([t[0], t[1]]); return hyp ? [p, r] : [t[2], p]; }
+    if (hyp) { const p = pyLen(2, 20), r = pyLen(2, 20); if (pyRounds(Math.hypot(p, r)) && Math.max(p, r) <= 4 * Math.min(p, r)) return [p, r]; }
+    else { const c = ri(5, 30), p = pyLen(2, c - 1), r = Math.sqrt(c * c - p * p); if (p <= .95 * c && pyRounds(r) && r >= 2 && r <= 4 * p && p <= 4 * r) return [c, p]; }
+  }
+}
+function py5Q(o = {}) {
+  const hyp = o.hyp ?? Math.random() < .5, [m, n] = o.nums ?? py5Nums(hyp);
+  const look = {u: o.u ?? pyUnit(), rot: o.rot ?? pick([0, 45, 90, 135, 180, 225, 270, 315]), flip: o.flip ?? Math.random() < .5};
+  return Object.assign(hyp ? pyHyp({a: m, b: n, text: 'Find _x_.', ...look}) : pyLeg({c: m, a: n, ...look}), {sides: {hyp, m, n}});
+}
+function py5Steps(o) {
+  const paper = py5Q(o), {hyp, m, n} = paper.sides, {shape, show, qw} = paper;
+  const M = nstr(m), N = nstr(n), sq = +nstr(hyp ? m * m + n * n : m * m - n * n);
+  const line = hyp ? `_x_² = ${M}² + ${N}²` : `_x_² = ${M}² − ${N}²`;
+  const wrong = hyp
+    ? [[`_x_² = ${nstr(Math.max(m, n))}² − ${nstr(Math.min(m, n))}²`, '_x_ is opposite the right angle: it is the hypotenuse, so add the squares.'], [`_x_ = ${M} + ${N}`, 'The sides don\'t add up. Their squares do.'], [`_x_² = (${M} + ${N})²`, 'Square each side first, then add.']]
+    : [[`_x_² = ${M}² + ${N}²`, `${M} is the hypotenuse, so subtract.`], [`_x_ = ${M} − ${N}`, 'Subtract the squares, not the sides.'], [`_x_² = (${M} − ${N})²`, 'Square each length first, then subtract.']];
+  const slips = hyp ? [[(m + n) ** 2, 'Square each side first, then add.'], [2 * m + 2 * n, 'Squaring is a number times itself, not times 2.'], [Math.sqrt(sq), 'That is _x_. This step asks for _x_².']]
+    : [[m * m + n * n, `${M} is the hypotenuse, so subtract.`], [(m - n) ** 2, 'Square each length first, then subtract.'], [2 * m - 2 * n, 'Squaring is a number times itself, not times 2.'], [Math.sqrt(sq), 'That is _x_. This step asks for _x_².']];
+  const notes = {}; slips.forEach(([v, why]) => { const k = nstr(v); if (v > 0 && k !== nstr(sq) && !notes[k]) notes[k] = why; });
+  const last = {...paper, q: paper.q.replace('Find _x_.', `_x_² = ${nstr(sq)}. Now find _x_.`), stepAsk: 'square root to find _x_.'};
+  const mid = q(`${line}. What is _x_²?`, sq, {shape, show, qw, notes, stepAsk: 'work out _x_².', then: last});
+  return pyChoice('Find _x_. Which line of working comes first?', line, wrong, {shape, show, qw, paper, then: mid});
+}
+sk('PY5', 'GY', 'Mixed: find any side', 'Three steps every time. 1: is _x_ the hypotenuse? Add the squares. A shorter side? Subtract them. 2: work out _x_². 3: square root. Shorter side 5 cm, hypotenuse 9 cm: _x_² = 81 − 25 = 56, so _x_ = 7.5 cm (1 d.p.).',
+  () => py5Steps(), {pl: false, calc: true, pgen: () => py5Q(), book: () => py5Q(),
+  chain: () => [[true, [6, 8]], [false, [10, 6]], [true, [9, 12]], [false, [15, 9]]].map(([hyp, nums]) => py5Q({hyp, nums, u: 'cm', rot: 0, flip: false}))});
 
 const pyIsTriple = t => { const [a, b, c] = t.slice().sort((x, y) => x - y); return a * a + b * b === c * c; };
-function py5Check(sides) {
+function py6Check(sides) {
   let t = sides, u = pyUnit();
   if (!t) for (;;) { t = pick(PY_SCALED.filter(x => x.every(Number.isInteger) && x[2] <= 75)).slice();
     if (Math.random() < .5) { t[pick([0, 1, 2])] += pick([-2, -1, 1, 2]); const [a, b, c] = t.slice().sort((x, y) => x - y); if (a < 2 || a + b <= c || pyIsTriple(t)) continue; } break; }
@@ -6852,24 +6891,36 @@ function py5Check(sides) {
   const show = [`Test the two shorter sides against the longest: ${a}² + ${b}² = ${a * a + b * b} and ${c}² = ${c * c}`, yes ? 'They are equal, so it is right-angled' : 'They are not equal, so it is not right-angled'];
   return pyChoice(text, yes ? 'Yes' : 'No', [[yes ? 'No' : 'Yes', `Square the two shorter sides and add. Compare that with the square of the longest, ${c}.`], ['You can\'t tell without an angle', 'You can: if the two shorter sides squared add up to the longest squared, the angle opposite the longest side is 90°.']], {qw: text, show, opts: ['Yes', 'No', 'You can\'t tell without an angle']});
 }
-function py5Q(type) {
-  type ??= (r => r < .6 ? 'check' : r < .85 ? 'missing' : 'which')(Math.random());
-  if (type === 'check') return py5Check();
-  const whole = PY_SCALED.filter(x => x.every(Number.isInteger) && x[2] <= 100);
-  if (type === 'missing') { const [a, b, c] = pick(whole), top = Math.random() < .5, give = top ? shuf([a, b]) : [pick([a, b]), c], ans = top ? c : a + b + c - c - give[0], x = shuf([0, 1])[0];
-    const g = top ? give : [give[0], c], text = `${g[0]}, ${g[1]} and □ are a Pythagorean triple. ${top ? 'The missing number is the largest.' : `The largest is ${c}.`} What is it?`;
-    return q(text, ans, {qw: text, show: top ? [`${g[0]}² + ${g[1]}² = ${c * c}`, `√${c * c} = ${c}`] : [`${c}² − ${g[0]}² = ${ans * ans}`, `√${ans * ans} = ${ans}`], notes: pyNotes(ans, top ? [[a + b, 'Square each number first, add, then square root.'], [c * c, 'Now square root it.']] : [[c - g[0], 'Square the numbers before you subtract.'], [Math.hypot(c, g[0]), `${c} is the largest, so subtract.`], [ans * ans, 'Now square root it.']])}); }
-  const [a, b, c] = pick(whole.filter(t => t[2] <= 30)), k = ri(1, 3), m = ri(3, 8), f = t => t.join(', ');
-  const wrong = [[f([m, m + 1, 2 * m + 1]), `${m} + ${m + 1} = ${2 * m + 1}, but it is the squares that must add up, not the sides.`], [f([a + k, b + k, c + k]), 'Adding the same to each side of a triple breaks it. Multiplying keeps it.'],
-    [f([m * m, (m + 1) * (m + 1), m * m + (m + 1) * (m + 1)]), 'These numbers add up as they are. Square them first and they no longer do.']].filter(([w]) => !pyIsTriple(w.split(', ').map(Number)));
-  return pyChoice('Which of these is a Pythagorean triple?', f([a, b, c]), wrong, {qw: 'Which set of three whole numbers is a Pythagorean triple?', show: [`${a}² + ${b}² = ${a * a + b * b} = ${c}²`]});
+/* Matt, 24 Dec 2026: no learning lists of triples. Know two or three small ones, then multiply them up. */
+const PY_SMALL = [[3, 4, 5], [5, 12, 13], [8, 15, 17]];
+const PY_KNOWN = '3, 4, 5 or 5, 12, 13 or 8, 15, 17';
+function py6Use(o = {}) {
+  const t = o.t ?? pick(PY_SMALL), k = o.k ?? (t[2] === 5 ? pick([2, 3, 4, 5, 10]) : pick([2, 3, 10])), hyp = o.hyp ?? Math.random() < .6, u = o.u ?? pyUnit();
+  const [a, b, c] = t.map(v => v * k), i = o.i ?? ri(0, 1), leg = [a, b][i], ans = hyp ? c : [a, b][1 - i];
+  const shape = pyTri(a, b, hyp ? `${a} ${u}` : (i === 0 ? `${a} ${u}` : 'x'), hyp ? `${b} ${u}` : (i === 1 ? `${b} ${u}` : 'x'), hyp ? 'x' : `${c} ${u}`, o);
+  const text = `Find _x_ without a calculator. Look for ${PY_KNOWN}, made bigger.`;
+  const show = [hyp ? `${a} and ${b} are ${t[0]} × ${k} and ${t[1]} × ${k}: the ${t.join(', ')} triangle, ${k} times as big` : `${leg} and ${c} are ${t[i]} × ${k} and ${t[2]} × ${k}: the ${t.join(', ')} triangle, ${k} times as big`,
+    `_x_ = ${hyp ? t[2] : t[1 - i]} × ${k} = ${ans}`];
+  const slips = [[hyp ? t[2] : t[1 - i], `That is the side of the small triangle. Make it ${k} times as big.`], [hyp ? a + b : c - leg, 'The sides don\'t add or subtract like that. Multiply the matching side of the small triangle.'], [hyp ? t[2] + (a - t[0]) : t[1 - i] + (leg - t[i]), 'Don\'t add the same amount to each side: multiply.']];
+  return q(text, ans, {suf: ' ' + u, shape, qw: hyp ? `A right-angled triangle has shorter sides ${a} ${u} and ${b} ${u}. Without a calculator, find the hypotenuse.` : `A right-angled triangle has hypotenuse ${c} ${u} and one shorter side ${leg} ${u}. Without a calculator, find the other side.`, show, notes: pyNotes(ans, slips)});
 }
-sk('PY5', 'GY', 'Is it right-angled?', 'Square the two shorter sides and add. If you get the longest side squared, the triangle is right-angled. 5, 12, 13: 25 + 144 = 169 = 13², so yes. 5, 12, 14: 169 is not 196, so no. Whole numbers that work are called Pythagorean triples.',
-  () => py5Q(), {pl: false, calc: true, book: () => pyInBook(py5Q()), chain: () => [[3, 4, 5], [3, 4, 6], [6, 8, 10], [7, 8, 10]].map(t => pyInBook(py5Check(t)))});
+function py6Scale(o = {}) {
+  const t = o.t ?? pick(PY_SMALL), k = o.k ?? ri(2, 4), f = v => v.join(', ');
+  const right = f(t.map(v => v * k));
+  return pyChoice(`${f(t)} are the sides of a right-angled triangle. Which of these is right-angled too?`, right, [[f(t.map(v => v + k)), 'Adding the same to every side changes the shape. Multiply instead.'],
+    [f(t.map(v => v * v)), 'Those are the squares of the sides, not new sides.'], [`Only ${f(t)} works`, 'Multiply all three sides by the same number: the same shape, bigger, so the right angle stays.']],
+    {qw: `${f(t)} are the sides of a right-angled triangle. Which other set is right-angled too?`, show: [`${right} is ${f(t)} multiplied by ${k}`]});
+}
+function py6Q(type) {
+  type ??= (r => r < .45 ? 'check' : r < .65 ? 'scale' : 'use')(Math.random());
+  return type === 'check' ? py6Check() : type === 'scale' ? py6Scale() : py6Use();
+}
+sk('PY6', 'GY', 'Is it right-angled?', 'Square the two shorter sides and add. If you get the longest side squared, it is right-angled. Know 3, 4, 5 and 5, 12, 13 (and 8, 15, 17). Multiply all three by the same number and it is still right-angled: 3, 4, 5 times 3 is 9, 12, 15. Adding the same number to each doesn\'t work.',
+  () => py6Q(), {pl: false, calc: true, book: () => pyInBook(py6Q()), chain: () => [...[[3, 4, 5], [6, 8, 10], [6, 7, 8]].map(t => pyInBook(py6Check(t))), py6Use({t: [3, 4, 5], k: 3, hyp: true, u: 'cm', rot: 0, flip: false})]});
 
 const PY_RECTS = [['A rectangular field', 40, 120, 20, 80, 'm'], ['A TV screen', 60, 140, 35, 80, 'cm'], ['A rectangular garden', 5, 25, 3, 15, 'm'], ['A football pitch', 90, 120, 45, 75, 'm'], ['A sheet of card', 20, 60, 15, 40, 'cm'], ['A phone screen', 6, 8, 12, 17, 'cm']];
 const PY_TRIPS = [['A hiker walks', 'km', 2, 12, 'the hiker'], ['A boat sails', 'km', 5, 40, 'the boat'], ['A drone flies', 'm', 40, 400, 'the drone'], ['A cyclist rides', 'km', 3, 30, 'the cyclist'], ['A robot rolls', 'm', 2, 20, 'the robot']];
-function py6Q(type) {
+function py7Q(type) {
   type ??= (r => r < .3 ? 'ladder' : r < .6 ? 'rect' : r < .85 ? 'trip' : 'ramp')(Math.random());
   const ask = (text, v, u, show, slips) => pyNum(text, text, v, {suf: ' ' + u, show: ['Draw the right-angled triangle and mark the hypotenuse', ...show], slips});
   const add = (p, r) => `${nstr(p)}² + ${nstr(r)}² = ${nstr(p * p + r * r)}`, sub = (c, p) => `${nstr(c)}² − ${nstr(p)}² = ${nstr(c * c - p * p)}`, root = (n) => `√${nstr(n)}`;
@@ -6895,15 +6946,15 @@ function py6Q(type) {
     return ask(`${what} has a sloping surface ${nstr(C)} m long and rises ${nstr(up)} m. How far does it go horizontally?`, o, 'm', [sub(C, up), root(C * C - up * up)], [[Math.hypot(C, up), HY], [C - up, 'Square the lengths before you subtract.']]);
   }
 }
-sk('PY6', 'GY', 'Pythagoras problems', 'Draw the right-angled triangle first, put the lengths on it and mark the hypotenuse. Then decide: add or subtract? A 5 m ladder with its foot 1.5 m from a wall reaches √(5² − 1.5²) = 4.8 m up the wall (1 d.p.).',
-  () => py6Q(), {pl: false, calc: true});
+sk('PY7', 'GY', 'Pythagoras problems', 'Draw the right-angled triangle first, put the lengths on it and mark the hypotenuse. Then decide: add or subtract? A 5 m ladder with its foot 1.5 m from a wall reaches √(5² − 1.5²) = 4.8 m up the wall (1 d.p.).',
+  () => py7Q(), {pl: false, calc: true});
 
 const PY_ISO = [[5, 6], [5, 8], [10, 12], [10, 16], [13, 10], [13, 24], [17, 16], [17, 30], [15, 18], [15, 24], [25, 14], [25, 48], [20, 24], [20, 32]];      // [equal side, base] with a whole height
-function py7Iso(area) {
+function py8Iso(area) {
   let s, b; const u = pyUnit();
   if (Math.random() < .45) [s, b] = pick(PY_ISO); else for (;;) { s = ri(5, 20); b = ri(4, Math.floor(1.7 * s)); if (b >= .5 * s && pyRounds(Math.sqrt(s * s - b * b / 4))) break; }
   const hb = b / 2, h = Math.sqrt(s * s - hb * hb), whole = Math.abs(h - Math.round(h)) < 1e-9;
-  if (area && !whole && !pyRounds(b * h / 2)) return py7Iso(area);
+  if (area && !whole && !pyRounds(b * h / 2)) return py8Iso(area);
   const lab = {s0: `${b} ${u}`, s1: `${s} ${u}`, s2: `${s} ${u}`, ...(area ? {} : {h: 'x'})}, shape = {k: 'iso', b, h, noh: area, lab, aria: `An isosceles triangle with equal sides ${s} ${u} and base ${b} ${u}`};
   const lines = [`Half the base is ${nstr(hb)} ${u}`, `height² = ${s}² − ${nstr(hb)}² = ${nstr(s * s - hb * hb)}`, `height = √${nstr(s * s - hb * hb)}${whole ? ` = ${nstr(h)}` : ''}`];
   const slips = [[Math.hypot(s, hb), `The ${s} ${u} side is the hypotenuse: subtract the squares.`], [s * s - hb * hb, 'Now square root it.'], [b < s ? Math.sqrt(s * s - b * b) : 0, 'Use half the base: the height cuts it in two.']];
@@ -6913,7 +6964,7 @@ function py7Iso(area) {
      slips: [[b * s / 2, 'That uses a sloping side as the height. Find the height first.'], [b * h, 'A triangle is half of base × height.'], [h, 'That is the height. Now find the area.']]});
 }
 const pyPt = p => `[[${p[0]},${p[1]}]]`;
-function py7Grid() {
+function py8Grid() {
   let A, B;
   if (Math.random() < .35) for (;;) { const [p, r] = pick([[3, 4], [4, 3], [6, 8], [8, 6], [5, 12], [12, 5]]); A = [ri(-6, 6), ri(-6, 6)]; B = [A[0] + pick([-p, p]), A[1] + pick([-r, r])]; if (Math.abs(B[0]) <= 6 && Math.abs(B[1]) <= 6) break; }
   else do { A = [ri(-6, 6), ri(-6, 6)]; B = [ri(-6, 6), ri(-6, 6)]; } while (Math.abs(A[0] - B[0]) < 2 || Math.abs(A[1] - B[1]) < 2 || !(Number.isInteger(Math.hypot(A[0] - B[0], A[1] - B[1])) || pyRounds(Math.hypot(A[0] - B[0], A[1] - B[1]))));
@@ -6922,7 +6973,7 @@ function py7Grid() {
     show: [`Across ${dx}, up or down ${dy}`, `length² = ${dx}² + ${dy}² = ${dx * dx + dy * dy}`, `length = √${dx * dx + dy * dy}${Number.isInteger(d) ? ` = ${d}` : ''}`],
     slips: [[dx + dy, 'That counts across and then up. AB is the straight line: square, add, square root.'], [dx * dx + dy * dy, 'Now square root it.'], [Math.sqrt(dx + dy), 'Square the across and up distances before you add.']]});
 }
-function py7Square() {
+function py8Square() {
   const u = pyUnit();
   for (;;) {
     if (Math.random() < .65) { const s = pyLen(2, 30), d = s * Math.SQRT2; if (!pyRounds(d)) continue; const t = `A square has sides of ${nstr(s)} ${u}. How long is its diagonal?`;
@@ -6931,14 +6982,14 @@ function py7Square() {
     return pyNum(t, t, s, {suf: ' ' + u, show: [`side² + side² = ${d}², so side² = ${d * d} ÷ 2 = ${nstr(d * d / 2)}`, `side = √${nstr(d * d / 2)}`], slips: [[d / 2, 'Halving the diagonal doesn\'t give the side. The two sides squared add up to the diagonal squared.'], [d * Math.SQRT2, 'The diagonal is the hypotenuse, so the side is shorter than it.']]});
   }
 }
-function py7Q(type) {
+function py8Q(type) {
   type ??= (r => r < .2 ? 'height' : r < .4 ? 'area' : r < .8 ? 'grid' : 'square')(Math.random());
-  return type === 'grid' ? py7Grid() : type === 'square' ? py7Square() : py7Iso(type === 'area');
+  return type === 'grid' ? py8Grid() : type === 'square' ? py8Square() : py8Iso(type === 'area');
 }
-sk('PY7', 'GY', 'Pythagoras inside other shapes', 'Look for a right-angled triangle inside. The height of an isosceles triangle cuts its base in half: sides 10, 10 and 12 give height √(10² − 6²) = 8. Between two points on a grid, the distances across and up are the two shorter sides: 3 across and 4 up gives length 5.',
-  () => py7Q(), {pl: false, calc: true});
+sk('PY8', 'GY', 'Pythagoras inside other shapes', 'Look for a right-angled triangle inside. The height of an isosceles triangle cuts its base in half: sides 10, 10 and 12 give height √(10² − 6²) = 8. Between two points on a grid, the distances across and up are the two shorter sides: 3 across and 4 up gives length 5.',
+  () => py8Q(), {pl: false, calc: true});
 
-/* PY8: a cuboid's space diagonal (soDraw, diag), and exact answers as surds (typed with the √ key, as in Surds). */
+/* PY9: a cuboid's space diagonal (soDraw, diag), and exact answers as surds (typed with the √ key, as in Surds). */
 const PY_BOX = [[1, 2, 2], [2, 3, 6], [3, 4, 12], [2, 6, 9], [4, 4, 7], [6, 6, 7], [8, 9, 12], [3, 12, 4], [2, 10, 11], [4, 8, 8], [6, 10, 15], [2, 4, 4], [4, 6, 12], [3, 6, 6]];
 const pyBox = (w, d, h, u) => ({k: 'cuboid', w, h, d, diag: 'x', lab: {w: `${w} ${u}`, h: `${h} ${u}`, d: `${d} ${u}`}, aria: `A cuboid ${w} ${u} by ${d} ${u} by ${h} ${u}, with the diagonal x from one corner to the opposite corner`});
 const pyRoot = n => { let k = 1; for (let i = Math.floor(Math.sqrt(n)); i > 1; i--) if (n % (i * i) === 0) { k = i; break; } const r = n / (k * k); return r === 1 ? String(k) : `${k > 1 ? k : ''}√${r}`; };
@@ -6948,7 +6999,7 @@ function pySurd(text, qw, n, o) {
   slips.forEach(([m, why]) => { if (m > 0 && m !== n) { const k = pyKey(pyRoot(m)); if (k !== pyKey(a) && !notes[k]) notes[k] = why; } });
   return q(text + PY_EXACT, a, {form: 'surd', qw: qw + PY_EXACT, notes, ...rest});
 }
-function py8Box() {
+function py9Box() {
   const u = pick(['cm', 'cm', 'm']);
   let w, d, h;
   if (Math.random() < .4) [w, d, h] = shuf(pick(PY_BOX.filter(t => Math.max(...t) <= 12))); else do { w = ri(2, 12); d = ri(2, 10); h = ri(2, 8); } while (w === d && d === h || !pyRounds(Math.sqrt(w * w + d * d + h * h)));
@@ -6957,7 +7008,7 @@ function py8Box() {
     {suf: ' ' + u, solid: pyBox(w, d, h, u), show: [`Diagonal of the base: ${w}² + ${d}² = ${face}`, `Then with the height: _x_² = ${face} + ${h}² = ${n}`, `_x_ = √${n}${Number.isInteger(c) ? ` = ${c}` : ''}`],
      slips: [[Math.sqrt(face), 'That is the diagonal of the base. Use it with the height in a second triangle.'], [w + d + h, 'Square each length first, add, then square root.'], [n, 'Now square root it.']]});
 }
-function py8Exact() {
+function py9Exact() {
   const r = Math.random(), u = pyUnit();
   for (;;) {
     if (r < .4) { const a = ri(1, 12), b = ri(1, 12), n = a * a + b * b; if (Number.isInteger(Math.sqrt(n)) || Math.max(a, b) > 4 * Math.min(a, b)) continue;
@@ -6968,8 +7019,8 @@ function py8Exact() {
     return pySurd('Find _x_, the diagonal from one corner to the opposite corner.', `A cuboid is ${w} ${m} by ${d} ${m} by ${h} ${m}. Find the diagonal from one corner to the opposite corner.`, n, {suf: ' ' + m, solid: pyBox(w, d, h, m), show: [`_x_² = ${w}² + ${d}² + ${h}² = ${n}`, `_x_ = ${pyRoot(n) === `√${n}` ? `√${n}` : `√${n} = ${pyRoot(n)}`}`], slips: [[w * w + d * d, 'That is the diagonal of the base. Use it with the height in a second triangle.']]});
   }
 }
-sk('PY8', 'GY', 'In solids, and as surds', 'For the diagonal through a cuboid, use Pythagoras twice: the diagonal of the base first, then that with the height. 3 by 4 by 12: base diagonal 5, then √(5² + 12²) = 13. An exact answer stays as a surd: √50 = 5√2.',
-  () => Math.random() < .5 ? py8Box() : py8Exact(), {pl: false, calc: true, stretch: true,
+sk('PY9', 'GY', 'In solids, and as surds', 'For the diagonal through a cuboid, use Pythagoras twice: the diagonal of the base first, then that with the height. 3 by 4 by 12: base diagonal 5, then √(5² + 12²) = 13. An exact answer stays as a surd: √50 = 5√2.',
+  () => Math.random() < .5 ? py9Box() : py9Exact(), {pl: false, calc: true, stretch: true,
   chain: () => [[3, 4, 12], [6, 8, 24]].flatMap(([w, d, h]) => [q(`A rectangle is ${w} cm by ${d} cm. How long is its diagonal?`, Math.hypot(w, d), {suf: ' cm', show: [`${w}² + ${d}² = ${w * w + d * d}`]}),
     q(`Now a cuboid ${w} cm by ${d} cm by ${h} cm. How long is the diagonal through the inside?`, Math.sqrt(w * w + d * d + h * h), {suf: ' cm', show: [`${Math.hypot(w, d)}² + ${h}² = ${w * w + d * d + h * h}`]})])});
 
@@ -7773,7 +7824,7 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11', 'SH5', 'SH6'], words: []};
+const WAITING = {levels: ['PY7', 'PY8', 'PY9', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11', 'SH5', 'SH6'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -7816,7 +7867,7 @@ const GROUPS = [
    path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'CG7', 'CG8', 'CG9', 'BR8', 'EQ15', 'BR9', 'BR12', 'EQ12', 'BR10', 'BR11', 'BR13', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
-    ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8'], {mixBook: 2}],
+    ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'PY9'], {mixBook: 2}],
     ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
     ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}],
     ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}],
@@ -8259,7 +8310,7 @@ function submitAns(val) {
   const A = V.ask; if (!A || A.state !== 'open') return;
   if (A.q.ex && /\{\}/.test(val)) { A.val = val; A.fb = 'Finish the fraction: fill in its top and its bottom.'; A.cls = 'warn'; return render(); }
   if (A.q.kind !== 'choice' && !A.q.ex && (/\/\s*$/.test(val) || /^-?\d+ \d*$/.test(val))) { A.val = val; A.fb = 'Finish the fraction: tap the fraction key, then type the bottom number.'; A.cls = 'warn'; return render(); }
-  let r = A.q.kind === 'choice' ? {ok: val === A.q.a, note: val === A.q.a ? '' : A.q.cnotes?.[val]} : check(A.q, val);
+  let r = A.q.kind === 'choice' ? {ok: val === A.q.a, note: val === A.q.a ? '' : A.q.cnotes?.[val] || A.q.notes?.[val] || A.q.notes?.[csK(val)]} : check(A.q, val);
   A.val = val;
   if (r.bad && r.pat) { A.fb = 'Draw the pattern on the grid first.'; A.cls = 'warn'; return render(); }
   if (r.bad && r.mline) { A.fb = 'Type an equation, such as x = 2 or y = x.'; A.cls = 'warn'; return render(); }
@@ -8370,7 +8421,7 @@ function askHTML() {
   const A = V.ask, Q = A.q, wp = !!Q.steps;
   let h = `${A.label ? `<div class="muted small center">${esc(A.label)}</div>` : ''}${qHTML(Q, wp)}${A.hint && A.state === 'open' ? `<p class="muted small center">${esc(A.hint)}</p>` : ''}${A.state === 'open' ? (A.lim ? `<p class="center small"><span class="chip">⏱ Timed</span> <span id="qt" class="chip timer">${secsTxt(Date.now() - A.t0)}</span> <span class="muted">Automatic goal: under ${A.lim} s</span></p>` : wp ? `<p class="center small"><span class="chip">Not timed</span> <span class="chip">Non-calculator</span>${Q.sty ? ` <span class="chip">${Q.sty}</span>` : ''}</p>` : `<p class="center small"><span class="chip">No time goal</span> <span class="muted">Take your time</span></p>`) : ''}`;
   if (A.state === 'open') {
-    h += `<div class="fb ${A.cls}">${esc(A.fb)}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : wp ? '<p class="wnote">Write your working in your book, then type your final answer.</p>' : ''}`;
+    h += `<div class="fb ${A.cls}">${itl(esc(A.fb))}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : wp ? '<p class="wnote">Write your working in your book, then type your final answer.</p>' : ''}`;
     if (Q.pick) h += `<div class="row wpk" role="group" aria-label="Your choice">${Q.pick.opts.map((o, i) => `<button class="btn ${A.pk === o ? 'pri' : ''}" data-act="wpk" data-i="${i}" aria-pressed="${A.pk === o}">${fmt(String(o))}</button>`).join('')}</div>`;
     if (Q.kind === 'choice') h += `<div class="row" style="justify-content:center">${Q.opts.map((o, i) => `<button class="btn big" data-act="choice" data-i="${i}">${fmt(o)}</button>`).join('')}</div>`;
     else if (Q.kind === 'plot') h += grCtl(A);
@@ -8386,7 +8437,7 @@ function askHTML() {
   } else if (A.state === 'why') {
     h += `<div class="fb ok">${esc(A.fb || '✓ Correct')}</div>${whyBtns(A)}<div class="fb warn">${esc(A.wfb || '')}</div><div style="max-width:460px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="whygo">Check the facts</button></div>`;
   } else {
-    h += `<div class="fb ${A.state === 'right' ? 'ok' : 'no'}">${A.state === 'right' ? esc(A.fb && A.fb.startsWith('✓ Within') ? A.fb : '✓ Correct') : A.unsureUsed ? 'That\'s fine. Here is one way to do it.' : 'The answer is ' + ansHTML(Q)}</div>${A.state === 'wrong' && A.note ? `<p class="center small">${esc(A.note)}</p>` : ''}`;
+    h += `<div class="fb ${A.state === 'right' ? 'ok' : 'no'}">${A.state === 'right' ? esc(A.fb && A.fb.startsWith('✓ Within') ? A.fb : '✓ Correct') : A.unsureUsed ? 'That\'s fine. Here is one way to do it.' : 'The answer is ' + ansHTML(Q)}</div>${A.state === 'wrong' && A.note ? `<p class="center small">${itl(esc(A.note))}</p>` : ''}`;
     if (A.wres === true && Q.why.mode === 'after') h += `<p class="center small">✓ Yes, those are the facts.</p>`;
     if (A.wres === false && Q.why.mode === 'after') h += `<p class="center small">Not quite: here are the facts.</p>${whyAns(Q)}`;
     if (whyOn(A) && Q.why.mode === 'with' && A.state === 'wrong') h += whyAns(Q);
@@ -9391,7 +9442,7 @@ function sessHTML() {
     <p class="small" style="margin-top:12px"><b>From your sheet</b>, if you wrote the times on it:</p><div class="row"><label class="f" style="flex:1;margin:0"><span>Time started</span><input type="text" id="qs1" placeholder="10:05" maxlength="8" autocomplete="off"></label><label class="f" style="flex:1;margin:0"><span>Time finished</span><input type="text" id="qs2" placeholder="10:17" maxlength="8" autocomplete="off"></label></div>
     <p class="muted small">Not ready yet? Practise the level on screen instead. Nothing changes unless you pass.</p><button class="btn pri big" data-act="qgo">Start the quiz</button></div>`;
   } else if (V.phase === 'learn') {
-    const ex = wp ? null : k.gen();
+    const ex = wp ? null : (x => x.paper || x)(k.gen());      // a question gone through in steps shows its one-line form
     const typedLine = isFacts(k)
       ? `<div class="tline"><span class="chip">⏱ Timed</span><span class="small"><b>${tn} quick questions on screen.</b> Goal: each one straight away, without counting: under ${CONFIG.autoSecs} seconds for small numbers, longer for bigger ones.${k.old ? ' They mix these facts with ones from earlier levels.' : ''}${k.speedOK ? '' : ' Questions with decimals have no clock.'}</span></div>`
       : `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${tn} quick questions on screen.</b> No clock to beat; how long you take is noted for your teacher.${k.written ? ' Use your book for the working.' : ''}</span></div>`;
