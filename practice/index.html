@@ -599,6 +599,7 @@ function checkRatio(Q, inp) {
   return {ok: false};
 }
 function check(Q, inp) {
+  if (/^π/.test(Q.suf || '')) inp = String(inp).replace(/\s*(π|pi)\s*$/i, '');
   const r = checkBase(Q, inp);
   if (r.ok === false && !r.note && Q.notes) { const n = Q.notes[String(inp).replace(/\s+/g, '').replace(/[−–]/g, '-')]; if (n) r.note = n; }
   // Algebra build 4: notes for a wrong equation, matched by value ([['y=3x+5', 'note'], …]), and a note for any other miss
@@ -4744,15 +4745,16 @@ function shDraw(f) {
   if (f.k === 'para') { P.push([0, 0], [f.b, 0], [f.b + f.s, f.h], [f.s, f.h]); hgt = [(Math.max(0, f.s) + Math.min(f.b, f.b + f.s)) / 2, f.h]; }
   if (f.k === 'trap') { P.push([0, 0], [f.b, 0], [f.s + f.a, f.h], [f.s, f.h]); hgt = [(Math.max(0, f.s) + Math.min(f.b, f.s + f.a)) / 2, f.h]; }
   if (f.k === 'circle') circ = f.r;
-  const tight = f.k === 'rt' || f.k === 'iso';
+  if (f.k === 'tri' && (f.o === 0 || f.o === f.b) && !(f.lab || {}).h) { hgt = null; ra = [f.o === 0 ? 0 : 1]; }
+  const col = f.bw ? 'currentColor' : 'var(--g)', tight = f.k === 'rt' || f.k === 'iso';
   if (f.k === 'rt') { const m = Math.max(f.a, f.b), a = Math.max(f.a, m / 3), b = Math.max(f.b, m / 3), t = (f.rot || 0) * Math.PI / 180, co = Math.cos(t), si = Math.sin(t);
     const R = [[0, 0], [f.flip ? -a : a, 0], [0, b]].map(([x, y]) => [x * co - y * si, x * si + y * co]), x_ = Math.min(...R.map(p => p[0])), y_ = Math.min(...R.map(p => p[1])); R.forEach(p => P.push([p[0] - x_, p[1] - y_])); ra = [0]; }
   if (f.k === 'iso') { const h = Math.min(Math.max(f.h, f.b / 3), f.b * 1.3); P.push([0, 0], [f.b, 0], [f.b / 2, h]); hgt = f.noh ? null : [f.b / 2, h]; }
   const L = f.lab || {}, T = (x, y, s, a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" dominant-baseline="middle">${esc(String(s))}</text>`;
-  let body = '', vb;
+  let body = '', vb, crop = () => '-50 0 410 210';
   if (circ) { const R = 70, cx = 110, cy = 90; body += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="currentColor"/>`;
     if (f.show === 'd') body += `<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="currentColor" stroke-width="1.6"/>` + T(cx, cy - 13, L.d || '');
-    else body += `<line x1="${cx}" y1="${cy}" x2="${cx + R * .8}" y2="${cy - R * .6}" stroke="currentColor" stroke-width="1.6"/>` + T(cx + R * .4 - 12, cy - R * .3 - 12, L.r || '');
+    else body += `<line x1="${cx}" y1="${cy}" x2="${cx + R * .8}" y2="${cy - R * .6}" stroke="currentColor" stroke-width="1.6"/>` + T(cx + R * .4 - 20, cy - R * .3 - 13, L.r || '');
     vb = '-50 -10 320 200'; }
   else {
     // fit: proportions kept within 1 : 3, about 240 by 150 px, y up
@@ -4762,8 +4764,8 @@ function shDraw(f) {
     body += `<polygon points="${S.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
     ra.forEach(i => body += shRA(S[i], S[(i + 1) % S.length], S[(i + S.length - 1) % S.length]));
     let hLab = '';      // the height's label goes first, so the side labels keep clear of it
-    if (hgt && L.h != null) { const top = [X(hgt[0]), Y(hgt[1])], foot = [X(hgt[0]), Y(0)], bx0 = S[0][0], bx1 = S[1][0], dir = foot[0] < bx0 + 2 ? -1 : foot[0] + 10 < bx1 || foot[0] > bx1 ? 1 : -1, hx = foot[0] + 8 * dir, hy = (top[1] + foot[1]) / 2, wd = 8.8 * String(L.h).length;
-      placed.push(dir > 0 ? [hx - 2, hy - 9, hx + wd + 2, hy + 9] : [hx - wd - 2, hy - 9, hx + 2, hy + 9]); hLab = T(hx, hy, L.h, dir > 0 ? 'start' : 'end').replace('<text ', '<text style="fill:var(--g)" font-weight="600" '); }
+    if (hgt && L.h != null) { const top = [X(hgt[0]), Y(hgt[1])], foot = [X(hgt[0]), Y(0)], bx0 = S[0][0], bx1 = S[1][0], dir = foot[0] < bx0 + 2 ? -1 : foot[0] > bx1 ? 1 : f.k === 'tri' ? (foot[0] <= (bx0 + bx1) / 2 ? 1 : -1) : 1, hx = foot[0] + 8 * dir, hy = f.k === 'tri' ? top[1] + (foot[1] - top[1]) * .62 : (top[1] + foot[1]) / 2, wd = 8.8 * String(L.h).length;
+      placed.push(dir > 0 ? [hx - 2, hy - 9, hx + wd + 2, hy + 9] : [hx - wd - 2, hy - 9, hx + 2, hy + 9]); hLab = T(hx, hy, L.h, dir > 0 ? 'start' : 'end').replace('<text ', `<text style="fill:${col}" font-weight="600" `); }
     // side labels: the outward side of each edge, 14 px out, anchored away from the shape
     S.forEach((p, i) => { const q2 = S[(i + 1) % S.length], key = 's' + i; if (L[key] == null) return; const mx = (p[0] + q2[0]) / 2, my = (p[1] + q2[1]) / 2; let nx = q2[1] - p[1], ny = p[0] - q2[0]; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
       const test = [mx + nx * 4, my + ny * 4], inside = shIn(test, S); if (inside) { nx = -nx; ny = -ny; }
@@ -4773,19 +4775,77 @@ function shDraw(f) {
     if (f.k === 'iso') [1, 2].forEach(i => { const p = S[i], r = S[(i + 1) % 3], mx = (p[0] + r[0]) / 2, my = (p[1] + r[1]) / 2, d = Math.hypot(r[0] - p[0], r[1] - p[1]) || 1, nx = (r[1] - p[1]) / d, ny = (p[0] - r[0]) / d;      // the equal-side dashes
       body += `<line x1="${(mx - nx * 6).toFixed(1)}" y1="${(my - ny * 6).toFixed(1)}" x2="${(mx + nx * 6).toFixed(1)}" y2="${(my + ny * 6).toFixed(1)}" stroke="currentColor" stroke-width="1.8"/>`; });
     if (hgt) { const top = [X(hgt[0]), Y(hgt[1])], foot = [X(hgt[0]), Y(0)], bx0 = S[0][0], bx1 = S[1][0];
-      body += `<line x1="${top[0]}" y1="${top[1]}" x2="${foot[0]}" y2="${foot[1]}" style="stroke:var(--g)" stroke-width="1.8" stroke-dasharray="8 3 2 3"/>`;
+      body += `<line x1="${top[0]}" y1="${top[1]}" x2="${foot[0]}" y2="${foot[1]}" style="stroke:${col}" stroke-width="1.8" stroke-dasharray="8 3 2 3"/>`;
       if (foot[0] < bx0 - 1 || foot[0] > bx1 + 1) body += `<line x1="${foot[0] < bx0 ? foot[0] : bx1}" y1="${foot[1]}" x2="${foot[0] < bx0 ? bx0 : foot[0]}" y2="${foot[1]}" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>`;
-      const dir = foot[0] >= bx0 - 1 && foot[0] + 10 <= bx1 ? 1 : -1; body += `<path d="M${foot[0] + 10 * dir} ${foot[1]} V${foot[1] - 10} H${foot[0]}" fill="none" style="stroke:var(--g)" stroke-width="1.5"/>`;
+      const dir = foot[0] >= bx0 - 1 && foot[0] + 10 <= bx1 ? 1 : -1; body += `<path d="M${foot[0] + 10 * dir} ${foot[1]} V${foot[1] - 10} H${foot[0]}" fill="none" style="stroke:${col}" stroke-width="1.5"/>`;
       body += hLab; }
+    crop = () => { let bx = [Infinity, Infinity, -Infinity, -Infinity]; const grow = b => { bx = [Math.min(bx[0], b[0]), Math.min(bx[1], b[1]), Math.max(bx[2], b[2]), Math.max(bx[3], b[3])]; };
+      S.forEach(p => grow([p[0], p[1], p[0], p[1]])); placed.forEach(grow); if (hgt) grow([X(hgt[0]) - 10, Y(hgt[1]), X(hgt[0]) + 10, Y(0)]);
+      let [x2, y2, x3, y3] = bx; x2 -= 12; x3 += 12; if (x3 - x2 < 300) { const m = (300 - x3 + x2) / 2; x2 -= m; x3 += m; }
+      return [x2, y2 - 12, x3 - x2, y3 - y2 + 24].map(v => v.toFixed(1)).join(' '); };
     // the triangles' box is cut to what is drawn, so there's no empty band above or below
     const ys_ = S.map(p => p[1]).concat(placed.flatMap(b => [b[1], b[3]])), top_ = Math.min(...ys_) - 6;
-    vb = tight ? `0 ${top_.toFixed(0)} 310 ${(Math.max(...ys_) + 6 - top_).toFixed(0)}` : '-50 0 410 210'; }
+    vb = tight ? `0 ${top_.toFixed(0)} 310 ${(Math.max(...ys_) + 6 - top_).toFixed(0)}` : crop(); }
   return `<svg class="shfig${tight ? ' tri' : ''}" viewBox="${vb}" role="img" aria-label="${esc(f.aria || '')}" font-size="${tight ? 17 : 15}" fill="currentColor">${body}</svg>`;
 }
 const shRA = (p, a, b, col) => { const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1, k = 10, P1 = [p[0] + u[0] / lu * k, p[1] + u[1] / lu * k], P2 = [P1[0] + v[0] / lv * k, P1[1] + v[1] / lv * k], P3 = [p[0] + v[0] / lv * k, p[1] + v[1] / lv * k];
   return `<path d="M${P1.map(n => n.toFixed(1)).join(' ')} L${P2.map(n => n.toFixed(1)).join(' ')} L${P3.map(n => n.toFixed(1)).join(' ')}" fill="none" ${col ? 'style="stroke:var(--g)" stroke-width="1.5"' : 'stroke="currentColor" stroke-width="1.2"'}/>`; };      // a right-angle mark at corner p, between the sides to a and to b
 function shIn(pt, S) { let c = false; for (let i = 0, j = S.length - 1; i < S.length; j = i++) { const [xi, yi] = S[i], [xj, yj] = S[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; }
-const shHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${shDraw(Q.shape)}<div class="fignote">Not drawn accurately</div></div>`;
+/* Figures for Perimeter and area, and Circles that shDraw has no shape for (24 Dec 2026): squared grids, any polygon, parts of
+   circles, shaded regions and a ruler. Q.shape = {k: 'pm', it: [items], stretch, nonote}. Items are in the figure's own units,
+   x to the right and y up: {t: 'grid', nx, ny}, {t: 'poly', p, lab (a text or null for each side), fill, tick}, {t: 'line', a, b,
+   s: 'dash'|'ht'|'hi'}, {t: 'arc', c, r, a0, a1, s} (degrees, anticlockwise), {t: 'circ', c, r, s}, {t: 'area', d, fill} (a region,
+   d a list of subpaths of ['L', point] and ['A', c, r, a0, a1]; holes are left clear), {t: 'ra', at, a, b}, {t: 'dot', c, hi},
+   {t: 'text', at, s, dx, dy, anc, col}. col is the group's colour; a figure with bw set is drawn in black and white. */
+function pmDraw(f) {
+  const R = Math.PI / 180, on = (c, r, a) => [c[0] + r * Math.cos(a * R), c[1] + r * Math.sin(a * R)], col = f.bw ? 'currentColor' : 'var(--g)';
+  const ext = [];
+  for (const o of f.it) {
+    if (o.t === 'grid') ext.push([0, 0], [o.nx, o.ny]);
+    if (o.p) ext.push(...o.p); if (o.t === 'line') ext.push(o.a, o.b); if (o.t === 'text' || o.t === 'dot') ext.push(o.at || o.c);
+    if (o.t === 'circ') ext.push([o.c[0] - o.r, o.c[1] - o.r], [o.c[0] + o.r, o.c[1] + o.r]);
+    if (o.t === 'arc') for (let a = o.a0; a <= o.a1; a += 5) ext.push(on(o.c, o.r, a));
+    if (o.t === 'area') o.d.forEach(s => s.forEach(c => { if (c[0] === 'L') ext.push(c[1]); else for (let a = 0; a <= 1; a += .05) ext.push(on(c[1], c[2], c[3] + (c[4] - c[3]) * a)); }));
+  }
+  const xs = ext.map(p => p[0]), ys = ext.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.max(...xs) - x0 || 1, H = Math.max(...ys) - y0 || 1;
+  const sx = (f.wide || 230) / W, sy = (f.tall || 160) / H, k = Math.min(sx, sy), kx = f.stretch ? Math.min(sx, k * 3) : k, ky = f.stretch ? Math.min(sy, k * 3) : k;
+  const X = x => (x - x0) * kx, Y = y => (y0 + H - y) * ky, P = p => [X(p[0]), Y(p[1])], n1 = v => v.toFixed(1), at = p => n1(p[0]) + ' ' + n1(p[1]);
+  let bx = [0, 0, W * kx, H * ky]; const grow = (a, b, c, d) => { bx = [Math.min(bx[0], a), Math.min(bx[1], b), Math.max(bx[2], c), Math.max(bx[3], d)]; };
+  const grid = f.it.find(o => o.t === 'grid'), placed = [], texts = [], wid = s => 8.4 * String(s).length;
+  const T = (x, y, s, a = 'middle', c) => { const w = wid(s), l = a === 'start' ? x : a === 'end' ? x - w : x - w / 2; placed.push([l - 3, y - 10, l + w + 3, y + 10]); grow(l - 3, y - 10, l + w + 3, y + 10);
+    texts.push(`<text x="${n1(x)}" y="${n1(y)}" text-anchor="${a}" dominant-baseline="middle"${grid ? ' stroke="var(--card)" stroke-width="5" paint-order="stroke"' : ''}${c ? ` style="fill:${col}" font-weight="600"` : ''}>${esc(String(s))}</text>`); };
+  const LINE = (a, b, s) => `<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" ${s === 'ht' ? `style="stroke:${col}" stroke-width="1.8" stroke-dasharray="8 3 2 3"` : s === 'hi' ? `style="stroke:${col}" stroke-width="5" stroke-linecap="round"` : s === 'dash' ? 'stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 4"' : s === 'thin' ? 'stroke="currentColor" stroke-width="1"' : 'stroke="currentColor" stroke-width="2" stroke-linecap="round"'}/>`;
+  const ARC = (c, r, a0, a1, move) => { if (Math.abs(a1 - a0) >= 360) return ARC(c, r, a0, a0 + 180, move) + ' ' + ARC(c, r, a0 + 180, a0 + 360, false); const p = P(on(c, r, a0)), q2 = P(on(c, r, a1)); return `${move ? 'M' : 'L'}${at(p)} A${n1(r * kx)} ${n1(r * ky)} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 0 : 1} ${at(q2)}`; };
+  let under = '', body = '';
+  const sides = [];
+  for (const o of f.it) {
+    if (o.t === 'grid') { let d = ''; for (let i = 0; i <= o.nx; i++) d += `M${n1(X(i))} ${n1(Y(0))}V${n1(Y(o.ny))}`; for (let j = 0; j <= o.ny; j++) d += `M${n1(X(0))} ${n1(Y(j))}H${n1(X(o.nx))}`; under += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1" opacity=".28"/>`; }
+    if (o.t === 'area') { const d = o.d.map(s => s.map((c, i) => c[0] === 'L' ? (i ? 'L' : 'M') + at(P(c[1])) : ARC(c[1], c[2], c[3], c[4], !i)).join(' ') + ' Z').join(' ');
+      body += `<path d="${d}" fill="currentColor" fill-opacity="${o.fill === false ? 0 : .16}" fill-rule="evenodd" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`; }
+    if (o.t === 'poly') { const S = o.p.map(P); body += `<polygon points="${S.map(p => p.map(n1).join(',')).join(' ')}" fill="${o.fill ? 'currentColor' : 'none'}" ${o.fill ? 'fill-opacity=".16"' : ''} stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>`;
+      if (o.tick) S.forEach((p, i) => { const q2 = S[(i + 1) % S.length], mx = (p[0] + q2[0]) / 2, my = (p[1] + q2[1]) / 2, d = Math.hypot(q2[0] - p[0], q2[1] - p[1]) || 1, nx = -(q2[1] - p[1]) / d * 5, ny = (q2[0] - p[0]) / d * 5; body += LINE([mx - nx, my - ny], [mx + nx, my + ny], 'thin'); });
+      if (o.lab) sides.push([S, o.lab]); }
+    if (o.t === 'line') body += LINE(P(o.a), P(o.b), o.s);
+    if (o.t === 'arc') body += `<path d="${ARC(o.c, o.r, o.a0, o.a1, true)}" fill="none" ${o.s === 'hi' ? `style="stroke:${col}" stroke-width="5" stroke-linecap="round"` : 'stroke="currentColor" stroke-width="2"'}/>`;
+    if (o.t === 'circ') body += `<circle cx="${n1(X(o.c[0]))}" cy="${n1(Y(o.c[1]))}" r="${n1(o.r * kx)}" fill="none" ${o.s === 'hi' ? `style="stroke:${col}" stroke-width="5"` : 'stroke="currentColor" stroke-width="2"'}/>`;
+    if (o.t === 'ra') body += shRA(P(o.at), P(o.a), P(o.b), o.col && !f.bw);
+    if (o.t === 'dot') body += `<circle cx="${n1(X(o.c[0]))}" cy="${n1(Y(o.c[1]))}" r="${o.hi ? 7 : 2.8}" ${o.hi ? `style="fill:${col}"` : 'fill="currentColor"'}/>`;
+  }
+  for (const o of f.it) if (o.t === 'text') { const p = P(o.at); T(p[0] + (o.dx || 0), p[1] + (o.dy || 0), o.s, o.anc, o.col); }
+  // side labels: outside the shape, moved further out until clear of the other labels
+  for (const [S, lab] of sides) S.forEach((p, i) => { if (lab[i] == null) return; const q2 = S[(i + 1) % S.length], mx = (p[0] + q2[0]) / 2, my = (p[1] + q2[1]) / 2; let nx = q2[1] - p[1], ny = p[0] - q2[0]; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
+    if (shIn([mx + nx * 4, my + ny * 4], S)) { nx = -nx; ny = -ny; }
+    const anc = Math.abs(nx) > .35 ? (nx > 0 ? 'start' : 'end') : 'middle', w = wid(lab[i]); let tx, ty, ok = false;
+    // next to the middle of the side; if another label is there, slide along the side before moving further out
+    for (let dist = 16; dist <= 56 && !ok; dist += 10) for (const t of [0, .25, -.25, .42, -.42]) { tx = mx + (q2[0] - p[0]) * t + nx * dist + (anc === 'start' ? -6 : anc === 'end' ? 6 : 0); ty = my + (q2[1] - p[1]) * t + ny * dist; const l = anc === 'start' ? tx : anc === 'end' ? tx - w : tx - w / 2; if (!placed.some(o => l - 4 < o[2] && o[0] < l + w + 4 && ty - 10 < o[3] && o[1] < ty + 10)) { ok = true; break; } }
+    if (grid && anc === 'start') tx = Math.max(tx, X(grid.nx) + 6);      // clear of the squares that stick out past the shape
+    if (grid && anc === 'middle' && ny < 0) ty = Math.min(ty, Y(grid.ny) - 11);
+    T(tx, ty, lab[i], anc); });
+  let [a, b, c, d] = bx; a -= 10; b -= 10; c += 10; d += 10;
+  if (c - a < 300) { const m = (300 - (c - a)) / 2; a -= m; c += m; }      // a narrow figure keeps the same size of lettering
+  return `<svg class="shfig" viewBox="${n1(a)} ${n1(b)} ${n1(c - a)} ${n1(d - b)}" role="img" aria-label="${esc(f.aria || '')}" font-size="15" fill="currentColor">${under}${body}${texts.join('')}</svg>`;
+}
+const shHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${Q.shape.k === 'pm' ? pmDraw(Q.shape) : shDraw(Q.shape)}${Q.shape.nonote ? '' : `<div class="fignote">${Q.shape.acc ? 'Drawn accurately, not full size' : 'Not drawn accurately'}</div>`}</div>`;
 // A preview level, so Mr Sawyer can try the drawings: a draft group, and not a level of its own yet (PA and CI come after his look).
 sk('SD1', 'GD', 'Shape drawings (preview)', 'A preview of the drawings for Perimeter and area, and Circles. Perimeter: add every side. Area of a rectangle: length × width. Triangle: half of base × height, where the height is square to the base. Parallelogram: base × height. Trapezium: half of (a + b) × height. Circle: area πr², circumference πd.', () => {
   const r = Math.random(), u = pick(['cm', 'm', 'mm']);
@@ -6422,10 +6482,705 @@ sk('PY8', 'GY', 'In solids, and as surds', 'For the diagonal through a cuboid, u
   chain: () => [[3, 4, 12], [6, 8, 24]].flatMap(([w, d, h]) => [q(`A rectangle is ${w} cm by ${d} cm. How long is its diagonal?`, Math.hypot(w, d), {suf: ' cm', show: [`${w}² + ${d}² = ${w * w + d * d}`]}),
     q(`Now a cuboid ${w} cm by ${d} cm by ${h} cm. How long is the diagonal through the inside?`, Math.sqrt(w * w + d * d + h * h), {suf: ' cm', show: [`${Math.hypot(w, d)}² + ${h}² = ${w * w + d * d + h * h}`]})])});
 
+/* ---- SEC-35 and SEC-28: Perimeter and area (PA1-PA13, with PA1a-PA1c), and Circles (CI1-CI8), built 24 Dec 2026 from the hub's
+   student-site/docs/practice/duet/pa-ci-outline.md, with Matt's changes of 24 Dec. Helpers start pm (area) and cr (circles). ---- */
+const pmU = () => pick(['cm', 'm', 'mm']);
+const pm1 = v => Math.round(v * 10) / 10;
+const pmNotes = (a, list) => { const o = {}; for (const [w, t] of list) if (w > 0 && !near(w, a)) o[nstr(w)] = t; return Object.keys(o).length ? {notes: o} : {}; };
+const pmFig = (it, o = {}) => ({k: 'pm', it, ...o});
+const pmPoly = (p, lab, o = {}) => ({t: 'poly', p, lab, ...o});
+const pmRA = (at, a, b, col) => ({t: 'ra', at, a, b, col});
+const pmArea = p => Math.abs(p.reduce((s, q2, i) => { const r = p[(i + 1) % p.length]; return s + q2[0] * r[1] - r[0] * q2[1]; }, 0)) / 2;
+const pmLen = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const pmRound = p => p.reduce((s, q2, i) => s + pmLen(q2, p[(i + 1) % p.length]), 0);
+const pmInside = (x, y, p) => shIn([x, y], p);
+// book questions are the screen ones, less those that need a tap (plots) or a list of choices to make sense (nb)
+const pmBook = gen => () => { let x, t = 0; do x = gen(); while (x.nb && ++t < 80); return x; };
+
+/* ----- drawing accurately (PA1, SEC-28) ----- */
+Object.assign(GX_CHK, {
+  pen: 'Sharp pencil, and every side ruled',
+  zero: 'Every length measured from the 0 mark, within 1 mm',
+  sq: 'Right angles square: set square, protractor or the squares on the page',
+  sides: 'Each side labelled with its length',
+  meas: 'My measurement is within 1 mm (or 1°) of the answer'});
+const pmRuler = (s, e) => { const it = [pmPoly([[-.35, 0], [10.35, 0], [10.35, 1.3], [-.35, 1.3]], null)];
+  for (let i = 0; i <= 100; i++) it.push({t: 'line', a: [i / 10, 1.3], b: [i / 10, i % 10 === 0 ? .8 : i % 5 === 0 ? .95 : 1.1], s: 'thin'});
+  for (let i = 0; i <= 10; i++) it.push({t: 'text', at: [i, .4], s: String(i)});
+  it.push({t: 'line', a: [s, 1.9], b: [e, 1.9], s: 'hi'}, {t: 'line', a: [s, 2.2], b: [s, 1.35], s: 'dash'}, {t: 'line', a: [e, 2.2], b: [e, 1.35], s: 'dash'});
+  return pmFig(it, {wide: 300, tall: 90, nonote: true, aria: `A ruler. The line starts at ${s} cm and ends at ${e} cm`}); };
+function pmRead() {
+  const fromZero = Math.random() < .25, s = fromZero ? 0 : Math.random() < .5 ? ri(1, 3) : ri(2, 30) / 10, len10 = ri(12, Math.round((10 - s) * 10)), e = nstr(pm1(s + len10 / 10)) * 1, L = len10 / 10, mm = Math.random() < .3;
+  const A = mm ? len10 : L;
+  return q(`How long is the line, in ${mm ? 'millimetres' : 'centimetres'}?`, A, {suf: mm ? ' mm' : ' cm', shape: pmRuler(nstr(s) * 1, e),
+    qw: `A line starts at the ${nstr(s)} cm mark on a ruler and ends at the ${nstr(e)} cm mark. How long is it, in ${mm ? 'mm' : 'cm'}?`,
+    show: [s ? `${nstr(e)} − ${nstr(s)} = ${nstr(L)} cm` : `It starts at 0, so read the end: ${nstr(e)} cm`, ...(mm ? [`1 cm = 10 mm, so ${nstr(L)} cm = ${len10} mm`] : [])],
+    ...pmNotes(A, s ? [[mm ? Math.round(e * 10) : e, `The line doesn't start at 0. Take away the ${nstr(s)} where it starts.`]] : [])});
+}
+function pmMmQ() {
+  const t = ri(11, 180), back = Math.random() < .5;
+  return back ? q(`A side measures ${t} mm. How many centimetres is that?`, t / 10, {suf: ' cm', show: [`10 mm = 1 cm, so ${t} ÷ 10 = ${nstr(t / 10)} cm`]})
+    : q(`A side measures ${nstr(t / 10)} cm. How many millimetres is that?`, t, {suf: ' mm', show: [`1 cm = 10 mm, so ${nstr(t / 10)} × 10 = ${t} mm`]});
+}
+// the missing corner of a rectangle or square, vertices on grid crossings; a third of the squares are tilted
+function pmCorner() {
+  let P, sq = false, tilt = Math.random() < .3;
+  if (tilt) { const a = ri(1, 5), b = ri(1, 4), k = Math.random() < .5 ? 1 : -1; sq = true;
+    P = [[0, 0], [a, b], [a - b, b + a], [-b, a]]; if (k < 0) P = P.map(([x, y]) => [-x, y]); }
+  else { const w = ri(2, 8), h = ri(2, 8); sq = w === h; P = [[0, 0], [w, 0], [w, h], [0, h]]; }
+  const mx = Math.min(...P.map(p => p[0])), my = Math.min(...P.map(p => p[1])), Mx = Math.max(...P.map(p => p[0])) - mx, My = Math.max(...P.map(p => p[1])) - my;
+  if (Mx > 10 || My > 10) return pmCorner();
+  const ox = ri(0, 10 - Mx) - mx, oy = ri(0, 10 - My) - my; P = P.map(([x, y]) => [x + ox, y + oy]);
+  const m = ri(0, 3), miss = P[m], three = [P[(m + 1) % 4], P[(m + 2) % 4], P[(m + 3) % 4]], what = sq ? 'square' : 'rectangle';
+  return q(`Three corners of a ${what} are plotted. Tap the fourth corner.`, miss.join(','), {kind: 'plot', nb: true,
+    fig: {...gxGrid(0, 10, 0, 10), pts: three.map(p => ({p})), lines: [{pts: three, join: true}]},
+    qw: `Three corners of a ${what} are at ${three.map(gxPt).join(', ')}. Where is the fourth?`,
+    show: [`The opposite side goes the same way and the same distance, so the fourth corner is ${gxPt(miss)}`]});
+}
+const pmD1 = () => ri(30, 120) / 10;      // a length from 3 cm to 12 cm, to the millimetre
+function pmDrawQ() {
+  const r = Math.random(), note = 'Then check the boxes against the model drawing.';
+  const make = (text, ans, shape, show) => q(`${text} ${note}`, ans, {self: true, draw: true, nb: true, chk: ['pen', 'zero', 'sq', 'sides', 'meas'], ashape: shape, show,
+    qw: text});
+  if (r < .3) { let w, h; do { w = pmD1(); h = pmD1(); } while (Math.max(w, h) / Math.min(w, h) > 2.2 || Math.abs(w - h) < .5);
+    const d = pm1(Math.hypot(w, h)), it = [pmPoly([[0, 0], [w, 0], [w, h], [0, h]], [`${nstr(w)} cm`, `${nstr(h)} cm`, null, null]), pmRA([0, 0], [w, 0], [0, h]), pmRA([w, 0], [0, 0], [w, h]), pmRA([w, h], [w, 0], [0, h]), pmRA([0, h], [0, 0], [w, h]), {t: 'line', a: [0, 0], b: [w, h], s: 'dash'}, {t: 'text', at: [w * .62, h * .62], s: `${d.toFixed(1)} cm`, dx: -5, dy: -9, anc: 'end'}];
+    return make(`In your book, draw a rectangle ${nstr(w)} cm by ${nstr(h)} cm. Then measure a diagonal.`, `Diagonal: ${d.toFixed(1)} cm`, pmFig(it, {acc: true, aria: 'The model rectangle'})); }
+  if (r < .5) { const s = ri(30, 90) / 10, d = pm1(s * Math.SQRT2), it = [pmPoly([[0, 0], [s, 0], [s, s], [0, s]], [`${nstr(s)} cm`, `${nstr(s)} cm`, null, null]), pmRA([0, 0], [s, 0], [0, s]), pmRA([s, 0], [0, 0], [s, s]), pmRA([s, s], [s, 0], [0, s]), pmRA([0, s], [0, 0], [s, s]), {t: 'line', a: [0, 0], b: [s, s], s: 'dash'}, {t: 'text', at: [s * .62, s * .62], s: `${d.toFixed(1)} cm`, dx: -5, dy: -9, anc: 'end'}];
+    return make(`In your book, draw a square with sides of ${nstr(s)} cm. Then measure a diagonal.`, `Diagonal: ${d.toFixed(1)} cm`, pmFig(it, {acc: true, aria: 'The model square'})); }
+  let a, b; do { a = pmD1(); b = pmD1(); } while (Math.max(a, b) / Math.min(a, b) > 2.2);
+  const c = pm1(Math.hypot(a, b)), ang = Math.round(Math.atan2(b, a) * 180 / Math.PI), angle = r > .75;
+  const it = [pmPoly([[0, 0], [a, 0], [0, b]], [`${nstr(a)} cm`, angle ? null : `${c.toFixed(1)} cm`, `${nstr(b)} cm`]), pmRA([0, 0], [a, 0], [0, b])];
+  if (angle) it.push({t: 'arc', c: [a, 0], r: a * .22, a0: 180 - Math.atan2(b, a) * 180 / Math.PI, a1: 180}, {t: 'text', at: [a * .68, 0], s: `${ang}°`, dy: -12, anc: 'end'});
+  const text = `In your book, draw a right-angled triangle. The two sides at the right angle are ${nstr(a)} cm across and ${nstr(b)} cm up. Then measure ${angle ? `the angle at the end of the ${nstr(a)} cm side, with a protractor` : 'the third side'}.`;
+  return make(text, angle ? `Angle: ${ang}°` : `Third side: ${c.toFixed(1)} cm`, pmFig(it, {acc: true, aria: 'The model triangle'}));
+}
+sk('PA1', 'GP', 'Draw it accurately', 'Sharp pencil and a ruler. Start at the 0 mark, not at the end of the ruler. For a right angle use a set square, a protractor or the squares on your page. 1 cm = 10 mm, so 7 cm and 4 small steps is 7.4 cm.', () => {
+  const r = Math.random(); return r < .5 ? pmRead() : r < .65 ? pmMmQ() : pmCorner();
+}, {pl: false, tn: 4, bn: 4, book: pmDrawQ});
+
+/* ----- area on a grid (PA1a-PA1c) ----- */
+// rectilinear shapes of whole squares: rectangles, L-shapes, staircases, T-shapes and U-shapes, turned any way round
+function pmSquares(maxW = 8, maxH = 5) {
+  for (let t = 0; t < 100; t++) {
+    const kind = pick(['rect', 'L', 'L', 'stairs', 'T', 'U']); let p;
+    if (kind === 'rect') { const w = ri(2, maxW), h = ri(2, maxH); p = [[0, 0], [w, 0], [w, h], [0, h]]; }
+    if (kind === 'L') { const w = ri(3, maxW), h = ri(3, maxH), a = ri(1, w - 1), b = ri(1, h - 1); p = [[0, 0], [w, 0], [w, b], [a, b], [a, h], [0, h]]; }
+    if (kind === 'stairs') { const n = ri(3, 4), c = ri(1, 2), hs = Array.from({length: n}, (_, i) => i + 1); p = [[0, 0], [n * c, 0]]; for (let i = n - 1; i >= 0; i--) p.push([(i + 1) * c, hs[i]], [i * c, hs[i]]); }
+    if (kind === 'T') { const w = ri(3, maxW), s = ri(1, w - 2), x = ri(1, w - s - 1), h = ri(1, 3), top = ri(1, 2); p = [[x, 0], [x + s, 0], [x + s, h], [w, h], [w, h + top], [0, h + top], [0, h], [x, h]]; }
+    if (kind === 'U') { const w = ri(3, Math.min(6, maxW)), h = ri(2, maxH), x = 1, g = ri(1, w - 2), d = ri(1, h - 1); p = [[0, 0], [w, 0], [w, h], [x + g, h], [x + g, h - d], [x, h - d], [x, h], [0, h]]; }
+    const turn = ri(0, 3); for (let i = 0; i < turn; i++) p = p.map(([x, y]) => [-y, x]);
+    if (Math.random() < .5) p = p.map(([x, y]) => [-x, y]);
+    const mx = Math.min(...p.map(v => v[0])), my = Math.min(...p.map(v => v[1])); p = p.map(([x, y]) => [x - mx, y - my]);
+    const W = Math.max(...p.map(v => v[0])), H = Math.max(...p.map(v => v[1])), A = pmArea(p);
+    if (W <= maxW && H <= maxH && A >= 4 && A <= 40) return {p, W, H, A, P: pmRound(p)};
+  }
+  return {p: [[0, 0], [3, 0], [3, 2], [0, 2]], W: 3, H: 2, A: 6, P: 10};
+}
+// squares that touch the edge: what a student counts if they go round the outside
+function pmEdgeSquares(s) { let n = 0; for (let x = 0; x < s.W; x++) for (let y = 0; y < s.H; y++) if (pmInside(x + .5, y + .5, s.p) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !pmInside(x + .5 + dx, y + .5 + dy, s.p))) n++; return n; }
+// shapes side by side on one grid, two to a row, each with its letter underneath
+function pmGridRow(shapes, names) {
+  const per = 2, cw = Math.max(...shapes.map(s => s.W)) + 1, ch = Math.max(...shapes.map(s => s.H)) + 2, rows = Math.ceil(shapes.length / per), it = [];
+  const nx = cw * Math.min(per, shapes.length) + 1, ny = ch * rows; it.push({t: 'grid', nx, ny});
+  shapes.forEach((s, i) => { const ox = 1 + (i % per) * cw, oy = ny - (Math.floor(i / per) + 1) * ch + 1 + 0; it.push(pmPoly(s.p.map(([x, y]) => [x + ox, y + oy]), null, {fill: true})); it.push({t: 'text', at: [ox + s.W / 2, oy - .5], s: names[i]}); });
+  return pmFig(it, {wide: 270, tall: rows > 1 ? 250 : 150, nonote: true, aria: `Shapes ${names.join(', ')} on a squared grid`});
+}
+const pmOne = s => pmFig([{t: 'grid', nx: s.W + 2, ny: s.H + 2}, pmPoly(s.p.map(([x, y]) => [x + 1, y + 1]), null, {fill: true})], {wide: Math.min(270, (s.W + 2) * 34), tall: 210, nonote: true, aria: 'A shape on a squared grid'});
+const pmWords = s => `corners at ${s.p.map(([x, y]) => `(${x}, ${y})`).join(', ')}`;
+function pmCount() {
+  const s = pmSquares(), e = pmEdgeSquares(s);
+  return q('Each square is 1 cm². What is the area of the shape?', s.A, {suf: ' cm²', shape: pmOne(s), qw: `A shape on a centimetre grid, ${pmWords(s)}. What is its area?`,
+    show: [`Count every square inside, a row at a time: ${s.A}`], ...pmNotes(s.A, [[e, 'That counts only the squares round the edge. Count every square inside.'], [s.P, 'That is the distance round the edge (the perimeter). Area is the squares inside.']])});
+}
+function pmBigger() {
+  let a, b; const same = Math.random() < .2; let t = 0;
+  do { a = pmSquares(6, 5); b = pmSquares(6, 5); } while ((same ? a.A !== b.A || pmWords(a) === pmWords(b) : a.A === b.A || Math.abs(a.A - b.A) > 6) && ++t < 400);
+  const A = a.A > b.A ? 'Shape A' : b.A > a.A ? 'Shape B' : 'They are the same';
+  return q('Which shape has the bigger area?', A, {kind: 'choice', alone: true, opts: ['Shape A', 'Shape B', 'They are the same'], shape: pmGridRow([a, b], ['A', 'B']),
+    qw: `Shape A (${pmWords(a)}) and shape B (${pmWords(b)}). Which has the bigger area?`, show: [`A covers ${a.A} squares and B covers ${b.A} squares`]});
+}
+function pmSameArea() {
+  for (let t = 0; t < 300; t++) {
+    const a = pmSquares(5, 4), others = [];
+    let right = null; for (let i = 0; i < 200 && !right; i++) { const x = pmSquares(5, 4); if (x.A === a.A && pmWords(x) !== pmWords(a)) right = x; }
+    if (!right) continue;
+    for (let i = 0; i < 200 && others.length < 2; i++) { const x = pmSquares(5, 4); if (x.A !== a.A && Math.abs(x.A - a.A) <= 4 && !others.some(o => o.A === x.A)) others.push(x); }
+    if (others.length < 2) continue;
+    const three = shuf([right, ...others]), names = ['B', 'C', 'D'], ans = names[three.indexOf(right)];
+    return q('Which shape has the same area as shape A?', `Shape ${ans}`, {kind: 'choice', alone: true, opts: names.map(n => `Shape ${n}`), shape: pmGridRow([a, ...three], ['A', ...names]),
+      qw: `Shape A has ${a.A} squares. B has ${three[0].A}, C has ${three[1].A} and D has ${three[2].A}. Which matches A?`, show: [`A covers ${a.A} squares, and so does ${ans}`, 'Shapes can look different and still have the same area']});
+  }
+  return pmCount();
+}
+sk('PA1a', 'GP', 'Area by counting squares', 'Area is how much flat space a shape covers. Count the squares inside it, a row at a time. Each square 1 cm by 1 cm is 1 cm², a square centimetre. Count inside, not round the edge.', () => {
+  const r = Math.random(); return r < .6 ? pmCount() : r < .8 ? pmBigger() : pmSameArea();
+}, {pl: false, chain: () => [[[0, 0], [3, 0], [3, 2], [0, 2]], [[0, 0], [6, 0], [6, 2], [0, 2]], [[0, 0], [6, 0], [6, 4], [0, 4]], [[0, 0], [6, 0], [6, 2], [3, 2], [3, 4], [0, 4]]].map(p => { const s = {p, W: Math.max(...p.map(v => v[0])), H: Math.max(...p.map(v => v[1])), A: pmArea(p)}; return q('Each square is 1 cm². What is the area of the shape?', s.A, {suf: ' cm²', shape: pmOne(s), qw: `A shape on a centimetre grid, ${pmWords(s)}. What is its area?`}); })});
+
+// shapes with half squares: every slope is a diagonal of a square, so part squares are exact halves
+function pmHalfShape() {
+  for (let t = 0; t < 100; t++) {
+    const kind = pick(['tri', 'trap', 'house', 'slant', 'para', 'diamond', 'cut']); let p;
+    if (kind === 'tri') { const n = ri(2, 7); p = [[0, 0], [n, 0], [0, n]]; }
+    if (kind === 'trap') { const h = ri(1, 4), b = ri(2 * h + 1, 9); p = [[0, 0], [b, 0], [b - h, h], [h, h]]; }
+    if (kind === 'house') { const m = ri(1, 4), k = ri(1, 4); p = [[0, 0], [2 * m, 0], [2 * m, k], [m, k + m], [0, k]]; }
+    if (kind === 'slant') { const h = ri(2, 5), b = ri(h + 1, 9); p = [[0, 0], [b, 0], [b - h, h], [0, h]]; }
+    if (kind === 'para') { const h = ri(1, 4), b = ri(2, 6); p = [[0, 0], [b, 0], [b + h, h], [h, h]]; }
+    if (kind === 'diamond') { const m = ri(1, 3), n = ri(0, 3); p = [[m, 0], [m + n, 0], [2 * m + n, m], [m + n, 2 * m], [m, 2 * m], [0, m]]; if (!n) p = [[m, 0], [2 * m, m], [m, 2 * m], [0, m]]; }
+    if (kind === 'cut') { const w = ri(3, 8), h = ri(3, 6), c = ri(1, Math.min(w, h) - 1); p = [[0, 0], [w, 0], [w, h - c], [w - c, h], [0, h]]; }
+    const turn = ri(0, 3); for (let i = 0; i < turn; i++) p = p.map(([x, y]) => [-y, x]);
+    if (Math.random() < .5) p = p.map(([x, y]) => [-x, y]);
+    const mx = Math.min(...p.map(v => v[0])), my = Math.min(...p.map(v => v[1])); p = p.map(([x, y]) => [x - mx, y - my]);
+    const W = Math.max(...p.map(v => v[0])), H = Math.max(...p.map(v => v[1])), A = pmArea(p);
+    const halves = p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + (a[0] !== b[0] && a[1] !== b[1] ? Math.abs(b[0] - a[0]) : 0); }, 0);
+    if (W <= 10 && H <= 8 && A >= 2 && A <= 40 && halves) return {p, W, H, A, halves, whole: A - halves / 2};
+  }
+}
+function pmHalves() {
+  const s = pmHalfShape();
+  return q('Each square is 1 cm². What is the area of the shape?', s.A, {suf: ' cm²', shape: pmOne(s), qw: `A shape on a centimetre grid, ${pmWords(s)}. What is its area?`,
+    show: [`Whole squares: ${nstr(s.whole)}. Half squares: ${s.halves}`, `Two halves make one: ${s.halves} halves = ${nstr(s.halves / 2)}`, `${nstr(s.whole)} + ${nstr(s.halves / 2)} = ${nstr(s.A)} cm²`],
+    ...pmNotes(s.A, [[s.whole + s.halves, 'That counts each half square as a whole one. Two halves make one square.'], [s.whole, 'Those are the whole squares. Add the half squares too, two to a square.']])});
+}
+function pmRows() {
+  const rows = ri(2, 8), cols = ri(2, 10), A = rows * cols, per = 2 * (rows + cols), r = Math.random();
+  const fig = () => pmFig([{t: 'grid', nx: cols + 2, ny: rows + 2}, pmPoly([[1, 1], [cols + 1, 1], [cols + 1, rows + 1], [1, rows + 1]], null, {fill: true})], {wide: Math.min(270, (cols + 2) * 30), tall: 200, nonote: true, aria: `A rectangle with ${rows} rows of ${cols} squares`});
+  if (r < .55) return q('Each square is 1 cm². What is the area of the rectangle?', A, {suf: ' cm²', shape: fig(), qw: `A rectangle drawn on a centimetre grid has ${rows} rows with ${cols} squares in each. What is its area?`,
+    show: [`${rows} rows of ${cols} squares`, `${rows} × ${cols} = ${A} cm²`], ...pmNotes(A, [[per, 'That is the perimeter, round the edge. Area is rows × the squares in each row.'], [rows + cols, 'Multiply the rows by the squares in each row, don\'t add.']])});
+  if (r < .8) { const which = Math.random() < .5; return q(`A rectangle of ${A} squares has ${which ? rows + ' equal rows' : cols + ' squares in each row'}. How many ${which ? 'squares are in each row' : 'rows are there'}?`, which ? cols : rows,
+    {show: [which ? `${A} ÷ ${rows} = ${cols}` : `${A} ÷ ${cols} = ${rows}`]}); }
+  return q(`A rectangle is covered by ${rows} rows of squares, with ${cols} squares in each row. Each square is 1 cm². What is its area?`, A, {suf: ' cm²',
+    show: [`${rows} × ${cols} = ${A} cm²`], ...pmNotes(A, [[rows + cols, 'Multiply the rows by the squares in each row, don\'t add.']])});
+}
+sk('PA1b', 'GP', 'Half squares and rows', 'Count the whole squares, then put the half squares together in pairs. In a rectangle, the squares are in rows: 4 rows of 6 squares is 4 × 6 = 24 squares.', () => (Math.random() < .5 ? pmHalves() : pmRows()), {pl: false});
+
+// rectangles whose sides stop part of the way across a square
+const pmFr = v => { const w = Math.floor(v), f = {.25: '¼', .5: '½', .75: '¾'}[nstr(v - w).replace(/^0/, '') * 1]; return f ? (w || '') + f : nstr(v); };
+function pmPart() {
+  const r = Math.random(); let w, h;
+  if (r < .5) { w = ri(1, 7) + .5; h = ri(2, 6); }
+  else if (r < .65) { w = ri(1, 5) + pick([.25, .75]); h = pick([2, 4, 4, 6]); }
+  else if (r < .75) { w = ri(1, 5) + .5; h = ri(1, 4) + .5; }
+  else if (r < .85) { w = .5; h = ri(2, 6); }
+  else if (r < .93) { w = ri(1, 6) + ri(1, 9) / 10; h = ri(2, 5); }
+  else { w = ri(2, 5) + .5; h = pick([1.6, 2.4, 3.2, 4.8]); }
+  if (Math.random() < .5) [w, h] = [h, w];
+  const half = x => near(x * 4, Math.round(x * 4)) && !Number.isInteger(x), frac = (half(w) || Number.isInteger(w)) && (half(h) || Number.isInteger(h)) && Math.random() < .5;
+  return {w, h, W: frac ? pmFr(w) : nstr(w), H: frac ? pmFr(h) : nstr(h)};
+}
+const pmPartFig = (w, h, W, H) => { const nx = Math.ceil(w), ny = Math.ceil(h); return pmFig([{t: 'grid', nx, ny}, pmPoly([[0, 0], [w, 0], [w, h], [0, h]], [`${W} cm`, `${H} cm`, null, null], {fill: true})], {wide: Math.min(230, nx * 40), tall: 170, nonote: true, aria: `A rectangle ${W} cm by ${H} cm on a centimetre grid`}); };
+// how to multiply when one side has a part: the whole squares, then the strip
+const pmSplit = (w, h) => { const [x, y] = Number.isInteger(w) ? [h, w] : [w, h], a = Math.floor(x), f = nstr(x - a) * 1; return Number.isInteger(y) && a ? [`${a} × ${y} = ${a * y}, and ${nstr(f)} × ${y} = ${nstr(f * y)}`, `${a * y} + ${nstr(f * y)} = ${nstr(w * h)} cm²`] : [`${nstr(w)} × ${nstr(h)} = ${nstr(w * h)} cm²`]; };
+function pmWrongTimes(w, h) { const a = Math.floor(w), b = Math.floor(h); return nstr(a * b + (w - a) + (h - b)) * 1; }
+function pmPartQ(kind) {
+  const {w, h, W, H} = pmPart(), A = nstr(w * h) * 1, P = nstr(2 * (w + h)) * 1, sq = w === h;
+  const base = {shape: pmPartFig(w, h, W, H)}, name = sq ? 'square' : 'rectangle';
+  if (kind === 'area') return q(`Work out the area of the ${name}.`, A, {suf: ' cm²', ...base, qw: `A ${name} ${W} cm by ${H} cm. Work out its area.`, show: pmSplit(w, h),
+    ...pmNotes(A, [[pmWrongTimes(w, h), 'The part squares need multiplying too: 5.5 × 4 is five and a half lots of 4.'], [Math.floor(w) * Math.floor(h), 'Don\'t drop the part squares: use the whole side, part and all.'], [P, 'That is the perimeter. Area is length × width.']])});
+  if (kind === 'per') return q(`Work out the perimeter of the ${name}.`, P, {suf: ' cm', ...base, qw: `A ${name} ${W} cm by ${H} cm. Work out its perimeter.`, show: [`${nstr(w)} + ${nstr(h)} + ${nstr(w)} + ${nstr(h)} = ${nstr(P)} cm`],
+    ...pmNotes(P, [[nstr(w + h) * 1, 'That is only two sides. Go all the way round: four sides.'], [A, 'That is the area. The perimeter is the distance round the edge.']])});
+  const bad = [pmWrongTimes(w, h), Math.floor(w) * Math.floor(h), Math.ceil(w) * Math.ceil(h), nstr(w * h + .5) * 1].filter((v, i, l) => !near(v, A) && v > 0 && l.indexOf(v) === i).slice(0, 2);
+  const say = v => `${nstr(w)} × ${nstr(h)} = ${nstr(v)}`;
+  return q(`Which is right for this ${name}?`, say(A), {kind: 'choice', alone: false, nb: true, opts: shuf([A, ...bad]).map(say), ...base, qw: `A ${name} ${W} cm by ${H} cm. Is its area ${(o => o.slice(0, -1).join(', ') + ' or ' + o.slice(-1))(shuf([A, ...bad]).map(v => nstr(v) + ' cm²'))}?`, show: pmSplit(w, h)});
+}
+sk('PA1c', 'GP', 'Sides that don\'t fit the grid', 'Area of a rectangle is still length × width when a side ends part of the way across a square. 5.5 × 4: five columns of 4 is 20, and half a column is 2, so 22 cm². The perimeter goes all the way round: 5.5 + 4 + 5.5 + 4 = 19 cm.', () => {
+  const r = Math.random(); return pmPartQ(r < .45 ? 'area' : r < .7 ? 'per' : 'which');
+}, {pl: false, book: () => pmPartQ(Math.random() < .65 ? 'area' : 'per'), chain: () => [[5, 4], [.5, 4], [5.5, 4], [5.5, 2]].map(([w, h]) => q(`Work out the area of the rectangle.`, w * h, {suf: ' cm²', shape: pmPartFig(w, h, nstr(w), nstr(h)), qw: `A rectangle ${w} cm by ${h} cm. Work out its area.`}))});
+
+/* ----- perimeter (PA2-PA4) ----- */
+// a believable polygon: sides and angles from real coordinates, labels rounded; no angle near 90° (nothing claims to be square)
+function pmAny(n) {
+  for (let t = 0; t < 300; t++) {
+    const off = Math.random() * 7, P = Array.from({length: n}, (_, i) => { const a = off + (i + (Math.random() - .5) * .6) * 2 * Math.PI / n, r = .7 + Math.random() * .5; return [r * Math.cos(a), r * Math.sin(a)]; });
+    const s = ri(6, 14) / Math.max(...P.map((p, i) => pmLen(p, P[(i + 1) % n]))), a0 = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]);
+    const Q = P.map(([x, y]) => [(x * Math.cos(-a0) - y * Math.sin(-a0)) * s, (x * Math.sin(-a0) + y * Math.cos(-a0)) * s]), lens = Q.map((p, i) => pmLen(p, Q[(i + 1) % n]));
+    const ok = Q.every((p, i) => { const a = Q[(i + n - 1) % n], b = Q[(i + 1) % n], u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], g = Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI, turn = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]); return g >= 35 && g <= 155 && (g < 82 || g > 98) && turn > 0; });
+    if (ok && lens.every(l => l >= 3)) return {p: Q, lens};
+  }
+  return pmAny(3);
+}
+const PM_SHAPE = {3: 'triangle', 4: 'quadrilateral', 5: 'pentagon'};
+function pmSides(vals) { return vals.join(' + '); }
+// an L-shape: W and H outside, a and b the part that stays at the bottom left; turned over at random. Sides 0 bottom, 1 right,
+// 2 inner flat, 3 inner upright, 4 top, 5 left. lab holds a text or null for each.
+function pmLNums(max = 14) { const a = ri(2, max - 6), b = ri(2, max - 7), W = a + ri(2, 6), H = b + ri(2, 6); return {W, H, a, b, s: [W, b, W - a, H - b, a, H]}; }
+function pmL(L, lab, fx = Math.random() < .5, fy = Math.random() < .5, o = {}) {
+  const {W, H} = L, m = ([x, y]) => [fx ? W - x : x, fy ? H - y : y];
+  // not to scale: the step is drawn at least 0.3 of the way in, so every short side has room for its own label
+  const a = Math.min(.68 * W, Math.max(.32 * W, L.a)), b = Math.min(.66 * H, Math.max(.34 * H, L.b)), P = [[0, 0], [W, 0], [W, b], [a, b], [a, H], [0, H]].map(m);
+  const it = [pmPoly(P, lab)]; [0, 1, 2, 3, 4, 5].forEach(i => it.push(pmRA(P[i], P[(i + 1) % 6], P[(i + 5) % 6])));
+  return pmFig(it, {stretch: true, aria: 'An L-shape', ...o});
+}
+const pmLwords = (L, lab) => `An L-shape with sides, in order: ${lab.map((v, i) => v == null ? '?' : v).join(', ')}.`;
+function pmPerAdd() {
+  const u = pick(['cm', 'm']), n = pick([3, 3, 4, 5, 6]);
+  if (n === 6) { const L = pmLNums(), lab = L.s.map(v => `${v} ${u}`), P = 2 * (L.W + L.H);
+    return q('Work out the perimeter of the shape.', P, {suf: ' ' + u, shape: pmL(L, lab), qw: `${pmLwords(L, lab)} Work out the perimeter.`, show: [`${pmSides(L.s)} = ${P} ${u}`], ...pmNotes(P, L.s.map(v => [P - v, 'A side is missing from your total. Count the sides: there are 6.']))}); }
+  const s = pmAny(n), v = s.lens.map(Math.round), P = v.reduce((x, y) => x + y), lab = v.map(x => `${x} ${u}`);
+  return q(`Work out the perimeter of the ${PM_SHAPE[n]}.`, P, {suf: ' ' + u, shape: pmFig([pmPoly(s.p, lab)], {aria: `A ${PM_SHAPE[n]}`}), qw: `A ${PM_SHAPE[n]} with sides ${lab.join(', ')}. Work out the perimeter.`,
+    show: [`${pmSides(v)} = ${P} ${u}`], ...pmNotes(P, v.map(x => [P - x, `A side is missing from your total. There are ${n} sides.`]))});
+}
+function pmPerUnits() {
+  const n = pick([3, 4]), mm = Math.random() < .25;
+  for (let t = 0; t < 100; t++) {
+    const s = pmAny(n), inMm = s.lens.map(() => Math.random() < .5); if (inMm.every(x => x) || !inMm.some(x => x)) continue;
+    const vals = s.lens.map((l, i) => inMm[i] ? Math.max(15, Math.round(l * 2) * 5) : Math.max(2, Math.round(l))), tenths = vals.map((v, i) => inMm[i] ? v : v * 10), total = tenths.reduce((x, y) => x + y);
+    const lab = vals.map((v, i) => `${v} ${inMm[i] ? 'mm' : 'cm'}`), A = mm ? total : total / 10, raw = vals.reduce((x, y) => x + y);
+    return q(`Work out the perimeter of the ${PM_SHAPE[n]}, in ${mm ? 'mm' : 'cm'}.`, A, {suf: mm ? ' mm' : ' cm', shape: pmFig([pmPoly(s.p, lab)], {aria: `A ${PM_SHAPE[n]}`}), qw: `A ${PM_SHAPE[n]} with sides ${lab.join(', ')}. Work out the perimeter in ${mm ? 'mm' : 'cm'}.`,
+      show: [`All in ${mm ? 'mm' : 'cm'}: ${tenths.map(v => nstr(mm ? v : v / 10)).join(' + ')} = ${nstr(A)} ${mm ? 'mm' : 'cm'}`], ...pmNotes(A, [[raw, 'The sides are in different units. Change them all to the same unit before adding.']])});
+  }
+  return pmPerAdd();
+}
+const PM_REG = {3: 'equilateral triangle', 4: 'square', 5: 'regular pentagon', 6: 'regular hexagon', 7: 'regular heptagon', 8: 'regular octagon', 9: 'regular nonagon', 10: 'regular decagon'};
+const pmA = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+function pmLonger() {
+  const u = pick(['cm', 'm']), one = () => { if (Math.random() < .5) { const n = pick([3, 4, 5, 6, 8]), s = ri(3, 12); return {P: n * s, t: `${pmA(PM_REG[n])} with sides of ${s} ${u}`}; } const w = ri(3, 14), h = ri(2, 10); return {P: 2 * (w + h), t: `a rectangle ${w} ${u} by ${h} ${u}`}; };
+  let a = one(), b = one(); const same = Math.random() < .2; for (let t = 0; t < 300 && (same ? a.P !== b.P || a.t === b.t : a.P === b.P || Math.abs(a.P - b.P) > 12); t++) { a = one(); b = one(); }
+  const A = a.P > b.P ? 'A' : b.P > a.P ? 'B' : 'They are the same';
+  return q(`A is ${a.t}. B is ${b.t}. Which has the longer perimeter?`, A, {kind: 'choice', alone: true, opts: ['A', 'B', 'They are the same'], show: [`A: ${a.P} ${u}`, `B: ${b.P} ${u}`]});
+}
+function pmPerWords() {
+  const u = pick(['cm', 'm', 'mm']), n = pick([3, 4, 5]); let v;
+  do v = Array.from({length: n}, () => ri(3, 15)); while (2 * Math.max(...v) >= v.reduce((x, y) => x + y));
+  const P = v.reduce((x, y) => x + y);
+  return q(`A ${PM_SHAPE[n]} has sides of ${v.slice(0, -1).join(' ' + u + ', ')} ${u} and ${v[n - 1]} ${u}. What is its perimeter?`, P, {suf: ' ' + u, show: [`${pmSides(v)} = ${P} ${u}`]});
+}
+sk('PA2', 'GP', 'Perimeter: add every side', 'Perimeter is the distance all the way round the outside. Add every side, all in the same unit: 3 cm + 20 mm is 3 cm + 2 cm = 5 cm.', () => {
+  const r = Math.random(); return r < .5 ? pmPerAdd() : r < .7 ? pmPerUnits() : r < .85 ? pmLonger() : pmPerWords();
+}, {pl: false});
+
+const pmRect = (w, h, l0, l1) => ({k: 'rect', w, h, lab: {s0: l0, s1: l1}, aria: 'A rectangle'});
+const pmReg = (n, label) => { const p = Array.from({length: n}, (_, i) => { const a = -Math.PI / 2 - Math.PI / n + i * 2 * Math.PI / n; return [Math.cos(a), Math.sin(a)]; }); return pmFig([pmPoly(p, p.map((_, i) => i === 0 ? label : null), {tick: true})], {wide: 190, tall: 150, aria: `A ${PM_REG[n]}`}); };
+function pmRectPer() {
+  const u = pmU(), w = ri(3, 20), h = ri(2, Math.min(15, w - 1)), P = 2 * (w + h), drawn = Math.random() < .6;
+  const base = drawn ? {shape: pmRect(w, h, `${w} ${u}`, `${h} ${u}`), qw: `A rectangle ${w} ${u} by ${h} ${u}. Work out the perimeter.`} : {};
+  return q(drawn ? 'Work out the perimeter of the rectangle.' : `A rectangle is ${w} ${u} long and ${h} ${u} wide. What is its perimeter?`, P, {suf: ' ' + u, ...base, show: [`${w} + ${h} = ${w + h}`, `2 × ${w + h} = ${P} ${u}`], ...pmNotes(P, [[w + h, 'That is only two of the four sides.'], [w * h, 'That is the area. The perimeter is the distance round the edge.']])});
+}
+function pmRegPer() {
+  const u = pmU(), n = ri(3, 10), s = ri(2, 15), P = n * s;
+  return q(`Work out the perimeter of the ${PM_REG[n]}.`, P, {suf: ' ' + u, shape: pmReg(n, `${s} ${u}`), qw: `${pmA(PM_REG[n])[0].toUpperCase()}${pmA(PM_REG[n]).slice(1)} has sides of ${s} ${u}. What is its perimeter?`, show: [`${n} equal sides: ${n} × ${s} = ${P} ${u}`], ...pmNotes(P, [[s * s, 'Multiply one side by the number of sides.']])});
+}
+function pmBackPer() {
+  const u = pmU();
+  if (Math.random() < .5) { const w = ri(3, 20), h = ri(2, 15), P = 2 * (w + h), drawn = Math.random() < .5 && w > h;
+    return q(drawn ? `The perimeter of the rectangle is ${P} ${u}. Find the missing side.` : `A rectangle has perimeter ${P} ${u}. One side is ${w} ${u}. How long is the side next to it?`, h, {suf: ' ' + u, ...(drawn ? {shape: pmRect(w, h, `${w} ${u}`, '?'), qw: `A rectangle has perimeter ${P} ${u} and one side ${w} ${u}. How long is the side next to it?`} : {}),
+      show: [`Half the perimeter is one long and one short side: ${P} ÷ 2 = ${w + h}`, `${w + h} − ${w} = ${h} ${u}`], ...pmNotes(h, [[P - w, 'The perimeter has two of each side. Halve it first.'], [P - 2 * w, 'That is both of the other sides together. Halve it.']])}); }
+  const n = pick([3, 4, 4, 5, 6, 8, 10]), s = ri(2, 15), P = n * s;
+  return q(`${pmA(PM_REG[n])[0].toUpperCase()}${pmA(PM_REG[n]).slice(1)} has a perimeter of ${P} ${u}. How long is one side?`, s, {suf: ' ' + u, show: [`${n} equal sides: ${P} ÷ ${n} = ${s} ${u}`], ...pmNotes(s, n === 2 ? [] : [[P / 2, `Divide by the number of sides: ${n}.`], ...(n !== 4 ? [[P / 4, `This shape has ${n} sides, so divide by ${n}.`]] : [])])});
+}
+sk('PA3', 'GP', 'Rectangles and regular shapes', 'Rectangle: perimeter = 2 × (length + width). Regular shape: all sides are equal, so perimeter = number of sides × one side. To work back, undo it: a square with perimeter 36 cm has sides of 36 ÷ 4 = 9 cm.', () => {
+  const r = Math.random(); return r < .35 ? pmRectPer() : r < .6 ? pmRegPer() : pmBackPer();
+}, {pl: false});
+
+function pmMissSide() {
+  const u = pick(['cm', 'm']), L = pmLNums(), m = pick([0, 2, 3, 4, 5, 2, 3]), lab = L.s.map((v, i) => i === m ? '?' : `${v} ${u}`), v = L.s[m];
+  const how = {0: `${L.s[4]} + ${L.s[2]} = ${v}`, 2: `${L.W} − ${L.a} = ${v}`, 3: `${L.H} − ${L.b} = ${v}`, 4: `${L.W} − ${L.s[2]} = ${v}`, 5: `${L.b} + ${L.s[3]} = ${v}`}[m];
+  const wrong = {0: [Math.abs(L.s[4] - L.s[2])], 2: [L.W + L.a], 3: [L.H + L.b], 4: [L.W + L.s[2]], 5: [Math.abs(L.b - L.s[3])]}[m];
+  return q('Find the missing side, marked ?.', v, {suf: ' ' + u, shape: pmL(L, lab), qw: `${pmLwords(L, lab)} Find the missing side.`, show: [`Opposite edges add to the same length: ${how} ${u}`], ...pmNotes(v, wrong.map(x => [x, 'Look at which way the sides go: do you need to add them, or take one from the longer one?']))});
+}
+function pmLPer() {
+  const u = pick(['cm', 'm']), L = pmLNums(), miss = pick([[2, 3], [2, 3], [3, 4], [2, 5], [0, 3]]), lab = L.s.map((v, i) => miss.includes(i) ? null : `${v} ${u}`), P = 2 * (L.W + L.H), seen = L.s.reduce((s, v, i) => s + (miss.includes(i) ? 0 : v), 0);
+  return q('Work out the perimeter of the shape.', P, {suf: ' ' + u, shape: pmL(L, lab), qw: `${pmLwords(L, lab)} Work out the perimeter.`,
+    show: [`Missing sides: ${miss.map(i => L.s[i]).join(' and ')} ${u}`, `${pmSides(L.s)} = ${P} ${u}`], ...pmNotes(P, [[seen, 'That adds only the labelled sides. Find the two missing sides first.']])});
+}
+sk('PA4', 'GP', 'Missing sides of L-shapes', 'In a shape made of right angles, the edges going one way add to the same length as the edges going back. 10 cm across the bottom with a 4 cm step on top: the other top edge is 10 − 4 = 6 cm. Find every side before adding the perimeter.', () => (Math.random() < .45 ? pmMissSide() : pmLPer()), {pl: false});
+
+/* ----- area of rectangles (PA5-PA7) ----- */
+const pmLenD = (lo, hi) => Math.random() < 1 / 3 ? ri(lo * 2, hi * 2 - 1) / 2 + (Math.random() < .4 ? pick([.1, .2, -.1]) : 0) : ri(lo, hi);
+function pmAreaRect() {
+  const u = pmU(), square = Math.random() < .25; let w = nstr(pmLenD(2, 20)) * 1, h = square ? w : ri(2, 12); if (!square && w === h) h++;
+  const A = nstr(w * h) * 1, P = nstr(2 * (w + h)) * 1, drawn = Math.random() < .6, name = square ? 'square' : 'rectangle';
+  const base = drawn ? {shape: pmRect(w, h, `${nstr(w)} ${u}`, `${h === w ? nstr(w) : h} ${u}`), qw: `A ${name} ${nstr(w)} ${u} by ${nstr(h)} ${u}. Work out the area.`} : {};
+  return q(drawn ? `Work out the area of the ${name}.` : square ? `A square has sides of ${nstr(w)} ${u}. What is its area?` : `A rectangle is ${nstr(w)} ${u} long and ${h} ${u} wide. What is its area?`, A, {suf: ` ${u}²`, ...base,
+    show: [`${nstr(w)} × ${nstr(h)} = ${nstr(A)} ${u}²`], ...pmNotes(A, [[P, 'That is the perimeter. Area is length × width.'], [nstr(w + h) * 1, 'Multiply the sides for area, don\'t add them.']])});
+}
+function pmSideFromArea() {
+  const u = pmU(), w = ri(2, 12), h = nstr(pmLenD(2, 20)) * 1, A = nstr(w * h) * 1, drawn = Math.random() < .5 && h > w;
+  return q(drawn ? `The area of the rectangle is ${nstr(A)} ${u}². Find the missing side.` : `A rectangle has area ${nstr(A)} ${u}². One side is ${w} ${u}. How long is the other side?`, h, {suf: ' ' + u, ...(drawn ? {shape: pmRect(h, w, '?', `${w} ${u}`), qw: `A rectangle has area ${nstr(A)} ${u}² and one side ${w} ${u}. How long is the other side?`} : {}),
+    show: [`${nstr(A)} ÷ ${w} = ${nstr(h)} ${u}`], ...pmNotes(h, [[nstr(A - w) * 1, 'Area is side × side, so undo it by dividing.'], [nstr(A / 2 - w) * 1, 'That works back from a perimeter. This is an area: divide by the side.']])});
+}
+function pmRootSide() {
+  const u = pmU(), s = Math.random() < .25 ? pick([1.5, 2.5, 3.5, 4.5, .5, 1.2, 1.1, .4, .9, 30, 40, 50, 25]) : ri(2, 20), A = nstr(s * s) * 1;
+  return q(Math.random() < .5 ? `A square has an area of ${nstr(A)} ${u}². How long is each side?` : `The area of a square is ${nstr(A)} ${u}². What is the length of one side?`, s, {suf: ' ' + u, show: [`Side × side = ${nstr(A)}, so the side is √${nstr(A)} = ${nstr(s)} ${u}`], ...pmNotes(s, [[nstr(A / 4) * 1, 'Dividing by 4 works for a perimeter. For an area, take the square root.'], [nstr(A / 2) * 1, 'Halving isn\'t the square root: which number times itself gives the area?']])});
+}
+sk('PA5', 'GP', 'Area of a rectangle', 'Area of a rectangle = length × width, in square units: 7 cm × 5 cm = 35 cm². To find a side, divide the area by the side you know. A square\'s side is the square root of its area: 64 cm² gives √64 = 8 cm.', () => {
+  const r = Math.random(); return r < .5 ? pmAreaRect() : r < .8 ? pmSideFromArea() : pmRootSide();
+}, {chain: () => [[3, 4], [6, 4], [6, 8]].map(([w, h]) => q(`A rectangle is ${w} cm by ${h} cm. What is its area?`, w * h, {suf: ' cm²'})).concat(q('A rectangle has area 48 cm² and one side 12 cm. How long is the other side?', 4, {suf: ' cm'}))});
+
+// [the job (# is the size), which is needed, unit, the sizes' ranges, the question that asks for the amount]
+const PM_JOBS = [
+  ['A farmer puts a fence round a field measuring #', 'P', 'm', [20, 60], [10, 40], 'How much fence is needed'],
+  ['Sam buys carpet to cover a floor measuring #', 'A', 'm', [3, 9], [2, 7], 'How much carpet is needed'],
+  ['Priya makes a frame to go round a picture measuring #', 'P', 'cm', [20, 60], [15, 45], 'How long is the frame'],
+  ['Jack paints a wall measuring #', 'A', 'm', [3, 9], [2, 4], 'How much wall is painted'],
+  ['Ella puts ribbon round the edge of a box lid measuring #', 'P', 'cm', [10, 30], [8, 20], 'How much ribbon is needed'],
+  ['A gardener lays turf to cover a lawn measuring #', 'A', 'm', [5, 20], [3, 12], 'How much turf is needed'],
+  ['A builder fits skirting board round a room measuring #, ignoring the door', 'P', 'm', [3, 9], [2, 7], 'How much skirting board is needed'],
+  ['Kai covers a table top measuring # with a sheet of plastic', 'A', 'cm', [60, 150], [40, 90], 'How much plastic covers it'],
+  ['Maya sticks tape round the edge of a poster measuring #', 'P', 'cm', [30, 90], [20, 60], 'How much tape is needed'],
+  ['A glazier cuts glass to fill a window measuring #', 'A', 'cm', [40, 120], [30, 90], 'How much glass is needed'],
+  ['Noah runs once round the edge of a playing field measuring #', 'P', 'm', [60, 120], [30, 70], 'How far does he run'],
+  ['Tia tiles a bathroom floor measuring #', 'A', 'm', [2, 6], [2, 4], 'How much floor is tiled'],
+  ['A council puts edging stones round a flower bed measuring #', 'P', 'm', [4, 15], [2, 8], 'What length of edging is needed'],
+  ['Ravi puts wrapping paper on the front of a board measuring #', 'A', 'cm', [30, 80], [20, 60], 'How much paper is needed'],
+  ['Leah hangs a string of lights round a window measuring #', 'P', 'cm', [50, 150], [40, 100], 'How long must the string be'],
+  ['A farmer sows grass seed over a paddock measuring #', 'A', 'm', [20, 60], [10, 40], 'How much ground is sown'],
+  ['Chloe sews a border round a blanket measuring #', 'P', 'cm', [80, 200], [60, 150], 'How long is the border'],
+  ['Ben varnishes the top of a desk measuring #', 'A', 'cm', [60, 140], [40, 80], 'How much wood is varnished'],
+  ['Hamza lays one line of bricks round the edge of a garden measuring #', 'P', 'm', [6, 20], [4, 12], 'How long is the line of bricks'],
+  ['Zara ices the top of a cake measuring #', 'A', 'cm', [20, 40], [15, 30], 'How much is iced']];
+function pmWhich() {
+  const [t, need, u, A, B] = pick(PM_JOBS), w = ri(...A), h = ri(...B), opts = [`Perimeter, in ${u}`, `Area, in ${u}²`, `Perimeter, in ${u}²`, `Area, in ${u}`];
+  return q(`${t.replace('#', `${w} ${u} by ${h} ${u}`)}. Do you need the perimeter or the area, and in which unit?`, need === 'P' ? opts[0] : opts[1], {kind: 'choice', alone: false, nb: true, opts: shuf(opts),
+    show: [need === 'P' ? `It goes round the edge: perimeter, a length, in ${u}` : `It covers the inside: area, in square units, ${u}²`]});
+}
+function pmDoIt() {
+  if (Math.random() < 1 / 3) { const u = pmU(), w = ri(2, 12), h = ri(2, 12), P = 2 * (w + h), A = w * h;
+    return q(`A rectangle has area ${A} ${u}² and one side ${w} ${u}. Work out its perimeter.`, P, {suf: ' ' + u, show: [`Other side: ${A} ÷ ${w} = ${h} ${u}`, `Perimeter: 2 × (${w} + ${h}) = ${P} ${u}`], ...pmNotes(P, [[h, 'That is the other side. Now go all the way round.'], [2 * (w + A), 'The area isn\'t a side. Divide it by the side first.']])}); }
+  const [t, need, u, A, B, ask] = pick(PM_JOBS), w = ri(...A), h = ri(...B), per = need === 'P', v = per ? 2 * (w + h) : w * h;
+  return q(`${t.replace('#', `${w} ${u} by ${h} ${u}`)}. ${ask}?`, v, {suf: per ? ' ' + u : ` ${u}²`, show: per ? [`Round the edge: 2 × (${w} + ${h}) = ${v} ${u}`] : [`Covers the inside: ${w} × ${h} = ${v} ${u}²`], ...pmNotes(v, [per ? [w * h, 'That is the area. This goes round the edge.'] : [2 * (w + h), 'That is the perimeter. This covers the inside.']])});
+}
+function pmSamePer() {
+  for (let t = 0; t < 400; t++) {
+    const a = pmSquares(6, 4), b = pmSquares(6, 4);
+    if (a.A !== b.A || pmWords(a) === pmWords(b)) continue;
+    if (Math.random() < .5) { if (a.P === b.P && Math.random() < .7) continue; const A = a.P > b.P ? 'Shape A' : b.P > a.P ? 'Shape B' : 'They are the same';
+      return q(`Both shapes have an area of ${a.A} cm². Which has the longer perimeter?`, A, {kind: 'choice', alone: true, opts: ['Shape A', 'Shape B', 'They are the same'], shape: pmGridRow([a, b], ['A', 'B']), qw: `Shape A (${pmWords(a)}) and shape B (${pmWords(b)}) both cover ${a.A} squares. Which has the longer perimeter?`, show: [`Count the unit edges round each: A is ${a.P} cm, B is ${b.P} cm`]}); }
+    const which = pick([0, 1]), s = [a, b][which], n = ['A', 'B'][which];
+    return q(`Both shapes have an area of ${a.A} cm². What is the perimeter of shape ${n}?`, s.P, {suf: ' cm', shape: pmGridRow([a, b], ['A', 'B']), qw: `A shape on a centimetre grid, ${pmWords(s)}. What is its perimeter?`, show: [`Count the unit edges all the way round: ${s.P} cm`], ...pmNotes(s.P, [[s.A, 'That is the area: the squares inside. The perimeter counts the edges round the outside.'], [pmEdgeSquares(s), 'Count the edges round the outside, not the squares. A corner square has two edges.']])});
+  }
+  return pmDoIt();
+}
+sk('PA6', 'GP', 'Area or perimeter?', 'Perimeter goes round the edge: a fence, a frame, ribbon. It is a length, in cm or m. Area covers the inside: carpet, paint, turf. It is in square units, cm² or m². Decide which before you calculate.', () => {
+  const r = Math.random(); return r < .4 ? pmWhich() : r < .7 ? pmSamePer() : pmDoIt();
+}, {pl: false});
+
+function pmLAreaQ(kind) {
+  const u = pick(['cm', 'm']), L = pmLNums(), {W, H, a, b} = L, A = W * b + a * (H - b), P = 2 * (W + H);
+  const lab = L.s.map((v, i) => kind === 'whole' ? ([0, 5, 2, 3].includes(i) ? `${v} ${u}` : null) : kind === 'miss' ? ([2, 3].includes(i) ? null : `${v} ${u}`) : `${v} ${u}`);
+  const whole = [`Whole rectangle: ${W} × ${H} = ${W * H}`, `Missing corner: ${W - a} × ${H - b} = ${(W - a) * (H - b)}`, `${W * H} − ${(W - a) * (H - b)} = ${A} ${u}²`];
+  const split = [`Split into two rectangles: ${W} × ${b} = ${W * b} and ${a} × ${H - b} = ${a * (H - b)}`, `${W * b} + ${a * (H - b)} = ${A} ${u}²`];
+  return q('Work out the area of the shape.', A, {suf: ` ${u}²`, shape: pmL(L, lab), qw: `${pmLwords(L, lab)} Work out the area.`,
+    show: kind === 'whole' ? whole : kind === 'miss' ? [`Missing sides: ${W} − ${a} = ${W - a} and ${H} − ${b} = ${H - b}`, ...split] : split,
+    ...pmNotes(A, [[P, 'That is the perimeter. For area, split the shape into rectangles.'], [W * b + a * H, 'The two rectangles overlap, so a corner is counted twice.'], [W * H, 'That is the whole rectangle. Take away the missing corner.']])});
+}
+sk('PA7', 'GP', 'Area of L-shapes', 'Split the shape into two rectangles, work out each area and add them. Or take the missing corner away from the whole rectangle: 10 × 8 − 6 × 5 = 80 − 30 = 50 cm². Find any missing side first.', () => {
+  const r = Math.random(); return pmLAreaQ(r < .5 ? 'split' : r < .8 ? 'whole' : 'miss');
+}, {chain: () => [[8, 4, 3, 2], [8, 6, 3, 2], [8, 6, 5, 2], [8, 6, 5, 4]].map(([W, H, a, b]) => { const L = {W, H, a, b, s: [W, b, W - a, H - b, a, H]}, lab = L.s.map(v => `${v} cm`); return q('Work out the area of the shape.', W * b + a * (H - b), {suf: ' cm²', shape: pmL(L, lab, false, false), qw: `${pmLwords(L, lab)} Work out the area.`}); })});
+
+/* ----- triangles, parallelograms, trapezia (PA8-PA10) ----- */
+const pmTri = (b, h, o, lab) => ({k: 'tri', b, h, o, lab, aria: 'A triangle'});
+function pmTriNums() { let b, h; do { b = ri(3, 16); h = ri(2, 12); } while (b === h || h > 2.5 * b || b > 3.5 * h); return {b, h}; }
+// where the top sits: over the base, or past one end of it
+const pmApex = (b, past) => past ? (Math.random() < .5 ? b + ri(1, Math.max(1, Math.round(b * .45))) : -ri(1, Math.max(1, Math.round(b * .45)))) : ri(Math.ceil(b * .25), Math.floor(b * .75));
+const pmTriNotes = (A, b, h, s) => pmNotes(A, [[b * h, 'A triangle is half of base × height.'], ...(s ? [[nstr(pm1(b * s / 2)) * 1, 'That uses the sloping side. Use the height, at right angles to the base.'], [nstr(pm1(b * s)) * 1, 'Use the height, not the sloping side, and halve.']] : [])]);
+const pmHalfShow = (b, h, u) => [`½ × ${b} × ${h} = ${nstr(b * h / 2)} ${u}²`];
+function pmTriRight() {
+  const u = pmU(), {b, h} = pmTriNums(), o = Math.random() < .5 ? 0 : b, A = b * h / 2, hyp = Math.random() < .35, slant = nstr(pm1(Math.hypot(b, h))) * 1;
+  const lab = o === 0 ? {s0: `${b} ${u}`, s2: `${h} ${u}`, ...(hyp ? {s1: `${slant} ${u}`} : {})} : {s0: `${b} ${u}`, s1: `${h} ${u}`, ...(hyp ? {s2: `${slant} ${u}`} : {})};
+  return q('Work out the area of the triangle.', A, {suf: ` ${u}²`, shape: pmTri(b, h, o, lab), qw: `A right-angled triangle with sides ${b} ${u} and ${h} ${u} at the right angle${hyp ? `, and a longest side of ${slant} ${u}` : ''}. Work out the area.`,
+    show: ['Half of a rectangle', ...pmHalfShow(b, h, u)], ...pmTriNotes(A, b, h, hyp ? slant : 0)});
+}
+function pmTriH(past, slantShown) {
+  const u = pmU(), {b, h} = pmTriNums(), o = pmApex(b, past), A = b * h / 2, s = nstr(pm1(o > b ? Math.hypot(o, h) : Math.hypot(b - o, h))) * 1, key = o > b ? 's2' : 's1';
+  if (slantShown && Math.abs(s - h) < .3) return pmTriH(past, slantShown);
+  const lab = {s0: `${b} ${u}`, h: `${h} ${u}`, ...(slantShown ? {[key]: `${s} ${u}`} : {})};
+  return q('Work out the area of the triangle.', A, {suf: ` ${u}²`, shape: pmTri(b, h, o, lab), qw: `A triangle with base ${b} ${u} and height ${h} ${u}${slantShown ? `; a sloping side is ${s} ${u}` : ''}${past ? '; its top is past the end of the base' : ''}. Work out the area.`,
+    show: [...pmHalfShow(b, h, u), ...(slantShown ? ['The height is the dashed line, square to the base, not the sloping side'] : [])], ...pmTriNotes(A, b, h, slantShown ? s : 0)});
+}
+// which of three labelled lengths is the height
+function pmWhichH(kind) {
+  const u = pick(['cm', 'm']), {b, h} = pmTriNums();
+  if (kind === 'tri') { const o = pmApex(b, false), s = nstr(pm1(Math.hypot(b - o, h))) * 1; if (Math.abs(s - h) < .3 || s === b) return pmWhichH(kind);
+    return q('Which length is the height of this triangle, for the base at the bottom?', `${h} ${u}`, {kind: 'choice', alone: true, opts: shuf([`${h} ${u}`, `${b} ${u}`, `${s} ${u}`]), shape: pmTri(b, h, o, {s0: `${b} ${u}`, s1: `${s} ${u}`, h: `${h} ${u}`}), qw: `A triangle has base ${b} ${u}, a sloping side of ${s} ${u} and a dashed line of ${h} ${u} at right angles to the base. Which is the height?`, show: [`The height is at right angles to the base: ${h} ${u}`]}); }
+  const s = ri(2, 6), sl = nstr(pm1(Math.hypot(s, h))) * 1; if (Math.abs(sl - h) < .3 || sl === b) return pmWhichH(kind);
+  return q('Which length is the height of this parallelogram, for the base at the bottom?', `${h} ${u}`, {kind: 'choice', alone: true, opts: shuf([`${h} ${u}`, `${b} ${u}`, `${sl} ${u}`]), shape: {k: 'para', b, h, s, lab: {s0: `${b} ${u}`, s1: `${sl} ${u}`, h: `${h} ${u}`}, aria: 'A parallelogram'}, qw: `A parallelogram has base ${b} ${u}, a sloping side of ${sl} ${u} and a dashed line of ${h} ${u} at right angles to the base. Which is the height?`, show: [`The height is at right angles to the base: ${h} ${u}`]});
+}
+sk('PA8', 'GP', 'Area of a triangle', 'Area of a triangle = ½ × base × height. The height is at right angles to the base, not along a sloping side. Base 10 cm, height 6 cm: ½ × 10 × 6 = 30 cm². The top can even be past the end of the base.', () => {
+  const r = Math.random(); return r < .25 ? pmTriRight() : r < .7 ? pmTriH(Math.random() < 1 / 3, false) : r < .85 ? pmWhichH('tri') : pmTriH(false, true);
+}, {chain: () => [[8, 6, 0], [8, 6, 4], [8, 6, 10], [16, 6, 5]].map(([b, h, o]) => q('Work out the area of the triangle.', b * h / 2, {suf: ' cm²', shape: pmTri(b, h, o, o ? {s0: `${b} cm`, h: `${h} cm`} : {s0: `${b} cm`, s2: `${h} cm`}), qw: `A triangle with base ${b} cm and height ${h} cm${o > b ? ', its top past the end of the base' : ''}. Work out the area.`}))});
+function pmPara(slantShown) {
+  const u = pmU(), {b, h} = pmTriNums(), s = (Math.random() < .5 ? 1 : -1) * ri(2, Math.max(2, Math.min(6, Math.round(b * .6)))), sl = nstr(pm1(Math.hypot(s, h))) * 1, A = b * h;
+  if (slantShown && Math.abs(sl - h) < .3) return pmPara(slantShown);
+  return q('Work out the area of the parallelogram.', A, {suf: ` ${u}²`, shape: {k: 'para', b, h, s, lab: {s0: `${b} ${u}`, h: `${h} ${u}`, ...(slantShown ? {s1: `${sl} ${u}`} : {})}, aria: 'A parallelogram'}, qw: `A parallelogram with base ${b} ${u} and height ${h} ${u}${slantShown ? ` and a sloping side of ${sl} ${u}` : ''}. Work out the area.`,
+    show: [`${b} × ${h} = ${A} ${u}²`], ...pmNotes(A, [[b * h / 2, 'No halving: a parallelogram is a whole base × height.'], ...(slantShown ? [[nstr(pm1(b * sl)) * 1, 'That uses the sloping side. Use the height, at right angles to the base.'], [2 * (b + sl), 'That is the perimeter.']] : [])])});
+}
+sk('PA9', 'GP', 'Area of a parallelogram', 'Cut a triangle off one end and move it to the other: a rectangle. So area = base × height, with the height at right angles to the base. Base 8 cm, height 4 cm: 32 cm².', () => {
+  const r = Math.random(); return r < .6 ? pmPara(false) : r < .85 ? pmPara(true) : pmWhichH('para');
+}, {pl: false});
+function pmTrapNums() { let a, b, h; do { a = ri(2, 12); b = ri(a + 2, 15); h = ri(2, 10); } while (b > 3 * h || h > b); return {a, b, h, s: ri(1, Math.max(1, b - a - 1))}; }
+const pmTrapShow = (a, b, h, u) => [`½ × (${a} + ${b}) × ${h} = ½ × ${a + b} × ${h} = ${nstr((a + b) * h / 2)} ${u}²`];
+const pmTrapNotes = (A, a, b, h, sl) => pmNotes(A, [[(a + b) * h, 'Halve it: two trapezia make the parallelogram.'], [a * b * h, 'Add the parallel sides, don\'t multiply them.'], ...(sl ? [[nstr(pm1((a + b) * sl / 2)) * 1, 'That uses a sloping side. h is the height, at right angles to the parallel sides.']] : [])]);
+function pmTrap() {
+  const u = pmU(), {a, b, h, s} = pmTrapNums(), A = (a + b) * h / 2, sl = nstr(pm1(Math.hypot(b - s - a, h))) * 1, shown = Math.random() < .3 && Math.abs(sl - h) > .3, right = Math.random() < .2;
+  const S = right ? 0 : s;
+  return q('Work out the area of the trapezium.', A, {suf: ` ${u}²`, shape: {k: 'trap', a, b, h, s: S, lab: {s0: `${b} ${u}`, s2: `${a} ${u}`, h: `${h} ${u}`, ...(shown && !right ? {s1: `${sl} ${u}`} : {})}, aria: 'A trapezium'}, qw: `A trapezium with parallel sides ${a} ${u} and ${b} ${u} and height ${h} ${u}. Work out the area.`,
+    show: pmTrapShow(a, b, h, u), ...pmTrapNotes(A, a, b, h, shown && !right ? sl : 0)});
+}
+function pmTrapWhich() {
+  const u = pick(['cm', 'm']), {a, b, h, s} = pmTrapNums(), sl = nstr(pm1(Math.hypot(b - s - a, h))) * 1; if (Math.abs(sl - h) < .3 || sl === a || sl === b || h === a || h === b) return pmTrapWhich();
+  const shape = {k: 'trap', a, b, h, s, lab: {s0: `${b} ${u}`, s2: `${a} ${u}`, h: `${h} ${u}`, s1: `${sl} ${u}`}, aria: 'A trapezium'}, words = `A trapezium has parallel sides ${a} ${u} and ${b} ${u}, a dashed height of ${h} ${u} and a sloping side of ${sl} ${u}.`;
+  if (Math.random() < .5) return q('In ½ × (a + b) × h, which lengths are a and b?', `${a} ${u} and ${b} ${u}`, {kind: 'choice', alone: false, nb: true, opts: shuf([`${a} ${u} and ${b} ${u}`, `${b} ${u} and ${sl} ${u}`, `${h} ${u} and ${b} ${u}`]), shape, qw: `${words} Which are a and b in ½ × (a + b) × h?`, show: ['a and b are the two parallel sides']});
+  return q('In ½ × (a + b) × h, which length is h?', `${h} ${u}`, {kind: 'choice', alone: false, nb: true, opts: shuf([`${h} ${u}`, `${sl} ${u}`, `${a} ${u}`]), shape, qw: `${words} Which is h in ½ × (a + b) × h?`, show: [`h is at right angles to the parallel sides: ${h} ${u}`]});
+}
+function pmTrapSide() {
+  const u = pmU(), {a, b, h} = pmTrapNums(), A = (a + b) * h / 2, lean = ri(0, b - a), flip = Math.random() < .5;
+  // on its side: the parallel sides stand upright, h runs along the bottom
+  let P = [[0, 0], [0, b], [h, lean + a], [h, lean]]; let lab = [`${b} ${u}`, null, `${a} ${u}`, null];
+  if (flip) P = P.map(([x, y]) => [h - x, y]);
+  const low = Math.min(...P.map(p => p[1])) - Math.max(1.2, b * .16);
+  const it = [pmPoly(P, lab), {t: 'line', a: [0, low], b: [h, low], s: 'ht'}, {t: 'line', a: [0, low], b: [0, 0], s: 'dash'}, {t: 'line', a: [h, low], b: [h, lean], s: 'dash'}, {t: 'text', at: [h / 2, low], s: `${h} ${u}`, dy: 14, col: true}];
+  return q('Work out the area of the trapezium.', A, {suf: ` ${u}²`, shape: pmFig(it, {stretch: true, aria: 'A trapezium on its side'}), qw: `A trapezium on its side: its parallel sides, ${a} ${u} and ${b} ${u}, are upright and ${h} ${u} apart. Work out the area.`,
+    show: ['The parallel sides are the upright ones; h is the distance between them', ...pmTrapShow(a, b, h, u)], ...pmTrapNotes(A, a, b, h, 0)});
+}
+sk('PA10', 'GP', 'Area of a trapezium', 'A trapezium has one pair of parallel sides, a and b. Two copies fit together into a parallelogram, so area = ½ × (a + b) × h. Parallel sides 5 cm and 9 cm, height 4 cm: ½ × 14 × 4 = 28 cm².', () => {
+  const r = Math.random(); return r < .7 ? pmTrap() : r < .85 ? pmTrapWhich() : pmTrapSide();
+}, {pl: false});
+
+/* ----- compound shapes and working back (PA11-PA13), drawn in black and white like exam questions ----- */
+const pmEven = (lo, hi) => 2 * ri(Math.ceil(lo / 2), Math.floor(hi / 2));
+const pmRAs = P => P.map((p, i) => pmRA(p, P[(i + 1) % P.length], P[(i + P.length - 1) % P.length]));
+// an upright dimension line to the left of a shape
+const pmDim = (x, y0, y1, text) => [{t: 'line', a: [x, y0], b: [x, y1], s: 'thin'}, {t: 'line', a: [x - .25, y0], b: [x + .25, y0], s: 'thin'}, {t: 'line', a: [x - .25, y1], b: [x + .25, y1], s: 'thin'}, {t: 'text', at: [x, (y0 + y1) / 2], s: text, dx: -7, anc: 'end'}];
+function pmHouse() {
+  const u = pick(['cm', 'm']), w = pmEven(4, 14), k = ri(3, 9), t = ri(2, 6), R = w * k, T = w * t / 2, A = R + T;
+  const it = [pmPoly([[0, 0], [w, 0], [w, k], [w / 2, k + t], [0, k]], [`${w} ${u}`, `${k} ${u}`, null, null, null]), {t: 'line', a: [0, k], b: [w, k], s: 'dash'}, pmRA([0, 0], [w, 0], [0, k]), pmRA([w, 0], [0, 0], [w, k]), ...pmDim(-w * .14, 0, k + t, `${k + t} ${u}`)];
+  return q('Work out the area of the shape: a rectangle with a triangle on top.', A, {suf: ` ${u}²`, shape: pmFig(it, {stretch: true, bw: true, aria: 'A rectangle with a triangle on top'}), qw: `A rectangle ${w} ${u} wide and ${k} ${u} high with a triangle on top. The whole shape is ${k + t} ${u} high. Work out the area.`,
+    show: [`Rectangle: ${w} × ${k} = ${R}`, `Triangle height: ${k + t} − ${k} = ${t}`, `Triangle: ½ × ${w} × ${t} = ${T}`, `${R} + ${T} = ${A} ${u}²`], ...pmNotes(A, [[R + w * t, 'The triangle is half of base × height.'], [R + w * (k + t) / 2, 'The triangle\'s height is only the part above the rectangle.']])});
+}
+function pmRectTrap() {
+  const u = pick(['cm', 'm']), w = pmEven(6, 14), k = ri(2, 7), t = ri(2, 5); let a = w - 2 * ri(1, Math.floor(w / 2) - 1); const R = w * k, T = (a + w) * t / 2, A = R + T, x = (w - a) / 2;
+  const it = [pmPoly([[0, 0], [w, 0], [w, k], [w - x, k + t], [x, k + t], [0, k]], [`${w} ${u}`, `${k} ${u}`, null, `${a} ${u}`, null, null]), {t: 'line', a: [0, k], b: [w, k], s: 'dash'}, pmRA([0, 0], [w, 0], [0, k]), pmRA([w, 0], [0, 0], [w, k]), ...pmDim(-w * .14, 0, k + t, `${k + t} ${u}`)];
+  return q('Work out the area of the shape: a rectangle with a trapezium on top.', A, {suf: ` ${u}²`, shape: pmFig(it, {stretch: true, bw: true, aria: 'A rectangle with a trapezium on top'}), qw: `A rectangle ${w} ${u} wide and ${k} ${u} high with a trapezium on top, its top side ${a} ${u}. The whole shape is ${k + t} ${u} high. Work out the area.`,
+    show: [`Rectangle: ${w} × ${k} = ${R}`, `Trapezium: ½ × (${a} + ${w}) × ${k + t - k} = ${T}`, `${R} + ${T} = ${A} ${u}²`], ...pmNotes(A, [[R + (a + w) * t, 'Halve for the trapezium.'], [R + (a + w) * (k + t) / 2, 'The trapezium\'s height is only the part above the rectangle.']])});
+}
+function pmShaded() {
+  const u = pick(['cm', 'm']), W = ri(8, 18), H = ri(6, 12), tri = Math.random() < .4, B = W * H;
+  const outer = [['L', [0, 0]], ['L', [W, 0]], ['L', [W, H]], ['L', [0, H]]];
+  if (!tri) { const w = ri(2, W - 4), h = ri(2, H - 3), x = (W - w) / 2, y = (H - h) / 2, A = B - w * h;
+    const it = [{t: 'area', d: [outer, [['L', [x, y]], ['L', [x + w, y]], ['L', [x + w, y + h]], ['L', [x, y + h]]]]}, pmPoly([[0, 0], [W, 0], [W, H], [0, H]], [`${W} ${u}`, `${H} ${u}`, null, null]), ...pmRAs([[0, 0], [W, 0], [W, H], [0, H]]), {t: 'text', at: [x + w / 2, y], s: `${w} ${u}`, dy: 11}, {t: 'text', at: [x + w, y + h / 2], s: `${h} ${u}`, dx: 5, anc: 'start'}];
+    return q('A rectangle has a rectangle cut out. Work out the shaded area.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 260, tall: 190, aria: 'A rectangle with a rectangle cut out'}), qw: `A ${W} ${u} by ${H} ${u} rectangle has a ${w} ${u} by ${h} ${u} rectangle cut out. Work out the area left.`,
+      show: [`${W} × ${H} = ${B}`, `${w} × ${h} = ${w * h}`, `${B} − ${w * h} = ${A} ${u}²`], ...pmNotes(A, [[B + w * h, 'The cut-out piece is missing, so take it away.'], [B, 'Take away the piece that is cut out.']])}); }
+  const b = pmEven(4, W - 2), h = ri(2, H - 2), A = B - b * h / 2, x = (W - b) / 2;
+  const it = [{t: 'area', d: [outer, [['L', [x, 0]], ['L', [x + b, 0]], ['L', [W / 2, h]]]]}, pmPoly([[0, 0], [W, 0], [W, H], [0, H]], [null, `${H} ${u}`, `${W} ${u}`, null]), ...pmRAs([[0, 0], [W, 0], [W, H], [0, H]]), {t: 'line', a: [W / 2, 0], b: [W / 2, h], s: 'ht'}, pmRA([W / 2, 0], [x + b, 0], [W / 2, h]), {t: 'text', at: [W / 2, h / 2], s: `${h} ${u}`, dx: 8, anc: 'start'}, {t: 'text', at: [W / 2, 0], s: `${b} ${u}`, dy: 13}];
+  return q('A triangle is cut out of the rectangle. Work out the shaded area.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 260, tall: 190, aria: 'A rectangle with a triangle cut out'}), qw: `A ${W} ${u} by ${H} ${u} rectangle has a triangle cut out, with base ${b} ${u} and height ${h} ${u}. Work out the area left.`,
+    show: [`Rectangle: ${W} × ${H} = ${B}`, `Triangle: ½ × ${b} × ${h} = ${b * h / 2}`, `${B} − ${b * h / 2} = ${A} ${u}²`], ...pmNotes(A, [[B + b * h / 2, 'The triangle is cut out, so take it away.'], [B - b * h, 'The triangle is half of base × height.']])});
+}
+function pmKite() {
+  const u = pick(['cm', 'm']), half = ri(2, 7), top = ri(2, 6), bot = ri(top + 1, 12), d = 2 * half, A = d * (top + bot) / 2;
+  const P = [[half, 0], [d, bot], [half, bot + top], [0, bot]];
+  const it = [pmPoly(P, null), {t: 'line', a: [0, bot], b: [d, bot], s: 'dash'}, {t: 'line', a: [half, 0], b: [half, bot + top], s: 'dash'}, pmRA([half, bot], [d, bot], [half, bot + top]), {t: 'text', at: [half, bot + top / 2], s: `${top} ${u}`, dx: 6, anc: 'start'}, {t: 'text', at: [half, bot / 2], s: `${bot} ${u}`, dx: 6, anc: 'start'}, ...[{t: 'line', a: [0, -1.4], b: [d, -1.4], s: 'thin'}, {t: 'line', a: [0, -1.7], b: [0, -1.1], s: 'thin'}, {t: 'line', a: [d, -1.7], b: [d, -1.1], s: 'thin'}, {t: 'text', at: [half, -1.4], s: `${d} ${u}`, dy: 13}]];
+  return q('This kite is two triangles, one above the dashed line and one below. Work out its area.', A, {suf: ` ${u}²`, shape: pmFig(it, {stretch: true, bw: true, tall: 190, aria: 'A kite split into two triangles'}), qw: `A kite is two triangles with a shared base of ${d} ${u}: one ${top} ${u} high, the other ${bot} ${u} high. Work out its area.`,
+    show: [`Top: ½ × ${d} × ${top} = ${d * top / 2}`, `Bottom: ½ × ${d} × ${bot} = ${d * bot / 2}`, `${d * top / 2} + ${d * bot / 2} = ${A} ${u}²`], ...pmNotes(A, [[d * (top + bot), 'Each triangle is half of base × height.']])});
+}
+sk('PA11', 'GP', 'Compound shapes and shaded parts', 'Split the shape into pieces you know and add them, or take one shape from another. A rectangle with a triangle on top: rectangle + triangle. A shape with a piece cut out: big − small.', () => {
+  const r = Math.random(); return r < .3 ? pmHouse() : r < .5 ? pmRectTrap() : r < .85 ? pmShaded() : pmKite();
+}, {pl: false});
+
+function pmBackTri() {
+  const u = pmU(), known = ri(2, 12), other = ri(3, 30) / (Math.random() < .3 ? 2 : 1), A = nstr(known * other / 2) * 1, findH = Math.random() < .5;
+  const b = findH ? known : other, h = findH ? other : known; if (h > 3 * b || b > 4 * h) return pmBackTri();
+  const o = nstr(b * .4) * 1, shape = pmTri(b, h, o, {s0: findH ? `${known} ${u}` : '?', h: findH ? '?' : `${known} ${u}`});
+  return q(`The area of the triangle is ${nstr(A)} ${u}². Find the ${findH ? 'height' : 'base'}.`, other, {suf: ' ' + u, shape: {...shape, bw: true}, qw: `A triangle has area ${nstr(A)} ${u}² and ${findH ? 'base' : 'height'} ${known} ${u}. Find the ${findH ? 'height' : 'base'}.`,
+    show: [`½ × ${known} × ? = ${nstr(A)}`, `Double the area: ${nstr(2 * A)}`, `${nstr(2 * A)} ÷ ${known} = ${nstr(other)} ${u}`], ...pmNotes(other, [[nstr(A / known) * 1, 'A triangle is half of base × height, so double the area first.']])});
+}
+function pmBackPara() {
+  const u = pmU(), known = ri(2, 12), other = ri(3, 30) / (Math.random() < .3 ? 2 : 1), A = nstr(known * other) * 1, findH = Math.random() < .5, b = findH ? known : other, h = findH ? other : known;
+  if (h > 2.5 * b || b > 4 * h) return pmBackPara();
+  const s = nstr(Math.max(1, b * .35)) * 1;
+  return q(`The area of the parallelogram is ${nstr(A)} ${u}². Find the ${findH ? 'height' : 'base'}.`, other, {suf: ' ' + u, shape: {k: 'para', b, h, s, bw: true, lab: {s0: findH ? `${known} ${u}` : '?', h: findH ? '?' : `${known} ${u}`}, aria: 'A parallelogram'}, qw: `A parallelogram has area ${nstr(A)} ${u}² and ${findH ? 'base' : 'height'} ${known} ${u}. Find the ${findH ? 'height' : 'base'}.`,
+    show: [`${known} × ? = ${nstr(A)}`, `${nstr(A)} ÷ ${known} = ${nstr(other)} ${u}`], ...pmNotes(other, [[nstr(2 * A / known) * 1, 'No doubling: a parallelogram is a whole base × height.']])});
+}
+function pmBackTrap() {
+  const u = pmU(), {a, b, h, s} = pmTrapNums(), A = (a + b) * h / 2;
+  return q(`The area of the trapezium is ${nstr(A)} ${u}². Find the height.`, h, {suf: ' ' + u, shape: {k: 'trap', a, b, h, s, bw: true, lab: {s0: `${b} ${u}`, s2: `${a} ${u}`, h: '?'}, aria: 'A trapezium'}, qw: `A trapezium has area ${nstr(A)} ${u}² and parallel sides ${a} ${u} and ${b} ${u}. Find the height.`,
+    show: [`½ × (${a} + ${b}) = ${nstr((a + b) / 2)}`, `${nstr((a + b) / 2)} × h = ${nstr(A)}, so h = ${nstr(A)} ÷ ${nstr((a + b) / 2)} = ${h} ${u}`], ...pmNotes(h, [[nstr(A / (a + b)) * 1, 'Halve (a + b) first, or double the area.']])});
+}
+function pmBackSame() {
+  const u = pmU();
+  for (let t = 0; t < 200; t++) {
+    const w = ri(3, 12), h = ri(2, 10), A = w * h, tri = Math.random() < .5, k = ri(2, 12), x = (tri ? 2 : 1) * A / k; if (!near(x * 2, Math.round(x * 2)) || x > 40 || x < 2 || k === w || k === h) continue;
+    const other = tri ? `a triangle with base ${k} ${u}` : `a rectangle ${k} ${u} wide`;
+    return q(`A rectangle ${w} ${u} by ${h} ${u} has the same area as ${other}. Find the ${tri ? 'triangle\'s height' : 'other side of the second rectangle'}.`, x, {suf: ' ' + u, show: [`Rectangle: ${w} × ${h} = ${A}`, tri ? `½ × ${k} × ? = ${A}, so ? = ${2 * A} ÷ ${k} = ${nstr(x)} ${u}` : `${k} × ? = ${A}, so ? = ${A} ÷ ${k} = ${nstr(x)} ${u}`], ...pmNotes(x, tri ? [[nstr(A / k) * 1, 'A triangle is half of base × height, so double the area first.']] : [])});
+  }
+  return pmBackTri();
+}
+sk('PA12', 'GP', 'Back from an area to a length', 'Use the formula backwards. A triangle of area 24 cm² and base 8 cm: ½ × 8 × h = 24, so 4 × h = 24 and h = 6 cm. For a triangle, double the area before dividing.', () => {
+  const r = Math.random(); return r < .4 ? pmBackTri() : r < .65 ? pmBackPara() : r < .85 ? pmBackTrap() : pmBackSame();
+}, {pl: false, stretch: true});
+
+const pmBig = v => { const [i, f] = nstr(v).split('.'); return (i.length > 4 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i) + (f ? '.' + f : ''); };
+function pmUnits(small) {
+  const [U, v, k] = small ? ['cm', 'mm', 100] : ['m', 'cm', 10000], back = Math.random() < .5, x = pick([ri(2, 30), ri(11, 99) / 10, ri(1, 9) / 10, ri(101, 499) / 100]), y = nstr(x * k) * 1, lin = Math.sqrt(k);
+  const show = [`1 ${U}² = ${lin} ${v} × ${lin} ${v} = ${pmBig(k)} ${v}²`, back ? `${pmBig(y)} ÷ ${pmBig(k)} = ${nstr(x)} ${U}²` : `${nstr(x)} × ${pmBig(k)} = ${pmBig(y)} ${v}²`];
+  return back ? q(`Change ${pmBig(y)} ${v}² into ${U}².`, x, {suf: ` ${U}²`, show, ...pmNotes(x, [[nstr(y / lin) * 1, `That uses ${lin}, for a length. For area divide by ${pmBig(k)}.`]])})
+    : q(`Change ${nstr(x)} ${U}² into ${v}².`, y, {suf: ` ${v}²`, show, ...pmNotes(y, [[nstr(x * lin) * 1, `1 ${U}² is a square ${lin} ${v} by ${lin} ${v}, so multiply by ${pmBig(k)}, not ${lin}.`]])});
+}
+function pmUnitCompare() {
+  const [U, v, k] = Math.random() < .35 ? ['cm', 'mm', 100] : ['m', 'cm', 10000], x = pick([ri(2, 12), ri(11, 99) / 10, ri(1, 9) / 10]), y = nstr(x * k) * 1, lin = Math.sqrt(k), other = pick([y, nstr(x * lin) * 1, nstr(x * k * 10) * 1]);
+  const a = `${nstr(x)} ${U}²`, b = `${pmBig(other)} ${v}²`, A = near(other, y) ? 'They are the same' : y > other ? a : b;
+  return q(`Which is bigger: ${a} or ${b}?`, A, {kind: 'choice', alone: false, nb: true, opts: [a, b, 'They are the same'], show: [`${a} = ${pmBig(y)} ${v}²`]});
+}
+sk('PA13', 'GP', 'Changing area units', 'A square 1 m by 1 m is 100 cm by 100 cm, so 1 m² = 10 000 cm², not 100. In the same way 1 cm² = 10 mm × 10 mm = 100 mm². 3.5 m² = 35 000 cm².', () => {
+  const r = Math.random(); return r < .5 ? pmUnits(false) : r < .8 ? pmUnits(true) : pmUnitCompare();
+}, {pl: false, stretch: true});
+
+/* ----- circles (CI1-CI8). Non-calculator: CI1 and CI5 ----- */
+const crR = () => Math.random() < .2 ? ri(2, 30) / 2 : ri(1, 20);
+const crPt = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
+const crCircle = (r, mode, label) => ({k: 'circle', r, show: mode, lab: mode === 'd' ? {d: label} : {r: label}, aria: 'A circle'});
+const CR_PARTS = ['radius', 'diameter', 'circumference', 'centre', 'chord'];
+function crName() {
+  const part = pick(CR_PARTS), a = ri(0, 359), R = 5, it = [{t: 'circ', c: [0, 0], r: R, s: part === 'circumference' ? 'hi' : ''}, {t: 'dot', c: [0, 0], hi: part === 'centre'}];
+  if (part === 'radius') it.push({t: 'line', a: [0, 0], b: crPt(R, a), s: 'hi'});
+  if (part === 'diameter') it.push({t: 'line', a: crPt(R, a), b: crPt(R, a + 180), s: 'hi'});
+  if (part === 'chord') { const w = ri(40, 75); it.push({t: 'line', a: crPt(R, a - w), b: crPt(R, a + w), s: 'hi'}); }
+  return q(`What is the name of the ${part === 'centre' ? 'large dot' : 'thick ' + (part === 'circumference' ? 'curve' : 'line')}?`, part, {kind: 'choice', alone: false, nb: true, opts: CR_PARTS, shape: pmFig(it, {wide: 170, tall: 170, nonote: true, aria: `A circle with one part picked out, turned ${a} degrees`}), qw: `A circle with its ${part} picked out. What is it called?`,
+    show: [{radius: 'A radius goes from the centre to the edge', diameter: 'A diameter goes right across, through the centre', circumference: 'The circumference is the whole way round', centre: 'The centre is the middle point, the same distance from every point on the circle', chord: 'A chord joins two points on the circle without going through the centre'}[part]]});
+}
+function crRD() {
+  const u = pmU(), r = Math.random() < .25 ? ri(2, 39) / 2 : ri(1, 20), d = 2 * r, toR = Math.random() < .5, drawn = Math.random() < .5;
+  const A = toR ? r : d, shape = drawn ? {shape: crCircle(r, toR ? 'd' : 'r', `${nstr(toR ? d : r)} ${u}`), qw: `A circle has ${toR ? 'diameter' : 'radius'} ${nstr(toR ? d : r)} ${u}. What is its ${toR ? 'radius' : 'diameter'}?`} : {};
+  return q(drawn ? `What is the ${toR ? 'radius' : 'diameter'} of this circle?` : toR ? `A circle has a diameter of ${nstr(d)} ${u}. What is its radius?` : `A circle has a radius of ${nstr(r)} ${u}. What is its diameter?`, A, {suf: ' ' + u, ...shape,
+    show: [toR ? `The radius is half the diameter: ${nstr(d)} ÷ 2 = ${nstr(r)} ${u}` : `The diameter is twice the radius: 2 × ${nstr(r)} = ${nstr(d)} ${u}`], ...pmNotes(A, [toR ? [2 * d, 'The radius is half the diameter, not double.'] : [r / 2, 'The diameter is twice the radius, not half.']])});
+}
+function crPi() {
+  const d = ri(3, 30), u = pick(['cm', 'm']), r = Math.random();
+  if (r < .25) return q('π is the circumference of any circle divided by its what?', 'diameter', {kind: 'choice', alone: false, nb: true, opts: shuf(['diameter', 'radius', 'area']), show: ['circumference ÷ diameter = π, about 3.14, for every circle']});
+  if (r < .4) return q('About how many diameters fit round the edge of a circle?', 'a bit more than 3', {kind: 'choice', alone: false, nb: true, opts: shuf(['a bit more than 3', 'exactly 3', 'a bit more than 6', 'exactly 2']), show: ['π is about 3.14']});
+  const c = Math.round(3.14 * d);
+  return q(`A circle is ${d} ${u} across. About how far is it round the edge?`, `${c} ${u}`, {kind: 'choice', alone: false, nb: true, opts: shuf([`${c} ${u}`, `${2 * d} ${u}`, `${Math.round(6.28 * d)} ${u}`]), show: [`A bit more than 3 × ${d}: about ${c} ${u}`]});
+}
+sk('CI1', 'GC', 'Parts of a circle', 'The centre is the middle. A radius goes from the centre to the edge; a diameter goes right across through the centre, so d = 2 × r. A chord joins two points on the edge. The circumference is the distance round. π = circumference ÷ diameter, about 3.14, for every circle.', () => {
+  const r = Math.random(); return r < .4 ? crName() : r < .85 ? crRD() : crPi();
+}, {pl: false});
+const crWrong314 = (exact, rough) => pm1(exact) === pm1(rough) ? [] : [[pm1(rough), 'Use the π key on your calculator, not 3.14.']];
+function crCircQ(fromD, drawn, r, u) {
+  const d = 2 * r, C = pm1(Math.PI * d), given = fromD ? d : r, word = fromD ? 'diameter' : 'radius';
+  return q(drawn ? 'Work out the circumference, to 1 decimal place.' : `A circle has a ${word} of ${nstr(given)} ${u}. Work out its circumference, to 1 decimal place.`, C, {suf: ' ' + u, ...(drawn ? {shape: crCircle(r, fromD ? 'd' : 'r', `${nstr(given)} ${u}`), qw: `A circle with ${word} ${nstr(given)} ${u}. Work out the circumference, to 1 decimal place.`} : {}),
+    show: [fromD ? `π × d = π × ${nstr(d)} = ${C.toFixed(1)} ${u}` : `2 × π × r = 2 × π × ${nstr(r)} = ${C.toFixed(1)} ${u}`],
+    ...pmNotes(C, [...crWrong314(Math.PI * d, 3.14 * d), [pm1(Math.PI * r * r), 'That is the area formula, πr². Round the edge is πd.'], fromD ? [pm1(2 * Math.PI * d), 'That is 2 × π × d. With the diameter it is just π × d.'] : [pm1(Math.PI * r), 'That is only π × r. Use the diameter: π × d, or 2 × π × r.']])});
+}
+const crLen = () => Math.random() < .25 ? ri(11, 99) / 10 : ri(1, 20);
+function crCformula() {
+  const u = pick(['cm', 'm']), n = ri(3, 20), isD = Math.random() < .5, right = isD ? `π × ${n}` : `π × ${2 * n}`, opts = isD ? [right, `2 × π × ${n}`, `π × ${n}²`] : [right, `π × ${n}`, `π × ${n}²`];
+  return q(`Which gives the circumference of a circle with ${isD ? 'diameter' : 'radius'} ${n} ${u}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf(opts), show: [isD ? 'C = π × d' : `C = π × d, and the diameter is 2 × ${n} = ${2 * n}`]});
+}
+sk('CI2', 'GC', 'Circumference', 'Circumference = π × diameter, or 2 × π × radius. Diameter 10 cm: π × 10 = 31.4 cm to 1 decimal place. Use the π key on your calculator.', () => {
+  const r = Math.random(), u = pmU();
+  if (r < .45) { const d = crLen() * (Math.random() < .5 ? 1 : 2); return crCircQ(true, r < .25, d / 2, u); }
+  if (r < .85) return crCircQ(false, true, crLen(), u);
+  return crCformula();
+}, {calc: true, chain: () => [crCircQ(true, true, 2.5, 'cm'), crCircQ(true, true, 5, 'cm'), crCircQ(false, true, 5, 'cm'), crCircQ(false, true, 10, 'cm')]});
+function crAreaQ(fromD, drawn, r, u) {
+  const d = 2 * r, A = pm1(Math.PI * r * r), given = fromD ? d : r, word = fromD ? 'diameter' : 'radius';
+  return q(drawn ? 'Work out the area of the circle, to 1 decimal place.' : `A circle has a ${word} of ${nstr(given)} ${u}. Work out its area, to 1 decimal place.`, A, {suf: ` ${u}²`, ...(drawn ? {shape: crCircle(r, fromD ? 'd' : 'r', `${nstr(given)} ${u}`), qw: `A circle with ${word} ${nstr(given)} ${u}. Work out the area, to 1 decimal place.`} : {}),
+    show: [...(fromD ? [`r = ${nstr(d)} ÷ 2 = ${nstr(r)}`] : []), `π × ${nstr(r)}² = ${A.toFixed(1)} ${u}²`],
+    ...pmNotes(A, [...crWrong314(Math.PI * r * r, 3.14 * r * r), [pm1((Math.PI * r) ** 2), 'Only the radius is squared: π × r², not (π × r)².'], [pm1(2 * Math.PI * r), 'That is the circumference. Area is π × r².'], fromD ? [pm1(Math.PI * d * d), 'That squares the diameter. Halve it first: A = π × r².'] : [pm1(Math.PI * 2 * r), 'r² means r × r, not 2 × r.']])});
+}
+function crBigger() {
+  const u = pick(['cm', 'm']), k = ri(2, 12), r = Math.random();
+  if (r < .33) { const same = Math.random() < .25, other = same ? 2 * k : pick([k, 2 * k + pick([-2, 2, 3]), 4 * k]); const A = near(other / 2, k) ? 'They are the same' : k > other / 2 ? 'Circle A' : 'Circle B';
+    return q(`Circle A has radius ${k} ${u}. Circle B has diameter ${other} ${u}. Which has the larger area?`, A, {kind: 'choice', alone: true, opts: ['Circle A', 'Circle B', 'They are the same'], show: [`B has radius ${nstr(other / 2)} ${u}`]}); }
+  const s = r < .66 ? 2 * k : ri(Math.ceil(1.5 * k), 2 * k + 2), ca = Math.PI * k * k, sa = s * s, A = ca > sa ? 'The circle' : 'The square';
+  return q(`Which has the larger area: a circle with radius ${k} ${u}, or a square with sides of ${s} ${u}?`, A, {kind: 'choice', alone: true, opts: ['The circle', 'The square', 'They are the same'], show: [`Circle: π × ${k}² = ${nstr(pm1(ca))}`, `Square: ${s}² = ${sa}`]});
+}
+sk('CI3', 'GC', 'Area of a circle', 'Area = π × r². Square the radius first, then multiply by π. Radius 5 cm: π × 25 = 78.5 cm². Given the diameter, halve it first.', () => {
+  const r = Math.random(), u = pmU();
+  if (r < .5) return crAreaQ(false, Math.random() < .6, crLen(), u);
+  if (r < .85) return crAreaQ(true, Math.random() < .6, crLen(), u);
+  return crBigger();
+}, {calc: true, chain: () => [crAreaQ(false, true, 2, 'cm'), crAreaQ(false, true, 4, 'cm'), crAreaQ(true, true, 4, 'cm'), crAreaQ(true, true, 8, 'cm')]});
+function crBack() {
+  const u = pmU(), r = Math.random() < .4 ? ri(11, 150) / 10 : ri(2, 20), t = Math.random();
+  if (t < .5) { const dia = Math.random() < .5, C = pm1(2 * Math.PI * r), A = dia ? pm1(C / Math.PI) : pm1(C / (2 * Math.PI)); 
+    return q(`A circle has a circumference of ${C.toFixed(1)} ${u}. Work out its ${dia ? 'diameter' : 'radius'}, to 1 decimal place.`, A, {suf: ' ' + u, show: dia ? [`d = C ÷ π = ${C.toFixed(1)} ÷ π = ${A.toFixed(1)} ${u}`] : [`d = ${C.toFixed(1)} ÷ π, then halve: r = ${A.toFixed(1)} ${u}`],
+      ...pmNotes(A, [dia ? [pm1(C / (2 * Math.PI)), 'That is the radius. The question asks for the diameter.'] : [pm1(C / Math.PI), 'That is the diameter. Halve it for the radius.'], [pm1(Math.sqrt(C / Math.PI)), 'No square root for a circumference: that undoes an area.']])}); }
+  const Ar = pm1(Math.PI * r * r), A = pm1(Math.sqrt(Ar / Math.PI));
+  return q(`A circle has an area of ${Ar.toFixed(1)} ${u}². Work out its radius, to 1 decimal place.`, A, {suf: ' ' + u, show: [`r² = ${Ar.toFixed(1)} ÷ π`, `r = √(${Ar.toFixed(1)} ÷ π) = ${A.toFixed(1)} ${u}`], ...pmNotes(A, [[pm1(Ar / Math.PI), 'That is r². Take the square root too.'], [pm1(Ar / (2 * Math.PI)), 'That undoes a circumference. For an area: divide by π, then square root.']])});
+}
+sk('CI4', 'GC', 'Back to the radius', 'Undo the formula. From the circumference: C ÷ π gives the diameter; halve it for the radius. From the area: A ÷ π gives r², then take the square root. Area 50 cm²: 50 ÷ π = 15.9, √15.9 = 4.0 cm.', crBack, {pl: false, calc: true});
+function crPiQ() {
+  const u = pick(['cm', 'm', 'mm']), r = ri(1, 12), t = Math.random();
+  if (t < .8) { const area = t >= .4, back = Math.random() < .2, k = area ? r * r : 2 * r, useD = !back && Math.random() < .4, drawn = !back && Math.random() < .5;
+    if (back) return q(`A circle has ${area ? 'an area' : 'a circumference'} of ${k}π ${u}${area ? '²' : ''}. What is its radius?`, r, {suf: ' ' + u, show: [area ? `r² = ${k}, so r = ${r}` : `2 × r = ${k}, so r = ${r}`], ...pmNotes(r, [area ? [k / 2, 'r² means r × r: take the square root.'] : [k, 'That is the diameter. Halve it.']])});
+    const given = useD ? 2 * r : r, word = useD ? 'diameter' : 'radius', what = area ? 'area' : 'circumference';
+    return q(drawn ? `Work out the ${what} in terms of π. ${area ? 'A' : 'C'} = □π ${u}${area ? '²' : ''}` : `A circle has ${word} ${given} ${u}. Work out its ${what} in terms of π: □π ${u}${area ? '²' : ''}`, k, {suf: `π ${u}${area ? '²' : ''}`, ...(drawn ? {shape: crCircle(r, useD ? 'd' : 'r', `${given} ${u}`), qw: `A circle with ${word} ${given} ${u}. Work out the ${what} in terms of π.`} : {}),
+      show: [area ? `π × ${r}² = ${k}π` : useD ? `π × ${given} = ${k}π` : `2 × π × ${r} = ${k}π`], ...pmNotes(k, area ? [[2 * r, 'That is the circumference. Area is π × r².'], [2 * r * r, 'No 2 for the area: π × r².'], [4 * r * r, 'Halve the diameter before you square.']] : [[r * r, 'That is the area. Round the edge is π × d.'], [r, 'Use the diameter, 2 × r.'], [4 * r, 'With the diameter it is just π × d.']])}); }
+  const d = 2 * r, area = Math.random() < .5, right = area ? `${r * r}π` : `${d}π`, wrong = area ? [`${d}π`, `${2 * r * r}π`, `${d * d}π`] : [`${r * r}π`, `${r}π`, `${2 * d}π`];
+  const opts = [right, ...shuf([...new Set(wrong)].filter(w => w !== right)).slice(0, 2)];
+  return q(`A circle has radius ${r} ${u}. Which is its ${area ? 'area' : 'circumference'} in ${u}${area ? '²' : ''}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf(opts), show: [area ? `π × ${r}² = ${r * r}π` : `2 × π × ${r} = ${d}π`]});
+}
+sk('CI5', 'GC', 'In terms of π', 'Answers in terms of π treat π like a letter, as in algebra: 9π, not 28.3. If you haven\'t done Algebra basics yet, it may help to do a little first. Radius 3: the area is π × 3² = 9π, and the circumference is 2 × π × 3 = 6π.', crPiQ, {pl: false});
+
+/* a semicircle or quarter circle, turned at random, with its radius or diameter labelled */
+function crPart(n, r, label, showD) {
+  const turn = 90 * ri(0, 3), c = [0, 0], a0 = turn, a1 = turn + (n === 2 ? 180 : 90), p0 = crPt(r, a0), p1 = crPt(r, a1), mid = n === 2 ? c : null;
+  const it = [{t: 'area', d: [n === 2 ? [['A', c, r, a0, a1]] : [['L', c], ['A', c, r, a0, a1]]], fill: false}, {t: 'dot', c}];
+  const out = [[0, 16], [16, 0], [0, -16], [-16, 0]];      // below, right, above, left of an edge, by how the shape is turned
+  const half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], put = (at, side) => { const [dx, dy] = out[side % 4]; it.push({t: 'text', at, s: label, dx, dy, anc: dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle'}); };
+  const k = turn / 90;
+  if (n === 2) put(showD ? c : half(c, p0), k);
+  else { put(half(c, p0), k); it.push(pmRA(c, p0, p1)); }
+  return pmFig(it, {wide: 190, tall: 160, aria: `A ${n === 2 ? 'semicircle' : 'quarter circle'} turned ${turn} degrees`});
+}
+function crHalf(kind) {
+  const u = pmU(), r = Math.random() < .25 ? ri(11, 99) / 10 : ri(2, 20), d = nstr(2 * r) * 1, useD = kind !== 'quarter' && Math.random() < .5, label = `${nstr(useD ? d : r)} ${u}`;
+  const semi = kind !== 'quarter', what = semi ? 'semicircle' : 'quarter circle', given = `${what} with ${useD ? 'diameter' : 'radius'} ${label}`, rl = useD ? [`r = ${nstr(d)} ÷ 2 = ${nstr(r)}`] : [];
+  if (kind === 'area' || kind === 'quarter') { const n = semi ? 2 : 4, A = pm1(Math.PI * r * r / n);
+    return q(`Work out the area of the ${what}, to 1 decimal place.`, A, {suf: ` ${u}²`, shape: crPart(n, r, label, useD), qw: `A ${given}. Work out its area, to 1 decimal place.`, show: [...rl, `π × ${nstr(r)}² ÷ ${n} = ${A.toFixed(1)} ${u}²`],
+      ...pmNotes(A, [[pm1(Math.PI * r * r), `That is the whole circle. Divide by ${n}.`], [pm1(Math.PI * d * d / n), 'Use the radius, not the diameter.']])}); }
+  const P = pm1(Math.PI * r + d);
+  return q('Work out the perimeter of the semicircle, to 1 decimal place.', P, {suf: ' ' + u, shape: crPart(2, r, label, useD), qw: `A ${given}. Work out its perimeter, to 1 decimal place.`, show: [...rl, `Curve: π × ${nstr(d)} ÷ 2 = ${pm1(Math.PI * r).toFixed(1)}`, `Add the straight edge, ${nstr(d)}: ${P.toFixed(1)} ${u}`],
+    ...pmNotes(P, [[pm1(Math.PI * r), 'That is only the curve. The perimeter goes all the way round: add the straight edge.'], [pm1(Math.PI * d), 'That is the whole circumference. Take half, then add the diameter.'], [pm1(Math.PI * r + r), 'The straight edge is the diameter, not the radius.']])});
+}
+sk('CI6', 'GC', 'Half and quarter circles', 'A semicircle is half a circle, a quarter circle is a quarter: find the whole, then divide. The perimeter goes all the way round, so add the straight edges. Semicircle, diameter 10 cm: curve 15.7 cm, perimeter 15.7 + 10 = 25.7 cm.', () => {
+  const r = Math.random(); return crHalf(r < .35 ? 'area' : r < .6 ? 'quarter' : 'per');
+}, {pl: false, calc: true});
+function crSector(kind) {
+  const u = pmU(), r = ri(2, 20), ang = pick([30, 45, 60, 90, 120, 135, 150, 270]), turn = ri(0, 7) * 45, a0 = turn, a1 = turn + ang, mid = turn + ang / 2;
+  const it = [{t: 'area', d: [[['L', [0, 0]], ['A', [0, 0], r, a0, a1]]], fill: false}, {t: 'dot', c: [0, 0]}, {t: 'arc', c: [0, 0], r: r * .18, a0, a1}];
+  const nrm = a0 - 90, along = crPt(r * .55, a0), o = crPt(1, nrm);
+  it.push({t: 'text', at: along, s: `${r} ${u}`, dx: Math.round(14 * o[0]), dy: Math.round(-14 * o[1]), anc: o[0] > .35 ? 'start' : o[0] < -.35 ? 'end' : 'middle'});
+  it.push({t: 'text', at: crPt(r * (ang < 60 ? .55 : .38), mid), s: `${ang}°`});
+  const shape = pmFig(it, {wide: 190, tall: 170, aria: `A sector of ${ang} degrees turned ${turn} degrees`}), f = ang / 360, words = `A sector with radius ${r} ${u} and angle ${ang}°.`;
+  const fr = `${ang}/360`;
+  if (kind === 'arc') { const L = pm1(f * 2 * Math.PI * r); return q('Work out the arc length of the sector, to 1 decimal place.', L, {suf: ' ' + u, shape, qw: `${words} Work out the arc length, to 1 decimal place.`, show: [`${fr} × 2 × π × ${r} = ${L.toFixed(1)} ${u}`], ...pmNotes(L, [[pm1(ang / 180 * 2 * Math.PI * r), 'The fraction of a full turn is the angle out of 360, not 180.'], [pm1(2 * Math.PI * r), `That is the whole circumference. Take ${fr} of it.`], [pm1(f * Math.PI * r * r), 'That is the area of the sector. The arc is part of the circumference.']])}); }
+  if (kind === 'area') { const A = pm1(f * Math.PI * r * r); return q('Work out the area of the sector, to 1 decimal place.', A, {suf: ` ${u}²`, shape, qw: `${words} Work out the area, to 1 decimal place.`, show: [`${fr} × π × ${r}² = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(ang / 180 * Math.PI * r * r), 'The fraction of a full turn is the angle out of 360, not 180.'], [pm1(Math.PI * r * r), `That is the whole circle. Take ${fr} of it.`], [pm1(f * 2 * Math.PI * r), 'That is the arc length. For area use πr².']])}); }
+  const arc = f * 2 * Math.PI * r, P = pm1(arc + 2 * r);
+  return q('Work out the perimeter of the sector, to 1 decimal place.', P, {suf: ' ' + u, shape, qw: `${words} Work out the perimeter, to 1 decimal place.`, show: [`Arc: ${fr} × 2 × π × ${r} = ${pm1(arc).toFixed(1)}`, `Add the two radii: ${pm1(arc).toFixed(1)} + ${r} + ${r} = ${P.toFixed(1)} ${u}`], ...pmNotes(P, [[pm1(arc), 'That is only the arc. Add the two straight edges.'], [pm1(arc + r), 'There are two straight edges, both radii.']])});
+}
+sk('CI7', 'GC', 'Arcs and sectors', 'A sector is a slice of a circle. Its angle out of 360 is the fraction you have. Arc length = angle/360 × 2πr. Sector area = angle/360 × πr². The perimeter is the arc plus two radii. 90° with radius 6 cm: a quarter of the circle.', () => {
+  const r = Math.random(); return crSector(r < .35 ? 'arc' : r < .7 ? 'area' : 'per');
+}, {pl: false, calc: true, stretch: true});
+function crRectSemi() {
+  const u = pick(['cm', 'm']), w = ri(4, 20), h = pmEven(4, 14), r = h / 2, R = w * h, S = Math.PI * r * r / 2, A = pm1(R + S);
+  const it = [{t: 'area', d: [[['L', [0, 0]], ['L', [w, 0]], ['A', [w, r], r, -90, 90], ['L', [0, h]]]], fill: false}, {t: 'line', a: [w, 0], b: [w, h], s: 'dash'}, pmRA([0, 0], [w, 0], [0, h]), pmRA([0, h], [0, 0], [w, h]), {t: 'text', at: [w / 2, 0], s: `${w} ${u}`, dy: 15}, {t: 'text', at: [0, r], s: `${h} ${u}`, dx: -7, anc: 'end'}];
+  return q('A rectangle with a semicircle on one end. Work out the area, to 1 decimal place.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 240, tall: 150, aria: 'A rectangle with a semicircle on one end'}), qw: `A ${w} ${u} by ${h} ${u} rectangle with a semicircle on one of the ${h} ${u} ends. Work out the area, to 1 decimal place.`,
+    show: [`Rectangle: ${w} × ${h} = ${R}`, `Semicircle: π × ${r}² ÷ 2 = ${pm1(S).toFixed(1)}`, `Total: ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(R + 2 * S), 'Only half a circle: divide by 2.'], [pm1(R + Math.PI * h * h / 2), 'The radius is half the side.'], [pm1(R - S), 'The semicircle is added on, so add it.']])});
+}
+function crCut() {
+  const u = pick(['cm', 'm']), s = ri(4, 20), r = Math.random() < .6 ? s : ri(2, s - 1), B = s * s, Q4 = Math.PI * r * r / 4, A = pm1(B - Q4);
+  // the quarter circle is cut from the bottom left corner
+  const d = [[['L', [0, s]], ['L', [s, s]], ['L', [s, 0]], ['A', [0, 0], r, 0, 90]]];
+  const it = [{t: 'area', d}, ...(r < s ? [{t: 'text', at: [r / 2, 0], s: `${r} ${u}`, dy: 14}, {t: 'line', a: [0, 0], b: [r, 0], s: 'dash'}, {t: 'line', a: [0, 0], b: [0, r], s: 'dash'}, {t: 'text', at: [s / 2, s], s: `${s} ${u}`, dy: -13}] : [{t: 'text', at: [s / 2, 0], s: `${s} ${u}`, dy: 15}, {t: 'line', a: [0, 0], b: [s, 0], s: 'dash'}, {t: 'line', a: [0, 0], b: [0, s], s: 'dash'}]), pmRA([s, 0], [r < s ? r : 0, 0], [s, s]), pmRA([s, s], [s, 0], [0, s])];
+  return q('A quarter circle is cut out of a square. Work out the shaded area, to 1 decimal place.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 190, tall: 170, aria: 'A square with a quarter circle cut out of one corner'}), qw: `A square of side ${s} ${u} has a quarter circle of radius ${r} ${u} cut from one corner. Work out the area left, to 1 decimal place.`,
+    show: [`Square: ${s}² = ${B}`, `Quarter circle: π × ${r}² ÷ 4 = ${pm1(Q4).toFixed(1)}`, `${B} − ${pm1(Q4).toFixed(1)} = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(B + Q4), 'The quarter circle is cut out, so take it away.'], [pm1(B - Math.PI * r * r), 'Only a quarter of the circle: divide by 4.']])});
+}
+function crRing() {
+  const u = pick(['cm', 'm']), R = ri(4, 20), r = ri(2, R - 2), A = pm1(Math.PI * (R * R - r * r));
+  const at = crPt(1, 35), bt = crPt(1, 215);
+  const it = [{t: 'area', d: [[['A', [0, 0], R, 0, 360]], [['A', [0, 0], r, 0, 360]]]}, {t: 'dot', c: [0, 0]}, {t: 'line', a: [0, 0], b: [at[0] * R, at[1] * R], s: 'dash'}, {t: 'line', a: [0, 0], b: [bt[0] * r, bt[1] * r], s: 'dash'}, {t: 'text', at: [at[0] * R, at[1] * R], s: `${R} ${u}`, dx: 8, dy: -9, anc: 'start'}, {t: 'text', at: [0, -R], s: `inner radius ${r} ${u}`, dy: 17}];
+  return q('Work out the area of the ring, to 1 decimal place. Both radii are from the same centre.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 190, tall: 190, aria: 'A ring between two circles'}), qw: `A ring with outer radius ${R} ${u} and inner radius ${r} ${u}. Work out its area, to 1 decimal place.`,
+    show: [`Big circle − small circle`, `π × ${R}² − π × ${r}² = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(Math.PI * (R * R + r * r)), 'The middle is a hole, so take the small circle away.'], [pm1(Math.PI * (R - r) ** 2), 'Work out both circles first, then take one from the other.']])});
+}
+sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you know, then add them or take one away. A square of side 10 cm with a circle of radius 5 cm cut out: 100 − 78.5 = 21.5 cm². Keep the calculator value until the end.', () => {
+  const r = Math.random(); return r < .35 ? crRectSemi() : r < .7 ? crCut() : crRing();
+}, {pl: false, calc: true, stretch: true});
+
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13'], words: []};
+const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -6467,7 +7222,9 @@ const GROUPS = [
    path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'CG7', 'CG8', 'CG9', 'BR8', 'EQ15', 'BR9', 'BR12', 'EQ12', 'BR10', 'BR11', 'BR13', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
-    ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8'], {mixBook: 2}]]},
+    ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8'], {mixBook: 2}],
+    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
+    ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
     ['SP', 'Probability', ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], {mixBook: 2}]]},
@@ -6536,7 +7293,7 @@ const UNIT_KINDS = [['£', 'p'], ['$', 'p'], ['mm', 'cm', 'm', 'km'], ['g', 'kg'
 // Only the right unit and its own kind (MP-14, 22 Dec 2026): every wrong unit is a real mix-up. A unit with no kind (%, °C) gets no units buttons:
 // students choose units only when there is a real choice (Matt, 22 Dec 2026).
 function unitOpts(u) { const kin = (UNIT_KINDS.find(k => k.includes(u)) || []).filter(x => x !== u); return kin.length ? UNITS.filter(x => x === u || kin.includes(x)) : null; }
-SK.forEach(s => { s.eg = s.st === 'W' ? '' : qText(s.gen()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
+SK.forEach(s => { s.eg = s.st === 'W' ? '' : (x => x.shape?.k === 'pm' || x.nb ? x.q : qText(x))(s.gen()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
 
 // ---------- state ----------
 /* Saved data, version 2 (14 Nov 2026). Everything about a level is stored under its id, never its position in a list,
@@ -7237,7 +7994,7 @@ function logRound(e) { e.t = Date.now(); e.w = e.w || e.nm || BY[e.id]?.name || 
    graphs stays the same. Slow keeps the number the same and gives the order to work in. Two Neat-and-quick rounds in a row with every
    box ticked add a graph next time, up to the level's most (k.graphs). It all goes in the round's record as gq. */
 const GFELT = {neat: 'Neat and quick', wonky: 'Wonky', slow: 'Slow'};
-const bookGraphs = () => (V.book || []).map((x, i) => x.chk ? i : -1).filter(i => i >= 0);
+const bookGraphs = () => (V.book || []).map((x, i) => x.chk && !x.draw ? i : -1).filter(i => i >= 0);
 function graphCheckin(k, s) {
   const gi = bookGraphs(); if (!gi.length) return null;
   const fail = [...new Set(gi.flatMap(i => V.marks[i] === true ? [] : x(i)))], felt = V.gfelt || [];
@@ -7259,7 +8016,7 @@ function graphNote(k) {
   if (!bad && !slow) return '';
   return `<div class="sol"><b>Last time${bad ? (g.fail.length ? ': ' + g.fail.map(b => GX_CHK[b].toLowerCase()).join('; ') + ' needed work.' : ': your graphs were wonky.') : ':'}</b>${slow ? ' Drawing took a while. Work in this order: the axes and numbers first, then the table, then the points, then the ruler.' : ''}${bad ? `<br>Check each box as you go:<ul class="small" style="margin:4px 0 0;padding-left:20px">${[...new Set(Array.from({length: 8}, () => k.graph().chk).flat())].map(b => `<li>${esc(GX_CHK[b])}</li>`).join('')}</ul>` : ''}</div>`;
 }
-const gchkHTML = (x, i) => `<div class="small" style="margin-top:6px"><b>Tick each box your graph gets right.</b> It's only right if every box is ticked.</div><ul class="gchk">${x.chk.map(b => { const on = (V.gchk?.[i] || []).includes(b); return `<li><button class="btn sm ${on ? 'on' : ''}" data-act="gtick" data-i="${i}" data-b="${b}" aria-pressed="${on}">${on ? '☑' : '☐'} ${esc(GX_CHK[b])}</button></li>`; }).join('')}</ul>`;
+const gchkHTML = (x, i) => `<div class="small" style="margin-top:6px"><b>Tick each box your ${x.draw ? 'drawing' : 'graph'} gets right.</b> It's only right if every box is ticked.</div><ul class="gchk">${x.chk.map(b => { const on = (V.gchk?.[i] || []).includes(b); return `<li><button class="btn sm ${on ? 'on' : ''}" data-act="gtick" data-i="${i}" data-b="${b}" aria-pressed="${on}">${on ? '☑' : '☐'} ${esc(GX_CHK[b])}</button></li>`; }).join('')}</ul>`;
 function finishRound(rate) {
   const k = V.sk, d = today(), secs = Math.round((Date.now() - V.t0) / 1000);      // time from opening the round to finishing it
   const nb = !!V.nobook;
@@ -7505,7 +8262,8 @@ function placeHTML() {
 const factsStrong = () => ['A', 'S', 'M'].every(t => pos(t) >= L[t].length - 1);
 /* MP-15 (Matt, 9 Dec 2026): an area that is new (never checked, never practised, still at its first level) starts with Find my level.
    Number facts has the Fluency challenge instead; word problems have their own check (startWordCheck, 22 Dec 2026). */
-const newArea = t => STR[t].g.id !== 'K' && !S.chk[t] && pos(t) === 0 && !L[t].some(k => S.skills[k.id]?.rounds);
+const hasCheck = t => (t !== 'GP' && t !== 'GC') || plList(t).length > 0;
+const newArea = t => STR[t].g.id !== 'K' && hasCheck(t) && !S.chk[t] && pos(t) === 0 && !L[t].some(k => S.skills[k.id]?.rounds);
 const newIn = g => { const r = recTrack(g); return newArea(r) ? r : g.t.find(newArea); };
 // The check offered when number facts are strong covers Number skills and FDP; every other area starts with its own check (Matt, 9 Dec 2026).
 const skillsUnchecked = () => shownGroups().filter(g => ['N', 'F'].includes(g.id)).flatMap(g => g.t).filter(t => !S.chk[t] && pos(t) < L[t].length);
@@ -7957,7 +8715,7 @@ function homeHTML() {
   for (const g of shownGroups()) {
     if (heads && g.head && g.head !== lastHead) { h += `<h2 class="ghead">${esc(g.head)}</h2>`; lastHead = g.head; }
     const t = recTrack(g), k = rec(t), tot = gTot(g), got = gGot(g), multi = g.t.length > 1, all = got >= tot;
-    const unchecked = S.placed && g.id !== 'K' && g.t.some(x => !S.chk[x] && pos(x) < L[x].length), nw = newIn(g);
+    const unchecked = S.placed && g.id !== 'K' && g.t.some(x => hasCheck(x) && !S.chk[x] && pos(x) < L[x].length), nw = newIn(g);
     h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${g.name}</b><span class="sp"></span><span class="lvl">${multi ? `${got} of ${tot} levels` : all ? '🏆 Trophy earned' : `Level ${Math.min(got + 1, tot)} of ${tot}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / tot)}%"></i></div>
     <p>${all ? 'Every level is secure. Keep it fresh:' : 'Next up:'} ${multi ? `<span class="muted">${STR[t].name}:</span> ` : ''}<b>${esc(k.name)}</b>${strChip(k)}${k.eg ? `<span class="eg">${fmt(k.eg)}</span>` : ''}</p>${nw ? `<p class="small">Start with <b>Find my level</b>${multi ? ` in ${esc(STR[nw].name)}` : ''}: a short check so you don't start too low. <span class="chip">No time goal</span></p>` : ''}
     <div class="row">${nw ? `<button class="btn pri" data-act="tcheck" data-st="${nw}">Find my level</button>` : ''}<button class="btn ${nw ? '' : 'pri'}" data-act="go" data-id="${k.id}">Practise</button>${multi ? `<button class="btn" data-act="group" data-g="${g.id}">All levels</button>` : `<button class="btn" data-act="ladder" data-st="${t}">All levels</button>`}${unchecked && !nw ? `<button class="btn ghost" data-act="gcheck" data-g="${g.id}">Find my level</button>` : ''}</div></div>`;
@@ -7978,7 +8736,7 @@ function groupHTML() {
     const p = pos(t), n = real(t).length, k = rec(t), fin = p >= L[t].length, got = realBefore(t, p), nw = newArea(t);
     h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${STR[t].name}</b>${t === r && !fin ? '<span class="chip learning">Suggested</span>' : ''}<span class="sp"></span><span class="lvl">${fin ? '🏆 Trophy earned' : `Level ${lvNum(k)} of ${n}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / n)}%"></i></div>
     <p>${fin ? 'Keep it fresh:' : 'Next up:'} <b>${esc(k.name)}</b>${strChip(k)}${k.eg ? `<span class="eg">${fmt(k.eg)}</span>` : ''}</p>${fin || !g.seq ? '' : `<p class="muted small">You haven't earned your ${STR[t].name.toLowerCase()} trophy yet.</p>`}${nw ? `<p class="small">Start with <b>Find my level</b>: a short check so you don't start too low. <span class="chip">No time goal</span></p>` : ''}
-    <div class="row">${nw ? `<button class="btn pri" data-act="tcheck" data-st="${t}">Find my level</button>` : ''}<button class="btn ${t === r && !nw ? 'pri' : ''}" data-act="go" data-id="${k.id}">Practise</button><button class="btn" data-act="ladder" data-st="${t}">All levels</button>${!S.chk[t] && !fin && !nw ? `<button class="btn ghost" data-act="tcheck" data-st="${t}">Find my level</button>` : ''}</div></div>`;
+    <div class="row">${nw ? `<button class="btn pri" data-act="tcheck" data-st="${t}">Find my level</button>` : ''}<button class="btn ${t === r && !nw ? 'pri' : ''}" data-act="go" data-id="${k.id}">Practise</button><button class="btn" data-act="ladder" data-st="${t}">All levels</button>${hasCheck(t) && !S.chk[t] && !fin && !nw ? `<button class="btn ghost" data-act="tcheck" data-st="${t}">Find my level</button>` : ''}</div></div>`;
   });
   return h;
 }
@@ -7987,7 +8745,7 @@ function ladderHTML() {
   let h = head(STR[st].name) + `<p class="muted small">Pick any level. The app suggests the one marked "next up".${st !== 'W' ? ' Done a printed sheet? The <b>quick quiz</b> on that level can secure it.' : ' The levels go by kind of problem; the maths in them comes from everything you practise.'}</p>`;
   const nwL = newArea(st);
   if (W_ && !S.chk.W && p < L.W.length) h += `<div class="card"><b>${nwL ? 'New here? Start with a check.' : 'Not sure where to start?'}</b><p class="small">Up to 5 problems. It finds your level for word and exam questions. <span class="chip">Not timed</span></p><div class="row"><button class="btn ${nwL ? 'pri' : ''}" data-act="wcheck">Find my level</button>${nwL ? `<button class="btn ghost" data-act="go" data-id="WT1">Start at level 1</button>` : ''}</div></div>`;
-  if (!S.chk[st] && !W_ && p < L[st].length) h += `<div class="card"><div class="row"><span><b>${nwL ? 'New here? Start with a check.' : 'Not sure where to start?'}</b> <span class="muted small">A short check of this area.</span> <span class="chip">${isFluencyArea(st) ? '⏱ Timed' : 'No time goal'}</span></span><span class="sp"></span><button class="btn ${nwL ? 'pri' : ''}" data-act="tcheck" data-st="${st}">Find my level</button></div></div>`;
+  if (!S.chk[st] && !W_ && hasCheck(st) && p < L[st].length) h += `<div class="card"><div class="row"><span><b>${nwL ? 'New here? Start with a check.' : 'Not sure where to start?'}</b> <span class="muted small">A short check of this area.</span> <span class="chip">${isFluencyArea(st) ? '⏱ Timed' : 'No time goal'}</span></span><span class="sp"></span><button class="btn ${nwL ? 'pri' : ''}" data-act="tcheck" data-st="${st}">Find my level</button></div></div>`;
   if (FC_OF_TRACK[st]) h += `<div class="card"><div class="row"><span><b>Learn with fact cards</b> <span class="muted small">for the ones you don't know by heart yet</span></span><span class="sp"></span><button class="btn" data-act="fcdeck" data-d="${FC_OF_TRACK[st]}">${FCD[FC_OF_TRACK[st]].name} cards</button></div></div>`;
   if (door) h += `<div class="card strand" style="--c:var(--w)${door === 'shut' ? ';opacity:.72' : ''}"><div class="row"><b>Word and exam questions</b><span class="sp"></span><span class="muted small">${areaWords(st).length} kinds of question</span></div><p class="muted small">${door === 'shut' ? "Opens when you've secured a few more levels here." : "Using a skill in a problem is how it sticks. A bonus: it doesn't change your levels."}</p><button class="btn" data-act="linked" data-id="${rec(st).id}" ${door === 'shut' ? 'disabled' : ''}>Try 3 questions</button></div>`;
   return h + L[st].map(k => {
@@ -8020,7 +8778,7 @@ function sessHTML() {
     ${!mk && V.chainN ? `<p class="small" style="color:var(--accent)">Questions 1 to ${V.chainN} change one thing at a time. Think about what changes before you work each one out.</p>` : ''}
     ${!mk && V.mixed ? `<p class="small" style="color:var(--accent)">These mix the new facts with ones from earlier levels.</p>` : ''}
     ${!mk && V.earlierN ? `<p class="small" style="color:var(--accent)">${V.earlierN === 1 ? 'One of these is' : V.earlierN + ' of these are'} from earlier levels, to keep them fresh.</p>` : ''}
-    <ul class="blist">${V.book.map((x, i) => `<li${mk && x.chk ? ' class="gq"' : ''}><span class="n">${i + 1}</span><span>${x.pic ? picHTML(x.pic) : ''}${figHTML(x)}${fmt(x.q)}${x.tbl ? tblHTML(x.tbl) : ''}</span>${mk ? `<span class="a">${x.afig ? `<div class="qfig">${grDraw(x.afig, 'The model graph')}</div>` : ''}${x.apats ? patRow(x.apats, x.apatLab) : ''}${ansHTML(x)}${x.chk ? gchkHTML(x, i) : ''}${x.fig?.far ? '<br><span class="small muted">The diagram was drawn far from true size.</span>' : ''}</span><span class="mk"><button class="y ${V.marks[i] === true ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="1" aria-label="Correct" ${x.chk && (V.gchk?.[i] || []).length < x.chk.length ? 'disabled' : ''}>✓</button><button class="x ${V.marks[i] === false ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="0" aria-label="Wrong">✗</button></span>` : ''}</li>`).join('')}</ul>
+    <ul class="blist">${V.book.map((x, i) => `<li${mk && x.chk ? ' class="gq"' : ''}><span class="n">${i + 1}</span><span>${x.pic ? picHTML(x.pic) : ''}${figHTML(x)}${fmt(x.q)}${x.tbl ? tblHTML(x.tbl) : ''}</span>${mk ? `<span class="a">${x.afig ? `<div class="qfig">${grDraw(x.afig, 'The model graph')}</div>` : ''}${x.ashape ? shHTML({shape: x.ashape}) : ''}${x.apats ? patRow(x.apats, x.apatLab) : ''}${ansHTML(x)}${x.chk ? gchkHTML(x, i) : ''}${x.fig?.far ? '<br><span class="small muted">The diagram was drawn far from true size.</span>' : ''}</span><span class="mk"><button class="y ${V.marks[i] === true ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="1" aria-label="Correct" ${x.chk && (V.gchk?.[i] || []).length < x.chk.length ? 'disabled' : ''}>✓</button><button class="x ${V.marks[i] === false ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="0" aria-label="Wrong">✗</button></span>` : ''}</li>`).join('')}</ul>
     ${mk ? `<button class="btn pri big" data-act="marked" ${V.marks.includes(null) ? 'disabled' : ''}>Done</button>${nobookHTML()}` : `<button class="btn pri big" data-act="tomark">${V.backN ? "I've finished, back to marking" : "I've finished, show the answers"}</button>`}</div>`;
   } else if (V.phase === 'rate') {
     if (bookGraphs().length) h += `<div class="card"><h2 style="margin-top:0">My graphs were…</h2><p class="muted small">Choose one, or both of Wonky and Slow. Be honest: it decides how many graphs you get next time.</p><div class="rate">${Object.entries(GFELT).map(([f, t]) => `<button class="btn ${(V.gfelt || []).includes(f) ? 'pri' : ''}" data-act="gfelt" data-f="${f}" aria-pressed="${(V.gfelt || []).includes(f)}">${{neat: '📐', wonky: '〰️', slow: '🐢'}[f]}<br>${t}</button>`).join('')}</div>${V.gwarn ? '<p class="fb warn">Choose how your graphs went first.</p>' : ''}</div>`;
@@ -8103,7 +8861,7 @@ function teacherHTML() {
     <p class="muted small">To change your name, or to make or restore a backup, go to <a href="../#device">This device</a> on the front page.</p>
     <h3>Fact check sheets</h3><p class="muted small">A paper check of the fact cards on this device, to print here or send to the teacher as a link. No PIN needed.</p><p><button class="btn" data-act="fcsheet">Fact check sheets</button></p>
     <h3>Progress code</h3><p class="muted small">A snapshot of this screen that the student can send you. In Teacher tools, paste it into For my classes.</p><textarea readonly id="code">${esc(enc(snap()))}</textarea><p><button class="btn" data-act="copy" data-el="code">Copy code</button></p>`;
-  if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + liveTracks().map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st === 'W' && hubTier() !== 'ext' ? '<button class="btn sm" data-act="textopen">Harder exam questions</button>' : ''}<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button></div><table>${L[st].map(k => {
+  if (t === 'levels') h += `<p class="muted small">Anyone can look. Changing anything here asks "are you sure" and needs the teacher PIN. <b>Start here</b> moves the student's level to that skill (use it to roll back, or to jump forward, for example when sheets have shown a level is known). <b>Needs support</b> puts one skill back into practice without moving anything else. Times are the middle (median) time per typed question in recent rounds.</p>` + liveTracks().map(st => `<div class="row" style="margin-top:18px"><h2 style="color:var(${STR[st].col});margin:0">${STR[st].name}</h2><span class="muted small">${chkTxt(S.chk[st])}</span><span class="sp"></span>${st === 'W' && hubTier() !== 'ext' ? '<button class="btn sm" data-act="textopen">Harder exam questions</button>' : ''}${hasCheck(st) || st === 'W' ? `<button class="btn sm" data-act="trecheck" data-st="${st}">Recheck this area</button>` : ''}</div><table>${L[st].map(k => {
     const s = status(k), r = S.skills[k.id], tm = r?.times?.length ? r.times.map(x => (x.med / 1000).toFixed(1)).join(', ') + ' s' : '';
     return `<tr><td>${k.easy ? '·' : lvNum(k)}${k.id === S.exp[st] ? ' <span title="expected level">◆</span>' : ''}</td><td><b>${esc(k.name)}</b> <span class="muted small">${k.id}</span><br><span class="chip ${s}">${STLAB[s]}</span> <span class="muted small">${r?.rounds ? `${r.rounds} round${r.rounds > 1 ? 's' : ''}, last ${Math.round(r.last.acc * 100)}% (${esc(r.last.rate)})` : ''}${r?.auto ? ` · automatic ${r.auto.f}/${r.auto.n}, average ${secsTxt(r.auto.avg)}` : ''}${tm ? ` · typed: ${tm}` : ''}${r?.quizSecured ? ` · secured by quick quiz ${nice(r.quizSecured)}` : ''}${r?.place ? ` · level check: ${esc(r.place)}` : ''}</span></td><td>${k.easy ? '<span class="muted small">Mixed into later levels</span>' : `<button class="btn sm" data-act="tstart" data-id="${k.id}">Start here</button> <button class="btn sm" data-act="tsec" data-id="${k.id}">Secure</button> <button class="btn sm" data-act="tsup" data-id="${k.id}">Needs support</button> <button class="btn sm ghost" data-act="texp" data-id="${k.id}">Expected ◆</button>`}</td></tr>`; }).join('')}</table>`).join('');
   if (t === 'log') h += S.log.length || extLog().length ? `<table><tr><th>Day</th><th>Skill</th><th>Score</th><th>Felt</th><th>Time</th><th></th></tr>${S.log.concat(extLog()).sort((a, b) => (a.t || 0) - (b.t || 0)).reverse().slice(0, 60).map(l => `<tr><td>${nice(l.d)}${l.t ? `<br><span class="muted small">${new Date(l.t).toTimeString().slice(0, 5)}</span>` : ''}</td><td>${esc(l.nm || BY[l.id]?.name || l.w || l.id)}${l.speed ? ' ⚡ speed round' : ''}${l.quiz ? ' 📝 quick quiz' : ''}</td><td>${l.ext ? `<b>${esc(l.res)}</b>` : `${l.sc}/${l.n}`}${l.nobook ? `<br><b class="small">📓 book not done (${l.bn || '?'} questions)</b>` : ''}${l.wq && l.wq.some(w => w[2]) ? `<br><span class="muted small">${l.wq.filter(w => w[2]).length} of ${l.wq.length} used maths not done yet</span>` : ''}${l.back ? `<br><span class="muted small">back to the questions ${l.back === 1 ? 'once' : l.back + ' times'}</span>` : ''}${l.au ? `<br><span class="muted small">${l.au} automatic</span>` : ''}</td><td>${esc(l.ext ? (l.note ? '“' + l.note + '”' : '') : l.rate)}${extSub(l) ? `<br><span class="muted small">${esc(extSub(l))}</span>` : ''}</td><td>${l.cap ? '45 min+' : l.secs != null ? mmss(l.secs) : l.ext ? '' : (l.mins || 0) + ' min'}${l.tmed ? `<br><span class="muted small">typed ${secsTxt(l.tmed)} each</span>` : ''}${l.bsec ? `<br><span class="muted small">book ${mmss(l.bsec)}</span>` : ''}${l.gq ? `<br><span class="muted small">graphs ${l.gq.ok}/${l.gq.n} right${l.gq.felt ? ', ' + esc(l.gq.felt.split(' ').map(f => GFELT[f]).join(' and ').toLowerCase()) : ''}${l.gq.fail.length ? '; missed: ' + esc(l.gq.fail.join(', ')) : ''}${l.gq.gsec ? '; ' + mmss(l.gq.gsec) + ' each' : ''}</span>` : ''}</td><td>${l.pass ? '<span class="chip secure">pass</span>' : ''}${l.above ? ' <span class="chip">above level</span>' : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No rounds yet.</p>';
@@ -8420,7 +9178,7 @@ document.addEventListener('click', e => {
     case 'brkno': V.brk = false; render(); break;
     case 'place': placeIntro('fluency', FLUENCY_ORDER); break;
     case 'skillscheck': placeIntro('skills', skillsUnchecked()); break;
-    case 'gcheck': { if (el.dataset.g === 'W') { startWordCheck(); break; } const g = GROUPS.find(x => x.id === el.dataset.g); placeIntro('skills', g.t.filter(t => !S.chk[t] && pos(t) < L[t].length)); break; }
+    case 'gcheck': { if (el.dataset.g === 'W') { startWordCheck(); break; } const g = GROUPS.find(x => x.id === el.dataset.g); placeIntro('skills', g.t.filter(t => hasCheck(t) && !S.chk[t] && pos(t) < L[t].length)); break; }
     case 'tcheck': if (el.dataset.st === 'W') startWordCheck(); else startPlacement([el.dataset.st], 'area'); break;
     case 'wcheck': startWordCheck(); break;
     case 'wcgo': wcAsk(wcReady(3) ? 3 : 1); window.scrollTo(0, 0); break;
