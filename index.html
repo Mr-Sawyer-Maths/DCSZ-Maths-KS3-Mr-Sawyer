@@ -80,11 +80,11 @@ footer a{color:var(--muted)}
 <p class="muted">KS3 practice and challenges.</p>
 <div id="where"></div>
 
-<a class="card" href="practice/"><b>Maths Practice →</b><br>Practice at your level: number facts, number skills, fractions, decimals and percentages, and word problems. Have your exercise book and a pen ready.</a>
+<a class="card" href="practice/"><b>Maths Practice →</b><br>Practice at your level: number facts and skills, fractions, decimals and percentages, ratio, algebra, geometry, statistics and word problems. Have your exercise book and a pen ready.</a>
 
 <a class="card" href="challenges/"><b>Maths Challenges →</b><br>Puzzles, games, investigations and a competition ladder for when you want more. Pick your class, choose a quest, and keep track of what you finish. Your progress stays on your device.</a>
 
-<a class="card" href="games/"><b>Maths Games →</b><br>Games that are still maths: race against the clock with your number facts or a friend on another device, or see how well you can estimate angles.</a>
+<a class="card" href="games/"><b>Maths Games →</b><br>Games that are still maths: race with your number facts, find the hidden equation, plot a picture, chase angles, or see how well you can estimate. Most have a new one every day.</a>
 
 <section class="xr" id="ext" aria-labelledby="xh"></section>
 
@@ -488,15 +488,16 @@ document.addEventListener('click', e => {
 render();
 
 /* ---------- This device (ID-14, 22 Dec 2026): name, one backup for every page, restore, erase ----------
-   KEEP lists everything a student saves on the site. A new page or game that saves something must be added here (and to the README),
-   or backups will miss it and an erase will leave it behind.
+   KEEP lists everything a student saves on the site. A new student page or game that saves something must be added here (and to the README),
+   or backups will miss it and an erase will leave it behind. Things only in Teacher tools stay out, games to try out included: a game
+   joins KEEP when it launches (Matt, 24 Dec 2026).
    Never touched by erase, and never in a backup: mathsSite.starter.v1 (starter settings) and mathsChallenges.teacher.v2 (unpublished
    Challenges changes). The class list and extra word problems live inside mathsPractice.v1 (cls, packs): erase keeps them, a backup
    holds them if there are any, and a restore puts both lists together, the newer copy of each student winning. The PIN is never in
    a backup, and a restore leaves this device's PIN alone.
    After a restore or an erase, mathsSite.reset.v1 tells any page still open to load again without saving (see XL.stale()). */
 const KP = 'mathsPractice.v1', KN = 'mathsSite.name.v1', KX = 'mathsSite.ext.v1', KF = 'mathsSite.photos.v1', KC = 'mathsChallenges.mine.v1', KB = 'mathsSite.backup.v1', KR = 'mathsSite.reset.v1';
-const KEEP = [KP, KC, 'mathsGames.v1', 'mathsCoords.v1', 'mathsMoney.v1', KN, KX, KF];
+const KEEP = [KP, KC, 'mathsGames.v1', 'mathsCoords.v1', KN, KX, KF];
 const PASSING = ['mathsSite.away.v1', 'mathsPractice.away.v1', 'mathsChallenges.away.v1', KB];      // a quest left open, and the last backup date: cleared, not backed up
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const today = () => iso(new Date()), nm = () => XL.name() || 'this student';
@@ -561,7 +562,7 @@ function device() {
   el.innerHTML = `<h2 id="dh">This device</h2><p class="muted small">Your work is saved in this browser only, for every page of the site.</p>
   ${DV.msg ? `<p class="dmsg ${DV.ok ? '' : 'no'}" role="status">${esc(DV.msg)}</p>` : ''}
   <h3>Your name</h3><form class="row" data-dev="name"><input type="text" id="dname" maxlength="40" value="${esc(XL.name())}" aria-label="Your name" autocomplete="off"><button class="dbtn">Save name</button></form>
-  <h3>Backup</h3><p class="small">One file with everything: Practice, Challenges, games, your extension log and photos. It keeps your work safe if this device is reset, or moves it to another one. Last backup: ${on(last) || 'never'}.</p>
+  <h3>Backup</h3><p class="small">One file with everything: Practice, Challenges, games, your extension log and photos${kept && Object.keys(kept).length ? ', and your class list' : ''}. It keeps your work safe if this device is reset, or moves it to another one. Last backup: ${on(last) || 'never'}.</p>
   <div class="row"><button class="dbtn pri" data-dev="backup">Download a backup</button><label class="dbtn">Restore from a file<input type="file" class="vh" id="dfile" accept=".json,application/json"></label></div>
   <details ${DV.open ? 'open' : ''}><summary class="small">I have an old Challenges code (it starts MC1)</summary><form data-dev="code"><textarea id="dcode" aria-label="Old Challenges backup code" placeholder="MC1. …"></textarea><p><button class="dbtn">Use this code</button></p></form></details>
   ${A && A.set ? `<div class="dask" role="alertdialog" aria-label="Are you sure?"><p><b>${A.who ? `Put back the backup of ${esc(A.who)}${on(A.d) ? `, made ${on(A.d) === 'today' || on(A.d) === 'yesterday' ? '' : 'on '}${on(A.d)}` : ''}?` : 'Put back this code?'}</b></p><p>${A.what}</p><div class="row"><button class="dbtn pri" data-dev="yes">Yes, put it back</button><button class="dbtn" data-dev="no">Cancel</button></div></div>` : ''}
