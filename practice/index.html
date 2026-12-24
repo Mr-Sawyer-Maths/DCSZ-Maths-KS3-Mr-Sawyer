@@ -7692,7 +7692,7 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], words: []};
+const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
