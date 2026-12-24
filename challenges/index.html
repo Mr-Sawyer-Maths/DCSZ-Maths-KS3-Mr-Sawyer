@@ -257,6 +257,7 @@ body.locked{overflow:hidden}
 <footer><div class="wrap">Many of these quests come from Dylan Kane's <a href="https://fivetwelvethirteen.substack.com/p/glimpses" target="_blank" rel="noopener">Glimpses</a> list, Play With Your Math, Naoki Inaba, Transum and Math With Bad Drawings. Everything you tick is saved on this device only. Nothing about you is sent anywhere.</div></footer>
 
 <script src="data.js"></script>
+<script src="../starter/data.js"></script><!-- the class's starter game (trainingQuest); the page works without it -->
 <!-- ===== extension log: shared by every page (SI-1, 24 Nov 2026). Keep this block identical in index.html, practice/, challenges/ and games/ (records-tests.py checks). ===== -->
 <style>
 .xl{--xl-bg:#fff;--xl-ink:#1c2230;--xl-muted:#5d6574;--xl-line:#d9dce4;--xl-soft:#f1f3f8;--xl-acc:#274c77;--xl-acc-ink:#fff;--xl-gold:#e9b949;--xl-gold-ink:#2b2100;
@@ -840,14 +841,25 @@ function picks(){ // this week: pinned first, then an automatic choice that chan
 const OPEN_ENDED = ["create", "report"]; // suggested last: never in Today, This week or Surprise me
 function dayIndex(){ const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1970,0,1)) / 864e5); }
 function weekIndex(){ return Math.floor((dayIndex() - 4) / 7); } // weeks start on Monday
-function todaySet(){ // the things to do first: daily puzzle(s), this week's daily, the game of the week, and a quick win
-  const td = D().today, out = [];
-  td.daily.map(item).filter(q => q && !off(q)).forEach(q => out.push({slot:"Daily puzzle", q}));
+/* The game the class is learning as its lesson starter (Matt, 24 Dec 2026), so nobody has to search for the site. It comes from
+   starter/data.js (the class's training game, its start date and weeks), so nothing is pinned by hand and it ends by itself. */
+function trainingQuest(){
+  const sd = window.STARTER_DATA, c = myClass(), k = c && sd && (sd.classes || []).find(x => x.id === c.id), tr = k && k.training;
+  if(!tr || !tr.from || isoToday() < tr.from) return null;
+  const e = new Date(tr.from + "T12:00"); e.setDate(e.getDate() - (e.getDay() + 6) % 7 + 7 * (tr.weeks || 1)); // weeks count from that Monday
+  if(isoToday() >= iso(e)) return null;
+  const g = (sd.games || []).find(x => x.id === tr.game), q = g && g.quest && item(g.quest);
+  return q && !off(q) ? q : null;
+}
+function todaySet(){ // the things to do first: the class's starter game, daily puzzle(s), this week's daily, the game of the week, and a quick win
+  const td = D().today, out = [], sg = trainingQuest();
+  if(sg) out.push({slot:"Your class's starter game", q:sg});
+  td.daily.map(item).filter(q => q && !off(q) && q !== sg).forEach(q => out.push({slot:"Daily puzzle", q}));
   /* This week's daily (Matt, 22 Dec 2026): a second daily puzzle that changes each Monday, taken in turn from today.weekly.
      Only quests the class can open count, so Angledle waits until Angles is open. */
-  const open = questList().map(q => q.id), wk = (td.weekly || []).filter(id => open.includes(id) && !td.daily.includes(id)).map(item).filter(Boolean);
+  const open = questList().map(q => q.id), wk = (td.weekly || []).filter(id => open.includes(id) && !td.daily.includes(id) && !(sg && sg.id === id)).map(item).filter(Boolean);
   if(wk.length) out.push({slot:"This week's daily", q:wk[((weekIndex() % wk.length) + wk.length) % wk.length]});
-  const games = td.games.map(item).filter(q => q && !off(q));
+  const games = td.games.map(item).filter(q => q && !off(q) && q !== sg);
   if(games.length) out.push({slot:"Game of the week", q:games[((weekIndex() % games.length) + games.length) % games.length]});
   const used = out.map(o => o.q.id), c = myClass(), now = c ? c.now : "";
   const narrow = (pool, f) => { const p = pool.filter(f); return p.length ? p : pool; };

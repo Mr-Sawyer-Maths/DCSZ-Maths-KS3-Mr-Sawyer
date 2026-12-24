@@ -41,13 +41,15 @@ canvas#wheel{width:min(420px,80vw);height:auto;aspect-ratio:1;display:block;marg
 .pointer{font-size:2em;line-height:1;margin-bottom:-14px}
 .hidden{display:none!important}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:.9em;z-index:50;max-width:90vw}
+.lock{max-width:420px;margin:12vh auto 0;padding:0 16px}
+.lock input{width:100%}
 /* settings */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;overflow:auto;padding:16px}
 .sheet{max-width:760px;margin:0 auto;background:var(--bg);border-radius:16px;padding:16px;font-size:17px}
 .sheet h3{margin:16px 0 6px;font-size:1.05em}
 .lrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .lrow .nm{flex:1;min-width:8em}
-input[type=text],input[type=url],input[type=date],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
+input[type=text],input[type=password],input[type=url],input[type=date],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
 textarea{width:100%;min-height:6em}
 label.fld{display:block;margin:6px 0}label.fld span{display:block;font-size:.85em;color:var(--muted)}
 .copybox{width:100%;min-height:8em;font-family:ui-monospace,Menlo,monospace;font-size:.8em}
@@ -55,12 +57,20 @@ label.fld{display:block;margin:6px 0}label.fld span{display:block;font-size:.85e
 </style>
 </head>
 <body>
-<main>
+<form id="lock" class="lock hidden" autocomplete="off">
+  <div class="card"><h1>Starter</h1><p>This page is for the teacher.</p>
+  <label class="fld"><span>Teacher PIN</span><input type="password" id="pin" inputmode="numeric" autocomplete="off"></label>
+  <p id="pinMsg" class="note" role="alert"></p>
+  <div class="row"><button class="btn pri" type="submit">Open</button><a class="btn" href="../">Student site</a></div></div>
+</form>
+<main id="main" class="hidden">
   <div class="top">
     <h1>Starter</h1>
     <div id="classBtns" class="row"></div>
     <span class="sp"></span>
     <span id="unpub" class="note hidden">Settings not published</span>
+    <a class="btn sm" id="tools" href="../teacher-tools/">Teacher tools</a>
+    <button class="btn sm" id="full" aria-pressed="false">⛶ Full screen</button>
     <button class="btn" id="gear" aria-label="Settings">⚙</button>
   </div>
 
@@ -106,7 +116,7 @@ label.fld{display:block;margin:6px 0}label.fld span{display:block;font-size:.85e
 "use strict";
 var KEY = 'mathsSite.starter.v1';
 var KEEN = 'https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/keen.html';
-var HEAD = "/* Starter section settings (the teacher's page at starter/).\n   How to change this file: open starter/ on the laptop, tap ⚙, make the changes, tap \"Copy data.js\",\n   then paste it over this file on GitHub (or ask a chat to). No student information goes in here.\n\n   classes:  id, name, rotation (Plenty in 20 levels in order; a level can appear twice),\n             wheel (ids of the games on this class's wheel), training ({game, from: \"YYYY-MM-DD\", weeks: 1-4} or null)\n   games:    id, name, url (optional), rules (shown on the board), print (true if it needs a printed sheet),\n             keen (for Keen/KenKen: the puzzle type, e.g. \"4de\" = 4x4 Easy), train (the training plan: one line per week,\n             each with the step and, for Keen, the puzzle types to open that week)\n   Plenty in 20 levels are Barton's: Quartz, Opal, Amber, Jade, Topaz, Ruby, Sapphire, Emerald, Pearl, Amethyst, Onyx, Garnet, Diamond. */\n";
+var HEAD = "/* Starter section settings (the teacher's page at starter/).\n   How to change this file: open starter/ on the laptop, tap ⚙, make the changes, tap \"Copy data.js\",\n   then paste it over this file on GitHub (or ask a chat to). No student information goes in here.\n\n   classes:  id, name, rotation (Plenty in 20 levels in order; a level can appear twice),\n             wheel (ids of the games on this class's wheel), training ({game, from: \"YYYY-MM-DD\", weeks: 1-4} or null)\n   pinHash:  the light PIN on this page, scrambled (the same one as Challenges)\n   games:    id, quest (the game's quest in Maths Challenges, if it has one: the class sees it there while it's their training game),\n             name, url (optional), rules (shown on the board), print (true if it needs a printed sheet),\n             keen (for Keen/KenKen: the puzzle type, e.g. \"4de\" = 4x4 Easy), train (the training plan: one line per week,\n             each with the step and, for Keen, the puzzle types to open that week)\n   Plenty in 20 levels are Barton's: Quartz, Opal, Amber, Jade, Topaz, Ruby, Sapphire, Emerald, Pearl, Amethyst, Onyx, Garnet, Diamond. */\n";
 
 /* ─── Plenty in 20 set codes: a port of Barton's engine v3.0 (Dec 2026). "Today's set" for a date is a code,
    and a code link (#c=RU-XXXXX) opens those 20 questions on any device, on any day. ─── */
@@ -156,6 +166,35 @@ function D() { return store.draft || PUB; }
 function draft() { if (!store.draft) store.draft = clone(PUB); return store.draft; }
 function unpublished() { return !!store.draft && JSON.stringify(store.draft) !== JSON.stringify(PUB); }
 function game(id) { var g = D().games; for (var i = 0; i < g.length; i++) if (g[i].id === id) return g[i]; return null; }
+
+if (store.draft) {   // changes saved before 24 Dec 2026 have no PIN or quest names
+  if (!store.draft.pinHash && PUB.pinHash) store.draft = Object.assign({ pinHash: PUB.pinHash }, store.draft);
+  store.draft.games.forEach(function (g) { if (g.quest) return; PUB.games.forEach(function (p) { if (p.id === g.id && p.quest) g.quest = p.quest; }); });
+}
+
+/* ─── A light PIN (Matt, 15 and 24 Dec 2026): keeps out a student in class; it isn't security. Asked once on each device.
+   A shared starter needs none, so links in Teams just open. The hash is Challenges' own. ─── */
+var PINKEY = 'mathsSite.starterPin.v1';
+function hash(s) { var h = 0x811c9dc5, t = 'mc:' + s; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+var opened = false;
+function pinOk() { if (opened || !PUB.pinHash) return true; try { return localStorage.getItem(PINKEY) === PUB.pinHash; } catch (e) { return false; } }
+$('lock').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (hash($('pin').value.trim()) !== PUB.pinHash) { $('pinMsg').textContent = 'That PIN is not right.'; $('pin').value = ''; $('pin').focus(); return; }
+  opened = true; try { localStorage.setItem(PINKEY, PUB.pinHash); } catch (e2) { /* asked again next time */ }
+  render();
+});
+
+/* ─── Full screen: hides the address on the projector. Opening a link in a new tab ends it (the browser does that). ─── */
+var root = document.documentElement;
+function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function toggleFull() {
+  var f = isFull() ? (document.exitFullscreen || document.webkitExitFullscreen) : (root.requestFullscreen || root.webkitRequestFullscreen);
+  try { var p = f.call(isFull() ? document : root); if (p && p.catch) p.catch(function () { toast('Full screen is blocked here'); }); } catch (e) { toast('Full screen is blocked here'); }
+}
+function fullLabel() { $('full').textContent = isFull() ? 'Exit full screen' : '⛶ Full screen'; $('full').setAttribute('aria-pressed', String(isFull())); }
+['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { document.addEventListener(n, fullLabel); });
+if (!root.requestFullscreen && !root.webkitRequestFullscreen) $('full').classList.add('hidden');   // iPhone
 
 /* ─── State of the page ─── */
 var view = { cls: null, date: todayYmd(), shared: null };
@@ -289,13 +328,16 @@ function teamsText() {
 function render() {
   var c = C(); if (!c) { $('gameBody').textContent = 'No classes in data.js.'; return; }
   view.cls = c.id;
+  var locked = !view.shared && !pinOk();
+  $('lock').classList.toggle('hidden', !locked); $('main').classList.toggle('hidden', locked);
+  if (locked) { $('pin').focus(); return; }
   $('classBtns').innerHTML = D().classes.length > 1 ? D().classes.map(function (k) { return '<button class="btn sm" data-cls="' + esc(k.id) + '" aria-pressed="' + (k.id === c.id) + '">' + esc(k.name) + '</button>'; }).join('') : '<span class="chip">' + esc(c.name) + '</span>';
   $('unpub').classList.toggle('hidden', !unpublished());
   var sh = view.shared;
   $('shared').classList.toggle('hidden', !sh);
-  if (sh) $('shared').innerHTML = 'Shared starter for <b>' + esc(nice(sh.d)) + '</b>. The links open the same questions and puzzle as on the teacher’s laptop. <a href="' + esc(location.href.split('#')[0]) + '">Open my own starter page</a>';
+  if (sh) $('shared').innerHTML = 'Shared starter for <b>' + esc(nice(sh.d)) + '</b>. The links open the same questions and puzzle as on the teacher’s laptop.' + (pinOk() ? ' <a href="' + esc(location.href.split('#')[0]) + '">Open my own starter page</a>' : '');
   ['dPrev', 'dNext', 'dToday', 'lvPrev', 'lvNext', 'same'].forEach(function (id) { $(id).classList.toggle('hidden', !!sh); });
-  $('gear').classList.toggle('hidden', !!sh);
+  ['gear', 'tools'].forEach(function (id) { $(id).classList.toggle('hidden', !!sh); });
   $('dTxt').textContent = nice(view.date) + (view.date === todayYmd() ? ' (today)' : '');
   var lv = level(view.date), link = P20.link(lv, view.date);
   $('p20').textContent = 'Plenty in 20: ' + lv; $('p20').href = link;
@@ -319,7 +361,7 @@ function settingsHTML() {
   var tr = c.training || {};
   h += '<h3>Training game</h3><div class="lrow"><select id="trG" aria-label="Training game"><option value="">None: use the wheel</option>' + d.games.map(function (g) { return '<option value="' + esc(g.id) + '"' + (g.id === tr.game ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>' +
     '<label>From <input type="date" id="trFrom" value="' + esc(tr.from || view.date) + '"></label><label>Weeks <select id="trW">' + [1, 2, 3, 4].map(function (n) { return '<option' + (n === (tr.weeks || 3) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
-    '<p class="muted small">Weeks count from the Monday of the start date. After a holiday, move the start date on.</p>';
+    '<p class="muted small">Weeks count from the Monday of the start date. After a holiday, move the start date on. Once published, students in this class see the game at the top of Maths Challenges for those weeks.</p>';
   h += '<h3>Games</h3><p class="muted small">Tick a game to put it on ' + esc(c.name) + '’s wheel.</p>' + d.games.map(function (g, i) {
     var on = (c.wheel || []).indexOf(g.id) > -1;
     return '<div class="lrow"><button class="btn sm" data-tick="' + esc(g.id) + '" aria-pressed="' + on + '">' + (on ? '✓ On' : 'Off') + '</button><span class="nm">' + esc(g.name) + (g.url ? '' : g.keen ? ' <span class="muted small">(Keen)</span>' : ' <span class="muted small">(rules card)</span>') + '</span><button class="btn sm" data-edit="' + i + '">Edit</button></div>';
@@ -358,6 +400,7 @@ document.addEventListener('click', function (e) {
     case 'spin': spin(); return;
     case 'toWheel': (function () { var c = dc(); if (c.wheel.indexOf(c.training.game) < 0) c.wheel.push(c.training.game); c.training = null; save(); render(); toast('On the wheel. Publish when ready (⚙)'); })(); return;
     case 'moreWeek': (function () { var c = dc(), w = c.training.weeks = Math.min(4, (c.training.weeks || 1) + 1); if (trainWeek(c.training, view.date) > w) { var m = fromYmd(view.date); m.setDate(m.getDate() - ((m.getDay() + 6) % 7) - (w - 1) * 7); c.training.from = ymd(m); } save(); render(); })(); return;
+    case 'full': toggleFull(); return;
     case 'gear': openSheet(settingsHTML()); return;
     case 'addLvB': setRot(function (r) { r.push($('addLv').value); }); return;
     case 'addG': (function () { var d = draft(); var id = 'game' + Date.now().toString(36); d.games.push({ id: id, name: 'New game', url: '', rules: '' }); save(); openSheet(editHTML(d.games.length - 1)); })(); return;
