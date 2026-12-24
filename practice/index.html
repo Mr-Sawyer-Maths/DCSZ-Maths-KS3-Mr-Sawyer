@@ -7545,16 +7545,17 @@ function pmRectTrap() {
   return q('Work out the area of the shape: a rectangle with a trapezium on top.', A, {suf: ` ${u}²`, shape: pmFig(it, {stretch: true, bw: true, aria: 'A rectangle with a trapezium on top'}), qw: `A rectangle ${w} ${u} wide and ${k} ${u} high with a trapezium on top, its top side ${a} ${u}. The whole shape is ${k + t} ${u} high. Work out the area.`,
     show: [`Rectangle: ${w} × ${k} = ${R}`, `Trapezium: ½ × (${a} + ${w}) × ${k + t - k} = ${T}`, `${R} + ${T} = ${A} ${u}²`], ...pmNotes(A, [[R + (a + w) * t, 'Halve for the trapezium.'], [R + (a + w) * (k + t) / 2, 'The trapezium\'s height is only the part above the rectangle.']])});
 }
+const pmAn = n => n === 8 || n === 11 || n === 18 ? 'An' : 'A';      // "An 8 cm by 10 cm rectangle"
 function pmShaded() {
   const u = pick(['cm', 'm']), W = ri(8, 18), H = ri(6, 12), tri = Math.random() < .4, B = W * H;
   const outer = [['L', [0, 0]], ['L', [W, 0]], ['L', [W, H]], ['L', [0, H]]];
   if (!tri) { const w = ri(2, W - 4), h = ri(2, H - 3), x = (W - w) / 2, y = (H - h) / 2, A = B - w * h;
     const it = [{t: 'area', d: [outer, [['L', [x, y]], ['L', [x + w, y]], ['L', [x + w, y + h]], ['L', [x, y + h]]]]}, pmPoly([[0, 0], [W, 0], [W, H], [0, H]], [`${W} ${u}`, `${H} ${u}`, null, null]), ...pmRAs([[0, 0], [W, 0], [W, H], [0, H]]), {t: 'text', at: [x + w / 2, y], s: `${w} ${u}`, dy: 11}, {t: 'text', at: [x + w, y + h / 2], s: `${h} ${u}`, dx: 5, anc: 'start'}];
-    return q('A rectangle has a rectangle cut out. Work out the shaded area.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 260, tall: 190, aria: 'A rectangle with a rectangle cut out'}), qw: `A ${W} ${u} by ${H} ${u} rectangle has a ${w} ${u} by ${h} ${u} rectangle cut out. Work out the area left.`,
+    return q('A rectangle has a rectangle cut out. Work out the shaded area.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 260, tall: 190, aria: 'A rectangle with a rectangle cut out'}), qw: `${pmAn(W)} ${W} ${u} by ${H} ${u} rectangle has ${pmAn(w).toLowerCase()} ${w} ${u} by ${h} ${u} rectangle cut out. Work out the area left.`,
       show: [`${W} × ${H} = ${B}`, `${w} × ${h} = ${w * h}`, `${B} − ${w * h} = ${A} ${u}²`], ...pmNotes(A, [[B + w * h, 'The cut-out piece is missing, so take it away.'], [B, 'Take away the piece that is cut out.']])}); }
   const b = pmEven(4, W - 2), h = ri(2, H - 2), A = B - b * h / 2, x = (W - b) / 2;
   const it = [{t: 'area', d: [outer, [['L', [x, 0]], ['L', [x + b, 0]], ['L', [W / 2, h]]]]}, pmPoly([[0, 0], [W, 0], [W, H], [0, H]], [null, `${H} ${u}`, `${W} ${u}`, null]), ...pmRAs([[0, 0], [W, 0], [W, H], [0, H]]), {t: 'line', a: [W / 2, 0], b: [W / 2, h], s: 'ht'}, pmRA([W / 2, 0], [x + b, 0], [W / 2, h]), {t: 'text', at: [W / 2, h / 2], s: `${h} ${u}`, dx: 8, anc: 'start'}, {t: 'text', at: [W / 2, 0], s: `${b} ${u}`, dy: 13}];
-  return q('A triangle is cut out of the rectangle. Work out the shaded area.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 260, tall: 190, aria: 'A rectangle with a triangle cut out'}), qw: `A ${W} ${u} by ${H} ${u} rectangle has a triangle cut out, with base ${b} ${u} and height ${h} ${u}. Work out the area left.`,
+  return q('A triangle is cut out of the rectangle. Work out the shaded area.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 260, tall: 190, aria: 'A rectangle with a triangle cut out'}), qw: `${pmAn(W)} ${W} ${u} by ${H} ${u} rectangle has a triangle cut out, with base ${b} ${u} and height ${h} ${u}. Work out the area left.`,
     show: [`Rectangle: ${W} × ${H} = ${B}`, `Triangle: ½ × ${b} × ${h} = ${b * h / 2}`, `${B} − ${b * h / 2} = ${A} ${u}²`], ...pmNotes(A, [[B + b * h / 2, 'The triangle is cut out, so take it away.'], [B - b * h, 'The triangle is half of base × height.']])});
 }
 function pmKite() {
