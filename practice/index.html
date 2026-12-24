@@ -6944,7 +6944,7 @@ function pmDrawQ() {
   return make(text, angle ? `Angle: ${ang}°` : `Third side: ${c.toFixed(1)} cm`, pmFig(it, {acc: true, aria: 'The model triangle'}));
 }
 sk('PA1', 'GP', 'Draw it accurately', 'Sharp pencil and a ruler. Start at the 0 mark, not at the end of the ruler. For a right angle use a set square, a protractor or the squares on your page. 1 cm = 10 mm, so 7 cm and 4 small steps is 7.4 cm.', () => {
-  const r = Math.random(); return r < .6 ? pmRead() : pmCorner();      // pmMmQ (mm to cm and back) is for a later level
+  const r = Math.random(); return r < .6 ? pmRead() : pmCorner();      // pmMmQ (mm to cm and back) is in PA7a
 }, {pl: false, tn: 4, bn: 4, book: pmDrawQ});
 
 /* ----- area on a grid (PA1a-PA1c) ----- */
@@ -7151,7 +7151,7 @@ function pmPerWords() {
   return q(`A ${PM_SHAPE[n]} has sides of ${v.slice(0, -1).join(' ' + u + ', ')} ${u} and ${v[n - 1]} ${u}. What is its perimeter?`, P, {suf: ' ' + u, show: [`${pmSides(v)} = ${P} ${u}`]});
 }
 sk('PA2', 'GP', 'Perimeter: add every side', 'Perimeter is the distance all the way round the outside. Add every side. A triangle with sides 3 cm, 4 cm and 5 cm has a perimeter of 3 + 4 + 5 = 12 cm.', () => {
-  const r = Math.random(); return r < .6 ? pmPerAdd() : r < .8 ? pmLonger() : pmPerWords();      // one unit a question: mixed units (pmPerUnits) are for a later level
+  const r = Math.random(); return r < .6 ? pmPerAdd() : r < .8 ? pmLonger() : pmPerWords();      // one unit a question: mixed units (pmPerUnits) are in PA7a
 }, {pl: false});
 
 const pmRect = (w, h, l0, l1) => ({k: 'rect', w, h, lab: {s0: l0, s1: l1}, aria: 'A rectangle'});
@@ -7273,6 +7273,49 @@ sk('PA7', 'GP', 'Area of L-shapes', 'Split the shape into two rectangles, work o
   const r = Math.random(); return pmLAreaQ(r < .5 ? 'split' : r < .8 ? 'whole' : 'miss');
 }, {chain: () => [[8, 4, 3, 2], [8, 6, 3, 2], [8, 6, 5, 2], [8, 6, 5, 4]].map(([W, H, a, b]) => { const L = {W, H, a, b, s: [W, b, W - a, H - b, a, H]}, lab = L.s.map(v => `${v} cm`); return q('Work out the area of the shape.', W * b + a * (H - b), {suf: ' cm²', shape: pmL(L, lab, false, false), qw: `${pmLwords(L, lab)} Work out the area.`}); })});
 
+/* ----- the same ideas with decimals and mixed units (PA7a, PA10a): only after each idea has been checked on its own (Matt, 24 Dec) ----- */
+const pmDp = (lo, hi) => { let v; do v = ri(lo * 10, hi * 10); while (v % 10 === 0); return v / 10; };      // one decimal place, never whole
+const pmR = v => nstr(v) * 1;                                                                             // tidy a calculated decimal
+const PM_DIFF = 'The lengths are in different units. Change them to the same unit first.';
+// two lengths in different units: X in the bigger unit U, xs the same length in the smaller unit u, and y in u
+function pmMix() {
+  const [U, u, k] = pick([['m', 'cm', 100], ['cm', 'mm', 10]]);
+  const X = k === 100 ? pick([1, 2, 3, 1.2, 1.5, 2.5, 1.4, 1.6, 1.8, .8, .9]) : pick([2, 3, 4, 5, 6, 8, 2.5, 3.5, 4.5]), xs = Math.round(X * k);
+  let y; do y = k === 100 ? ri(5, 19) * 5 : ri(12, 75); while (y % 10 === 0 && k === 10 || y < xs * .25 || y >= xs);
+  return {U, u, k, X, xs, y};
+}
+const pmConv = m => `${nstr(m.X)} ${m.U} = ${m.xs} ${m.u}`;
+function pmRectDec(area) {
+  const u = pick(['cm', 'm']); let w, h;
+  if (area && Math.random() < .35) { w = 2 * ri(2, 6); h = ri(1, Math.min(5, w - 2)) + .5; } else { w = pmDp(4, 12); h = area ? ri(2, 7) : pmDp(2, 9); }
+  if (h >= w || h < w * .2) return pmRectDec(area);
+  const A = pmR(w * h), P = pmR(2 * (w + h)), v = area ? A : P, what = area ? 'area' : 'perimeter', drawn = Math.random() < .65;
+  return q(drawn ? `Work out the ${what} of the rectangle.` : `A rectangle is ${w} ${u} long and ${h} ${u} wide. What is its ${what}?`, v, {suf: area ? ` ${u}²` : ' ' + u,
+    ...(drawn ? {shape: pmRect(w, h, `${w} ${u}`, `${h} ${u}`), qw: `A rectangle ${w} ${u} by ${h} ${u}. Work out the ${what}.`} : {}),
+    show: area ? [`${w} × ${h} = ${A} ${u}²`] : [`2 × (${w} + ${h}) = ${P} ${u}`],
+    ...pmNotes(v, area ? [[P, 'That is the perimeter. Area is length × width.']] : [[A, 'That is the area. The perimeter goes round the edge.'], [pmR(w + h), 'That is only two of the four sides.']])});
+}
+function pmRectMix(area) {
+  const m = pmMix(), {U, u, X, xs, y} = m, A = xs * y, P = 2 * (xs + y), v = area ? A : P, what = area ? 'area' : 'perimeter', unit = area ? `${u}²` : u, drawn = Math.random() < .65;
+  return q(drawn ? `Work out the ${what} of the rectangle, in ${unit}.` : `A rectangle is ${nstr(X)} ${U} long and ${y} ${u} wide. Work out its ${what} in ${unit}.`, v, {suf: ' ' + unit,
+    ...(drawn ? {shape: pmRect(xs, y, `${nstr(X)} ${U}`, `${y} ${u}`), qw: `A rectangle ${nstr(X)} ${U} by ${y} ${u}. Work out the ${what} in ${unit}.`} : {}),
+    show: [pmConv(m), area ? `${xs} × ${y} = ${pmBig(A)} ${u}²` : `2 × (${xs} + ${y}) = ${P} ${u}`], ...pmNotes(v, [[pmR(area ? X * y : 2 * (X + y)), PM_DIFF], area ? [P, 'That is the perimeter. Area is length × width.'] : [A, 'That is the area. The perimeter goes round the edge.']])});
+}
+function pmSideMix() {
+  const m = pmMix(), {U, u, k, xs, y} = m, P = pmR(2 * (xs + y) / k);
+  return q(`A rectangle has a perimeter of ${P} ${U}. One side is ${y} ${u}. How long is the side next to it, in ${u}?`, xs, {suf: ' ' + u,
+    show: [`${P} ${U} = ${pmR(P * k)} ${u}`, `Half of it: ${pmR(P * k)} ÷ 2 = ${xs + y}`, `${xs + y} − ${y} = ${xs} ${u}`], ...pmNotes(xs, [[pmR(P / 2 - y), PM_DIFF], [pmR(P * k - y), 'The perimeter has two of each side. Halve it first.']])});
+}
+function pmLPerDec() {
+  const u = pick(['cm', 'm']), f = pick([1.5, 1.2, .5, 2.5]), L = pmLNums(), v = L.s.map(x => pmR(x * f)), miss = pick([[2, 3], [3, 4], [2, 5], [0, 3]]), lab = v.map((x, i) => miss.includes(i) ? null : `${x} ${u}`), P = pmR(2 * (L.W + L.H) * f);
+  if (v.every((x, i) => miss.includes(i) || Number.isInteger(x))) return pmLPerDec();
+  return q('Work out the perimeter of the shape.', P, {suf: ' ' + u, shape: pmL(L, lab), qw: `${pmLwords(L, lab)} Work out the perimeter.`,
+    show: [`Missing sides: ${miss.map(i => v[i]).join(' and ')} ${u}`, `${pmSides(v)} = ${P} ${u}`], ...pmNotes(P, [[pmR(v.reduce((t, x, i) => t + (miss.includes(i) ? 0 : x), 0)), 'That adds only the labelled sides. Find the two missing sides first.']])});
+}
+sk('PA7a', 'GP', 'Rectangles with decimals and units', 'Same rules, harder numbers. Before you add or multiply, put every length in the same unit: 1 m = 100 cm and 1 cm = 10 mm. A rectangle 2 m by 45 cm is 200 cm by 45 cm, so its area is 200 × 45 = 9000 cm².', () => {
+  const r = Math.random(); return r < .15 ? pmRectDec(false) : r < .35 ? pmRectDec(true) : r < .47 ? pmRectMix(false) : r < .67 ? pmRectMix(true) : r < .75 ? pmSideMix() : r < .87 ? pmPerUnits() : r < .92 ? pmMmQ() : pmLPerDec();
+}, {pl: false});
+
 /* ----- triangles, parallelograms, trapezia (PA8-PA10) ----- */
 const pmTri = (b, h, o, lab) => ({k: 'tri', b, h, o, lab, aria: 'A triangle'});
 function pmTriNums() { let b, h; do { b = ri(3, 16); h = ri(2, 12); } while (b === h || h > 2.5 * b || b > 3.5 * h || (b * h) % 2); return {b, h}; }
@@ -7346,6 +7389,41 @@ function pmTrapSide() {
 }
 sk('PA10', 'GP', 'Area of a trapezium', 'A trapezium has one pair of parallel sides, a and b. Two copies fit together into a parallelogram, so area = ½ × (a + b) × h. Parallel sides 5 cm and 9 cm, height 4 cm: ½ × 14 × 4 = 28 cm².', () => {
   const r = Math.random(); return r < .7 ? pmTrap() : r < .85 ? pmTrapWhich() : pmTrapSide();
+}, {pl: false});
+
+/* ----- triangles, parallelograms and trapeziums with decimals and mixed units (PA10a) ----- */
+const PM_FLAT = {tri: 'triangle', para: 'parallelogram', trap: 'trapezium'};
+function pmFlatDec(kind) {
+  const u = pick(['cm', 'm']), f = pick([.5, 1.5]), slant = kind !== 'trap' && Math.random() < .3; let b, h, a, s, o, sl = 0;
+  if (kind === 'trap') { h = 2 * ri(1, 4); a = pmDp(2, 7); b = pmR(a + pmDp(2, 7)); if (b > 3 * h || h > b) return pmFlatDec(kind); s = pmR((b - a) * pick([.3, .5, .7])); }
+  else if (slant) { const [x, y, z] = pick(PM_TRIPLES); h = y * f; sl = z * f; s = x * f; b = s + ri(2, 6); o = b - s; if (kind === 'tri' && (h % 2 && b % 2) || b === h || b === sl) return pmFlatDec(kind); }
+  else { if (Math.random() < .5) { b = pmDp(3, 12); h = 2 * ri(1, 5); } else { b = 2 * ri(2, 7); h = pmDp(2, 9); } if (h > 1.5 * b || b > 3 * h) return pmFlatDec(kind); o = pmR(b * pick([.3, .4, .6, .7])); s = pmR(Math.min(b * .4, h * .6)); }
+  const A = pmR(kind === 'tri' ? b * h / 2 : kind === 'para' ? b * h : (a + b) * h / 2), L = v => `${nstr(v)} ${u}`;
+  const shape = kind === 'tri' ? pmTri(b, h, o, {s0: L(b), h: L(h), ...(slant ? {s1: L(sl)} : {})}) : kind === 'para' ? {k: 'para', b, h, s, lab: {s0: L(b), h: L(h), ...(slant ? {s1: L(sl)} : {})}, aria: 'A parallelogram'}
+    : {k: 'trap', a, b, h, s, lab: {s0: L(b), s2: L(a), h: L(h)}, aria: 'A trapezium'};
+  const words = kind === 'trap' ? `A trapezium with parallel sides ${L(a)} and ${L(b)} and height ${L(h)}.` : `A ${PM_FLAT[kind]} with base ${L(b)} and height ${L(h)}${slant ? ` and a sloping side of ${L(sl)}` : ''}.`;
+  return q(`Work out the area of the ${PM_FLAT[kind]}.`, A, {suf: ` ${u}²`, shape, qw: `${words} Work out the area.`,
+    show: kind === 'tri' ? pmHalfShow(b, h, u) : kind === 'para' ? [`${b} × ${h} = ${A} ${u}²`] : pmTrapShow(a, b, h, u),
+    ...pmNotes(A, [kind === 'tri' ? [pmR(b * h), 'A triangle is half of base × height.'] : kind === 'para' ? [pmR(b * h / 2), 'No halving: a parallelogram is a whole base × height.'] : [pmR((a + b) * h), 'Halve it: ½ × (a + b) × h.'], ...(slant ? [[pmR(kind === 'tri' ? b * sl / 2 : b * sl), 'Use the height, not the sloping side.']] : [])])});
+}
+// lengths in two units: the answer is asked for in the smaller one
+function pmFlatMix(kind) {
+  const m = pmMix(), {U, u, k, X, xs, y} = m, L = v => `${v} ${u}`, big = `${nstr(X)} ${U}`; let A, shape, words, show, notes;
+  if (kind === 'trap') {
+    const a = k === 100 ? pmR(Math.round(xs * pick([.4, .5, .6, .7]) / 5) * 5) : Math.round(xs * pick([.4, .5, .6, .7])); if (a >= xs || y * 3 < xs) return pmFlatMix(kind);
+    A = pmR((a + xs) * y / 2); shape = {k: 'trap', a, b: xs, h: y, s: Math.round((xs - a) * pick([.3, .5, .7])), lab: {s0: big, s2: L(a), h: L(y)}, aria: 'A trapezium'};
+    words = `A trapezium with parallel sides ${L(a)} and ${big} and height ${L(y)}.`; show = [pmConv(m), `½ × (${a} + ${xs}) × ${y} = ${pmBig(A)} ${u}²`];
+    notes = [[pmR((a + X) * y / 2), PM_DIFF], [pmR((a + xs) * y), 'Halve it: ½ × (a + b) × h.']];
+  } else {
+    A = pmR(kind === 'tri' ? xs * y / 2 : xs * y);
+    shape = kind === 'tri' ? pmTri(xs, y, pmR(xs * pick([.3, .4, .6, .7])), {s0: big, h: L(y)}) : {k: 'para', b: xs, h: y, s: Math.round(Math.min(xs * .3, y * .6)), lab: {s0: big, h: L(y)}, aria: 'A parallelogram'};
+    words = `A ${PM_FLAT[kind]} with base ${big} and height ${L(y)}.`; show = [pmConv(m), kind === 'tri' ? `½ × ${xs} × ${y} = ${pmBig(A)} ${u}²` : `${xs} × ${y} = ${pmBig(A)} ${u}²`];
+    notes = [[pmR(kind === 'tri' ? X * y / 2 : X * y), PM_DIFF], kind === 'tri' ? [xs * y, 'A triangle is half of base × height.'] : [pmR(xs * y / 2), 'No halving: a parallelogram is a whole base × height.']];
+  }
+  return q(`Work out the area of the ${PM_FLAT[kind]}, in ${u}².`, A, {suf: ` ${u}²`, shape, qw: `${words} Work out the area in ${u}².`, show, ...pmNotes(A, notes)});
+}
+sk('PA10a', 'GP', 'Triangles and more: decimals and units', 'Same formulas, harder numbers. Put every length in the same unit first: 1 m = 100 cm and 1 cm = 10 mm. A triangle with base 1.2 m and height 50 cm has area ½ × 120 × 50 = 3000 cm². Use the height, not a sloping side.', () => {
+  const kind = pick(['tri', 'para', 'trap']); return Math.random() < .5 ? pmFlatDec(kind) : pmFlatMix(kind);
 }, {pl: false});
 
 /* ----- compound shapes and working back (PA11-PA13), drawn in black and white like exam questions ----- */
@@ -7592,7 +7670,11 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
+<<<<<<< Updated upstream
 const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10'], words: []};
+=======
+const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
+>>>>>>> Stashed changes
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -7636,9 +7718,14 @@ const GROUPS = [
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8'], {mixBook: 2}],
+<<<<<<< Updated upstream
     ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
     ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}],
     ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10'], {mixBook: 2}]]},
+=======
+    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
+    ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}]]},
+>>>>>>> Stashed changes
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
     ['SP', 'Probability', ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], {mixBook: 2}]]},
