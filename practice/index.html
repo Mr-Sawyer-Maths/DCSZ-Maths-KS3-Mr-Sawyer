@@ -4880,7 +4880,7 @@ function soDraw(f) {
     const E = f.k === 'tri' ? [[0, 0], [f.b, 0], [f.o, f.h]] : f.k === 'trap' ? [[0, 0], [f.b, 0], [f.s + f.a, f.h], [f.s, f.h]] : [[0, 0], [f.w, 0], [f.w, f.h], [0, f.h]];
     const dl = f.k === 'cuboid' || f.k === 'cubes' ? f.d : f.l, W = Math.max(...E.map(p => p[0])), H = Math.max(...E.map(p => p[1])), D = dl * .5;
     const k = Math.min(200 / (W + D * .87), 150 / (H + D * .5)), kx = Math.min(k * 2.2, 200 / (W + D * .87)), ky = Math.min(Math.max(k, W * kx / (2.5 * H)), 130 / H), dx = D * .87 * k, dy = D * .5 * k;      // a flat end is drawn a little taller
-    const F = E.map(p => [20 + p[0] * kx, 20 + dy + (H - p[1]) * ky]), B = F.map(p => [p[0] + dx, p[1] - dy]), n = E.length;
+    const sq = f.k === 'cubes', F = E.map(p => [20 + p[0] * (sq ? k : kx), 20 + dy + (H - p[1]) * (sq ? k : ky)]), B = F.map(p => [p[0] + dx, p[1] - dy]), n = E.length;
     const cx = E.reduce((a, p) => a + p[0], 0) / n, cy = E.reduce((a, p) => a + p[1], 0) / n;
     const vis = E.map((p, i) => { const q2 = E[(i + 1) % n]; let nx = q2[1] - p[1], ny = p[0] - q2[0]; const mx = (p[0] + q2[0]) / 2 - cx, my = (p[1] + q2[1]) / 2 - cy; if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; } return nx * .87 + ny * .5 > 1e-9; });
     if (f.k === 'cubes') { const u = (F[1][0] - F[0][0]) / f.w;      // unit cubes on the three faces you can see
@@ -4888,6 +4888,7 @@ function soDraw(f) {
       for (let j = 1; j < f.h; j++) { const y = F[0][1] - j * (F[0][1] - F[3][1]) / f.h; body += Ln([F[0][0], y], [F[1][0], y]) + Ln([F[1][0], y], [F[1][0] + dx, y - dy]); }
       for (let t = 1; t < f.d; t++) { const ox = dx * t / f.d, oy = dy * t / f.d; body += Ln([F[3][0] + ox, F[3][1] - oy], [F[2][0] + ox, F[2][1] - oy]) + Ln([F[1][0] + ox, F[1][1] - oy], [F[2][0] + ox, F[2][1] - oy]); } }
     const solid = f.k === 'cubes';      // a block of cubes has nothing hidden to show
+    if (solid) { const x0 = F[0][0], x1 = B[1][0], half = Math.max(150, (x1 - x0) / 2 + 20); vb = `${((x0 + x1) / 2 - half).toFixed(0)} ${(B[3][1] - 10).toFixed(0)} ${(2 * half).toFixed(0)} ${(F[0][1] - B[3][1] + 20).toFixed(0)}`; }      // centred, no empty space
     E.forEach((_, i) => { const j = (i + 1) % n; body += Ln(F[i], F[j]) + (vis[i] || !solid ? Ln(B[i], B[j], !vis[i]) : ''); });
     E.forEach((_, i) => { const v = vis[i] || vis[(i + n - 1) % n]; if (v || !solid) body += Ln(F[i], B[i], !v); });
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -4902,7 +4903,7 @@ function soDraw(f) {
   }
   return `<svg class="shfig" viewBox="${vb}" role="img" aria-label="${esc(f.aria || '')}" font-size="15" fill="currentColor">${body}</svg>`;
 }
-const soHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${soDraw(Q.solid)}${Q.solid.k === 'net' ? '' : '<div class="fignote">Not drawn accurately</div>'}</div>`;
+const soHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${soDraw(Q.solid)}${Q.solid.k === 'net' || Q.solid.k === 'cubes' ? '' : '<div class="fignote">Not drawn accurately</div>'}</div>`;
 const SO_NETS = [[[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [2, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]]];
 const SO_NOT = [[[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [3, 1]], [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1]], [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1]]];
 sk('SD2', 'GD', 'Solid drawings (preview)', 'A preview of the drawings for Volume and surface area, and Solids. Cuboid: length × width × height. Prism: the area of the end × the length. Cylinder: πr² × the height. A net is the solid opened out flat: a cube has 6 square faces.', () => {
@@ -6653,6 +6654,23 @@ function pmRows() {
 }
 sk('PA1b', 'GP', 'Half squares and rows', 'Count the whole squares, then put the half squares together in pairs. In a rectangle, the squares are in rows: 4 rows of 6 squares is 4 × 6 = 24 squares.', () => (Math.random() < .5 ? pmHalves() : pmRows()), {pl: false});
 
+/* VO1, counting cubes (Matt, 24 Dec 2026): it sits in Perimeter and area straight after half squares, as the same idea in three
+   dimensions. The rest of Volume (VO2 on) is its own area, not built yet. */
+function voCubes() {
+  const r = Math.random(), w = ri(2, 6), d = ri(2, 5), h = ri(2, 4), n = w * d * h, seen = n - (w - 1) * (d - 1) * (h - 1);
+  const block = {solid: {k: 'cubes', w, h, d, aria: `A block of cubes, ${w} along, ${d} back and ${h} high`}}, words = `A block of cubes, ${w} along, ${d} back and ${h} high.`;
+  const layers = [`One layer: ${w} × ${d} = ${w * d}`, `${h} layers: ${w * d} × ${h} = ${n}`];
+  const notes = pmNotes(n, [[seen, 'Count the hidden cubes too: count one layer, then how many layers.'], [w * h, 'That is the front only. How many rows of it go back?'], [w + d + h, 'Multiply, don\'t add: cubes in one layer × number of layers.']]);
+  if (r < .6) return q('How many cubes make this block?', n, {...block, qw: `${words} How many cubes make it?`, show: layers, ...notes});
+  if (r < .7) return q('How many cubes are in the bottom layer of this block?', w * d, {...block, qw: `${words} How many cubes are in the bottom layer?`, show: [`The bottom layer is ${d} rows of ${w}: ${w} × ${d} = ${w * d}`],
+    ...pmNotes(w * d, [[w * h, 'That is the front. The bottom layer goes along and back.'], [n, 'That is the whole block. Count the bottom layer only.']])});
+  const a = ri(6, 24), k = ri(2, 6);
+  if (r < .78) return q(`A block has ${k} layers with ${a} cubes in each. How many cubes is that altogether?`, a * k, {show: [`${k} layers of ${a}: ${a} × ${k} = ${a * k}`], ...pmNotes(a * k, [[a + k, 'Each layer has the same number of cubes, so multiply.']])});
+  if (r < .85) return q(`A block is made of ${a * k} cubes, with ${a} cubes in each layer. How many layers are there?`, k, {show: [`${a * k} ÷ ${a} = ${k}`]});
+  return q('Each cube is 1 cm³. What is the volume of the block?', n, {suf: ' cm³', ...block, qw: `${words} Each cube is 1 cm³. What is its volume?`, show: [...layers, `${n} cubes of 1 cm³ is ${n} cm³`], ...notes});
+}
+sk('VO1', 'GP', 'Counting cubes in layers', 'Squares cover a flat shape; cubes fill a solid. Count the cubes in one layer, then multiply by the number of layers. Some cubes are hidden. A cube 1 cm along each edge is 1 cubic centimetre, 1 cm³.', voCubes, {pl: false});
+
 // rectangles whose sides stop part of the way across a square
 const pmFr = v => { const w = Math.floor(v), f = {.25: '¼', .5: '½', .75: '¾'}[nstr(v - w).replace(/^0/, '') * 1]; return f ? (w || '') + f : nstr(v); };
 function pmPart() {
@@ -7180,7 +7198,7 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
+const WAITING = {levels: ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'VO1'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -7223,7 +7241,7 @@ const GROUPS = [
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8'], {mixBook: 2}],
-    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
+    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9', 'PA10', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
     ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
