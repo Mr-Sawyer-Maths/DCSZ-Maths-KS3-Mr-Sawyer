@@ -6013,6 +6013,15 @@ function cgGradQ() {
     return q(`Find the gradient of AB. A is ${gxPt(A)} and B is ${gxPt(B)}.`, gyMA(m), {form: 'grad', notes, show: [cgMT(A, B, 'A', 'B')]});
   }
 }
+function cgPerpQ() {
+  for (;;) {
+    const m = pick(CG_GR), p = gyPerp(m), A = [ri(-6, 6), ri(-6, 6)], B = cgAdd(A, cgVec(m, pick([1, 2, 3, -1, -2])));
+    if (Math.abs(B[0]) > 9 || Math.abs(B[1]) > 9) continue;
+    const notes = {[gyMA(m)]: 'That is the gradient of AB. Now flip it and change its sign.', [gyMA(gyQ(-m[0], m[1]))]: 'Flip it as well: the two gradients must multiply to −1.', [gyMA(gyQ(m[1], m[0]))]: 'Change the sign as well: the two gradients must multiply to −1.'};
+    delete notes[gyMA(p)];
+    return q(`A is ${gxPt(A)} and B is ${gxPt(B)}. What is the gradient of a line perpendicular to AB?`, gyMA(p), {form: 'grad', notes, show: [cgMT(A, B, 'A', 'B'), `Perpendicular: flip it and change the sign, ${gyMT(p)}.`]});
+  }
+}
 function cgPairQ(o = {}) {
   for (let t = 0; t < 500; t++) {
     let A = o.A, B = o.B, C = o.C, D = o.D;
@@ -6068,8 +6077,8 @@ function cgShapeByGradQ() {
   return q(`${cgList(P)}. What is the shape ABCD? Use gradients.`, CG_SHAPES[kind], {kind: 'choice', opts: CG_SHAPES.slice(), rfig: cgDrawn(P, [[0, 1, 2, 3, 0]]),
     show: [[0, 1, 2, 3].map(i => `${L[i]}${L[(i + 1) % 4]}: ${gyMT(cgM(P[i], P[(i + 1) % 4]))}`).join(', '), ['Opposite sides are parallel, and AB and BC multiply to −1: a rectangle.', 'Opposite sides are parallel. Next-door sides don\'t multiply to −1, so no right angle.', 'Only one pair of opposite sides has the same gradient.', 'No two opposite sides have the same gradient.'][kind]]});
 }
-sk('CG8', 'LC', 'Parallel or perpendicular?', 'Find the gradient of each side: change in _y_ ÷ change in _x_. Parallel sides have the same gradient. Perpendicular sides have gradients that multiply to −1. If AB has gradient 2 and BC has gradient −{1/2}, then 2 × −{1/2} = −1, so there is a right angle at B.',
-  () => { const r = Math.random(); return r < .18 ? cgGradQ() : r < .48 ? cgPairQ() : r < .73 ? cgRightQ() : cgShapeByGradQ(); },
+sk('CG8', 'LC', 'Parallel or perpendicular?', 'Find the gradient of each side: change in _y_ ÷ change in _x_. Parallel sides have the same gradient. Perpendicular sides have gradients that multiply to −1. If AB has gradient 2 and BC has gradient −{1/2}, then 2 × −{1/2} = −1, so there is a right angle at B. For a perpendicular gradient, flip it and change its sign.',
+  () => { const r = Math.random(); return r < .12 ? cgGradQ() : r < .32 ? cgPerpQ() : r < .57 ? cgPairQ() : r < .79 ? cgRightQ() : cgShapeByGradQ(); },
   {pl: false, chain: () => [[6, 5], [6, -3], [6, 0], [6, 2]].map(D => cgPairQ({A: [1, 2], B: [3, 6], C: [4, 1], D})),
    book: () => { if (Math.random() < .5) { let T; do T = cgRightTri(); while (T.at === 3); const [i, j] = [0, 1, 2].filter(x => x !== T.at), L = 'ABC';
        return q(`${cgList(T.P)}. Show that triangle ABC has a right angle at ${L[T.at]}.`, `Gradient of ${L[T.at]}${L[i]} = ${gyMT(cgM(T.P[T.at], T.P[i]))}, gradient of ${L[T.at]}${L[j]} = ${gyMT(cgM(T.P[T.at], T.P[j]))}. They multiply to −1, so there is a right angle at ${L[T.at]}.`, {self: true}); }
@@ -6098,7 +6107,7 @@ function cgBisQ(type, o = {}) {
     [gyEqA(gyQ(-m[0], m[1]), M[1] + gyV(m) * M[0]), 'Flip the gradient as well as changing its sign.'], [gyEqA(gyQ(m[1], m[0]), M[1] - M[0] * m[1] / m[0]), 'Change the sign of the gradient as well as flipping it.']].filter(([a]) => a !== gyEqA(p, c) && !/\.\d/.test(a));
   return q(`${ab} Find the equation of the perpendicular bisector of AB.`, gyEqA(p, c), {ex: true, work: true, enotes: en, rfig: cgBisFig(S), show: cgBisShow(S), qw: `Find the perpendicular bisector of AB. ${ab}`});
 }
-sk('CG9', 'LC', 'Perpendicular bisectors', 'The perpendicular bisector of AB cuts it in half at right angles. Find the midpoint, then the gradient of AB, then flip it and change its sign. Put the midpoint into _y_ = _mx_ + _c_. A (1, 2), B (5, 6): midpoint (3, 4), AB has gradient 1, so the bisector is _y_ = −_x_ + 7.',
+sk('CG9', 'LC', 'Perpendicular bisectors', 'The perpendicular bisector of AB cuts it in half at right angles. Find the midpoint, then the gradient of AB, then flip it and change its sign. Put the midpoint into _y_ = _mx_ + _c_. A (1, 2), B (5, 6): midpoint (3, 4), AB has gradient 1, so the bisector is _y_ = −_x_ + 7. New to perpendicular gradients? Do Perpendicular lines (in Straight-line graphs) first.',
   () => { const r = Math.random(); return cgBisQ(r < .18 ? 'grad' : r < .73 ? 'eq' : r < .88 ? 'k' : 'which'); },
   {pl: false, chain: () => [[1, 1], [2, 1], [1, 2], [-1, 2]].map(m => cgBisQ('eq', {m, M: [4, 3]})),
    book: () => { if (Math.random() < .25) { const S = cgBis(); return q(`A is ${gxPt(S.A)} and B is ${gxPt(S.B)}. Show that ${gyEq(S.p, S.c)} is the perpendicular bisector of AB.`, `Midpoint ${gxPt(S.M)} is on the line. AB has gradient ${gyMT(S.m)}, the line has gradient ${gyMT(S.p)}, and they multiply to −1.`, {self: true}); }
@@ -6139,11 +6148,23 @@ sk('EQ15', 'LE', 'Squares and cubes: how many answers?', '_x_² = 49 has two ans
   {pl: false, chain: () => { const o = {a: 5, v: 'x'}; return [eq15('sq', o), eq15('get', {...o, form: 'take', b: 3}), eq15('get', {...o, form: 'times', k: 2}), eq15('get', {...o, form: 'two', k: 2, b: 3})]; },
    book: () => eq15(pick(['sq', 'get', 'get', 'cube']))});
 
-// BR9 x² + bx + c = (x + p)(x + r)
+// BR9, BR14 and BR15: x² + bx + c = (x + p)(x + r). Three steps up (Matt, 24 Dec 2026): small numbers to guess and check,
+// then a last number with several factor pairs so there is a choice to make, then splitting the middle term.
+const qdPairs = n => { let k = 0; for (let d = 1; d * d <= Math.abs(n); d++) if (n % d === 0) k++; return k; };
+function qdPR(type, size) {
+  for (;;) {
+    let a, b;
+    if (type === 'sq') { a = qdPick(size === 'small' ? 5 : 12); if (Math.abs(a) < (size === 'small' ? 1 : 5)) continue; return [a, a]; }
+    if (size === 'small') { a = ri(1, 6); b = ri(1, 6); if (a * b > 20) continue; }
+    else { a = ri(2, 12); b = ri(2, 12); if (a * b < 24 || qdPairs(a * b) < 3) continue; }
+    if (a === b) continue;
+    if (type === 'minus') { a = -a; b = -b; } else if (type === 'mixed' || (type === 'box' || type === 'numbers') && Math.random() < .5) { if (Math.random() < .5) a = -a; else b = -b; }
+    return [a, b];
+  }
+}
 function br9(type, v = lgV(), o = {}) {
   let p = o.p, r = o.r;
-  while (p === undefined) { let a = ri(1, 9), b = ri(1, 9); if (type === 'minus') { a = -a; b = -b; } else if (type === 'mixed' || type === 'box' && Math.random() < .5) b = -b;
-    if (type === 'sq') { a = qdPick(9); b = a; if (Math.abs(a) < 2) continue; } else if (a === b || a + b === 0) continue; p = a; r = b; }
+  if (p === undefined) [p, r] = qdPR(type, o.size || 'small');
   const b = p + r, c = p * r, V = lgI(v), text = qdT(1, b, c, v), two = `Two numbers that multiply to ${lgN(c)} and add to ${lgN(b)}: ${lgN(p)} and ${lgN(r)}.`;
   if (type === 'numbers') return q(`Which two numbers multiply to ${lgN(c)} and add to ${lgN(b)}?`, `(${p},${r})`, {kind: 'pair', either: true, notes: qdBoth(-p, -r, `Those add to ${lgN(-b)}. Check the signs.`), show: [`${lgN(p)} × ${lgN(r)} = ${lgN(c)} and ${lgN(p)} + ${lgN(r)} = ${lgN(b)}.`]});
   if (type === 'box') return rlClean(q(`${qdP([1, p], v)}(${V} ${qdSgn(r)} □) = ${text}\nWhat number goes in the box?`, Math.abs(r), {notes: {[String(Math.abs(b))]: 'The two numbers add to the middle number: take the one you have away.'}, show: [`${lgN(p)} × ${lgN(r)} = ${lgN(c)} and ${lgN(p)} + ${lgN(r)} = ${lgN(b)}.`]}));
@@ -6152,9 +6173,41 @@ function br9(type, v = lgV(), o = {}) {
   const ans = p === r ? `${qdA([1, p], v)}^2` : qdA([1, p], v) + qdA([1, r], v);
   return lgbQ(`Factorise ${brNb(text)}`, ans, {need: 'factors', enotes, missNote: 'Find two numbers that multiply to the last number and add to the middle one. Check by expanding.', show: [two, `${p === r ? qdP([1, p], v) + '²' : qdP([1, p], v) + qdP([1, r], v)}. Check by expanding.`]});
 }
-sk('BR9', 'LB', 'Factorising quadratics', '_x_² + 5_x_ + 6 = (_x_ + 2)(_x_ + 3). Find two numbers that multiply to 6 and add to 5: they are 2 and 3. If the last number is negative, the two signs are different: _x_² − _x_ − 6 = (_x_ − 3)(_x_ + 2). Check by expanding.',
-  () => { const r = Math.random(); return br9(r < .1 ? 'numbers' : r < .18 ? 'box' : r < .44 ? 'plus' : r < .63 ? 'minus' : r < .94 ? 'mixed' : 'sq'); },
-  {pl: false, chain: () => [[3, 4], [-3, -4], [4, -3], [-4, 3]].map(([p, r]) => br9('', 'x', {p, r})), book: () => br9(pick(['plus', 'minus', 'mixed', 'mixed', 'sq']))});
+sk('BR9', 'LB', 'Factorising quadratics: small numbers', '_x_² + 5_x_ + 6 = (_x_ + 2)(_x_ + 3). Which pairs multiply to 6? 1 and 6, or 2 and 3. Which pair adds to 5? 2 and 3. Check by expanding. If the last number is negative, the two signs are different: _x_² − _x_ − 6 = (_x_ − 3)(_x_ + 2).',
+  () => { const r = Math.random(); return br9(r < .1 ? 'numbers' : r < .16 ? 'box' : r < .42 ? 'plus' : r < .62 ? 'minus' : r < .95 ? 'mixed' : 'sq'); },
+  {pl: false, chain: () => [[2, 3], [-2, -3], [3, -2], [-3, 2]].map(([p, r]) => br9('', 'x', {p, r})), book: () => br9(pick(['plus', 'minus', 'mixed', 'mixed']))});
+
+function br14signs(v = lgV()) {
+  const type = pick(['plus', 'minus', 'mixed', 'mixed']), [p, r] = qdPR(type, 'mid'), b = p + r, c = p * r;
+  const opts = ['Both positive', 'Both negative', 'One positive, one negative'], ans = opts[c < 0 ? 2 : p > 0 ? 0 : 1];
+  return q(`${brNb(qdT(1, b, c, v))} = (${lgI(v)} + _p_)(${lgI(v)} + _r_)\nWhat are the signs of _p_ and _r_?`, ans, {kind: 'choice', opts, show: [c < 0 ? `They multiply to ${lgN(c)}, which is negative: one of each.` : `They multiply to ${lgN(c)}, which is positive, so the signs match. They add to ${lgN(b)}: ${b > 0 ? 'both positive' : 'both negative'}.`]});
+}
+sk('BR14', 'LB', 'Factorising quadratics: choosing the pair', 'Now there are several pairs to choose from. Look at the signs, then the size. _x_² + 14_x_ + 48: both numbers are positive. 48 is 1 × 48, 2 × 24, 3 × 16, 4 × 12 or 6 × 8. 14 is small next to 48, so try a close pair first: 6 + 8 = 14. So (_x_ + 6)(_x_ + 8). If the last number is negative, the pair has a difference of the middle number.',
+  () => { const r = Math.random(), size = 'mid'; return r < .08 ? br14signs() : br9(r < .22 ? 'numbers' : r < .26 ? 'box' : r < .48 ? 'plus' : r < .66 ? 'minus' : r < .97 ? 'mixed' : 'sq', lgV(), {size}); },
+  {pl: false, chain: () => [[6, 8], [-4, -12], [8, -6], [-16, 3]].map(([p, r]) => br9('', 'x', {p, r})), book: () => br9(pick(['plus', 'minus', 'mixed', 'mixed']), lgV(), {size: 'mid'})});
+
+/* BR15 Splitting the middle term: a × c (here 1 × c), the pair that adds to b, split, factorise in pairs. A walked question takes one
+   step at a time (Q.then); every step's words stand on their own, so a printed sheet can use the first. */
+function br15PR() { for (;;) { const a = qdPick(15), b = qdPick(15); if (Math.abs(a) < 2 || Math.abs(b) < 2 || a === b || a + b === 0 || Math.abs(a * b) < 12 || Math.abs(a * b) > 120) continue; return [a, b]; } }
+function br15(type, v = lgV(), o = {}) {
+  const [p, r] = o.pr ?? br15PR(), b = p + r, c = p * r, V = lgI(v), whole = brNb(qdT(1, b, c, v)), B = qdP([1, p], v);
+  const split = brNb(lgbSumT([brK(1, v, 2), brK(p, v), brK(r, v), brK(c)])), first = brNb(lgbSumT([brK(1, v, 2), brK(p, v)])), last = brNb(lgbSumT([brK(r, v), brK(c)]));
+  const grouped = brNb(`${V}${B} ${qdSgn(r)} ${Math.abs(r)}${B}`), ans = qdA([1, p], v) + qdA([1, r], v);
+  const show = [`1 × ${gyBr(c)} = ${lgN(c)}. Two numbers that multiply to ${lgN(c)} and add to ${lgN(b)}: ${lgN(p)} and ${lgN(r)}.`, `Split the middle term: ${split}`, `Factorise in pairs: ${grouped}`, `${B} is in both: ${B}${qdP([1, r], v)}`];
+  const enotes = [[qdA([1, p], v) + qdA([1, p], v), `${B} is in both parts, so it is written once. The other bracket is what is left outside: the ${V} and the ${lgN(r)}.`], [qdA([1, p], v) + qdA([1, -r], v), 'Check the sign in the second bracket.']].filter(([e]) => e !== ans);
+  const join = () => lgbQ(`${grouped}\n${B} is in both parts. Write it as two brackets.`, ans, {need: 'factors', enotes, show, alg: true, stepAsk: 'finish it.'});
+  const second = () => q(`${V}${B} + ${last.startsWith('−') ? `(${last})` : last}\nThe last two terms need the same bracket.\n${last} = □${B}. What goes in the box?`, r, {alg: true, notes: {[String(-r)]: 'Check the sign: multiply it back out.'}, show, stepAsk: 'the last two terms.'});
+  const firstQ = () => lgbQ(`${whole} = ${split}\nFactorise the first two terms: ${first}`, `${v}${qdA([1, p], v)}`, {need: 'factors', show, alg: true, stepAsk: 'split the middle term.'});
+  const pairQ = () => q(`Split the middle of ${whole}.\nWhich two numbers multiply to 1 × ${gyBr(c)} and add to ${lgN(b)}?`, `(${p},${r})`, {kind: 'pair', either: true, notes: qdBoth(-p, -r, `Those add to ${lgN(-b)}. Check the signs.`), show});
+  if (type === 'work') return lgbQ(`Factorise ${whole} by splitting the middle term`, ans, {need: 'factors', work: true, enotes: enotes.slice(1), show});
+  if (type === 'box') { const x = second(); delete x.stepAsk; return x; }
+  if (type === 'steps') return [pairQ(), firstQ(), second(), join()];
+  return {...pairQ(), then: {...firstQ(), then: {...second(), then: join()}}};
+}
+sk('BR15', 'LB', 'Factorising by splitting the middle', '_x_² + 10_x_ + 24. Step 1: 1 × 24 = 24. Which two numbers multiply to 24 and add to 10? 4 and 6. Step 2: split the middle term, _x_² + 4_x_ + 6_x_ + 24. Step 3: factorise in pairs, _x_(_x_ + 4) + 6(_x_ + 4). Step 4: (_x_ + 4) is in both, so (_x_ + 4)(_x_ + 6).',
+  () => { const r = Math.random(); return br15(r < .6 ? 'walk' : r < .85 ? 'work' : 'box'); },
+  {pl: false, chain: () => br15('steps', 'x', {pr: [4, 6]}).map(x => { delete x.stepAsk; return x; }),
+   book: () => { const v = lgV(), [p, r] = br15PR(), x = br15('work', v, {pr: [p, r]}); return q(`Factorise ${brNb(qdT(1, p + r, p * r, v))} by splitting the middle term. Write every line.`, x.show.join('\n'), {self: true}); }});
 
 // BR12 Difference of two squares
 function br12(type, v = lgV(), o = {}) {
@@ -7945,7 +7998,7 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['PY7', 'PY8', 'PY9', 'CG7', 'CG8', 'CG9', 'BR9', 'BR12', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11', 'SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6'], words: []};
+const WAITING = {levels: ['PY7', 'PY8', 'PY9', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'PA11', 'PA12', 'PA13', 'CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8', 'TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11', 'SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -7976,7 +8029,7 @@ const GROUPS = [
     ['RC', 'Compound measures', ['RC0', 'RC1', 'RC2', 'RC3', 'RC4', 'RC5', 'RC6'], {mixBook: 2}]]},
   {id: 'L', name: 'Algebra', short: 'Algebra', col: '--l', head: 'Topics', tracks: [
     ['LN', 'Algebra basics', ['AL0', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8'], {mixBook: 2}],
-    ['LB', 'Brackets', ['BR1', 'BR2', 'BR3', 'BR4', 'BR5', 'BR6', 'BR7', 'BR8', 'BR9', 'BR12', 'BR10', 'BR11', 'BR13'], {mixBook: 2}],
+    ['LB', 'Brackets', ['BR1', 'BR2', 'BR3', 'BR4', 'BR5', 'BR6', 'BR7', 'BR8', 'BR9', 'BR14', 'BR12', 'BR15', 'BR10', 'BR11', 'BR13'], {mixBook: 2}],
     ['LE', 'Equations', ['EQ1', 'EQ2', 'EQ3', 'EQ13', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'EQ8', 'EQ9', 'EQ10', 'EQ14', 'EQ15', 'EQ12'], {mixBook: 2}],
     ['LI', 'Inequalities', ['IQ1', 'IQ2', 'IQ3', 'IQ4', 'IQ5', 'IQ6', 'IQ7'], {mixBook: 2}],
     ['LQ', 'Sequences', ['SQ1', 'SQ2', 'SQ3', 'SQ4', 'SQ5', 'SQ6', 'SQ7', 'SQ8'], {mixBook: 2}],
@@ -7985,7 +8038,7 @@ const GROUPS = [
     ['LC', 'Coordinate geometry', ['CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'CG7', 'CG8', 'CG9'], {mixBook: 2}],
     ['LR', 'Real-life graphs', ['RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6'], {mixBook: 2}]],
    // the teaching order across the three areas (Matt, 15 Dec 2026): it picks the suggested area, nothing else (pathTrack)
-   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'CG7', 'CG8', 'CG9', 'BR8', 'EQ15', 'BR9', 'BR12', 'EQ12', 'BR10', 'BR11', 'BR13', 'IQ7']},
+   path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'CG7', 'CG8', 'CG9', 'BR8', 'EQ15', 'BR9', 'BR14', 'BR12', 'BR15', 'EQ12', 'BR10', 'BR11', 'BR13', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'PY9'], {mixBook: 2}],
