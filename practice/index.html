@@ -7568,14 +7568,14 @@ sk('PA11', 'GP', 'Compound shapes and shaded parts', 'Split the shape into piece
 }, {pl: false});
 
 function pmBackTri() {
-  const u = pmU(), known = ri(2, 12), other = ri(3, 30) / (Math.random() < .3 ? 2 : 1), A = nstr(known * other / 2) * 1, findH = Math.random() < .5;
+  const u = pmU(), known = ri(2, 12), other = ri(2, 15), A = known * other / 2, findH = Math.random() < .5; if (A % 1) return pmBackTri();
   const b = findH ? known : other, h = findH ? other : known; if (h > 3 * b || b > 4 * h) return pmBackTri();
   const o = nstr(b * .4) * 1, shape = pmTri(b, h, o, {s0: findH ? `${known} ${u}` : '?', h: findH ? '?' : `${known} ${u}`});
   return q(`The area of the triangle is ${nstr(A)} ${u}². Find the ${findH ? 'height' : 'base'}.`, other, {suf: ' ' + u, shape: {...shape, bw: true}, qw: `A triangle has area ${nstr(A)} ${u}² and ${findH ? 'base' : 'height'} ${known} ${u}. Find the ${findH ? 'height' : 'base'}.`,
     show: [`½ × ${known} × ? = ${nstr(A)}`, `Double the area: ${nstr(2 * A)}`, `${nstr(2 * A)} ÷ ${known} = ${nstr(other)} ${u}`], ...pmNotes(other, [[nstr(A / known) * 1, 'A triangle is half of base × height, so double the area first.']])});
 }
 function pmBackPara() {
-  const u = pmU(), known = ri(2, 12), other = ri(3, 30) / (Math.random() < .3 ? 2 : 1), A = nstr(known * other) * 1, findH = Math.random() < .5, b = findH ? known : other, h = findH ? other : known;
+  const u = pmU(), known = ri(2, 12), other = ri(2, 15), A = known * other, findH = Math.random() < .5, b = findH ? known : other, h = findH ? other : known;
   if (h > 2.5 * b || b > 4 * h) return pmBackPara();
   const s = nstr(Math.max(1, b * .35)) * 1;
   return q(`The area of the parallelogram is ${nstr(A)} ${u}². Find the ${findH ? 'height' : 'base'}.`, other, {suf: ' ' + u, shape: {k: 'para', b, h, s, bw: true, lab: {s0: findH ? `${known} ${u}` : '?', h: findH ? '?' : `${known} ${u}`}, aria: 'A parallelogram'}, qw: `A parallelogram has area ${nstr(A)} ${u}² and ${findH ? 'base' : 'height'} ${known} ${u}. Find the ${findH ? 'height' : 'base'}.`,
@@ -7589,7 +7589,7 @@ function pmBackTrap() {
 function pmBackSame() {
   const u = pmU();
   for (let t = 0; t < 200; t++) {
-    const w = ri(3, 12), h = ri(2, 10), A = w * h, tri = Math.random() < .5, k = ri(2, 12), x = (tri ? 2 : 1) * A / k; if (!near(x * 2, Math.round(x * 2)) || x > 40 || x < 2 || k === w || k === h) continue;
+    const w = ri(3, 12), h = ri(2, 10), A = w * h, tri = Math.random() < .5, k = ri(2, 12), x = (tri ? 2 : 1) * A / k; if (!Number.isInteger(x) || x > 40 || x < 2 || k === w || k === h) continue;
     const other = tri ? `a triangle with base ${k} ${u}` : `a rectangle ${k} ${u} wide`;
     return q(`A rectangle ${w} ${u} by ${h} ${u} has the same area as ${other}. Find the ${tri ? 'triangle\'s height' : 'other side of the second rectangle'}.`, x, {suf: ' ' + u, show: [`Rectangle: ${w} × ${h} = ${A}`, tri ? `½ × ${k} × ? = ${A}, so ? = ${2 * A} ÷ ${k} = ${nstr(x)} ${u}` : `${k} × ? = ${A}, so ? = ${A} ÷ ${k} = ${nstr(x)} ${u}`], ...pmNotes(x, tri ? [[nstr(A / k) * 1, 'A triangle is half of base × height, so double the area first.']] : [])});
   }
@@ -7651,7 +7651,7 @@ function crCircQ(fromD, drawn, r, u) {
     show: [fromD ? `π × d = π × ${nstr(d)} = ${C.toFixed(1)} ${u}` : `2 × π × r = 2 × π × ${nstr(r)} = ${C.toFixed(1)} ${u}`],
     ...pmNotes(C, [...crWrong314(Math.PI * d, 3.14 * d), [pm1(Math.PI * r * r), 'That is the area formula, πr². Round the edge is πd.'], fromD ? [pm1(2 * Math.PI * d), 'That is 2 × π × d. With the diameter it is just π × d.'] : [pm1(Math.PI * r), 'That is only π × r. Use the diameter: π × d, or 2 × π × r.']])});
 }
-const crLen = () => Math.random() < .25 ? ri(11, 99) / 10 : ri(1, 20);
+const crLen = () => ri(1, 20);
 function crCformula() {
   const u = pick(['cm', 'm']), n = ri(3, 20), isD = Math.random() < .5, right = isD ? `π × ${n}` : `π × ${2 * n}`, opts = isD ? [right, `2 × π × ${n}`, `π × ${n}²`] : [right, `π × ${n}`, `π × ${n}²`];
   return q(`Which gives the circumference of a circle with ${isD ? 'diameter' : 'radius'} ${n} ${u}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf(opts), show: [isD ? 'C = π × d' : `C = π × d, and the diameter is 2 × ${n} = ${2 * n}`]});
