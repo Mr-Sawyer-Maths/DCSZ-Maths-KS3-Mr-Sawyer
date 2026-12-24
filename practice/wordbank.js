@@ -2847,6 +2847,490 @@ T({id: 'mo-o4', type: 3, needs: ['MO6'], areas: ['FM'], skel: 'weeks-of-saving',
         [`Still needed: £${C / 100} − £${h / 100} = £${need / 100}`, `£${need / 100} ÷ ${mon(s / 100)} = ${nstr(Math.floor(need / s * 100) / 100)}…`, `${w - 1} weeks is not enough, so ${w} weeks`]); }
   }});
 })();
+// wp-batch-18-angles.js
+(() => {
+var anA = (lo, hi) => { for (;;) { const a = ri(lo, hi); if (Math.abs(a - 90) > 6 && a !== 60) return a; } };
+var anB = v => String(v).padStart(3, '0');
+var anReg = {3: 'equilateral triangle', 4: 'square', 5: 'regular pentagon', 6: 'regular hexagon', 8: 'regular octagon', 9: 'regular nonagon', 10: 'regular decagon', 12: 'regular 12-sided polygon'};
+var anInt = n => 180 - 360 / n;
+T({id: 'an-1a', type: 1, needs: ['AN2'], areas: ['GA'], skel: 'angles-on-a-straight-line-context', ctx: 'building', style: 'cam', cur: '', marks: 1,
+  desc: 'a straight road, shelf or fence with something meeting it: find the other angle (the fact is given)',
+  gen: () => {
+    const g = anA(25, 155), left = Math.random() < .5, x = 180 - g;
+    const s = pick(['A straight path meets a straight road.', 'A wire is fixed to a flat roof.', 'A plank rests on a level floor, with its end on the floor.', 'A flagpole has been knocked so that it leans on flat ground.', 'A ramp starts on level ground.', 'A straight branch grows out of a straight trunk.']);
+    return W(`${s} The angles on a straight line add up to 180°. One angle is ${g}°. Work out the size of angle x.`, x, [`180 − ${g} = ${x}`], {suf: '°', fig: {fan: left ? [g, x] : [x, g], labs: left ? [g + '°', 'x'] : ['x', g + '°']}});
+  }});
+T({id: 'an-2a', type: 2, needs: ['AN16'], areas: ['GA'], skel: 'back-bearing', ctx: 'travel', style: 'edexcel', cur: '', marks: 2,
+  desc: 'the bearing one way is given: find the bearing to come back',
+  gen: () => {
+    let b; do { b = Math.random() < .5 ? ri(12, 168) : ri(282, 348); } while (b % 90 === 0);
+    const back = b < 180 ? b + 180 : b - 180;
+    const [who, from, to] = pick([['A ship sails in a straight line', 'harbour', 'lighthouse'], ['A walker goes in a straight line', 'car park', 'tower'], ['A drone flies in a straight line', 'base', 'barn'],
+      ['A helicopter flies in a straight line', 'hospital', 'mountain hut'], ['A canoe travels in a straight line', 'jetty', 'island']]);
+    const A = /^[aeiou]/.test(to) ? 'an' : 'a';
+    return W(`${who} from the ${from} to ${A} ${to} on a bearing of ${anB(b)}°. Work out the bearing of the ${from} from the ${to}.`, back,
+      [b < 180 ? 'Going back is the opposite direction: add 180°' : 'Going back is the opposite direction: take away 180°', `${anB(b)} ${b < 180 ? '+' : '−'} 180 = ${back}`], {suf: '°'});
+  }});
+T({id: 'an-2b', type: 2, needs: ['AN5'], areas: ['GA'], skel: 'compass-turn-degrees', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'turning from one compass direction to another, clockwise or anticlockwise: how many degrees',
+  gen: () => {
+    const D = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], a = ri(0, 7), k = ri(1, 7), cw = Math.random() < .5, b = (a + (cw ? k : 8 - k)) % 8;
+    const who = pick(['A security camera is pointing', `${nm()} is standing on a school field, facing`, 'A weather vane points', 'A robot lawnmower is heading', 'A telescope on a viewing platform is pointing', 'A boat is heading']);
+    return W(`${who} ${D[a]}. It turns ${cw ? 'clockwise' : 'anticlockwise'} until it faces ${D[b]}. How many degrees is the turn?`.replace('It turns', who.includes('standing') ? `${who.split(' ')[0]} turns` : 'It turns').replace('it faces', who.includes('standing') ? 'facing' : 'it faces'), k * 45,
+      ['A full turn is 360°, so each step between these directions is 45°', `${k} × 45 = ${k * 45}`], {suf: '°'});
+  }});
+T({id: 'an-3a', type: 3, needs: ['AN8'], areas: ['GA'], skel: 'isosceles-frame-missing-angle', ctx: 'building', style: 'aqa', cur: '', marks: 2,
+  desc: 'a frame shaped like an isosceles triangle: the top angle gives a bottom angle, or a bottom angle gives the top',
+  gen: () => {
+    let b; do { b = ri(22, 79); } while (b === 60 || Math.abs(180 - 2 * b - 90) < 6 || b === 45);
+    const top = 180 - 2 * b, down = Math.random() < .5;
+    const s = pick(['A roof frame', 'The side of a tent', 'The frame of a swing', 'A stepladder, seen from the side,', 'A road sign', 'The end of a greenhouse roof']);
+    const t = `${s} makes an isosceles triangle. The dashes show the equal sides.`;
+    return down ? W(`${t} The angle at the top is ${top}°. Work out the size of angle x.`, b, [`The two bottom angles are equal`, `180 − ${top} = ${180 - top}`, `${180 - top} ÷ 2 = ${b}`], {suf: '°', fig: {tri: [b, b, top], labs: ['x', '', top + '°'], iso: true}})
+      : W(`${t} One of the bottom angles is ${b}°. Work out the size of angle x.`, top, [`The other bottom angle is also ${b}°`, `${b} + ${b} = ${2 * b}`, `180 − ${2 * b} = ${top}`], {suf: '°', fig: {tri: [b, b, top], labs: [b + '°', '', 'x'], iso: true}});
+  }});
+T({id: 'an-3b', type: 3, needs: ['AN10'], areas: ['GA'], skel: 'triangle-and-straight-line-chase', ctx: 'building', style: 'ocr', cur: '', marks: 3,
+  desc: 'a triangle with one side carried on: outside angle from two inside angles, or an inside angle from the outside one',
+  gen: () => {
+    let a, b, c; do { a = ri(30, 80); c = ri(30, 85); b = 180 - a - c; } while (b < 28 || [a, b, c].some(v => Math.abs(v - 90) < 6));
+    const out = 180 - b, find = Math.random() < .5;
+    const s = pick(['A shelf bracket', 'Part of a crane', 'A bridge support', 'The frame of a bike', 'A climbing frame', 'Part of a roof']);
+    return find ? W(`${s} includes a triangle. One side is carried straight on. Work out the size of angle x.`, out,
+      [`Third angle of the triangle: 180 − ${a} − ${c} = ${b}`, `Angles on a straight line: 180 − ${b} = ${out}`], {suf: '°', fig: {tri: [a, b, c], labs: [a + '°', '', c + '°'], out: 'x'}})
+      : W(`${s} includes a triangle. One side is carried straight on. Work out the size of angle x.`, c,
+        [`Angle inside the triangle: 180 − ${out} = ${b}`, `Angles in a triangle: 180 − ${a} − ${b} = ${c}`], {suf: '°', fig: {tri: [a, b, c], labs: [a + '°', '', 'x'], out: out + '°'}});
+  }});
+T({id: 'an-3c', type: 3, needs: ['AN9'], areas: ['GA'], skel: 'quadrilateral-fourth-angle', ctx: 'nature', style: 'plain', cur: '', marks: 2,
+  desc: 'a four-sided flower bed, field or panel: find the fourth angle',
+  gen: () => {
+    let a, b, c, d; do { a = anA(65, 115); b = anA(65, 115); c = anA(65, 115); d = 360 - a - b - c; } while (d < 60 || d > 130 || Math.abs(d - 90) < 6);
+    const i = ri(0, 3), v = [a, b, c, d], rest = v.filter((_, j) => j !== i);
+    const s = pick(['A flower bed', 'A small field', 'A glass panel', 'A car park', 'A play area', 'A patio']);
+    return W(`${s} has four straight sides. Work out the size of angle x.`, v[i], ['The angles in a four-sided shape add up to 360°', `${rest.join(' + ')} = ${360 - v[i]}`, `360 − ${360 - v[i]} = ${v[i]}`],
+      {suf: '°', fig: {quad: v, labs: v.map((u, j) => j === i ? 'x' : u + '°')}});
+  }});
+T({id: 'an-4a', type: 4, needs: ['AN3'], areas: ['GA'], skel: 'round-a-point-square-corner-equal-shares', ctx: 'food', style: 'cam', cur: '', marks: 3,
+  desc: 'angles round a point with a square corner that carries no number, one given angle and equal angles to find',
+  gen: () => {
+    let a, k, x; do { k = pick([2, 3]); a = ri(30, 150); x = (270 - a) / k; } while (!Number.isInteger(x) || x < 30 || x > 130 || Math.abs(x - 90) < 4 || Math.abs(a - 90) < 6);
+    const s = pick(['A round cake is cut from the centre into pieces.', 'A circular table top is made from wooden wedges.', 'A round garden is split into beds by straight paths from the centre.', 'A spinner is divided into sections from its centre.', 'A pizza is cut from its centre into slices.']);
+    const fan = [90, a, ...Array(k).fill(x)];
+    return W(`${s} The ${k} angles marked x are equal. Work out the size of angle x.`, x, ['The square corner is 90°, and angles round a point add up to 360°', `360 − 90 − ${a} = ${270 - a}`, `${270 - a} ÷ ${k} = ${x}`],
+      {suf: '°', fig: {fan, labs: ['R', a + '°', ...Array(k).fill('x')]}});
+  }});
+T({id: 'an-4b', type: 4, needs: ['AN14', 'AN3'], areas: ['GA'], skel: 'tiles-meeting-at-a-point-gap', ctx: 'building', style: 'aqa', cur: '', marks: 4,
+  desc: 'regular tiles meeting at a point: find the angle of the gap that is left',
+  gen: () => {
+    let n, m, gap; const two = Math.random() < .5;
+    do { n = +pick(['3', '4', '5', '6', '8', '9', '10', '12']); m = +pick(['3', '4', '5', '6', '8', '9', '10', '12']); gap = 360 - (two ? 2 : 1) * anInt(n) - anInt(m); } while (n === m || gap < 24 || gap > 200);
+    const s = pick(['A designer is laying tiles on a floor.', 'Some flat tiles are placed on a table.', 'A patio is being laid.', 'A mosaic is being made.', 'A wall is being tiled.', 'A badge is made from flat metal pieces.']);
+    const first = two ? `Two ${anReg[n]}s and one ${anReg[m]}` : `${/^e/.test(anReg[n]) ? 'An' : 'A'} ${anReg[n]} and ${/^e/.test(anReg[m]) ? 'an' : 'a'} ${anReg[m]}`;
+    const work = k => k === 3 ? 'Equilateral triangle: each angle is 60°' : k === 4 ? 'Square: each angle is 90°' : `Regular polygon with ${k} sides: 180 − (360 ÷ ${k}) = ${anInt(k)}`;
+    return W(`${s} ${first} meet at one point without overlapping. Work out the size of the angle that is left around that point.`, gap,
+      [work(n), work(m), `360 − ${two ? `${anInt(n)} − ` : ''}${anInt(n)} − ${anInt(m)} = ${gap}`], {suf: '°'});
+  }});
+T({id: 'an-4c', type: 4, needs: ['AN10', 'AN8'], areas: ['GA'], skel: 'outside-angle-isosceles-top', ctx: 'building', style: 'edexcel', cur: '', marks: 3,
+  desc: 'isosceles triangle with the outside angle at the bottom: find the top angle',
+  gen: () => {
+    let b; do { b = ri(28, 80); } while (b === 60 || Math.abs(180 - 2 * b - 90) < 6);
+    const out = 180 - b, top = 180 - 2 * b;
+    const s = pick(['A roof', 'A bridge support', 'A wooden frame', 'A swing frame', 'A metal stand', 'A shelf support']);
+    return W(`${s} is shaped like an isosceles triangle with its base carried straight on. The dashes show the equal sides. Work out the size of angle x.`, top,
+      [`Angles on a straight line: 180 − ${out} = ${b}`, `The other bottom angle is also ${b}°`, `180 − ${b} − ${b} = ${top}`], {suf: '°', fig: {tri: [b, b, top], labs: ['', '', 'x'], out: out + '°', iso: true}});
+  }});
+T({id: 'an-4d', type: 4, needs: ['AN2', 'AN4'], areas: ['GA'], skel: 'crossing-paths-three-parts', ctx: 'travel', style: 'ocr', cur: '', marks: 5, hub: 'core',
+  desc: 'two straight paths cross: the angle beside the given one, the angle opposite it, then a third path that splits an angle',
+  gen: () => {
+    let g, k; do { g = ri(28, 152); k = pick([2, 3, 4]); } while (Math.abs(g - 90) < 8 || (180 - g) % (k + 1));
+    const x = 180 - g, small = x / (k + 1);
+    const s = pick(['Two straight paths cross in a park.', 'Two straight roads cross on a map.', 'Two straight ropes cross on a climbing net.', 'Two straight cycle tracks cross.', 'Two straight seams cross on a tent.']);
+    const often = {2: 'twice', 3: 'three times', 4: 'four times'}[k];
+    return P(`${s} The lines split the space where they cross into four angles. One angle is ${g}°.`, [
+      W('Angle x is next to it on the same straight line. Work out x.', x, [`180 − ${g} = ${x}`], {suf: '°', marks: 1, fig: {fan: [g, x, g, x], labs: [g + '°', 'x', '', '']}}),
+      W('Angle y is opposite the angle you were given. Write down the size of angle y.', g, [`Vertically opposite angles are equal: y = ${g}`], {suf: '°', marks: 1, fig: {fan: [g, x, g, x], labs: [g + '°', 'x', 'y', '']}}),
+      W(`Another line from the crossing splits angle x into two angles. One is ${often} as big as the other. Work out the smaller one.`, small,
+        [`x = ${x}, split into ${k + 1} equal shares`, `${x} ÷ ${k + 1} = ${small}`], {suf: '°', marks: 3, fig: {fan: [g, x, g, x], labs: [g + '°', 'x', 'y', '']}})]);
+  }});
+T({id: 'an-5a', type: 5, needs: ['AN17', 'EQ3'], areas: ['GA', 'LE'], skel: 'straight-line-algebra-largest-angle', ctx: 'measures', style: 'cam', cur: '', marks: 4,
+  desc: 'angles on a straight line written with x: form an equation, solve it, then give the largest angle',
+  gen: () => {
+    let k, m, c, x, p, q; for (;;) {
+      k = ri(1, 4); m = ri(2, 5); c = pick([-1, 1]) * ri(5, 40); x = ri(12, 60); p = k * x; q = m * x + c;
+      if (p + q === 180 && p >= 25 && q >= 25 && p !== q) break;
+      c = 180 - (k + m) * x; q = m * x + c; if (c !== 0 && Math.abs(c) <= 60 && p >= 25 && q >= 25 && Math.abs(p - q) > 8) break;
+    }
+    const kx = (n) => n === 1 ? 'x' : n + 'x', e = `${kx(m)} ${c < 0 ? '−' : '+'} ${Math.abs(c)}`, big = Math.max(p, q), first = Math.random() < .5;
+    const s = pick(['A straight fence has a post leaning against it.', 'A straight rail has a support fixed to it.', 'A straight road has a lane joining it.', 'A straight shelf has a bracket meeting it.', 'The diagram shows two angles on a straight line.']);
+    const a1 = `${kx(k)}°`, a2 = `(${e})°`;
+    return W(`${s} Work out the size of the larger angle.`, big, [`${kx(k)} + ${e} = 180`, `${kx(k + m)} ${c < 0 ? '−' : '+'} ${Math.abs(c)} = 180`, `${kx(k + m)} = ${180 - c}, so x = ${x}`, `The angles are ${p}° and ${q}°`, `The larger is ${big}°`],
+      {suf: '°', fig: {fan: first ? [p, q] : [q, p], labs: first ? [a1, a2] : [a2, a1], x}});
+  }});
+T({id: 'an-5b', type: 5, needs: ['AN14'], areas: ['GA'], skel: 'regular-polygon-walk-backwards', ctx: 'leisure', style: 'aqa', cur: '', marks: 4, tw: ['back'],
+  desc: 'something goes round a regular polygon: the turn or the inside angle gives the number of sides, then the distance round',
+  gen: () => {
+    const n = pick([5, 6, 8, 9, 10, 12, 18, 30, 36]), side = n > 12 ? ri(2, 9) : ri(2, 15), ext = 360 / n, inside = 180 - ext, turn = Math.random() < .5;
+    const [who, verb] = pick([['A robot', 'drives'], ['A remote-control car', 'drives'], [nm(), 'walks'], ['A security guard', 'walks'], ['A model boat', 'sails'], ['A drone', 'flies']]);
+    const q = turn ? `${who} ${verb} ${side} m in a straight line, then turns ${ext}° to the left. This is repeated until the start is reached again. How far is travelled altogether?`
+      : `${who} ${verb} once round a path shaped like a regular polygon. Each side is ${side} m long and each inside angle is ${inside}°. How far is travelled altogether?`;
+    return W(q, n * side, [...(turn ? [] : [`Outside angle: 180 − ${inside} = ${ext}`]), `Number of sides: 360 ÷ ${ext} = ${n}`, `${n} × ${side} = ${n * side}`], {suf: ' m'});
+  }});
+T({id: 'an-5c', type: 5, needs: ['AN16', 'AN8'], areas: ['GA'], skel: 'bearings-isosceles-journey', ctx: 'travel', style: 'edexcel', cur: '', marks: 4,
+  desc: 'two places the same distance from a third: use the bearings and the equal sides to find an angle of the triangle',
+  gen: () => {
+    let p, q, ang; do { p = ri(10, 170); q = ri(p + 30, 340); ang = q - p; } while (ang > 150 || ang < 30 || ang % 2 || Math.abs(ang - 90) < 1);
+    const base = (180 - ang) / 2, d = ri(2, 9), [o, a, b] = pick([['lighthouse', 'yacht', 'ferry'], ['tower', 'farm', 'school'], ['base camp', 'lake', 'hut'], ['airport', 'glider', 'helicopter'], ['harbour', 'red buoy', 'green buoy']]);
+    return W(`A ${a} is on a bearing of ${anB(p)}° from ${/^a/.test(o) ? 'an' : 'a'} ${o}. A ${b} is on a bearing of ${anB(q)}° from the ${o}. Both are ${d} km from the ${o}. Work out the angle at the ${a} in the triangle joining all three.`, base,
+      [`Angle at the ${o}: ${q} − ${p} = ${ang}`, `Two sides are ${d} km, so the triangle is isosceles`, `180 − ${ang} = ${180 - ang}`, `${180 - ang} ÷ 2 = ${base}`], {suf: '°'});
+  }});
+})();
+// wp-batch-19-expressions-equations.js
+(() => {
+var xeV = v => `_${v}_`;
+var xeSum = (a, v, b) => `${a === 1 ? '' : a}${xeV(v)} ${b < 0 ? '−' : '+'} ${Math.abs(b)}`;
+T({id: 'xe-1a', type: 1, needs: ['AL1'], areas: ['LN'], skel: 'write-cost-of-n-items', ctx: 'shopping', style: 'plain', cur: '', marks: 1,
+  desc: 'write an expression for the total of n equal items',
+  gen: () => {
+    const k = ri(3, 95), v = pick(['n', 'p', 'k', 't', 'm', 'b']);
+    const [one, unit, many] = pick([['A ruler costs', 'cents', 'rulers'], ['One bus ticket costs', 'pence', 'bus tickets'], ['Each box holds', 'eggs', 'boxes'], ['Each table seats', 'people', 'tables'],
+      ['A spider has', 'legs', 'spiders'], ['Each shelf holds', 'books', 'shelves'], ['One lap of the track is', 'metres', 'laps'], ['Each bag weighs', 'grams', 'bags']]);
+    const ask = {cents: `the cost, in cents, of ${xeV(v)} ${many}`, pence: `the cost, in pence, of ${xeV(v)} ${many}`, eggs: `the number of eggs in ${xeV(v)} ${many}`, people: `the number of people ${xeV(v)} ${many} can seat`,
+      legs: `the number of legs on ${xeV(v)} ${many}`, books: `the number of books on ${xeV(v)} ${many}`, metres: `the distance, in metres, of ${xeV(v)} ${many}`, grams: `the weight, in grams, of ${xeV(v)} ${many}`}[unit];
+    const amount = unit === 'legs' ? 8 : k;
+    return W(`${one} ${amount} ${unit}. Write an expression for ${ask}.`, `${amount}${v}`, [`${amount} lots of ${xeV(v)} is ${amount}${xeV(v)}`], {ex: true});
+  }});
+T({id: 'xe-2a', type: 2, needs: ['AL1'], areas: ['LN'], skel: 'write-add-subtract-share', ctx: 'people', style: 'cam', cur: '', marks: 1,
+  desc: 'write an expression: more than, less than or shared equally',
+  gen: () => {
+    const k = ri(2, 30), v = pick(['n', 'x', 'y', 'a', 'h', 'd']), who = nm(), other = pick(NAMES.filter(x => x !== who)), kind = ri(0, 2), age = ri(2, 8);
+    const V = xeV(v);
+    if (kind === 0) {
+      const [q, d] = pick([`${who} is ${V} years old. ${other} is ${age} years older than ${who}. Write an expression for ${other}'s age.`,
+      `${who} has ${V} stickers and then gets ${k} more. Write an expression for the number of stickers ${who} has now.`,
+      `A plant is ${V} cm tall. It grows another ${k} cm. Write an expression for its height, in centimetres.`].map((t, i) => [t, i ? k : age]));
+      return W(q, `${v}+${d}`, [`${d} more than ${V} is ${V} + ${d}`], {ex: true, alts: [`${d}+${v}`]});
+    }
+    if (kind === 1) {
+      const [q, d] = pick([[`A plank is ${V} cm long. ${who} cuts ${k} cm off it. Write an expression for the length left, in centimetres.`, k],
+        [`A bus has ${V} people on it. ${k} people get off. Write an expression for the number of people still on the bus.`, k],
+        [`${who} is ${V} years old. ${other} is ${age} years younger. Write an expression for ${other}'s age.`, age]]);
+      return W(q, `${v}-${d}`, [`${d} less than ${V} is ${V} − ${d}`], {ex: true});
+    }
+    const m = ri(2, 12);
+    return W(pick([`${V} sweets are shared equally between ${m} people. Write an expression for the number of sweets each person gets.`,
+      `A ribbon ${V} cm long is cut into ${m} equal pieces. Write an expression for the length of one piece, in centimetres.`,
+      `A bill of ${V} dollars is split equally between ${m} friends. Write an expression for the number of dollars each friend pays.`]), `${v}/${m}`, [`Shared into ${m} equal parts: ${v}/${m}`], {ex: true});
+  }});
+T({id: 'xe-2b', type: 2, needs: ['EQ2'], areas: ['LE'], skel: 'one-step-equation-from-context', ctx: 'measures', style: 'aqa', cur: '', marks: 2,
+  desc: 'equal items with a known total weight or length: solve for one item',
+  gen: () => {
+    const n = ri(3, 12), w = ri(3, 25), v = pick(['w', 'm', 'x']), [things, unit, verb] = pick([['identical boxes', 'kg', 'weigh'], ['identical bricks', 'kg', 'weigh'], ['identical tins', 'kg', 'weigh'],
+      ['identical poles laid end to end', 'm', 'measure'], ['identical panels side by side', 'm', 'measure'], ['identical parcels', 'kg', 'weigh']]);
+    return W(`${n} ${things} ${verb} ${n * w} ${unit} altogether. Each one ${verb}s ${xeV(v)} ${unit}. Write an equation and solve it to find ${xeV(v)}.`, w,
+      [`${n}${xeV(v)} = ${n * w}`, `Divide both sides by ${n}`, `${xeV(v)} = ${n * w} ÷ ${n} = ${w}`], {pre: `${v} = `});
+  }});
+T({id: 'xe-3a', type: 3, needs: ['EQ7', 'EQ3'], areas: ['LE'], skel: 'fixed-charge-plus-rate-solve', ctx: 'work', style: 'edexcel', cur: '£', marks: 3,
+  desc: 'a fixed charge and a price per hour: the bill is known, find the hours',
+  gen: () => {
+    const f = 5 * ri(3, 14), r = pick([8, 12, 15, 18, 20, 25, 30, 35, 40]), h = ri(2, 9), t = f + r * h;
+    const [who, fee, per] = pick([['A plumber', 'to call out', 'hour'], ['A boat hire shop', 'to book', 'hour'], ['An electrician', 'to visit', 'hour'], ['A DJ', 'for setting up', 'hour'], ['A climbing centre', 'for a group booking', 'hour'], ['A gardener', 'for tools', 'hour']]);
+    return W(`${who} charges ${mon(f)} ${fee}, plus ${mon(r)} for each ${per}. The total bill is ${mon(t)}. Work out the number of hours.`, h,
+      [`${f} + ${r}_h_ = ${t}`, `${r}_h_ = ${t} − ${f} = ${r * h}`, `_h_ = ${r * h} ÷ ${r} = ${h}`], {suf: ' hours'});
+  }});
+T({id: 'xe-3b', type: 3, needs: ['AL1', 'AL4'], areas: ['LN'], skel: 'perimeter-expression-collect', ctx: 'building', style: 'ocr', cur: '', marks: 3,
+  desc: 'sides written with x: an expression for the perimeter, in its simplest form',
+  gen: () => {
+    const a = ri(1, 6), b = ri(1, 12), v = pick(['x', 'y', 'a', 'n']), V = xeV(v), tri = Math.random() < .5;
+    const s = pick(['A garden', 'A flag', 'A sign', 'A field', 'A rug', 'A window']);
+    if (tri) {
+      const c = ri(1, 6), d = ri(1, 12), A = a + c + 1, B = b + d;
+      return W(`${s} is a triangle with sides ${xeSum(a, v, b)}, ${xeSum(c, v, d)} and ${V}, all in metres. Write an expression for its perimeter in its simplest form.`, `${A}${v}+${B}`,
+        [`${xeSum(a, v, b)} + ${xeSum(c, v, d)} + ${V}`, `= ${A}${V} + ${B}`], {ex: true, need: 'collect'});
+    }
+    const c = ri(1, 4), A = 2 * (a + c), B = 2 * b;
+    return W(`${s} is a rectangle with length ${xeSum(a, v, b)} and width ${c === 1 ? '' : c}${V}, both in metres. Write an expression for its perimeter in its simplest form.`, `${A}${v}+${B}`,
+      [`Two lengths and two widths: 2 × (${xeSum(a, v, b)}) + 2 × ${c === 1 ? '' : c}${V}`, `= ${A}${V} + ${B}`], {ex: true, need: 'collect', alts: [`2(${a + c}${v}+${b})`]});
+  }});
+T({id: 'xe-3c', type: 3, needs: ['EQ3'], areas: ['LE'], skel: 'find-the-mistake-two-step-equation', ctx: 'school', style: 'plain', cur: '', marks: 2, tw: ['error'],
+  desc: 'someone solves a two-step equation wrongly: find the right answer',
+  gen: () => {
+    const a = ri(2, 9), x = ri(2, 12), b = ri(2, 30), c = a * x + b, v = pick(['x', 'y', 'n', 't']), V = xeV(v), who = nm(), kind = ri(0, 2);
+    const bad = [`${a}${V} = ${c} + ${b} = ${c + b}`, `${V} = ${c} − ${a} − ${b} = ${c - a - b}`, `${V} + ${b} = ${c} − ${a}`][kind];
+    const ask = pick([`${who} is solving ${a}${V} + ${b} = ${c} and writes: ${bad}. This is wrong. Solve the equation correctly.`,
+      `Here is a line of ${who}'s working for ${a}${V} + ${b} = ${c}: ${bad}. ${who} has made a mistake. What should ${V} be?`,
+      `To solve ${a}${V} + ${b} = ${c}, ${who} starts with ${bad}. Find the mistake, then give the correct value of ${V}.`]);
+    return W(ask, x, [`Take ${b} from both sides first: ${a}${V} = ${c} − ${b} = ${a * x}`, `${V} = ${a * x} ÷ ${a} = ${x}`], {pre: `${v} = `});
+  }});
+T({id: 'xe-4a', type: 4, needs: ['EQ6', 'EQ7'], areas: ['LE'], skel: 'unknowns-both-sides-from-story', ctx: 'leisure', style: 'cam', cur: '', marks: 3,
+  desc: 'two people have the same total of equal packs and loose items: find how many in a pack',
+  gen: () => {
+    const x = ri(4, 30), a = ri(4, 9), b = ri(2, a - 2), c = ri(1, 15), d = (a - b) * x + c, [A, B] = two(), V = xeV('n');
+    const [pack, item] = pick([['bags', 'marbles'], ['boxes', 'pencils'], ['packets', 'stickers'], ['tubs', 'counters'], ['jars', 'beads'], ['albums', 'photos']]);
+    return W(`Some ${pack} all hold the same number of ${item}. ${A} has ${a} ${pack} and ${c} loose ${item}. ${B} has ${b} ${pack} and ${d} loose ${item}. They have the same total. How many ${item} are in each one?`, x,
+      [`${a}${V} + ${c} = ${b}${V} + ${d}`, `${a - b}${V} = ${d} − ${c} = ${d - c}`, `${V} = ${d - c} ÷ ${a - b} = ${x}`], {});
+  }});
+T({id: 'xe-4b', type: 4, needs: ['BR2', 'AL4'], areas: ['LB', 'LN'], skel: 'tickets-expand-and-collect', ctx: 'leisure', style: 'aqa', cur: '', marks: 3,
+  desc: 'prices written with x, several of each: expand the brackets and simplify the total',
+  gen: () => {
+    const m = ri(2, 6), n = ri(2, 6), k = ri(2, 9), V = xeV('x'), less = Math.random() < .5;
+    const [place, big, small] = pick([['a cinema', 'adults', 'children'], ['a zoo', 'adults', 'children'], ['a theatre', 'adults', 'students'], ['a museum', 'adults', 'seniors'], ['a fun fair', 'riders', 'watchers'], ['a swimming pool', 'adults', 'children']]);
+    const one = {adults: 'an adult', children: 'a child', students: 'a student', seniors: 'a senior', riders: 'a rider', watchers: 'a watcher'};
+    const A = m + n, B = less ? -m * k : n * k, e = `${A}x${B < 0 ? '-' : '+'}${Math.abs(B)}`;
+    const prices = less ? `A ticket for ${one[big]} costs ${V} dollars. A ticket for ${one[small]} costs ${V} − ${k} dollars.` : `A ticket for ${one[small]} costs ${V} dollars. A ticket for ${one[big]} costs ${V} + ${k} dollars.`;
+    return W(`At ${place}, ${prices.replace(/^A/, 'a')} Write a simplified expression for the total cost of ${n} ${big} and ${m} ${small}.`, e,
+      [less ? `${n}${V} + ${m}(${V} − ${k})` : `${n}(${V} + ${k}) + ${m}${V}`, less ? `= ${n}${V} + ${m}${V} − ${m * k}` : `= ${n}${V} + ${n * k} + ${m}${V}`, `= ${A}${V} ${B < 0 ? '−' : '+'} ${Math.abs(B)}`], {ex: true, need: 'expand'});
+  }});
+T({id: 'xe-5a', type: 5, needs: ['EQ7', 'EQ5'], areas: ['LE'], skel: 'perimeter-backwards-to-area', ctx: 'building', style: 'edexcel', cur: '', marks: 5, tw: ['back'],
+  desc: 'a rectangle: how much longer than wide, and the perimeter, lead to the area',
+  gen: () => {
+    let w, d; do { w = ri(3, 12); d = ri(2, 15); } while (w + d > 25);
+    const p = 4 * w + 2 * d, l = w + d, V = xeV('w'), times = Math.random() < .35, k = ri(2, 4), w2 = ri(3, 12), p2 = 2 * w2 * (k + 1);
+    const s = pick(['A rectangular vegetable plot', 'A rectangular pool', 'A rectangular classroom', 'A rectangular lawn', 'A rectangular stage']);
+    if (times) return W(`${s} is ${k} times as long as it is wide. Its perimeter is ${p2} m. Work out its area, in square metres.`, k * w2 * w2,
+      [`2(${k}${V} + ${V}) = ${p2}`, `${2 * (k + 1)}${V} = ${p2}, so ${V} = ${w2}`, `Length ${k} × ${w2} = ${k * w2}`, `Area ${k * w2} × ${w2} = ${k * w2 * w2}`], {});
+    return W(`${s} is ${d} m longer than it is wide. Its perimeter is ${p} m. Work out its area, in square metres.`, l * w,
+      [`2(${V} + ${V} + ${d}) = ${p}`, `4${V} + ${2 * d} = ${p}`, `4${V} = ${p - 2 * d}, so ${V} = ${w}`, `Length ${w} + ${d} = ${l}`, `Area ${l} × ${w} = ${l * w}`], {});
+  }});
+T({id: 'xe-5b', type: 5, needs: ['EQ10'], areas: ['LE'], skel: 'two-orders-simultaneous', ctx: 'food', style: 'cam', cur: '$', marks: 4,
+  desc: 'two orders of the same two things with their totals: find one price',
+  gen: () => {
+    let x, y, a, b, c, d; do { x = ri(2, 9); y = ri(1, 8); a = ri(2, 5); b = ri(1, 3); c = ri(1, 4); d = ri(2, 5); } while (x === y || a * d === b * c || a * d - b * c < 0 || b === d && a === c);
+    const t1 = a * x + b * y, t2 = c * x + d * y, [p, q, one] = pick([['coffees', 'muffins', 'coffee'], ['pizzas', 'drinks', 'pizza'], ['burgers', 'salads', 'burger'], ['pies', 'juices', 'pie'], ['wraps', 'smoothies', 'wrap'], ['sandwiches', 'cakes', 'sandwich']]);
+    const it = (n, w) => `${n} ${n === 1 ? (w === 'sandwiches' ? 'sandwich' : w === 'smoothies' ? 'smoothie' : w === 'pies' ? 'pie' : w.slice(0, -1)) : w}`, X = xeV('x'), Y = xeV('y'), cx = v => (v === 1 ? '' : v);
+    return W(`${it(a, p)} and ${it(b, q)} cost ${mon(t1, '$')}. ${it(c, p)} and ${it(d, q)} cost ${mon(t2, '$')}. Find the cost of one ${one}.`, x,
+      [`${cx(a)}${X} + ${cx(b)}${Y} = ${t1} and ${cx(c)}${X} + ${cx(d)}${Y} = ${t2}`, `Multiply the first by ${d} and the second by ${b}: ${a * d}${X} + ${b * d}${Y} = ${t1 * d}, ${b * c}${X} + ${b * d}${Y} = ${t2 * b}`,
+        `Take away: ${cx(a * d - b * c)}${X} = ${t1 * d - t2 * b}`, `${X} = ${x}`], {pre: '$'});
+  }});
+T({id: 'xe-5c', type: 5, needs: ['EQ7', 'EQ3', 'AL4'], areas: ['LE', 'LN'], skel: 'consecutive-numbers-backwards', ctx: 'school', style: 'ocr', cur: '', marks: 3, tw: ['back'],
+  desc: 'three consecutive whole, even or odd numbers with a known total: find the largest or smallest',
+  gen: () => {
+    const kind = pick(['whole', 'even', 'odd']), step = kind === 'whole' ? 1 : 2, first = kind === 'whole' ? ri(8, 90) : kind === 'even' ? 2 * ri(4, 45) : 2 * ri(4, 45) + 1;
+    const total = 3 * first + 3 * step, big = Math.random() < .5, ans = big ? first + 2 * step : first, V = xeV('n');
+    const s = pick(['', `${nm()} is thinking of numbers. `, 'A puzzle says: ', `${nm()} writes a list. `, 'On a quiz card: ']);
+    return W(`${s}Three consecutive ${kind === 'whole' ? 'whole' : kind} numbers add up to ${total}. Find the ${big ? 'largest' : 'smallest'} of the three.`, ans,
+      [`Call them ${V}, ${V} + ${step} and ${V} + ${2 * step}`, `3${V} + ${3 * step} = ${total}`, `3${V} = ${total - 3 * step}, so ${V} = ${first}`, ...(big ? [`Largest: ${first} + ${2 * step} = ${ans}`] : [`Smallest: ${ans}`])], {});
+  }});
+T({id: 'xe-4c', type: 4, needs: ['AL1', 'AL2', 'EQ7'], areas: ['LN', 'LE'], skel: 'hire-expression-substitute-solve', ctx: 'work', style: 'cam', cur: '$', marks: 5, hub: 'core', tw: ['back'],
+  desc: 'hire with a fixed fee and a daily price: write the expression, work out a cost, then find the number of days',
+  gen: () => {
+    const f = 5 * ri(2, 12), r = pick([6, 8, 9, 12, 15, 20, 25]), n = ri(3, 9); let m; do { m = ri(4, 12); } while (m === n);
+    const [shop, thing] = pick([['A hire shop', 'a floor sander'], ['A bike shop', 'a bike'], ['A garden centre', 'a lawnmower'], ['A sports shop', 'a kayak'], ['A music shop', 'a keyboard'], ['A camping shop', 'a tent']]);
+    return P(`${shop} hires out ${thing}. It charges a fee of ${mon(f, '$')}, plus ${mon(r, '$')} for each day.`, [
+      W(`Write an expression for the cost, in dollars, of hiring for ${xeV('d')} days.`, `${r}d+${f}`, [`${r} for each of ${xeV('d')} days, plus ${f}: ${r}${xeV('d')} + ${f}`], {ex: true, alts: [`${f}+${r}d`], marks: 2}),
+      W(`Work out the cost, in dollars, of hiring for ${n} days.`, r * n + f, [`${r} × ${n} = ${r * n}`, `${r * n} + ${f} = ${r * n + f}`], {pre: '$', marks: 1}),
+      W(`A customer pays ${mon(r * m + f, '$')}. Work out the number of days.`, m, [`${r}${xeV('d')} + ${f} = ${r * m + f}`, `${r}${xeV('d')} = ${r * m}`, `${r * m} ÷ ${r} = ${m}`], {marks: 2})]);
+  }});
+})();
+// wp-batch-20-sequences.js
+(() => {
+var sqF = {L: [2, 1, 'tiles'], cross: [4, 1, 'tiles'], T: [3, 1, 'tiles'], rect: [2, 2, 'tiles'], H: [1, 6, 'tiles'], rows: [2, 2, 'counters'], V: [2, 1, 'dots'], dcross: [4, 1, 'dots'],
+  squares: [3, 1, 'matchsticks'], wall: [3, 0, 'bricks'], sep: [4, 0, 'lolly sticks'], fence: [4, 2, 'pieces of fence'], diag: [4, 1, 'straws'], ladder2: [5, 2, 'matchsticks']};
+var sqPick = () => { const id = pick(Object.keys(sqF)), [a, b, w] = sqF[id]; return {id, a, b, w}; };
+var sqNth = (a, b) => `${a === 1 ? '' : a}_n_${b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : ''}`;
+var sqAns = (a, b) => `${a === 1 ? '' : a}n${b ? (b < 0 ? '-' : '+') + Math.abs(b) : ''}`;
+var sqOrd = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+T({id: 'sq-1a', type: 1, needs: ['SQ2'], areas: ['LQ'], skel: 'adds-the-same-next-term', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'numbers that go up or down by the same amount: the next one (the rule is pointed out)',
+  gen: () => {
+    const [start, ask, way] = pick([['The numbers of seats in the first four rows of a theatre are', 'How many seats are in the fifth row?', 0], ['The heights of a plant, in cm, on four Mondays are', 'What is its height on the fifth Monday?', 1],
+      ['The numbers of tins in four layers of a stack are', 'How many tins are in the fifth layer?', 0], ['The numbers of pages Sam has left to read on four evenings are', 'How many pages are left on the fifth evening?', -1],
+      ['The house numbers on one side of a street are', 'What is the next house number?', 0], ['The numbers of points in four levels of a game are', 'How many points are in the fifth level?', 1]]);
+    const d = ri(2, 12), up = way ? way > 0 : Math.random() < .6, a = up ? ri(3, 60) : ri(4 * d + 3, 120), t = [0, 1, 2, 3].map(i => a + (up ? i : -i) * d), x = a + (up ? 4 : -4) * d;
+    return W(`${start} ${t.join(', ')}. The numbers ${up ? 'go up' : 'go down'} by the same amount each time. ${ask}`, x, [`The numbers ${up ? 'go up' : 'go down'} in ${d}s`, `${t[3]} ${up ? '+' : '−'} ${d} = ${x}`], {});
+  }});
+T({id: 'sq-2a', type: 2, needs: ['SQ1'], areas: ['LQ'], skel: 'pattern-pictures-later-pattern', ctx: 'school', style: 'cam', cur: '', marks: 2,
+  desc: 'pictures of the first patterns: how many pieces in a later one',
+  gen: () => {
+    const F = sqPick(), from = pick([1, 1, 2]), ns = [from, from + 1, from + 2], n = ri(from + 3, from + 5), c = k => F.a * k + F.b, more = Math.random() < .35, first = c(ns[0]);
+    const q = more ? `How many more ${F.w} are in Pattern ${n} than in Pattern ${ns[2]}?` : pick([`How many ${F.w} are in Pattern ${n}?`, `Work out the number of ${F.w} needed for Pattern ${n}.`]);
+    return W(`Here are Patterns ${ns[0]}, ${ns[1]} and ${ns[2]}. ${q}`, more ? c(n) - c(ns[2]) : c(n),
+      [`Each pattern has ${F.a} more: ${first}, ${c(ns[1])}, ${c(ns[2])}`, `Pattern ${n} has ${c(n)}`, ...(more ? [`${c(n)} − ${c(ns[2])} = ${c(n) - c(ns[2])}`] : [])], {fig: {pats: F.id, ns}});
+  }});
+T({id: 'sq-2b', type: 2, needs: ['SQ5'], areas: ['LQ'], skel: 'use-nth-term-in-context', ctx: 'food', style: 'aqa', cur: '', marks: 2,
+  desc: 'the nth term is given: work out a later term',
+  gen: () => {
+    const a = ri(2, 9), b = ri(1, 12), n = ri(9, 40);
+    const s = pick([`The number of chairs round a row of _n_ tables is ${sqNth(a, b)}. How many chairs go round ${n} tables?`, `The number of posts in a fence with _n_ panels is ${sqNth(a, b)}. How many posts are in a fence with ${n} panels?`,
+      `The number of beads in the ${'_n_'}th necklace of a set is ${sqNth(a, b)}. How many beads are in the ${sqOrd(n)} necklace?`, `The number of tiles in Pattern _n_ is ${sqNth(a, b)}. Work out the number of tiles in Pattern ${n}.`,
+      `The _n_th term of a sequence is ${sqNth(a, b)}. Work out the ${sqOrd(n)} term.`]);
+    return W(s, a * n + b, [`Put _n_ = ${n}: ${a} × ${n} + ${b}`, `= ${a * n} + ${b} = ${a * n + b}`], {});
+  }});
+T({id: 'sq-3a', type: 3, needs: ['SQ6'], areas: ['LQ'], skel: 'nth-term-from-patterns', ctx: 'building', style: 'edexcel', cur: '', marks: 2,
+  desc: 'pictures of the first patterns: an expression for the number of pieces in Pattern n',
+  gen: () => {
+    const F = sqPick(), c = k => F.a * k + F.b, ns = pick([[1, 2, 3], [1, 2, 3, 4], [2, 3, 4]]), shown = ns.map(c);
+    const q = pick([`Write an expression, in terms of _n_, for the number of ${F.w} in Pattern _n_.`, `Find an expression for the number of ${F.w} in the _n_th pattern.`, `How many ${F.w} are in Pattern _n_? Give your answer in terms of _n_.`,
+      `Write down an expression for the number of ${F.w} needed to make Pattern _n_.`, `${nm()} wants to know how many ${F.w} Pattern _n_ needs. Write an expression in terms of _n_.`]);
+    return W(`Here are Patterns ${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}. ${q}`, sqAns(F.a, F.b), [`The numbers are ${shown.join(', ')}: they go up in ${F.a}s`, `${F.a}_n_ gives ${ns.map(k => F.a * k).join(', ')}: ${F.b ? `add ${F.b}` : 'nothing to add'}`, sqNth(F.a, F.b)],
+      {ex: true, fig: {pats: F.id, ns}});
+  }});
+T({id: 'sq-3b', type: 3, needs: ['SQ6', 'SQ5'], areas: ['LQ'], skel: 'find-rule-then-later-term', ctx: 'money', style: 'ocr', cur: '£', marks: 3,
+  desc: 'savings that grow by the same amount each week: how much in a much later week',
+  gen: () => {
+    const a = ri(8, 60), d = ri(2, 9), n = ri(10, 30), who = nm(), t = [0, 1, 2].map(i => mon(a + i * d)), x = a + (n - 1) * d;
+    const s = pick([[`A school shop has sold ${t[0]} of badges after day 1, ${t[1]} after day 2 and ${t[2]} after day 3, the same amount more each day. What is the total after day ${n}?`],
+      [`${who} raises money on a sponsored reading challenge: ${t[0]} for 1 book, ${t[1]} for 2 books and ${t[2]} for 3 books, going up in the same way. How much is raised for ${n} books?`],
+      [`${who} is saving. After week 1 there is ${t[0]} in the jar, after week 2 ${t[1]} and after week 3 ${t[2]}. The pattern carries on. How much is in the jar after week ${n}?`],
+      [`A club's fund holds ${t[0]} after month 1, ${t[1]} after month 2 and ${t[2]} after month 3. It keeps growing in the same way. How much does it hold after month ${n}?`],
+      [`A taxi driver's tin of tips holds ${t[0]} on day 1, ${t[1]} on day 2 and ${t[2]} on day 3. The pattern carries on. How much is in the tin on day ${n}?`]])[0];
+    return W(s, x, [`It goes up by ${mon(d)} each time`, `From the 1st to the ${sqOrd(n)} there are ${n - 1} steps: ${n - 1} × ${d} = ${(n - 1) * d}`, `${a} + ${(n - 1) * d} = ${x}`], {pre: '£'});
+  }});
+T({id: 'sq-3c', type: 3, needs: ['SQ7'], areas: ['LQ'], skel: 'triangle-or-square-stack-total', ctx: 'shopping', style: 'plain', cur: '', marks: 2,
+  desc: 'a stack in rows 1, 2, 3 … or square layers: the total in a stack of n',
+  gen: () => {
+    const sq = Math.random() < .4, thing = pick(['cans', 'logs', 'boxes', 'oranges', 'bricks', 'cups']), n = sq ? ri(4, 6) : ri(6, 20);
+    if (sq) { const rows = Array.from({length: n}, (_, i) => (i + 1) ** 2), tot = rows.reduce((s, v) => s + v, 0);
+      return W(`A pyramid of ${thing} has square layers. The top layer has 1, the next has 4, the next has 9, and so on. How many ${thing} are in a pyramid with ${n} layers?`, tot, [`The layers are the square numbers: ${rows.join(', ')}`, `${rows.join(' + ')} = ${tot}`], {}); }
+    const rows = Array.from({length: n}, (_, i) => i + 1), tot = n * (n + 1) / 2;
+    return W(`${pick(['A shop', nm(), 'A worker', 'A class'])} makes a stack of ${thing}. The top row has 1, the next row has 2, the next has 3, and so on. How many ${thing} are in a stack with ${n} rows?`, tot, [`Add the numbers from 1 to ${n}`, `${rows.join(' + ')} = ${tot}`], {});
+  }});
+T({id: 'sq-4a', type: 4, needs: ['SQ8'], areas: ['LQ'], skel: 'which-pattern-has-this-many', ctx: 'school', style: 'cam', cur: '', marks: 3, tw: ['back'],
+  desc: 'pictures of the first patterns and a number of pieces: which pattern is it',
+  gen: () => {
+    const F = sqPick(), n = ri(12, 40), N = F.a * n + F.b;
+    const q = pick([`One pattern uses exactly ${N} ${F.w}. Which pattern number is it?`, `Pattern _k_ has ${N} ${F.w}. Work out the value of _k_.`, `${nm()} makes one of these patterns with ${N} ${F.w}, using them all. Work out its pattern number.`]);
+    return W(`Here are Patterns 1, 2 and 3. ${q}`, n, [`Pattern _n_ has ${sqNth(F.a, F.b)}`, `${sqNth(F.a, F.b)} = ${N}`, `${F.a === 1 ? '' : `${F.a}_n_ = ${N - F.b}, so `}_n_ = ${n}`], {fig: {pats: F.id, ns: [1, 2, 3]}});
+  }});
+T({id: 'sq-4b', type: 4, needs: ['SQ8'], areas: ['LQ'], skel: 'largest-pattern-from-a-supply', ctx: 'building', style: 'aqa', cur: '', marks: 4, tw: ['interpret'],
+  desc: 'a supply of pieces: the largest pattern that can be made, and how many are left over',
+  gen: () => {
+    let F, n, r; do { F = sqPick(); n = ri(10, 30); r = ri(1, 4); } while (r >= F.a);
+    const N = F.a * n + F.b + r, who = nm(), left = Math.random() < .5;
+    return W(`Here are Patterns 1, 2 and 3. ${who} has ${N} ${F.w} and makes the largest single pattern possible. ${left ? `How many ${F.w} are left over?` : 'What is its pattern number?'}`, left ? r : n,
+      [`Pattern _n_ uses ${sqNth(F.a, F.b)}`, `Pattern ${n} uses ${F.a * n + F.b}, Pattern ${n + 1} uses ${F.a * (n + 1) + F.b}`, left ? `${N} − ${F.a * n + F.b} = ${r} left over` : `The largest is Pattern ${n}`], {fig: {pats: F.id, ns: [1, 2, 3]}});
+  }});
+T({id: 'sq-5a', type: 5, needs: ['SQ6', 'SQ5'], areas: ['LQ'], skel: 'two-terms-far-apart-find-another', ctx: 'measures', style: 'edexcel', cur: '', marks: 4, tw: ['back'],
+  desc: 'two terms that are not next to each other: find a later term',
+  gen: () => {
+    const p = ri(2, 6), q = p + ri(3, 5), d = ri(3, 9), a = ri(1, 15), m = ri(15, 30);
+    const t = k => a + (k - 1) * d;
+    const s = pick([`The ${sqOrd(p)} term of a sequence is ${t(p)} and the ${sqOrd(q)} term is ${t(q)}. The sequence goes up by the same amount each time. Work out the ${sqOrd(m)} term.`,
+      `In a sequence that goes up in equal steps, term ${p} is ${t(p)} and term ${q} is ${t(q)}. What is term ${m}?`,
+      `A theatre has the same number of extra seats in each row as you go back. Row ${p} has ${t(p)} seats and row ${q} has ${t(q)}. How many seats are in row ${m}?`]);
+    return W(s, t(m), [`${t(q)} − ${t(p)} = ${t(q) - t(p)}, over ${q - p} steps`, `${t(q) - t(p)} ÷ ${q - p} = ${d} each step`, `${t(q)} + ${m - q} × ${d} = ${t(m)}`], {});
+  }});
+T({id: 'sq-5b', type: 5, needs: ['SQ7'], areas: ['LQ'], skel: 'add-the-two-before-backwards', ctx: 'nature', style: 'cam', cur: '', marks: 3, tw: ['back'],
+  desc: 'each term is the sum of the two before: work back to the first term',
+  gen: () => {
+    const a = ri(1, 15), b = ri(1, 15), s = [a, b]; while (s.length < 6) s.push(s[s.length - 1] + s[s.length - 2]);
+    const k = pick([3, 4]), shown = [s[k - 1], s[k]], first = Math.random() < .6;
+    const intro = pick(['In this sequence, each term after the second is the sum of the two terms before it.', `${nm()} makes a sequence. From the third number on, each number is the two before it added together.`, 'Each term of a sequence, from the third onwards, is found by adding the previous two terms.']);
+    const work = []; for (let i = k; i >= 2; i--) work.push(`Term ${i - 1}: ${s[i]} − ${s[i - 1]} = ${s[i - 2]}`);
+    return W(`${intro} The ${sqOrd(k)} term is ${shown[0]} and the ${sqOrd(k + 1)} term is ${shown[1]}. Work out the ${first ? '1st' : '2nd'} term.`, first ? a : b, ['Work backwards: the term before is the difference', ...work, `The ${first ? '1st' : '2nd'} term is ${first ? a : b}`], {neg: true});
+  }});
+T({id: 'sq-4c', type: 4, needs: ['SQ1', 'SQ6', 'SQ8'], areas: ['LQ'], skel: 'patterns-count-nth-then-which', ctx: 'school', style: 'cam', cur: '', marks: 5, hub: 'core', tw: ['back'],
+  desc: 'patterns in three parts: the next pattern, the nth term, then which pattern has a given number',
+  gen: () => {
+    const F = sqPick(), c = k => F.a * k + F.b, n = ri(15, 40), N = c(n);
+    return P('Here are Patterns 1, 2 and 3.', [
+      W(`How many ${F.w} are in Pattern 4?`, c(4), [`${c(3)} + ${F.a} = ${c(4)}`], {marks: 1}),
+      W(`Write an expression, in terms of _n_, for the number of ${F.w} in Pattern _n_.`, sqAns(F.a, F.b), [`Goes up in ${F.a}s`, sqNth(F.a, F.b)], {ex: true, marks: 2}),
+      W(`Which pattern uses exactly ${N} ${F.w}?`, n, [`${sqNth(F.a, F.b)} = ${N}`, `${F.a === 1 ? '' : `${F.a}_n_ = ${N - F.b}, so `}_n_ = ${n}`], {marks: 2})], {fig: {pats: F.id, ns: [1, 2, 3]}});
+  }});
+})();
+// wp-batch-21-line-graphs.js
+(() => {
+var lgL = (sx, sy, j, k) => { const n = Math.min(8, Math.floor((10 - j) / k)); return {sx, sy, n, c: j * sy, m: k * sy / sx, at: i => j * sy + i * k * sy}; };
+var lgFig = (xl, yl, L, lab) => ({graph: {x: [0, L.n * L.sx], y: [0, L.at(L.n)], sx: L.sx, sy: L.sy, xl, yl, lines: [{pts: [[0, L.c], [L.n * L.sx, L.at(L.n)]], ...(lab ? {lab} : {})}]}});
+var lgTaxi = () => { let L; do { L = lgL(pick([1, 2, 5]), pick([2, 5, 10]), ri(1, 3), 1); } while (!Number.isInteger(L.m * 2) || L.m < 1 || L.m > 10); return L; };
+var lgTank = () => { let L; do { L = lgL(pick([1, 2, 5]), pick([5, 10, 20]), ri(1, 4), 1); } while (!Number.isInteger(L.m)); return L; };
+var lgHire = [['a taxi journey', 'Distance (km)', 'km', 'journey'], ['a motorbike taxi ride', 'Distance (km)', 'km', 'ride'], ['a delivery by van', 'Distance (km)', 'km', 'delivery'], ['a water taxi trip', 'Distance (km)', 'km', 'trip'], ['a ride in a horse and cart', 'Distance (km)', 'km', 'ride'], ['a parcel sent by courier', 'Distance (km)', 'km', 'delivery'], ['a ride in a minicab', 'Distance (km)', 'km', 'ride'], ['a tuk-tuk ride', 'Distance (km)', 'km', 'ride'], ['a tow truck call-out', 'Distance (km)', 'km', 'call-out']];
+T({id: 'lg-1a', type: 1, needs: ['RG4'], areas: ['LR'], skel: 'read-cost-from-graph', ctx: 'travel', style: 'plain', cur: '$', marks: 1,
+  desc: 'read the cost of a journey or a hire from its graph',
+  gen: () => {
+    const L = lgTaxi(), i = ri(1, L.n - 1), x = i * L.sx;
+    if (Math.random() < .6) { const [what, xl, , noun] = pick(lgHire);
+      return W(`The graph shows the cost, in dollars ($), of ${what}. Use the graph to find the cost of a ${noun} of ${x} km.`, L.at(i), [`Go up from ${x} km to the line, then across: $${L.at(i)}`], {pre: '$', fig: lgFig(xl, 'Cost ($)', L)}); }
+    const [thing] = pick([['a bike'], ['a kayak'], ['a paddle board'], ['a pedal boat']]);
+    return W(`The graph shows the cost, in dollars ($), of hiring ${thing}. Use the graph to find the cost of hiring it for ${x} hours.`, L.at(i), [`Go up from ${x} hours to the line, then across: $${L.at(i)}`], {pre: '$', fig: lgFig('Time (hours)', 'Cost ($)', L)});
+  }});
+T({id: 'lg-2a', type: 2, needs: ['RG4'], areas: ['LR'], skel: 'graph-fixed-charge-or-read-back', ctx: 'travel', style: 'cam', cur: '$', marks: 2,
+  desc: 'a taxi graph: the charge before any distance, or the distance for a given cost',
+  gen: () => {
+    const L = lgTaxi(), i = ri(1, L.n - 1), fixed = Math.random() < .45, [what, xl, , noun] = pick(lgHire), y = L.at(i), x = i * L.sx;
+    return fixed ? W(`The graph shows the cost, in dollars ($), of ${what}. There is a fixed charge before any distance is travelled. Write down the fixed charge.`, L.c, [`At 0 km the line is at $${L.c}`], {pre: '$', fig: lgFig(xl, 'Cost ($)', L)})
+      : W(`The graph shows the cost, in dollars ($), of ${what}. A ${noun} costs $${y}. How far is it?`, x, [`Go across from $${y} to the line, then down: ${x} km`], {suf: ' km', fig: lgFig(xl, 'Cost ($)', L)});
+  }});
+T({id: 'lg-2b', type: 2, needs: ['RG4'], areas: ['LR'], skel: 'tank-graph-time-or-amount', ctx: 'measures', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a tank that already holds some water is filled: read the time to reach an amount, or the water added',
+  gen: () => {
+    const L = lgTank(), i = ri(2, L.n), back = Math.random() < .5, V = L.at(i), t = i * L.sx;
+    const s = pick(['A water tank', 'A fish pond', 'A paddling pool', 'A water trough', 'A rain barrel', 'A hot tub']);
+    return back ? W(`${s} is being filled with a hose. The graph shows the water in it. After how many minutes does it hold ${V} litres?`, t, [`Go across from ${V} to the line, then down: ${t}`], {suf: ' minutes', fig: lgFig('Time (minutes)', 'Water (litres)', L)})
+      : W(`${s} is being filled with a hose. The graph shows the water in it. How much water is added in the first ${t} minutes?`, V - L.c, [`At the start: ${L.c} litres. After ${t} minutes: ${V} litres`, `${V} − ${L.c} = ${V - L.c}`], {suf: ' litres', fig: lgFig('Time (minutes)', 'Water (litres)', L)});
+  }});
+T({id: 'lg-3a', type: 3, needs: ['RG4', 'GR4'], areas: ['LR', 'LG'], skel: 'graph-cost-for-each-km', ctx: 'travel', style: 'aqa', cur: '£', marks: 3,
+  desc: 'a taxi graph: the cost for each kilometre, on top of the fixed charge',
+  gen: () => {
+    const L = lgTaxi(), x = L.n * L.sx, y = L.at(L.n), [what, xl] = pick(lgHire);
+    return W(`The graph shows the cost in pounds (£) of ${what}. There is a fixed charge, then a charge for each kilometre. Work out the charge for each kilometre.`, L.m,
+      [`Fixed charge (at 0 km): £${L.c}`, `Cost of ${x} km on top of that: ${y} − ${L.c} = ${y - L.c}`, `${y - L.c} ÷ ${x} = ${L.m}, so £${mon(L.m).slice(1)} for each kilometre`], {pre: '£', fig: lgFig(xl, 'Cost (£)', L)});
+  }});
+T({id: 'lg-3b', type: 3, needs: ['RG3', 'GR4'], areas: ['LR', 'LG'], skel: 'tank-graph-rate', ctx: 'science', style: 'ocr', cur: '', marks: 3,
+  desc: 'water in a container that did not start empty: how fast it is filling',
+  gen: () => {
+    const L = lgTank(), x = L.n * L.sx, y = L.at(L.n), s = pick(['a water tank', 'a fish pond', 'a paddling pool', 'a water trough', 'a rain barrel', 'a tank at a fire station', 'a fish tank', 'a water butt in a garden', 'a tank on a farm']);
+    return W(`The graph shows the water in ${s} while it is being filled. Work out how many litres go in each minute.`, L.m,
+      [`At the start: ${L.c} litres. After ${x} minutes: ${y} litres`, `${y} − ${L.c} = ${y - L.c}`, `${y - L.c} ÷ ${x} = ${L.m}`], {suf: ' litres', fig: lgFig('Time (minutes)', 'Water (litres)', L)});
+  }});
+T({id: 'lg-3c', type: 3, needs: ['RG3'], areas: ['LR'], skel: 'distance-time-speed-per-hour', ctx: 'sport', style: 'plain', cur: '', marks: 3, tw: ['convert'],
+  desc: 'distance against minutes: the speed in kilometres per hour',
+  gen: () => {
+    let sx, sy, k, n, v; do { sx = pick([2, 3, 4, 5, 6, 10, 12, 15, 20, 30]); sy = pick([1, 2, 4, 5, 10]); k = pick([1, 2]); n = ri(4, Math.min(8, 10 / k)); v = k * sy * 60 / sx; } while (v < 4 || v > 120 || !Number.isInteger(v));
+    const who = v <= 8 ? pick(['a walker', 'a hiker']) : v <= 16 ? pick(['a runner', 'a canoeist']) : v <= 32 ? pick(['a cyclist', 'a skier']) : v <= 60 ? pick(['a car', 'a bus']) : pick(['a car', 'a train']);
+    const x = n * sx, y = n * k * sy;
+    return W(`The graph shows the journey of ${who} travelling at a steady speed. Work out the speed in kilometres per hour (km/h).`, v,
+      [`${y} km in ${x} minutes`, `In 1 square across, ${sx} minutes, the distance is ${k * sy} km`, `${60 / sx} lots of ${sx} minutes make an hour: ${60 / sx} × ${k * sy} = ${v}`], {fig: {graph: {x: [0, x], y: [0, y], sx, sy, xl: 'Time (minutes)', yl: 'Distance (km)', lines: [{pts: [[0, 0], [x, y]]}]}}});
+  }});
+T({id: 'lg-4a', type: 4, needs: ['RG4', 'GR4'], areas: ['LR', 'LG'], skel: 'graph-cost-beyond-the-grid', ctx: 'travel', style: 'edexcel', cur: '£', marks: 4,
+  desc: 'a journey too long for the graph: find the rule and use it',
+  gen: () => {
+    const L = lgTaxi(), x = L.n * L.sx, y = L.at(L.n), far = Math.ceil(x * pick([2, 3, 4]) / 10) * 10 + pick([0, 10, 20]), cost = L.c + L.m * far, [what, xl, , noun] = pick(lgHire);
+    return W(`The graph shows the cost in pounds (£) of ${what}. The charge carries on in the same way. Work out the cost of a ${noun} of ${far} km.`, cost,
+      [`Fixed charge: £${L.c}`, `Each km: (${y} − ${L.c}) ÷ ${x} = £${mon(L.m).slice(1)}`, `${far} × ${L.m} = ${far * L.m}`, `${L.c} + ${far * L.m} = ${cost}`], {pre: '£', fig: lgFig(xl, 'Cost (£)', L)});
+  }});
+T({id: 'lg-4b', type: 4, needs: ['RG4'], areas: ['LR'], skel: 'two-plans-on-one-graph', ctx: 'money', style: 'cam', cur: '$', marks: 4,
+  desc: 'two price plans on one graph: which is cheaper for a given use and by how much, or where they cost the same',
+  gen: () => {
+    let sy, jA, jB, kA, kB, cross, n; do { sy = pick([2, 5]); jA = ri(0, 2); jB = ri(3, 5); kA = 2; kB = 1; cross = jB - jA; n = Math.min(8, Math.floor((10 - jA) / kA), 10 - jB); } while (cross < 1 || cross >= n);
+    const [what, xl, unit, sx] = pick([['two phone plans', 'Calls (minutes)', 'minutes', 50], ['two gym plans', 'Visits', 'visits', 2], ['two car park tickets', 'Time (hours)', 'hours', 1], ['two streaming plans', 'Films', 'films', 2], ['two printing services', 'Posters', 'posters', 10]]);
+    const at = (j, k, i) => (j + k * i) * sy, line = (j, k, lab) => ({pts: [[0, j * sy], [n * sx, at(j, k, n)]], lab});
+    const fig = {graph: {x: [0, n * sx], y: [0, Math.max(at(jA, kA, n), at(jB, kB, n))], sx, sy, xl, yl: 'Cost ($)', lines: [line(jA, kA, 'A'), line(jB, kB, 'B')]}};
+    if (Math.random() < .35) return W(`The graph shows the costs, in dollars ($), of ${what}, A and B. For how many ${unit} do the two cost the same?`, cross * sx,
+      [`The lines cross at ${cross * sx} ${unit}, where both cost $${at(jA, kA, cross)}`], {fig});
+    let i; do { i = ri(1, n); } while (i === cross);
+    const a = at(jA, kA, i), b = at(jB, kB, i);
+    return W(`The graph shows the costs, in dollars ($), of ${what}, A and B. For ${i * sx} ${unit}, which is cheaper, and how much is saved by choosing it?`, Math.abs(a - b),
+      [`A costs $${a}, B costs $${b}`, `${Math.max(a, b)} − ${Math.min(a, b)} = ${Math.abs(a - b)}`, `${a < b ? 'A' : 'B'} is cheaper`], {pre: '$', pick: {opts: ['A', 'B'], a: a < b ? 'A' : 'B'}, fig});
+  }});
+T({id: 'lg-4c', type: 4, needs: ['RG4', 'GR5', 'FO2'], areas: ['LR', 'LG', 'LF'], skel: 'formula-from-a-graph', ctx: 'work', style: 'cam', cur: '', marks: 3,
+  desc: 'write the formula for the cost from its graph',
+  gen: () => {
+    const L = lgTaxi(), trade = Math.random() < .5;
+    const [who, xl, v, per] = trade ? pick([['a plumber', 'Time (hours)', 'h', 'hours'], ['an electrician', 'Time (hours)', 'h', 'hours'], ['a painter', 'Time (days)', 'd', 'days'], ['a tutor', 'Lessons', 'n', 'lessons'], ['a gardener', 'Time (hours)', 'h', 'hours'], ['a music teacher', 'Lessons', 'n', 'lessons']])
+      : pick([['a taxi journey', 'Distance (km)', 'd', 'kilometres'], ['a delivery', 'Distance (km)', 'd', 'kilometres'], ['a car hire', 'Time (days)', 'd', 'days']]);
+    const ans = `${L.m === 1 ? '' : L.m}${v}+${L.c}`;
+    return W(`The graph shows the cost, _C_ dollars, of ${trade ? `hiring ${who}` : who} for _${v}_ ${per}. Write a formula for _C_ in terms of _${v}_.`, ans,
+      [`The line starts at ${L.c}`, `Across ${L.n * L.sx}, up ${L.at(L.n) - L.c}: ${L.at(L.n) - L.c} ÷ ${L.n * L.sx} = ${L.m} for each one`, `_C_ = ${L.m === 1 ? '' : L.m}_${v}_ + ${L.c}`], {ex: true, pre: 'C = ', alts: [`${L.c}+${L.m === 1 ? '' : L.m}${v}`], fig: lgFig(xl, 'Cost ($)', L)});
+  }});
+T({id: 'lg-5a', type: 5, needs: ['GR4', 'GR6', 'FO2'], areas: ['LG', 'LF'], skel: 'two-bills-find-the-rule', ctx: 'work', style: 'aqa', cur: '£', marks: 4, tw: ['back'],
+  desc: 'two hire bills for different lengths: find the fixed fee and the daily price, then another bill',
+  gen: () => {
+    const f = 5 * ri(2, 12), r = pick([6, 8, 9, 12, 15, 20]), a = ri(2, 4), b = a + ri(2, 4), c = ri(b + 1, 12);
+    const [thing, per] = pick([['a digger', 'day'], ['a marquee', 'day'], ['a canoe', 'hour'], ['a generator', 'day'], ['a meeting room', 'hour'], ['a trailer', 'day']]);
+    const bill = n => f + r * n;
+    return W(`The cost of hiring ${thing} is a fixed fee plus the same amount for each ${per}. Hiring for ${a} ${per}s costs £${bill(a)}. Hiring for ${b} ${per}s costs £${bill(b)}. Work out the cost for ${c} ${per}s.`, bill(c),
+      [`${b - a} more ${per}s cost ${bill(b)} − ${bill(a)} = ${r * (b - a)}`, `One ${per}: ${r * (b - a)} ÷ ${b - a} = ${r}`, `Fixed fee: ${bill(a)} − ${a} × ${r} = ${f}`, `${f} + ${c} × ${r} = ${bill(c)}`], {pre: '£'});
+  }});
+T({id: 'lg-3d', type: 3, needs: ['RG4', 'GR4'], areas: ['LR', 'LG'], skel: 'graph-three-part-hire', ctx: 'travel', style: 'ocr', cur: '£', marks: 5, hub: 'core',
+  desc: 'a taxi graph in three parts: the fixed charge, a cost read off, then the charge for each kilometre',
+  gen: () => {
+    const L = lgTaxi(), i = ri(1, L.n - 1), x = i * L.sx, y = L.at(i), end = L.n * L.sx, top = L.at(L.n), [what, xl, , noun] = pick(lgHire);
+    return P(`The graph shows the cost in pounds (£) of ${what}.`, [
+      W('There is a fixed charge before any distance is travelled. Write down the fixed charge in pounds (£).', L.c, [`At 0 km the line is at £${L.c}`], {pre: '£', marks: 1}),
+      W(`Find the cost of a ${noun} of ${x} km, in pounds (£).`, y, [`Go up from ${x} km and across: £${y}`], {pre: '£', marks: 1}),
+      W('Work out the charge for each kilometre, in pounds (£).', L.m, [`${top} − ${L.c} = ${top - L.c} for ${end} km`, `${top - L.c} ÷ ${end} = ${L.m}`], {pre: '£', marks: 3})], {fig: lgFig(xl, 'Cost (£)', L)});
+  }});
+})();
 // word-problems-tags.js
 (() => {
 X('nn-3c', {areas: ['NO', 'M']});
