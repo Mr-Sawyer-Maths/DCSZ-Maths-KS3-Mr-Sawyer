@@ -5033,6 +5033,7 @@ function cgAreaQ(type, o = {}) {
     const A = Math.abs(a * b) / 2, g = gxFit([[a, 0], [0, b]]), eq = gxEq(m, b), fig = {...g, lines: [{m, c: b, lab: gxLab(m, b)}]};
     return q(`Find the area between ${eq} and the axes, in square units.`, A, {fig, rfig: {...fig, pts: [{p: [a, 0]}, {p: [0, b]}, {p: [0, 0]}]},
       show: [`It crosses the axes at ${gxXY([a, 0])} and ${gxXY([0, b])}.`, `Area = ½ × ${Math.abs(a)} × ${Math.abs(b)} = ${nstr(A)}`], notes: {[String(Math.abs(a * b))]: 'That is the rectangle round it. A triangle is half.'}, qw: `Find the area between ${eq} and the axes.`}); }
+  if (type === 'box') return cgBoxQ(o);
   for (;;) {
     const x = ri(-5, 1), y = ri(-5, 1), w = ri(2, 8), h = ri(2, 8); let P, show;
     const turn = o.turn ?? Math.random() < .4, apex = ri(-1, w + 1);
@@ -5047,9 +5048,20 @@ function cgAreaQ(type, o = {}) {
       notes: type === 'rect' ? 2 * (w + h) === A ? {} : {[String(2 * (w + h))]: 'That is the distance round the edge. Area is length × width.'} : {[String(w * h)]: 'A triangle is half of base × height.'}, qw: `Find the area of a ${type === 'rect' ? 'rectangle' : 'triangle'} on a grid.`});
   }
 }
-sk('CG5', 'LC', 'Areas on a grid', 'Count along the grid to get the lengths. Rectangle: length × width. Triangle: ½ × base × height, where the base is a level or upright side and the height goes straight to the opposite corner. For a line and the axes, first find where it crosses them.',
-  () => { const r = Math.random(); return cgAreaQ(r < .2 ? 'rect' : r < .7 ? 'tri' : 'axes'); },
-  {pl: false, chain: () => [cgAreaQ('rect', {turn: false}), cgAreaQ('tri', {turn: false}), cgAreaQ('tri', {turn: true})]});
+// A triangle with no level or upright side: the rectangle round it, take away the three right-angled triangles in its corners.
+function cgBoxQ(o = {}) {
+  const w = o.w ?? ri(4, 8), h = o.h ?? ri(4, 8), r = o.r ?? ri(1, w - 1), t = o.t ?? ri(1, h - 1), x = o.x ?? ri(-5, 5 - w), y = o.y ?? ri(-5, 5 - h);
+  const fx = o.fx ?? Math.random() < .5, fy = o.fy ?? Math.random() < .5, at = (a, b) => [x + (fx ? w - a : a), y + (fy ? h - b : b)];
+  const P = [at(0, 0), at(w, t), at(r, h)], box = [at(0, 0), at(w, 0), at(w, h), at(0, h)], L3 = ['A', 'B', 'C'];
+  const parts = [w * t / 2, r * h / 2, (w - r) * (h - t) / 2], cut = parts[0] + parts[1] + parts[2], A = w * h - cut;
+  const fig = {...cgGrid(), pts: P.map((p, i) => ({p, lab: L3[i]})), lines: cgPoly(P.concat([P[0]]))};
+  return rlClean(q('Find the area of ABC in square units.', A, {fig, rfig: {...fig, lines: fig.lines.concat(cgPoly(box.concat([box[0]]), true))},
+    show: [`No side is level or upright, so draw a rectangle round it: ${w} by ${h} = ${w * h}.`, `Take away the three right-angled triangles in the corners: ½ × ${w} × ${t} = ${nstr(parts[0])}, ½ × ${r} × ${h} = ${nstr(parts[1])}, ½ × ${w - r} × ${h - t} = ${nstr(parts[2])}.`, `${w * h} − ${nstr(cut)} = ${nstr(A)}`],
+    notes: {[String(w * h)]: 'That is the whole rectangle. Take away the three triangles in its corners.', [nstr(cut)]: 'That is the three corner triangles. Take them away from the rectangle.'}, qw: 'Find the area of a triangle with no level or upright side.'}));
+}
+sk('CG5', 'LC', 'Areas on a grid', 'Count along the grid to get the lengths. Rectangle: length × width. Triangle: ½ × base × height, where the base is a level or upright side and the height goes straight to the opposite corner. No level or upright side? Draw a rectangle round the triangle and take away the three corner triangles. For a line and the axes, first find where it crosses them.',
+  () => { const r = Math.random(); return cgAreaQ(r < .15 ? 'rect' : r < .55 ? 'tri' : r < .75 ? 'box' : 'axes'); },
+  {pl: false, chain: () => [cgAreaQ('rect', {turn: false}), cgAreaQ('tri', {turn: false}), cgAreaQ('box', {w: 6, h: 5, r: 2, t: 2, x: -3, y: -3, fx: false, fy: false})]});
 
 /* ---- Algebra build 8b (24 Dec 2026): Real-life graphs, RG1–RG6 (area LR). The grid's two axes have their own scales and names. ---- */
 const rlGrid = (nx, sx, ny, sy, xl, yl) => ({grid: true, x: [0, nx * sx], y: [0, ny * sy], sx, sy, xl, yl});
@@ -5639,7 +5651,7 @@ sk('N44', 'N', 'How many ways?', 'Multiply the number of choices at each step. 3
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['CS1', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'N42', 'F30'], words: ['mq-', 'mx-', 'pr-']};
+const WAITING = {levels: ['CS1', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'N42', 'F30', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12', 'PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], words: ['mq-', 'mx-', 'pr-']};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -5681,7 +5693,7 @@ const GROUPS = [
    path: ['AL0', 'AL1', 'AL2', 'SQ1', 'SQ2', 'SQ3', 'EQ1', 'EQ2', 'EQ3', 'EQ13', 'AL3', 'AL4', 'FO0', 'FO1', 'FO2', 'AL5', 'BR1', 'BR2', 'SQ4', 'SQ5', 'SQ6', 'EQ4', 'EQ5', 'EQ6', 'EQ11', 'EQ7', 'IQ1', 'IQ2', 'IQ3', 'IQ4', 'FO3', 'SQ7', 'SQ8', 'GR1', 'GR2', 'GR11', 'FO4', 'GR3', 'GR4', 'BR3', 'AL6', 'BR4', 'BR5', 'AL7', 'BR6', 'BR7', 'IQ5', 'IQ6', 'GR5', 'GR6', 'GR7', 'GR8', 'CG1', 'CG2', 'CG3', 'CG4', 'CG5', 'RG1', 'RG2', 'RG3', 'RG4', 'RG5', 'RG6', 'GR9', 'EQ8', 'EQ9', 'EQ14', 'GR10', 'BR8', 'IQ7']},
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}]]},
-  {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', draft: true, tracks: [      // a draft until Matt has looked (D9, 24 Dec 2026)
+  {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
     ['SP', 'Probability', ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], {mixBook: 2}]]},
   {id: 'W', name: 'Word problems', short: 'Problems', col: '--w', head: 'Topics', tracks: [['W', 'Word problems', ['WT1', 'WT2', 'WT3', 'WT4', 'WT5']]]},
