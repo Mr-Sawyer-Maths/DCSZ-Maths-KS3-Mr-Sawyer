@@ -1574,7 +1574,7 @@ sk('CS5', 'N', 'Rounding the display', 'Write down the whole display first, then
   const r = Math.random();
   if (r < .4) { for (;;) { const a = ri(10, 99), b = pick([3, 6, 7, 9, 11, 13]), v = a / b, A = cs2(v); if (Math.abs(v * 100 - Math.round(v * 100)) < 1e-9) continue; const t = Math.floor(v * 100) / 100; return q(`Work out ${a} ÷ ${b}. Give your answer to 2 decimal places.`, A, {show: [`The display shows ${nstr(v)}`, `The third decimal place decides: ${nstr(A)}`], ...(nstr(t) !== nstr(A) ? {notes: {[nstr(t)]: 'That cuts the number off. Round: look at the next digit.'}} : {})}); } }
   if (r < .65) { for (;;) { const n = ri(2, 99); if (Number.isInteger(Math.sqrt(n))) continue; const v = Math.sqrt(n), A = Math.round(v * 10) / 10, t = Math.floor(v * 10) / 10; return q(`Work out √${n}. Give your answer to 1 decimal place.`, A, {show: [`The display shows ${nstr(v)}`, `The second decimal place decides: ${nstr(A)}`], ...(nstr(t) !== nstr(A) ? {notes: {[nstr(t)]: 'That cuts the number off. Round: look at the next digit.'}} : {})}); } }
-  if (r < .85) { for (;;) { const a = ri(100, 999), b = pick([7, 13, 17, 23]), v = a / b, e = Math.floor(Math.log10(v)) - 2, A = Number((Math.round(v / 10 ** e) * 10 ** e).toFixed(Math.max(0, -e))); return q(`Work out ${a} ÷ ${b}. Give your answer to 3 significant figures.`, A, {show: [`The display shows ${nstr(v)}`, `Count 3 digits from the first non-zero one, then round: ${nstr(A)}`]}); } }
+  if (r < .85) { for (;;) { const a = ri(100, 999), b = pick([7, 13, 17, 23]), v = a / b; if (Number.isInteger(v)) continue; const e = Math.floor(Math.log10(v)) - 2, A = Number((Math.round(v / 10 ** e) * 10 ** e).toFixed(Math.max(0, -e))); return q(`Work out ${a} ÷ ${b}. Give your answer to 3 significant figures.`, A, {show: [`The display shows ${nstr(v)}`, `Count 3 digits from the first non-zero one, then round: ${nstr(A)}`]}); } }
   let m = ri(1001, 9999); while (m % 10 === 0 || m % 100 === 50) m = ri(1001, 9999);
   const z = ri(2, 3), v = m / 10 ** (z + 4), A = Number((Math.round(m / 100) / 10 ** (z + 2)).toFixed(z + 2));
   return q(`A calculator shows ${v.toFixed(z + 4)}. Round it to 2 significant figures.`, A, {show: [`The first non-zero digit is ${String(m)[0]}`, `2 significant figures: ${nstr(A)}`], ...(nstr(cs2(v)) !== nstr(A) ? {notes: {[nstr(cs2(v))]: 'That is 2 decimal places. Significant figures start at the first digit that isn\'t 0.'}} : {})});
@@ -5659,7 +5659,7 @@ sk('N44', 'N', 'How many ways?', 'Multiply the number of choices at each step. 3
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['CS1', 'CS4', 'CS5', 'CS6', 'CS7', 'SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'N42', 'F30', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12', 'PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], words: ['mq-', 'mx-', 'pr-']};
+const WAITING = {levels: [], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
