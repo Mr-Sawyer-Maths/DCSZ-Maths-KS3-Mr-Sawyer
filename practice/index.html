@@ -7998,7 +7998,7 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
-const WAITING = {levels: ['PY7', 'PY8', 'PY9', 'EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
+const WAITING = {levels: ['EQ15', 'EQ12', 'BR10', 'BR11', 'BR13', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
