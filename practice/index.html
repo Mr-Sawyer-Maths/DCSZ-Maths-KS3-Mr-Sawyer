@@ -9162,7 +9162,7 @@ sk('DC8', 'SK', 'Cumulative frequency', 'Cumulative frequency is a running total
   stM(dc8Q, [[3, 'run'], [2, 'plot'], [1, 'back'], [3, 'less'], [2, 'more']]), {pl: false, stretch: true, graphs: [1, 1], graph: dc8Graph, book: () => dc8Q(pick(['run', 'plot', 'back', 'less', 'more']))});
 sk('DC9', 'SK', 'Median and quartiles from a graph', 'Median: go across from half the total to the curve, then down. Quartiles: use a quarter and three quarters. Interquartile range = upper quartile − lower quartile.',
   stM(dc9Q, [[3, 'median'], [2, 'lq'], [2, 'uq'], [3, 'iqr'], [1, 'where'], [1, 'pct']]), {pl: false, stretch: true, book: () => dc9Q(pick(['median', 'lq', 'uq', 'iqr', 'pct']))});
-const WAITING = {levels: ['EQ15', 'EQ16', 'EQ12', 'EQ18', 'EQ17', 'EQ19', 'EQ20', 'CG6', 'BR10', 'BR11', 'BR13', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
+const WAITING = {levels: ['CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
