@@ -138,7 +138,21 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 #print .pg{page-break-after:always}#print .pg:last-child{page-break-after:auto}
 #print .pq{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;font-size:19px;margin-top:14px}#print .pq div{padding-bottom:16px;border-bottom:1px dotted #999}
 #print .pa{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}}
-.sheet .qfig{text-align:left;margin:1mm 0}.sheet .qfig svg.agfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig svg.shfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig svg.shfig.tri{height:36mm;max-width:58mm}.qfig svg.shfig{width:100%;max-width:310px;height:auto}.sheet .qfig .fignote{font-size:9px;margin:0}.sheet .sqt{font-size:13px;line-height:1.3}
+.sheet .qfig{text-align:left;margin:1mm 0}.sheet .qfig svg.agfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig svg.shfig{height:30mm;width:auto;max-width:54mm;color:#000}.sheet .qfig svg.shfig.tri{height:36mm;max-width:58mm}.qfig svg.shfig{width:100%;max-width:310px;height:auto}
+.qfig svg.shfig.chfig{max-width:400px}
+.chcap{margin:6px 0 0;font-weight:700;text-align:center}
+.sheet .qfig svg.shfig.chfig{width:58mm;height:auto;max-width:100%;--line:#bbb;--panel:#fff;--g:#1b6b43;--w:#9a4d0b;--s:#1d4f8c}
+.sheet .chfig text{font-size:15px}
+.sheet .chpies{display:flex;gap:1mm}
+.sheet .qfig .chpies svg.shfig.chfig{width:43mm;max-width:43mm}.sheet .chpies .chfig text{font-size:18px}
+.sheet .chcap{font-size:10px;margin:0}
+.sheet .qfig svg.grfig.grsc{width:56mm;height:auto;max-width:100%}
+.sheet .grsc text{font-size:17px}
+.sheet .sq[style*="repeat(3"] .qfig svg.grfig.grsc{width:46mm;max-width:46mm}
+.qtbl.tw2{font-size:16px}
+.qtbl.tw2 th,.qtbl.tw2 td{padding:5px 8px;white-space:nowrap}
+.sheet .qtbl.tw2{font-size:11px}
+.sheet .qtbl.tw2 th,.sheet .qtbl.tw2 td{padding:.5mm 1.2mm}.sheet .qfig .fignote{font-size:9px;margin:0}.sheet .sqt{font-size:13px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -500,7 +514,7 @@ const tipHTML = t => xym(itl(frs(esc(t))));      // a study tip: letters, coordi
 const fmt = s => xym(itl(frs(esc(s)).replace(/\^□/g, '<sup><span class="box"></span></sup>').replace(/□/g, '<span class="box"></span>').replace(/\n/g, '<br>')).replace(/⟮([^|⟯]*)\|([^⟯]*)⟯/g, '<span class="cvec"><span>$1</span><span>$2</span></span>'));
 const q = (t, a, o = {}) => ({q: t, a, ...o});
 // Tells questions apart: by their text, and for drawn ones by their answer and labels too (many share their wording).
-const qKey = x => x.fig?.mg ? x.q : x.fig?.nl ? x.q + '|' + x.a + '|' + JSON.stringify(x.fig.nl) : x.fig ? x.q + '|' + x.a + '|' + (x.fig.grid ? JSON.stringify([x.fig.pts, x.fig.lines, x.fig.shapes]) : (x.fig.el || []).map(e => e.lab || e.s || '').join(',')) : x.shape || x.solid ? x.q + '|' + x.a + '|' + JSON.stringify(x.shape || x.solid) : x.q;
+const qKey = x => x.kq ? x.q + '|' + x.a + '|' + JSON.stringify([x.tbl, x.chart]) : x.chart ? x.q + '|' + x.a + '|' + JSON.stringify(x.chart) : x.fig?.mg ? x.q : x.fig?.nl ? x.q + '|' + x.a + '|' + JSON.stringify(x.fig.nl) : x.fig ? x.q + '|' + x.a + '|' + (x.fig.grid ? JSON.stringify([x.fig.pts, x.fig.lines, x.fig.shapes]) : (x.fig.el || []).map(e => e.lab || e.s || '').join(',')) : x.shape || x.solid ? x.q + '|' + x.a + '|' + JSON.stringify(x.shape || x.solid) : x.q;
 const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sup = n => (n < 0 ? '⁻' : '') + String(Math.abs(n)).split('').map(d => SUPS[d]).join('');
 const mmss = x => { x = Math.round(x); return Math.floor(x / 60) + ':' + pad2(x % 60); };
@@ -2866,7 +2880,7 @@ function grFig(Q, show) {
       if (wrong.length) key = '<div class="grkey">● the right point' + ((Q.on ? grPts(Q.a) : right).length > 1 ? 's' : '') + ' &nbsp; ○ ' + (wrong.length > 1 ? 'your wrong points' : 'your wrong point') + '</div>';
     }
   }
-  return `<div class="qfig${Q.fig.small ? ' small' : ''}">${f.xl ? grNamed(f, qText(Q)) : grDraw(f, qText(Q))}${key}${Q.fig.note ? `<div class="fignote">${esc(Q.fig.note)}</div>` : ''}</div>`;
+  return `<div class="qfig${Q.fig.small ? ' small' : ''}">${f.sc ? scDraw(f, qText(Q)) : f.cat ? ctDraw(f, qText(Q)) : f.xl ? grNamed(f, qText(Q)) : grDraw(f, qText(Q))}${key}${Q.fig.note ? `<div class="fignote">${esc(Q.fig.note)}</div>` : ''}</div>`;
 }
 function grTap(el, ev) {
   const A = V.ask; if (!A || A.state !== 'open' || A.q.kind !== 'plot') return;
@@ -3926,6 +3940,26 @@ sk('AN17', 'GA', 'Algebra in angles', 'Write the angle fact as an equation, then
    axes on the grid lines with a ruler, and is self-marked against a drawn model with the drawing checklist (GX_CHK): it is right only
    if every box is ticked. How many full graphs a round grows with the level and with the check-in after each round (k.graphs). ---- */
 const GX_CHK = {
+  scax: 'Both axes drawn with a ruler, each labelled with what it measures and its units',
+  scsc: 'Numbers at the crossings, going up evenly on each axis',
+  scpt: 'Every pair is one point, in the right place',
+  scnj: 'The points are not joined up',
+  scline: 'One ruled line through the middle of the points, about as many above it as below',
+  baxes: 'Both axes drawn with a ruler and labelled',
+  bscale: 'The scale goes up in even steps (from 0 where it should)',
+  bwid: 'Bars the same width, with equal gaps, each named',
+  bht: 'Every bar is the right height',
+  lpts: 'Every point is in the right place',
+  ljoin: 'The points are joined in order with ruled lines',
+  pang: 'Every angle worked out, and they add to 360°',
+  psec: 'Each sector measured with a protractor from the last line',
+  plab: 'Every sector labelled',
+  fmid: 'Each point is at the midpoint of its class, at the right height',
+  hfd: 'Frequency density worked out for every class, and labelled up the side',
+  hbar: 'Bars touch, each as wide as its class and the right height',
+  cfr: 'The running totals are right',
+  cfup: 'Each total is plotted at the upper end of its class',
+  cfj: 'The graph starts at 0 and the points are joined in order',
   sol: 'Where the lines cross is marked with its coordinates, in the right place',
   axes: 'Both axes sit exactly on grid lines, drawn with a ruler',
   scale: 'Numbers at the crossings, going up evenly, axes labelled x and y',
@@ -8087,6 +8121,726 @@ sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
+function scDraw(g, aria) {
+  const {W, H, sx, sy, nx, ny} = grBox(g), S = GR_SQ, zero = g.x[0] === 0 && g.y[0] === 0;
+  let t = '';
+  const T = (x, y, s, cls, anc) => `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anc}" dominant-baseline="central">${s}</text>`;
+  for (let i = 0; i <= nx; i++) if (nx <= 10 && (g.x[1] < 1000 || i % 2 === 0) || i % 2 === 0) t += T(i * S, H + 13, grNum(g.x[0] + i * sx), 'grn', 'middle');
+  for (let j = 0; j <= ny; j++) if ((ny <= 10 || (ny - j) % 2 === 0) && !(zero && j === ny)) t += T(-7, j * S, grNum(g.y[1] - j * sy), 'grn', 'end');
+  t += T(W + 8, H + 34, esc(g.xl), 'grax', 'end') + T(-36, -17, esc(g.yl), 'grax', 'start');
+  return grDraw({...g, nonum: true}, (g.words ? g.words + ' ' : '') + (aria || ''))
+    .replace(/<text[^>]*class="grv">[xy]<\/text>/g, '')
+    .replace(/viewBox="[^"]*" width="[^"]*"/, `viewBox="-40 -30 ${W + 62} ${H + 78}" width="${W + 62}"`)
+    .replace('</svg>', `${t}</svg>`).replace('class="grfig', 'class="grfig grsc');
+}
+const scNote = g => g.x[0] || g.y[0] ? "The axes don't start at 0." : '';
+/* Each context: axis names, the values along each (start, step, squares), the pattern (1 up, −1 down, 0 none), the names used in
+   questions, and the sentences for the pattern. Points always sit on crossings, so every value can be read exactly. */
+const SC_C = [
+  {xl: 'Temperature (°C)', yl: 'Ice creams sold', x0: 10, sx: 2, nx: 10, y0: 0, sy: 10, ny: 10, dir: 1, who: 'day', atX: v => `the day when it was ${v} °C`, askY: 'How many ice creams were sold', atY: v => `the day when ${v} ice creams were sold`, askX: 'What was the temperature, in °C', say: ['The hotter the day, the more ice creams are sold', 'The hotter the day, the fewer ice creams are sold', 'The temperature has no link with ice cream sales'], plot: (a, b) => `a day when it was ${a} °C and ${b} ice creams were sold`},
+  {xl: 'Age of car (years)', yl: 'Value (£ thousands)', x0: 0, sx: 1, nx: 10, y0: 0, sy: 2, ny: 10, dir: -1, who: 'car', atX: v => `the ${v}-year-old car`, askY: 'What is its value, in £ thousands', atY: v => `the car worth £${v} thousand`, askX: 'How old is it, in years', say: ['The older the car, the more it is worth', 'The older the car, the less it is worth', "A car's age has no link with its value"], plot: (a, b) => `a car that is ${a} years old and worth £${b} thousand`},
+  {xl: 'Revision (hours)', yl: 'Test score (%)', x0: 0, sx: 1, nx: 10, y0: 20, sy: 10, ny: 8, dir: 1, who: 'student', atX: v => `the student who revised for ${v} hour${v === 1 ? '' : 's'}`, askY: 'What was their score, as a percentage', atY: v => `the student who scored ${v}%`, askX: 'How many hours did they revise', say: ['The longer a student revised, the higher the score tends to be', 'The longer a student revised, the lower the score tends to be', 'Revision time has no link with test score'], plot: (a, b) => `a student who revised for ${a} hours and scored ${b}%`},
+  {xl: 'Height (cm)', yl: 'Arm span (cm)', x0: 140, sx: 5, nx: 10, y0: 140, sy: 5, ny: 10, dir: 1, who: 'student', atX: v => `the student who is ${v} cm tall`, askY: 'What is their arm span, in cm', atY: v => `the student with an arm span of ${v} cm`, askX: 'How tall are they, in cm', say: ['The taller the student, the longer the arm span tends to be', 'The taller the student, the shorter the arm span tends to be', 'Height has no link with arm span'], plot: (a, b) => `a student who is ${a} cm tall with an arm span of ${b} cm`},
+  {xl: 'Temperature (°C)', yl: 'Hot drinks sold', x0: 0, sx: 2, nx: 10, y0: 0, sy: 10, ny: 10, dir: -1, who: 'day', atX: v => `the day when it was ${v} °C`, askY: 'How many hot drinks were sold', atY: v => `the day when ${v} hot drinks were sold`, askX: 'What was the temperature, in °C', say: ['The warmer the day, the more hot drinks are sold', 'The warmer the day, the fewer hot drinks are sold', 'The temperature has no link with hot drink sales'], plot: (a, b) => `a day when it was ${a} °C and ${b} hot drinks were sold`},
+  {xl: 'Height above sea level (m)', yl: 'Temperature (°C)', x0: 0, sx: 200, nx: 10, y0: 0, sy: 2, ny: 10, dir: -1, who: 'place', atX: v => `the place ${v} m above sea level`, askY: 'What was the temperature there, in °C', atY: v => `the place where it was ${v} °C`, askX: 'How high above sea level is it, in metres', say: ['The higher the place, the warmer it tends to be', 'The higher the place, the colder it tends to be', 'Height above sea level has no link with temperature'], plot: (a, b) => `a place ${a} m above sea level where it was ${b} °C`},
+  {xl: 'Journey (km)', yl: 'Taxi fare (£)', x0: 0, sx: 2, nx: 10, y0: 0, sy: 4, ny: 10, dir: 1, who: 'journey', atX: v => `the ${v} km journey`, askY: 'What was the fare, in pounds', atY: v => `the journey that cost £${v}`, askX: 'How long was it, in km', say: ['The longer the journey, the higher the fare tends to be', 'The longer the journey, the lower the fare tends to be', 'The length of a journey has no link with its fare'], plot: (a, b) => `a journey of ${a} km that cost £${b}`},
+  {xl: 'Screen time (hours)', yl: 'Sleep (hours)', x0: 0, sx: 1, nx: 8, y0: 5, sy: .5, ny: 10, dir: -1, who: 'student', atX: v => `the student with ${v} hour${v === 1 ? '' : 's'} of screen time`, askY: 'How many hours did they sleep', atY: v => `the student who slept ${v} hours`, askX: 'How many hours of screen time did they have', say: ['The more screen time, the more sleep students tend to get', 'The more screen time, the less sleep students tend to get', 'Screen time has no link with sleep'], plot: (a, b) => `a student with ${a} hours of screen time who slept ${b} hours`},
+  {xl: 'Training runs a week', yl: '5 km time (minutes)', x0: 0, sx: 1, nx: 8, y0: 18, sy: 2, ny: 10, dir: -1, who: 'runner', atX: v => `the runner who trains ${v} time${v === 1 ? '' : 's'} a week`, askY: 'What is their time, in minutes', atY: v => `the runner whose time is ${v} minutes`, askX: 'How many times a week do they train', say: ['The more often a runner trains, the longer the time tends to be', 'The more often a runner trains, the shorter the time tends to be', 'How often a runner trains has no link with their time'], plot: (a, b) => `a runner who trains ${a} times a week and takes ${b} minutes`},
+  {xl: 'Shoe size', yl: 'Spelling score', x0: 1, sx: 1, nx: 10, y0: 0, sy: 2, ny: 10, dir: 0, who: 'adult', atX: v => `the adult with shoe size ${v}`, askY: 'What was their spelling score', atY: v => `the adult who scored ${v}`, askX: 'What is their shoe size', say: ['The bigger the feet, the better the spelling', 'The bigger the feet, the worse the spelling', 'Shoe size has no link with spelling score'], plot: (a, b) => `an adult with shoe size ${a} who scored ${b}`},
+  {xl: 'House number', yl: 'Height of owner (cm)', x0: 0, sx: 10, nx: 10, y0: 140, sy: 5, ny: 10, dir: 0, who: 'person', atX: v => `the person at house number ${v}`, askY: 'How tall are they, in cm', atY: v => `the person who is ${v} cm tall`, askX: 'What is their house number', say: ['The higher the house number, the taller the owner', 'The higher the house number, the shorter the owner', 'House number has no link with height'], plot: (a, b) => `the person at number ${a} who is ${b} cm tall`},
+];
+// Each context in words, for estimates: [y thing, x thing, at an x value, at a y value, the spread of x]
+const SC_EW = [
+  ['the number of ice creams sold', 'the temperature, in °C,', v => `on a day when it is ${v} °C`, v => `on a day when ${v} ice creams are sold`, (a, z) => `temperatures from ${a} °C to ${z} °C`],
+  ['the value of a car, in £ thousands,', 'the age of a car, in years,', v => `that is ${v} years old`, v => `that is worth £${v} thousand`, (a, z) => `cars from ${a} to ${z} years old`],
+  ['the test score, as a percentage,', 'the revision time, in hours,', v => `of a student who revises for ${v} hours`, v => `of a student who scores ${v}%`, (a, z) => `revision times from ${a} to ${z} hours`],
+  ['the arm span, in cm,', 'the height, in cm,', v => `of a student who is ${v} cm tall`, v => `of a student with an arm span of ${v} cm`, (a, z) => `heights from ${a} cm to ${z} cm`],
+  ['the number of hot drinks sold', 'the temperature, in °C,', v => `on a day when it is ${v} °C`, v => `on a day when ${v} hot drinks are sold`, (a, z) => `temperatures from ${a} °C to ${z} °C`],
+  ['the temperature, in °C,', 'the height above sea level, in metres,', v => `at ${v} m above sea level`, v => `of a place where it is ${v} °C`, (a, z) => `places from ${a} m to ${z} m above sea level`],
+  ['the taxi fare, in pounds,', 'the length, in km,', v => `for a journey of ${v} km`, v => `of a journey that costs £${v}`, (a, z) => `journeys from ${a} km to ${z} km`],
+  ['the hours of sleep', 'the screen time, in hours,', v => `of a student with ${v} hours of screen time`, v => `of a student who sleeps ${v} hours`, (a, z) => `screen times from ${a} to ${z} hours`],
+  ['the 5 km time, in minutes,', 'the number of training runs a week', v => `of a runner who trains ${v} times a week`, v => `of a runner whose time is ${v} minutes`, (a, z) => `runners who train from ${a} to ${z} times a week`]];
+const scOne = s => s.replace(/(^|[^\d.])1 (hour|time|year)s\b/g, '$11 $2');
+const scX = (C, i) => +nstr(C.x0 + i * C.sx), scY = (C, j) => +nstr(C.y0 + j * C.sy);
+const scGrid = (C, pts, o = {}) => { const g = {grid: true, sc: true, x: [C.x0, scX(C, C.nx)], y: [C.y0, scY(C, C.ny)], sx: C.sx, sy: C.sy, xl: C.xl, yl: C.yl, pts: pts.map(([i, j]) => ({p: [scX(C, i), scY(C, j)]})), ...o};
+  g.words = `A scatter graph of ${C.xl} across and ${C.yl} up, with points ${g.pts.map(p => `(${grNum(p.p[0])}, ${grNum(p.p[1])})`).join(', ')}.`; g.note = scNote(g); return g; };
+function scR(P) { const n = P.length, mx = avSum(P.map(p => p[0])) / n, my = avSum(P.map(p => p[1])) / n; let a = 0, b = 0, c = 0; P.forEach(([x, y]) => { a += (x - mx) * (y - my); b += (x - mx) ** 2; c += (y - my) ** 2; }); return b && c ? a / Math.sqrt(b * c) : 0; }
+// n points, one to each of n different columns. dir 1 up, −1 down, 0 none; strong points hug a line, weak ones are loose.
+function scPts(C, dir, strong, n = 9) {
+  for (let t = 0; t < 3000; t++) {
+    const is = shuf(Array.from({length: C.nx + 1}, (_, i) => i)).slice(0, n).sort((a, b) => a - b), slope = (.6 + Math.random() * .3) * C.ny / C.nx;
+    const P = is.map(i => { if (!dir) return [i, ri(1, C.ny - 1)]; const mid = C.ny / 2 + dir * slope * (i - C.nx / 2); return [i, Math.round(mid + (strong ? Math.random() * 1.2 - .6 : (Math.random() * 6 - 3)))]; });
+    if (P.some(([, j]) => j < 0 || j > C.ny)) continue;
+    const r = scR(P);
+    if (!dir ? Math.abs(r) <= .15 : strong ? r * dir >= .94 : r * dir >= .55 && r * dir <= .75) return P;
+  }
+  return scPts(C, dir, strong, n - 1);
+}
+const scRand = dir => pick(SC_C.filter(c => dir == null || c.dir === dir));
+
+// A multiple-choice question for the book, a sheet or a chain: the choices go under the question and it is marked from the answer.
+const stBk = Q => { if (Q.kind !== 'choice') return Q; const short = Q.opts.join('').length <= 12;
+  return {...Q, kind: '', self: true, q: `${Q.q}\n${Q.opts.map(o => '• ' + o).join(short ? '\u2003\u2003' : '\n')}`, qw: Q.opts.every(o => String(Q.qw || Q.q).includes(o)) ? Q.qw || Q.q : `${Q.qw || Q.q} (${Q.opts.join('; ')})`}; };
+
+// SC5 Reading and plotting.
+const SC_ACROSS = [['hours of revision', 'test score'], ['age of a car', 'value of the car'], ['temperature outside', 'ice creams sold'], ['height above sea level', 'temperature'], ['length of a journey', 'taxi fare'], ['amount of water given', 'height of a plant'], ['hours of practice', 'number of mistakes in a piece of music'], ['age of a child', 'height of the child'], ['number of pages', 'mass of a book'], ['time a candle has burned', 'length of the candle'], ['speed of a car', 'distance it takes to stop'], ['number of people at a party', 'number of pizzas eaten'], ['temperature outside', 'heating bill'], ['mass of a parcel', 'cost of posting it'], ['training runs a week', 'time to run 5 km']];
+function sc5Q(type, o = {}) {
+  if (type === 'across') { const [a, b] = pick(SC_ACROSS), opts = shuf([a, b]); return q(`A scatter graph shows ${opts[0]} and ${opts[1]}. Which should go across the bottom?`, a, {kind: 'choice', opts, show: [`The ${a} may help to explain the ${b}, so it goes across`]}); }
+  const C = o.C ?? pick(SC_C.filter(c => c.dir)), P = scPts(C, C.dir, Math.random() < .5);
+  if (type === 'read') { const [i, j] = pick(P), x = scX(C, i), y = scY(C, j), back = Math.random() < .35 && P.filter(p => p[1] === j).length === 1;
+    const ans = back ? x : y, other = back ? y : x;
+    return q(scOne(back ? `Look at the point for ${C.atY(grNum(y))}. ${C.askX}?` : `Look at the point for ${C.atX(x)}. ${C.askY}?`), ans, {fig: scGrid(C, P), show: [back ? `Go across from ${grNum(y)} to the point, then down: ${grNum(x)}` : `Go up from ${grNum(x)} to the point, then across: ${grNum(y)}`], notes: other !== ans ? {[nstr(other)]: 'That is the value you started with. Read the other axis.'} : {}}); }
+  const k = ri(0, P.length - 1), [i, j] = P[k], rest = P.filter((_, t) => t !== k), x = scX(C, i), y = scY(C, j);
+  return q(scOne(`Plot the point for ${C.plot(grNum(x), grNum(y))}.`), `${x},${y}`, {kind: 'plot', fig: scGrid(C, rest), aTxt: `${grNum(x)} across and ${grNum(y)} up`, show: [`Go across to ${grNum(x)}, then up to ${grNum(y)}`], qw: scOne(`Plot the point for ${C.plot(grNum(x), grNum(y))} on the scatter graph.`)});
+}
+const scList = (C, P) => `${C.xl}: ${P.map(p => grNum(scX(C, p[0]))).join(', ')}\n${C.yl}: ${P.map(p => grNum(scY(C, p[1]))).join(', ')}`;
+const scAxTxt = C => `${C.xl} across from ${grNum(C.x0)} to ${grNum(scX(C, C.nx))}, ${grNum(C.sx)} to a square. ${C.yl} up from ${grNum(C.y0)} to ${grNum(scY(C, C.ny))}, ${grNum(C.sy)} to a square.`;
+function scDrawBook() {
+  const C = pick(SC_C), P = shuf(scPts(C, C.dir, Math.random() < .6, 8));
+  return gxBook(`Draw a scatter graph in your book.\n${scAxTxt(C)}\n${scList(C, P)}`, '', scGrid(C, P), ['scax', 'scsc', 'scpt', 'scnj'], {qw: `Draw a scatter graph: ${scList(C, P)}`});
+}
+// SC6 Correlation.
+const SC_WHY = [['Ice cream sales and sunburn cases', 'Sunny weather affects both', 'Ice creams cause sunburn', 'Sunburn makes people buy ice creams'], ['Shoe size and reading age in a primary school', 'Age affects both', 'Big feet help you read', 'Reading makes feet grow'], ['The number of firefighters sent to a fire and the damage done', 'The size of the fire affects both', 'Firefighters cause damage', 'Damage creates firefighters'], ['Sales of sunglasses and sales of cold drinks', 'Sunny weather affects both', 'Sunglasses make people thirsty', 'Cold drinks make people buy sunglasses'], ['Umbrellas sold and cars with their lights on', 'Rainy weather affects both', 'Umbrellas switch car lights on', 'Car lights make people buy umbrellas'],
+  ['The time a heater is on and the cost of the electricity it uses', 'Running the heater causes the cost', 'The cost makes the heater run', 'Only chance'], ['The distance a car is driven and the fuel it uses', 'Driving further uses the fuel', 'Using fuel makes the road longer', 'Only chance'], ['The number of hours worked and the pay, at a fixed hourly rate', 'Working more hours causes more pay', 'More pay makes the hours longer', 'Only chance'],
+  ['Hot chocolate sales and the number of people wearing scarves', 'Cold weather affects both', 'Scarves make people want hot chocolate', 'Hot chocolate makes people put on scarves'], ['The number of shops and the number of schools in towns', 'The number of people in the town affects both', 'Shops cause schools', 'Schools cause shops'], ['The height and the vocabulary of children aged 2 to 10', 'Age affects both', 'Knowing more words makes you taller', 'Growing taller teaches you words']];
+function sc6Q(type) {
+  if (type === 'kind') { const d = pick([1, -1, 0]), C = scRand(d), P = scPts(C, d, Math.random() < .65), ans = d > 0 ? 'Positive' : d < 0 ? 'Negative' : 'No correlation';
+    return q('What kind of correlation does this scatter graph show?', ans, {kind: 'choice', opts: ['Positive', 'Negative', 'No correlation'], fig: scGrid(C, P), show: [d > 0 ? 'The points rise from left to right: as one goes up, so does the other' : d < 0 ? 'The points fall from left to right: as one goes up, the other goes down' : 'The points show no pattern']}); }
+  if (type === 'strong') { const C = pick(SC_C.filter(c => c.dir)), s = Math.random() < .5, P = scPts(C, C.dir, s), name = C.dir > 0 ? 'positive' : 'negative';
+    return q(`This graph shows ${name} correlation. Is it strong or weak?`, s ? 'Strong' : 'Weak', {kind: 'choice', opts: ['Strong', 'Weak'], fig: scGrid(C, P), show: [s ? 'The points are close to a straight line' : 'The points are loosely spread around the trend']}); }
+  if (type === 'say') { const C = pick(SC_C), P = scPts(C, C.dir, true), ans = C.say[C.dir > 0 ? 0 : C.dir < 0 ? 1 : 2];
+    return q('Which sentence describes what the graph shows?', ans, {kind: 'choice', opts: shuf(C.say), fig: scGrid(C, P), show: [C.dir > 0 ? 'The points rise: positive correlation' : C.dir < 0 ? 'The points fall: negative correlation' : 'No pattern: no correlation']}); }
+  if (type === 'out') { for (;;) { const C = pick(SC_C.filter(c => c.dir)), P = scPts(C, C.dir, true, 8), free = Array.from({length: C.nx + 1}, (_, i) => i).filter(i => !P.some(p => p[0] === i)); if (!free.length) continue;
+      const i = pick(free), line = C.ny / 2 + C.dir * .75 * C.ny / C.nx * (i - C.nx / 2), far = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(j => j <= C.ny && Math.abs(j - line) >= 5); if (!far.length) continue;
+      const out = [i, pick(far)], others = shuf(P).slice(0, 3), four = shuf([out, ...others]), fig = scGrid(C, [...P, out]); if (four.some((a, t) => four.some((b, u) => t < u && Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1))) continue;
+      four.forEach((p, t) => { const dot = fig.pts.find(o => near(o.p[0], scX(C, p[0])) && near(o.p[1], scY(C, p[1]))); dot.lab = LETS[t]; });
+      return q('Which point is the outlier?', LETS[four.indexOf(out)], {kind: 'choice', opts: LETS.slice(0, 4), fig, show: [`${LETS[four.indexOf(out)]} is a long way from the pattern of the other points`]}); } }
+  const [what, ans, ...wr] = pick(SC_WHY); return q(`${what}: these have positive correlation. Which is the most sensible explanation?`, ans, {kind: 'choice', opts: shuf([ans, ...wr]), show: ['Correlation on its own does not show that one thing causes the other', `Here: ${ans.toLowerCase()}`]});
+}
+/* SC7 Line of best fit. The line is chosen first, through two crossings, and the points are put round it. */
+function scFit(C, n = 9) {
+  for (let t = 0; t < 2000; t++) {
+    const b = C.dir * pick([C.ny >= C.nx ? 1 : .5, .5]), c = ri(C.dir > 0 ? 0 : Math.ceil(C.ny / 2), C.dir > 0 ? Math.floor(C.ny / 2) : C.ny), lo = ri(0, 1), hi = ri(C.nx - 2, C.nx - 1), L = i => c + b * i;
+    if (L(lo) < 1 || L(lo) > C.ny - 1 || L(hi) < 1 || L(hi) > C.ny - 1 || Math.abs(L(hi) - L(lo)) < 4) continue;
+    const is = [lo, ...shuf(Array.from({length: hi - lo - 1}, (_, i) => lo + 1 + i)).slice(0, n - 2), hi].sort((a, z) => a - z); if (is.length < Math.min(n, 6)) continue;
+    const off = shuf([1, 1, -1, -1, ...Array(is.length).fill(0)].slice(0, is.length)), P = is.map((i, k) => [i, Number.isInteger(L(i)) ? L(i) + off[k] : L(i) + (off[k] || pick([1, -1])) * .5]);
+    if (P.some(([, j]) => j < 0 || j > C.ny) || scR(P) * C.dir < .9) continue;
+    const above = P.filter(([i, j]) => j > L(i)).length, below = P.filter(([i, j]) => j < L(i)).length; if (Math.abs(above - below) > 1) continue;
+    return {b, c, lo, hi, P, L};
+  }
+  return scFit(C, n - 1);
+}
+const scLine = (C, b, c, o = {}) => { const m = b * C.sy / C.sx; return {m, c: scY(C, c) - m * C.x0, ...o}; };
+function sc7Q(type) {
+  const C = pick(SC_C.filter(c => c.dir));
+  if (type === 'which') { for (;;) { const F = scFit(C), {b, c, lo, hi, L} = F, mid = (lo + hi) / 2, my = L(mid);
+      const shift = my > C.ny / 2 ? -pick([2.5, 3]) : pick([2.5, 3]), flat = b * pick([0, .2]), steep = -b;
+      const wrong = [[b, c + shift], Math.random() < .6 ? [flat, my - flat * mid] : [steep, my - steep * mid]];
+      // a wrong line has to be plainly wrong: far from the right one at one end at least, and a much worse fit
+      const miss = ([wb, wc]) => F.P.reduce((t, [i, j]) => t + (wc + wb * i - j) ** 2, 0);
+      if (wrong.some(([wb, wc]) => Math.max(Math.abs(wc + wb * lo - L(lo)), Math.abs(wc + wb * hi - L(hi))) < 2 || miss([wb, wc]) < 3 * miss([b, c]) + 4)) continue;
+      const all = shuf([[b, c], ...wrong]), ans = LETS[all.findIndex(x => x[0] === b && x[1] === c)];
+      const fig = scGrid(C, F.P, {lines: all.map((x, i) => scLine(C, x[0], x[1], {lab: LETS[i]}))}); fig.words += ` Three lines are drawn on it.`;
+      return q('Which line is the best line of best fit?', ans, {kind: 'choice', opts: ['A', 'B', 'C'], fig, show: [`Line ${ans} follows the trend, with about as many points above it as below`]}); } }
+  if (type === 'read') { for (;;) { const F = scFit(C, 7), {b, c, lo, hi, P, L} = F, back = Math.random() < .35;
+      const is = Array.from({length: hi - lo - 1}, (_, i) => lo + 1 + i).filter(i => Number.isInteger(L(i)) && !P.some(p => p[0] === i)); if (!is.length) continue;
+      const i = pick(is), x = scX(C, i), y = scY(C, L(i)); if (back && P.some(p => Math.abs(p[1] - L(i)) < 1)) continue; const fig = scGrid(C, P, {lines: [scLine(C, b, c)]}); fig.words += ` The line of best fit goes through (${grNum(scX(C, lo))}, ${grNum(scY(C, L(lo)))}) and (${grNum(scX(C, hi))}, ${grNum(scY(C, L(hi)))}).`;
+      const [ey, ex, atx, aty] = SC_EW[SC_C.indexOf(C)];
+      return q(scOne(back ? `Use the line of best fit to estimate ${ex} ${aty(grNum(y))}.` : `Use the line of best fit to estimate ${ey} ${atx(grNum(x))}.`), back ? x : y, {fig, near: (back ? C.sx : C.sy) / 2, show: [back ? `Go across from ${grNum(y)} to the line, then down: about ${grNum(x)}` : `Go up from ${grNum(x)} to the line, then across: about ${grNum(y)}`, `Anything within half a square of ${grNum(back ? x : y)} is a fair estimate`]}); } }
+  const lo = ri(1, 3), hi = ri(Math.max(lo + 3, C.nx - 3), C.nx - 1), inside = Math.random() < .5, i = inside ? ri(lo + 1, hi - 1) : hi + ri(3, 6), a = grNum(scX(C, lo)), z = grNum(scX(C, hi)), x = grNum(scX(C, i));
+  const [ey, , atx, , span] = SC_EW[SC_C.indexOf(C)];
+  return q(scOne(`A line of best fit is drawn using ${span(a, z)}. It is used to estimate ${ey.replace(/, (in|as) [^,]*,$/, '')} ${atx(x)}. Can the estimate be trusted?`), inside ? 'Yes: it is inside the data' : 'No: it is outside the data', {kind: 'choice', opts: ['Yes: it is inside the data', 'No: it is outside the data'], show: [inside ? `${x} is between ${a} and ${z}, where we know the pattern` : `${x} is beyond ${z}. The pattern may not carry on`]});
+}
+function scFitBook() {
+  const C = pick(SC_C.filter(c => c.dir)), F = scFit(C, 7), {b, c, lo, hi, P, L} = F;
+  const is = Array.from({length: hi - lo - 1}, (_, i) => lo + 1 + i).filter(i => Number.isInteger(L(i)) && !P.some(p => p[0] === i)), i = is.length ? pick(is) : lo + 1;
+  const x = grNum(scX(C, i)), y = grNum(+nstr(C.y0 + L(i) * C.sy));
+  const [ey, , atx] = SC_EW[SC_C.indexOf(C)];
+  return gxBook(`${scOne(`Draw a scatter graph in your book, rule a line of best fit, and use it to estimate ${ey} ${atx(x)}.`)}\n${scAxTxt(C)}\n${scList(C, shuf(P))}`, `About ${y}. Yours may differ a little: within one square is fine.`, scGrid(C, P, {lines: [scLine(C, b, c)]}), ['scax', 'scsc', 'scpt', 'scline'], {qw: `Draw a scatter graph with a line of best fit and estimate ${ey} ${atx(x)}: ${scList(C, P)}`});
+}
+
+/* ---- Chart drawings (SEC-39, job D16; Practice: Statistics, 24 Dec 2026). Q.chart = {type, ...} is drawn by chDraw. Types: 'pict' (pictogram), 'bar' (one set,
+   side by side or stacked), 'stick' (vertical line chart), 'dot' (dot plot), 'line' (line graph), 'poly' (frequency polygon),
+   'pie', 'pies' (two side by side), 'stem' (stem-and-leaf, one side or back to back), 'tally', 'hist' (histogram) and
+   'cf' (cumulative frequency). Colour tells sets apart, and so does the shading, so it still reads
+   printed in black and white; bw: true draws it black and white (exam style). ---- */
+const CH_COL = ['--g', '--w', '--s'];
+let chId = 0;
+function chFill(id, n, bw) {      // one shading for each set: tinted, striped, dotted, cross-hatched, plain
+  const c = i => bw ? 'currentColor' : `var(${CH_COL[i % 3]})`, P = (i, inner, size = 7, rot = 45) => `<pattern id="${id}p${i}" width="${size}" height="${size}" patternUnits="userSpaceOnUse" patternTransform="rotate(${rot})">${inner}</pattern>`;
+  const back = i => `<rect width="10" height="10" style="fill:${c(i)}" opacity="${bw ? .12 : .28}"/>`;
+  const all = [i => P(i, back(i)),
+    i => P(i, back(i) + `<line x1="0" y1="0" x2="0" y2="7" style="stroke:${c(i)}" stroke-width="3"/>`),
+    i => P(i, back(i) + `<circle cx="3.5" cy="3.5" r="1.8" style="fill:${c(i)}"/>`, 7, 0),
+    i => P(i, back(i) + `<path d="M0 0H8M0 0V8" style="stroke:${c(i)};fill:none" stroke-width="1.8"/>`, 8),
+    i => P(i, '')];
+  return `<defs>${Array.from({length: n}, (_, i) => all[i % 5](i)).join('')}</defs>`;
+}
+const chT = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.anc || 'middle'}" dominant-baseline="central" font-size="${o.sz || 13}"${o.b ? ' font-weight="600"' : ''}${o.cls ? ` class="${o.cls}"` : ''}>${esc(String(s))}</text>`;
+const chSvg = (w, h, body, aria) => `<svg class="shfig chfig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(aria || 'A chart')}" fill="currentColor">${body}</svg>`;
+const chLn = (x1, y1, x2, y2, o = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" ${o}/>`;
+const chRect = (x, y, w, h, id, i, bw) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}p${i})" style="stroke:${bw ? 'currentColor' : `var(${CH_COL[i % 3]})`}" stroke-width="1.6"/>`;
+// The key for two or more sets, centred on one line.
+function chKey(names, y, id, bw, W) {
+  const widths = names.map(s => 24 + s.length * 7.5), total = avSum(widths) + 14 * (names.length - 1); let x = (W - total) / 2;
+  return names.map((s, i) => { const out = chRect(x, y - 7, 16, 14, id, i, bw) + chT(x + 22, y, s, {anc: 'start'}); x += widths[i] + 14; return out; }).join('');
+}
+// Axes, grid lines and the numbers up the side. step is the value of one big square.
+function chAxes(f, ph, pw, x0, y0) {
+  let t = ''; const n = Math.round((f.ymax - (f.ymin || 0)) / f.step), lo = f.ymin || 0;
+  for (let i = 0; i <= n; i++) { const y = y0 + ph - i * ph / n; t += `<line x1="${x0}" y1="${y}" x2="${x0 + pw}" y2="${y}" style="stroke:var(--line)" stroke-width="1"/>` + chT(x0 - 7, y, lo + i * f.step, {anc: 'end', sz: 12}); }
+  return t + chLn(x0, y0 - 6, x0, y0 + ph, 'stroke-width="2"') + chLn(x0, y0 + ph, x0 + pw, y0 + ph, 'stroke-width="2"') + (f.yl ? chT(8, 12, f.yl, {anc: 'start', b: true}) : '');
+}
+function chDraw(f) {
+  const id = 'ch' + (++chId), bw = f.bw, W = f.w || 340;
+  if (f.type === 'pict') {
+    const rh = 34, x0 = 14 + Math.max(...f.rows.map(r => r[0].length)) * 7.6, per = f.key, r = 12;
+    const sym = (cx, cy, part) => { const c = bw ? 'currentColor' : 'var(--s)';      // part: quarters of a whole picture, 1 to 4
+      const ends = [null, [cx - r, cy], [cx, cy + r], [cx + r, cy]][part];      // filled anticlockwise from the top, so a half is the left half
+      return part === 4 ? `<circle cx="${cx}" cy="${cy}" r="${r}" style="fill:${c}"/>` : `<path d="M${cx} ${cy}L${cx} ${cy - r}A${r} ${r} 0 ${part === 3 ? 1 : 0} 0 ${ends[0]} ${ends[1]}Z" style="fill:${c}"/>`; };
+    let t = '';
+    f.rows.forEach(([name, v], i) => { const cy = 20 + i * rh; t += chT(x0 - 10, cy, name, {anc: 'end'}); let q4 = Math.round(v / per * 4), x = x0 + r + 2; while (q4 > 0) { t += sym(x, cy, Math.min(4, q4)); q4 -= 4; x += 2 * r + 5; } });
+    const H = 20 + f.rows.length * rh, wide = x0 + Math.ceil(Math.max(...f.rows.map(r => r[1])) / per) * (2 * r + 5) + 6;
+    t += chLn(x0 - 3, 4, x0 - 3, H - 14) + sym(x0 + r + 2, H + 10, 4) + chT(x0 + 2 * r + 10, H + 10, `= ${f.hide ? '?' : per} ${f.unit}`, {anc: 'start', b: true});
+    return chSvg(Math.max(W, wide), H + 30, t, f.aria);
+  }
+  if (f.type === 'bar' || f.type === 'stick' || f.type === 'line') {
+    const x0 = 40, y0 = 30, ph = 180, pw = W - x0 - 8, n = f.cats.length, sw = pw / n, lo = f.ymin || 0, Y = v => y0 + ph - (v - lo) / (f.ymax - lo) * ph;
+    const series = f.series || [{vals: f.vals}], k = series.length; let t = chAxes(f, ph, pw, x0, y0);
+    if (f.type === 'bar') { t = chFill(id, k, bw) + t;
+      f.cats.forEach((c, i) => { const bwid = f.stack || k === 1 ? sw * .6 : sw * .76 / k; let base = lo;
+        series.forEach((s, j) => { const v = s.vals[i], x = f.stack || k === 1 ? x0 + i * sw + sw * .2 : x0 + i * sw + sw * .12 + j * bwid;
+          if (f.stack) { t += chRect(x, Y(base + v), bwid, Y(base) - Y(base + v), id, j, bw); base += v; } else t += chRect(x, Y(v), bwid, Y(lo) - Y(v), id, j, bw); }); }); }
+    if (f.type === 'stick') f.cats.forEach((c, i) => { const x = x0 + i * sw + sw / 2; t += `<line x1="${x}" y1="${Y(lo)}" x2="${x}" y2="${Y(series[0].vals[i])}" style="stroke:${bw ? 'currentColor' : 'var(--s)'}" stroke-width="5"/>`; });
+    if (f.type === 'line') series.forEach((s, j) => { const P = s.vals.map((v, i) => [x0 + i * sw + sw / 2, Y(v)]), c = bw ? 'currentColor' : `var(${CH_COL[j]})`;
+      t += `<path d="M${P.map(p => p.join(' ')).join('L')}" fill="none" style="stroke:${c}" stroke-width="2.4"${j ? ' stroke-dasharray="6 4"' : ''}/>` + P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:${c}"/>`).join(''); });
+    const long = Math.max(...f.cats.map(c => String(c).length)) * 7 > sw;      // names that don't fit are slanted
+    f.cats.forEach((c, i) => { const x = x0 + i * sw + sw / 2; t += long ? `<text transform="translate(${x + 4} ${y0 + ph + 10}) rotate(-35)" text-anchor="end" font-size="12">${esc(String(c))}</text>` : chT(x, y0 + ph + 13, c, {sz: 12}); });
+    const foot = y0 + ph + (long ? 54 : 26); if (f.xl) t += chT(x0 + pw / 2, foot + 6, f.xl, {b: true});
+    let H = foot + (f.xl ? 16 : 0);
+    if (k > 1) { const names = series.map(s => s.name); t += f.type === 'bar' ? chKey(names, H + 12, id, bw, W) : names.map((s, j) => `<line x1="${60 + j * 130}" y1="${H + 12}" x2="${86 + j * 130}" y2="${H + 12}" style="stroke:${bw ? 'currentColor' : `var(${CH_COL[j]})`}" stroke-width="2.4"${j ? ' stroke-dasharray="6 4"' : ''}/>` + chT(92 + j * 130, H + 12, s, {anc: 'start'})).join(''); H += 24; }
+    return chSvg(W, H, t, f.aria);
+  }
+  if (f.type === 'dot') {
+    const x0 = 24, pw = W - 48, n = f.cats.length, sw = pw / (n - 1 || 1), top = Math.max(...f.vals), base = 16 + top * 17;
+    let t = chLn(x0 - 12, base, x0 + pw + 12, base, 'stroke-width="2"');
+    f.cats.forEach((c, i) => { const x = x0 + i * sw; t += chLn(x, base, x, base + 5) + chT(x, base + 16, c, {sz: 12}); for (let d = 0; d < f.vals[i]; d++) t += `<circle cx="${x}" cy="${base - 10 - d * 17}" r="6.5" style="fill:${bw ? 'currentColor' : 'var(--s)'}"/>`; });
+    if (f.xl) t += chT(W / 2, base + 36, f.xl, {b: true});
+    return chSvg(W, base + (f.xl ? 46 : 28), t, f.aria);
+  }
+  if (f.type === 'poly') {      // frequency polygon: a point above the middle of each class, joined with ruled lines
+    const x0 = 40, y0 = 30, ph = 180, pw = W - x0 - 18, E = f.edges, X = v => x0 + (v - E[0]) / (E[E.length - 1] - E[0]) * pw, Y = v => y0 + ph - v / f.ymax * ph;
+    let t = chAxes(f, ph, pw, x0, y0);
+    E.forEach(e => { t += `<line x1="${X(e)}" y1="${y0}" x2="${X(e)}" y2="${y0 + ph}" style="stroke:var(--line)" stroke-width="1"/>` + chT(X(e), y0 + ph + 13, e, {sz: 12}); });
+    const P = f.vals.map((v, i) => [X((E[i] + E[i + 1]) / 2), Y(v)]), c = bw ? 'currentColor' : 'var(--s)';
+    t += `<path d="M${P.map(p => p.join(' ')).join('L')}" fill="none" style="stroke:${c}" stroke-width="2.4"/>` + P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.8" style="fill:${c}"/>`).join('');
+    if (f.xl) t += chT(x0 + pw / 2, y0 + ph + 33, f.xl, {b: true});
+    return chSvg(W, y0 + ph + (f.xl ? 44 : 24), t, f.aria);
+  }
+  if (f.type === 'pie') {      // sectors [name, angle]; show: 'angles' writes each angle inside; 'names' leaves the angles off
+    const cx = W / 2, cy = 128, r = 86, pt = (a, d) => [cx + d * Math.sin(a * Math.PI / 180), cy - d * Math.cos(a * Math.PI / 180)];
+    let t = chFill(id, f.sectors.length, bw), a = 0, labels = '';
+    f.sectors.forEach(([name, ang, lab], i) => { const [x1, y1] = pt(a, r), [x2, y2] = pt(a + ang, r), mid = a + ang / 2;
+      t += `<path d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${ang > 180 ? 1 : 0} 1 ${x2} ${y2}Z" fill="url(#${id}p${i})" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`;
+      const [lx, ly] = pt(mid, r + 14), s = Math.sin(mid * Math.PI / 180);
+      labels += chT(lx, ly, name, {anc: s > .25 ? 'start' : s < -.25 ? 'end' : 'middle', b: true});
+      if (f.show === 'angles') { const txt = lab ?? `${ang}°`, [ax, ay] = pt(mid, r * (ang < 40 ? .72 : .58)), w = String(txt).length * 8 + 6;
+        labels += `<rect x="${ax - w / 2}" y="${ay - 9}" width="${w}" height="18" rx="4" style="fill:var(--panel)"/>` + chT(ax, ay, txt); }
+      a += ang; });
+    return chSvg(W, 236, t + `<circle cx="${cx}" cy="${cy}" r="2.5"/>` + labels, f.aria);
+  }
+  if (f.type === 'stem') {      // stems down the middle or the left, leaves in order; left is the second set, read outwards
+    const both = !!f.left, stems = [...new Set([...f.right, ...(f.left || [])].map(v => Math.floor(v / 10)))].sort((a, b) => a - b), all = Array.from({length: stems[stems.length - 1] - stems[0] + 1}, (_, i) => stems[0] + i);
+    const leaves = (L, s) => L.filter(v => Math.floor(v / 10) === s).map(v => v % 10).sort((a, b) => a - b), step = 19, most = L => Math.max(...all.map(s => leaves(L, s).length));
+    const lw = both ? most(f.left) * step + 14 : 0, sx = both ? Math.max(W / 2, lw + 20) : 44, width = Math.max(W, sx + 30 + most(f.right) * step + 20), top = both ? 36 : 14;
+    let t = chLn(sx + 16, top - 8, sx + 16, top + all.length * 24 - 6, 'stroke-width="1.8"') + (both ? chLn(sx - 16, top - 8, sx - 16, top + all.length * 24 - 6, 'stroke-width="1.8"') + chT(sx - 30, 12, f.names[0], {anc: 'end', b: true}) + chT(sx + 30, 12, f.names[1], {anc: 'start', b: true}) : '');
+    all.forEach((s, i) => { const y = top + i * 24 + 4; t += chT(sx, y, s, {b: true, sz: 15}) + leaves(f.right, s).map((v, j) => chT(sx + 30 + j * step, y, v, {sz: 15})).join('') + (both ? leaves(f.left, s).map((v, j) => chT(sx - 30 - j * step, y, v, {sz: 15})).join('') : ''); });
+    const H = top + all.length * 24 + 6, k = f.right[0];
+    t += chT(both ? width / 2 : 8, H + 10, `Key: ${Math.floor(k / 10)} | ${k % 10} means ${k} ${f.unit}`, {anc: both ? 'middle' : 'start'});
+    return chSvg(width, H + 24, t, f.aria);
+  }
+  if (f.type === 'tally') {      // rows [name, count]: strokes in fives, the fifth across the four; the frequency column left empty
+    const x0 = 14 + Math.max(f.head.length, ...f.rows.map(r => r[0].length)) * 8, rh = 32, tw = Math.max(150, Math.ceil(Math.max(...f.rows.map(r => r[1])) / 5) * 40 + 16), fw = 90, width = x0 + tw + fw + 4, H = (f.rows.length + 1) * rh + 4;
+    let t = chT(10, rh / 2 + 2, f.head, {anc: 'start', b: true}) + chT(x0 + tw / 2, rh / 2 + 2, 'Tally', {b: true}) + chT(x0 + tw + fw / 2, rh / 2 + 2, 'Frequency', {b: true});
+    f.rows.forEach(([name, v], i) => { const y = (i + 1) * rh + 2; t += chT(10, y + rh / 2, name, {anc: 'start'});
+      for (let k = 0; k < v; k++) { const g = Math.floor(k / 5), j = k % 5, gx = x0 + 10 + g * 40; t += j < 4 ? chLn(gx + j * 7, y + 6, gx + j * 7, y + rh - 6, 'stroke-width="2"') : chLn(gx - 4, y + rh - 9, gx + 25, y + 9, 'stroke-width="2"'); } });
+    for (let i = 0; i <= f.rows.length + 1; i++) t += chLn(2, i * rh + 2, width - 2, i * rh + 2, 'stroke-width="1" opacity=".6"');
+    [2, x0, x0 + tw, width - 2].forEach(x => { t += chLn(x, 2, x, H - 2, 'stroke-width="1" opacity=".6"'); });
+    return chSvg(width, H, t, f.aria);
+  }
+  if (f.type === 'hist' || f.type === 'cf') {      // a number line across (minor lines every f.mx) and up (every f.my)
+    const x0 = 46, y0 = 30, ph = 220, pw = W - x0 - 14, lo = f.x[0], hi = f.x[1], X = v => x0 + (v - lo) / (hi - lo) * pw, Y = v => y0 + ph - v / f.ymax * ph, c = bw ? 'currentColor' : 'var(--s)';
+    let t = '';
+    const grid = (v, major, up) => up ? `<line x1="${X(v)}" y1="${y0}" x2="${X(v)}" y2="${y0 + ph}" style="stroke:var(--line)" stroke-width="${major ? 1.4 : .6}"/>` : `<line x1="${x0}" y1="${Y(v)}" x2="${x0 + pw}" y2="${Y(v)}" style="stroke:var(--line)" stroke-width="${major ? 1.4 : .6}"/>`;
+    for (let v = lo; v <= hi + 1e-9; v += f.mx) t += grid(v, Math.abs((v - lo) / f.xstep - Math.round((v - lo) / f.xstep)) < 1e-6, true);
+    for (let i = 0; i * f.my <= f.ymax + 1e-9; i++) t += grid(i * f.my, Math.abs(i * f.my / f.step - Math.round(i * f.my / f.step)) < 1e-6, false);
+    for (let v = lo; v <= hi + 1e-9; v += f.xstep) t += chT(X(v), y0 + ph + 13, +v.toFixed(2), {sz: 12});
+    for (let v = 0; v <= f.ymax + 1e-9; v += f.step) t += chT(x0 - 7, Y(v), +v.toFixed(2), {anc: 'end', sz: 12});
+    t += chLn(x0, y0 - 6, x0, y0 + ph, 'stroke-width="2"') + chLn(x0, y0 + ph, x0 + pw, y0 + ph, 'stroke-width="2"') + chT(8, 12, f.yl, {anc: 'start', b: true}) + chT(x0 + pw / 2, y0 + ph + 33, f.xl, {b: true});
+    if (f.type === 'hist') f.bars.forEach(([a, b, h]) => { t += `<rect x="${X(a)}" y="${Y(h)}" width="${X(b) - X(a)}" height="${Y(0) - Y(h)}" style="fill:${c};stroke:${c}" fill-opacity=".22" stroke-width="2"/>`; });
+    else { const P = f.pts.map(([a, b]) => [X(a), Y(b)]); t += `<path d="M${P.map(p => p.join(' ')).join('L')}" fill="none" style="stroke:${c}" stroke-width="2.4"/>` + P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" style="fill:${c}"/>`).join(''); }
+    return chSvg(W, y0 + ph + 46, t, f.aria);
+  }
+  return '';
+}
+const chHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${Q.chart.type === 'pies' ? `<div${small ? ' class="chpies"' : ''}>` + Q.chart.list.map(p => `<div><p class="chcap">${esc(p.cap)}</p>${chDraw({...p, type: 'pie', bw: Q.chart.bw, w: small ? 360 : 0})}</div>`).join('') + '</div>' : chDraw(Q.chart)}</div>`;
+
+/* ---- Statistics: Data and graphs (SG) and Graph calculations (SK). Practice: Statistics, 24 Dec 2026. Matt's order:
+   kinds of data, tables, reading graphs, plotting, calculating and estimating, then Extended (grouped and cumulative).
+   Survey questions and samples come later. Outlines: the hub's student-site/docs/practice/duet/ (ch-vo, sc) and
+   section-statistics.md. Plotting grids with names along the bottom are drawn by ctDraw on the shared grid (grDraw). ---- */
+const chQ = (t, a, chart, o = {}) => q(t, a, {chart: {...chart, aria: o.aria || t}, ...o});
+const stPick = (t, a, opts, o = {}) => q(t, a, {kind: 'choice', opts, ...o});
+const stNotes = (ans, list) => { const o = {}; list.forEach(([w, t]) => { const k = nstr(w); if (Number.isFinite(w) && w >= 0 && k !== nstr(ans) && !o[k]) o[k] = t; }); return o; };
+const stCap = s => s[0].toUpperCase() + s.slice(1);
+const stSum = a => avSum(a);
+const stMix = (list) => { let r = Math.random() * stSum(list.map(x => x[0])); for (const [w, v] of list) if ((r -= w) < 0) return v; return list[0][1]; };
+// Contexts for one-way data: what it shows, the names, the question for one name, and what is counted.
+const ST_CATS = [
+  {of: 'the favourite sports of some students', names: ['Football', 'Tennis', 'Netball', 'Hockey', 'Rugby'], ask: n => `chose ${n.toLowerCase()}`, unit: 'students', head: 'Sport'},
+  {of: 'the favourite fruit of some students', names: ['Apple', 'Banana', 'Mango', 'Grape', 'Orange'], ask: n => `chose ${n.toLowerCase()}`, unit: 'students', head: 'Fruit'},
+  {of: 'how some students travel to school', names: ['Walk', 'Bus', 'Car', 'Bike', 'Train'], ask: n => ({Walk: 'walk', Bus: 'come by bus', Car: 'come by car', Bike: 'cycle', Train: 'come by train'})[n], unit: 'students', head: 'Travel', top: w => `Which way of travelling is used by the ${w} students?`},
+  {of: 'the pets some people own', names: ['Dog', 'Cat', 'Fish', 'Rabbit', 'Bird'], ask: n => `own a ${n === 'Fish' ? 'fish' : n.toLowerCase()}`, unit: 'people', head: 'Pet', top: w => `Which pet is owned by the ${w} people?`},
+  {of: 'the favourite subjects of some students', names: ['Maths', 'Art', 'Music', 'PE', 'History'], ask: n => `chose ${n === 'PE' || n === 'Maths' ? n : n.toLowerCase()}`, unit: 'students', head: 'Subject'},
+  {of: 'the drinks ordered at a café', names: ['Tea', 'Coffee', 'Juice', 'Water', 'Cocoa'], ask: n => `ordered ${n.toLowerCase()}`, unit: 'people', head: 'Drink', top: w => `Which drink did the ${w} people order?`}];
+// n different counts, each a whole number of steps from 1 to top.
+function stVals(n, step, top) { for (;;) { const v = Array.from({length: n}, () => ri(1, top) * step); if (new Set(v).size >= n - 1 && v.filter(x => x === Math.max(...v)).length === 1 && v.filter(x => x === Math.min(...v)).length === 1) return v; } }
+const stTopQ = (C, w) => C.top ? C.top(w) : `Which did the ${w} ${C.unit} choose?`;
+const stList = (names, vals) => names.map((n, i) => `${n} ${vals[i]}`).join(', ');
+// The questions every one-way chart can ask: one value, difference, total, most or fewest.
+function stAsk(C, names, vals, chart, intro, type, readShow, o = {}) {
+  const i = ri(0, names.length - 1), total = stSum(vals), c = {...chart, aria: `${intro} ${stList(names, vals)}.`};
+  const mk = (t, a, x = {}) => q(`${intro} ${t}`, a, {chart: c, qw: `${intro} (${stList(names, vals)}) ${t}`, ...x});
+  if (type === 'one') return mk(`How many ${C.unit} ${C.ask(names[i])}?`, vals[i], {show: [readShow(i)], ...(o.one ? o.one(i) : {})});
+  if (type === 'diff') { let a = ri(0, names.length - 1), b = ri(0, names.length - 1); if (vals[a] === vals[b]) return stAsk(C, names, vals, chart, intro, type, readShow, o); if (vals[a] < vals[b]) [a, b] = [b, a];
+    return mk(`How many more ${C.unit} ${C.ask(names[a])} than ${C.ask(names[b])}?`, vals[a] - vals[b], {show: [`${vals[a]} − ${vals[b]} = ${vals[a] - vals[b]}`], notes: stNotes(vals[a] - vals[b], [[vals[a] + vals[b], 'How many more is a difference: take away.']])}); }
+  if (type === 'total') return mk(`How many ${C.unit} are shown altogether?`, total, {show: [`${vals.join(' + ')} = ${total}`]});
+  if (type === 'frac') { const g = gcd(vals[i], total), a = `${vals[i] / g}/${total / g}`; if (total / g > 20) return stAsk(C, names, vals, chart, intro, 'total', readShow, o);
+    return mk(`What fraction of the ${C.unit} ${C.ask(names[i])}? Give it in its simplest form.`, a, {form: 'simplest', show: [`${vals[i]} out of ${total}`, ...(g > 1 ? [`{${vals[i]}/${total}} = {${a}}`] : [])]}); }
+  const most = Math.random() < .5, v = most ? Math.max(...vals) : Math.min(...vals);
+  return mk(stTopQ(C, most ? 'most' : 'fewest'), names[vals.indexOf(v)], {kind: 'choice', kq: true, opts: names, show: [`${names[vals.indexOf(v)]} has the ${most ? 'most' : 'fewest'}: ${v}`]});
+}
+
+// DG1 Kinds of data. [thing, w words / d counted / c measured]
+const SC_THINGS = [['eye colour', 'w'], ['favourite sport', 'w'], ['type of pet', 'w'], ['the way you get to school', 'w'], ['favourite food', 'w'], ['hair colour', 'w'], ['the colour of a car', 'w'], ['month of birth', 'w'], ['favourite school subject', 'w'], ['the make of a phone', 'w'], ['favourite singer', 'w'], ['the flavour of an ice cream', 'w'],
+  ['the number of pets in a home', 'd'], ['the number of brothers and sisters', 'd'], ['the number of goals in a match', 'd'], ['the number of people on a bus', 'd'], ['the number of pages in a book', 'd'], ['the number of students in a class', 'd'], ['the number of cars in a car park', 'd'], ['the score on a dice', 'd'], ['the number of messages sent in a day', 'd'], ['the number of heads in 10 coin tosses', 'd'], ['the number of apps on a phone', 'd'], ['the number of trees in a park', 'd'], ['the number of words in a sentence', 'd'], ['shoe size', 'd'],
+  ['the height of a student', 'c'], ['the mass of a parcel', 'c'], ['the time to run 100 m', 'c'], ['the length of a leaf', 'c'], ['the temperature of a room', 'c'], ['the amount of water in a bottle', 'c'], ['arm span', 'c'], ['the speed of a car', 'c'], ['the time to solve a puzzle', 'c'], ['the distance of a long jump', 'c'], ['the width of a door', 'c'], ['the mass of an apple', 'c'], ['the length of a hand', 'c'], ['the depth of a pool', 'c']];
+const ST_THINGS = SC_THINGS.filter(x => x[0] !== 'shoe size' && x[0] !== 'month of birth');
+const ST_KIND = {w: 'Categorical', d: 'Discrete', c: 'Continuous'};
+const ST_WHY = {w: 'the answers are words or groups', d: 'you count it, so only certain values are possible', c: 'you measure it, so it can be any value in a range'};
+const ST_HOW = {
+  Survey: ['asks 30 students their favourite fruit', 'asks parents what they think of the uniform', 'asks neighbours how many pets they have', 'asks classmates how they get to school', 'sends people questions about how long they sleep', 'asks shoppers which shop they like best', 'asks friends how many films they saw last month', 'asks a team which kit colour they prefer', 'asks teachers how far they travel to work', 'gives everyone in a club a form about its opening times'],
+  Observation: ['counts the cars passing the school gate', 'notes the colour of each car in a car park', 'watches a bird table and records which birds visit', 'writes down the temperature outside each morning', 'counts the people using a crossing at lunchtime', 'times how long people wait in the lunch queue, without speaking to them', 'watches a match and counts the passes', 'records whether it rains each day for a month', 'counts how many shoppers bring their own bag', 'records which door students use to leave school'],
+  Experiment: ['gives plants different amounts of water and measures how tall they grow', 'drops a ball from different heights and measures each bounce', 'tests how fast people react with music on and with music off', 'makes paper planes with different wing lengths and measures how far each flies', 'heats water to different temperatures and times sugar dissolving in it', 'spins a coin 50 times and records the results', 'hangs different masses on a spring and measures its length', 'has two groups learn words in different ways, then tests both', 'rolls a toy car down ramps of different heights and times it', 'keeps bread in warm and cold places and records when mould appears']};
+const ST_HOWWHY = {Survey: 'People are asked questions', Observation: 'Things are watched and recorded, without changing anything', Experiment: 'Something is changed or tried on purpose, and the result recorded'};
+function dg1Q(type) {
+  if (type === 'kind') { const [s, k] = pick(ST_THINGS); return stPick(`What kind of data is this: ${s}?`, ST_KIND[k], Object.values(ST_KIND), {show: [`${ST_KIND[k]}: ${ST_WHY[k]}`]}); }
+  if (type === 'which') { const want = pick(['w', 'd', 'c']), good = pick(ST_THINGS.filter(x => x[1] === want)), all = shuf([good, ...shuf(ST_THINGS.filter(x => x[1] !== want)).slice(0, 3)]);
+    return stPick(`Which of these is ${ST_KIND[want].toLowerCase()} data?`, good[0], all.map(x => x[0]), {kq: true, show: all.map(x => `${x[0]}: ${ST_KIND[x[1]].toLowerCase()}`)}); }
+  const h = pick(Object.keys(ST_HOW)), what = pick(ST_HOW[h]); return stPick(`${nm()} ${what}. How is this data collected?`, h, Object.keys(ST_HOW), {show: [ST_HOWWHY[h]]});
+}
+
+// DG2 Tally and frequency tables.
+function dg2Q(type) {
+  const C = pick(ST_CATS), n = ri(4, 5), names = C.names.slice(0, n), intro = `The tally chart shows ${C.of}.`;
+  if (type === 'list') { const vals = [0, 1, 2, 3], counts = vals.map(() => ri(2, 6)), data = shuf(vals.flatMap((v, i) => Array(counts[i]).fill(v))), k = ri(0, 3);
+    return q(`The number of pets in ${data.length} homes: ${data.join(', ')}. How many homes have ${k} pet${k === 1 ? '' : 's'}?`, counts[k], {show: [`Cross off each ${k} as you count it: ${counts[k]}`]}); }
+  if (type === 'blank') { const vals = stVals(n, 1, 15), total = stSum(vals), i = ri(0, n - 1);
+    return q(`The table shows ${C.of}. There are ${total} ${C.unit} altogether. What is the missing frequency?`, vals[i], {kq: true, tbl: [[C.head, 'Frequency'], ...names.map((x, j) => [x, j === i ? '?' : vals[j]])], show: [`The others add to ${total - vals[i]}`, `${total} − ${total - vals[i]} = ${vals[i]}`], qw: `The frequencies of ${names.join(', ')} are ${vals.map((v, j) => j === i ? '?' : v).join(', ')}, with a total of ${total}. What is the missing frequency?`}); }
+  const vals = stVals(n, 1, 18), rows = names.map((x, i) => [x, vals[i]]);
+  return stAsk(C, names, vals, {type: 'tally', head: C.head, rows}, intro, type, i => `${Math.floor(vals[i] / 5) ? `${Math.floor(vals[i] / 5)} group${vals[i] >= 10 ? 's' : ''} of five` : ''}${vals[i] >= 5 && vals[i] % 5 ? ' and ' : ''}${vals[i] % 5 ? `${vals[i] % 5} more` : ''}: ${vals[i]}`);
+}
+const dg2Draw = () => { const C = pick(ST_CATS), names = C.names.slice(0, 4), counts = names.map(() => ri(2, 8)), data = shuf(names.flatMap((v, i) => Array(counts[i]).fill(v)));
+  return q(`Make a tally chart with frequencies, in your book, for these ${data.length} answers:\n${data.join(', ')}`, stList(names, counts), {self: true}); };
+
+// DG3 Two-way tables.
+const ST_TWO = [{of: 'how students in two year groups travel to school', rows: ['Year 7', 'Year 8'], cols: ['Walk', 'Bus', 'Car'], unit: 'students'},
+  {of: 'the lunch chosen by two classes', rows: ['Class A', 'Class B'], cols: ['Pasta', 'Rice', 'Salad'], unit: 'students'},
+  {of: 'the drinks sold on two days', rows: ['Saturday', 'Sunday'], cols: ['Tea', 'Coffee', 'Juice'], unit: 'drinks'},
+  {of: 'the tickets sold for two films', rows: ['Film A', 'Film B'], cols: ['Adult', 'Child', 'Student'], unit: 'tickets'},
+  {of: 'the pets owned by members of two clubs', rows: ['Chess club', 'Art club'], cols: ['Cat', 'Dog', 'No pet'], unit: 'members'}];
+function stTwo() {
+  const C = pick(ST_TWO), v = C.rows.map(() => C.cols.map(() => ri(3, 20))), R = v.map(stSum), K = C.cols.map((_, j) => v[0][j] + v[1][j]);
+  const grid = [...v.map((r, i) => [...r, R[i]]), [...K, stSum(R)]];
+  const tbl = blank => Object.assign([['', ...C.cols, 'Total'], ...[...C.rows, 'Total'].map((name, i) => [name, ...grid[i].map((x, j) => blank(i, j) ? '?' : x)])], {cls: 'tw2'});
+  const words = blank => tbl(blank).slice(1).map(r => `${r[0]}: ${r.slice(1).map((x, j) => `${[...C.cols, 'total'][j]} ${x}`).join(', ')}`).join('; ');
+  return {C, v, R, K, grid, tbl, words};
+}
+function dg3Q(type) {
+  const T = stTwo(), {C, grid} = T, intro = `The two-way table shows ${C.of}.`;
+  const mk = (t, a, blank, o) => q(`${intro} ${t}`, a, {kq: true, tbl: T.tbl(blank), qw: `${intro} ${T.words(blank)}. ${t}`, ...o});
+  if (type === 'read') { const i = ri(0, 1), j = ri(0, 2), name = `${C.rows[i]}, ${C.cols[j]}`; return mk(`What number is for ${name}?`, grid[i][j], () => false, {show: [`Go along the ${C.rows[i]} row to the ${C.cols[j]} column: ${grid[i][j]}`]}); }
+  if (type === 'cell') { const i = ri(0, 1), j = ri(0, 2), byRow = Math.random() < .5, hide = (a, b) => a === i && b === j || (byRow ? a === 2 && b === j : a === i && b === 3);      // only one way to find it
+    const parts = byRow ? [grid[i][3], grid[i].slice(0, 3).filter((_, b) => b !== j)] : [grid[2][j], [grid[1 - i][j]]];
+    return mk(`What number goes in the ${C.rows[i]}, ${C.cols[j]} box?`, grid[i][j], hide, {show: [`Use the ${byRow ? 'row' : 'column'} total: ${parts[0]} − ${parts[1].join(' − ')} = ${grid[i][j]}`]}); }
+  if (type === 'total') { const i = ri(0, 2); return mk(i === 2 ? `How many ${C.unit} are there altogether?` : `What is the total for ${C.rows[i]}?`, grid[i][3], (a, b) => b === 3 && (a === i || i === 2), {show: [i === 2 ? `Add the column totals: ${grid[2].slice(0, 3).join(' + ')} = ${grid[2][3]}` : `Add along the row: ${grid[i].slice(0, 3).join(' + ')} = ${grid[i][3]}`]}); }
+  // two steps: the other row's total first
+  const i = ri(0, 1), j = ri(0, 2), o = 1 - i, rest = grid[o].slice(0, 3).filter((_, b) => b !== j);
+  return mk(`There are ${grid[2][3]} ${C.unit} altogether. What number goes in the ${C.rows[o]}, ${C.cols[j]} box?`, grid[o][j], (a, b) => a === o && (b === 3 || b === j) || a === 2 && b === j, {show: [`${C.rows[o]} total: ${grid[2][3]} − ${grid[i][3]} = ${grid[o][3]}`, `${grid[o][3]} − ${rest.join(' − ')} = ${grid[o][j]}`]});
+}
+const dg3Draw = () => { const T = stTwo(), hide = pick([(a, b) => a === 0 && (b === 1 || b === 3) || a === 2 && (b === 0 || b === 3) || a === 1 && b === 2, (a, b) => a === 1 && (b === 0 || b === 3) || a === 2 && (b === 2 || b === 3) || a === 0 && b === 1]);
+  const miss = []; T.grid.forEach((r, i) => r.forEach((x, j) => { if (hide(i, j)) miss.push(`${[...T.C.rows, 'Total'][i]} ${[...T.C.cols, 'Total'][j]} ${x}`); }));
+  return q(`Copy and complete this two-way table of ${T.C.of}.`, miss.join(', '), {self: true, kq: true, tbl: T.tbl(hide), qw: `Copy and complete the two-way table. ${T.words(hide)}`}); };
+
+// DG4 Pictograms.
+function dg4Q(type) {
+  const C = pick(ST_CATS), names = C.names.slice(0, ri(3, 4));
+  const whole = type === 'whole', key = whole ? pick([2, 5, 10]) : pick([2, 4, 8, 10, 20]), part = whole ? 1 : key % 4 === 0 ? 4 : 2, unitStep = key / part;
+  const vals = stVals(names.length, unitStep, 5 * part), chart = {type: 'pict', key, unit: C.unit, rows: names.map((x, i) => [x, vals[i]])}, intro = `The pictogram shows ${C.of}.`;
+  if (type === 'key') { const i = ri(0, names.length - 1), pics = vals[i] / key; if (pics % 1) return dg4Q(type);
+    return chQ(`${intro} ${vals[i]} ${C.unit} ${C.ask(names[i])}. How many does one whole picture stand for?`, key, {...chart, hide: true}, {kq: true, show: [`${pics} picture${pics === 1 ? '' : 's'} stand for ${vals[i]}`, `${vals[i]} ÷ ${pics} = ${key}`], qw: `In a pictogram, ${pics} pictures stand for ${vals[i]} ${C.unit}. How many does one picture stand for?`}); }
+  const read = i => { const w = Math.floor(vals[i] / key), r = vals[i] - w * key; return r ? `${w} whole (${w * key}) and ${r * 4 / key === 2 ? 'half' : r * 4 / key === 1 ? 'a quarter' : 'three quarters'} (${r}): ${vals[i]}` : `${w} × ${key} = ${vals[i]}`; };
+  const Q = stAsk(C, names, vals, chart, intro, whole ? pick(['one', 'one', 'most', 'total']) : type, read);
+  if (type === 'one' || whole) { const i = names.findIndex((x, t) => Q.q.includes(C.ask(x)) && Q.a === vals[t]); if (i >= 0) Q.notes = stNotes(Q.a, [[Math.ceil(vals[i] / key), 'That counts the pictures. Each picture stands for more than 1: read the key.']]); }
+  return Q;
+}
+const dg4Draw = () => { const C = pick(ST_CATS), names = C.names.slice(0, 3), key = pick([2, 4, 10]), vals = stVals(3, key / 2, 10);
+  return q(`Draw a pictogram in your book. Use one circle for ${key} ${C.unit}.`, names.map((x, i) => `${x} ${nstr(vals[i] / key)} circle${vals[i] === key ? '' : 's'}`).join(', '), {self: true, kq: true, tbl: [[C.head, 'Number'], ...names.map((x, j) => [x, vals[j]])], qw: `Draw a pictogram, one circle for ${key} ${C.unit}: ${stList(names, vals)}.`}); };
+
+// DG5 Bar charts, vertical line charts and dot plots.
+const stTop = (vals, step) => Math.ceil((Math.max(...vals) + step / 4) / step) * step;
+function dg5Q(type) {
+  const C = pick(ST_CATS), names = C.names.slice(0, ri(4, 5));
+  if (type === 'dot') { const cats = [0, 1, 2, 3, 4, 5], vals = cats.map(() => ri(0, 7)); if (stSum(vals) < 10 || vals.filter(v => v === Math.max(...vals)).length > 1) return dg5Q(type);
+    const intro = 'The dot plot shows the number of goals a team scored in each match.', chart = {type: 'dot', cats, vals, xl: 'Goals in a match'}, k = pick(['one', 'total', 'mode', 'over']), g = ri(1, 3);
+    const words = `${intro} (${cats.map(c => `${vals[c]} match${vals[c] === 1 ? '' : 'es'} with ${c}`).join(', ')})`, mk = (t, a, show) => chQ(`${intro} ${t}`, a, chart, {qw: `${words} ${t}`, show});
+    if (k === 'one') return mk(`In how many matches did they score ${g} goal${g === 1 ? '' : 's'}?`, vals[g], [`Count the dots above ${g}: ${vals[g]}`]);
+    if (k === 'total') return mk('How many matches did they play?', stSum(vals), [`Count all the dots: ${vals.join(' + ')} = ${stSum(vals)}`]);
+    if (k === 'mode') return mk('What number of goals did they score most often?', vals.indexOf(Math.max(...vals)), [`The tallest stack is above ${vals.indexOf(Math.max(...vals))}`]);
+    return mk(`In how many matches did they score more than ${g} goals?`.replace('more than 1 goals', 'more than 1 goal'), stSum(vals.slice(g + 1)), [`Add the stacks to the right of ${g}: ${vals.slice(g + 1).join(' + ')} = ${stSum(vals.slice(g + 1))}`]); }
+  const stick = type === 'stick', step = pick([2, 5, 10, 20, 50]), half = Math.random() < .5 && step % 2 === 0, unit = half ? step / 2 : step;
+  const vals = stVals(names.length, unit, half ? 12 : 6), chart = {type: stick || Math.random() < .12 ? 'stick' : 'bar', cats: names, vals, step, ymax: stTop(vals, step)};
+  const intro = `The ${chart.type === 'bar' ? 'bar chart' : 'line chart'} shows ${C.of}.`;
+  return stAsk(C, names, vals, chart, intro, stick ? pick(['one', 'diff', 'total']) : type, i => vals[i] % step ? `The bar stops halfway between ${vals[i] - step / 2} and ${vals[i] + step / 2}: ${vals[i]}` : `The top is level with ${vals[i]} on the scale`,
+    {one: i => ({notes: stNotes(vals[i], [[vals[i] / step, 'That counts the grid lines. Read the numbers on the scale.'], [vals[i] % step ? vals[i] - step / 2 + 1 : NaN, 'Halfway up one step is half of the step, not 1. Check what one step is worth.']])})});
+}
+const stScaleQ = () => { const max = pick([14, 18, 23, 36, 45, 48, 64, 85, 90, 130, 170, 260, 420]), steps = [1, 2, 5, 10, 20, 50, 100], best = steps.find(s => 10 * s >= max), i = steps.indexOf(best), opts = [steps[i - 1], best, steps[i + 1]].filter(Boolean);
+  return stPick(`Your axis is 10 squares tall. The biggest value to show is ${max}. Which scale is best?`, `1 square = ${best}`, opts.map(s => `1 square = ${s}`), {show: [`10 squares of ${best} reach ${10 * best}, so ${max} fits and fills most of the axis`]}); };
+
+// DG6 Dual and stacked (composite) bar charts.
+const ST_DUAL = [{of: 'the favourite sports of students in two year groups', cats: ['Football', 'Tennis', 'Netball', 'Hockey'], sets: ['Year 7', 'Year 8'], unit: 'students'},
+  {of: 'the drinks sold on two days', cats: ['Tea', 'Coffee', 'Juice', 'Water'], sets: ['Saturday', 'Sunday'], unit: 'drinks'},
+  {of: 'the tickets sold for two films', cats: ['Mon', 'Tue', 'Wed', 'Thu'], sets: ['Film A', 'Film B'], unit: 'tickets'},
+  {of: 'the books borrowed by two classes', cats: ['Jan', 'Feb', 'Mar', 'Apr'], sets: ['Class A', 'Class B'], unit: 'books'}];
+function dg6Q(type) {
+  const C = pick(ST_DUAL), stack = type.startsWith('s'), step = pick([2, 5, 10]);
+  const v = [stVals(4, step, 6), stVals(4, step, 6)], sums = C.cats.map((_, i) => v[0][i] + v[1][i]);
+  const chart = {type: 'bar', cats: C.cats, series: C.sets.map((name, j) => ({name, vals: v[j]})), stack, step: stack ? step * 2 : step, ymax: stTop(stack ? sums : v.flat(), stack ? step * 2 : step)};
+  const intro = `The ${stack ? 'stacked' : 'dual'} bar chart shows ${C.of}.`, words = `${intro} ${C.sets.map((s, j) => `${s}: ${stList(C.cats, v[j])}.`).join(' ')}`;
+  const mk = (t, a, show, o = {}) => chQ(`${intro} ${t}`, a, chart, {aria: words, qw: `${words} ${t}`, show, ...o});
+  const i = ri(0, 3), j = ri(0, 1), x = v[j][i];
+  if (type === 'one') return mk(`How many ${C.unit} does the chart show for ${C.sets[j]} in ${C.cats[i]}?`, x, [`Find ${C.cats[i]}, then the ${C.sets[j]} bar: ${x}`], {notes: stNotes(x, [[v[1 - j][i], 'That is the other set. Check the key.']])});
+  if (type === 'diff') { if (v[0][i] === v[1][i]) return dg6Q(type); const hi = v[0][i] > v[1][i] ? 0 : 1; return mk(`In ${C.cats[i]}, how many more ${C.unit} are there for ${C.sets[hi]} than for ${C.sets[1 - hi]}?`, v[hi][i] - v[1 - hi][i], [`${v[hi][i]} − ${v[1 - hi][i]} = ${v[hi][i] - v[1 - hi][i]}`]); }
+  if (type === 'row') return mk(`How many ${C.unit} are shown for ${C.sets[j]} altogether?`, stSum(v[j]), [`${v[j].join(' + ')} = ${stSum(v[j])}`]);
+  if (type === 'spart') { const top = sums[i]; return mk(`How many ${C.unit} does the ${C.sets[1]} part of the ${C.cats[i]} bar show?`, v[1][i], [`The part runs from ${v[0][i]} up to ${top}`, `${top} − ${v[0][i]} = ${v[1][i]}`], {notes: stNotes(v[1][i], [[top, `That is the top of the whole bar. Take away the ${C.sets[0]} part.`]])}); }
+  return mk(`How many ${C.unit} are there in ${C.cats[i]} altogether?`, sums[i], [stack ? `Read the top of the whole bar: ${sums[i]}` : `${v[0][i]} + ${v[1][i]} = ${sums[i]}`]);
+}
+
+// DG7 Reading pie charts.
+const ST_PIE_N = [24, 36, 40, 60, 72, 90, 120, 180, 360];
+// Sector angles that give whole numbers: each a multiple of one person's angle, and of 5°, none under 30°.
+function stAngles(total, k) {
+  const u = 360 / total, m = Math.max(u, 1), step = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 45, 60].map(x => x * u).find(a => a % 5 === 0 && a >= 10) || m;
+  for (let t = 0; t < 500; t++) { const a = []; let left = 360; for (let i = 0; i < k - 1; i++) { const x = ri(Math.ceil(30 / step), Math.floor(170 / step)) * step; a.push(x); left -= x; } if (left >= 30 && left <= 180 && left % step === 0) { a.push(left); if (new Set(a).size === a.length) return a; } }
+  return [120, 90, 150].slice(0, 3);
+}
+const stFrac = (a, b) => { const g = gcd(a, b); return `${a / g}/${b / g}`; };
+function dg7Q(type) {
+  const C = pick(ST_CATS), total = pick(ST_PIE_N), k = ri(3, 4), ang = stAngles(total, k), names = C.names.slice(0, ang.length), counts = ang.map(a => a * total / 360);
+  if (type === 'pct') { const P = pick([[50, 30, 20], [40, 35, 25], [45, 30, 25], [60, 25, 15], [35, 25, 25, 15], [40, 30, 20, 10]]), pcts = shuf(P), nms = C.names.slice(0, pcts.length), N = pick([20, 40, 60, 80, 120, 200, 300]), i = ri(0, pcts.length - 1), a = pcts[i] * N / 100; if (!Number.isInteger(a)) return dg7Q(type);
+    const intro = `The pie chart shows ${C.of}. There are ${N} ${C.unit}.`, t = `How many ${C.ask(nms[i])}?`;
+    return chQ(`${intro} ${t}`, a, {type: 'pie', show: 'angles', sectors: nms.map((x, j) => [x, pcts[j] * 3.6, `${pcts[j]}%`])}, {qw: `${intro} ${stList(nms, pcts.map(p => p + '%'))}. ${t}`, show: [`${pcts[i]}% of ${N} = ${a}`], notes: stNotes(a, [[pcts[i], 'That is the percentage. Find that percentage of the total.']])}); }
+  if (ang.some(a => !Number.isInteger(a * total / 360))) return dg7Q(type);
+  const sectors = names.map((x, j) => [x, ang[j]]), chart = {type: 'pie', show: 'angles', sectors}, list = names.map((x, j) => `${x} ${ang[j]}°`).join(', ');
+  const i = ri(0, names.length - 1), mk = (t, a, o) => chQ(t, a, chart, {aria: `A pie chart: ${list}.`, qw: `A pie chart shows ${C.of} (${list}). ${t.replace(`The pie chart shows ${C.of}. `, '')}`, ...o});
+  if (type === 'frac') return mk(`The pie chart shows ${C.of}. What fraction ${C.ask(names[i])}? Simplest form.`, stFrac(ang[i], 360), {form: 'simplest', show: [`{${ang[i]}/360} = {${stFrac(ang[i], 360)}}`]});
+  if (type === 'most') { const big = ang.indexOf(Math.max(...ang)); return mk(`The pie chart shows ${C.of}. ${stTopQ(C, 'most')}`, names[big], {kind: 'choice', kq: true, opts: names, show: [`${names[big]} has the biggest angle, so the biggest share`]}); }
+  if (type === 'total') return mk(`The pie chart shows ${C.of}. ${counts[i]} ${C.unit} ${C.ask(names[i])}. How many ${C.unit} are there altogether?`, total, {kq: true, show: [`${ang[i]}° stands for ${counts[i]}`, Number.isInteger(360 / ang[i]) ? `360° is ${360 / ang[i]} times as much: ${counts[i]} × ${360 / ang[i]} = ${total}` : `{${ang[i]}/360} = {${stFrac(ang[i], 360)}} of the total is ${counts[i]}, so the total is ${total}`]});
+  return mk(`The pie chart shows ${C.of}. There are ${total} ${C.unit}. How many ${C.ask(names[i])}?`, counts[i], {show: [`{${ang[i]}/360} of ${total}`, `= {${stFrac(ang[i], 360)}} × ${total} = ${counts[i]}`], notes: stNotes(counts[i], [[ang[i], 'That is the angle, in degrees. Find that fraction of the total.']])});
+}
+const dg7Chain = () => [[90, '1/4'], [180, '1/2'], [60, '1/6'], [36, '1/10']].map(([a, f]) => q(`A sector has an angle of ${a}°. What fraction of the pie is it? Simplest form.`, f, {form: 'simplest'}));
+
+// DG8 Line graphs (time series).
+const ST_LINE = [{of: 'the temperature one day', cats: ['8', '9', '10', '11', '12', '1', '2'], xl: 'Time', yl: 'Temperature (°C)', step: 5, lo: 1, hi: 6, what: 'temperature', u: '°C', at: c => `at ${c} o'clock`, lab: c => `${c} o'clock`, shape: 'peak'},
+  {of: 'the number of ice creams a shop sold', cats: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], xl: 'Month', yl: 'Ice creams', step: 20, lo: 1, hi: 8, what: 'number sold', u: '', at: c => `in ${c}`, lab: c => c},
+  {of: 'the height of a plant', cats: ['1', '2', '3', '4', '5', '6'], xl: 'Week', yl: 'Height (cm)', step: 2, lo: 1, hi: 10, what: 'height', u: 'cm', at: c => `in week ${c}`, lab: c => `week ${c}`, shape: 'up'},
+  {of: 'the visitors to a museum', cats: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], xl: 'Day', yl: 'Visitors', step: 50, lo: 1, hi: 8, what: 'number of visitors', u: '', at: c => `on ${c}`, lab: c => c},
+  {of: 'the water left in a tank', cats: ['0', '1', '2', '3', '4', '5', '6'], xl: 'Hours', yl: 'Water (litres)', step: 10, lo: 1, hi: 9, what: 'amount of water', u: 'litres', at: c => `after ${c} hour${c === '1' ? '' : 's'}`, lab: c => `hour ${c}`, shape: 'down'}];
+function stSeries(C, shape) {
+  for (;;) { let v = C.cats.map(() => ri(C.lo, C.hi));
+    if (shape === 'up') v.sort((a, b) => a - b); if (shape === 'down') v.sort((a, b) => b - a);
+    if (new Set(v).size < 4) continue; if (v.filter(x => x === Math.max(...v)).length > 1) continue; return v.map(x => x * C.step); }
+}
+function dg8Q(type) {
+  const C = pick(ST_LINE), shape = type === 'trend' ? pick(['up', 'down', 'repeat']) : C.shape === 'peak' ? '' : C.shape, step = C.step;
+  if (type === 'trend') { const up = shape !== 'down', base = ri(1, 3), v = shape === 'repeat' ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => (base + [0, 3, 5, 2][i % 4] + (Math.random() < .2 ? 1 : 0)) * 10) : [0, 1, 2, 3, 4, 5, 6, 7].map(i => ((up ? i : 7 - i) + base + (i % 2 ? ri(0, 1) : 0)) * 10);
+    const thing = pick(['sales of a shop', 'visitors to a pool', 'the number of bikes hired']), cats = shape === 'repeat' ? ['Sp', 'Su', 'Au', 'Wi', 'Sp', 'Su', 'Au', 'Wi'] : ['1', '2', '3', '4', '5', '6', '7', '8'], xl = shape === 'repeat' ? 'Season, over two years' : 'Month';
+    const ans = shape === 'up' ? 'Rising' : shape === 'down' ? 'Falling' : 'A repeating pattern';
+    return chQ(`The line graph shows ${thing} over time. What is the trend?`, ans, {type: 'line', cats, vals: v, step: 20, ymax: stTop(v, 20), xl}, {kind: 'choice', opts: ['Rising', 'Falling', 'A repeating pattern'], qw: `A line graph shows ${thing}: ${v.join(', ')}. What is the trend?`, show: [shape === 'repeat' ? 'The same ups and downs come round again' : `Overall the line goes ${up ? 'up' : 'down'} from left to right`]}); }
+  const v = stSeries(C, shape), chart = {type: 'line', cats: C.cats, vals: v, step, ymax: stTop(v, step), xl: C.xl, yl: C.yl}, intro = `The line graph shows ${C.of}.`, words = `${intro} ${C.cats.map((c, i) => `${C.at(c)}: ${v[i]}`).join(', ')}.`;
+  const mk = (t, a, show, o = {}) => chQ(`${intro} ${t}`, a, chart, {aria: words, qw: `${words} ${t}`, show, ...o}), unit = C.u ? ` in ${C.u}` : '';
+  const i = ri(0, C.cats.length - 1);
+  if (type === 'one') return mk(`What was the ${C.what}${unit} ${C.at(C.cats[i])}?`, v[i], [`Go up from ${C.cats[i]} to the line, then across: ${v[i]}`]);
+  if (type === 'change') { const a = ri(0, C.cats.length - 3), b = ri(a + 1, C.cats.length - 1), d = v[b] - v[a]; if (!d) return dg8Q(type); return mk(`From ${C.lab(C.cats[a])} to ${C.lab(C.cats[b])}, how much did the ${C.what} ${d > 0 ? 'go up' : 'go down'}?`, Math.abs(d), [`${Math.max(v[a], v[b])} − ${Math.min(v[a], v[b])} = ${Math.abs(d)}`]); }
+  if (type === 'when') { const m = Math.max(...v), at = v.indexOf(m), opts = C.cats.map(C.at); return mk(`When was the ${C.what} highest?`, C.at(C.cats[at]), [`The highest point is ${m}, ${C.at(C.cats[at])}`], {kind: 'choice', kq: true, opts: shuf([at, ...shuf(C.cats.map((_, t) => t).filter(t => t !== at)).slice(0, 3)]).map(t => opts[t])}); }
+  if (type === 'rise') { const d = v.slice(1).map((x, t) => x - v[t]), m = Math.max(...d); if (m <= 0 || d.filter(x => x === m).length > 1) return dg8Q(type); const at = d.indexOf(m), lab = t => `${C.cats[t]} to ${C.cats[t + 1]}`;
+    return mk('Between which two points was the biggest rise?', lab(at), [`The line climbs most steeply from ${lab(at)}: up ${m}`], {kind: 'choice', kq: true, opts: shuf([at, ...shuf(d.map((_, t) => t).filter(t => t !== at)).slice(0, 3)]).map(lab)}); }
+  const t = ri(0, C.cats.length - 2), mid = (v[t] + v[t + 1]) / 2; if (v[t] === v[t + 1] || C.cats[0] !== '8' && C.xl !== 'Hours') return dg8Q('one');
+  return mk(`Estimate the ${C.what}${unit} halfway between ${C.cats[t]} and ${C.cats[t + 1]}${C.xl === 'Hours' ? ' hours' : " o'clock"}.`, mid, [`Read the line halfway across: about ${nstr(mid)}`, 'It is an estimate: we do not know what happened in between'], {near: step / 5});
+}
+
+// DG9 Stem-and-leaf diagrams.
+const ST_STEM = [['the ages of the people in a club', 'years', 8, 49], ['the marks in a class test', 'marks', 20, 59], ['the times to finish a puzzle', 'seconds', 15, 54], ['the heights of some seedlings', 'mm', 10, 49], ['the masses of some parcels', 'kg', 5, 38]];
+function stData(lo, hi, n) { for (;;) { const v = Array.from({length: n}, () => ri(lo, hi)), st = v.map(x => Math.floor(x / 10)), s = [...new Set(st)]; if (s.length >= 3 && Math.max(...s.map(t => st.filter(x => x === t).length)) <= 7) return v.sort((a, b) => a - b); } }
+function dg9Q(type) {
+  const [of, unit, lo, hi] = pick(ST_STEM);
+  if (type === 'back') { const L = stData(lo, hi, ri(9, 12)), R = stData(lo, hi, ri(9, 12)), names = ['Group A', 'Group B'], side = ri(0, 1), V = side ? R : L, k = pick(['max', 'range', 'count']);
+    const a = k === 'max' ? V[V.length - 1] : k === 'count' ? V.length : V[V.length - 1] - V[0], t = k === 'max' ? `What is the largest value for ${names[side]}?` : k === 'count' ? `How many values are there for ${names[side]}?` : `What is the range for ${names[side]}?`;
+    const intro = `The back-to-back stem-and-leaf diagram shows ${of}, in ${unit}, for two groups.`;
+    return chQ(`${intro} ${t}`, a, {type: 'stem', left: L, right: R, names, unit}, {qw: `${intro} Group A: ${L.join(', ')}. Group B: ${R.join(', ')}. ${t}`, show: [side ? 'Group B is on the right: read its leaves outwards from the stem' : 'Group A is on the left: its leaves read outwards, from right to left', k === 'range' ? `${V[V.length - 1]} − ${V[0]} = ${a}` : k === 'max' ? `${a}` : `Count the leaves: ${a}`]}); }
+  const n = type === 'median' ? pick([11, 13, 15]) : ri(11, 17), v = stData(lo, hi, n), intro = `The stem-and-leaf diagram shows ${of}, in ${unit}.`, chart = {type: 'stem', right: v, unit};
+  const mk = (t, a, show, o = {}) => chQ(`${intro} ${t}`, a, chart, {aria: `${intro} ${v.join(', ')}.`, qw: `${intro} Values: ${v.join(', ')}. ${t}`, show, ...o});
+  if (type === 'count') return mk('How many values are there?', v.length, [`Count the leaves: ${v.length}`]);
+  if (type === 'ends') { const big = Math.random() < .5, a = big ? v[n - 1] : v[0]; return mk(`What is the ${big ? 'largest' : 'smallest'} value?`, a, [`The ${big ? 'last' : 'first'} leaf, joined to its stem: ${a}`], {notes: stNotes(a, [[a % 10, 'That is only the leaf. Put the stem in front of it.']])}); }
+  if (type === 'range') return mk('What is the range?', v[n - 1] - v[0], [`Largest ${v[n - 1]}, smallest ${v[0]}`, `${v[n - 1]} − ${v[0]} = ${v[n - 1] - v[0]}`]);
+  if (type === 'over') { const c = ri(v[2], v[n - 3]), a = v.filter(x => x > c).length; return mk(`How many values are more than ${c}?`, a, [`Count the leaves after ${c}: ${a}`]); }
+  if (type === 'median') return mk('What is the median?', v[(n - 1) / 2], [`${n} values, so the median is number ${(n + 1) / 2}`, `Count along the leaves in order: ${v[(n - 1) / 2]}`], {notes: stNotes(v[(n - 1) / 2], [[v[(n - 1) / 2] % 10, 'That is only the leaf. Put the stem in front of it.']])});
+  const st = Math.floor(v[ri(0, n - 1)] / 10), a = v.filter(x => Math.floor(x / 10) === st).length; return mk(st ? `How many values are from ${st * 10} to ${st * 10 + 9}?` : 'How many values are under 10?', a, [`Count the leaves beside stem ${st}: ${a}`]);
+}
+const dg9Draw = () => { const [of, unit, lo, hi] = pick(ST_STEM), v = stData(lo, hi, 12), stems = [...new Set(v.map(x => Math.floor(x / 10)))];
+  return q(`Draw an ordered stem-and-leaf diagram in your book, with a key, for ${of} (${unit}):\n${shuf(v).join(', ')}`, stems.map(s => `${s} | ${v.filter(x => Math.floor(x / 10) === s).map(x => x % 10).join(' ')}`).join('\n'), {self: true}); };
+
+/* Plotting on a grid with names along the bottom (bar charts and line graphs). g.cats sit at g.at squares; g.bars draws a bar
+   under each point; g.join rules the points together. */
+function ctDraw(g, aria) {
+  const {W, H, X, ny, sy} = grBox(g), S = GR_SQ, shown = (g.pts || []).filter(o => !o.ring);
+  const shapes = g.bars ? shown.filter(o => o.p[1] > 0).map(o => ({p: [[o.p[0] - .5, 0], [o.p[0] + .5, 0], [o.p[0] + .5, o.p[1]], [o.p[0] - .5, o.p[1]]]})) : [];
+  const lines = g.join && shown.length > 1 ? [{join: true, pts: shown.map(o => o.p).sort((a, b) => a[0] - b[0])}] : [];
+  let t = ''; for (let j = 0; j <= ny; j++) t += `<text x="-8" y="${j * S}" class="grn" text-anchor="end" dominant-baseline="central">${grNum(g.y[1] - j * sy)}</text>`;
+  const long = g.cats.some(c => c.length > (g.bars ? 7 : 4));
+  g.cats.forEach((c, i) => { const x = X(g.at[i]); t += long ? `<text transform="translate(${x + 4} ${H + 12}) rotate(-35)" text-anchor="end">${esc(c)}</text>` : `<text x="${x}" y="${H + 14}" text-anchor="middle" dominant-baseline="central">${esc(c)}</text>`; });
+  t += `<text x="-36" y="-16" class="grax" text-anchor="start">${g.yl}</text>`;
+  if (g.xl) t += `<text x="${W}" y="${H + (long ? 74 : 36)}" class="grax" text-anchor="end">${g.xl}</text>`;
+  return grDraw({...g, nonum: true, shapes, lines}, aria).replace(/<text[^>]*class="grv">[xy]<\/text>/g, '')
+    .replace(/viewBox="[^"]*" width="[^"]*"/, `viewBox="-44 -32 ${W + 62} ${H + (long ? 98 : 62) + (g.xl ? 14 : 0)}" width="${W + 62}"`)
+    .replace('</svg>', `${t}</svg>`).replace('class="grfig', 'class="grfig grct');
+}
+// DG12, DG13: tap the tops of the bars, or the points of the line graph.
+function stPlot(bars) {
+  const C = bars ? pick(ST_CATS) : pick(ST_LINE), n = bars ? 4 : 5, names = (bars ? C.names : C.cats).slice(0, n), step = bars ? pick([2, 5, 10]) : C.step;
+  const vals = bars ? stVals(n, step, 7) : stSeries({...C, cats: names, hi: Math.min(C.hi, 9)}, C.shape === 'peak' ? '' : C.shape);
+  const at = names.map((_, i) => bars ? 2 * i + 1 : i + 1), top = Math.max(8, Math.ceil(Math.max(...vals) / step) + 1) * step;
+  const fig = {grid: true, cat: true, cats: names, at, bars, join: !bars, xl: bars ? '' : C.xl, x: [0, bars ? 2 * n : n + 1], y: [0, top], sx: 1, sy: step, yl: bars ? `Number of ${C.unit}` : C.yl};
+  const list = stList(names, vals), t = bars ? `Draw the bar chart: tap at the top of each bar, above its name. ${list}.` : `Plot the line graph of ${C.of}: tap each point. ${names.map((c, i) => `${C.lab(c)}: ${vals[i]}`).join(', ')}.`;
+  return q(t, at.map((x, i) => `${x},${vals[i]}`).join(';'), {kind: 'plot', fig, ctl: bars ? 'Tap at the top of each bar. Tap it again to take it off.' : 'Tap each point. Tap it again to take it off. They are joined as you go.', aTxt: list, show: [`One square up is ${step}. Read the scale before you tap.`], qw: t});
+}
+const dg12Graph = () => { const C = pick(ST_CATS), names = C.names.slice(0, 5), step = pick([2, 5, 10]), vals = stVals(5, step / (step === 5 ? 1 : 2), step === 5 ? 8 : 16);
+  return gxBook(`Draw a bar chart in your book. Choose your own scale.\n${stList(names, vals)}`, '', null, ['baxes', 'bscale', 'bwid', 'bht'], {kq: true, achart: {type: 'bar', cats: names, vals, step: stStep(vals), ymax: stTop(vals, stStep(vals)), yl: `Number of ${C.unit}`, aria: 'The model bar chart'}, qw: `Draw a bar chart: ${stList(names, vals)}.`}); };
+const stStep = vals => [1, 2, 5, 10, 20, 50].find(s => Math.max(...vals) / s <= 8);
+const dg13Graph = () => { const C = pick(ST_LINE), v = stSeries(C, C.shape === 'peak' ? '' : C.shape), list = C.cats.map((c, i) => `${c}: ${v[i]}`).join(', ');
+  return gxBook(`Draw a line graph in your book of ${C.of}. ${C.xl} goes across.\n${list}\n(${C.yl} goes up.)`, '', null, ['baxes', 'bscale', 'lpts', 'ljoin'], {kq: true, achart: {type: 'line', cats: C.cats, vals: v, step: C.step, ymax: stTop(v, C.step), xl: C.xl, yl: C.yl, aria: 'The model line graph'}, qw: `Draw a line graph of ${C.of}: ${list}.`}); };
+
+// DC1 Pie chart angles.
+function dc1Q(type) {
+  const C = pick(ST_CATS);
+  if (type === 'one') { const n = pick([18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120, 180]); return q(`A pie chart is to show ${n} ${C.unit}. How many degrees is each one?`, 360 / n, {suf: '°', show: [`360° ÷ ${n} = ${360 / n}°`], notes: stNotes(360 / n, [[n / 360, 'Share the 360° between the people: 360 ÷ the number.']])}); }
+  if (type === 'pct') { const p = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 60, 65, 70]); return q(`${p}% of some ${C.unit} ${C.ask(pick(C.names))}. What angle is that sector on a pie chart?`, p * 18 / 5, {suf: '°', show: [`${p}% of 360° = ${p} × 3.6 = ${p * 18 / 5}°`], notes: stNotes(p * 18 / 5, [[p, 'The percentage is out of 100, but a pie chart is out of 360°.']])}); }
+  if (type === 'missing') { const ang = stAngles(pick([36, 72, 360]), ri(3, 4)), i = ri(0, ang.length - 1), others = ang.filter((_, t) => t !== i); return q(`A pie chart has ${ang.length} sectors. ${others.length === 2 ? 'Two' : 'Three'} of them are ${others.map(a => a + '°').join(', ')}. What is the last angle?`, ang[i], {suf: '°', show: [`The angles make 360°`, `360° − ${others.join('° − ')}° = ${ang[i]}°`], notes: stNotes(ang[i], [[180 - stSum(others), 'A full turn is 360°, not 180°.']])}); }
+  const total = pick([20, 24, 30, 36, 40, 45, 60, 72, 90, 120]), u = 360 / total, k = ri(3, 4);
+  let v; for (;;) { v = Array.from({length: k - 1}, () => ri(1, total - 2)); const last = total - stSum(v); if (last >= 1) { v.push(last); if (new Set(v).size === k) break; } }
+  const names = C.names.slice(0, k), i = ri(0, k - 1), show = [`Total: ${v.join(' + ')} = ${total}`, `Each one is 360° ÷ ${total} = ${u}°`, `${names[i]}: ${v[i]} × ${u}° = ${v[i] * u}°`];
+  return q(`The table shows ${C.of}. What angle is the ${names[i]} sector on a pie chart?`, v[i] * u, {kq: true, suf: '°', tbl: [[C.head, 'Number'], ...names.map((x, j) => [x, v[j]])], show, qw: `${stList(names, v)}. What angle is the ${names[i]} sector on a pie chart?`, notes: stNotes(v[i] * u, [[v[i], 'That is the number of people. Each one is worth more than 1°: share 360° by the total.'], [Math.round(v[i] / total * 100), 'That is the percentage. A pie chart is out of 360°.']])});
+}
+const dc1Graph = () => { const C = pick(ST_CATS), total = pick([20, 24, 30, 36, 40, 45, 60, 72, 90]), u = 360 / total;
+  let v; for (;;) { v = [ri(2, total), ri(2, total), ri(2, total)]; v.push(total - stSum(v)); if (v[3] >= total / 9 && v.every(x => x >= total / 9) && new Set(v).size === 4) break; }
+  const names = C.names.slice(0, 4);
+  return gxBook(`Draw a pie chart in your book for ${C.of}. Work out every angle first.`, names.map((x, i) => `${x} ${v[i] * u}°`).join(', '), null, ['pang', 'psec', 'plab'], {kq: true, tbl: [[C.head, 'Number'], ...names.map((x, j) => [x, v[j]])], achart: {type: 'pie', show: 'angles', sectors: names.map((x, i) => [x, v[i] * u]), aria: 'The model pie chart'}, qw: `Draw a pie chart: ${stList(names, v)}.`}); };
+
+// DC2 Estimates from charts.
+function dc2Q(type) {
+  const C = pick(ST_CATS), names = C.names.slice(0, 3);
+  if (type === 'claim') { const vals = stVals(3, 1, 14), top = vals.indexOf(Math.max(...vals)), total = stSum(vals);
+    const sure = `${names[top]} was the most common answer in this group`, bad = [`Everyone in the whole school would answer the same way`, `${names[top]} will always be the most popular`, `More than half of all children choose ${names[top]}`];
+    return chQ(`The bar chart shows ${C.of} in one class. Which can you say for sure?`, sure, {type: 'bar', cats: names, vals, step: 2, ymax: stTop(vals, 2)}, {kind: 'choice', kq: true, opts: shuf([sure, ...shuf(bad).slice(0, 2)]), aria: stList(names, vals), qw: `A bar chart shows ${C.of} in one class (${stList(names, vals)}). Which can you say for sure?`, show: ['A chart only tells you about the people in it. About anyone else it is an estimate at best']}); }
+  const n = pick([20, 30, 40, 50, 60]), N = n * pick([5, 6, 8, 10, 12, 15, 20, 25, 30]);
+  let v; for (;;) { v = [ri(2, n), ri(2, n)]; v.push(n - v[0] - v[1]); if (v[2] >= 2 && new Set(v).size === 3) break; }
+  const i = ri(0, 2), a = v[i] * N / n, note = stNotes(a, [[v[i], 'That is only the people asked. Scale up to everyone.'], [v[i] * N, 'Use the fraction of the sample, not the number of people times the total.']]);
+  const ask = `Estimate how many of ${N.toLocaleString('en-GB')} ${C.unit} would ${C.ask(names[i]).replace(/^chose/, 'choose').replace(/^own/, 'own').replace(/^come/, 'come').replace(/^ordered/, 'order')}.`;
+  if (type === 'pie') { const ang = v.map(x => x * 360 / n); if (ang.some(x => x % 1 || x < 24)) return dc2Q(type);
+    const intro = `The pie chart shows ${C.of}, from a random sample.`;
+    return chQ(`${intro} ${ask}`, a, {type: 'pie', show: 'angles', sectors: names.map((x, t) => [x, ang[t]])}, {qw: `${intro} ${names.map((x, t) => `${x} ${ang[t]}°`).join(', ')}. ${ask}`, show: [`{${ang[i]}/360} = {${stFrac(ang[i], 360)}}`, `{${stFrac(ang[i], 360)}} of ${N} = ${a}`], notes: stNotes(a, [[ang[i], 'That is the angle. Find that fraction of the total.']])}); }
+  const step = [1, 2, 5, 10].find(s => Math.max(...v) / s <= 10 && v.every(x => x % (s / 2) === 0)); if (!step) return dc2Q(type);
+  const intro = `The bar chart shows ${C.of}, from a random sample of ${n}.`;
+  return chQ(`${intro} ${ask}`, a, {type: 'bar', cats: names, vals: v, step, ymax: stTop(v, step)}, {qw: `${intro} ${stList(names, v)}. ${ask}`, show: [`{${v[i]}/${n}} of the sample`, `{${v[i]}/${n}} of ${N} = ${a}`], notes: note});
+}
+const dc2Chain = () => [q('3 of a sample of 10 walk. About how many of 100 walk?', 30), q('3 of a sample of 10 walk. About how many of 500 walk?', 150), q('12 of a sample of 40 walk. About how many of 500 walk?', 150), q('12 of a sample of 50 walk. About how many of 900 walk?', 216)];
+
+// DC4 Comparing charts.
+function dc4Q(type) {
+  const C = pick([ST_CATS[0], ST_CATS[1], ST_CATS[4]]), names = C.names.slice(0, 3), P = [[90, 150, 120], [180, 60, 120], [90, 90, 180], [120, 120, 120], [60, 180, 120], [90, 180, 90], [150, 120, 90], [60, 150, 150], [180, 90, 90], [120, 60, 180]];
+  const N = [pick([60, 120, 180, 240, 360]), pick([60, 120, 180, 240, 360, 600, 720])]; if (N[0] === N[1]) return dc4Q(type);
+  const A = pick(P), B = pick(P), who = ['School A', 'School B'], i = ri(0, 2), n = [A[i] * N[0] / 360, B[i] * N[1] / 360];
+  if (type !== 'same' && A[i] === B[i]) return dc4Q(type);
+  const chart = {type: 'pies', list: [{cap: `School A: ${N[0]} students`, show: 'angles', sectors: names.map((x, t) => [x, A[t]])}, {cap: `School B: ${N[1]} students`, show: 'angles', sectors: names.map((x, t) => [x, B[t]])}]};
+  const intro = `The pie charts show ${C.of.replace('some students', 'students')} at two schools.`;
+  const words = `School A has ${N[0]} students (${names.map((x, t) => `${x} ${A[t]}°`).join(', ')}). School B has ${N[1]} (${names.map((x, t) => `${x} ${B[t]}°`).join(', ')}).`;
+  const mk = (t, a, o) => chQ(`${intro} ${t}`, a, chart, {aria: words, qw: `${words} ${t}`, ...o});
+  const work = [`School A: {${A[i]}/360} of ${N[0]} = ${n[0]}`, `School B: {${B[i]}/360} of ${N[1]} = ${n[1]}`];
+  if (type === 'share') { const w = A[i] > B[i] ? 0 : 1; return mk(`At which school did a bigger share choose ${names[i]}?`, who[w], {kind: 'choice', kq: true, opts: who, show: [`Compare the angles: ${A[i]}° and ${B[i]}°`, 'The bigger angle is the bigger share, whatever the totals are']}); }
+  if (type === 'more') { if (n[0] === n[1]) return dc4Q(type); const w = n[0] > n[1] ? 0 : 1; return mk(`How many more students chose ${names[i]} at ${who[w]} than at ${who[1 - w]}?`, Math.abs(n[0] - n[1]), {show: [...work, `${Math.max(...n)} − ${Math.min(...n)} = ${Math.abs(n[0] - n[1])}`]}); }
+  if (type === 'num') { if (n[0] === n[1]) return dc4Q(type); const w = n[0] > n[1] ? 0 : 1; return mk(`At which school did more students choose ${names[i]}?`, who[w], {kind: 'choice', kq: true, opts: who, show: [...work, 'Angles give shares. For numbers, use each total']}); }
+  if (A[i] !== B[i]) return dc4Q(type);
+  return mk(`The ${names[i]} sectors are the same size. ${nm()} says the same number chose ${names[i]} at both schools. Is that right?`, 'No: the totals are different', {kind: 'choice', opts: ['Yes: same angle, same number', 'No: the totals are different'], show: [...work, 'The same share of different totals gives different numbers']});
+}
+
+// DC5 Misleading charts and choosing a chart.
+const ST_WHICH = [['how the temperature changed over one day', 'Line graph'], ['how a baby’s mass changed over its first year', 'Line graph'], ['the number of visitors each month for a year, to see the trend', 'Line graph'],
+  ['what share of its money a club spends on each thing', 'Pie chart'], ['the fraction of students who travel in each way', 'Pie chart'], ['how a day is split between sleep, school and other things', 'Pie chart'],
+  ['the favourite sports of two year groups, side by side', 'Dual bar chart'], ['the sales of two shops in each of four months, to compare them', 'Dual bar chart'], ['the medals two teams won in each sport', 'Dual bar chart'],
+  ['whether taller people have longer arm spans', 'Scatter graph'], ['whether there is a link between revision time and test score', 'Scatter graph'], ['whether older cars are worth less', 'Scatter graph'],
+  ['every test mark in a class, in order, without losing any values', 'Stem-and-leaf diagram'], ['all the ages of 20 club members, so the median is easy to find', 'Stem-and-leaf diagram']];
+const ST_CHARTS = ['Line graph', 'Pie chart', 'Dual bar chart', 'Scatter graph', 'Stem-and-leaf diagram'];
+const ST_CHWHY = {'Line graph': 'It shows change over time', 'Pie chart': 'It shows shares of a whole', 'Dual bar chart': 'It puts two groups side by side', 'Scatter graph': 'It shows whether two measurements are linked', 'Stem-and-leaf diagram': 'It keeps every value, in order'};
+function dc5Q(type) {
+  if (type === 'which') { const [what, a] = pick(ST_WHICH); return stPick(`Which chart is best to show ${what}?`, a, shuf([a, ...shuf(ST_CHARTS.filter(x => x !== a)).slice(0, 2)]), {kq: true, show: [ST_CHWHY[a]]}); }
+  const thing = pick([['phones sold by two shops', ['Shop A', 'Shop B']], ['votes for two team names', ['Hawks', 'Lions']], ['tickets sold for two shows', ['Play', 'Concert']], ['cans collected by two classes', ['Class A', 'Class B']]]);
+  const step = pick([2, 5, 10]), base = ri(4, 12) * step, u = ri(1, 2), k = pick([2, 3, 4]), vals = shuf([base + u * step, base + k * u * step]), lo = base, chart = {type: 'bar', cats: thing[1], vals, step, ymin: lo, ymax: Math.max(...vals) + step};
+  const small = Math.min(...vals), big = Math.max(...vals), sm = thing[1][vals.indexOf(small)], bg = thing[1][vals.indexOf(big)], intro = `The bar chart shows the ${thing[0]}.`;
+  const mk = (t, a, o) => chQ(`${intro} ${t}`, a, chart, {aria: `${stList(thing[1], vals)}, on a scale starting at ${lo}.`, qw: `A bar chart of the ${thing[0]} (${stList(thing[1], vals)}) has a scale starting at ${lo}. ${t}`, ...o});
+  if (type === 'why') return mk('Why is it misleading?', 'The scale does not start at 0', {kind: 'choice', opts: shuf(['The scale does not start at 0', 'The steps on the scale are uneven', 'The bars are different widths']), show: [`The scale starts at ${lo}, so most of each bar is cut off and the difference looks bigger`]});
+  if (type === 'diff') return mk(`What is the real difference between ${bg} and ${sm}?`, big - small, {show: [`${big} − ${small} = ${big - small}`, 'Read the numbers, not the heights'], notes: stNotes(big - small, [[k, 'That compares the heights of the bars, which start part way up. Read the scale.']])});
+  return mk(`The ${bg} bar is ${k === 2 ? 'twice' : `${k} times`} as tall as the ${sm} bar. Did ${bg} really get ${k === 2 ? 'twice' : `${k} times`} as many?`, 'No', {kind: 'choice', opts: ['Yes', 'No'], show: [`${bg}: ${big}. ${sm}: ${small}`, `${k} × ${small} = ${k * small}, not ${big}`]});
+}
+
+// DC6 Grouped data: classes, midpoints and frequency polygons.
+const ST_GRP = [{of: 'the heights, _h_ cm, of some students', v: 'h', u: 'cm', lo: 140, w: 10, xl: 'Height (cm)'}, {of: 'the times, _t_ minutes, students took to get to school', v: 't', u: 'minutes', lo: 0, w: 10, xl: 'Time (minutes)'},
+  {of: 'the masses, _m_ kg, of some parcels', v: 'm', u: 'kg', lo: 0, w: 2, xl: 'Mass (kg)'}, {of: 'the ages, _a_ years, of people at a pool', v: 'a', u: 'years', lo: 10, w: 10, xl: 'Age (years)'}, {of: 'the lengths, _l_ mm, of some leaves', v: 'l', u: 'mm', lo: 20, w: 20, xl: 'Length (mm)'}];
+function stGroups() { const C = pick(ST_GRP), n = 5, edges = Array.from({length: n + 1}, (_, i) => C.lo + i * C.w), f = stVals(n, 1, 16), cls = edges.slice(1).map((e, i) => `${edges[i]} ≤ _${C.v}_ < ${e}`);
+  return {C, edges, f, cls, tbl: Object.assign([['Class', 'Frequency'], ...cls.map((c, i) => [c, f[i]])], {cls: 'tw2'}), words: cls.map((c, i) => `${c}: ${f[i]}`).join(', ')}; }
+function dc6Q(type) {
+  const G = stGroups(), {C, edges, f, cls} = G, intro = `The table shows ${C.of}.`, i = ri(0, 4);
+  const mk = (t, a, o) => q(`${intro} ${t}`, a, {kq: true, tbl: G.tbl, qw: `${intro} ${G.words}. ${t}`, ...o});
+  if (type === 'class') { const v = edges[ri(1, 4)], at = edges.indexOf(v); return stPick(`A table has the classes ${cls[at - 1]} and ${cls[at]}. Which class does ${v} ${C.u} go in?`, cls[at], [cls[at - 1], cls[at]], {kq: true, show: [`≤ includes the end, < does not. ${v} ≤ _${C.v}_ includes ${v}`]}); }
+  if (type === 'mid') { const m = (edges[i] + edges[i + 1]) / 2; return q(`What is the midpoint of the class ${cls[i]}?`, m, {show: [`(${edges[i]} + ${edges[i + 1]}) ÷ 2 = ${m}`], notes: stNotes(m, [[C.w / 2, 'That is half the width. Add it on to the lower end.']])}); }
+  if (type === 'over') { const at = ri(1, 3), more = Math.random() < .5, a = stSum(more ? f.slice(at) : f.slice(0, at)); return mk(more ? `How many were at least ${edges[at]} ${C.u}?` : `How many were less than ${edges[at]} ${C.u}?`, a, {show: [(more ? f.slice(at) : f.slice(0, at)).length > 1 ? `${(more ? f.slice(at) : f.slice(0, at)).join(' + ')} = ${a}` : `Only one class counts: ${a}`]}); }
+  if (type === 'modal') { const m = Math.max(...f); if (f.filter(x => x === m).length > 1) return dc6Q(type); const at = f.indexOf(m); return mk('What is the modal class?', cls[at], {kind: 'choice', opts: shuf([at, ...shuf([0, 1, 2, 3, 4].filter(t => t !== at)).slice(0, 2)]).map(t => cls[t]), show: [`The biggest frequency is ${m}`, 'The modal class is the class, not the frequency']}); }
+  const step = stStep(f), chart = {type: 'poly', edges, vals: f, step, ymax: stTop(f, step), xl: C.xl}, pi = `The frequency polygon shows ${C.of}.`, pw = `${pi} ${G.words}.`;
+  if (type === 'plot') { const m = (edges[i] + edges[i + 1]) / 2; return q(`In a frequency polygon for the class ${cls[i]}, at what value along the bottom is its point plotted?`, m, {show: [`At the midpoint: (${edges[i]} + ${edges[i + 1]}) ÷ 2 = ${m}`], notes: stNotes(m, [[edges[i + 1], 'That is the upper end. A frequency polygon uses the midpoint.'], [edges[i], 'That is the lower end. A frequency polygon uses the midpoint.']])}); }
+  return chQ(`${pi} How many are in the class ${cls[i]}?`, f[i], chart, {aria: pw, qw: `${pw} How many are in the class ${cls[i]}?`, show: [`The point above ${(edges[i] + edges[i + 1]) / 2} is at ${f[i]}`]});
+}
+const dc6Graph = () => { const G = stGroups(), step = stStep(G.f);
+  return gxBook('Draw a frequency polygon in your book for this table.', '', null, ['baxes', 'bscale', 'fmid', 'ljoin'], {kq: true, tbl: G.tbl, achart: {type: 'poly', edges: G.edges, vals: G.f, step, ymax: stTop(G.f, step), xl: G.C.xl, aria: 'The model frequency polygon'}, qw: `Draw a frequency polygon: ${G.words}.`}); };
+
+// DC7 Histograms (Extended).
+function stHist() {
+  const C = pick([ST_GRP[0], ST_GRP[1], ST_GRP[3]]), u = C.w === 10 ? 5 : C.w / 2;
+  const widths = shuf(pick([[1, 1, 2, 4], [2, 1, 1, 2], [2, 2, 4, 1], [1, 2, 2, 4], [4, 2, 1, 1]])).map(k => k * u), edges = widths.reduce((e, w) => [...e, e[e.length - 1] + w], [C.lo]);
+  let fd, f; for (;;) { fd = widths.map(() => ri(1, 10) * .2); f = fd.map((d, i) => +(d * widths[i]).toFixed(6)); if (f.every(Number.isInteger) && new Set(fd.map(x => x.toFixed(1))).size >= 3) break; }
+  fd = fd.map(x => +x.toFixed(1));
+  const cls = widths.map((_, i) => `${edges[i]} ≤ _${C.v}_ < ${edges[i + 1]}`), words = cls.map((c, i) => `${c}: ${f[i]}`).join(', ');
+  const chart = {type: 'hist', x: [edges[0], edges[4]], mx: u, xstep: u, ymax: Math.ceil((Math.max(...fd) + .1) / .4) * .4, step: .4, my: .2, bars: fd.map((d, i) => [edges[i], edges[i + 1], d]), xl: C.xl, yl: 'Frequency density'};
+  return {C, widths, edges, fd, f, cls, words, chart};
+}
+function dc7Q(type) {
+  const H = stHist(), {C, widths, edges, fd, f, cls} = H, i = ri(0, 3);
+  if (type === 'fd') return q(`The class ${cls[i]} has a frequency of ${f[i]}. What is its frequency density?`, fd[i], {show: [`Class width: ${edges[i + 1]} − ${edges[i]} = ${widths[i]}`, `${f[i]} ÷ ${widths[i]} = ${fd[i]}`], notes: stNotes(fd[i], [[f[i] * widths[i], 'Divide the frequency by the width, don’t multiply.'], [+(widths[i] / f[i]).toFixed(4), 'The other way up: frequency ÷ width.']])});
+  const intro = `The histogram shows ${C.of}.`, desc = `${intro} Bars: ${cls.map((c, t) => `${c} at frequency density ${fd[t]}`).join(', ')}.`;
+  const mk = (t, a, o) => chQ(`${intro} ${t}`, a, H.chart, {aria: desc, qw: `${desc} ${t}`, ...o});
+  if (type === 'freq') return mk(`How many are in the class ${cls[i]}?`, f[i], {show: [`Frequency = frequency density × width`, `${fd[i]} × ${widths[i]} = ${f[i]}`], notes: stNotes(f[i], [[fd[i], 'That is the height. The frequency is the area: height × width.']])});
+  if (type === 'total') return mk('How many are there altogether?', stSum(f), {show: [`Add the areas: ${fd.map((d, t) => `${d} × ${widths[t]}`).join(' + ')}`, `= ${f.join(' + ')} = ${stSum(f)}`]});
+  const w = widths.findIndex(x => x >= 2 * (C.w === 10 ? 5 : C.w / 2)); const half = widths[w] / 2, a = fd[w] * half; if (w < 0 || !Number.isInteger(+a.toFixed(6))) return dc7Q(type);
+  return mk(`Estimate how many are between ${edges[w]} and ${edges[w] + half} ${C.u}.`, +a.toFixed(6), {show: [`That is part of one bar: ${fd[w]} × ${half} = ${+a.toFixed(6)}`, 'An estimate, because it assumes they are spread evenly across the class']});
+}
+const dc7Graph = () => { const H = stHist(), tbl = Object.assign([['Class', 'Frequency'], ...H.cls.map((c, i) => [c, H.f[i]])], {cls: 'tw2'});
+  return gxBook('Draw a histogram in your book for this table.', `Frequency densities: ${H.fd.join(', ')}`, null, ['baxes', 'hfd', 'hbar'], {kq: true, tbl, achart: {...H.chart, aria: 'The model histogram'}, qw: `Draw a histogram: ${H.words}.`}); };
+
+// DC8, DC9 Cumulative frequency (Extended).
+const ST_CF = [{of: 'the times, in minutes, that 80 students took to get to school', what: 'students', n: 80, xl: 'Time (minutes)', u: 'minutes', lo: 0, w: 10, less: 'took less than', more: 'took more than'},
+  {of: 'the heights, in cm, of 60 plants', what: 'plants', n: 60, xl: 'Height (cm)', u: 'cm', lo: 0, w: 10, less: 'were shorter than', more: 'were taller than'},
+  {of: 'the masses, in kg, of 120 parcels', what: 'parcels', n: 120, xl: 'Mass (kg)', u: 'kg', lo: 0, w: 10, less: 'were lighter than', more: 'were heavier than'},
+  {of: 'the marks of 200 students in a test', what: 'students', n: 200, xl: 'Mark', u: 'marks', lo: 0, w: 10, less: 'scored less than', more: 'scored more than'}];
+function stCF() {
+  const C = pick(ST_CF), k = 6, unit = C.n / 20;      // every running total sits on a grid line
+  let f; for (;;) { const shape = [ri(1, 3), ri(2, 5), ri(3, 8), ri(3, 8), ri(1, 5)]; const last = 20 - stSum(shape); if (last >= 1 && last <= 4) { f = [...shape, last].map(x => x * unit); break; } }
+  const edges = Array.from({length: k + 1}, (_, i) => C.lo + i * C.w), cf = f.reduce((a, x) => [...a, a[a.length - 1] + x], [0]), cls = f.map((_, i) => `${edges[i]} ≤ _x_ < ${edges[i + 1]}`);
+  const chart = {type: 'cf', x: [edges[0], edges[k]], mx: C.w / 5, xstep: C.w, ymax: C.n, step: {80: 20, 60: 15, 120: 30, 200: 40}[C.n], my: {80: 2, 60: 3, 120: 6, 200: 10}[C.n], pts: edges.map((e, i) => [e, cf[i]]), xl: C.xl, yl: 'Cumulative frequency'};
+  const atX = x => { const i = Math.min(k - 1, Math.floor((x - C.lo) / C.w)); return cf[i] + (cf[i + 1] - cf[i]) * (x - edges[i]) / C.w; };
+  const atY = y => { const i = cf.findIndex((v, t) => t && v >= y) - 1; return edges[i] + (y - cf[i]) / (cf[i + 1] - cf[i]) * C.w; };
+  return {C, f, edges, cf, cls, chart, atX, atY, words: cls.map((c, i) => `${c}: ${f[i]}`).join(', '), pts: edges.slice(1).map((e, i) => `(${e}, ${cf[i + 1]})`).join(', ')};
+}
+function dc8Q(type) {
+  const F = stCF(), {C, f, edges, cf, cls} = F, i = ri(1, 5), tbl = Object.assign([['_x_', 'Frequency'], ...cls.map((c, t) => [c, f[t]])], {cls: 'tw2'});
+  if (type === 'run') return q(`The table shows ${C.of}. What is the cumulative frequency for _x_ < ${edges[i + 1]}?`, cf[i + 1], {kq: true, tbl, qw: `${F.words}. What is the cumulative frequency for x < ${edges[i + 1]}?`, show: [`Add up to the end of that class: ${f.slice(0, i + 1).join(' + ')} = ${cf[i + 1]}`], notes: stNotes(cf[i + 1], [[f[i], 'That is only that class. Cumulative frequency is the running total.']])});
+  if (type === 'plot') return q(`The running total for the class ${cls[i]} is ${cf[i + 1]}. At what value along the bottom is it plotted?`, edges[i + 1], {show: [`At the upper end of the class, ${edges[i + 1]}: that is where all ${cf[i + 1]} are “less than”`], notes: stNotes(edges[i + 1], [[(edges[i] + edges[i + 1]) / 2, 'The midpoint is for frequency polygons. A running total goes at the upper end.'], [edges[i], 'That is the lower end. A running total goes at the upper end.']])});
+  if (type === 'back') return q(`The cumulative frequencies for a table are ${cf.slice(1).join(', ')}. What is the frequency of class number ${i + 1}?`, f[i], {show: [`${cf[i + 1]} − ${cf[i]} = ${f[i]}`]});
+  const intro = `The cumulative frequency graph shows ${C.of}.`, desc = `${intro} It goes through ${F.pts}.`, mk = (t, a, o) => chQ(`${intro} ${t}`, a, F.chart, {aria: desc, qw: `${desc} ${t}`, ...o});
+  const x = ri(7, 23) * C.w * 2 / 10, y = Math.round(F.atX(x)), more = type === 'more', ans = more ? C.n - y : y;
+  return mk(`Estimate how many ${C.what} ${more ? C.more : C.less} ${x} ${C.u}.`, ans, {near: F.chart.my, show: [`Go up from ${x} to the curve, then across: about ${y}`, ...(more ? [`More than: ${C.n} − ${y} = ${ans}`] : [])], notes: more ? stNotes(ans, [[y, `That is how many are under ${x}. Take it from ${C.n}.`]]) : {}});
+}
+const dc8Graph = () => { const F = stCF(), tbl = Object.assign([['_x_', 'Frequency'], ...F.cls.map((c, t) => [c, F.f[t]])], {cls: 'tw2'});
+  return gxBook(`Copy the table of ${F.C.of}, add a cumulative frequency column, and draw the cumulative frequency graph.`, `Running totals: ${F.cf.slice(1).join(', ')}`, null, ['baxes', 'cfr', 'cfup', 'cfj'], {kq: true, tbl, achart: {...F.chart, aria: 'The model graph'}, qw: `Draw a cumulative frequency graph: ${F.words}.`}); };
+function dc9Q(type) {
+  const F = stCF(), {C} = F, intro = `The cumulative frequency graph shows ${C.of}.`, desc = `${intro} It goes through ${F.pts}.`, mk = (t, a, o) => chQ(`${intro} ${t}`, a, F.chart, {aria: desc, qw: `${desc} ${t}`, ...o});
+  const n = C.n, tol = F.chart.mx, read = (y, name) => { const x = +F.atY(y).toFixed(1); return {x, line: `${name}: go across from ${y} to the curve, then down: about ${nstr(x)}`}; };
+  const M = read(n / 2, 'Median'), L = read(n / 4, 'Lower quartile'), U = read(3 * n / 4, 'Upper quartile');
+  if (type === 'median') return mk('Estimate the median.', M.x, {near: tol, show: [`Half of ${n} is ${n / 2}`, M.line], notes: stNotes(M.x, [[n / 2, `That is half the number of ${C.what}. Now read across to the curve and down.`]])});
+  if (type === 'lq' || type === 'uq') { const R = type === 'lq' ? L : U, y = type === 'lq' ? n / 4 : 3 * n / 4; return mk(`Estimate the ${type === 'lq' ? 'lower' : 'upper'} quartile.`, R.x, {near: tol, show: [`${type === 'lq' ? 'A quarter' : 'Three quarters'} of ${n} is ${y}`, R.line]}); }
+  if (type === 'iqr') { const a = +(U.x - L.x).toFixed(1); return mk('Estimate the interquartile range.', a, {near: 2 * tol, show: [L.line, U.line, `${nstr(U.x)} − ${nstr(L.x)} = ${nstr(a)}`]}); }
+  if (type === 'where') { const k = pick([['median', n / 2], ['lower quartile', n / 4], ['upper quartile', 3 * n / 4]]); return q(`A cumulative frequency graph shows ${n} ${C.what}. To read the ${k[0]}, which number do you go across from?`, k[1], {show: [k[0] === 'median' ? `Half of ${n}: ${k[1]}` : `${k[0] === 'lower quartile' ? 'A quarter' : 'Three quarters'} of ${n}: ${k[1]}`]}); }
+  const p = pick([10, 20, 90, 80]), y = n * p / 100, x = +F.atY(y).toFixed(1); return mk(`Estimate the ${p}th percentile.`, x, {near: tol, show: [`${p}% of ${n} is ${y}`, `Go across from ${y} to the curve, then down: about ${nstr(x)}`]});
+}
+
+// Every level, in order: id, area, name, the tip, typed questions, and book work.
+const stM = (fn, list) => () => fn(stMix(list));
+const stB = (fn, types) => () => stBk(fn(pick(types)));
+sk('DG1', 'SG', 'Kinds of data', 'Categorical data is words or groups, such as eye colour. Discrete data is counted, so only certain values are possible: 3 pets. Continuous data is measured, so any value in a range: 1.62 m. A survey asks people, an observation watches, an experiment changes or tries something and records what happens.',
+  stM(dg1Q, [[4, 'kind'], [3, 'which'], [4, 'how']]), {pl: false, book: stB(dg1Q, ['kind', 'which', 'how', 'how'])});
+sk('DG2', 'SG', 'Tally and frequency tables', 'Tally marks go in fives: four strokes, then the fifth across them. The frequency is how many. The frequencies add up to the total: check that they do.',
+  stM(dg2Q, [[4, 'one'], [2, 'diff'], [2, 'total'], [2, 'blank'], [2, 'list'], [1, 'most']]), {pl: false, book: () => Math.random() < .3 ? dg2Draw() : stBk(dg2Q(pick(['one', 'diff', 'total', 'blank', 'list'])))});
+sk('DG3', 'SG', 'Two-way tables', 'A two-way table sorts by two things at once: one in the rows, one in the columns. Each row and each column adds to its total. To find a gap, look for a row or column with only one number missing.',
+  stM(dg3Q, [[2, 'read'], [4, 'cell'], [2, 'total'], [2, 'step']]), {pl: false, book: () => Math.random() < .4 ? dg3Draw() : dg3Q(pick(['cell', 'total', 'step']))});
+sk('DG4', 'SG', 'Pictograms', 'Read the key first: it says what one whole picture stands for. Half a picture is half that number, and a quarter is a quarter of it.',
+  stM(dg4Q, [[3, 'whole'], [4, 'one'], [2, 'diff'], [2, 'total'], [2, 'key']]), {pl: false, book: () => Math.random() < .3 ? dg4Draw() : stBk(dg4Q(pick(['one', 'diff', 'total', 'most'])))});
+sk('DG5', 'SG', 'Bar charts', 'Read the scale up the side first: find what one step is worth. A bar that stops halfway between two numbers is halfway in value. On a dot plot, count the dots.',
+  stM(dg5Q, [[4, 'one'], [2, 'diff'], [2, 'total'], [1, 'most'], [2, 'frac'], [2, 'dot'], [1, 'stick']]), {pl: false, book: stB(dg5Q, ['one', 'diff', 'total', 'frac', 'dot', 'stick']),
+    chain: () => [q('A scale goes 0, 20, 40. A bar stops halfway between 20 and 40. What does it show?', 30), q('A scale goes 0, 5, 10, 15. A bar stops halfway between 10 and 15. What does it show?', 12.5), q('A scale goes 0, 50, 100. A bar stops halfway between 50 and 100. What does it show?', 75)]});
+sk('DG6', 'SG', 'Dual and stacked bar charts', 'Use the key to tell the sets apart. A dual bar chart puts them side by side. In a stacked bar, the size of a part is its top take away its bottom.',
+  stM(dg6Q, [[2, 'one'], [2, 'diff'], [2, 'row'], [3, 'spart'], [1, 'sall']]), {pl: false, book: stB(dg6Q, ['one', 'diff', 'row', 'spart', 'spart', 'sall'])});
+sk('DG7', 'SG', 'Reading pie charts', 'A pie chart shows shares. A sector’s angle out of 360° is its fraction of the total: 90° is a quarter. To find how many, take that fraction of the total.',
+  stM(dg7Q, [[2, 'frac'], [1, 'most'], [4, 'count'], [2, 'total'], [2, 'pct']]), {pl: false, book: stB(dg7Q, ['frac', 'count', 'count', 'total', 'pct']), chain: dg7Chain});
+sk('DG8', 'SG', 'Line graphs', 'A line graph shows how something changes over time. Read up to the line, then across. A steeper line means a faster change. The trend is the overall direction.',
+  stM(dg8Q, [[3, 'one'], [3, 'change'], [1, 'when'], [2, 'rise'], [2, 'trend'], [1, 'half']]), {pl: false, book: stB(dg8Q, ['one', 'change', 'when', 'rise', 'trend'])});
+sk('DG9', 'SG', 'Stem-and-leaf diagrams', 'The stem is the tens and each leaf is a units digit, in order. The key shows how to read them. The range is the largest take away the smallest.',
+  stM(dg9Q, [[1, 'count'], [2, 'ends'], [3, 'range'], [2, 'over'], [3, 'median'], [2, 'back'], [1, 'stem']]), {book: () => Math.random() < .25 ? dg9Draw() : dg9Q(pick(['ends', 'range', 'over', 'median', 'back']))});
+sk('DG10', 'SG', 'Reading scatter graphs', 'On a scatter graph each pair of values is one point, and the points are not joined. Read across from one axis to the point, then down or along to the other. Axes do not have to start at 0, so read the numbers.',
+  () => sc5Q(Math.random() < .8 ? 'read' : 'across'), {pl: false, book: () => stBk(sc5Q(Math.random() < .8 ? 'read' : 'across'))});
+sk('DG11', 'SG', 'Correlation', 'Positive correlation: both go up together. Negative: one goes up as the other goes down. None: no pattern. Strong means close to a line. An outlier is a point away from the pattern. Correlation does not prove that one thing causes the other.',
+  stM(sc6Q, [[35, 'kind'], [20, 'strong'], [20, 'say'], [10, 'out'], [15, 'cause']]), {pl: false, book: () => stBk(sc6Q(pick(['kind', 'strong', 'say', 'out', 'cause']))), chain: () => { const C = pick(SC_C); return [1, -1, 0].map(d => stBk(q('What kind of correlation is this?', d > 0 ? 'Positive' : d < 0 ? 'Negative' : 'No correlation', {kind: 'choice', opts: ['Positive', 'Negative', 'No correlation'], fig: scGrid(C, scPts(C, d, true))}))); }});
+sk('DG12', 'SG', 'Drawing bar charts', 'Choose a scale that goes up evenly from 0 and fills most of the space. Draw bars the same width with equal gaps. Label both axes.',
+  () => stPlot(true), {pl: false, graphs: [1, 1], graph: dg12Graph, book: () => Math.random() < .5 ? stBk(stScaleQ()) : stBk(dg5Q(pick(['one', 'diff', 'total'])))});
+sk('DG13', 'SG', 'Drawing line graphs', 'Time goes across. Choose an even scale. Put a point for each value, then join the points in order with straight ruled lines.',
+  () => stPlot(false), {pl: false, graphs: [1, 1], graph: dg13Graph, book: () => Math.random() < .35 ? stBk(stScaleQ()) : stBk(dg8Q(pick(['one', 'change', 'rise', 'trend'])))});
+sk('DG14', 'SG', 'Drawing scatter graphs', 'The value that might explain the other goes across. Each pair is one point. Do not join the points.',
+  () => sc5Q(Math.random() < .8 ? 'plot' : 'across'), {pl: false, graphs: [1, 1], graph: scDrawBook, book: () => stBk(sc5Q(Math.random() < .5 ? 'read' : 'across'))});
+
+sk('DC1', 'SK', 'Pie chart angles', 'The whole pie is 360°. Share it by the total to find the angle for one, then multiply by each number. Check your angles add to 360°.',
+  stM(dc1Q, [[2, 'one'], [5, 'table'], [2, 'pct'], [2, 'missing']]), {graphs: [1, 1], graph: dc1Graph, book: () => dc1Q(pick(['one', 'table', 'table', 'pct', 'missing']))});
+sk('DC2', 'SK', 'Estimates from charts', 'Find the fraction in the chart, then take the same fraction of the bigger number. 12 of 50 cycle, so out of 900 about {12/50} × 900 = 216. It is an estimate, not a certainty.',
+  stM(dc2Q, [[5, 'bar'], [4, 'pie'], [2, 'claim']]), {pl: false, book: stB(dc2Q, ['bar', 'bar', 'pie', 'claim']), chain: dc2Chain});
+sk('DC3', 'SK', 'Line of best fit', 'A line of best fit is one ruled straight line that follows the trend, with about as many points above as below. Read estimates from the line. Trust them only inside the range of the data.',
+  () => { const r = Math.random(); return sc7Q(r < .25 ? 'which' : r < .75 ? 'read' : 'trust'); }, {pl: false, graphs: [1, 1], graph: scFitBook, book: () => stBk(sc7Q(Math.random() < .6 ? 'read' : 'trust'))});
+sk('DC4', 'SK', 'Comparing pie charts', 'A pie chart shows shares, not numbers. The same angle on two charts can stand for different numbers: check each total.',
+  stM(dc4Q, [[2, 'share'], [3, 'num'], [3, 'more'], [2, 'same']]), {pl: false, book: stB(dc4Q, ['share', 'num', 'more', 'more', 'same'])});
+sk('DC5', 'SK', 'Misleading charts and choosing charts', 'Check the scale starts at 0 and goes up evenly, and read the numbers, not just the sizes. Line graph: change over time. Pie chart: shares. Dual bar: two groups. Scatter: a link. Stem-and-leaf: every value.',
+  stM(dc5Q, [[5, 'which'], [2, 'why'], [3, 'diff'], [2, 'times']]), {pl: false, book: stB(dc5Q, ['which', 'which', 'why', 'diff', 'times'])});
+sk('DC6', 'SK', 'Grouped data and frequency polygons', '150 ≤ _h_ < 160 includes 150 but not 160. The midpoint is halfway between the ends. A frequency polygon plots each frequency at its midpoint and joins the points with ruled lines.',
+  stM(dc6Q, [[2, 'class'], [3, 'mid'], [2, 'over'], [1, 'modal'], [2, 'plot'], [3, 'read']]), {pl: false, stretch: true, graphs: [1, 1], graph: dc6Graph, book: stB(dc6Q, ['class', 'mid', 'over', 'modal', 'plot', 'read'])});
+sk('DC7', 'SK', 'Histograms', 'In a histogram the area of a bar is the frequency. Frequency density = frequency ÷ class width. To find a frequency, multiply the height by the width.',
+  stM(dc7Q, [[3, 'fd'], [4, 'freq'], [2, 'total'], [2, 'part']]), {pl: false, stretch: true, graphs: [1, 1], graph: dc7Graph, book: () => dc7Q(pick(['fd', 'freq', 'total', 'part']))});
+sk('DC8', 'SK', 'Cumulative frequency', 'Cumulative frequency is a running total. Plot each total at the upper end of its class, start at 0, and join the points with a smooth curve or straight lines.',
+  stM(dc8Q, [[3, 'run'], [2, 'plot'], [1, 'back'], [3, 'less'], [2, 'more']]), {pl: false, stretch: true, graphs: [1, 1], graph: dc8Graph, book: () => dc8Q(pick(['run', 'plot', 'back', 'less', 'more']))});
+sk('DC9', 'SK', 'Median and quartiles from a graph', 'Median: go across from half the total to the curve, then down. Quartiles: use a quarter and three quarters. Interquartile range = upper quartile − lower quartile.',
+  stM(dc9Q, [[3, 'median'], [2, 'lq'], [2, 'uq'], [3, 'iqr'], [1, 'where'], [1, 'pct']]), {pl: false, stretch: true, book: () => dc9Q(pick(['median', 'lq', 'uq', 'iqr', 'pct']))});
 const WAITING = {levels: ['EQ15', 'EQ16', 'EQ12', 'EQ18', 'EQ17', 'EQ19', 'EQ20', 'CG6', 'BR10', 'BR11', 'BR13', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
@@ -8136,6 +8890,8 @@ const GROUPS = [
     ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}],
     ['GS', 'Shapes and symmetry', ['SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
+    ['SG', 'Data and graphs', ['DG1', 'DG2', 'DG3', 'DG4', 'DG5', 'DG6', 'DG7', 'DG8', 'DG9', 'DG10', 'DG11', 'DG12', 'DG13', 'DG14'], {mixBook: 2}],
+    ['SK', 'Graph calculations', ['DC1', 'DC2', 'DC3', 'DC4', 'DC5', 'DC6', 'DC7', 'DC8', 'DC9'], {mixBook: 2}],
     ['SA', 'Averages and range', ['AV1', 'AV2', 'AV3', 'AV4', 'AV5', 'AV6', 'AV7', 'AV8', 'AV9', 'AV10', 'AV11', 'AV12'], {mixBook: 2}],
     ['SP', 'Probability', ['PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8', 'PB9', 'PB10', 'PB11', 'PB12'], {mixBook: 2}]]},
   {id: 'GD', name: 'Shape drawings (preview)', short: 'Shapes', head: 'Topics', col: '--g', tint: '--gt', draft: true, tracks: [['GD', 'Shape drawings', ['SD1', 'SD2', 'SD3']]]},
@@ -8203,7 +8959,7 @@ const UNIT_KINDS = [['£', 'p'], ['$', 'p'], ['mm', 'cm', 'm', 'km'], ['g', 'kg'
 // Only the right unit and its own kind (MP-14, 22 Dec 2026): every wrong unit is a real mix-up. A unit with no kind (%, °C) gets no units buttons:
 // students choose units only when there is a real choice (Matt, 22 Dec 2026).
 function unitOpts(u) { const kin = (UNIT_KINDS.find(k => k.includes(u)) || []).filter(x => x !== u); return kin.length ? UNITS.filter(x => x === u || kin.includes(x)) : null; }
-SK.forEach(s => { s.eg = s.st === 'W' ? '' : (x => x.shape?.k === 'pm' || x.nb ? x.q : qText(x))(s.gen()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
+SK.forEach(s => { s.eg = s.st === 'W' ? '' : (x => x.shape?.k === 'pm' || x.nb || x.chart ? x.q : qText(x))(s.gen()); s.speedOK = isFacts(s) && Array.from({length: 40}, () => s.gen()).every(isWholeQ); });
 
 // ---------- state ----------
 /* Saved data, version 2 (14 Nov 2026). Everything about a level is stored under its id, never its position in a list,
@@ -8789,7 +9545,7 @@ const picHTML = pic => `<div class="qpic" role="img" aria-label="${pic.map(([n, 
    Drawn under the question on screen, in the book list and on sheets. Give Q.qw too, a words version for the ladder and home card. */
 const tblHTML = t => `<table class="qtbl${t.cls ? ' ' + t.cls : ''}">${t.map(r => `<tr><th>${fmt(String(r[0]))}</th>${r.slice(1).map(c => `<td>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</table>`;
 // Drawn diagrams (Angles, 18 Nov 2026): Q.fig, drawn by agDraw with its words version (Q.qw) as the label for screen readers.
-const figHTML = (Q, show) => Q.shape ? shHTML(Q) : Q.solid ? soHTML(Q) : Q.venn ? vnHTML(Q) : Q.fig?.mg ? mgHTML(Q.fig) : Q.fig?.nl ? nlHTML(Q.fig.nl) : Q.pats ? patRow(Q.pats, Q.patLab) : Q.rfig && (show || (V.ask && V.ask.q === Q && V.ask.state !== 'open')) ? grFig({...Q, fig: Q.rfig, kind: ''}, show) : Q.fig?.grid ? grFig(Q, show) : Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
+const figHTML = (Q, show) => Q.chart ? chHTML(Q) : Q.shape ? shHTML(Q) : Q.solid ? soHTML(Q) : Q.venn ? vnHTML(Q) : Q.fig?.mg ? mgHTML(Q.fig) : Q.fig?.nl ? nlHTML(Q.fig.nl) : Q.pats ? patRow(Q.pats, Q.patLab) : Q.rfig && (show || (V.ask && V.ask.q === Q && V.ask.state !== 'open')) ? grFig({...Q, fig: Q.rfig, kind: ''}, show) : Q.fig?.grid ? grFig(Q, show) : Q.fig ? `<div class="qfig">${agDraw(Q.fig, qText(Q))}<div class="fignote">${esc(Q.fig.note)}</div></div>` : '';
 const farHTML = Q => Q.fig?.far ? `<p class="farnote">${esc(AG_FAR)}</p>` : '';
 // Word problems (22 Dec 2026): tables with their headings along the top, and a question in parts: the stem, the table, the answers so far, then this part.
 const wtblHTML = t => `<div class="wtw"><table class="qtbl wt">${t.map((r, i) => `<tr>${r.map(c => i ? `<td>${fmt(String(c))}</td>` : `<th>${fmt(String(c))}</th>`).join('')}</tr>`).join('')}</table></div>`;
@@ -9718,7 +10474,7 @@ function sessHTML() {
     ${!mk && V.chainN ? `<p class="small" style="color:var(--accent)">Questions 1 to ${V.chainN} change one thing at a time. Think about what changes before you work each one out.</p>` : ''}
     ${!mk && V.mixed ? `<p class="small" style="color:var(--accent)">These mix the new facts with ones from earlier levels.</p>` : ''}
     ${!mk && V.earlierN ? `<p class="small" style="color:var(--accent)">${V.earlierN === 1 ? 'One of these is' : V.earlierN + ' of these are'} from earlier levels, to keep them fresh.</p>` : ''}
-    <ul class="blist">${V.book.map((x, i) => `<li${mk && (x.chk || x.wide) ? ' class="gq"' : ''}><span class="n">${i + 1}</span><span>${x.pic ? picHTML(x.pic) : ''}${figHTML(x)}${fmt(x.q)}${x.tbl ? tblHTML(x.tbl) : ''}</span>${mk ? `<span class="a">${x.afig ? `<div class="qfig">${grDraw(x.afig, 'The model graph')}</div>` : ''}${x.ashape ? shHTML({shape: x.ashape}) : ''}${x.apats ? patRow(x.apats, x.apatLab) : ''}${ansHTML(x)}${x.chk ? gchkHTML(x, i) : ''}${x.fig?.far ? '<br><span class="small muted">The diagram was drawn far from true size.</span>' : ''}</span><span class="mk"><button class="y ${V.marks[i] === true ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="1" aria-label="Correct" ${x.chk && (V.gchk?.[i] || []).length < x.chk.length ? 'disabled' : ''}>✓</button><button class="x ${V.marks[i] === false ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="0" aria-label="Wrong">✗</button></span>` : ''}</li>`).join('')}</ul>
+    <ul class="blist">${V.book.map((x, i) => `<li${mk && (x.chk || x.wide) ? ' class="gq"' : ''}><span class="n">${i + 1}</span><span>${x.pic ? picHTML(x.pic) : ''}${figHTML(x)}${fmt(x.q)}${x.tbl ? tblHTML(x.tbl) : ''}</span>${mk ? `<span class="a">${x.afig ? `<div class="qfig">${x.afig.sc ? scDraw(x.afig, 'The model graph') : grDraw(x.afig, 'The model graph')}</div>` : ''}${x.achart ? chHTML({chart: x.achart}) : ''}${x.ashape ? shHTML({shape: x.ashape}) : ''}${x.apats ? patRow(x.apats, x.apatLab) : ''}${ansHTML(x)}${x.chk ? gchkHTML(x, i) : ''}${x.fig?.far ? '<br><span class="small muted">The diagram was drawn far from true size.</span>' : ''}</span><span class="mk"><button class="y ${V.marks[i] === true ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="1" aria-label="Correct" ${x.chk && (V.gchk?.[i] || []).length < x.chk.length ? 'disabled' : ''}>✓</button><button class="x ${V.marks[i] === false ? 'on' : ''}" data-act="mark" data-i="${i}" data-v="0" aria-label="Wrong">✗</button></span>` : ''}</li>`).join('')}</ul>
     ${mk ? `<button class="btn pri big" data-act="marked" ${V.marks.includes(null) ? 'disabled' : ''}>Done</button>${nobookHTML()}` : `<button class="btn pri big" data-act="tomark">${V.backN ? "I've finished, back to marking" : "I've finished, show the answers"}</button>`}</div>`;
   } else if (V.phase === 'rate') {
     if (bookGraphs().length) h += `<div class="card"><h2 style="margin-top:0">My graphs were…</h2><p class="muted small">Choose one, or both of Wonky and Slow. Be honest: it decides how many graphs you get next time.</p><div class="rate">${Object.entries(GFELT).map(([f, t]) => `<button class="btn ${(V.gfelt || []).includes(f) ? 'pri' : ''}" data-act="gfelt" data-f="${f}" aria-pressed="${(V.gfelt || []).includes(f)}">${{neat: '📐', wonky: '〰️', slow: '🐢'}[f]}<br>${t}</button>`).join('')}</div>${V.gwarn ? '<p class="fb warn">Choose how your graphs went first.</p>' : ''}</div>`;
@@ -9910,13 +10666,13 @@ function sheetSections(k, type) {
   return [{h: 'New facts mixed with earlier ones', qs: nw.flatMap((x, i) => od[i] ? [x, od[i]] : [x])}];
 }
 const eqs = s => /[=A-Za-z]/.test(s) ? fmt(s) : fmt(s) + ' =';
-function makeSheet(k, type, who) {
+function makeSheet(k, type, who, force, tries = 0) {
   const secs = sheetSections(k, type); if (!secs) return null;
-  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn) && x.kind !== 'plot')), cols = (k.id === 'IQ2' || k.id === 'IQ3') ? 2 : figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3;
+  const long = Math.max(...Array.from({length: 15}, () => String(qText(bookGen(k)())).length)), figs = (k.chain ? k.chain() : []).concat(Array.from({length: 20}, () => bookGen(k)())).some(x => x.fig || x.shape || x.solid || x.venn || x.chart) || secs.some(c => (c.qs || []).slice(0, 20).some(x => (x.fig || x.shape || x.solid || x.venn || x.chart) && x.kind !== 'plot')), cols = force || ((k.id === 'IQ2' || k.id === 'IQ3' || /^D[GC]/.test(k.id)) ? 2 : figs ? 3 : k.written ? 2 : long > 22 ? 1 : long > 11 ? 2 : 3);
   let n = 0, tblAt = null; const ans = [];
   // D1 (23 Dec 2026): questions that share one table (TM4's timetables) print it once; the next ones point back to it.
   const tblCell = x => { const key = JSON.stringify(x.tbl); if (tblAt && tblAt[0] === key) return fmt(x.q) + ` <i>(the table in question ${tblAt[1]})</i>`; tblAt = [key, n]; return /\bfr\b/.test(x.tbl.cls || '') ? tblHTML(x.tbl) + fmt(x.q) : fmt(x.q) + tblHTML(x.tbl); };      // a table marked fr sits beside the words
-  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? tblCell(x) : x.tree ? pbTreeSVG(x.tree, true) + fmt(x.q) : x.shape || x.solid || x.venn ? (x.shape ? shHTML(x, true) : x.solid ? soHTML(x, true) : vnHTML(x, true)) + `<div class="sqt">${fmt(x.q)}</div>` : eqs(qText(x))}</span></div>`; };
+  const cell = (x, cls = '') => { n++; ans.push([n, x]); return `<div class="${cls}" data-n="${n}"><b>${n}</b><span>${x.fig && x.kind !== 'plot' ? figHTML(x, false) + `<div class="sqt">${fmt(x.q)}${x.kind === 'choice' && x.opts.some(o => o.length > 2) ? `<br><span style="font-size:11px">${x.opts.map(fmt).join(' · ')}</span>` : ''}</div>` : x.tbl ? tblCell(x) : x.tree ? pbTreeSVG(x.tree, true) + fmt(x.q) : x.shape || x.solid || x.venn || x.chart ? (x.shape ? shHTML(x, true) : x.solid ? soHTML(x, true) : x.chart ? chHTML(x, true) : vnHTML(x, true)) + `<div class="sqt">${fmt(x.q)}</div>` : eqs(qText(x))}</span></div>`; };
   // MP-1 (5 Dec 2026): a bridge pair is one question: its boxes and the fact they lead to share one number.
   const pairCell = p => { n++; ans.push([n, p[p.length - 1], p.slice(0, -1)]); return `<div class="bq" data-n="${n}"><b>${n}</b><div class="pair">${p.map((x, i) => `<div class="${i < p.length - 1 ? 'known' : 'new'}"><span>${eqs(qText(x))}</span></div>`).join('')}</div></div>`; };
   const body = secs.map(s => `<div class="sect">${s.h ? `<div class="sec">${esc(s.h)}</div>` : ''}${s.tip ? `<div class="stip">${esc(s.tip)}</div>` : ''}` +
@@ -9934,6 +10690,7 @@ function makeSheet(k, type, who) {
   const lc = last(); if (lc && !lc.querySelector('.pair')) { const per = getComputedStyle(lc).gridTemplateColumns.split(' ').length; while (lastCells().length > per && lastCells().length % per) { const c = lastCells(); c[c.length - 1].remove(); } }
   const kept = pg.querySelectorAll('[data-n]').length; pg.querySelector('.tot').textContent = kept;
   const out = pg.outerHTML; m.remove();
+  if (kept < 6 && tries < 8 && /^D[GC]/.test(k.id)) return makeSheet(k, type, who, 3, tries + 1);
   const ansPage = `<div class="pg sheet"><div class="shd"><div style="flex:1"><h2>Answers: ${esc(title)}</h2><div class="sub">${sub}${who ? ' · ' + esc(who) : ''}</div></div></div><div class="ans">${ans.slice(0, kept).map(([i, x, kn]) => `<span><b>${i}.</b> ${kn ? kn.map(ansHTML).join(', ') + ' → ' : ''}${ansHTML(x)}${x.fig?.far ? ' (diagram far from true size)' : ''}</span>`).join('')}</div></div>`;
   return {page: out, ans: ansPage, n: kept, title};
 }
