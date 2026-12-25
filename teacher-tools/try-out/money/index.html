@@ -80,10 +80,18 @@ details summary{cursor:pointer}
 h1,.kick{font-family:var(--mono);letter-spacing:.01em}.kick{font-size:12px;letter-spacing:.08em;color:var(--w);text-transform:uppercase;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.kick span{color:var(--muted);text-transform:none;letter-spacing:0}
 .card{border-radius:8px}.up{color:var(--ok)}.dn{color:var(--bad)}
 @media (min-width:760px){main{max-width:1080px}.menu{max-width:760px;margin:0 auto}.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}}
-.ch .past{fill:none;stroke:var(--w);stroke-width:1.6;opacity:.45}.ch .ix{fill:none;stroke:var(--w);stroke-width:2.2}.ch .proj{fill:none;stroke:var(--bk);stroke-width:1.5;stroke-dasharray:2 5;opacity:.7}
-.ch .you{stroke-width:2.6}.ch .bank{stroke:var(--bk)}.ch .mkt{stroke-dasharray:none;stroke-width:1.8}.ch .band{fill:var(--bad);opacity:.13}.ch .now{stroke:var(--muted);stroke-dasharray:3 3}
-.ch .cov{fill:var(--panel);transform:scaleX(0);transform-box:fill-box;transform-origin:right;animation:cov 1.6s linear}@keyframes cov{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.ch .cov{animation:none}}
+.ch .past{fill:none;stroke:var(--w);stroke-width:1.1;opacity:.5}.ch .ix{fill:none;stroke:var(--w);stroke-width:1.5}.ch .co1{fill:none;stroke:var(--accent);stroke-width:1.4}.ch .proj{fill:none;stroke:var(--bk);stroke-width:1.3;stroke-dasharray:2 5;opacity:.7}
+.ch .you{stroke-width:1.8}.ch .bank{stroke:var(--bk);stroke-width:1.3}.ch .mkt{stroke-dasharray:none;stroke-width:1.3}.ch .fund{stroke-width:1.8}.ch .band{fill:var(--bad);opacity:.13}.ch .now{stroke:var(--muted);stroke-dasharray:3 3}
+
+/* The year plays first, then its results appear. */
+.fresh .after,.fresh .lgd .money{animation:show .5s var(--play,4.5s) both}@keyframes show{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}.fresh .skip{animation:hide .1s var(--play,4.5s) both}@keyframes hide{to{visibility:hidden}}.skip{display:none}.fresh .skip{display:inline-flex}
+@media (prefers-reduced-motion:reduce){.fresh .after,.fresh .lgd .money{animation:none}.fresh .skip{display:none}}
+.tickr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--mono)}.tickr b{font-size:26px;color:var(--accent)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.three div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--muted)}.three b{display:block;font-family:var(--mono);font-size:18px;color:var(--ink)}
+.pots tr.sec td{color:var(--w);font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding-top:16px;border-top:0}.pots .sub{display:block;font-size:13px;color:var(--muted);font-family:var(--font);white-space:normal}
+.kick .bigb{font:inherit;text-transform:none;letter-spacing:0;color:var(--muted);background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;margin:-15px -8px -13px 0;padding:0 8px}
+.new1{font-family:var(--mono);font-size:12px;color:#1a1200;background:var(--w);border-radius:5px;padding:1px 6px}
+.bigv{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:14px 16px 40px}.bigv>div{max-width:1000px;margin:0 auto}.bigv svg.ch,.fresh1 svg.ch{max-width:none}.bigv .pots{max-width:640px}
 .wl{width:100%;border-collapse:collapse;font-size:13px}.wl td{padding:5px 3px;border-top:1px solid var(--line)}.wl td.r{text-align:right;white-space:nowrap}.wl .off{opacity:.6}
 .spk path{fill:none;stroke-width:1.5}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.tiles div{border:1px solid var(--line);border-radius:5px;padding:3px 5px;font-size:12px;line-height:1.3}.tiles .mine{border-color:var(--ink)}
@@ -91,7 +99,7 @@ h1,.kick{font-family:var(--mono);letter-spacing:.01em}.kick{font-size:12px;lette
 .pot{border-top:1px solid var(--line);padding:10px 0}.pot .ph{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.pot .pc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .pc button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;padding:4px 10px}.pc button:disabled{opacity:.4}.pc button.on{border-color:var(--w);color:var(--w)}
 .pc input{width:92px;min-height:44px;font-size:17px;font-family:var(--mono);text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px}
-.tick{font-size:12px;color:var(--w)}.left{font-size:18px;position:sticky;top:60px;background:var(--panel);padding:6px 0;z-index:5}
+.tick{font-size:12px;color:var(--w)}.left{font-size:17px;border-bottom:1px solid var(--line);position:sticky;top:60px;background:var(--panel);padding:6px 0;z-index:5}
 .rank{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;font-family:var(--mono);font-size:13px}.rank span{border:1px solid var(--line);border-radius:5px;padding:2px 6px}.rank .fd{background:var(--w);color:#1a1200;border-color:var(--w);font-weight:700}.rank .mine{border-color:var(--ink)}
 .statn{font-size:30px;font-weight:700;color:var(--accent);line-height:1.1}
 .log{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px;align-items:center}.econ{list-style:none;padding:0;margin:6px 0}.econ li{margin:3px 0}
@@ -126,6 +134,8 @@ const C = {
   avg: 10,                                    // what the screens call an average year for the market, %
   step: 500,                                  // the − and + buttons move this many dollars
   choiceYears: {first: {3: 'job', 8: 'flat'}, car: {4: 'travel'}, today: {3: 'job'}},   // pay days with a choice of pay
+  play: 4.5,                                  // seconds a year takes to draw
+  px0: [6, 180],                              // a company's share price at the start, $
   bust: 0.5,                                  // with "companies can go bust" on: the chance that one of your three does, in years 4 to 9
   bank: 3,                                    // the bank's interest, % a year
   fundFee: 0.1,                               // the index fund's fee, % a year
@@ -154,7 +164,8 @@ const KINDS = {
 };
 const OPTS = [
   {id: 'all', nm: 'Everything open from year 1', say: 'Companies and the index fund, with no waiting.', go: 1},
-  {id: 'car', nm: 'A car in year 5', say: 'Pay cash, take a bank loan or take the dealer\'s deal.', go: 1},
+  {id: 'car', nm: 'A car in year 5', say: 'You borrow the money, then pay it back out of your savings.', go: 1},
+  {id: 'deal', nm: 'Choose how to pay for the car', say: 'Cash, a bank loan or the dealer\'s 0% deal. Is it better to keep your money invested?', go: 2},
   {id: 'bust', nm: 'Companies can go bust', say: 'One of your companies might close, and its shares would be worth $0.', go: 2},
 ];
 // Question types for the pay-day questions. Each opens with its Maths Practice level (secure or skipped past) or by
@@ -166,7 +177,7 @@ const PACKS = [
   {id: 'rev', nm: 'Reverse percentages', lv: 'F20', go: 2},
   {id: 'rep', nm: 'Two rises in a row', lv: 'F19', go: 2},
 ];
-const PP_LEVELS = ['More or less than double?', 'Spot the trap', 'Estimate it', 'Which deal?'];
+const PP_LEVELS = ['More or less than double?', 'Choose the best estimate', 'Your own estimate', 'Which deal?'];
 const NAMES = ['Lemon Labs', 'Rocket Rides', 'Panda Phones', 'Tidal Energy', 'Crunch Snacks', 'Pixel Games', 'Green Fields Farms', 'Atlas Shipping',
   'Bright Teeth', 'Cloud Nine Software', 'Summit Shoes', 'Harbour Insurance', 'Nova Medical', 'Spark Scooters', 'Maple Furniture', 'Orbit Satellites',
   'Fresh Bakes', 'Swift Couriers', 'Echo Music', 'Polar Ice Cream'];
@@ -265,6 +276,11 @@ function paths(R) {
   const real = M.fund.slice(1).map(x => x + C.fundFee / 100);
   return M.pth = {B, m: line(pm, real, 0.12), c: M.names.map((_, c) => line(pc[c], M.r[c].slice(1), 0.28)), last: {m: pm[B - 1], c: pc.map(a => a[B - 1])}};
 }
+// What one share costs (25 Dec 2026, was "$100 at the start"): a made-up starting price that follows the company's path. Money still
+// goes in as dollars; counting shares is left for the advanced version (FG-26).
+const px0 = R => { const M = mkt(R); if (!M.px) { const Q = seeded('px|' + R.seed); M.px = M.names.map(() => Q.step(...C.px0, 0.5)); } return M.px; };
+const shareAt = (R, c, i) => px0(R)[c] * paths(R).c[c].pts[i] / 100;
+const cents = v => '$' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const save$ = (M, y) => Math.round(M.pay[y] * C.saveRate / 100);
 
 // ---------- saved data ----------
@@ -338,11 +354,12 @@ function steps(R, y = R.y) {
   if (y === 1 && show('bank')) s.push('new:bank');
   if (y === k.co && show('co')) s.push('new:co');
   if (y === k.fund && show('fund')) s.push('new:fund');
-  if (y === k.car) s.push('car');
-  if (C.ppYears[R.kind].includes(y)) s.push('pp');
+  if (y === k.car) { s.push('car'); if (deals(R)) s.push('grow'); }
+  if (C.ppYears[R.kind].includes(y) || R.ppAgain) s.push('pp');
   s.push('choose', 'year');
   return s;
 }
+const deals = R => !!(R.o && R.o.deal);            // choosing how to pay for the car is a later option; the first car is a loan
 const stepNow = R => (R.ss || (R.ss = steps(R)))[R.st];
 function tick(R) { const t = gClock(); R.secs += Math.min(Math.max(0, (t - (R.tl || t)) / 1000), 90); R.tl = t; }
 
@@ -400,15 +417,18 @@ function cardCheck(R, what, again) {
   const M = mkt(R), rng = seeded(R.seed + '|card|' + what + (again ? '|again' + R.y : ''));
   if (what === 'bank') { const s = again ? rng.step(3000, 9000, 10) : Math.round(payAt(R) * C.saveRate / 100); return {q: `The bank pays <b>${C.bank}%</b> a year. You put <b>${money(s)}</b> in it. How much will be there after one year?`, ans: s * (1 + C.bank / 100), tol: MONEY_TOL, unit: '$',
     work: `${C.bank}% of ${money(s)} = ${money(s * C.bank / 100, 2)}. ${money(s)} + ${money(s * C.bank / 100, 2)} = ${money(s * (1 + C.bank / 100), 2)}`}; }
-  if (what === 'co') { const c = M.names[M.offer[0]], p = rng.step(8, 60, 0.5), up = rng.pick([10, 15, 20, 25, 30, 40]); return {q: `One share in <b>${esc(c)}</b> costs <b>${money(p, 2)}</b>. If it goes up <b>${up}%</b> this year, what will one share be worth?`, ans: p * (1 + up / 100), tol: 0.01, unit: '$', dp: 2,
+  if (what === 'co') { const c = M.names[M.offer[0]], p = again ? rng.step(8, 60, 0.5) : r2(shareAt(R, M.offer[0], (paths(R).B + R.hist.length - 1) * 12)), up = rng.pick([10, 15, 20, 25, 30, 40]); return {q: `One share in <b>${esc(c)}</b> costs <b>${money(p, 2)}</b>. If it goes up <b>${up}%</b> this year, what will one share be worth?`, ans: p * (1 + up / 100), tol: 0.01, unit: '$', dp: 2,
     work: `${up}% of ${money(p, 2)} = ${money(p * up / 100, 2)}. ${money(p, 2)} + ${money(p * up / 100, 2)} = ${money(p * (1 + up / 100), 2)}`}; }
   if (what === 'fund') { const a = rng.pick([20, 24, 28, 30, 36]), b = rng.i(4, 12), c = -rng.i(6, 18), av = rng.i(4, 9), d = 4 * av - a - b - c, sg = x => (x < 0 ? '−' : '+') + Math.abs(x) + '%';
     return {q: `Try a small fund first: just <b>4 companies</b>, with the same amount in each. One year they change by <b>${sg(a)}</b>, <b>${sg(b)}</b>, <b>${sg(c)}</b> and <b>${sg(d)}</b>. What does the fund change by?`, hint: 'Each company has the same amount in it, so you can find the mean: add the four changes, then divide by 4.', set: [a, b, c, d],
       ans: av, tol: PCT_TOL + 0.0001, unit: '%', work: `${a} + ${b} − ${-c} ${d < 0 ? '−' : '+'} ${Math.abs(d)} = ${4 * av}, and ${4 * av} ÷ 4 = ${av}%. One company fell ${-c}%, but the fund still ${av > 0 ? 'grew' : 'fell'}. With 12 companies, one bad year matters even less.`}; }
   if (what === 'car') { let cr = M.car;
     if (again) { const price = rng.step(8000, 24000, 500), rate = rng.step(...C.car.rate, 0.5); cr = {price, rate, pay: Math.round(price * (rate / 100) / (1 - Math.pow(1 + rate / 100, -C.car.n)))}; }
-     return {q: `A car loan for <b>${money(cr.price)}</b> at <b>${cr.rate}%</b> a year is paid back in <b>${C.car.n}</b> yearly payments of <b>${money(cr.pay)}</b>. How much do you pay altogether?`, ans: cr.pay * C.car.n, tol: MONEY_TOL, unit: '$',
-    work: `${C.car.n} × ${money(cr.pay)} = ${money(cr.pay * C.car.n)}. That's ${money(cr.pay * C.car.n - cr.price)} more than the car's price: the interest.`}; }
+     return {q: `You take out a loan for a <b>${money(cr.price)}</b> car, at <b>${cr.rate}%</b> interest a year, and pay it back in instalments.</p><p>To pay it back over <b>${C.car.n} years</b>, you'd pay <b>${money(cr.pay)}</b> each year. How much would the car cost you altogether?`, ans: cr.pay * C.car.n, tol: MONEY_TOL, unit: '$',
+    work: `${C.car.n} × ${money(cr.pay)} = ${money(cr.pay * C.car.n)}.<br>That's ${money(cr.pay * C.car.n - cr.price)} more than the car's price. The extra is the interest: what it costs to borrow.`}; }
+  if (what === 'grow') { const pr = again ? rng.step(8000, 24000, 500) : M.car.price, rt = again ? rng.step(...C.car.rate, 0.5) : M.car.rate, d = C.avg - rt;
+    return {q: `If you pay cash, <b>${money(pr)}</b> comes out of your investments. If you borrow it, that money stays invested, but the loan charges <b>${rt}%</b> interest a year.</p><p>In an average year the market grows <b>${C.avg}%</b>. In one average year, how much more would ${money(pr)} earn in the market than the loan would cost you?`, ans: pr * d / 100, tol: MONEY_TOL, unit: '$',
+    work: `Growth: ${C.avg}% of ${money(pr)} = ${money(pr * C.avg / 100, 2)}.<br>Interest: ${rt}% of ${money(pr)} = ${money(pr * rt / 100, 2)}.<br>${money(pr * C.avg / 100, 2)} − ${money(pr * rt / 100, 2)} = ${money(pr * d / 100, 2)}.<br>The interest is certain and the growth isn't: in a bad year you'd lose money and still owe the interest. In the bank at ${C.bank}%, the money would earn less than the loan costs.`}; }
 }
 // A missed question comes back the next year with new numbers, until it's right (24 Dec 2026). Getting it right then clears the
 // miss, so one slip in year 1 no longer spoils the other nine years. "Pass every check" (Matt) still holds by the end.
@@ -428,31 +448,36 @@ function answer(R, raw) {
   R.chk.miss++; const st = stepNow(R) || ''; (R.redo = R.redo || []).push(st === 'pay' ? {what: 'pay', pack: c.pack, form: c.form} : {what: st.replace('new:', '')});
 }
 
+// Why growth multiplies: written out before the power, since this can be the first multiplier a student meets (Matt, 25 Dec 2026).
+const multWork = (X, r, n, v) => `Going up ${r}% is the same as × ${1 + r / 100}, because 100% + ${r}% = ${100 + r}%.<br>Each year multiplies by ${1 + r / 100} again: ${money(X)} × ${1 + r / 100} × ${1 + r / 100} × … (${n} times).<br>The short way: ${money(X)} × ${1 + r / 100}<sup>${n}</sup> = ${money(v)}.`;
+const about = v => 'about ' + money(+v.toPrecision(3));
 // ---------- pause and predict ----------
 /* Four levels (Matt, 15 Dec 2026): pass a level and it never comes back; the next one up takes its place. Once all four are
    passed, levels 3 and 4 come up. Not a check: it doesn't stop you beating the ten years. Numbers use your own money. */
 function ppMake(R) {
-  const lv = ppLv() >= 5 ? (seeded(R.seed + '|pplv|' + R.y).f() < 0.5 ? 3 : 4) : ppLv();
-  const rng = seeded(R.seed + '|pp|' + R.y + '|' + lv), X = Math.max(1000, Math.round(wealth(R) / 100) * 100 || 5000);
+  // a wrong one is followed next year by another like it; a wrong "choose the best estimate" by a doubling question, to build that sense
+  const ag = R.ppAgain, lv = ag ? ag.lv : ppLv() >= 5 ? (seeded(R.seed + '|pplv|' + R.y).f() < 0.5 ? 3 : 4) : ppLv();
+  const rng = seeded(R.seed + '|pp|' + R.y + '|' + lv + (ag ? '|again' : '')), X = Math.max(1000, Math.round(wealth(R) / 100) * 100 || 5000);
   const fams = {1: ['double'], 2: ['simple', 'updown', 'fallrise'], 3: ['value', 'doubling', 'riseback'], 4: ['flat', 'fees']}[lv];
-  const fam = fams.slice().sort((a, b) => (S.pp.seen[a] || 0) - (S.pp.seen[b] || 0) || rng.f() - 0.5)[0];
-  const o = {lv, fam};
+  const fam = ag ? ag.fam : fams.slice().sort((a, b) => (S.pp.seen[a] || 0) - (S.pp.seen[b] || 0) || rng.f() - 0.5)[0];
+  const o = {lv, fam}; if (ag) { o.again = true; delete R.ppAgain; }
   if (fam === 'double') { const [r, n] = rng.pick([[10, 10], [5, 10], [8, 12], [4, 15], [12, 8], [3, 20], [6, 15], [7, 6]]), g = Math.pow(1 + r / 100, n);
     Object.assign(o, {kind: 'choice', q: `Suppose your ${money(X)} grows <b>${r}%</b> a year for <b>${n}</b> years. Will it be more or less than double (${money(2 * X)})?`, opts: ['More than double', 'Less than double'], ans: g > 2 ? 0 : 1,
-      explain: `${money(X)} × ${1 + r / 100}<sup>${n}</sup> = ${money(X * g)}, which is ${g > 2 ? 'more' : 'less'} than double (× ${g.toFixed(2)}). ${n} lots of ${r}% is only ${n * r}%; growth on earlier growth makes it ${Math.round((g - 1) * 100)}%. Doubling needs 100%.`}); }
-  if (fam === 'simple') { const r = rng.pick([6, 7, 8, 9, 10]), n = rng.pick([10, 15, 20]), right = X * Math.pow(1 + r / 100, n);
-    const opts = [[money(X * (1 + r / 100)), 'one year only'], [money(X * (1 + r * n / 100)), `${r}% of ${money(X)}, ${n} times`], [money(right), ''], [money(X * n), `× ${n}`]];
-    const ord = rng.shuffle([0, 1, 2, 3]); Object.assign(o, {kind: 'choice', q: `${money(X)} grows <b>${r}%</b> a year for <b>${n}</b> years. About how much will it be?`, opts: ord.map(i => opts[i][0]), ans: ord.indexOf(2),
-      explain: `Each year's ${r}% is on the new total, not the starting amount: ${money(X)} × ${1 + r / 100}<sup>${n}</sup> = ${money(right)}. ${opts[1][0]} is ${opts[1][1]} (simple interest); ${opts[0][0]} is ${opts[0][1]}.`}); }
+      explain: `${multWork(X, r, n, X * g)}<br>That's ${g > 2 ? 'more' : 'less'} than double (× ${g.toFixed(2)}). At ${r}% a year, money doubles in about ${Math.round(Math.log(2) / Math.log(1 + r / 100))} years.`}); }
+  if (fam === 'simple') { const [r, n] = rng.pick([[6, 20], [7, 15], [7, 20], [8, 15], [8, 20], [9, 15], [10, 10], [10, 15]]), right = X * Math.pow(1 + r / 100, n), dbl = Math.round(Math.log(2) / Math.log(1 + r / 100));
+    // two silly ones, and two worth thinking about: just under double, and right (Matt, 25 Dec 2026)
+    const opts = [[about(X * (1 + r / 100)), `That's one year's growth.`], [about(X * rng.pick([1.85, 1.9, 1.95])), `That's less than double. At ${r}% a year money doubles in about ${dbl} years, and this is ${n}.`], [about(right), ''], [about(X * n), `That's × ${n}: far too much.`]];
+    const ord = rng.shuffle([0, 1, 2, 3]); Object.assign(o, {kind: 'choice', q: `${money(X)} grows <b>${r}%</b> a year for <b>${n}</b> years. Without working it out, which is closest?`, opts: ord.map(i => opts[i][0]), ans: ord.indexOf(2), why: ord.map(i => opts[i][1]),
+      explain: multWork(X, r, n, right) + `<br>A quick check: at ${r}% a year money doubles in about ${dbl} years, so after ${n} it has more than doubled.`}); }
   if (fam === 'updown') { const p = rng.pick([10, 20, 30, 50]), end = (1 + p / 100) * (1 - p / 100);
     Object.assign(o, {kind: 'choice', q: `A company's shares go <b>up ${p}%</b> one year and <b>down ${p}%</b> the next. Compared with where they started, they are…`, opts: ['Back where they started', 'Higher', 'Lower'], ans: 2,
-      explain: `× ${1 + p / 100} then × ${1 - p / 100} is × ${end.toFixed(4).replace(/0+$/, '')}: ${(100 - end * 100).toFixed(1)}% lower. The fall is ${p}% of a bigger number.`}); }
+      explain: `Up ${p}% is × ${1 + p / 100}. Down ${p}% is × ${1 - p / 100}.<br>Together that's × ${end.toFixed(4).replace(/0+$/, '')}: ${+(100 - end * 100).toFixed(1)}% lower. The fall is ${p}% of a bigger number.`}); }
   if (fam === 'fallrise') { const p = rng.pick([20, 25, 30, 40, 50]), need = (1 / (1 - p / 100) - 1) * 100;
     Object.assign(o, {kind: 'choice', q: `The market falls <b>${p}%</b>. What rise gets it back to where it started?`, opts: [`Less than ${p}%`, `Exactly ${p}%`, `More than ${p}%`], ans: 2,
       explain: `After the fall it's ${100 - p}% of what it was. To get back: ${100} ÷ ${100 - p} = × ${+(1 + need / 100).toFixed(3)}, a rise of ${+need.toFixed(1)}%.`}); }
   if (fam === 'value') { const r = rng.pick([5, 6, 7, 8]), n = rng.pick([10, 15, 20, 25]), v = X * Math.pow(1 + r / 100, n);
     Object.assign(o, {kind: 'type', q: `Estimate: ${money(X)} grows <b>${r}%</b> a year for <b>${n}</b> years. How much will it be?`, unit: '$', ans: v, tolRel: 0.05,
-      explain: `${money(X)} × ${1 + r / 100}<sup>${n}</sup> = ${money(v)}. Within 5% passes.`}); }
+      explain: `${multWork(X, r, n, v)}<br>Within 5% passes.`}); }
   if (fam === 'doubling') { const r = rng.pick([3, 4, 6, 8, 9, 12]), n = Math.log(2) / Math.log(1 + r / 100);
     Object.assign(o, {kind: 'type', q: `Estimate: at <b>${r}%</b> a year, about how many years does money take to double?`, unit: 'years', ans: n, tolAbs: 1,
       explain: `${1 + r / 100}<sup>n</sup> = 2 when n ≈ ${n.toFixed(1)} years. A quick rule: 72 ÷ ${r} = ${(72 / r).toFixed(1)}. Within a year passes.`}); }
@@ -474,6 +499,7 @@ function ppAnswer(R, v) {
   else { const x = num(v); if (x == null) { o.msg = 'Type a number.'; return; } o.last = v; o.ok = o.tolRel ? Math.abs(x - o.ans) <= o.tolRel * o.ans : Math.abs(x - o.ans) <= o.tolAbs; }
   o.done = true; S.pp.seen[o.fam] = (S.pp.seen[o.fam] || 0) + 1;
   if (o.ok && o.lv === S.pp.lv && S.pp.lv <= 4) S.pp.lv++;
+  if (!o.ok && !o.again && R.y < C.years) R.ppAgain = o.fam === 'simple' ? {fam: 'double', lv: 1} : {fam: o.fam, lv: o.lv};
 }
 
 // ---------- the car (from the second go) ----------
@@ -492,17 +518,18 @@ function netSave(R, y = R.y) { return Math.round(payAt(R, y) * C.saveRate / 100)
 
 // ---------- playing the year ----------
 const potKeys = R => ['bank', ...(open(R, 'co') ? ['c0', 'c1', 'c2'] : []), ...(open(R, 'fund') ? ['fund'] : [])];
-const potName = (R, k) => k === 'bank' ? '🏦 Bank' : k === 'fund' ? '📊 Total Market Index Fund' : '🏢 ' + mkt(R).names[mkt(R).offer[+k[1]]];
+const potName = (R, k) => k === 'bank' ? '🏦 Bank savings' : k === 'fund' ? '📊 Total Market Index Fund' : '🏢 ' + mkt(R).names[mkt(R).offer[+k[1]]];
 const potVal = (R, k) => k === 'bank' ? R.P.bank : k === 'fund' ? R.P.fund : R.P.c[+k[1]];
 const potSet = (R, k, v) => { if (k === 'bank') R.P.bank = v; else if (k === 'fund') R.P.fund = v; else R.P.c[+k[1]] = v; };
 // Putting money in, in dollars (it was 10 chips). The pool is this year's savings, anything left out last year, and anything being sold.
 const poolOf = R => netSave(R) + (R.P.cash || 0) + potKeys(R).reduce((s, k) => s + potVal(R, k) * ((R.sell || {})[k] || 0), 0);
 const putSum = R => potKeys(R).reduce((s, k) => s + ((R.put || {})[k] || 0), 0);
 const leftOf = R => { const v = poolOf(R) - putSum(R); return Math.abs(v) < 0.5 ? 0 : v; };
-function initPut(R) {                             // year 1 starts empty; later years start with last year's split
-  if (R.put && R.putY === R.y) return;
-  R.putY = R.y; R.sell = {}; R.put = {}; if (R.y === 1) return;
-  const pool = Math.floor(poolOf(R)), ks = potKeys(R).filter(k => !closed(R, k) && R.split[k] > 0.0001), tot = ks.reduce((s, k) => s + R.split[k], 0); if (!tot) return;
+// Every year starts with nothing placed: the student decides each time (Matt, 25 Dec 2026). "Same split as last year" is a button, and
+// only once the plain game has been beaten.
+function initPut(R) { if (R.put && R.putY === R.y) return; R.putY = R.y; R.sell = {}; R.put = {}; }
+function samePut(R) {
+  const pool = Math.floor(poolOf(R)), ks = potKeys(R).filter(k => !closed(R, k) && R.split[k] > 0.0001), tot = ks.reduce((s, k) => s + R.split[k], 0); R.put = {}; if (!tot) return;
   ks.forEach(k => R.put[k] = Math.floor(pool * R.split[k] / tot)); R.put[ks[0]] += pool - putSum(R);
 }
 // Money moved to the bank after the market fell is followed until it's moved back out (or the end): R.fled = [{y, amt, from, left (its
@@ -559,7 +586,7 @@ function finish(R) {
   addRec({id: 'money-ten', nm: 'Compounding Money: ' + runName(R), ok: R.beat, res: `${w > b + 0.5 ? 'Beat the bank' : 'Behind the bank'}: ${money(w)} (bank ${money(b)})`, secs: Math.round(R.secs), sc: R.chk.ok, n: R.chk.n, fx: splitTag(R)});
   save();
 }
-const optNames = o => o ? OPTS.filter(x => o[x.id]).map(x => ({all: 'all open', car: 'car', bust: 'can go bust'})[x.id]).join(', ') : '';
+const optNames = o => o ? OPTS.filter(x => o[x.id]).map(x => ({all: 'all open', car: 'car', deal: 'car deals', bust: 'can go bust'})[x.id]).join(', ') : '';
 const runName = R => R.kind === 'today' ? "today's ten years" : 'Ten years' + (R.o ? ` (${optNames(R.o)})` : '');
 function stopRec(R, why) { addRec({id: 'money-ten', nm: 'Compounding Money: ' + runName(R), ok: false, res: why || `Stopped early (year ${Math.min(R.y, 10)} of 10)`, secs: Math.round(R.secs), sc: R.chk.ok, n: R.chk.n}); }
 // Where the savings went over the ten years, in %: the bank (with anything left out), companies, the fund.
@@ -585,9 +612,9 @@ function startOwn(kind) {
 const runOf = w => w === 'today' ? S.today[today()] : S.cur;
 
 // ---------- drawing ----------
-// The charts. plot() draws lines [{cls, pts: [[x, y]…]}] on one set of axes; from x = o.cover the picture is uncovered left to right.
+// The charts. plot() draws lines [{cls, pts: [[x, y]…]}] on one set of axes; with o.cover the last year is drawn in by tickUp().
 function plot(lines, o) {
-  const W = 340, Ht = o.h || 170, L = 40, B = 18, T = 8, Rm = o.rm || 8, ys = lines.flatMap(l => l.pts.map(p => p[1])).concat(o.inc || []);
+  const W = o.w || 340, Ht = o.h || 170, L = 40, B = 18, T = 8, Rm = o.rm || 8, ys = lines.flatMap(l => l.pts.map(p => p[1])).concat(o.inc || []);
   const step = niceStep((Math.max(...ys) - Math.min(...ys)) / 4), top = Math.ceil(Math.max(...ys) / step) * step, bot = Math.floor(Math.min(...ys) / step) * step;
   const X = x => L + (W - L - Rm) * (x - o.x0) / (o.x1 - o.x0), Y = v => T + (Ht - T - B) * (1 - (v - bot) / (top - bot || 1));
   let s = `<svg class="ch" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(o.label)}">`;
@@ -595,32 +622,29 @@ function plot(lines, o) {
   for (let v = bot; v <= top + 1e-6; v += step) s += `<path class="ax" d="M${L} ${Y(v).toFixed(1)}H${W - Rm}"/><text class="tx" x="${L - 4}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${short(v)}</text>`;
   o.xt.forEach(([x, t]) => s += `<text class="tx" x="${X(x).toFixed(1)}" y="${Ht - 3}" text-anchor="middle">${t}</text>`);
   if (o.now != null) s += `<path class="now" d="M${X(o.now).toFixed(1)} ${T}V${Ht - B}"/>`;
-  lines.forEach(l => { if (l.pts.length) s += `<path class="${l.cls}" d="${l.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('')}"/>`; });
-  if (o.dot) s += `<circle class="dot" cx="${X(o.dot[0]).toFixed(1)}" cy="${Y(o.dot[1]).toFixed(1)}" r="4"/>`;
-  if (o.cover != null) s += `<rect class="cov" x="${(X(o.cover) + 1).toFixed(1)}" y="0" width="${(W - X(o.cover)).toFixed(1)}" height="${Ht - B}"/>`;
+  const cl = o.cover != null ? ' clip-path="url(#yclip)"' : ''; if (cl) s += `<clipPath id="yclip"><rect id="yrect" x="0" y="0" width="${W}" height="${Ht}"/></clipPath>`;
+  lines.forEach(l => { if (l.pts.length) s += `<path class="${l.cls}"${l.cls === 'proj' ? '' : cl} d="${l.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('')}"/>`; });
+  if (o.dot) s += `<circle class="dot" ${cl ? `id="ydot" data-t="${lines[lines.length - 1].pts.slice(-13).map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ')}"` : ''} cx="${X(o.dot[0]).toFixed(1)}" cy="${Y(o.dot[1]).toFixed(1)}" r="4"/>`;
   return s + '</svg>';
 }
 const yearPts = (H, k) => H.flatMap((h, i) => i === 0 ? [[0, h[k]]] : h.mo ? h.mo[k].map((v, m) => [i - 1 + (m + 1) / 12, m === 11 ? h[k] : v]) : [[i, h[k]]]);
 const lgd = (css, t) => `<span><svg width="24" height="10" aria-hidden="true"><path d="M1 5H23" style="${css}"/></svg>${t}</span>`;
 // Your money against the bank (and the market average once the fund is open). The dotted line is where the bank line is heading.
-function chartSVG(R, fresh) {
-  const H = R.hist, n = H.length - 1, showM = mktShown(R) || R.fin, S0 = R.fin ? 0 : payAt(R) * C.saveRate / 100, proj = [[n, H[n].gb]]; let g = R.gb;
-  if (!R.fin) for (let y = n + 1; y <= C.years; y++) { g = (g + S0) * (1 + C.bank / 100); proj.push([y, g + (y === n + 1 ? shared(R) : 0)]); }
-  const lines = [{cls: 'bank', pts: yearPts(H, 'gb')}].concat(R.fin || R.loan ? [] : [{cls: 'proj', pts: proj}], showM ? [{cls: 'mkt', pts: yearPts(H, 'gm')}] : [], [{cls: 'you', pts: yearPts(H, 'you')}]);
-  return plot(lines, {x0: 0, x1: C.years, xt: [0, 2, 4, 6, 8, 10].map(x => [x, x]), inc: [0, 1000], label: 'Your money each year, with the bank line', dot: [n, H[n].you], cover: fresh ? n - 1 : null})
-    + `<div class="lgd">${lgd('stroke:var(--accent);stroke-width:3', `<b>You</b> <span class="money">${money(H[n].you)}</span>`)}${lgd('stroke:var(--bk);stroke-width:2;stroke-dasharray:7 5', `Bank line <span class="money">${money(H[n].gb)}</span>`)}${showM ? lgd('stroke:var(--w);stroke-width:2', `Market average <span class="money">${money(H[n].gm)}</span>`) : ''}</div>`;
+function chartSVG(R, fresh, dim = {}) {
+  const H = R.hist, n = H.length - 1, showM = mktShown(R) || R.fin, S0 = R.fin ? 0 : payAt(R) * C.saveRate / 100, proj = [[n, H[n].gb]]; let g = R.gb, car = R.P.car; const L = R.loan ? Object.assign({}, R.loan) : null;
+  if (!R.fin) for (let y = n + 1; y <= C.years; y++) {   // the car and its loan carry on in the projection too
+    const p = L && L.left > 0 && y > K(R).car ? Math.min(L.pay, L.bal) : 0; if (p) { L.bal = L.left === 1 ? 0 : L.bal - p; L.left--; }
+    g = (g + S0 - p) * (1 + C.bank / 100); car *= 1 - C.car.dep / 100; if (L) L.bal *= 1 + (L.rate || 0) / 100; proj.push([y, g + car - (L ? L.bal : 0)]); }
+  const lines = [{cls: 'bank', pts: yearPts(H, 'gb')}].concat(R.fin ? [] : [{cls: 'proj', pts: proj}], showM ? [{cls: 'mkt', pts: yearPts(H, 'gm')}] : [], [{cls: 'you', pts: yearPts(H, 'you')}]);
+  return plot(lines, {...dim, x0: 0, x1: C.years, xt: [0, 2, 4, 6, 8, 10].map(x => [x, x]), inc: [0, 1000], label: 'Your money each year, with the bank line', dot: [n, H[n].you], cover: fresh ? n - 1 : null})
+    + `<div class="lgd">${lgd('stroke:var(--accent);stroke-width:2', `<b>You</b> <span class="money">${money(H[n].you)}</span>`)}${lgd('stroke:var(--bk);stroke-width:2;stroke-dasharray:7 5', `All in the bank <span class="money">${money(H[n].gb)}</span>`)}${R.fin ? '' : lgd('stroke:var(--bk);stroke-width:1.5;stroke-dasharray:2 5', 'Bank growth projection')}${showM ? lgd('stroke:var(--w);stroke-width:2', `All in the index fund <span class="money">${money(H[n].gm)}</span>`) : ''}</div>`;
 }
 // The market: $100 in all the companies at the start of year 1, with the five years before.
-function marketSVG(R, fresh) {
+function marketSVG(R, dim = {}) {
   const W = paths(R), n = R.hist.length - 1, end = (W.B + n) * 12, pts = W.m.pts.slice(0, end + 1).map((v, i) => [i / 12 - W.B, v]), cut = W.B * 12, M = mkt(R), v = W.m.pts[end];
-  return plot([{cls: 'past', pts: pts.slice(0, cut + 1)}, {cls: 'ix', pts: pts.slice(cut)}], {x0: -W.B, x1: C.years, h: 140, xt: [[-5, '5 years ago'], [0, 'start'], [5, 'year 5'], [10, '10']].map(([x, t]) => [x === -5 ? -3.6 : x === 10 ? 9.7 : x, t]), now: 0, label: 'The whole market over time',
-      bands: M.ev.map((e, y) => e && e.t.endsWith('crash') && y <= n ? y : 0).filter(Boolean), dot: [n, v], cover: fresh ? n - 1 : null})
-    + `<p class="small" style="margin:4px 0 0">$100 spread over all 12 companies at the start is now <b class="money">${money(v)}</b>.</p>`;
-}
-// This year's market on a scale, next to an average year: the number alone doesn't say whether it was good.
-function scaleSVG(x) {
-  const X = v => 170 + Math.max(-42, Math.min(42, v)) * 3.7, a = C.avg, v = x * 100, good = v >= 0;
-  return `<svg class="ch sc" viewBox="0 0 340 34" role="img" aria-label="This year ${v.toFixed(1)}%, an average year ${a}%"><path class="ax" d="M10 12H330M170 5V19"/><rect x="${Math.min(X(0), X(v)).toFixed(1)}" y="7" width="${Math.abs(X(v) - X(0)).toFixed(1)}" height="10" style="fill:var(--${good ? 'ok' : 'bad'})"/><path d="M${X(a)} 2V22" style="stroke:var(--w);stroke-width:2.5"/><text class="tx" x="170" y="32" text-anchor="end">0%</text><text class="tx" x="${X(a)}" y="32" style="fill:var(--w)">average ▲${a}%</text></svg>`;
+  return plot([{cls: 'past', pts: pts.slice(0, cut + 1)}, {cls: 'ix', pts: pts.slice(cut)}], {h: 140, ...dim, x0: -W.B, x1: C.years, xt: [[-5, '5 years ago'], [0, 'start'], [5, 'year 5'], [10, '10']].map(([x, t]) => [x === -5 ? -3.6 : x === 10 ? 9.7 : x, t]), now: 0, label: 'The whole market over time',
+      bands: M.ev.map((e, y) => e && e.t.endsWith('crash') && y <= n ? y : 0).filter(Boolean), dot: [n, v]})
+    + `<p class="small" style="margin:4px 0 0">$100 spread over all 12 companies when you started is now <b class="money">${money(v)}</b>.</p>`;
 }
 const moneyYear = f => f <= -0.1 ? 'a bad year' : f < 0 ? 'a down year' : f < 0.05 ? 'a slow year' : f <= 0.14 ? 'a normal year' : 'a strong year';
 const mktChange = (R, y) => mkt(R).fund[y] + C.fundFee / 100;
@@ -629,13 +653,25 @@ function tilesHTML(R, y) {
 }
 function spark(pts) { const a = Math.min(...pts), b = Math.max(...pts), up = pts[pts.length - 1] >= pts[0]; return `<svg class="spk" width="78" height="24" viewBox="0 0 78 24" aria-hidden="true"><path style="stroke:var(--${up ? 'ok' : 'bad'})" d="${pts.map((v, i) => (i ? 'L' : 'M') + (1 + 76 * i / (pts.length - 1)).toFixed(1) + ' ' + (22 - 20 * (v - a) / (b - a || 1)).toFixed(1)).join('')}"/></svg>`; }
 // The market screen beside every step of the game.
-function panelHTML(R, fresh) {
+function panelHTML(R, onYear) {
   const M = mkt(R), W = paths(R), n = R.hist.length - 1, end = (W.B + n) * 12, last = c => n ? M.r[c][n] : W.last.c[c], mc = n ? mktChange(R, n) : W.last.m;
-  const row = c => { const nm = M.names[c], dead = M.bust && M.bust.c === c && n >= M.bust.y; return `<tr class="${open(R, 'co') || R.fin ? '' : 'off'}"><td><b class="tick">${TK[nm]}</b><br>${esc(nm)}</td><td>${dead ? '' : spark(W.c[c].pts.slice(Math.max(0, end - 36), end + 1))}</td><td class="r">${dead ? 'closed' : money(W.c[c].pts[end]) + '<br>' + arrow(last(c) * 100)}</td></tr>`; };
-  return `<aside><div class="card"><p class="kick">Your money <span>years 0 to 10</span></p>${chartSVG(R, fresh)}${R.fin || R.loan ? '' : `<p class="small muted" style="margin:4px 0 0">Dotted: where the bank line is heading. That's the line to beat.</p>`}</div>
-    <div class="card"><p class="kick">The whole market <span>${n ? 'year ' + n : 'last year'}: ${arrow(mc * 100)}</span></p>${marketSVG(R, fresh)}${scaleSVG(mc)}</div>
-    <div class="card"><p class="kick">Companies <span>${R.fin ? 'your three' : open(R, 'co') ? 'you can buy these' : 'open in year ' + K(R).co}</span></p><table class="wl">${M.offer.map(row).join('')}</table><p class="small muted" style="margin:6px 0 0">Prices: what $100 at the start is worth now. ▲▼ ${n ? 'in year ' + n : 'last year'}.</p>
-      ${n ? `<p class="kick" style="margin:12px 0 0">All 12 companies <span>year ${n}</span></p>${tilesHTML(R, n)}` : ''}</div></aside>`;
+  const row = c => { const nm = M.names[c], dead = M.bust && M.bust.c === c && n >= M.bust.y; return `<tr class="${open(R, 'co') || R.fin ? '' : 'off'}"><td><b class="tick">${TK[nm]}</b><br>${esc(nm)}</td><td>${dead ? '' : spark(W.c[c].pts.slice(Math.max(0, end - 36), end + 1))}</td><td class="r">${dead ? 'closed' : cents(shareAt(R, c, end)) + '<br>' + arrow(last(c) * 100)}</td></tr>`; };
+  const bigB = (b, t) => `<button class="bigb" data-act="big" data-b="${b}" aria-label="Bigger: ${t}">⤢ Bigger</button>`, co = open(R, 'co') || R.fin;
+  // Before companies open, the whole market isn't something you can use yet, so its chart waits (Matt, 25 Dec 2026).
+  return `<aside class="after">${onYear ? '' : `<div class="card"><p class="kick">Your money ${bigB('you', 'your money')}</p>${chartSVG(R)}</div>`}
+    <div class="card"><p class="kick">Companies ${bigB('co', 'share prices')}</p>${co ? '' : `<p class="small" style="margin:0 0 6px">You can buy these from year ${K(R).co}.</p>`}<table class="wl">${M.offer.map(row).join('')}</table><p class="small muted" style="margin:6px 0 0">Price of one share, and ${n ? `year ${n}'s` : "last year's"} change.</p></div>
+    ${co ? `<div class="card"><p class="kick">The whole market ${bigB('mkt', 'the whole market')}</p><p class="small muted" style="margin:0 0 6px">All 12 companies together: is it a good time for everyone, or just for your picks?</p>${marketSVG(R)}<p class="small" style="margin:6px 0 0">${n ? 'Year ' + n : 'Last year'}: ${arrow(mc * 100)}. The average is about ${C.avg}% a year, but one year can be very different from the next.</p>
+      ${n ? `<p class="kick" style="margin:12px 0 0">All 12 companies <span>year ${n}</span></p>${tilesHTML(R, n)}` : ''}</div>` : ''}</aside>`;
+}
+// A chart opened up to fill the screen, with the numbers behind it.
+function bigHTML(R) {
+  if (!V.big) return ''; const M = mkt(R), W = paths(R), n = R.hist.length - 1, end = (W.B + n) * 12, wide = innerWidth > 700, dim = wide ? {w: 900, h: 430} : {w: 360, h: 300}, ys = Array.from({length: n}, (_, i) => i + 1), b = V.big;
+  const tbl = (hd, rows) => rows.length ? `<table class="pots"><tr>${hd.map((x, i) => `<th${i ? ' class="r"' : ''}>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((x, i) => `<td${i ? ' class="r"' : ''}>${x}</td>`).join('')}</tr>`).join('')}</table>` : '', fd = mktShown(R) || R.fin;
+  const what = e => !e ? '' : ({crash: 'recession', smallcrash: 'small recession', boom: 'boom', news: ''})[e.t];
+  const body = b === 'you' ? chartSVG(R, false, dim) + tbl(['Year', 'You', 'All in the bank'].concat(fd ? ['All in the fund'] : []), ys.map(y => [y, money(R.hist[y].you), money(R.hist[y].gb)].concat(fd ? [money(R.hist[y].gm)] : [])))
+    : b === 'mkt' ? marketSVG(R, dim) + tbl(['Year', 'The market', ''], ys.map(y => [y, arrow(mktChange(R, y) * 100), what(M.ev[y])]))
+    : M.offer.map(c => { const pts = W.c[c].pts.slice(0, end + 1).map((_, i) => [i / 12 - W.B, shareAt(R, c, i)]); return `<h2 style="margin-top:18px">${esc(M.names[c])} <span class="tick">${TK[M.names[c]]}</span> <span class="money">${cents(pts[end][1])}</span></h2>` + plot([{cls: 'co1', pts}], {...dim, h: wide ? 220 : 190, x0: -W.B, x1: C.years, now: 0, inc: [0], xt: [[-3.8, '5 years ago'], [0, 'start'], [5, 'year 5'], [9.7, '10']], dot: pts[end], label: 'The price of one share in ' + M.names[c]}); }).join('');
+  return `<div class="bigv" role="dialog" aria-modal="true" aria-label="Bigger chart"><div><div class="row"><h2>${({you: 'Your money', mkt: 'The whole market', co: 'Share prices'})[b]}</h2><span class="sp"></span><button class="btn" data-act="bigx">✕ Close</button></div>${body}</div></div>`;
 }
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x || 1))), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
 const short = v => Math.abs(v) >= 1000 ? (v < 0 ? '−' : '') + '$' + +(Math.abs(v) / 1000).toFixed(Math.abs(v) % 1000 ? 1 : 0) + 'k' : (v < 0 ? '−$' : '$') + Math.abs(v);
@@ -661,7 +697,7 @@ function menuHTML() {
   const tdLine = newbie ? 'The same market for everyone today. Best after your first game: the index fund opens early and there\'s a car to buy.' : !td ? 'The same market, events and car for everyone today. One go counts.' : td.fin ? `Done: <b>${money(wealth(td))}</b> (bank ${money(gbW(td))}). ${wealth(td) > gbW(td) + 0.5 ? '✓ Beat the bank' : ''}` : `Year ${td.y} of 10. Carry on where you left off.`;
   const pk = PACKS.map(p => { const o = packOpen(p), on = o && (p.id === 'pct' || !S.off.includes(p.id));
     return `<button class="pk${on ? ' on' : ''}" data-act="pack" data-p="${p.id}" ${!o || p.id === 'pct' ? 'disabled' : ''} aria-pressed="${on}">${on ? '✓ ' : o ? '' : '🔒 '}${p.nm}</button>`; }).join('');
-  const todayCard = `<div class="card"><div class="row"><div style="flex:1;min-width:200px"><b style="font-size:19px">📅 Today's ten years</b><br><span class="small">${tdLine}</span></div>
+  const todayCard = `<div class="card"><div class="row"><div style="flex:1;min-width:200px"><b style="font-size:19px">Today's ten years</b><br><span class="small">${tdLine}</span></div>
     ${td && td.fin ? `<button class="btn" data-act="today">See it</button>` : `<button class="btn${newbie ? '' : ' pri'}" data-act="today">${td ? 'Carry on' : 'Play'}</button>`}</div></div>`;
   const playing = cur && !cur.fin, on = OPTS.filter(o => S.go >= o.go && S.opt[o.id]);
   const optBtn = o => { const ok = S.go >= o.go, x = ok && S.opt[o.id]; return `<button class="pk${x ? ' on' : ''}" data-act="opt" data-o="${o.id}" ${ok ? '' : 'disabled'} aria-pressed="${!!x}">${x ? '✓ ' : ok ? '' : '🔒 '}<b>${o.nm}</b><br><span class="small">${ok ? o.say : o.go === 1 ? 'Beat the bank with every question right to unlock.' : 'Beat the bank with an option on, and every question right, to unlock.'}</span></button>`; };
@@ -682,9 +718,9 @@ function menuHTML() {
   <div class="card"><b>Pay-day questions</b><p class="small muted" style="margin:2px 0 0">Types open when you've done them in Maths Practice, or as you unlock options. Haven't learned one yet? Tap it to switch it off.</p><div class="packs">${pk}</div></div>
   <div class="card"><b>Pause and predict</b><p class="small" style="margin:2px 0 0">${ppLv() >= 5 ? 'All four levels passed ✓. The hardest ones still come up.' : `Level ${ppLv()} of 4: <b>${PP_LEVELS[ppLv() - 1]}</b>. Get one right and you move up; easier ones don't come back.`}</p></div>
   <details class="card"${S.played.first || S.played.today ? '' : ' open'}><summary><b style="font-size:19px">How to play</b></summary><ul class="small">
-    <li>Each year you get paid and save ${C.saveRate}% of your pay. You decide where every dollar goes: the bank, companies or (later) the index fund. Money you leave out earns nothing.</li>
+    <li>Each year you get paid and save ${C.saveRate}% of your pay. It lands in your checking account, which earns 0%. You decide where every dollar goes: bank savings, companies or (later) the index fund.</li>
     <li>The bank grows ${C.bank}% every year. Companies go up and down. Now and then, news hits the market.</li>
-    <li>Some years ask a money question (two tries). Miss one and you get another like it next year. Some ask you to predict before the year plays.</li>
+    <li>Some years ask a money question (two tries). Miss one and you get another like it next year: get that right and it counts. Some ask you to predict before the year plays.</li>
     <li><b>Goal:</b> beat the bank. Finish with more than you'd have if every dollar went in the bank. Get every question right too and you unlock new options.</li>
     <li>Your game saves after every step. Leave whenever you like and carry on later.</li></ul>
     <p class="small muted">The companies and numbers are made up. The patterns aren't: over long periods most single companies do worse than the whole market, and a few do far better. Two things are left out of your first game to keep it simple: real companies can go bust, and prices rise over time, so $100 buys less in ten years than it does now. It's a game, not financial advice.</p></details>
@@ -697,26 +733,38 @@ function outsideHTML() {
     ${S.stax ? `<p class="small" style="margin:8px 0 0">Next: <a class="olink" href="https://jonesinthefastlane.com/" target="_blank" rel="noopener" data-away="jones">Jones in the Fast Lane ↗</a>: an old computer game (1990) about a whole life. Choose your goals for money, happiness, education and career, then work, study and spend to reach them. On another site.</p>` : ''}</div>`;
 }
 function potRow(R, k) {
-  const have = potVal(R, k), n = R.hist.length - 1, dead = closed(R, k), c = k[0] === 'c' ? mkt(R).offer[+k[1]] : null, l = R.log[R.log.length - 1], sl = (R.sell || {})[k] || 0, nm = esc(potName(R, k).replace(/^\S+ /, ''));
+  const have = potVal(R, k), dead = closed(R, k), c = k[0] === 'c' ? mkt(R).offer[+k[1]] : null, l = R.log[R.log.length - 1], sl = (R.sell || {})[k] || 0, nm = esc(potName(R, k).replace(/^\S+ /, '')), out = k === 'bank' ? 'Take out' : 'Sell';
   if (dead) return `<div class="pot"><div class="ph"><b>${esc(potName(R, k))}</b> <span class="small muted">Closed: went bust in year ${mkt(R).bust.y}.</span></div></div>`;
   const b = (a, t, on, x = '') => `<button data-act="${a}" data-k="${k}" ${x} ${on ? 'class="on" aria-pressed="true"' : ''}>${t}</button>`;
-  return `<div class="pot"><div class="ph"><b>${esc(potName(R, k))}</b>${c != null ? ` <span class="tick">${TK[mkt(R).names[c]]}</span>` : ''}<span class="small muted">You have <b class="money">${money(have)}</b>${k === 'bank' ? ` · ${C.bank}% a year` : l && l.ch[k] != null ? ` · shares last year ${arrow(l.ch[k] * 100)}` : ''}</span></div>
-    <div class="pc"><span class="small">Put in $</span>${b('step', '−', false, `data-d="-1" aria-label="${money(C.step)} less in ${nm}"`)}<input data-put="${k}" inputmode="numeric" autocomplete="off" aria-label="Dollars to put in ${nm}" value="${Math.round((R.put || {})[k] || 0)}">${b('step', '+', false, `data-d="1" aria-label="${money(C.step)} more in ${nm}"`)}${b('rest', 'Rest', false, `aria-label="Put the rest in ${nm}"`)}</div>
-    ${have >= 1 ? `<div class="pc"><span class="small muted">${k === 'bank' ? 'Take out' : 'Sell'} what you have:</span>${b('sell', 'Half', sl === 0.5, 'data-p="0.5"')}${b('sell', 'All', sl === 1, 'data-p="1"')}${sl ? `<span class="small">${money(have * sl)} added to what you can put in</span>` : ''}</div>` : ''}</div>`;
+  const isNew = R.y > 1 && (c != null ? K(R).co : k === 'fund' ? K(R).fund : 0) === R.y;
+  return `<div class="pot"><div class="ph"><b>${esc(potName(R, k))}</b>${c != null ? ` <span class="tick">${TK[mkt(R).names[c]]}</span>` : ''}${isNew ? ' <span class="new1">NEW</span>' : ''}<span class="small muted">${k === 'bank' ? `${C.bank}% interest a year` : l && l.ch[k] != null ? `last year ${arrow(l.ch[k] * 100)}` : ''}</span></div>
+    ${have >= 1 ? `<div class="pc"><span>You have <b class="money">${money(have * (1 - sl))}</b>${sl ? ` <span class="small muted">(${k === 'bank' ? 'taking out' : 'selling'} ${money(have * sl)})</span>` : ''}</span>${b('sell', `${out} half`, sl === 0.5, 'data-p="0.5"')}${b('sell', `${out} all`, sl === 1, 'data-p="1"')}</div>` : ''}
+    <div class="pc"><span class="small">Put in $</span>${b('step', '−', false, `data-d="-1" aria-label="${money(C.step)} less in ${nm}"`)}<input data-put="${k}" inputmode="numeric" autocomplete="off" aria-label="Dollars to put in ${nm}" value="${Math.round((R.put || {})[k] || 0)}">${b('step', '+', false, `data-d="1" aria-label="${money(C.step)} more in ${nm}"`)}${b('rest', 'Rest', false, `aria-label="Put the rest in ${nm}"`)}</div></div>`;
 }
-const leftText = R => { const v = leftOf(R); return v ? `Left to put in: <b class="money">${money(v)}</b>` : '<b>All put in ✓</b>'; };
-const playText = R => { const v = leftOf(R); return v ? `Play year ${R.y} with ${money(v)} left out` : `Play year ${R.y} ›`; };
-const leftNote = R => leftOf(R) ? 'Money you leave out earns nothing this year.' : '';
-function syncPut(R) { const a = $('#left'), b = $('[data-act=play]'), c = $('#leftnote'); if (a) a.innerHTML = leftText(R); if (b) { b.textContent = playText(R); b.classList.toggle('pri', !leftOf(R)); } if (c) c.textContent = leftNote(R); }
+const leftText = R => `💳 Checking account: <b class="money">${money(leftOf(R))}</b> <span class="small muted">${leftOf(R) ? 'money here earns 0% interest' : 'all put in ✓'}</span>`;
+const playText = R => { const v = leftOf(R); return v ? `Play year ${R.y} with ${money(v)} in checking` : `Play year ${R.y} ›`; };
+function syncPut(R) { const a = $('#left'), b = $('[data-act=play]'); if (a) a.innerHTML = leftText(R); if (b) { b.textContent = playText(R); b.classList.toggle('pri', !leftOf(R)); } }
+const invKeys = R => potKeys(R).filter(k => potVal(R, k) >= 1);
 function chooseHTML(R) {
-  const y = R.y, S0 = netSave(R), carPay = carPayNow(R), M = mkt(R); initPut(R);
-  const isNew = y === 1 || R.ss.some(s => s.startsWith('new:') || s === 'car'), left = R.P.cash || 0, quiet = !isNew && !V.change && !left && !leftOf(R) && !Object.values(R.sell).some(Boolean), keys = potKeys(R);
-  return `<div class="card">${R.took ? `<p class="small">${R.took}</p>` : ''}<p style="margin-top:0">💵 You earn <b class="money">${money(payAt(R))}</b> this year${y > 1 && !(R.pays && R.pays[y] != null) ? ` <span class="muted small">(up ${M.raise[y]}%)</span>` : ''} and save ${C.saveRate}%: <b class="money">${money(S0 + carPay)}</b>${carPay ? `, less the car payment of ${money(carPay)}: <b class="money">${money(S0)}</b>` : ''}.${left ? ` You also have <b class="money">${money(left)}</b> that you left out.` : ''}</p>
-    ${quiet ? `<p>Same split as last year. This year you'll put in:</p><table class="pots"><tr><th>Where</th><th class="r">Now</th><th class="r">Put in</th></tr>${keys.filter(k => potVal(R, k) >= 1 || R.put[k]).map(k => `<tr><td>${esc(potName(R, k))}</td><td class="r">${money(potVal(R, k))}</td><td class="r">${R.put[k] ? '+' + money(R.put[k]) : '–'}</td></tr>`).join('')}${netRows(R, 3)}</table><button class="btn sm" data-act="change" style="margin-top:8px">Change it</button>`
-      : `${y === 1 ? '<p>It isn\'t anywhere yet. Money you leave out earns nothing, so put it to work.</p>' : ''}<div class="left" id="left">${leftText(R)}</div>${keys.map(k => potRow(R, k)).join('')}${R.P.car ? `<table class="pots">${netRows(R, 3)}</table>` : ''}`}
-    <p class="small muted" id="leftnote" style="min-height:20px">${leftNote(R)}</p><button class="btn big${leftOf(R) ? '' : ' pri'}" data-act="play">${playText(R)}</button></div>`;
+  const y = R.y, pay = payAt(R), carPay = carPayNow(R), M = mkt(R), L = R.loan; initPut(R);
+  const keys = potKeys(R), sold = keys.reduce((s, k) => s + potVal(R, k) * (R.sell[k] || 0), 0), have = keys.reduce((s, k) => s + potVal(R, k), 0), all = invKeys(R).length > 0 && invKeys(R).every(k => R.sell[k] === 1);
+  const li = (t, v) => `<tr><td>${t}</td><td class="r">${v < 0 ? '−' : '+'}${money(Math.abs(v))}</td></tr>`;
+  const rows = [li(`Savings: ${C.saveRate}% of your pay`, netSave(R) + carPay)].concat(carPay ? li(`Car payment ${C.car.n - L.left + 1} of ${C.car.n}`, -carPay) : [], R.P.cash >= 0.5 ? li('Still in checking from last year', R.P.cash) : [], sold ? li('Taken out of what you had', sold) : []);
+  const names = M.offer.map(i => `<b>${esc(M.names[i])}</b>`), opened = y > 1 && K(R).co === y ? `<b>New this year: companies.</b> You can now buy shares in ${names[0]}, ${names[1]} and ${names[2]}, as well as saving in the bank.` : y > 1 && K(R).fund === y ? '<b>New this year: the Total Market Index Fund.</b> It holds a little of all 12 companies.' : '';
+  return `${opened ? `<div class="card new"><p style="margin:0">${opened}</p></div>` : ''}<div class="card">${R.took ? `<p class="small">${R.took}</p>` : ''}<p style="margin-top:0">You earn <b class="money">${money(pay)}</b> this year${y > 1 && !(R.pays && R.pays[y] != null) ? ` <span class="muted small">(up ${M.raise[y]}%)</span>` : ''}.</p>
+    <table class="pots">${rows.join('')}${rows.length > 1 ? `<tr class="tot"><td>To put somewhere this year</td><td class="r">${money(poolOf(R))}</td></tr>` : ''}</table>
+    ${have >= 1 ? `<div class="pot"><div class="pc"><span>Already in savings and investments: <b class="money">${money(have - sold)}</b></span><button data-act="sellall" ${all ? 'class="on" aria-pressed="true"' : ''}>Take it all out</button></div></div>` : ''}
+    <div class="left" id="left">${leftText(R)}</div>
+    ${S.go >= 1 && y > 1 && Object.values(R.split).some(v => v > 0) ? '<button class="btn sm" data-act="same" style="margin:12px 0">Same split as last year</button>' : ''}
+    ${keys.map(k => potRow(R, k)).join('')}${R.P.car ? `<table class="pots">${carRows(R)}</table>` : ''}
+    <button class="btn big${leftOf(R) ? '' : ' pri'}" style="margin-top:12px" data-act="play">${playText(R)}</button></div>`;
 }
-const netRows = (R, n) => { const pad = '<td></td>'.repeat(n - 2); return (R.P.car ? `<tr><td>🚗 Car (loses ${C.car.dep}% of its value a year)</td><td class="r">${money(R.P.car)}</td>${pad}</tr>` : '') + (R.P.loan > 0.5 ? `<tr><td>🧾 Car ${R.loan.kind === 'dealer' ? 'deal' : 'loan'} still to pay</td><td class="r">${money(-R.P.loan)}</td>${pad}</tr>` : '') + `<tr class="tot"><td>Total</td><td class="r">${money(wealth(R))}</td>${pad}</tr>`; };
+// The car and what's owed on it, kept apart from the investments. Before the year plays: owed once this year's payment is made.
+function carRows(R) {
+  const L = R.loan, p = carPayNow(R), n = L ? L.left - (p ? 1 : 0) : 0, owe = L ? L.bal - p : 0;
+  return `<tr class="sec"><td colspan="2">Other assets</td></tr><tr><td>🚗 Car<span class="sub">loses about ${C.car.dep}% of its value each year</span></td><td class="r">${money(R.P.car)}</td></tr>`
+    + (p || owe > 0.5 ? `<tr class="sec"><td colspan="2">Debts</td></tr><tr><td>🧾 ${L.kind === 'dealer' ? 'Car deal' : 'Car loan'}<span class="sub">${p ? 'After this year\'s payment. ' : ''}${n > 0.5 ? (p ? `${n} more of ${money(L.pay)} to go` : `${n} payments of ${money(L.pay)} to come, starting next year`) : 'Paid off ✓'}</span></td><td class="r">${owe > 0.5 ? money(-owe) : '$0'}</td></tr>` : '');
+}
 // Right, but written or rounded differently from the exact answer: a nudge about money, not a mark off (Matt, 25 Dec 2026).
 function centsNote(c) {
   if (c.unit !== '$' || !c.ok || !c.last) return ''; const x = r2(c.ans), t = String(c.last).replace(/[$,\s£]/g, ''), dp = t.includes('.') ? t.split('.')[1].length : 0, full = '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2});
@@ -734,45 +782,47 @@ function checkHTML(R, title) {
 const fmtAns = c => c.unit === '$' ? money(c.ans, 2) : c.unit === '%' ? (+c.ans.toFixed(2)) + '%' : c.unit === '×' ? '× ' + (+c.ans.toFixed(4)) : String(+c.ans.toFixed(2));
 function newCard(R, what) {
   const M = mkt(R);
-  if (what === 'bank') return `<p><b>🏦 The bank</b> keeps your money safe and adds <b>${C.bank}%</b> interest every year. Next year you get interest on the interest too. It's the right place for money you'll need soon.</p><p class="small muted">On the "Your money" chart, the dotted line is what you'd have if every dollar went in the bank. Finish above it to win.</p>`;
-  if (what === 'co') return `<p><b>🏢 Companies.</b> You can now buy shares in <b>${M.offer.map(i => esc(M.names[i])).join('</b>, <b>')}</b>. A share is a small piece of a company. If the company does well, your shares are worth more. If it does badly, they're worth less.</p><p class="small muted">Look at their prices on the market screen: they jump around far more than the bank does. ${R.o && R.o.bust ? 'In this game a company can go bust: it closes, and its shares are worth $0.' : 'In real life a company can also go bust, and its shares become worth $0. That won\'t happen in this game.'}</p>`;
+  if (what === 'bank') return `<p><b>🏦 Bank savings</b> keep your money safe and add <b>${C.bank}%</b> interest every year. Next year you get interest on the interest too. It's the right place for money you'll need soon.</p><p class="small muted">On the chart, the dotted line is where every dollar in the bank would get you. Finish above it to win.</p>`;
+  if (what === 'co') return `<p>You can now buy shares in <b>${M.offer.map(i => esc(M.names[i])).join('</b>, <b>')}</b>. A share is a small piece of a company. You can buy part of a share, so any number of dollars works.</p>
+    <p>A share's price is what people will pay for it today. That depends on what the company owns and earns now, but mostly on how well they think it will do in the future. When they change their minds, the price can shoot up or crash.</p>
+    <p>Every share you buy is sold by someone who would rather have the money. They might need the cash, or they might think the price is too high. <b>What do you know that they don't?</b></p>
+    <p class="small muted">${R.o && R.o.bust ? 'In this game a company can go bust: it closes, and its shares are worth $0.' : 'In real life a company can also go bust, and its shares become worth $0. That won\'t happen in this game.'}</p>`;
   if (what === 'fund') return `<p><b>📊 The Total Market Index Fund.</b> An index fund holds a little of every company on a list. This one holds all 12 companies in the game, the same amount in each, for a tiny fee (${C.fundFee}% a year).</p>${fundSVG(R)}`;
   return '';
 }
 function runHTML() {
   const R = runOf(V.which); if (!R) { V = {view: 'menu'}; return menuHTML(); }
   if (R.fin) return doneHTML(R);
-  const M = mkt(R), y = R.y, st = stepNow(R), title = `Year ${y} of 10 · age ${C.age0 + y - 1}`;
+  const M = mkt(R), y = R.y, st = stepNow(R), title = st === 'year' ? `End of year ${y} · age ${C.age0 + y - 1}` : `Year ${y} of 10 · age ${C.age0 + y - 1}`;
   let h = topBar(title, R.kind === 'today' ? `<span class="small muted">Today's</span>` : '');
-  h += '<div class="cols"><div>';
+  h += `<div class="cols${st === 'year' && V.fresh ? ' fresh' : ''}" style="--play:${C.play}s"><div>`;
   if (st === 'pay') { if (!R.cur) { R.cur = payCheck(R); R.pk = R.cur.pack; save(); }
     const of = payOffer(R);
-    h += checkHTML(R, '💵 Pay day') + (!R.cur.done ? '' : of ? offerHTML(R, of) : `<button class="btn pri big" data-act="next">Next ›</button>`); }
+    h += checkHTML(R, 'Pay day') + (!R.cur.done ? '' : of ? offerHTML(R, of) : `<button class="btn pri big" data-act="next">Next ›</button>`); }
   else if (st === 'redo') { if (!R.cur) { R.cur = redoCheck(R); save(); }
-    h += checkHTML(R, '↩ Another like the one you missed') + (R.cur.done ? `<button class="btn pri big" data-act="next">Next ›</button>` : ''); }
+    h += checkHTML(R, 'Another like the one you missed') + (R.cur.done ? `<button class="btn pri big" data-act="next">Next ›</button>` : ''); }
   else if (st.startsWith('new:')) { const w = st.slice(4); if (!R.cur) { R.cur = cardCheck(R, w); save(); }
     h += `<div class="card new"><h2>New: ${({bank: 'the bank', co: 'companies', fund: 'the index fund'})[w]}</h2>${newCard(R, w)}</div>` + checkHTML(R, 'Check') + (R.cur.done ? `<button class="btn pri big" data-act="next">Next ›</button>` : ''); }
-  else if (st === 'car') {
-    const cr = M.car, have = inPots(R);
-    if (!R.cur) { R.cur = cardCheck(R, 'car'); save(); }
-    h += `<div class="card new"><h2>🚗 A car</h2><p>Your new job needs a car. The one you want costs <b>${money(cr.price)}</b>. Three ways to pay:</p>
-      <ul class="small"><li><b>Cash:</b> ${money(cr.price)} now, taken from your savings (a share of each pot).</li><li><b>Bank loan:</b> ${C.car.n} yearly payments of ${money(cr.pay)} at ${cr.rate}% a year, from next year.</li>
-      <li><b>Dealer's 0% deal:</b> no interest, but the dealer's price is ${money(cr.price + cr.extra)}: ${C.car.n} yearly payments of ${money((cr.price + cr.extra) / C.car.n)}.</li></ul>
-      <p class="small muted">Payments come out of your savings. A car loses about ${C.car.dep}% of its value each year.</p></div>` + checkHTML(R, 'Check first');
-    if (R.cur.done) h += `<div class="card"><b>How will you pay?</b><div class="opts">
-      <button data-act="car" data-h="cash" class="${R.cur.sel === 'cash' ? 'sel' : ''}" aria-pressed="${R.cur.sel === 'cash'}" ${have < cr.price ? 'disabled' : ''}>💵 Cash: ${money(cr.price)}${have < cr.price ? ` (you have ${money(have)}: not enough)` : ''}</button>
-      <button data-act="car" data-h="loan" class="${R.cur.sel === 'loan' ? 'sel' : ''}" aria-pressed="${R.cur.sel === 'loan'}">🏦 Bank loan: ${C.car.n} × ${money(cr.pay)} = ${money(cr.pay * C.car.n)}</button>
-      <button data-act="car" data-h="dealer" class="${R.cur.sel === 'dealer' ? 'sel' : ''}" aria-pressed="${R.cur.sel === 'dealer'}">🧾 Dealer's 0%: ${C.car.n} × ${money((cr.price + cr.extra) / C.car.n)} = ${money(cr.price + cr.extra)}</button></div><button class="btn pri" style="margin-top:10px" data-act="cargo" ${R.cur.sel ? '' : 'disabled'}>Pay this way ›</button></div>`;
+  else if (st === 'car' || st === 'grow') {
+    const cr = M.car, have = inPots(R), D = cr.price + cr.extra, o = (h2, t, off) => `<button data-act="car" data-h="${h2}" class="${R.cur.sel === h2 ? 'sel' : ''}" aria-pressed="${R.cur.sel === h2}" ${off ? 'disabled' : ''}>${t}</button>`;
+    if (!R.cur) { R.cur = cardCheck(R, st); save(); }
+    h += st === 'car' ? `<div class="card new"><h2>New: a car</h2><p>You need a car for your new job. The one you want costs <b>${money(cr.price)}</b>.${deals(R) ? ' You can pay cash, or borrow the money.' : ' You borrow the money from the bank, then pay it back out of your savings each year.'}</p>
+      <p class="small muted">Good to know: a car loses about ${C.car.dep}% of its value each year.</p></div>` + checkHTML(R, 'What does it really cost?') : checkHTML(R, 'Cash, or keep it invested?');
+    if (R.cur.done && st === 'car') h += deals(R) ? '<button class="btn pri big" data-act="next">Next ›</button>' : '<button class="btn pri big" data-act="cargo">Get the car ›</button>';
+    if (R.cur.done && st === 'grow') h += `<div class="card"><b>How will you pay?</b><div class="opts">
+      ${o('cash', `<b>Cash:</b> ${money(cr.price)} now, a share from each of your pots${have < cr.price ? ` (you have ${money(have)}: not enough)` : ''}`, have < cr.price)}
+      ${o('loan', `<b>Bank loan:</b> ${C.car.n} payments of ${money(cr.pay)}, ${money(cr.pay * C.car.n)} altogether`)}
+      ${o('dealer', `<b>Dealer's 0% deal:</b> no interest, but a higher price. ${C.car.n} payments of ${money(D / C.car.n)}, ${money(D)} altogether`)}</div><button class="btn pri" style="margin-top:10px" data-act="cargo" ${R.cur.sel ? '' : 'disabled'}>Pay this way ›</button></div>`;
   }
   else if (st === 'pp') { if (!R.cur) { R.cur = ppMake(R); save(); } const o = R.cur;
-    h += `<div class="card pp"><h2>🔮 Pause and predict <span class="chip">Level ${o.lv}: ${PP_LEVELS[o.lv - 1]}</span></h2><p>${o.q}</p>
-      ${o.kind === 'choice' ? `<div class="opts">${o.opts.map((t, i) => `<button data-act="ppick" data-i="${i}" class="${o.done && o.pick === i ? 'pick' : !o.done && o.sel === i ? 'sel' : ''}" ${o.done ? 'disabled' : `aria-pressed="${o.sel === i}"`}>${o.done && i === o.ans ? '✓ ' : o.done && o.pick === i ? '✗ ' : ''}${t}</button>`).join('')}</div>${o.done ? '' : `<button class="btn pri" style="margin-top:10px" data-act="ppgo" ${o.sel == null ? 'disabled' : ''}>Predict</button>`}`
-        : o.done ? `<p>You said <b>${esc(o.unit === '$' ? money(num(o.last)) : o.last + (o.unit === '%' ? '%' : ' ' + o.unit))}</b>.</p>` : `<div class="ans">${o.unit === '$' ? '<span class="u">$</span>' : ''}<input id="ansIn" inputmode="decimal" autocomplete="off" aria-label="Your estimate" value="${esc(o.draft || '')}"><span class="u">${o.unit === '$' ? '' : esc(o.unit)}</span><button class="btn pri" data-act="ppcheck">Predict</button></div><p class="fb no">${esc(o.msg || '')}</p>`}
-      ${o.done ? `<p class="fb ${o.ok ? 'ok' : 'warn'}">${o.ok ? '✓ Good prediction.' + (o.lv === 4 || ppLv() >= 5 ? '' : ` Next time: level ${ppLv()}.`) : '✗ Not this time.'}</p><div class="work">${o.explain}</div>` : ''}</div>
+    h += `<div class="card pp"><h2>Pause and predict <span class="chip">Level ${o.lv}: ${PP_LEVELS[o.lv - 1]}</span></h2>${o.again ? '<p class="small muted">Another one, after last year\'s.</p>' : ''}<p>${o.q}</p>
+      ${o.kind === 'choice' ? `<div class="opts">${o.opts.map((t, i) => `<button data-act="ppick" data-i="${i}" class="${o.done && o.pick === i ? 'pick' : !o.done && o.sel === i ? 'sel' : ''}" ${o.done ? 'disabled' : `aria-pressed="${o.sel === i}"`}>${o.done && i === o.ans ? '✓ ' : o.done && o.pick === i ? '✗ ' : ''}${t}</button>`).join('')}</div>${o.done ? '' : `<button class="btn pri" style="margin-top:10px" data-act="ppgo" ${o.sel == null ? 'disabled' : ''}>That's my estimate</button>`}`
+        : o.done ? `<p>You said <b>${esc(o.unit === '$' ? money(num(o.last)) : o.last + (o.unit === '%' ? '%' : ' ' + o.unit))}</b>.</p>` : `<div class="ans">${o.unit === '$' ? '<span class="u">$</span>' : ''}<input id="ansIn" inputmode="decimal" autocomplete="off" aria-label="Your estimate" value="${esc(o.draft || '')}"><span class="u">${o.unit === '$' ? '' : esc(o.unit)}</span><button class="btn pri" data-act="ppcheck">That's my estimate</button></div><p class="fb no">${esc(o.msg || '')}</p>`}
+      ${o.done ? `<p class="fb ${o.ok ? 'ok' : 'warn'}">${o.ok ? '✓ Good estimate.' + (o.lv === 4 || ppLv() >= 5 || o.lv >= ppLv() ? '' : ` Next time: level ${ppLv()}.`) : '✗ Not this time.' + (o.why && o.why[o.pick] ? ' ' + o.why[o.pick] : '')}</p>${!o.ok && R.ppAgain ? '<p class="small">There\'s another one to try next year.</p>' : ''}<div class="work">${o.explain}</div>` : ''}</div>
       ${o.done ? `<button class="btn pri big" data-act="next">Next ›</button>` : ''}`; }
   else if (st === 'choose') h += chooseHTML(R);
   else if (st === 'year') h += yearHTML(R);
-  return h + '</div>' + panelHTML(R, st === 'year' && V.fresh) + '</div>';
+  return h + '</div>' + panelHTML(R, st === 'year') + '</div>' + bigHTML(R);
 }
 // A pay day with a choice: the sum first, then pick. Taking the lower one is allowed, and the next screen says what it was worth.
 function offerHTML(R, of) {
@@ -787,40 +837,61 @@ function takeOffer(R, how) {
 function yearHTML(R) {
   const M = mkt(R), l = R.log[R.log.length - 1], y = l.y, e = l.ev;
   const f = mktChange(R, y), n12 = M.r.filter((a, c) => !(M.bust && M.bust.c === c && y > M.bust.y)), dn = n12.filter(a => a[y] < 0).length, crash = e && e.t.endsWith('crash');
-  const evTxt = crash ? `<p>📉 <b>${e.t === 'crash' ? 'A recession' : 'A small recession'}.</b> The whole economy shrinks for a while.</p><ul class="econ small"><li>🛒 <b>Shops:</b> people spend less, so sales fall.</li><li>👷 <b>Jobs:</b> firms stop hiring${e.t === 'crash' ? ', and some cut staff' : ''}.</li><li>🏢 <b>Companies:</b> ${dn} of ${n12.length} lost value.</li></ul>`
-    : !e ? '' : e.t === 'boom' ? `<p>📈 <b>A boom.</b> People are spending, firms are hiring, and ${n12.length - dn} of ${n12.length} companies gained value.</p>` : `<p>📰 <b>${esc(M.names[e.c])}</b> ${e.up ? 'launches a hit product. Its shares jump' : 'loses a big court case. Its shares drop'}.</p>`;
+  const evTxt = crash ? `<p><b>${e.t === 'crash' ? 'A recession' : 'A small recession'}.</b> The whole economy shrinks for a while.</p><ul class="econ small"><li><b>Shops:</b> people spend less, so sales fall.</li><li><b>Jobs:</b> firms stop hiring${e.t === 'crash' ? ', and some cut staff' : ''}.</li><li><b>Companies:</b> ${dn} of ${n12.length} lost value.</li></ul>`
+    : !e ? '' : e.t === 'boom' ? `<p><b>A boom.</b> People are spending, firms are hiring, and ${n12.length - dn} of ${n12.length} companies gained value.</p>` : `<p><b>${esc(M.names[e.c])}</b> ${e.up ? 'launches a hit product. Its shares jump' : 'loses a big court case. Its shares drop'}.</p>`;
   const bust = M.bust && M.bust.y === y ? `<p>✕ <b>${esc(M.names[M.bust.c])} has gone bust.</b> It has closed and its shares are worth $0. The index fund held it too, but it was only 1 of its 12.</p>` : '';
-  const keys = potKeys(R).filter(k => l.start[k] >= 0.5 || potVal(R, k) >= 0.5), chg = (a, b) => `${arrow(a ? (b / a - 1) * 100 : 0)}<br><span class="small muted">${b - a < 0 ? '−' : '+'}${money(Math.abs(b - a))}</span>`;
-  const tr = (nm, a, b) => `<tr><td>${nm}</td><td class="r">${money(a)}</td><td class="r">${chg(a, b)}</td><td class="r">${money(b)}</td></tr>`, s0 = Object.values(l.start).reduce((a, b) => a + b, 0);
-  const rows = keys.map(k => tr(esc(potName(R, k)), l.start[k], potVal(R, k))).join('') + (l.start.cash >= 0.5 ? `<tr><td>💵 Left out</td><td class="r">${money(l.start.cash)}</td><td class="r">0%</td><td class="r">${money(R.P.cash)}</td></tr>` : '');
+  const keys = potKeys(R).filter(k => l.start[k] >= 0.5 || potVal(R, k) >= 0.5), chg = (a, b, x = '') => `${arrow(a ? (b / a - 1) * 100 : 0)}<br><span class="small muted">${b - a < 0 ? '−' : '+'}${money(Math.abs(b - a))}${x}</span>`;
+  const tr = (nm, a, b, sub = '') => `<tr><td>${nm}${sub ? `<span class="sub">${sub}</span>` : ''}</td><td class="r">${money(a)}</td><td class="r">${chg(a, b)}</td><td class="r">${money(b)}</td></tr>`, s0 = Object.values(l.start).reduce((a, b) => a + b, 0), s1 = inPots(R), sec = t => `<tr class="sec"><td colspan="4">${t}</td></tr>`;
+  const rows = keys.map(k => tr(esc(potName(R, k)), l.start[k], potVal(R, k))).join('') + (l.start.cash >= 0.5 ? `<tr><td>💳 Checking account</td><td class="r">${money(l.start.cash)}</td><td class="r">0%</td><td class="r">${money(R.P.cash)}</td></tr>` : '');
+  const L = R.loan, owed = L && L.left > 0 ? L.bal / (1 + (L.rate || 0) / 100) : 0, paid = L && !L.left && L.kind !== 'cash' && y === K(R).car + C.car.n;
+  const debt = owed ? sec('Debts') + `<tr><td>🧾 ${L.kind === 'dealer' ? 'Car deal' : 'Car loan'}</td><td class="r">${money(-owed)}</td><td class="r">${L.rate ? `<span class="small muted">${L.rate}% interest<br>−${money(L.bal - owed)}</span>` : '<span class="small muted">no interest</span>'}</td><td class="r">${money(-L.bal)}</td></tr><tr><td colspan="4" style="border:0;padding-top:0"><span class="sub">${L.left} yearly payment${L.left > 1 ? 's' : ''} of ${money(L.pay)} to go. The next one comes out of next year's savings.</span></td></tr>` : paid ? sec('Debts') + `<tr><td colspan="3">🧾 ${L.kind === 'dealer' ? 'Car deal' : 'Car loan'}: paid off ✓</td><td class="r">$0</td></tr>` : '';
+  const table = `<table class="pots"><tr><th>Where</th><th class="r">Start</th><th class="r">Change</th><th class="r">End</th></tr>${R.P.car ? sec('Savings and investments') : ''}${rows}<tr class="tot"><td>${R.P.car ? 'All of these' : 'Your total'}</td><td class="r">${money(s0)}</td><td class="r">${chg(s0, s1)}</td><td class="r">${money(s1)}</td></tr>${R.P.car ? sec('Other assets') + tr('🚗 Car', R.P.car / (1 - C.car.dep / 100), R.P.car) + debt + `<tr class="sec"><td colspan="4">Altogether</td></tr><tr class="tot"><td colspan="3">Your total</td><td class="r">${money(wealth(R))}</td></tr>` : ''}</table>`;
   const big = a => !(a.ev) && open(R, 'co', a.y) && [0, 1, 2].some(i => Math.abs(a.ch['c' + i]) >= C.swing / 100);
-  const swing = big(l) && !R.log.slice(0, -1).some(big) ? '<p class="small">A single company can move this much in one year with no big news. It can go either way.</p>' : '';
+  const swing = big(l) && !R.log.slice(0, -1).some(big) ? '<p class="small">One company can swing very high or very low in a year, even with no big news. Its price rests on how well people think it will do in the future, and they change their minds.</p>' : '';
   // The year after a fall: what moving to the bank did, either way, and how often a real market has bounced back.
   const op = (R.fled || []).filter(f => !f.shut && f.n), sum = op.reduce((a, f) => ({amt: a.amt + f.amt, left: a.left + f.left, bank: a.bank + f.bank}), {amt: 0, left: 0, bank: 0});
   const fledLine = op.length ? `<p class="small">After the fall you moved ${money(sum.amt)} to the bank. It's now <b>${money(sum.bank)}</b>. Left where it was, it would be <b>${money(sum.left)}</b>.</p>` : '';
   const real = y > 1 && M.fund[y - 1] <= -0.1 ? '<p class="small muted">In real life: the US stock market fell 10% or more in 12 of the years from 1926 to 2025. The next year was up 8 times and down 4. Nobody knew beforehand which it would be.</p>' : '';
-  const cmp = `<p class="small">Your whole mix: ${arrow(l.own * 100)}. The whole market: ${arrow(f * 100)}. The bank: ${arrow(C.bank)}.</p>`;
-  return `<div class="card ${e || bust ? 'ev' : ''}"><h2>Year ${y}: ${crash ? (e.t === 'crash' ? 'recession' : 'a small recession') : e && e.t === 'boom' ? 'a boom' : moneyYear(f)}</h2><p class="small">The market went ${pcw(f * 100).replace(/^. /, '')}. An average year is up about ${C.avg}%.</p>${evTxt}${bust}${swing}
-    <table class="pots"><tr><th>Where</th><th class="r">Start</th><th class="r">Change</th><th class="r">Now</th></tr>${rows}<tr class="tot"><td>Your mix</td><td class="r">${money(s0)}</td><td class="r">${chg(s0, inPots(R))}</td><td class="r">${money(inPots(R))}</td></tr>${R.P.car ? `<tr><td>🚗 Car</td><td class="r">${money(R.P.car / (1 - C.car.dep / 100))}</td><td class="r">${arrow(-C.car.dep)}</td><td class="r">${money(R.P.car)}</td></tr>` : ''}${R.P.loan > 0.5 ? `<tr><td>🧾 Still to pay</td><td></td><td></td><td class="r">${money(-R.P.loan)}</td></tr>` : ''}</table>${cmp}${fledLine}${real}
-    <button class="btn pri big" data-act="nextyear">${y >= C.years ? 'See how you did ›' : `Year ${y + 1} ›`}</button></div>`;
+  const co = open(R, 'co'), av = `An average year is up about ${C.avg}%`, up = pcw(f * 100).replace(/^. /, '');
+  const head = !co ? `<h2>Year ${y} results</h2>` : `<h2>Year ${y} results: ${crash ? (e.t === 'crash' ? 'recession' : 'a small recession') : e && e.t === 'boom' ? 'a boom' : moneyYear(f)}</h2>`;
+  const three = co ? `<div class="three"><div>You<b>${arrow(l.own * 100)}</b></div><div>The market<b>${arrow(f * 100)}</b></div><div>The bank<b>${arrow(C.bank)}</b></div></div>` : '';
+  const lines = co ? `<p class="small">${av}, but one year can be very different from the next.</p>` : `<p class="small">Meanwhile the whole market went ${up}. ${av}. You can buy companies from year ${K(R).co}.</p>`;
+  const wide = innerWidth > 700, play = R.y >= C.years ? 'See how you did ›' : `Year ${y + 1} ›`;
+  return `<div class="fresh1"><div class="card"><div class="tickr"><span>Your total<br><b id="tickn">${money(wealth(R))}</b></span><span class="muted" id="tickm">End of year ${y}</span></div>${chartSVG(R, V.fresh, wide ? {w: 620, h: 230} : {})}<button class="btn sm skip" data-act="skip">Skip ›</button></div>
+    <div class="card after ${e || bust ? 'ev' : ''}">${head}${three}${co && (e || bust) ? evTxt + bust : ''}${lines}${swing}${table}${fledLine}${real}
+    <button class="btn pri big" style="margin-top:12px" data-act="nextyear">${play}</button></div></div>`;
 }
 // The car on the end screen: what each way of paying cost, so the year 5 choice gets an answer.
 function carLine(R) {
-  if (!R.loan) return ''; const cr = mkt(R).car, L = cr.pay * C.car.n, D = cr.price + cr.extra, how = R.loan.kind;
-  return `<p class="small">🚗 <b>Your car:</b> the bank loan came to ${money(L)} and the dealer's 0% deal to ${money(D)}, so ${L < D ? 'the loan' : 'the dealer'} was ${money(Math.abs(L - D))} cheaper. ${how === 'cash' ? `You paid ${money(cr.price)} cash: no interest, but that money stopped growing. Growth isn't certain; loan interest is.` : `You chose ${how === 'loan' ? 'the loan' : 'the dealer'}. Cash was ${money(cr.price)}, but that money would have stopped growing. Growth isn't certain; loan interest is.`}</p>`;
+  if (!R.loan) return ''; const M = mkt(R), cr = M.car, L = cr.pay * C.car.n, D = cr.price + cr.extra, how = R.loan.kind, y0 = K(R).car;
+  if (how === 'loan' && !deals(R)) return `<p class="small">🚗 <b>Your car:</b> the price was ${money(cr.price)}, but you paid ${money(L)}. The extra ${money(L - cr.price)} was interest, the cost of borrowing. The car is now worth ${money(R.P.car)}.</p>`;
+  // what each way took off the final total, if the money would have sat in the index fund: what left your savings, grown to the end
+  const grow = y => { let v = 1; for (let k = y; k <= C.years; k++) v *= 1 + M.fund[k]; return v; }, five = p => Array.from({length: C.car.n}, (_, i) => p * grow(y0 + 1 + i)).reduce((a, b) => a + b, 0), way = {cash: cr.price * grow(y0), loan: five(cr.pay), dealer: five(D / C.car.n)}, best = Object.keys(way).sort((a, b) => way[a] - way[b])[0], nm = {cash: 'cash', loan: 'the bank loan', dealer: "the dealer's deal"};
+  return `<p class="small">🚗 <b>Your car:</b> you chose ${nm[how]}. Money spent on a car can't grow. If yours had stayed in the index fund instead, this is how much more you'd have ended with, for each way of paying:</p><table class="pots">${Object.keys(way).map(k => `<tr><td>${({cash: 'Cash', loan: 'Bank loan', dealer: "Dealer's deal"})[k]}${k === how ? ' (yours)' : ''}<span class="sub">paid ${money({cash: cr.price, loan: L, dealer: D}[k])}</span></td><td class="r">${money(way[k])}${k === best ? '<span class="sub">✓ cost least</span>' : ''}</td></tr>`).join('')}</table><p class="small">${best === 'cash' ? 'In these years, growth came too late, or was too low, to beat the cost of borrowing.' : 'In these years, keeping money invested was worth more than the cost of borrowing.'} Growth isn't certain; the payments are.</p>`;
 }
 function doneHTML(R) {
   const w = wealth(R), b = gbW(R), m = gmW(R), ahead = w > b + 0.5, same = (a, c) => Math.abs(a - c) <= 0.5;
   const tag = R.beat ? '✓ You beat the bank!' : ahead ? `✓ You beat the bank! To unlock what's next, get every question right too: ${R.chk.miss} still to fix.` : same(w, b) ? 'Level with the bank: to beat it, some of your money has to go somewhere else.' : 'Behind the bank this time.';
-  const next = R.won === 1 ? `<p><b>🔓 New options:</b> everything open from year 1, and a car to buy in year 5. They're switched on for your next game. Change them on the menu.</p>` : R.won === 2 ? `<p><b>🔓 New option:</b> companies can go bust. Switch it on from the menu.</p>${outsideHTML()}` : R.beat && S.go >= 2 ? outsideHTML() : '';
-  const lesson = m > b ? `The market average beat the bank by ${money(m - b)}. Your choices ${same(w, m) ? 'matched the market average: that is what the index fund does' : w > m ? 'beat the market average too: well done, and some of that is luck' : `came in ${money(m - w)} behind the market average`}.` : `The bank beat the market average this time: a rough ten years. Over longer times, the market usually wins.`;
+  const next = R.won === 1 ? `<p><b>🔓 New options:</b> everything open from year 1, and a car to buy in year 5. They're switched on for your next game. You also get a "Same split as last year" button. Change the options on the menu.</p>` : R.won === 2 ? `<p><b>🔓 New options:</b> companies can go bust, and choosing how to pay for the car. Switch them on from the menu.</p>${outsideHTML()}` : R.beat && S.go >= 2 ? outsideHTML() : '';
+  const kf = K(R).fund, gap = Math.abs(w - m) <= 0.5 ? 'You matched the index fund: that is what the market average does.' : w > m ? 'You beat the index fund too: well done, and some of that is luck.' : `You finished ${money(m - w)} behind the index fund.${kf > 1 ? ` It had every dollar from year 1, but it only opened to you in year ${kf}, so some of that gap wasn't down to you.` : ''}`;
+  const lesson = (m > b ? `The index fund beat the bank by ${money(m - b)}. ${gap}` : 'The bank beat the index fund this time: a rough ten years. Over longer times, the market usually wins.') + (R.loan ? ' Everyone here buys the same car, the bank and the index fund too, so the car didn\'t put you behind.' : '');
   const M = mkt(R), grow = a => a.slice(1).reduce((v, x) => v * (1 + x), 1), under = M.r.filter(a => grow(a) < grow(M.fund)).length, fl = fledSum(R);
-  const luck = `<p class="small">Over these ten years, <b>${under} of the 12 companies</b> ended behind the market average. Nobody could tell which at the start.</p>`;
+  const luck = `<p class="small">Over these ten years, <b>${under} of the 12 companies</b> ended behind the index fund. Nobody could tell which at the start.</p>`;
   const sold = Math.abs(fl.left - fl.bank) < 1 ? '' : `<p class="small">Money you moved to the bank after a fall ${fl.left > fl.bank ? 'cost' : 'saved'} you <b>${money(Math.abs(fl.left - fl.bank))}</b>, compared with leaving it alone.</p>`;
   return topBar(R.kind === 'today' ? "Today's ten years" : 'Ten years', R.o ? `<span class="small muted">${optNames(R.o)}</span>` : '') + `<div class="cols"><div><div class="card"><p class="verdict">${tag}</p>
-    <table class="pots"><tr class="tot"><td>You</td><td class="r">${money(w)}</td></tr><tr><td>🏦 Everything in the bank</td><td class="r">${money(b)}</td></tr><tr><td>📊 Everything in the index fund</td><td class="r">${money(m)}</td></tr><tr><td>Questions right</td><td class="r">${R.chk.ok} out of ${R.chk.n}${R.chk.mend ? `, ${R.chk.mend} on a second try` : ''}</td></tr></table>
+    <table class="pots"><tr class="tot"><td>You</td><td class="r">${money(w)}</td></tr><tr><td>🏦 Everything in the bank</td><td class="r">${money(b)}</td></tr><tr><td>📊 Everything in the index fund${kf > 1 ? '<span class="sub">from year 1</span>' : ''}</td><td class="r">${money(m)}</td></tr><tr><td>Questions right</td><td class="r">${R.chk.ok} out of ${R.chk.n}${R.chk.mend ? `, ${R.chk.mend} on a second try` : ''}</td></tr></table>
     <p class="small">${lesson}</p>${sold}${luck}${carLine(R)}${next}
-    <div class="row" style="margin-top:12px">${R.kind !== 'today' ? '<button class="btn pri" data-act="own">Play again</button>' : ''}<button class="btn" data-act="menu">Menu and your games</button></div></div></div>${panelHTML(R)}</div>`;
+    <div class="row" style="margin-top:12px">${R.kind !== 'today' ? '<button class="btn pri" data-act="own">Play again</button>' : ''}<button class="btn" data-act="menu">Menu and your games</button></div></div></div>${panelHTML(R)}</div>${bigHTML(R)}`;
+}
+// The year plays: the lines grow, the dot rides along and the total counts up month by month.
+function tickUp(R) {
+  const a = $('#tickn'), m = $('#tickm'), rc = $('#yrect'), dt = $('#ydot'), H = R.hist[R.hist.length - 1]; if (!a || !rc || !dt || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const end = [a.textContent, m.textContent], full = rc.getAttribute('width'), T = dt.dataset.t.split(' ').map(Number), last = T.length / 2 - 1, t0 = performance.now(), nm = 'January February March April May June July August September October November December'.split(' ');
+  const f = t => { if (!a.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / (C.play * 1000))), q = k * last, i = Math.min(last - 1, Math.floor(q)), g = q - i, x = T[2 * i] + g * (T[2 * i + 2] - T[2 * i]), y = T[2 * i + 1] + g * (T[2 * i + 3] - T[2 * i + 1]);
+    dt.setAttribute('cx', x); dt.setAttribute('cy', y); rc.setAttribute('width', k < 1 ? x : full);
+    if (k >= 1) { a.textContent = end[0]; m.textContent = end[1]; return; }
+    const j = Math.min(11, Math.floor(k * 12)); a.textContent = money(H.mo.you[j]); m.textContent = nm[j]; requestAnimationFrame(f); };
+  f(t0);
 }
 function render() {
   $('#app').innerHTML = V.view === 'run' ? runHTML() : menuHTML();
@@ -829,6 +900,8 @@ function render() {
   try { if (inGame && !extra) history.pushState({mm: 1}, ''); else if (!inGame && extra) history.back(); } catch (e) {}
 }
 
+// Taking less out than was already placed: trim what's going in.
+function trimPut(R) { let over = -leftOf(R); potKeys(R).forEach(j => { if (over > 0.5) { const t = Math.min(over, R.put[j] || 0); R.put[j] -= t; over -= t; } }); }
 // ---------- events ----------
 function act(a, el) {
   const R = V.view === 'run' ? runOf(V.which) : null;
@@ -847,21 +920,25 @@ function act(a, el) {
     case 'check': { const v = $('#ansIn')?.value ?? ''; R.cur.draft = ''; answer(R, v); if (!R.cur.done) R.cur.draft = v; save(); render(); return; }
     case 'next': { if (stepNow(R).startsWith('new:')) S.seen[stepNow(R).slice(4)] = true; R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return; }
     case 'car': R.cur.sel = el.dataset.h; save(); render(); return;
-    case 'cargo': if (!R.cur.sel) return; carChoose(R, R.cur.sel); S.seen.car = true; R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return;
+    case 'cargo': if (!R.cur.done || (deals(R) && !R.cur.sel)) return; carChoose(R, deals(R) ? R.cur.sel : 'loan'); S.seen.car = true; R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return;
     case 'ppick': if (!R.cur.done) { R.cur.sel = +el.dataset.i; save(); render(); } return;   // a tap picks, Predict sends it (FG-35)
     case 'ppgo': if (R.cur.sel != null) { ppAnswer(R, R.cur.sel); save(); render(); } return;
     case 'ppcheck': { const v = $('#ansIn')?.value ?? ''; ppAnswer(R, v); if (!R.cur.done) R.cur.draft = v; save(); render(); return; }
     case 'step': { const k = el.dataset.k, v = R.put[k] || 0; R.put[k] = +el.dataset.d > 0 ? v + Math.min(C.step, Math.max(0, leftOf(R))) : Math.max(0, v - C.step); save(); render(); return; }
     case 'rest': { const k = el.dataset.k; R.put[k] = (R.put[k] || 0) + Math.max(0, leftOf(R)); save(); render(); return; }
-    case 'sell': { const k = el.dataset.k, p = +el.dataset.p; R.sell[k] = R.sell[k] === p ? 0 : p; // taking less out than was already placed: trim what's going in
-      let over = -leftOf(R); potKeys(R).forEach(j => { if (over > 0.5) { const t = Math.min(over, R.put[j] || 0); R.put[j] -= t; over -= t; } }); save(); render(); return; }
+    case 'sell': { const k = el.dataset.k, p = +el.dataset.p; R.sell[k] = R.sell[k] === p ? 0 : p; trimPut(R); save(); render(); return; }
     case 'offer': R.cur.sel = el.dataset.h; save(); render(); return;
     case 'offergo': if (!R.cur.sel) return; takeOffer(R, R.cur.sel); R.cur = null; R.st++; save(); render(); window.scrollTo(0, 0); return;
-    case 'opt': S.opt[el.dataset.o] = !S.opt[el.dataset.o]; save(); render(); return;
+    case 'opt': S.opt[el.dataset.o] = !S.opt[el.dataset.o]; if (S.opt.deal && el.dataset.o === 'deal') S.opt.car = true; if (!S.opt.car) S.opt.deal = false;   // no deals without a car
+      save(); render(); return;
     case 'sort': S.sort = el.dataset.s; save(); render(); return;
+    case 'sellall': { const ks = invKeys(R), on = ks.every(k => R.sell[k] === 1); ks.forEach(k => R.sell[k] = on ? 0 : 1); trimPut(R); save(); render(); return; }
+    case 'same': samePut(R); save(); render(); return;
+    case 'big': V.big = el.dataset.b; V.from = scrollY; render(); $('.bigv .btn')?.focus(); return;
+    case 'bigx': V.big = null; render(); window.scrollTo(0, V.from || 0); return;
+    case 'skip': render(); return;
     case 'more': V.more = true; render(); return;
-    case 'change': V.change = true; render(); return;
-    case 'play': initPut(R); if (leftOf(R) < 0) return; playYear(R); R.st++; V.change = false; V.fresh = true; save(); render(); V.fresh = false; window.scrollTo(0, 0); return;
+    case 'play': initPut(R); if (leftOf(R) < 0) return; playYear(R); R.st++; V.fresh = true; save(); render(); V.fresh = false; window.scrollTo(0, 0); tickUp(R); return;
     case 'nextyear': if (R.y >= C.years) finish(R); else { R.y++; R.st = 0; R.cur = null; R.ss = steps(R); } save(); render(); window.scrollTo(0, 0); return;
   }
 }
@@ -871,6 +948,7 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'ansIn
   const k = e.target && e.target.dataset && e.target.dataset.put; if (k) { const R = runOf(V.which), had = R.put[k] || 0, max = had + leftOf(R); R.put[k] = Math.min(max, Math.max(0, num(e.target.value) || 0)); syncPut(R); } });
 document.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.put; if (k) { const R = runOf(V.which); if (R && R.put) e.target.value = Math.round(R.put[k] || 0); save(); } });
 document.addEventListener('focusin', e => { if (e.target && e.target.dataset && e.target.dataset.put) e.target.select(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && V.big) act('bigx'); });
 addEventListener('popstate', () => { if (V.view !== 'menu') { V = {view: 'menu'}; render(); } });
 // Coming back to a page the browser kept: read the saved data again, in case another page changed it.
 addEventListener('pageshow', ev => { if (ev.persisted) { try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); svSeen = S.sv || 0; } catch (e) {} render(); } });
