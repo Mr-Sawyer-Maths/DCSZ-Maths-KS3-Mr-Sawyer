@@ -9498,6 +9498,7 @@ function wpWords(g) {
   return `A ${{poly: 'frequency polygon', hist: 'histogram', cf: 'cumulative frequency graph'}[f.type]}: ${JSON.stringify(f.pts || f.bars || f.vals).replace(/[[\]"]+/g, ' ').trim()}.`;
 }
 /* ===== end of drawings in words ===== */
+let wpBad = 0;      // angle drawings that couldn't be drawn, or whose labels touch, since it was last set to 0
 function wpFig(x) {
   if (x && x.sol) x = {...x, sol: undefined, solFig: {q: 'The diagram for this question', ...wpFig({fig: x.sol})}};
   const g = x && x.fig; if (!g) return x;
@@ -9513,14 +9514,15 @@ function wpFig(x) {
     return {...x, fig: {...rlGrid(Math.round(G.x[1] / G.sx), G.sx, Math.round(G.y[1] / G.sy), G.sy, G.xl, G.yl), lines, tags,
       words: G.lines.map(l => `${l.lab ? 'Line ' + l.lab : 'A line'} through ${l.pts.map(p => `(${p[0]}, ${p[1]})`).join(', ')}.`).join(' ')}};
   }
-  let f = null;
+  let f = null, clean = false;
   for (let k = 0; k < 16; k++) {
     const rot = k ? ri(-40, 40) + (k > 8 ? 180 : 0) : g.rot || 0, quad = g.quad && agQuadPts(g.quad);
     const next = g.fan ? agFan(g.fan, g.labs, {rot, mir: g.mir}) : g.tri ? agTriFig(g.tri, g.labs, {rot, extB: g.out, iso: g.iso, ticks: g.iso ? [['C', 'A'], ['C', 'B']] : []})
       : quad ? agPoly(quad, g.labs, {rot}) : g.par !== undefined ? agPar(g.par, g.labs, {rot}) : null;
     if (!next) continue;
-    f = next; agDraw(f, ''); if (!agDraw.clash) break;
+    f = next; agDraw(f, ''); if (clean = !agDraw.clash) break;
   }
+  if (!clean) wpBad++;
   return {...x, fig: f || undefined};
 }
 const wpDraw = x => { const o = wpFig(x); return o && o.parts ? {...o, parts: o.parts.map(wpFig)} : o; };
@@ -9529,7 +9531,8 @@ const WBANK = (() => {
   try { b = typeof window.MP_WORDS === 'function' ? window.MP_WORDS({ri, pick, shuf, gcd, nstr, F, fs, sup, NAMES, nm, two, mon, cur2: () => pick(['£', '$']), to1dp, to3sf, clear1dp, clear3sf, full, miss, W, P: (stem, parts, o = {}) => ({stem, parts, ...o})}) : null; } catch (e) { console.error('wordbank.js could not be read: ' + e.message); }
   if (!b) b = Object.keys(WP).flatMap(l => WP[l].map((t, i) => ({id: `w${l}-${i + 1}`, ref: [+l, i], type: WT_OF_WP[l][i], needs: [], areas: t[2], style: 'plain', skel: t[0]})));
   if (!DRAFT_ON) b = b.filter(e => !e.needs.some(isWaiting) && !WAITING.words.some(w => e.id.startsWith(w)));
-  const drawn = g => g && (() => wpDraw(g()));
+  // New numbers when a drawing doesn't work: a few four-sided shapes can't be drawn, or crowd their labels (RQ-22, 27 Dec 2026).
+  const drawn = g => g && (() => { let o; for (let k = 0; k < 20; k++) { wpBad = 0; o = wpDraw(g()); if (!wpBad) break; } return o; });
   // calc: true needs a calculator. Every round is all calculator or all non-calculator (Matt, 26 Dec 2026): see ofKind
   return b.map(e => ({...e, gen: drawn(e.gen || (e.ref && WP[e.ref[0]]?.[e.ref[1]]?.[1])), needs: e.needs.filter(id => BY[id]), areas: [...new Set(e.areas.map(a => a === 'NO' ? 'NN' : a))].filter(a => STR[a])}))      // NO: order of operations, inside NN until it is its own area (ID-3)
     .filter(e => e.gen && e.areas.length && e.type >= 1 && e.type <= 5);
