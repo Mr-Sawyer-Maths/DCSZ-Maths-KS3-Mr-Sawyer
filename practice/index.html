@@ -8350,17 +8350,19 @@ function crCircQ(fromD, drawn, r, u) {
     show: [fromD ? `π × d = π × ${nstr(d)} = ${C.toFixed(1)} ${u}` : `2 × π × r = 2 × π × ${nstr(r)} = ${C.toFixed(1)} ${u}`],
     ...pmNotes(C, [...crWrong314(Math.PI * d, 3.14 * d), [pm1(Math.PI * r * r), 'That is the area formula, πr². Round the edge is πd.'], fromD ? [pm1(2 * Math.PI * d), 'That is 2 × π × d. With the diameter it is just π × d.'] : [pm1(Math.PI * r), 'That is only π × r. Use the diameter: π × d, or 2 × π × r.']])});
 }
-const crLen = () => ri(1, 20);
+// lengths to 1 decimal place about 4 times in 10: these are calculator levels, and decimals were met in Perimeter and area (Matt, 26 Dec 2026)
+const crLen = (hi = 20) => Math.random() < .4 ? ri(21, hi * 10 - 1) / 10 : ri(2, hi);
 function crCformula() {
   const u = pick(['cm', 'm']), n = ri(3, 20), isD = Math.random() < .5, right = isD ? `π × ${n}` : `π × ${2 * n}`, opts = isD ? [right, `2 × π × ${n}`, `π × ${n}²`] : [right, `π × ${n}`, `π × ${n}²`];
   return q(`Which gives the circumference of a circle with ${isD ? 'diameter' : 'radius'} ${n} ${u}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf(opts), show: [isD ? 'C = π × d' : `C = π × d, and the diameter is 2 × ${n} = ${2 * n}`]});
 }
-sk('CI2', 'GC', 'Circumference', 'Circumference = π × diameter, or 2 × π × radius. Diameter 10 cm: π × 10 = 31.4 cm to 1 decimal place. Use the π key on your calculator.', () => {
+const crCirc = () => {
   const r = Math.random(), u = pmU();
-  if (r < .45) { const d = crLen() * (Math.random() < .5 ? 1 : 2); return crCircQ(true, r < .25, d / 2, u); }
+  if (r < .45) return crCircQ(true, r < .25, crLen(30) / 2, u);
   if (r < .85) return crCircQ(false, true, crLen(), u);
   return crCformula();
-}, {calc: true, chain: () => [crCircQ(true, true, 2.5, 'cm'), crCircQ(true, true, 5, 'cm'), crCircQ(false, true, 5, 'cm'), crCircQ(false, true, 10, 'cm')]});
+};
+sk('CI2', 'GC', 'Circumference', 'Circumference = π × diameter, or 2 × π × radius. Diameter 10 cm: π × 10 = 31.4 cm to 1 decimal place. Use the π key on your calculator.', crCirc, {calc: true, book: pmBook(crCirc), chain: () => [crCircQ(true, true, 2.5, 'cm'), crCircQ(true, true, 5, 'cm'), crCircQ(false, true, 5, 'cm'), crCircQ(false, true, 10, 'cm')]});
 function crAreaQ(fromD, drawn, r, u) {
   const d = 2 * r, A = pm1(Math.PI * r * r), given = fromD ? d : r, word = fromD ? 'diameter' : 'radius';
   return q(drawn ? 'Work out the area of the circle, to 1 decimal place.' : `A circle has a ${word} of ${nstr(given)} ${u}. Work out its area, to 1 decimal place.`, A, {suf: ` ${u}²`, ...(drawn ? {shape: crCircle(r, fromD ? 'd' : 'r', `${nstr(given)} ${u}`), qw: `A circle with ${word} ${nstr(given)} ${u}. Work out the area, to 1 decimal place.`} : {}),
@@ -8377,10 +8379,16 @@ function crBigger() {
 sk('CI3', 'GC', 'Area of a circle', 'Area = π × r². Square the radius first, then multiply by π. Radius 5 cm: π × 25 = 78.5 cm². Given the diameter, halve it first.', () => {
   const r = Math.random(), u = pmU();
   if (r < .5) return crAreaQ(false, Math.random() < .6, crLen(), u);
-  if (r < .85) return crAreaQ(true, Math.random() < .6, crLen(), u);
+  if (r < .85) return crAreaQ(true, Math.random() < .6, crLen(30) / 2, u);
   return crBigger();
 }, {calc: true, chain: () => [crAreaQ(false, true, 2, 'cm'), crAreaQ(false, true, 4, 'cm'), crAreaQ(true, true, 4, 'cm'), crAreaQ(true, true, 8, 'cm')]});
+function crBackWhich() {
+  const u = pmU(), n = ri(10, 400), right = `√(${n} ÷ π)`, half = `${n} ÷ π ÷ 2`, early = `√${n} ÷ π`;
+  return q(`A circle has an area of ${n} ${u}². Which working gives the radius?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf([right, half, early]), show: [`r² = ${n} ÷ π, so r = √(${n} ÷ π)`],
+    cnotes: {[half]: 'Halving undoes a circumference. For an area, divide by π, then take the square root.', [early]: 'Divide by π first, then take the square root of the answer.'}});
+}
 function crBack() {
+  if (Math.random() < .2) return crBackWhich();
   const u = pmU(), r = Math.random() < .4 ? ri(11, 150) / 10 : ri(2, 20), t = Math.random();
   if (t < .5) { const dia = Math.random() < .5, C = pm1(2 * Math.PI * r), A = dia ? pm1(C / Math.PI) : pm1(C / (2 * Math.PI)); 
     return q(`A circle has a circumference of ${C.toFixed(1)} ${u}. Work out its ${dia ? 'diameter' : 'radius'}, to 1 decimal place.`, A, {suf: ' ' + u, show: dia ? [`d = C ÷ π = ${C.toFixed(1)} ÷ π = ${A.toFixed(1)} ${u}`] : [`r = C ÷ π ÷ 2 = ${C.toFixed(1)} ÷ π ÷ 2 = ${A.toFixed(1)} ${u}`],
@@ -8388,7 +8396,7 @@ function crBack() {
   const Ar = pm1(Math.PI * r * r), A = pm1(Math.sqrt(Ar / Math.PI));
   return q(`A circle has an area of ${Ar.toFixed(1)} ${u}². Work out its radius, to 1 decimal place.`, A, {suf: ' ' + u, show: [`r² = ${Ar.toFixed(1)} ÷ π`, `r = √(${Ar.toFixed(1)} ÷ π) = ${A.toFixed(1)} ${u}`], ...pmNotes(A, [[pm1(Ar / Math.PI), 'That is r². Take the square root too.'], [pm1(Ar / (2 * Math.PI)), 'That undoes a circumference. For an area: divide by π, then square root.']])});
 }
-sk('CI4', 'GC', 'Back to the radius', 'Undo the formula. From the circumference: C ÷ π gives the diameter; halve it for the radius. From the area: A ÷ π gives r², then take the square root. Area 50 cm²: 50 ÷ π = 15.9, √15.9 = 4.0 cm.', crBack, {pl: false, calc: true});
+sk('CI4', 'GC', 'Back to the radius', 'Undo the formula. From the circumference: C ÷ π gives the diameter; halve it for the radius. From the area: A ÷ π gives r², then take the square root. Area 50 cm²: 50 ÷ π = 15.9, √15.9 = 4.0 cm.', crBack, {pl: false, calc: true, book: pmBook(crBack)});
 function crPiQ() {
   const u = pick(['cm', 'm', 'mm']), r = ri(2, 12), t = Math.random();
   if (t < .8) { const area = t >= .4, back = Math.random() < .2, k = area ? r * r : 2 * r, useD = !back && Math.random() < .4, drawn = !back && Math.random() < .5;
@@ -8400,7 +8408,7 @@ function crPiQ() {
   const opts = [right, ...shuf([...new Set(wrong)].filter(w => w !== right)).slice(0, 2)];
   return q(`A circle has radius ${r} ${u}. Which is its ${area ? 'area' : 'circumference'} in ${u}${area ? '²' : ''}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf(opts), show: [area ? `π × ${r}² = ${r * r}π` : `2 × π × ${r} = ${d}π`]});
 }
-sk('CI5', 'GC', 'In terms of π', 'Answers in terms of π treat π like a letter, as in algebra: 9π, not 28.3. If you haven\'t done Algebra basics yet, it may help to do a little first. Radius 3: the area is π × 3² = 9π, and the circumference is 2 × π × 3 = 6π.', crPiQ, {pl: false});
+sk('CI5', 'GC', 'In terms of π', 'Answers in terms of π treat π like a letter, as in algebra: 9π, not 28.3. If you haven\'t done Algebra basics yet, it may help to do a little first. Radius 3: the area is π × 3² = 9π, and the circumference is 2 × π × 3 = 6π.', crPiQ, {pl: false, book: pmBook(crPiQ)});
 
 /* a semicircle or quarter circle, turned at random, with its radius or diameter labelled */
 function crPart(n, r, label, showD) {
@@ -8415,20 +8423,27 @@ function crPart(n, r, label, showD) {
   return pmFig(it, {wide: 190, tall: 160, aria: `A ${n === 2 ? 'semicircle' : 'quarter circle'} turned ${turn} degrees`});
 }
 function crHalf(kind) {
-  const u = pmU(), r = Math.random() < .25 ? ri(11, 99) / 10 : ri(2, 20), d = nstr(2 * r) * 1, useD = kind !== 'quarter' && Math.random() < .5, label = `${nstr(useD ? d : r)} ${u}`;
-  const semi = kind !== 'quarter', what = semi ? 'semicircle' : 'quarter circle', given = `${what} with ${useD ? 'diameter' : 'radius'} ${label}`, rl = useD ? [`r = ${nstr(d)} ÷ 2 = ${nstr(r)}`] : [];
+  const u = pmU(), useD = kind !== 'quarter' && kind !== 'qper' && Math.random() < .5, r = useD ? crLen(30) / 2 : crLen(), d = nstr(2 * r) * 1, label = `${nstr(useD ? d : r)} ${u}`;
+  const semi = kind !== 'quarter' && kind !== 'qper', what = semi ? 'semicircle' : 'quarter circle', given = `${what} with ${useD ? 'diameter' : 'radius'} ${label}`, rl = useD ? [`r = ${nstr(d)} ÷ 2 = ${nstr(r)}`] : [];
   if (kind === 'area' || kind === 'quarter') { const n = semi ? 2 : 4, A = pm1(Math.PI * r * r / n);
     return q(`Work out the area of the ${what}, to 1 decimal place.`, A, {suf: ` ${u}²`, shape: crPart(n, r, label, useD), qw: `A ${given}. Work out its area, to 1 decimal place.`, show: [...rl, `π × ${nstr(r)}² ÷ ${n} = ${A.toFixed(1)} ${u}²`],
       ...pmNotes(A, [[pm1(Math.PI * r * r), `That is the whole circle. Divide by ${n}.`], [pm1(Math.PI * d * d / n), 'Use the radius, not the diameter.']])}); }
+  if (kind === 'qper') { const c = pm1(Math.PI * r / 2), P = pm1(Math.PI * r / 2 + d), R1 = nstr(r);
+    return q('Work out the perimeter of the quarter circle, to 1 decimal place.', P, {suf: ' ' + u, shape: crPart(4, r, label, false), qw: `A ${given}. Work out its perimeter, to 1 decimal place.`, show: [`Curve: 2 × π × ${R1} ÷ 4 = ${c.toFixed(1)}`, `Add the two straight edges: ${c.toFixed(1)} + ${R1} + ${R1} = ${P.toFixed(1)} ${u}`],
+      ...pmNotes(P, [[c, 'That is only the curve. The perimeter goes all the way round: add the two straight edges.'], [pm1(Math.PI * r / 2 + r), 'There are two straight edges, both radii.'], [pm1(Math.PI * r + d), 'That uses half the circumference. A quarter circle has a quarter of it.'], [pm1(2 * Math.PI * r + d), 'That uses the whole circumference. Take a quarter of it first.']])}); }
   const P = pm1(Math.PI * r + d);
   return q('Work out the perimeter of the semicircle, to 1 decimal place.', P, {suf: ' ' + u, shape: crPart(2, r, label, useD), qw: `A ${given}. Work out its perimeter, to 1 decimal place.`, show: [...(useD ? [] : [`d = 2 × ${nstr(r)} = ${nstr(d)}`]), `Curve: π × ${nstr(d)} ÷ 2 = ${pm1(Math.PI * r).toFixed(1)}`, `Add the straight edge, ${nstr(d)}: ${P.toFixed(1)} ${u}`],
     ...pmNotes(P, [[pm1(Math.PI * r), 'That is only the curve. The perimeter goes all the way round: add the straight edge.'], [pm1(Math.PI * d), 'That is the whole circumference. Take half, then add the diameter.'], [pm1(Math.PI * r + r), 'The straight edge is the diameter, not the radius.']])});
 }
-sk('CI6', 'GC', 'Half and quarter circles', 'A semicircle is half a circle, a quarter circle is a quarter: find the whole, then divide. The perimeter goes all the way round, so add the straight edges. Semicircle, diameter 10 cm: curve 15.7 cm, perimeter 15.7 + 10 = 25.7 cm.', () => {
-  const r = Math.random(); return crHalf(r < .35 ? 'area' : r < .6 ? 'quarter' : 'per');
-}, {pl: false, calc: true});
+function crHalfWhich() {
+  const u = pmU(), d = ri(4, 40), right = `π × ${d} ÷ 2 + ${d}`, curve = `π × ${d} ÷ 2`, whole = `π × ${d} + ${d}`;
+  return q(`Which working gives the perimeter of a semicircle with diameter ${d} ${u}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf([right, curve, whole]), show: [`Half the circumference, π × ${d} ÷ 2, and the straight edge, ${d}`],
+    cnotes: {[curve]: 'That is only the curve. Add the straight edge.', [whole]: 'That uses the whole circumference. Halve it before you add the straight edge.'}});
+}
+const crHalves = () => { const r = Math.random(); return r < .25 ? crHalf('area') : r < .45 ? crHalf('quarter') : r < .67 ? crHalf('per') : r < .84 ? crHalf('qper') : crHalfWhich(); };
+sk('CI6', 'GC', 'Half and quarter circles', 'A semicircle is half a circle, a quarter circle is a quarter: find the whole, then divide. The perimeter goes all the way round, so add the straight edges. Semicircle, diameter 10 cm: curve 15.7 cm, perimeter 15.7 + 10 = 25.7 cm.', crHalves, {pl: false, calc: true, book: pmBook(crHalves)});
 function crSector(kind) {
-  const u = pmU(), r = ri(2, 20), ang = pick([30, 45, 60, 90, 120, 135, 150, 270]), turn = ri(0, 7) * 45, a0 = turn, a1 = turn + ang, mid = turn + ang / 2;
+  const u = pmU(), r = crLen(), ang = pick([30, 45, 60, 90, 120, 135, 150, 270]), turn = ri(0, 7) * 45, a0 = turn, a1 = turn + ang, mid = turn + ang / 2;
   const it = [{t: 'area', d: [[['L', [0, 0]], ['A', [0, 0], r, a0, a1]]], fill: false}, {t: 'dot', c: [0, 0]}, {t: 'arc', c: [0, 0], r: r * .18, a0, a1}];
   const nrm = a0 - 90, along = crPt(r * .55, a0), o = crPt(1, nrm);
   it.push({t: 'text', at: along, s: `${r} ${u}`, dx: Math.round(14 * o[0]), dy: Math.round(-14 * o[1]), anc: o[0] > .35 ? 'start' : o[0] < -.35 ? 'end' : 'middle'});
@@ -8440,33 +8455,45 @@ function crSector(kind) {
   const arc = f * 2 * Math.PI * r, P = pm1(arc + 2 * r);
   return q('Work out the perimeter of the sector, to 1 decimal place.', P, {suf: ' ' + u, shape, qw: `${words} Work out the perimeter, to 1 decimal place.`, show: [`Arc: ${fr} × 2 × π × ${r} = ${pm1(arc).toFixed(1)}`, `Add the two radii: ${pm1(arc).toFixed(1)} + ${r} + ${r} = ${P.toFixed(1)} ${u}`], ...pmNotes(P, [[pm1(arc), 'That is only the arc. Add the two straight edges.'], [pm1(arc + r), 'There are two straight edges, both radii.']])});
 }
-sk('CI7', 'GC', 'Arcs and sectors', 'A sector is a slice of a circle. Its angle out of 360 is the fraction you have. Arc length = angle/360 × 2πr. Sector area = angle/360 × πr². The perimeter is the arc plus two radii. 90° with radius 6 cm: a quarter of the circle.', () => {
-  const r = Math.random(); return crSector(r < .35 ? 'arc' : r < .7 ? 'area' : 'per');
-}, {pl: false, calc: true, stretch: true});
+function crScale() {
+  const u = pmU(), r = ri(2, 12), byAng = Math.random() < .3, area = Math.random() < .6, k = byAng ? 2 : pick([2, 2, 3, 4]), ang = pick([30, 40, 45, 60, 72, 80, 90, 100, 120, 150]), big = area ? 'big' : 'long';
+  const say = n => n === 1 ? 'It stays the same' : n === 2 ? `It is twice as ${big}` : `It is ${n} times as ${big}`, A = area && !byAng ? k * k : k, wrong = A === k ? k * k : k;
+  return q(`A sector has radius ${r} ${u} and angle ${ang}°. ${byAng ? 'The angle is doubled and the radius stays' : `The radius is ${k === 2 ? 'doubled' : `made ${k} times as long`} and the angle stays`} the same. What happens to its ${area ? 'area' : 'arc length'}?`, say(A), {kind: 'choice', alone: false, nb: true, opts: [say(1), ...[k, k * k].map(say)],
+    show: [byAng ? 'Twice the angle is twice the fraction of the circle' : area ? `The area uses r × r: ${k} × ${k} = ${k * k} times` : `The arc is part of 2 × π × r, so it grows with the radius: ${k} times`],
+    cnotes: {[say(wrong)]: byAng ? 'Only the fraction of the circle changes, and it doubles.' : area ? `The radius is squared in the area, so ${k} × ${k}, not just ${k}.` : 'Squaring is for area. A length grows with the radius.', [say(1)]: byAng ? 'A wider angle takes a bigger slice.' : 'A longer radius makes a bigger circle, so its slice is bigger too.'}});
+}
+const crSectors = () => { const r = Math.random(); return r < .2 ? crScale() : crSector(r < .47 ? 'arc' : r < .74 ? 'area' : 'per'); };
+sk('CI7', 'GC', 'Arcs and sectors', 'A sector is a slice of a circle. Its angle out of 360 is the fraction you have. Arc length = angle/360 × 2πr. Sector area = angle/360 × πr². The perimeter is the arc plus two radii. 90° with radius 6 cm: a quarter of the circle.', crSectors, {pl: false, calc: true, stretch: true, book: pmBook(crSectors)});
+// the working keeps the calculator's value, cut off after 3 places, until the last line
+const crKeep = v => nstr(Math.floor(v * 1000 + 1e-6) / 1000) + '…';
 function crRectSemi() {
-  const u = pick(['cm', 'm']), w = ri(4, 20), h = pmEven(4, 14), r = h / 2, R = w * h, S = Math.PI * r * r / 2, A = pm1(R + S);
+  const u = pick(['cm', 'm']), w = crLen(), h = Math.random() < .4 ? ri(41, 139) / 10 : ri(4, 14), r = h / 2, R = nstr(w * h) * 1, S = Math.PI * r * r / 2, A = pm1(R + S);
   const it = [{t: 'area', d: [[['L', [0, 0]], ['L', [w, 0]], ['A', [w, r], r, -90, 90], ['L', [0, h]]]], fill: false}, {t: 'line', a: [w, 0], b: [w, h], s: 'dash'}, pmRA([0, 0], [w, 0], [0, h]), pmRA([0, h], [0, 0], [w, h]), {t: 'text', at: [w / 2, 0], s: `${w} ${u}`, dy: 15}, {t: 'text', at: [0, r], s: `${h} ${u}`, dx: -7, anc: 'end'}];
   return q('A rectangle with a semicircle on one end. Work out the area, to 1 decimal place.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 240, tall: 150, aria: 'A rectangle with a semicircle on one end'}), qw: `A ${w} ${u} by ${h} ${u} rectangle with a semicircle on one of the ${h} ${u} ends. Work out the area, to 1 decimal place.`,
-    show: [`Rectangle: ${w} × ${h} = ${R}`, `Semicircle: π × ${r}² ÷ 2 = ${pm1(S).toFixed(1)}`, `Total: ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(R + 2 * S), 'Only half a circle: divide by 2.'], [pm1(R + Math.PI * h * h / 2), 'The radius is half the side.'], [pm1(R - S), 'The semicircle is added on, so add it.']])});
+    show: [`Rectangle: ${w} × ${h} = ${nstr(R)}`, `Semicircle: r = ${h} ÷ 2 = ${nstr(r)}, and π × ${nstr(r)}² ÷ 2 = ${crKeep(S)}`, `${nstr(R)} + ${crKeep(S)} = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(R + 2 * S), 'Only half a circle: divide by 2.'], [pm1(R + Math.PI * h * h / 2), 'The radius is half the side.'], [pm1(R - S), 'The semicircle is added on, so add it.']])});
 }
 function crCut() {
-  const u = pick(['cm', 'm']), s = ri(4, 20), r = Math.random() < .6 ? s : ri(2, s - 1), B = s * s, Q4 = Math.PI * r * r / 4, A = pm1(B - Q4);
+  const u = pick(['cm', 'm']), s = Math.random() < .4 ? ri(41, 199) / 10 : ri(4, 20), r = Math.random() < .6 ? s : Number.isInteger(s) ? ri(2, s - 1) : ri(20, s * 10 - 10) / 10, B = nstr(s * s) * 1, Q4 = Math.PI * r * r / 4, A = pm1(B - Q4);
   // the quarter circle is cut from the bottom left corner
   const d = [[['L', [0, s]], ['L', [s, s]], ['L', [s, 0]], ['A', [0, 0], r, 0, 90]]];
   const it = [{t: 'area', d}, ...(r < s ? [{t: 'text', at: [r / 2, 0], s: `${r} ${u}`, dy: 14}, {t: 'line', a: [0, 0], b: [r, 0], s: 'dash'}, {t: 'line', a: [0, 0], b: [0, r], s: 'dash'}, {t: 'text', at: [s / 2, s], s: `${s} ${u}`, dy: -13}] : [{t: 'text', at: [s / 2, 0], s: `${s} ${u}`, dy: 15}, {t: 'line', a: [0, 0], b: [s, 0], s: 'dash'}, {t: 'line', a: [0, 0], b: [0, s], s: 'dash'}]), pmRA([s, 0], [r < s ? r : 0, 0], [s, s]), pmRA([s, s], [s, 0], [0, s])];
   return q('A quarter circle is cut out of a square. Work out the shaded area, to 1 decimal place.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 190, tall: 170, aria: 'A square with a quarter circle cut out of one corner'}), qw: `A square of side ${s} ${u} has a quarter circle of radius ${r} ${u} cut from one corner. Work out the area left, to 1 decimal place.`,
-    show: [`Square: ${s}² = ${B}`, `Quarter circle: π × ${r}² ÷ 4 = ${pm1(Q4).toFixed(1)}`, `${B} − ${pm1(Q4).toFixed(1)} = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(B + Q4), 'The quarter circle is cut out, so take it away.'], [pm1(B - Math.PI * r * r), 'Only a quarter of the circle: divide by 4.']])});
+    show: [`Square: ${s}² = ${B}`, `Quarter circle: π × ${r}² ÷ 4 = ${crKeep(Q4)}`, `${B} − ${crKeep(Q4)} = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(B + Q4), 'The quarter circle is cut out, so take it away.'], [pm1(B - Math.PI * r * r), 'Only a quarter of the circle: divide by 4.']])});
 }
 function crRing() {
-  const u = pick(['cm', 'm']), R = ri(4, 20), r = ri(2, R - 2), A = pm1(Math.PI * (R * R - r * r));
-  const at = crPt(1, 35), bt = crPt(1, 215);
-  const it = [{t: 'area', d: [[['A', [0, 0], R, 0, 360]], [['A', [0, 0], r, 0, 360]]]}, {t: 'dot', c: [0, 0]}, {t: 'line', a: [0, 0], b: [at[0] * R, at[1] * R], s: 'dash'}, {t: 'line', a: [0, 0], b: [bt[0] * r, bt[1] * r], s: 'dash'}, {t: 'text', at: [at[0] * R, at[1] * R], s: `${R} ${u}`, dx: 8, dy: -9, anc: 'start'}, {t: 'text', at: [0, -R], s: `inner radius ${r} ${u}`, dy: 17}];
+  const u = pick(['cm', 'm']), dec = Math.random() < .4, R = dec ? ri(41, 199) / 10 : ri(4, 20), r = dec ? ri(20, Math.round(R * 10) - 15) / 10 : ri(2, R - 2), A = pm1(Math.PI * (R * R - r * r));
+  const at = crPt(1, 35), bt = crPt(1, 145);
+  const it = [{t: 'area', d: [[['A', [0, 0], R, 0, 360]], [['A', [0, 0], r, 0, 360]]]}, {t: 'dot', c: [0, 0]}, {t: 'line', a: [0, 0], b: [at[0] * R, at[1] * R], s: 'dash'}, {t: 'line', a: [0, 0], b: [bt[0] * r, bt[1] * r], s: 'dash'}, {t: 'text', at: [0, R], s: `outer radius ${R} ${u}`, dy: -13}, {t: 'text', at: [0, -R], s: `inner radius ${r} ${u}`, dy: 17}];
   return q('Work out the area of the ring, to 1 decimal place. Both radii are from the same centre.', A, {suf: ` ${u}²`, shape: pmFig(it, {bw: true, wide: 190, tall: 190, aria: 'A ring between two circles'}), qw: `A ring with outer radius ${R} ${u} and inner radius ${r} ${u}. Work out its area, to 1 decimal place.`,
     show: [`Big circle − small circle`, `π × ${R}² − π × ${r}² = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(Math.PI * (R * R + r * r)), 'The middle is a hole, so take the small circle away.'], [pm1(Math.PI * (R - r) ** 2), 'Work out both circles first, then take one from the other.']])});
 }
-sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you know, then add them or take one away. A square of side 10 cm with a circle of radius 5 cm cut out: 100 − 78.5 = 21.5 cm². Keep the calculator value until the end.', () => {
-  const r = Math.random(); return r < .35 ? crRectSemi() : r < .7 ? crCut() : crRing();
-}, {pl: false, calc: true, stretch: true});
+function crRingWhich() {
+  const u = pick(['cm', 'm']), R = ri(5, 20), r = ri(2, R - 2), right = `π × ${R}² − π × ${r}²`, sub = `π × (${R} − ${r})²`, add = `π × ${R}² + π × ${r}²`;
+  return q(`Which working gives the area of a ring with outer radius ${R} ${u} and inner radius ${r} ${u}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf([right, sub, add]), show: ['Big circle − small circle'],
+    cnotes: {[sub]: 'That is one circle as wide as the gap. Work out both circles, then take one from the other.', [add]: 'The middle is a hole, so take the small circle away.'}});
+}
+const crMixed = () => { const r = Math.random(); return r < .28 ? crRectSemi() : r < .56 ? crCut() : r < .82 ? crRing() : crRingWhich(); };
+sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you know, then add them or take one away. A square of side 10 cm with a circle of radius 5 cm cut out: 100 − 78.5 = 21.5 cm². Keep the calculator value until the end.', crMixed, {pl: false, calc: true, stretch: true, book: pmBook(crMixed)});
 
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
@@ -9202,7 +9229,7 @@ sk('DC8', 'SK', 'Cumulative frequency', 'Cumulative frequency is a running total
   stM(dc8Q, [[3, 'run'], [2, 'plot'], [1, 'back'], [3, 'less'], [2, 'more']]), {pl: false, stretch: true, graphs: [1, 1], graph: dc8Graph, book: () => dc8Q(pick(['run', 'plot', 'back', 'less', 'more']))});
 sk('DC9', 'SK', 'Median and quartiles from a graph', 'Median: go across from half the total to the curve, then down. Quartiles: use a quarter and three quarters. Interquartile range = upper quartile − lower quartile.',
   stM(dc9Q, [[3, 'median'], [2, 'lq'], [2, 'uq'], [3, 'iqr'], [1, 'where'], [1, 'pct']]), {pl: false, stretch: true, book: () => dc9Q(pick(['median', 'lq', 'uq', 'iqr', 'pct']))});
-const WAITING = {levels: ['CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], words: []};
+const WAITING = {levels: ['CI8'], words: []};
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
