@@ -15,6 +15,8 @@ var uaLcm = (a, b) => a / gcd(a, b) * b;
 var uaCarry = (a, b) => { let c = 0; while (a > 0 || b > 0 || c > 0) { const s = a % 10 + b % 10 + c; if (s >= 10) return true; c = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };      // does a + b carry in columns?
 var uaBorrow = (a, b) => { let br = 0; while (a > 0 || b > 0) { if (a % 10 - br < b % 10) return true; br = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };      // does a − b need an exchange?
 var uaWrongProd = (b, n) => { const ds = String(n).split('').reverse().map(Number); let w = 0; ds.forEach((d, i) => { const c = d * b; w += (i === ds.length - 1 ? c : c % 10) * 10 ** i; }); return w; };      // column multiplication with every carry forgotten
+var uaEarly = (b, n) => { const ds = String(n).split('').reverse().map(Number); let w = 0, k = 0; ds.forEach((d, i) => { const c = (d + k) * b; w += (i === ds.length - 1 ? c : c % 10) * 10 ** i; k = Math.floor(c / 10); }); return w; };      // each carried digit added before multiplying, not after
+var uaTens = (b, n) => n * b - 9 * b * (Math.floor(n / 10) % 10);      // the tens digit multiplied as if it were ones
 var uaHubs = {London: [['Paris', 340], ['Madrid', 1260], ['Rome', 1430], ['Athens', 2390], ['Cairo', 3510], ['Dubai', 5470]],
   'New York': [['Chicago', 1150], ['Miami', 1760], ['Mexico City', 3360], ['Los Angeles', 3940], ['London', 5570]],
   Singapore: [['Bangkok', 1430], ['Hong Kong', 2590], ['Delhi', 4150], ['Tokyo', 5320], ['Sydney', 6300]],
@@ -93,18 +95,18 @@ T({id: 'up-w2-2-convert', base: 'w2-2', type: 2, needs: ['N21', 'N11'], areas: [
     }
   }});
 T({id: 'up-wn-3c-error', base: 'wn-3c', type: 5, needs: ['WM2', 'WS'], areas: ['NW'], skel: 'mult-then-sub-big', ctx: 'work', style: 'aqa', cur: '', marks: 3, tw: ['error'],
-  desc: 'stock minus boxes sent out, with a student\'s working shown where the carry in the multiplication was forgotten: say what went wrong, then the correct number left',
+  desc: 'stock minus boxes sent out, with a student\'s working shown where the multiplication is wrong (carries forgotten, carry added before multiplying, or tens digit used as ones): name the mistake, then the correct number left',
   gen: () => {
     for (;;) {
       const b = ri(3, 9), n = ri(101, 999);
       if (n % 10 === 0) continue;
-      const total = b * n, wrong = uaWrongProd(b, n);
-      if (wrong === total || total > 4900) continue;
-      const s = ri(Math.max(1000, total + 60), 5000), name = nm(), place = pick(['A warehouse', 'A school shop', 'A factory', 'A supplier']), item = pick(['pencils', 'notebooks', 'tins of beans', 'books', 'bottles of water', 'floor tiles']);
-      const good = 'Forgot to carry in the multiplication';
+      const total = b * n, W3 = {carry: uaWrongProd(b, n), early: uaEarly(b, n), tens: uaTens(b, n)}, kind = pick(['carry', 'early', 'tens']), wrong = W3[kind];
+      if (new Set([total, ...Object.values(W3)]).size < 4 || Math.max(total, wrong) > 4900) continue;      // each mistake gives its own answer, so only one option fits
+      const s = ri(Math.max(1000, total + 60, wrong + 60), 5000), name = nm(), place = pick(['A warehouse', 'A school shop', 'A factory', 'A supplier']), item = pick(['pencils', 'notebooks', 'tins of beans', 'books', 'bottles of water', 'floor tiles']);
+      const O = {carry: 'Forgot to add the carried digits', early: 'Added a carried digit before multiplying, not after', tens: 'Multiplied the tens digit as if it were ones'};
       return W(`${place} has ${s} ${item}. It sends out ${b} boxes. Each box has ${n} ${item}. ${name} works out how many ${item} are left. ${name}'s working is ${b} × ${n} = ${wrong}, then ${s} − ${wrong} = ${s - wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct number of ${item} left.`, s - total,
-        [`${b} × ${n} = ${total}, not ${wrong}`, `${name} forgot to carry in the multiplication`, `${s} − ${total} = ${s - total}`],
-        {pick: {opts: shuf([good, 'Made a mistake in the subtraction', 'Carried into the wrong column']), a: good}});      // MP-14: the working shows a subtraction
+        [`${b} × ${n} = ${total}, not ${wrong}`, `${name} ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`, `${s} − ${total} = ${s - total}`],
+        {pick: {opts: shuf([O.carry, O.early, O.tens]), a: O[kind]}});
     }
   }});
 T({id: 'up-np-3a-decide', base: 'np-3a', type: 5, needs: ['NE'], areas: ['NP'], skel: 'estimate-product', ctx: 'leisure', style: 'edexcel', cur: '£', marks: 3,

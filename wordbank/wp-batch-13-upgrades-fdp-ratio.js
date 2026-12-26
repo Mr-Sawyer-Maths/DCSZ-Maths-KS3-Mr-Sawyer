@@ -174,13 +174,15 @@ T({id: 'up-ra-1b-convert', base: 'ra-1b', type: 3, needs: ['R6', 'N11'], areas: 
     }
   }});
 T({id: 'up-ra-2b-error', base: 'ra-2b', type: 5, needs: ['R7'], areas: ['RA'], skel: 'order-swapped-ratio', ctx: 'nature', style: 'aqa', cur: '', marks: 2, tw: ['error'],
-  desc: 'a ratio of two kinds of thing and the number of one kind given: a student used the ratio the wrong way round; name the mistake, give the correct number',
+  desc: 'a ratio of two kinds of thing and the number of one kind given, with a student\'s wrong answer (ratio the wrong way round, same difference kept, or the number shared as if it were the total): name the mistake, give the correct number',
   gen: () => {
     const [place, X, Y] = pick([['In a park', 'dogs', 'cats'], ['On a lake', 'ducks', 'swans'], ['In a car park', 'cars', 'bikes'], ['In a choir', 'boys', 'girls'],
       ['On a farm', 'sheep', 'cows'], ['In a wood', 'oak trees', 'pine trees'], ['At a bird table', 'sparrows', 'robins'], ['In a field', 'horses', 'goats']]);
-    const [a, b] = ubPair(2, 7, 12), first = Math.random() < .5, [gp, op, gx, ox] = first ? [a, b, X, Y] : [b, a, Y, X], S = nm(), w = ri(1, 3), u = op * w, giv = gp * u, ans = op * u, claim = giv / op * gp;
-    const good = 'Used the ratio the wrong way round';
+    const [a, b] = ubPair(2, 7, 12), first = Math.random() < .5, [gp, op, gx, ox] = first ? [a, b, X, Y] : [b, a, Y, X], S = nm(), kind = pick(['swap', 'diff', 'share']);
+    const u = kind === 'swap' ? op * ri(1, 3) : kind === 'share' ? (a + b) * ri(1, 2) : ri(2, 12), giv = gp * u, ans = op * u;      // u makes the wrong answer a whole number
+    const claim = kind === 'swap' ? giv / op * gp : kind === 'diff' ? giv + op - gp : giv / (a + b) * op;
+    const O = {swap: 'Used the ratio the wrong way round', diff: 'Kept the same difference, not the same ratio', share: `Shared ${giv} in the ratio, as if it were the total`};
     return W(`${place} the ratio of ${X} to ${Y} is ${a} : ${b}. There are ${giv} ${gx}. ${S} says that there are ${claim} ${ox}. ${S} is wrong. What mistake did ${S} make? Work out how many ${ox} there are.`, ans,
-      [ubOne(giv, gp), `${ox}: ${op} × ${u} = ${ans}`, `${S} used the ratio the wrong way round`],
-      {pick: {opts: shuf([good, 'Added a number instead of scaling the ratio', 'Shared the whole number in the ratio']), a: good}});
+      [ubOne(giv, gp), `${ox}: ${op} × ${u} = ${ans}`, `${S} ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`],
+      {pick: {opts: shuf([O.swap, O.diff, O.share]), a: O[kind]}});
   }});

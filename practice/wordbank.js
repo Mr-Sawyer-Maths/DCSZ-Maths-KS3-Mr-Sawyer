@@ -1618,6 +1618,8 @@ var uaLcm = (a, b) => a / gcd(a, b) * b;
 var uaCarry = (a, b) => { let c = 0; while (a > 0 || b > 0 || c > 0) { const s = a % 10 + b % 10 + c; if (s >= 10) return true; c = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
 var uaBorrow = (a, b) => { let br = 0; while (a > 0 || b > 0) { if (a % 10 - br < b % 10) return true; br = 0; a = Math.floor(a / 10); b = Math.floor(b / 10); } return false; };
 var uaWrongProd = (b, n) => { const ds = String(n).split('').reverse().map(Number); let w = 0; ds.forEach((d, i) => { const c = d * b; w += (i === ds.length - 1 ? c : c % 10) * 10 ** i; }); return w; };
+var uaEarly = (b, n) => { const ds = String(n).split('').reverse().map(Number); let w = 0, k = 0; ds.forEach((d, i) => { const c = (d + k) * b; w += (i === ds.length - 1 ? c : c % 10) * 10 ** i; k = Math.floor(c / 10); }); return w; };
+var uaTens = (b, n) => n * b - 9 * b * (Math.floor(n / 10) % 10);
 var uaHubs = {London: [['Paris', 340], ['Madrid', 1260], ['Rome', 1430], ['Athens', 2390], ['Cairo', 3510], ['Dubai', 5470]],
   'New York': [['Chicago', 1150], ['Miami', 1760], ['Mexico City', 3360], ['Los Angeles', 3940], ['London', 5570]],
   Singapore: [['Bangkok', 1430], ['Hong Kong', 2590], ['Delhi', 4150], ['Tokyo', 5320], ['Sydney', 6300]],
@@ -1695,18 +1697,18 @@ T({id: 'up-w2-2-convert', base: 'w2-2', type: 2, needs: ['N21', 'N11'], areas: [
     }
   }});
 T({id: 'up-wn-3c-error', base: 'wn-3c', type: 5, needs: ['WM2', 'WS'], areas: ['NW'], skel: 'mult-then-sub-big', ctx: 'work', style: 'aqa', cur: '', marks: 3, tw: ['error'],
-  desc: 'stock minus boxes sent out, with a student\'s working shown where the carry in the multiplication was forgotten: say what went wrong, then the correct number left',
+  desc: 'stock minus boxes sent out, with a student\'s working shown where the multiplication is wrong (carries forgotten, carry added before multiplying, or tens digit used as ones): name the mistake, then the correct number left',
   gen: () => {
     for (;;) {
       const b = ri(3, 9), n = ri(101, 999);
       if (n % 10 === 0) continue;
-      const total = b * n, wrong = uaWrongProd(b, n);
-      if (wrong === total || total > 4900) continue;
-      const s = ri(Math.max(1000, total + 60), 5000), name = nm(), place = pick(['A warehouse', 'A school shop', 'A factory', 'A supplier']), item = pick(['pencils', 'notebooks', 'tins of beans', 'books', 'bottles of water', 'floor tiles']);
-      const good = 'Forgot to carry in the multiplication';
+      const total = b * n, W3 = {carry: uaWrongProd(b, n), early: uaEarly(b, n), tens: uaTens(b, n)}, kind = pick(['carry', 'early', 'tens']), wrong = W3[kind];
+      if (new Set([total, ...Object.values(W3)]).size < 4 || Math.max(total, wrong) > 4900) continue;
+      const s = ri(Math.max(1000, total + 60, wrong + 60), 5000), name = nm(), place = pick(['A warehouse', 'A school shop', 'A factory', 'A supplier']), item = pick(['pencils', 'notebooks', 'tins of beans', 'books', 'bottles of water', 'floor tiles']);
+      const O = {carry: 'Forgot to add the carried digits', early: 'Added a carried digit before multiplying, not after', tens: 'Multiplied the tens digit as if it were ones'};
       return W(`${place} has ${s} ${item}. It sends out ${b} boxes. Each box has ${n} ${item}. ${name} works out how many ${item} are left. ${name}'s working is ${b} × ${n} = ${wrong}, then ${s} − ${wrong} = ${s - wrong}. ${name} is wrong. What did ${name} do wrong? Work out the correct number of ${item} left.`, s - total,
-        [`${b} × ${n} = ${total}, not ${wrong}`, `${name} forgot to carry in the multiplication`, `${s} − ${total} = ${s - total}`],
-        {pick: {opts: shuf([good, 'Made a mistake in the subtraction', 'Carried into the wrong column']), a: good}});
+        [`${b} × ${n} = ${total}, not ${wrong}`, `${name} ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`, `${s} − ${total} = ${s - total}`],
+        {pick: {opts: shuf([O.carry, O.early, O.tens]), a: O[kind]}});
     }
   }});
 T({id: 'up-np-3a-decide', base: 'np-3a', type: 5, needs: ['NE'], areas: ['NP'], skel: 'estimate-product', ctx: 'leisure', style: 'edexcel', cur: '£', marks: 3,
@@ -1983,15 +1985,17 @@ T({id: 'up-ra-1b-convert', base: 'ra-1b', type: 3, needs: ['R6', 'N11'], areas: 
     }
   }});
 T({id: 'up-ra-2b-error', base: 'ra-2b', type: 5, needs: ['R7'], areas: ['RA'], skel: 'order-swapped-ratio', ctx: 'nature', style: 'aqa', cur: '', marks: 2, tw: ['error'],
-  desc: 'a ratio of two kinds of thing and the number of one kind given: a student used the ratio the wrong way round; name the mistake, give the correct number',
+  desc: 'a ratio of two kinds of thing and the number of one kind given, with a student\'s wrong answer (ratio the wrong way round, same difference kept, or the number shared as if it were the total): name the mistake, give the correct number',
   gen: () => {
     const [place, X, Y] = pick([['In a park', 'dogs', 'cats'], ['On a lake', 'ducks', 'swans'], ['In a car park', 'cars', 'bikes'], ['In a choir', 'boys', 'girls'],
       ['On a farm', 'sheep', 'cows'], ['In a wood', 'oak trees', 'pine trees'], ['At a bird table', 'sparrows', 'robins'], ['In a field', 'horses', 'goats']]);
-    const [a, b] = ubPair(2, 7, 12), first = Math.random() < .5, [gp, op, gx, ox] = first ? [a, b, X, Y] : [b, a, Y, X], S = nm(), w = ri(1, 3), u = op * w, giv = gp * u, ans = op * u, claim = giv / op * gp;
-    const good = 'Used the ratio the wrong way round';
+    const [a, b] = ubPair(2, 7, 12), first = Math.random() < .5, [gp, op, gx, ox] = first ? [a, b, X, Y] : [b, a, Y, X], S = nm(), kind = pick(['swap', 'diff', 'share']);
+    const u = kind === 'swap' ? op * ri(1, 3) : kind === 'share' ? (a + b) * ri(1, 2) : ri(2, 12), giv = gp * u, ans = op * u;
+    const claim = kind === 'swap' ? giv / op * gp : kind === 'diff' ? giv + op - gp : giv / (a + b) * op;
+    const O = {swap: 'Used the ratio the wrong way round', diff: 'Kept the same difference, not the same ratio', share: `Shared ${giv} in the ratio, as if it were the total`};
     return W(`${place} the ratio of ${X} to ${Y} is ${a} : ${b}. There are ${giv} ${gx}. ${S} says that there are ${claim} ${ox}. ${S} is wrong. What mistake did ${S} make? Work out how many ${ox} there are.`, ans,
-      [ubOne(giv, gp), `${ox}: ${op} × ${u} = ${ans}`, `${S} used the ratio the wrong way round`],
-      {pick: {opts: shuf([good, 'Added a number instead of scaling the ratio', 'Shared the whole number in the ratio']), a: good}});
+      [ubOne(giv, gp), `${ox}: ${op} × ${u} = ${ans}`, `${S} ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`],
+      {pick: {opts: shuf([O.swap, O.diff, O.share]), a: O[kind]}});
   }});
 })();
 // wp-batch-14-multi-part-core.js
