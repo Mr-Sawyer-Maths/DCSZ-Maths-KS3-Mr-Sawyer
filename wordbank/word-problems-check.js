@@ -307,7 +307,7 @@ function checkTable(t) {
    Zeros at the end don't count: ×: counted by significant figures (trailing zeros and the decimal point ignored, so 300 × 0.4 is 1 by 1, 4000 × 250 is 1 by 2).
    The upper end (ladder levels 4 and 5, the hub's Extended tier) may go a step further (Matt, 17 Nov 2026): 4 figures × 2 figures and
    3 × 3 figures with WM4; a 5-figure number × 1 digit with WM2; long division by a 2-digit number with an answer under 1000 (WM4 stands in).
-   Templates with calc: true are calculator problems and skip this check. The app shows them only in an area's own Word and exam questions (Matt, 25 Dec 2026).
+   Templates with calc: true are calculator problems and skip this check. The app never mixes them with the others in one round (Matt, 26 Dec 2026).
       Fine: one figure (or 11, 12) by 2 figures; by 3 or 4 figures needs WM2 (or F16 for money: 2 × £12.45); × 2.5, 25, 1.5 and similar (halving and scaling).
       Squares to 15 × 15 need N18. Other 2 by 2 needs WM3 (or WM4); 3 by 2 needs WM4. Anything bigger is out of bounds.
    ÷: by 1 to 12, by 10, 100, 1000, or by any one-figure number (20, 300, 0.4) is fine, and so is a smaller number over a bigger one

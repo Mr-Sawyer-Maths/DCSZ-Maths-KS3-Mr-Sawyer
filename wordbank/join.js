@@ -2,7 +2,7 @@
    Usage, in this folder: node join.js
    It reads word-problems-bank.js, every wp-batch-*.js here and word-problems-tags.js, runs word-problems-check.js on the lot
    (300 runs of every question) and stops if there is an error. So adding a batch is: copy its file here, node join.js, push.
-   Slots still marked todo are left out. Calculator questions (calc: true) go in, and the app keeps them to an area's own rounds. Comments are left out of the joined file.
+   Slots still marked todo are left out. Calculator questions (calc: true) go in, and the app gives them rounds of their own. Comments are left out of the joined file.
    Afterwards run section 21 of the Maths Practice tests: it answers every question through the app's own checker. */
 const fs = require('fs'), path = require('path'), {spawnSync} = require('child_process');
 process.chdir(__dirname);

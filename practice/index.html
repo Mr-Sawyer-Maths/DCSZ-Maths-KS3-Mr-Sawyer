@@ -27,6 +27,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 .top{display:flex;align-items:center;gap:10px;margin:0 -16px 4px;padding:8px 16px;position:sticky;top:0;z-index:10;background:var(--bg)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;background:none;padding:7px 14px;cursor:pointer;min-height:38px}
+.seg.kind button{min-height:44px}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .strand{border-left:6px solid var(--c)}
 .strand .lvl{color:var(--c);font-weight:700}
@@ -9529,7 +9530,7 @@ const WBANK = (() => {
   if (!b) b = Object.keys(WP).flatMap(l => WP[l].map((t, i) => ({id: `w${l}-${i + 1}`, ref: [+l, i], type: WT_OF_WP[l][i], needs: [], areas: t[2], style: 'plain', skel: t[0]})));
   if (!DRAFT_ON) b = b.filter(e => !e.needs.some(isWaiting) && !WAITING.words.some(w => e.id.startsWith(w)));
   const drawn = g => g && (() => wpDraw(g()));
-  // calc: true needs a calculator: only in an area's own Word and exam questions, never the levels, the check or exam rounds (Matt, 25 Dec 2026)
+  // calc: true needs a calculator. Every round is all calculator or all non-calculator (Matt, 26 Dec 2026): see ofKind
   return b.map(e => ({...e, gen: drawn(e.gen || (e.ref && WP[e.ref[0]]?.[e.ref[1]]?.[1])), needs: e.needs.filter(id => BY[id]), areas: [...new Set(e.areas.map(a => a === 'NO' ? 'NN' : a))].filter(a => STR[a])}))      // NO: order of operations, inside NN until it is its own area (ID-3)
     .filter(e => e.gen && e.areas.length && e.type >= 1 && e.type <= 5);
 })();
@@ -9579,8 +9580,17 @@ function wpPick(list, n, o = {}) {
 const packType = p => p.type >= 1 && p.type <= 5 ? p.type : ({1: 1, 2: 1, 3: 3, 4: 3, 5: 4, 6: 5})[p.level];
 const packs = () => [...(Array.isArray(window.MP_PACKS) ? window.MP_PACKS : []), ...S.packs].filter(p => p && p.q && typeof p.a === 'number' && packType(p));
 const wpMake = x => ({...x, id: x.e.id, style: x.e.style, marks: x.e.marks, type: x.e.type, x: x.e.gen()});
-function wpSet(type) {
-  const items = wpPick(WBANK.filter(e => e.type === type && !e.calc), 3).map(wpMake), extra = packs().filter(p => packType(p) === type && !S.wpSeen.includes(p.id) && wpFit({needs: (p.needs || []).filter(id => BY[id])}).f === 0);
+/* Calculator or not (Matt, 26 Dec 2026): any topic can use one, but a round, exam rounds included, is all one kind and says which at the
+   start. A problem level has a calculator round now and then, once it has 3 calculator questions; the student can swap it for another.
+   An area's own questions and Exam style questions have a button for each kind. The check is always non-calculator. */
+const ofKind = (l, calc) => l.filter(e => !!e.calc === !!calc);
+const wpAtLevel = (type, calc) => ofKind(WBANK.filter(e => e.type === type), calc);
+function wpCalcTurn(type) {      // as often as its share of the questions, half the time at most, and only if they fit as well as the others
+  const c = wpAtLevel(type, true), n = wpAtLevel(type, false), fit = l => l.map(e => wpFit(e).f).sort()[2] ?? 9;
+  return c.length >= 3 && fit(c) <= fit(n) && Math.random() < Math.min(.5, c.length / (c.length + n.length));
+}
+function wpSet(type, calc = wpCalcTurn(type)) {
+  const items = wpPick(wpAtLevel(type, calc), 3).map(wpMake), extra = calc ? [] : packs().filter(p => packType(p) === type && !S.wpSeen.includes(p.id) && wpFit({needs: (p.needs || []).filter(id => BY[id])}).f === 0);
   if (extra.length) { const p = pick(extra); items[Math.min(2, items.length)] = {id: p.id, pack: true, f: 0, t: null, style: 'plain', type, x: {q: p.q, a: p.a, pre: p.pre || '', suf: p.suf || '', steps: p.steps || []}}; }
   return items;
 }
@@ -9614,11 +9624,13 @@ function wqNotes(praise) {
   return !miss.length && !good.length ? '' : `<div class="card"><b>Worth doing next</b>${miss.map(t => row(`${pn(num(t))} used <b>${esc(inName(t))}</b>, which you ${areaKnown(t) ? "haven't reached yet" : "haven't checked yet"}.`, t, !areaKnown(t))).join('')}${good.map(t => row(`Your <b>${esc(inName(t))}</b> question went well. A short check there could move you up.`, t, true)).join('')}</div>`;
 }
 // The "Word and exam questions" door on an area's list. '' = no questions yet, 'shut' = all of them are ahead of this student.
-const areaWords = t => WBANK.filter(e => e.areas.includes(t));
-const doorOf = t => { const l = areaWords(t); return t === 'W' || l.length < 2 ? '' : l.some(e => wpFit(e).f < 2) ? 'open' : 'shut'; };
-function startLinked(k) {      // a bonus: it doesn't change any level
+const areaWords = (t, calc) => ofKind(WBANK.filter(e => e.areas.includes(t)), calc);
+const doorKinds = t => t === 'W' ? [] : [false, true].filter(c => areaWords(t, c).length >= 2), doorFits = (t, c) => areaWords(t, c).some(e => wpFit(e).f < 2);      // a kind needs 2 questions
+const doorOf = t => { const l = doorKinds(t); return !l.length ? '' : l.some(c => doorFits(t, c)) ? 'open' : 'shut'; };
+const doorBtns = (t, id, cls = 'btn') => { const l = doorKinds(t), two = l.length > 1; return l.map(c => `<button class="${cls}" data-act="linked" data-id="${id}" data-calc="${c ? 1 : ''}" ${doorFits(t, c) ? '' : 'disabled'}>Try 3 ${two || c ? `${c ? 'calculator' : 'non-calculator'} questions` : 'questions'}</button>`).join(' '); };
+function startLinked(k, calc = doorKinds(k.st).find(c => doorFits(k.st, c)) || false) {      // a bonus: it doesn't change any level
   const t = k.st, tier = hubTier();
-  V = {view: 'sess', sk: {id: 'WL-' + t, name: 'Word and exam questions: ' + inName(t), st: 'W', bonus: true, tip: WTIP}, wset: wpPick(areaWords(t), 3, {like: e => tierOf(e) === tier ? 3 : tier === 'core' && (tierOf(e) === 'ext' || e.type > 3) ? .3 : 1}).map(wpMake), sc: {c: 0, n: 0}, above: false, t0: Date.now(), phase: 'learn', back: fromHere(), tt: [], auto: {f: 0, n: 0, ms: 0}};
+  V = {view: 'sess', sk: {id: 'WL-' + t, name: 'Word and exam questions: ' + inName(t), st: 'W', bonus: true, tip: WTIP}, wset: wpPick(areaWords(t, calc), 3, {like: e => tierOf(e) === tier ? 3 : tier === 'core' && (tierOf(e) === 'ext' || e.type > 3) ? .3 : 1}).map(wpMake), sc: {c: 0, n: 0}, above: false, t0: Date.now(), phase: 'learn', back: fromHere(), tt: [], auto: {f: 0, n: 0, ms: 0}};
   render();
 }
 
@@ -9630,13 +9642,14 @@ const harder = () => !!S.wx?.ext || pos('W') >= 4;
 const hubTier = () => harder() && (S.wx?.low || 0) < 2 ? 'ext' : 'core';
 const inTopic = (e, topic) => topic === 'mixed' || SPINE.find(s => s[0] === topic)[2].some(a => e.areas.includes(a));
 // A topic with fewer than 3 questions at this stage uses both.
-const hubList = (topic, tier) => { const all = WBANK.filter(e => tierOf(e) && !e.calc && inTopic(e, topic)), l = all.filter(e => tierOf(e) === tier); return l.length >= 3 ? l : all; };
-const hubTopics = () => SPINE.filter(s => hubList(s[0]).length >= 3);
+const hubList = (topic, tier, calc) => { const all = ofKind(WBANK.filter(e => tierOf(e) && inTopic(e, topic)), calc), l = all.filter(e => tierOf(e) === tier); return l.length >= 3 ? l : all; };
+const hubTopics = calc => SPINE.filter(s => hubList(s[0], '', calc).length >= 3);
+const hubCalc = () => hubList('mixed', '', true).length >= 3;      // calculator rounds appear once there are 3 questions for them
 const hubNew = () => !S.chk.W && !S.wx?.n;
 function openHub() { V = {view: 'hub', topic: 'mixed', back: fromHere()}; render(); window.scrollTo(0, 0); }
 // About 10 marks: the best of 40 goes at choosing 2 to 4 questions, keeping the best-fitting ones.
-function hubSet(topic, tier) {
-  const list = hubList(topic, tier); let best = null;
+function hubSet(topic, tier, calc) {
+  const list = hubList(topic, tier, calc); let best = null;
   for (let i = 0; i < 40; i++) {
     const c = wpPick(list, 4, {multi: 1}), t = []; let m = 0;
     for (const x of c) { if (m >= 8 && t.length >= 2) break; t.push(x); m += x.e.marks || 2; }
@@ -9645,10 +9658,10 @@ function hubSet(topic, tier) {
   }
   return best.t.map(x => ({...wpMake(x), hub: true}));
 }
-function startHub(topic) {
+function startHub(topic, calc) {
   const tier = hubTier(), nmT = topic === 'mixed' ? 'mixed topics' : SPINE.find(s => s[0] === topic)[1].toLowerCase();
-  V = {view: 'sess', hub: {topic, tier}, sk: {id: 'WH', name: `Extended exam style: ${nmT}`, st: 'W', bonus: true, tip: WTIP}, sc: {c: 0, n: 0}, above: false, t0: Date.now(), phase: 'typed', back: {view: 'hub', topic, back: V.back}, tt: [], auto: {f: 0, n: 0, ms: 0}};
-  runWords(hubSet(topic, tier), () => { V.wq.forEach(w => w.mk.forEach(([g, m]) => { V.sc.c += g; V.sc.n += m; })); finishRound(''); });
+  V = {view: 'sess', hub: {topic, tier, calc: !!calc}, sk: {id: 'WH', name: `Extended exam style${calc ? ', calculator' : ''}: ${nmT}`, st: 'W', bonus: true, tip: WTIP}, sc: {c: 0, n: 0}, above: false, t0: Date.now(), phase: 'typed', back: {view: 'hub', topic, calc: !!calc, back: V.back}, tt: [], auto: {f: 0, n: 0, ms: 0}};
+  runWords(hubSet(topic, tier, calc), () => { V.wq.forEach(w => w.mk.forEach(([g, m]) => { V.sc.c += g; V.sc.n += m; })); finishRound(''); });
 }
 /* One round of 8 marks out of 10 is enough to move up, like a check (Matt, 22 Dec): an easier round starts the harder questions and moves
    the ladder to at least WT4, a harder one moves it to WT5. Nothing on the ladder moves down. */
@@ -9662,10 +9675,10 @@ function hubMoves(R) {
   }
 }
 function hubHTML() {
-  const tops = hubTopics(), first = hubNew();
-  let h = head('Exam style questions') + `<div class="card"><p style="margin-top:0"><b>Extended. Non-calculator.</b> Every question here can be done without a calculator. Write your working in your book.</p><p class="muted small">About 10 marks a round, written the way exam boards write them. They start easier and get harder as you do well. Not timed.</p></div>`;
-  if (!S.chk.W) h += `<div class="card" ${first ? 'style="border-color:var(--accent);border-width:2px"' : ''}><b>${first ? 'New here? Start with a check.' : 'Exam style check'}</b><p class="small">Up to 5 questions. It finds where to start you and sets your word problem level. <span class="chip">Not timed</span></p><div class="row"><button class="btn ${first ? 'pri' : ''}" data-act="wcheck">Start the check</button>${first ? '<button class="btn ghost" data-act="hubgo" data-t="mixed">Skip the check: start now</button>' : ''}</div></div>`;
-  const btn = (id, nm, pri) => `<p style="margin:8px 0"><button class="btn ${pri ? 'pri' : ''}" style="width:100%;text-align:left" data-act="hubgo" data-t="${id}">${esc(nm)}</button></p>`;
+  const calc = !!V.calc && hubCalc(), tops = hubTopics(calc), first = hubNew(), kind = (c, nm) => `<button class="${calc === c ? 'on' : ''}" aria-pressed="${calc === c}" data-act="hubkind" data-calc="${c ? 1 : ''}">${nm}</button>`;
+  let h = head('Exam style questions') + `<div class="card">${hubCalc() ? `<div class="seg kind">${kind(false, 'Non-calculator')}${kind(true, 'Calculator')}</div>` : ''}<p style="margin-top:${hubCalc() ? 12 : 0}px"><b>Extended. ${calc ? 'Calculator' : 'Non-calculator'}.</b> ${calc ? 'Every question here needs a calculator, so get one ready.' : 'Every question here can be done without a calculator.'} Write your working in your book.</p><p class="muted small">About 10 marks a round, written the way exam boards write them. They start easier and get harder as you do well. Not timed.</p></div>`;
+  if (!S.chk.W) h += `<div class="card" ${first ? 'style="border-color:var(--accent);border-width:2px"' : ''}><b>${first ? 'New here? Start with a check.' : 'Exam style check'}</b><p class="small">Up to 5 questions. It finds where to start you and sets your word problem level. <span class="chip">Not timed</span></p><div class="row"><button class="btn ${first ? 'pri' : ''}" data-act="wcheck">Start the check</button>${first ? `<button class="btn ghost" data-act="hubgo" data-t="mixed" data-calc="${calc ? 1 : ''}">Skip the check: start now</button>` : ''}</div></div>`;
+  const btn = (id, nm, pri) => `<p style="margin:8px 0"><button class="btn ${pri ? 'pri' : ''}" style="width:100%;text-align:left" data-act="hubgo" data-t="${id}" data-calc="${calc ? 1 : ''}">${esc(nm)}</button></p>`;
   return h + `<div class="card"><b>Choose a topic</b>${btn('mixed', 'Mixed topics', !first)}${tops.map(s => btn(s[0], s[1])).join('')}<p class="muted small">Questions use maths you've done where they can. If one uses something you haven't checked yet, have a go: you'll see where to practise it afterwards.</p></div>` + (S.chk.W ? `<p class="center"><button class="btn ghost" data-act="wcheck">Take the check again</button></p>` : '');
 }
 
@@ -10865,7 +10878,7 @@ function homeHTML() {
   if (newT) h += `<p class="muted small center">${newT} new troph${newT === 1 ? 'y' : 'ies'} to show your teacher.</p>`;
   return h;
 }
-const hubCard = () => `<div class="card strand" style="--c:var(--w)"><div class="row"><b>Exam style questions</b><span class="sp"></span><span class="lvl">Extended</span></div><p class="small">Short rounds of about 10 marks, one topic or mixed. <span class="chip">Non-calculator</span></p><button class="btn" data-act="hub">${hubNew() ? 'Try exam style questions' : 'Choose a topic'}</button></div>`;
+const hubCard = () => `<div class="card strand" style="--c:var(--w)"><div class="row"><b>Exam style questions</b><span class="sp"></span><span class="lvl">Extended</span></div><p class="small">Short rounds of about 10 marks, one topic or mixed. <span class="chip">${hubCalc() ? 'Calculator or non-calculator' : 'Non-calculator'}</span></p><button class="btn" data-act="hub">${hubNew() ? 'Try exam style questions' : 'Choose a topic'}</button></div>`;
 function groupHTML() {
   const g = GROUPS.find(x => x.id === V.g), r = recTrack(g);
   let h = head(g.name) + `<p class="muted small">${g.seq ? 'Each area has its own trophy. If you are still building your facts, start with addition and work down the list.' : 'Pick any area. The app suggests the one you have done least of.'}</p>`;
@@ -10886,7 +10899,7 @@ function ladderHTML() {
   if (W_ && !S.chk.W && p < L.W.length) h += `<div class="card"><b>${nwL ? 'New here? Start with a check.' : 'Not sure where to start?'}</b><p class="small">Up to 5 problems. It finds your level for word and exam questions. <span class="chip">Not timed</span></p><div class="row"><button class="btn ${nwL ? 'pri' : ''}" data-act="wcheck">Find my level</button>${nwL ? `<button class="btn ghost" data-act="go" data-id="WT1">Start at level 1</button>` : ''}</div></div>`;
   if (!S.chk[st] && !W_ && hasCheck(st) && p < L[st].length) h += `<div class="card"><div class="row"><span><b>${nwL ? 'New here? Start with a check.' : 'Not sure where to start?'}</b> <span class="muted small">A short check of this area.</span> <span class="chip">${isFluencyArea(st) ? '⏱ Timed' : 'No time goal'}</span></span><span class="sp"></span><button class="btn ${nwL ? 'pri' : ''}" data-act="tcheck" data-st="${st}">Find my level</button></div></div>`;
   if (FC_OF_TRACK[st]) h += `<div class="card"><div class="row"><span><b>Learn with fact cards</b> <span class="muted small">for the ones you don't know by heart yet</span></span><span class="sp"></span><button class="btn" data-act="fcdeck" data-d="${FC_OF_TRACK[st]}">${FCD[FC_OF_TRACK[st]].name} cards</button></div></div>`;
-  if (door) h += `<div class="card strand" style="--c:var(--w)${door === 'shut' ? ';opacity:.72' : ''}"><div class="row"><b>Word and exam questions</b><span class="sp"></span><span class="muted small">${areaWords(st).length} kinds of question</span></div><p class="muted small">${door === 'shut' ? "Opens when you've secured a few more levels here." : "Using a skill in a problem is how it sticks. A bonus: it doesn't change your levels."}</p><button class="btn" data-act="linked" data-id="${rec(st).id}" ${door === 'shut' ? 'disabled' : ''}>Try 3 questions</button></div>`;
+  if (door) h += `<div class="card strand" style="--c:var(--w)${door === 'shut' ? ';opacity:.72' : ''}"><div class="row"><b>Word and exam questions</b><span class="sp"></span><span class="muted small">${doorKinds(st).reduce((n, c) => n + areaWords(st, c).length, 0)} kinds of question</span></div><p class="muted small">${door === 'shut' ? "Opens when you've secured a few more levels here." : "Using a skill in a problem is how it sticks. A bonus: it doesn't change your levels."}</p><div class="row">${doorBtns(st, rec(st).id)}</div></div>`;
   return h + L[st].map(k => {
     const s = status(k), r = S.skills[k.id], nx = k.idx === p;
     if (k.easy) return `<div class="card" style="margin:8px 0"><div class="row"><span class="muted small">·</span><b>${esc(k.name)}</b><span class="sp"></span><span class="chip mixed">${STLAB.mixed}</span></div><div class="muted small" style="margin-top:4px">Not practised on its own: these come up inside the other levels.</div></div>`;
@@ -10909,8 +10922,8 @@ function sessHTML() {
       ? `<div class="tline"><span class="chip">⏱ Timed</span><span class="small"><b>${tn} quick questions on screen.</b> Goal: each one straight away, without counting: under ${CONFIG.autoSecs} seconds for small numbers, longer for bigger ones.${k.old ? ' They mix these facts with ones from earlier levels.' : ''}${k.speedOK ? '' : ' Questions with decimals have no clock.'}</span></div>`
       : `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${tn} quick questions on screen.</b> No clock to beat; how long you take is noted for your teacher.${k.written ? ' Use your book for the working.' : ''}</span></div>`;
     h += `<div class="card"><h2 style="margin-top:0">${wp ? 'Before you start' : 'Study this first'}${strChip(k)}</h2><p>${tipHTML(k.tip)}</p>${graphNote(k)}${ex ? `<div class="sol"><span class="muted small">Example</span>${ex.pic ? picHTML(ex.pic) : ''}${figHTML(ex, true)}<div style="font-size:26px;font-weight:700">${fmt(ex.q)}</div>${ex.tbl ? tblHTML(ex.tbl) : ''}<div style="font-size:22px">Answer: <b>${ansHTML(ex)}</b></div>${ex.show ? `<div class="small">${ex.show.map(fmt).join('<br>')}</div>` : ''}</div>` : ''}
-    ${wp ? `<div class="tline"><span class="chip">Not timed</span><span class="small">${V.wset && V.wset.length !== 3 ? `${V.wset.length} problem${V.wset.length > 1 ? 's' : ''}` : '3 problems'}. Do your working in your book, then type the final answer. You get two tries.</span></div>${V.wset?.some(x => x.e?.calc) ? `<div class="tline"><span class="chip calc">Calculator</span><span class="small">Get a calculator ready. A question that needs one says so.</span></div>` : ''}${V.wset?.some(x => x.f) ? `<p class="small">${V.wset.every(x => x.f) ? 'These' : 'Some of these'} use maths you haven't checked or reached yet. Have a go: afterwards you'll see where to practise it.</p>` : ''}`
-      : typedLine + `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${bn} questions in your book.</b> Take care with these.</span></div>`}<button class="btn pri big" data-act="typed">${wp ? 'Start' : 'Got it, start'}</button></div>`;
+    ${wp ? `<div class="tline"><span class="chip">Not timed</span><span class="small">${V.wset && V.wset.length !== 3 ? `${V.wset.length} problem${V.wset.length > 1 ? 's' : ''}` : '3 problems'}. Do your working in your book, then type the final answer. You get two tries.</span></div>${V.wset?.length ? (V.wset.some(x => x.e?.calc) ? `<div class="tline"><span class="chip calc">Calculator</span><span class="small">Every question in this round needs a calculator, so get one ready.</span></div>` : '<div class="tline"><span class="chip">Non-calculator</span><span class="small">You don\'t need a calculator for any of these.</span></div>') : ''}${V.wset?.some(x => x.f) ? `<p class="small">${V.wset.every(x => x.f) ? 'These' : 'Some of these'} use maths you haven't checked or reached yet. Have a go: afterwards you'll see where to practise it.</p>` : ''}`
+      : typedLine + `<div class="tline"><span class="chip">No time goal</span><span class="small"><b>${bn} questions in your book.</b> Take care with these.</span></div>`}<button class="btn pri big" data-act="typed">${wp ? 'Start' : 'Got it, start'}</button>${wp && k.wl && V.wset?.some(x => x.e?.calc) ? ' <button class="btn ghost" style="margin-top:8px" data-act="nocalc">No calculator? Swap the questions</button>' : ''}</div>`;
   } else if (V.phase === 'book' || V.phase === 'mark') {
     const mk = V.phase === 'mark';
     h += `<div class="card">${mk ? `<button class="btn ghost bkq" data-act="tobook">← Back to the questions</button>` : ''}<h2 style="margin-top:0">${mk ? 'Mark your work' : 'Now in your book'} ${mk ? '' : '<span class="chip">No time goal</span>'}</h2>${!mk && V.backN ? `<p class="small" style="color:var(--accent)">The answers are hidden again. Finish the working in your book, then mark it.</p>` : ''}<p class="muted small">${mk ? 'Tick or cross each one. If it was wrong, write the correct answer next to it.' : 'Write the question number and your answer. Show your working where it helps. No typing for these.'}</p>
@@ -11325,8 +11338,9 @@ document.addEventListener('click', e => {
     case 'unsure': unsureAns(); break;
     case 'wpk': V.ask.val = $('#ans').value; V.ask.pk = V.ask.q.pick.opts[+el.dataset.i]; if (V.ask.cls === 'warn') V.ask.fb = ''; render(); break;
     case 'hub': openHub(); break;
-    case 'hubgo': startHub(el.dataset.t); window.scrollTo(0, 0); break;
-    case 'hubagain': startHub(V.hub.topic); window.scrollTo(0, 0); break;
+    case 'hubkind': V.calc = !!el.dataset.calc; render(); break;
+    case 'hubgo': startHub(el.dataset.t, !!el.dataset.calc); window.scrollTo(0, 0); break;
+    case 'hubagain': startHub(V.hub.topic, V.hub.calc); window.scrollTo(0, 0); break;
     case 'textopen': guard(`Give ${S.name} the harder exam questions?`, () => { wx().ext = today(); wx().low = 0; }); break;
     case 'placego': startPlacement(V.areas || FLUENCY_ORDER, V.mode || 'fluency'); break;
     case 'plcont': V.inter = null; nextProbe(); break;
@@ -11359,7 +11373,8 @@ document.addEventListener('click', e => {
     case 'qgo': runQuiz(); break;
     case 'ladder': V = {view: 'ladder', st: el.dataset.st, back: V.view === 'group' ? {view: 'group', g: V.g} : null}; render(); window.scrollTo(0, 0); break;
     case 'group': V = {view: 'group', g: el.dataset.g}; render(); window.scrollTo(0, 0); break;
-    case 'linked': startLinked(k); window.scrollTo(0, 0); break;
+    case 'nocalc': V.wset = wpSet(V.sk.wl, false); render(); break;
+    case 'linked': startLinked(k, el.dataset.calc == null ? undefined : !!el.dataset.calc); window.scrollTo(0, 0); break;
     case 'speed': startSpeed(k, +el.dataset.n); window.scrollTo(0, 0); break;
     case 'sgo': speedGo(); break;
     case 'skey': speedKey(el.dataset.k); break;

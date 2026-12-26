@@ -1,4 +1,4 @@
-/* BATCH 31: one question for each geometry and statistics area (WP-25, 25 Dec 2026). They are also the models for sets 24 on: between
+/* BATCH 0, the models: one question for each geometry and statistics area (WP-25, 25 Dec 2026). They are also the models for sets 24 on: between
    them they use every kind of drawing and answer that was new. Guide: word-problems-fill-guide.md. Helpers: var, prefix on. */
 
 // Perimeter and area: a complicated shape, so it is drawn at level 4, with two sides left for the student to find.
