@@ -63,6 +63,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 #ans{position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0;pointer-events:none}
 .ansbox{display:flex;align-items:center;justify-content:center;gap:4px;min-height:64px;font-size:30px;padding:6px 10px;border:2px solid var(--accent);border-radius:12px;background:var(--panel);cursor:text}
 .ansbox .pre{color:var(--muted)}
+.nubox{display:flex;gap:10px;align-items:flex-end}.nubox>div{flex:1 1 60%;min-width:0}.nubox>.ub{flex:1 1 40%}.nubox .lb{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 3px 4px}.nubox .ansbox{border-color:var(--line)}.nubox .ansbox.on{border-color:var(--accent)}.nubox .ub .ansbox{border-color:var(--muted);border-style:dashed;border-radius:28px;background:var(--soft);font-size:24px}.nubox .ub .ansbox.on{border-color:var(--accent);border-style:dashed;border-width:3px}.nubox sup{font-size:.65em;line-height:0;position:relative;top:-.55em;vertical-align:baseline}.nubox sup .box{display:inline-block;width:.8em;height:.9em;border:1.5px dashed currentColor;border-radius:3px;vertical-align:middle}
 .ghead{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:20px 4px 6px}
 .ansbox .fr{font-size:.8em}.ansbox .fr span{min-width:1.1em;display:block}
 .caret{display:inline-block;width:2px;height:.95em;background:currentColor;vertical-align:middle;margin-left:1px;animation:blink 1s steps(1) infinite}
@@ -150,6 +151,8 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 .sheet .qfig svg.grfig.grsc{width:56mm;height:auto;max-width:100%}
 .sheet .grsc text{font-size:17px}
 .sheet .sq[style*="repeat(3"] .qfig svg.grfig.grsc{width:46mm;max-width:46mm}
+/* someone's working so far: small on a phone, full size on an iPad or computer */
+.qtbl.wk{font-size:17px}.qtbl.wk th,.qtbl.wk td{padding:5px 8px}@media (min-width:700px){.qtbl.wk{font-size:22px}.qtbl.wk th,.qtbl.wk td{padding:7px 16px}}
 .qtbl.tw2{font-size:16px}
 .qtbl.tw2 th,.qtbl.tw2 td{padding:5px 8px;white-space:nowrap}
 .sheet .qtbl.tw2{font-size:11px}
@@ -682,7 +685,7 @@ function ansHTML(Q) {
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
-  return (Q.pick ? fmt(String(Q.pick.a)) + ', ' : '') + preHTML(Q.pre) + s + esc(Q.suf || '');
+  return (Q.pick ? fmt(String(Q.pick.a)) + ', ' : '') + preHTML(Q.pre) + s + esc(Q.suf || '') + (Q.unit ? ' ' + esc(Q.unit) : '');
 }
 const preHTML = p => esc(p || '').replace(/^([A-Za-z]) = $/, '<i>$1</i> = ');      // 'x = ' before an equation's answer (or 'C = ' before a formula), with the letter in italics
 
@@ -1641,7 +1644,7 @@ const tfTap = (text, P, I, o) => q(`${text} Tap the corners of its image.`, grSe
 // where does one corner go: typed as a pair; o.wrong = [[the map a slip uses, note]]
 const tfOne = (text, P, I, i, o) => q(`${text} Where does corner ${'ABCD'[i]} go?`, `(${I[i][0]},${I[i][1]})`, {kind: 'pair', xy: false, fig: TF_G({shapes: [tfObj(P)], lines: o.lines || [], pts: o.pts || []}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], lines: o.lines || [], pts: o.pts || []}), show: [o.show[0], tfArrow(P, I, i)], notes: tfNotes(I[i].join(), (o.wrong || []).map(([f, n]) => [f(P[i]).join(), n]))});
 const tfBook = g => () => { const Q = g(), B = tfBookQ(Q); if (B.fig) B.wide = true; return B; };      // wide: the answer goes under the question
-const tfBookQ = Q => { if (Q.kind === 'plot' && Q.on) return q(Q.bq, Q.aTxt, {self: true, fig: Q.fig, afig: {...Q.fig, lines: [Q.on]}, show: Q.show}); if (Q.kind === 'plot') return q(Q.bq, Q.aTxt, {self: true, fig: {...Q.fig, after: undefined}, afig: {...Q.fig, after: undefined, shapes: [...Q.fig.shapes, ...Q.fig.after]}, show: Q.show}); if (Q.then) return q(Q.desc, Q.full, {self: true, fig: Q.fig}); if (Q.bk) return q(Q.bq, Q.bk, {self: true, wide: true, fig: Q.fig, afig: Q.rfig, show: Q.show}); if (Q.kind === 'choice') return q(`${Q.q} (${Q.opts.join(', ')})`, Q.a, {self: true, fig: Q.fig, show: Q.show}); return Q; };
+const tfBookQ = Q => { if (Q.kind === 'plot' && Q.on) return q(Q.bq, Q.aTxt, {self: true, fig: Q.fig, afig: {...Q.fig, lines: [Q.on]}, show: Q.show}); if (Q.kind === 'plot') return q(Q.bq, Q.aTxt, {self: true, fig: {...Q.fig, after: undefined}, afig: {...Q.fig, after: undefined, shapes: [...Q.fig.shapes, ...Q.fig.after]}, show: Q.show}); if (Q.then) return q(Q.desc, Q.full, {self: true, fig: Q.fig}); if (Q.tbl) { const B = {...Q, q: Q.qw}; delete B.tbl; delete B.kq; return B; } if (Q.bk) return q(Q.bq, Q.bk, {self: true, wide: true, fig: Q.fig, afig: Q.rfig, show: Q.show}); if (Q.kind === 'choice') return q(`${Q.q} (${Q.opts.join(', ')})`, Q.a, {self: true, fig: Q.fig, show: Q.show}); return Q; };
 const tfPQ = (text, x, y) => q(text, `(${x},${y})`, {kind: 'pair', xy: false});
 
 /* translations */
@@ -1758,6 +1761,22 @@ const tfList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} an
 // how many corners stay where they are: on the mirror line, or at the centre
 const tfStay = (text, P, I, why, o) => { const on = tfLet(P.length).filter((_, i) => P[i].join() === I[i].join()), figs = {lines: o.lines || [], pts: o.pts || []};
   return q(`${text} How many of its corners stay where they are?`, on.length, {fig: TF_G({shapes: [tfObj(P)], ...figs}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], ...figs}), show: [why, on.length ? `Here that is ${tfList(on)}: ${on.length}.` : 'Here no corner does: 0.'], ...(on.length ? {notes: {0: why}} : {})}); };
+// finish someone's working: it is right so far half the time, and has gone wrong somewhere the other half (Matt, 27 Dec 2026)
+const TF_FINE = 'The working so far is right.';
+const tfFinish = (task, L, ask, a, fix, ends, o) => { const who = nm();
+  return q(`${task}\nCheck ${who}'s working, fix any mistake and finish it.`, `(${a.join()})`, {kind: 'pair', xy: false, ...o, kq: true, tbl: Object.assign(L.map(r => r.slice()), {cls: 'wk'}), qw: `${task}\n${who}'s working so far:\n${L.filter(r => r[1] !== '□').map(r => r.join(': ')).join('\n')}\nCheck it, fix any mistake and finish it. ${ask}`, show: [fix ? `There is a mistake: ${fix}` : TF_FINE, ...o.show], notes: tfNotes(a.join(), fix ? ends.map(e => [e.join(), `That carries on from ${who}'s mistake: ${fix}`]) : [])}); };
+const tf2Finish = () => tfTry(() => { const [dx, dy] = tfMove(), x = ri(-6, 6), y = ri(-6, 6), X = x + dx, Y = y + dy, g = gxS; if (!dx || !dy || Math.abs(X) > 9 || Math.abs(Y) > 9 || x === y || X === Y || y - x === dx) return null;
+  const n = pick([0, 0, 1, 2]), line = [`from ${g(x)} to ${g(X)} is ${g(dx)}`, `from ${g(X)} to ${g(x)} is ${g(0 - dx)}`, `from ${g(x)} to ${g(y)} is ${g(y - x)}`][n];
+  return tfFinish(`Find the vector from A ${tfPt([x, y])} to B ${tfPt([X, Y])}.`, [['Across', line], ['Up', '□']], 'What is the vector?', [dx, dy], [null, 'it goes from B back to A.', 'it uses both numbers from A. Across compares the two _x_ numbers.'][n], n === 1 ? [[0 - dx, dy], [0 - dx, 0 - dy]] : [[y - x, dy]], {vec: true, show: [`Across: from ${g(x)} to ${g(X)} is ${g(dx)}. Up: from ${g(y)} to ${g(Y)} is ${g(dy)}.`]}); });
+const tf3Finish = () => tfTry(() => { const L = tfLine(), c = L.v ? 0 : 1, got = tfPlace(tfRef(L), tfSide(L)); if (!got) return null; const [P, I] = got, i = ri(0, P.length - 1), l = 'ABCD'[i], d = Math.abs(P[i][c] - L.k), s = Math.sign(L.k - P[i][c]), sq = n => `${n} square${n === 1 ? '' : 's'}`; if (!d) return null;
+  const axis = Math.abs(P[i][c]), bad = Math.random() < .5, w = L.k && axis && axis !== d && Math.random() < .6 ? axis : d + (d > 1 ? pick([1, -1]) : 1), end = P[i].slice(); end[c] = L.k + s * w;
+  return tfFinish(`Reflect the ${tfName(P)} in ${tfLineName(L)}.`, [[`${l} to the mirror line`, sq(bad ? w : d)], [`${l}′`, '□']], `Where is ${l}′?`, I[i], bad ? w === axis ? `that is how far ${l} is from the ${L.v ? '_y_' : '_x_'}-axis. It is ${sq(d)} from the mirror line.` : `${l} is ${sq(d)} from the mirror line.` : null, [end], {fig: TF_G({shapes: [tfObj(P)], lines: tfMirror(L, [...P, ...I])}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], lines: tfMirror(L, [...P, ...I])}), show: [`${sq(d)} out the other side: ${l}′ is ${gxPt(I[i])}.`]}); });
+// steps from the centre, changed, then counted from the centre again: rotations and enlargements
+const tfSteps = (task, P, I, c, label, bads) => { const at = P.map((p, i) => i).filter(i => { const [u, v] = [P[i][0] - c[0], P[i][1] - c[1]]; return u && v && Math.abs(u) !== Math.abs(v); }); if (!at.length) return null;
+  const i = pick(at), l = 'ABCD'[i], u = [P[i][0] - c[0], P[i][1] - c[1]], r = [I[i][0] - c[0], I[i][1] - c[1]], W = m => tfWords(...m), L = [u, r]; let fix = null, end = null;
+  if (Math.random() < .5) { const o = bads(u, r, P[i]).filter(([m]) => m[1][0] && m[1][1] && m[1].join() !== r.join() && m[0][0] && m[0][1]); if (!o.length) return null; const [m, why] = pick(o); L[0] = m[0]; L[1] = m[1]; fix = why; end = [c[0] + m[1][0], c[1] + m[1][1]]; }
+  return tfFinish(task, [[`Centre to ${l}`, W(L[0])], [label, W(L[1])], [`${l}′`, '□']], `Where is ${l}′?`, I[i], fix, end ? [end] : [], {fig: TF_G({shapes: [tfObj(P)], pts: tfCross(c)}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], pts: tfCross(c)}), show: [`From the centre to ${l} is ${W(u)}. ${label}: ${W(r)}. So ${l}′ is ${gxPt(I[i])}.`]}); };
+const tfFromO = (c, f) => (u, r, p) => c[0] || c[1] ? [[[p, f(p)], 'the first steps go from (0, 0), not from the centre.']] : [];
 const TF_COULD = ['yes', 'no: it has turned', 'no: it has been flipped over', 'no: it is a different size'];
 const tfCould = () => tfTry(() => {
   const n = ri(0, 3), c = [ri(-2, 2), ri(-2, 2)], f = n === 0 ? tfShift(...tfMove()) : n === 1 ? tfRot(c, pick([1, 2, 3])) : n === 2 ? tfRef({v: Math.random() < .5, k: ri(-2, 2)}) : null;
@@ -1778,12 +1797,12 @@ const tf2Slip = () => tfTry(() => {
   const [v, a] = pick(L), who = nm(), lead = `${who} says the vector from ${tfNm(P)} to ${tfNm2(P)} is ${tfVec(...v)}.`;
   return q(`${lead} What has ${who} done wrong?`, a, {kind: 'choice', opts: L.map(x => x[1]), fig: TF_G({shapes: [tfObj(P), tfImg(I)]}), show: [`${tfArrow(P, I)}: ${tfWords(dx, dy)}, so ${tfVec(dx, dy)}.`], cnotes: Object.fromEntries(L.filter(x => x[1] !== a).map(([u, l]) => [l, `That would give ${tfVec(...u)}.`])), bq: `${lead} Say what went wrong and give the right vector.`, bk: `${who} ${a}. The vector is ${tfVec(dx, dy)}.`});
 });
-const tf2G = k => k === 'core' ? tf2Core() : k === 'back' ? tf2Back() : tf2Slip(), tf2Gen = fkMix(tf2G, {core: 74, back: 12, slip: 14});
+const tf2G = k => k === 'core' ? tf2Core() : k === 'back' ? tf2Back() : k === 'slip' ? tf2Slip() : tf2Finish(), tf2Gen = fkMix(tf2G, {core: 62, back: 11, slip: 13, finish: 14});
 const tf3Stay = () => tfTry(() => { const L = tfLine(), want = Math.random() < .7, c = L.v ? 0 : 1, got = tfPlace(tfRef(L), P => tfSide(L)(P) && P.some(p => p[c] === L.k) === want); if (!got) return null; const [P, I] = got;
   return tfStay(`The ${tfName(P)} is reflected in ${tfLineName(L)}.`, P, I, 'A corner stays where it is only if it is on the mirror line.', {lines: tfMirror(L, [...P, ...I])}); });
 const tf3Slip = () => tfTry(() => { const L = tfLine(), got = tfPlace(tfRef(L), tfSide(L)); if (!got) return null; const [P, I] = got, c = L.v ? 0 : 1, d = Math.min(...I.map(p => p[c])) - Math.min(...P.map(p => p[c])), s = pick([1, -1]);
   return tfSlip(`Reflect the ${tfName(P)} in ${tfLineName(L)}.`, P, I, [[P.map(tfShift(L.v ? d : 0, L.v ? 0 : d)), 'it has slid across, not flipped'], [P.map(tfRef({v: !L.v, k: L.k})), `it is reflected in a ${L.v ? 'horizontal' : 'vertical'} line`], [I.map(tfShift(L.v ? s : 0, L.v ? 0 : s)), 'it is not the same distance from the line']], {lines: tfMirror(L, [...P, ...I]), show: [tfAcross]}); });
-const tf3Gen = fkMix(k => k === 'core' ? tf3Core() : k === 'stay' ? tf3Stay() : tf3Slip(), {core: 76, stay: 11, slip: 13});
+const tf3Gen = fkMix(k => k === 'core' ? tf3Core() : k === 'stay' ? tf3Stay() : k === 'slip' ? tf3Slip() : tf3Finish(), {core: 64, stay: 10, slip: 13, finish: 13});
 const tf4Stay = () => tfTry(() => { const s = pick([1, -1]), want = Math.random() < .7, got = tfPlace(TF_D[s].f, P => P.some(p => p[1] === s * p[0]) === want); if (!got) return null; const [P, I] = got;
   return tfStay(`The ${tfName(P)} is reflected in the line ${TF_D[s].eq}.`, P, I, 'A corner stays where it is only if it is on the mirror line.', {lines: tfDLine(s, [...P, ...I])}); });
 const tf4Slip = () => tfTry(() => { const s = pick([1, -1]), got = tfDPlace(s); if (!got) return null; const [P, I] = got;
@@ -1806,9 +1825,9 @@ const tf5Is = () => tfTry(() => {
 });
 const tf5G = k => k === 'core' ? tf5Core() : k === 'far' ? tf5Far() : tf5Is(), tf5Gen = fkMix(tf5G, {core: 68, far: 15, is: 17});
 // TF9: a line from words, and what being on a line means
-const tf9Thru = () => { if (Math.random() < .25) { const s = pick([1, -1]), x = ri(2, 6), a = TF_D[s].a; return q(`A straight line goes through (0, 0) and ${gxPt([x, s * x])}. What is its equation?`, a, {form: 'mline', show: [s > 0 ? 'At both points the two numbers are the same: _y_ = _x_.' : 'At both points the second number is the first with its sign changed: _y_ = −_x_.'], notes: {[TF_D[-s].a]: `Check with ${gxPt([x, s * x])}: does it fit that equation?`}}); }
+const tf9Thru = () => { if (Math.random() < .25) { const s = pick([1, -1]), x = ri(2, 6), a = TF_D[s].a; return q(`A straight line goes through (0,\u00a00) and ${tfPt([x, s * x])}. What is its equation?`, a, {form: 'mline', show: [s > 0 ? 'At both points the two numbers are the same: _y_ = _x_.' : 'At both points the second number is the first with its sign changed: _y_ = −_x_.'], notes: {[TF_D[-s].a]: `Check with ${gxPt([x, s * x])}: does it fit that equation?`}}); }
   let x, y; do { x = ri(-6, 6); y = ri(-6, 6); } while (!x || !y || x === y); const v = Math.random() < .5, a = v ? `x=${x}` : `y=${y}`;
-  return q(`A ${v ? 'vertical' : 'horizontal'} line goes through ${gxPt([x, y])}. What is its equation?`, a, {form: 'mline', show: [v ? `Every point on a vertical line has the same _x_: here _x_ = ${gxS(x)}.` : `Every point on a horizontal line has the same _y_: here _y_ = ${gxS(y)}.`], notes: tfNotes(a, [[v ? `y=${y}` : `x=${x}`, v ? 'That is the horizontal line through the point.' : 'That is the vertical line through the point.'], [v ? `x=${y}` : `y=${x}`, 'Check which number is _x_ and which is _y_.'.replace(/_/g, '')], [v ? `y=${x}` : `x=${y}`, v ? 'y = … is a horizontal line.' : 'x = … is a vertical line.']])}); };
+  return q(`A ${v ? 'vertical' : 'horizontal'} line goes through ${tfPt([x, y])}. What is its equation?`, a, {form: 'mline', show: [v ? `Every point on a vertical line has the same _x_: here _x_ = ${gxS(x)}.` : `Every point on a horizontal line has the same _y_: here _y_ = ${gxS(y)}.`], notes: tfNotes(a, [[v ? `y=${y}` : `x=${x}`, v ? 'That is the horizontal line through the point.' : 'That is the vertical line through the point.'], [v ? `x=${y}` : `y=${x}`, 'Check which number is _x_ and which is _y_.'.replace(/_/g, '')], [v ? `y=${x}` : `x=${y}`, v ? 'y = … is a horizontal line.' : 'x = … is a vertical line.']])}); };
 const tf9On = () => { const r = Math.random(); let eq, good, bad, why;
   if (r < .4) { const s = pick([1, -1]), k = ri(1, 6) * pick([1, -1]); eq = TF_D[s].eq; good = [k, s * k]; bad = [[k, -s * k], [k, 0], [0, k]]; why = s > 0 ? 'On _y_ = _x_ the two numbers are the same.' : 'On _y_ = −_x_ the second number is the first with its sign changed.'; }
   else { let k, m; do { k = ri(-5, 5); m = ri(-5, 5); } while (!k || !m || Math.abs(k) === Math.abs(m)); const v = r < .7; eq = tfEq({v, k}); good = v ? [k, m] : [m, k]; bad = [[good[1], good[0]], v ? [-k, m] : [m, -k], v ? [0, k] : [k, 0]]; why = `On ${eq} the ${v ? '_x_' : '_y_'} number is always ${gxS(k)}.`; }
@@ -1840,7 +1859,7 @@ const tfSpin = where => { for (;;) { const t = pick([1, 2, 3]), corner = where =
   const ox = ri(-4, 3), oy = ri(-4, 3), P = tfShape().map(([x, y]) => [x + ox, y + oy]); c = pick(P); const I = P.map(tfRot(c, t)); if (tfIn(P) && tfIn(I)) return {t, c, P, I}; } };
 const tfFrom = (c, p) => tfWords(p[0] - c[0], p[1] - c[1]);
 const tfSpinShow = ({c, P, I, t}) => { const i = P.findIndex(p => p[0] !== c[0] || p[1] !== c[1]), L = 'ABCD'[i]; return [`From the centre to ${L} is ${tfFrom(c, P[i])}. After turning ${tfTurn(t)}, from the centre to ${L}′ is ${tfFrom(c, I[i])}.`, tfArrow(P, I, i)]; };
-const tf6Gen = () => {
+const tf6Core = () => {
   const r = Math.random(), S = tfSpin(r < .5 ? 'origin' : r < .8 ? 'other' : pick(['origin', 'other'])), {t, c, P, I} = S, text = `${tfTurn(t)} about ${tfAtC(c)}`, lines = [], pts = tfCross(c);
   const wrong = [];
   if (t !== 2) wrong.push([tfRot(c, 4 - t), 'That is the other direction. Clockwise is the way a clock\'s hands go.']);
@@ -1855,7 +1874,7 @@ const tfBoth = (P, I, pts = []) => ({fig: TF_G({shapes: [tfObj(P), tfImg(I)], pt
 const tfCentreQ = (lead, S, o = {}) => q(`${lead} Where is the centre of rotation?`, `(${S.c[0]},${S.c[1]})`, {kind: 'pair', xy: false, ...tfBoth(S.P, S.I), rfig: tfBoth(S.P, S.I, tfCross(S.c)).fig, show: tfSpinShow(S), notes: tfNotes(S.c.join(), [...S.P.map(p => [p.join(), 'A corner is the centre only if it does not move.']), ...(S.t === 2 ? [] : [[`${(S.P[0][0] + S.I[0][0]) / 2},${(S.P[0][1] + S.I[0][1]) / 2}`, 'Halfway from A to A′ is the centre only for a half turn.']])]), ...o});
 const tfAngleQ = (lead, S, o = {}) => q(`${lead} What are the angle and direction?`, tfTurn(S.t), {kind: 'choice', opts: TF_TURNS.slice(), ...tfBoth(S.P, S.I, tfCross(S.c)), show: tfSpinShow(S), cnotes: S.t === 2 ? {} : {[tfTurn(4 - S.t)]: 'Follow corner A round the centre: which way does it go?'}, ...o});
 const tfMissing = (lead, said, ans, pool, o) => q(`${lead} is described as “${said}”. What is missing?`, ans, {kind: 'choice', opts: shuf([ans, ...shuf(pool.filter(x => x !== ans)).slice(0, 3)]), ...o});
-const tf7Gen = () => {
+const tf7Core = () => {
   const r = Math.random(), S = tfSpin(Math.random() < .3 ? 'origin' : 'other'), {t, c, P, I} = S, nm = `${tfNm(P)} is rotated`;
   if (r < .4) return tfAngleQ(`${nm} about ${tfAtC(c)} to ${tfNm2(P)}.`, S);
   if (r < .8) return tfCentreQ(`${nm} ${tfTurn(t)} to ${tfNm2(P)}.`, S);
@@ -1877,7 +1896,7 @@ const tfSFt = k => k === .5 ? '{1/2}' : gxS(k);
 const tfEnlShow = (P, I, c, k) => { const i = P.findIndex(p => p[0] !== c[0] || p[1] !== c[1]), L = 'ABCD'[i]; return [`From the centre to ${L} is ${tfFrom(c, P[i])}. Times ${tfSFt(k)}: ${tfFrom(c, I[i])}.`, tfArrow(P, I, i)]; };
 const tfFactorQ = (lead, P, I, k, c, o = {}) => { const e = P.map((p, i) => [p, P[(i + 1) % P.length], I[i], I[(i + 1) % P.length]]).find(([a, b]) => a[1] === b[1]), d = e ? Math.abs(Math.abs(e[3][0] - e[2][0]) - Math.abs(e[1][0] - e[0][0])) : 0;
   return q(`${lead} What is the scale factor?`, tfSF(k), {...tfBoth(P, I), show: [`Divide a length on the image by the matching length on the shape: the scale factor is ${tfSFt(k)}.`], notes: tfNotes(tfSF(k), [[k === .5 ? '2' : `1/${k}`, 'That takes the image back to the shape. Divide the image length by the original length.'], ...(d && d !== k ? [[String(d), 'The scale factor multiplies lengths. It is not how much longer they get.']] : [])]), ...o}); };
-const tf8Gen = () => {
+const tf8Core = () => {
   const r = Math.random();
   if (r >= .7) { const k = pick([2, 2, 3, .5]), [P, I, c] = tfEnl(k); return tfFactorQ(`${tfNm(P)} is enlarged to ${tfNm2(P)}.`, P, I, k, c); }
   const k = r < .45 ? pick([2, 2, 3]) : .5, [P, I, c] = tfEnl(k), wrong = [[P.map(tfGrow(P[0], k)), 'Measure from the centre, not from a corner of the shape.']];
@@ -1902,7 +1921,7 @@ const tfMiss = A => {
   const dir = A.t === 1 ? 'anticlockwise' : 'clockwise';
   return pick([[`a rotation of ${tfTurn(A.t)}`, 'the centre'], [`a rotation${A.t === 2 ? '' : ' ' + dir} about ${c}`, 'the angle'], ...(A.t === 2 ? [] : [[`a rotation of 90° about ${c}`, 'the direction']])]);
 };
-const tf10Gen = () => {
+const tf10Core = () => {
   const r = Math.random(), A = tfAny(), {kind, P, I} = A, names = `${tfNm(P)} to ${tfNm2(P)}`, show = [`The full answer: ${A.full}.`];
   const flip = kind === 'reflection' ? {rotation: 'Go round A, B, C on each shape. The order has turned over, so it is a reflection.'} : kind === 'rotation' ? {reflection: 'Go round A, B, C on each shape. The order is the same way round, so it has not been flipped.', translation: 'The shape has turned, so it is not only a slide.'} : {};
   const which = o => q(`Which transformation takes ${names}?`, kind, {kind: 'choice', opts: TF_KINDS.slice(), ...tfBoth(P, I), show, cnotes: flip, ...o});
@@ -1917,13 +1936,13 @@ const tf10Gen = () => {
   return which({then, full: A.full, desc: tfDesc(P, I)});
 };
 /* TF11: negative scale factors, and one reflection after another */
-const tf11Gen = () => {
+const tf11Core = () => {
   if (Math.random() < .5) for (;;) {
     const k = pick([-1, -1, -2]), c = [ri(-3, 3), ri(-3, 3)], ox = ri(-5, 4), oy = ri(-5, 4), P = tfTurned(pick(k === -1 ? [...TF_SHAPES, ...TF_SMALL] : TF_SMALL)).map(([x, y]) => [x + ox, y + oy]), I = P.map(tfGrow(c, k)); if (!tfIn(P) || !tfIn(I) || tfSame(P, I)) continue;
     return tfTap(`Enlarge the ${tfName(P)} by scale factor ${gxS(k)}, centre ${tfPt(c)}.`, P, I, {pts: tfCross(c), show: ['A negative scale factor goes through the centre and out the other side.', ...tfEnlShow(P, I, c, k)], wrong: [[P.map(tfGrow(c, -k)), 'A negative scale factor comes out on the other side of the centre.']]});
   }
-  const cross = Math.random() < .5, v = Math.random() < .5, a = ri(-2, 2), b = ri(-2, 2); if (!cross && a === b) return tf11Gen();
-  const L1 = {v, k: a}, L2 = {v: cross ? !v : v, k: b}, got = tfPlace(tfRef(L1), (P, M) => { const J = M.map(tfRef(L2)); return tfIn(J) && !tfSame(P, J); }); if (!got) return tf11Gen();
+  const cross = Math.random() < .5, v = Math.random() < .5, a = ri(-2, 2), b = ri(-2, 2); if (!cross && a === b) return tf11Core();
+  const L1 = {v, k: a}, L2 = {v: cross ? !v : v, k: b}, got = tfPlace(tfRef(L1), (P, M) => { const J = M.map(tfRef(L2)); return tfIn(J) && !tfSame(P, J); }); if (!got) return tf11Core();
   const [P, M] = got, J = M.map(tfRef(L2)), step = 2 * (b - a), mid = v ? [a, b] : [b, a], tr = d => `translation by the vector ${v ? tfVec(d, 0) : tfVec(0, d)}`, half = p => `rotation of 180° about ${tfAtC(p)}`;
   const ans = cross ? half(mid) : tr(step);
   const pool = cross ? [half([mid[1], mid[0]]), half([-mid[0], -mid[1]]), half([0, 0]), `rotation of 90° clockwise about ${tfAtC(mid)}`, `translation by the vector ${tfVec(2 * mid[0], 2 * mid[1])}`]
@@ -1933,12 +1952,61 @@ const tf11Gen = () => {
     fig: TF_G({shapes: [tfObj(P)], lines}), rfig: TF_G({shapes: [tfObj(P), {p: M, lab: tfLet(P.length, '′')}, {p: J, lab: tfLet(P.length, '″'), img: true}], lines}),
     show: ['Do one reflection, then the other. Then look for the one move from the first shape to the last.', `A ${gxPt(P[0])} → A′ ${gxPt(M[0])} → A″ ${gxPt(J[0])}`]});
 };
+/* SEC-57: the new kinds for TF6, TF7, TF8, TF10 and TF11 */
+const tf6Stay = () => tfTry(() => { const S = tfSpin(pick(['origin', 'other', 'other'])), {t, c, P, I} = S, at = P.some(p => p.join() === c.join()); if (!at && Math.random() < .6) return null;
+  return tfStay(`The ${tfName(P)} is rotated ${tfTurn(t)} about ${tfAtC(c)}.`, P, I, 'In a rotation only the centre stays where it is.', {pts: tfCross(c)}); });
+const tf6Slip = () => tfTry(() => { const {t, c, P, I} = tfSpin(pick(['origin', 'other'])), j = ri(0, P.length - 1); if (P[j].join() === c.join()) return null;
+  return tfSlip(`Rotate the ${tfName(P)} ${tfTurn(t)} about ${tfAtC(c)}.`, P, I, [t === 2 ? [P.map(tfRot(c, pick([1, 3]))), 'it has turned 90°, not 180°'] : [P.map(tfRot(c, 4 - t)), 'it has turned the other way'], [P.map(tfRot(P[j], t)), `it has turned about corner ${'ABCD'[j]}`], [P.map(tfRef({v: true, k: c[0]})), 'it has been flipped, not turned']], {pts: tfCross(c)}); });
+const tf6Finish = () => tfTry(() => { const {t, c, P, I} = tfSpin(pick(['origin', 'other'])), f = tfRot([0, 0], t);
+  return tfSteps(`Rotate the ${tfName(P)} ${tfTurn(t)} about ${tfAtC(c)}.`, P, I, c, 'After the turn', (u, r, p) => [...tfFromO(c, f)(u, r, p), t === 2 ? [[u, [r[0], u[1]]], 'a half turn changes both directions.'] : [[u, [0 - r[0], 0 - r[1]]], 'the steps turned the wrong way.'], ...(t === 2 ? [] : [[[u, [r[0], 0 - r[1]]], 'one of the two steps turned the wrong way.']])]); });
+const tf6Gen = fkMix(k => ({core: tf6Core, stay: tf6Stay, slip: tf6Slip, finish: tf6Finish})[k](), {core: 64, stay: 10, slip: 12, finish: 14});
+// a description with one part wrong, or both: [what is said, what is wrong, the choices]. It is always wrong somewhere (Matt, 27 Dec 2026)
+const tfWrongPart = A => {
+  const c = A.c, n = pick([0, 0, 1, 1, 2]), x = n !== 1, y = n !== 0;
+  const off = () => { for (;;) { const m = [c[0] + ri(-2, 2), c[1] + ri(-2, 2)]; if (m.join() !== c.join() && tfIn([m])) return m; } };
+  if (A.kind === 'translation') { const u = [A.dx, A.dy], o = ['the top number', 'the bottom number', 'both numbers']; if (x && !u[0] || y && !u[1]) return null; const ch = v => Math.random() < .6 ? 0 - v : v + pick([1, -1]); return [`translation by the vector ${tfVec(x ? ch(u[0]) : u[0], y ? ch(u[1]) : u[1])}`, o[n], o]; }
+  if (A.kind === 'reflection') { const m = /^([xy])=(-?\d+)$/.exec(A.a); if (!m) return null; const o = ['the letter', 'the number', 'both']; return [`reflection in the line ${tfEq({v: (m[1] === 'x') !== x, k: +m[2] + (y ? pick([1, -1]) : 0)})}`, o[n], o]; }
+  if (A.kind === 'enlargement') { const o = ['the scale factor', 'the centre', 'both'], k = !x ? A.k : A.k === .5 ? 2 : A.k === 2 ? pick([3, .5]) : 2; return [`enlargement, scale factor ${tfSFt(k)}, centre ${tfAtC(y ? off() : c)}`, o[n], o]; }
+  const o = ['the angle', 'the direction', 'the centre'], w = A.t === 2 ? 0 : pick([1, 2]); return [`rotation of ${tfTurn(w === 0 ? pick([1, 3]) : w === 1 ? 4 - A.t : A.t)} about ${tfAtC(w === 2 ? off() : c)}`, o[w], o];
+};
+const tfPart = make => tfTry(() => { const A = make(), w = tfWrongPart(A); if (!w) return null; const [said, a, opts] = w, {P, I} = A, who = nm(), lead = `${who} describes ${tfNm(P)} to ${tfNm2(P)} as “${said}”.`, full = `The right description: ${A.full}.`, two = /^both/.test(a);
+  return q(`${lead} Which part is wrong?`, a, {kind: 'choice', opts: opts.slice(), ...tfBoth(P, I), rfig: tfBoth(P, I, A.c ? tfCross(A.c) : []).fig, show: [full], cnotes: Object.fromEntries(opts.filter(x => x !== a).map(x => [x, two ? 'That is wrong, but so is the other part.' : /^both/.test(x) ? 'One of them is right.' : 'That part is right.'])), bq: `${lead} That is wrong. Write the right description.`, bk: `${A.full[0].toUpperCase() + A.full.slice(1)} (${a} ${two ? 'were' : 'was'} wrong)`}); });
+const tfAnySpin = () => { const S = tfSpin(pick(['origin', 'other', 'other'])); return {kind: 'rotation', ...S, full: `rotation of ${tfTurn(S.t)} about ${tfAtC(S.c)}`}; };
+const tf7Gen = fkMix(k => k === 'core' ? tf7Core() : tfPart(tfAnySpin), {core: 82, part: 18});
+const tf8Len = () => { const k = pick([2, 3, 4, .5]);
+  if (Math.random() < .4) { const a = ri(6, 28) * 5; return q(`One angle in a shape is ${a}°. The shape is enlarged by scale factor ${tfSFt(k)}. How big is that angle in the image?`, a, {suf: '°', show: ['An enlargement multiplies the lengths. The angles stay the same.', `The angle is still ${a}°.`], notes: {[nstr(a * k)]: 'Only lengths are multiplied. The angles stay the same, so the shape stays the same shape.'}}); }
+  const s = pick(['AB', 'BC', 'CD']), L = k === .5 ? ri(2, 9) * 2 : ri(2, 9), A = L * k, add = k === .5 ? L - 2 : L + k;
+  return q(`Side ${s} is ${L} cm long. The shape is enlarged by scale factor ${tfSFt(k)}. How long is ${s[0]}′${s[1]}′?`, A, {suf: ' cm', show: ['Every length is multiplied by the scale factor.', k === .5 ? `Half of ${L} = ${A} cm` : `${L} × ${k} = ${A} cm`], notes: {...(add !== A ? {[add]: 'Multiply by the scale factor. Don\'t add or take away.'} : {}), ...(k === .5 ? {[L * 2]: 'Scale factor {1/2} makes the shape smaller.'} : {})}}); };
+const tf8Slip = () => tfTry(() => { const k = pick([2, 2, 3, .5]), [P, I, c] = tfEnl(k), k2 = k === 2 ? 3 : 2, j = ri(0, P.length - 1); if (P[j].join() === c.join()) return null;
+  return tfSlip(`Enlarge the ${tfName(P)} by scale factor ${tfSFt(k)}, centre ${tfPt(c)}.`, P, I, [[P.map(tfGrow(P[j], k)), `it is enlarged from corner ${'ABCD'[j]}, not from the centre`], [P.map(tfGrow(c, k2)), 'the scale factor is wrong'], ...(c[0] || c[1] ? [[P.map(tfGrow([0, 0], k)), 'it is enlarged from (0, 0), not from the centre']] : [[P.map(tfGrow(c, 0 - k)), 'it is on the wrong side of the centre']])], {pts: tfCross(c)}); });
+const tf8Finish = () => tfTry(() => { const k = pick([2, 2, 3]), [P, I, c] = tfEnl(k), far = v => v + Math.sign(v) * k;
+  return tfSteps(`Enlarge the ${tfName(P)} by scale factor ${k}, centre ${tfPt(c)}.`, P, I, c, `Times ${k}`, (u, r, p) => [...tfFromO(c, tfGrow([0, 0], k))(u, r, p), [[u, [far(u[0]), far(u[1])]], `it adds ${k} to each step. Multiply by ${k}.`], [[u, [r[0], u[1]]], 'only one of the steps was multiplied.']]); });
+const tf8G = k => k === 'core' ? tf8Core() : k === 'len' ? tf8Len() : k === 'slip' ? tf8Slip() : tf8Finish(), tf8Gen = fkMix(tf8G, {core: 61, len: 13, slip: 12, finish: 14});
+// TF10: name it from what stays the same and what changes (no drawing)
+const TF_KEEP = {translation: 'A translation moves every point the same way. The size and the way up don\'t change.', reflection: 'A reflection flips the shape over. The size doesn\'t change, and points on the mirror line stay.', rotation: 'A rotation turns the shape. The size doesn\'t change, and only the centre stays.', enlargement: 'An enlargement changes the size, not the angles.'};
+const tfClue = () => { const n = ri(2, 5), [dx, dy] = tfMove(), size = 'Only an enlargement changes the size.', line = 'Only a reflection has a whole line of points that stay, and turns the shape over.';
+  const [text, a, why] = pick([['The image is a different size.', 3, size], [`Every side of the image is ${n} times as long.`, 3, size], ['The angles stay the same, but the lengths change.', 3, size], [`Every corner ends up ${n} times as far from one point.`, 3, size],
+    [`Every corner moves ${tfWords(dx, dy)}.`, 0, 'Every corner moving the same way is a translation.'], ['The image is the same size and the same way up. It is only in a different place.', 0, 'Same size and same way up: it has only slid.'], ['Not one point on the grid stays where it is.', 0, 'A reflection keeps its mirror line, and a rotation or an enlargement keeps its centre. A translation moves every point.'],
+    ['Every point on one line stays where it is. All the other points move.', 1, line], ['A, B, C goes clockwise round the shape but anticlockwise round the image.', 1, line], ['Each corner and its image are the same distance from one line, on opposite sides of it.', 1, line],
+    ['The image is the same size. Only one point on the grid stays where it is.', 2, 'The point that stays is the centre, and the size is the same: a rotation.'], ['Every corner stays the same distance from one point, but has moved round it.', 2, 'Moving round a centre is a rotation.']]), A = TF_KINDS[a];
+  return q(`${text} Which kind of transformation is it?`, A, {kind: 'choice', opts: TF_KINDS.slice(), show: [why], cnotes: Object.fromEntries(TF_KINDS.filter(x => x !== A).map(x => [x, TF_KEEP[x]])), bq: `${text} Which kind of transformation is it: translation, reflection, rotation or enlargement?`, bk: `${A}. ${why}`}); };
+const tf10Gen = fkMix(k => k === 'core' ? tf10Core() : k === 'part' ? tfPart(tfAny) : tfClue(), {core: 70, part: 16, clue: 14});
+const tf11Two = () => { const [a, b] = tfMove(), [c, d] = tfMove(), A = `${a + c},${b + d}`; if (!(a + c) && !(b + d)) return tf11Two();
+  return q(`Translate a shape by ${tfVec(a, b)} and then by ${tfVec(c, d)}. Which single column vector does both?`, `(${A})`, {kind: 'pair', vec: true, xy: false, show: [`Across: ${gxS(a)} + ${c < 0 ? `(${gxS(c)})` : c} = ${gxS(a + c)}. Up: ${gxS(b)} + ${d < 0 ? `(${gxS(d)})` : d} = ${gxS(b + d)}.`], notes: tfNotes(A, [[`${a - c},${b - d}`, 'Do one move, then the other: add them.'], [`${c},${d}`, 'That is only the second move.']])}); };
+const tf11Turn = () => { const s = pick([1, 2, 3]), t = pick([1, 2, 3]), c = [ri(-4, 4), ri(-4, 4)], u = (s + t) % 4, none = 'no turn: it is back where it started', opts = [...TF_TURNS, none], a = u ? tfTurn(u) : none;
+  const why = `Follow one corner round: ${tfTurn(s)}, then ${tfTurn(t)}${u ? `, ends in the same place as ${a}` : ', ends where it began'}.`;
+  return q(`Rotate a shape ${tfTurn(s)} about ${tfAtC(c)}, then rotate the image ${tfTurn(t)} about the same point. Which single turn does both?`, a, {kind: 'choice', opts, show: [why], cnotes: Object.fromEntries(opts.filter(x => x !== a).map(x => [x, 'Do one turn, then the other: add them if they go the same way. Four quarter turns make a full turn.'])), bq: `Rotate a shape ${tfTurn(s)} about ${tfAtC(c)}, then rotate the image ${tfTurn(t)} about the same point. Describe the single turn that does both.`, bk: u ? `${a} about ${tfAtC(c)}` : 'None: it is back where it started'}); };
+const tf11Len = () => { const k = pick([-1, -2, -3, -4]), L = ri(2, 12), s = pick(['AB', 'BC', 'CD']), A = -k * L;
+  return q(`Side ${s} is ${L} cm long. The shape is enlarged by scale factor ${gxS(k)}. How long is ${s[0]}′${s[1]}′?`, A, {suf: ' cm', show: [`The minus sign puts the image on the other side of the centre, upside down. The length is ${L} × ${-k} = ${A} cm.`], notes: {[-A]: 'A length is never negative. The minus sign only says which side of the centre the image is on.', ...(L + k > 0 && L + k !== A ? {[L + k]: 'Multiply the length by the scale factor.'} : {})}}); };
+const tf11Finish = () => tfTry(() => { const k = pick([-1, -2, -2]), c = [ri(-3, 3), ri(-3, 3)], ox = ri(-5, 4), oy = ri(-5, 4), P = tfTurned(pick(TF_SMALL)).map(([x, y]) => [x + ox, y + oy]), I = P.map(tfGrow(c, k)); if (!tfIn(P) || !tfIn(I) || tfSame(P, I)) return null;
+  return tfSteps(`Enlarge the ${tfName(P)} by scale factor ${gxS(k)}, centre ${tfPt(c)}.`, P, I, c, `Times ${gxS(k)}`, (u, r, p) => [...tfFromO(c, tfGrow([0, 0], k))(u, r, p), [[u, [0 - r[0], 0 - r[1]]], 'a negative scale factor goes the opposite way from the centre.'], [[u, [r[0], 0 - r[1]]], 'both steps go the opposite way, not just one.']]); });
+const tf11Gen = fkMix(k => ({core: tf11Core, two: tf11Two, turn: tf11Turn, len: tf11Len, finish: tf11Finish})[k](), {core: 58, two: 11, turn: 9, len: 9, finish: 13});
 sk('TF6', 'GT', 'Rotations', 'A rotation needs a centre, an angle and a direction. Count from the centre to each corner: after a quarter turn, the steps across become steps up or down.', tf6Gen,
   {pl: false, book: tfBook(tf6Gen), chain: () => { const x = ri(2, 5), y = ri(1, x - 1); return [tfPQ(`Rotate ${gxPt([x, y])} 180° about the origin.`, -x, -y), tfPQ(`Rotate ${gxPt([x, y])} 90° anticlockwise about the origin.`, -y, x), tfPQ(`Rotate ${gxPt([x, y])} 90° clockwise about the origin.`, y, -x)]; }});
 sk('TF7', 'GT', 'Describe a rotation', 'Say all of it: a rotation of 90° clockwise about (1, 2). The centre stays the same distance from each corner and its image. 180° needs no direction.', tf7Gen,
   {pl: false, book: tfBook(tf7Gen)});
 sk('TF8', 'GT', 'Enlargements', 'From the centre, count across and up to each corner, then multiply both by the scale factor. Scale factor 2 is twice as far; {1/2} is halfway.', tf8Gen,
-  {book: tfBook(tf8Gen), chain: () => { const x = ri(1, 4), y = ri(1, 4), a = ri(2, 3); return [tfPQ(`Enlarge ${gxPt([x, y])} by scale factor 2, centre (0, 0).`, 2 * x, 2 * y), tfPQ(`Enlarge ${gxPt([x, y])} by scale factor ${a + 1}, centre (0, 0).`, (a + 1) * x, (a + 1) * y), tfPQ(`Enlarge ${gxPt([x + 1, y + 1])} by scale factor 2, centre (1, 1).`, 2 * x + 1, 2 * y + 1), tfPQ(`Enlarge ${gxPt([2 * x, 2 * y])} by scale factor {1/2}, centre (0, 0).`, x, y)]; }});
+  {pgen: fkMix(tf8G, {core: 84, len: 16}), book: tfBook(tf8Gen), chain: () => { const x = ri(1, 4), y = ri(1, 4), a = ri(2, 3); return [tfPQ(`Enlarge ${gxPt([x, y])} by scale factor 2, centre (0, 0).`, 2 * x, 2 * y), tfPQ(`Enlarge ${gxPt([x, y])} by scale factor ${a + 1}, centre (0, 0).`, (a + 1) * x, (a + 1) * y), tfPQ(`Enlarge ${gxPt([x + 1, y + 1])} by scale factor 2, centre (1, 1).`, 2 * x + 1, 2 * y + 1), tfPQ(`Enlarge ${gxPt([2 * x, 2 * y])} by scale factor {1/2}, centre (0, 0).`, x, y)]; }});
 sk('TF9', 'GT', 'Equations of mirror lines', 'Vertical lines are _x_ = …, horizontal lines are _y_ = …: the _y_-axis is _x_ = 0 and the _x_-axis is _y_ = 0. If the two numbers swap, the line is a diagonal.', tf9Gen,
   {pl: false, book: tfBook(tf9Gen)});
 sk('TF10', 'GT', 'Describe any transformation', 'Name the kind and everything it needs: translation and vector; reflection and mirror line; rotation, angle, direction and centre; enlargement, scale factor and centre.', tf10Gen,
@@ -8881,6 +8949,151 @@ function crRingWhich() {
 }
 const crMixed = () => { const r = Math.random(); return r < .28 ? crRectSemi() : r < .56 ? crCut() : r < .82 ? crRing() : crRingWhich(); };
 sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you know, then add them or take one away. A square of side 10 cm with a circle of radius 5 cm cut out: 100 − 78.5 = 21.5 cm². Keep the calculator value until the end.', crMixed, {pl: false, calc: true, stretch: true, book: pmBook(crMixed)});
+/* ----- the two mixed levels (27 Dec 2026): PA14 after PA11, CI9 after CI7. About a third only choose the method; the rest choose, then work it out ----- */
+// heights with whole sloping sides: height, then [across, sloping side] for each side that fits it
+const PM_LEAN = [[3, [[4, 5]]], [4, [[3, 5]]], [5, [[12, 13]]], [6, [[8, 10]]], [8, [[6, 10], [15, 17]]], [9, [[12, 15]]], [12, [[5, 13], [9, 15]]]];
+// a triangle, parallelogram or trapezium with every length you need for the area and the perimeter, and one you don't
+// never one whose area and perimeter are the same number (a 6, 8, 10 triangle), or both answers would be right
+function pmScene(kind = pick(['tri', 'rtri', 'para', 'trap'])) { let S; do S = pmSceneAny(kind); while (S.A === S.P); return S; }
+function pmSceneAny(kind) {
+  const u = pmU(), [h, sides] = pick(PM_LEAN), [x1, s1] = pick(sides), [x2, s2] = pick(sides), L = v => `${v} ${u}`;
+  if (kind === 'rtri') { const flip = Math.random() < .5, lab = flip ? {s0: L(x1), s1: L(h), s2: L(s1)} : {s0: L(x1), s2: L(h), s1: L(s1)};
+    return {kind: 'tri', right: true, u, b: x1, h, sl: s1, edges: [x1, h, s1], A: x1 * h / 2, P: x1 + h + s1, shape: pmTri(x1, h, flip ? x1 : 0, lab), words: `A right-angled triangle with sides ${L(x1)}, ${L(h)} and ${L(s1)}; the right angle is between the first two.`}; }
+  if (kind === 'tri') { const b = x1 + x2; if (b > 24) return pmSceneAny(kind);
+    return {kind, u, b, h, sl: s1, edges: [b, s2, s1], A: b * h / 2, P: b + s1 + s2, shape: pmTri(b, h, x1, {s0: L(b), s1: L(s2), s2: L(s1), h: L(h)}), words: `A triangle with base ${L(b)}, sloping sides ${L(s1)} and ${L(s2)}, and height ${L(h)}.`}; }
+  if (kind === 'para') { if (x1 > 12) return pmSceneAny(kind); let b; do b = ri(Math.max(3, x1 + 1), x1 + 8); while (b === h || b === s1);
+    return {kind, u, b, h, sl: s1, edges: [b, s1, b, s1], A: b * h, P: 2 * (b + s1), shape: {k: 'para', b, h, s: (Math.random() < .5 ? 1 : -1) * x1, lab: {s0: L(b), s1: L(s1), h: L(h)}, aria: 'A parallelogram'}, words: `A parallelogram with sides ${L(b)} and ${L(s1)}; its height, square to the ${L(b)} side, is ${L(h)}.`}; }
+  const a = ri(2, 9), b = a + x1 + x2; if (b > 26 || a === h || b === h || (a + b) * h % 2) return pmSceneAny(kind);
+  return {kind: 'trap', u, a, b, h, sl: s1, edges: [b, s2, a, s1], A: (a + b) * h / 2, P: a + b + s1 + s2, shape: {k: 'trap', a, b, h, s: x1, lab: {s0: L(b), s1: L(s2), s2: L(a), s3: L(s1), h: L(h)}, aria: 'A trapezium'}, words: `A trapezium with parallel sides ${L(a)} and ${L(b)}, sloping sides ${L(s1)} and ${L(s2)}, and height ${L(h)}.`};
+}
+const PM_SAY = {tri: 'Triangle: ½ × base × height', para: 'Parallelogram: base × height', trap: 'Trapezium: ½ × (a + b) × height'};
+const pmAreaW = (S, h = S.h) => S.kind === 'tri' ? `½ × ${S.b} × ${h}` : S.kind === 'para' ? `${S.b} × ${h}` : `½ × (${S.a} + ${S.b}) × ${h}`;
+const pmPerW = S => S.kind === 'para' ? `2 × (${S.b} + ${S.sl})` : S.edges.join(' + ');
+// choose the working only
+function pmMWhich(per = Math.random() < .4, S = pmScene()) {
+  const full = S.kind === 'para' ? `½ × ${S.b} × ${S.h}` : S.kind === 'tri' ? `${S.b} × ${S.h}` : `(${S.a} + ${S.b}) × ${S.h}`, right = per ? pmPerW(S) : pmAreaW(S);
+  const wrong = per ? [S.right ? [`${S.b} + ${S.h}`, 'That is only two of the sides. Go all the way round.'] : [S.kind === 'para' ? `2 × (${S.b} + ${S.h})` : `${right} + ${S.h}`, 'The dashed height is inside the shape, not part of the edge.'], [pmAreaW(S), 'That gives the area. The perimeter adds the edges.']]
+    : [[full, S.kind === 'para' ? 'No halving: a parallelogram is a whole base × height.' : S.kind === 'tri' ? 'A triangle is half of base × height.' : 'Halve it: two trapezia make a parallelogram.'], [pmAreaW(S, S.sl), 'That uses a sloping side. The height is at right angles to the base.']];
+  return q(`Which working gives the ${per ? 'perimeter' : 'area'}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf([right, ...wrong.map(w => w[0])]), cnotes: Object.fromEntries(wrong), shape: S.shape, qw: `${S.words} Which working gives the ${per ? 'perimeter' : 'area'}?`, show: [per ? 'Perimeter: add every edge, all the way round' : PM_SAY[S.kind]]});
+}
+// choose, then work it out
+function pmMDo(per = Math.random() < .4, S = pmScene()) {
+  const u = S.u, what = per ? 'perimeter' : 'area', v = per ? S.P : S.A;
+  return q(`Work out the ${what} of the shape.`, v, {suf: per ? ' ' + u : ` ${u}²`, shape: S.shape, qw: `${S.words} Work out the ${what}.`, show: per ? [`Add the edges: ${pmPerW(S)} = ${v} ${u}`] : [PM_SAY[S.kind], `${pmAreaW(S)} = ${v} ${u}²`],
+    ...pmNotes(v, per ? [[S.A, 'That is the area. The perimeter goes round the edge.'], ...(S.right ? [] : [[S.P + S.h, 'The dashed height is inside the shape. Add only the edges.']]), ...(S.kind === 'para' ? [[S.b + S.sl, 'Opposite sides are equal, so there are four sides to add.'], [2 * (S.b + S.h), 'Use the sloping side, not the height, for the perimeter.']] : [])]
+      : [[S.P, 'That is the perimeter. The area is the space inside.'], S.kind === 'para' ? [S.A / 2, 'No halving: a parallelogram is a whole base × height.'] : [2 * S.A, S.kind === 'tri' ? 'A triangle is half of base × height.' : 'Halve it: two trapezia make a parallelogram.'], [S.kind === 'tri' ? S.b * S.sl / 2 : S.kind === 'para' ? S.b * S.sl : (S.a + S.b) * S.sl / 2, 'That uses a sloping side. The height is at right angles to the base.']])});
+}
+// the same base and height: how do the areas compare?
+function pmMSame() {
+  const u = pmU(), t = Math.random(), n = ri(4, 60), box = pick(['rectangle', 'parallelogram']), A = t < .4 ? n : t < .8 ? 2 * n : 2 * n;
+  const [from, to, had] = t < .4 ? [box, 'triangle', 2 * n] : t < .8 ? ['triangle', box, n] : box === 'rectangle' ? ['rectangle', 'parallelogram', 2 * n] : ['parallelogram', 'rectangle', 2 * n];
+  return q(`A ${from} has an area of ${had} ${u}². What is the area of a ${to} with the same base and the same height?`, A, {suf: ` ${u}²`, show: [t < .4 ? `The triangle is half of it: ${had} ÷ 2 = ${A} ${u}²` : t < .8 ? `Two of the triangles make it: 2 × ${had} = ${A} ${u}²` : `Both are base × height, so the areas are equal: ${A} ${u}²`],
+    ...pmNotes(A, t < .4 ? [[had, 'A triangle is only half of base × height.'], [2 * had, 'The triangle is the smaller one: half, not double.']] : t < .8 ? [[had, 'The triangle is only half of base × height, so this shape is bigger.'], [had / 2, 'The triangle is the smaller one, so double it.']] : [[n, 'Neither shape is halved: both are base × height.'], [4 * n, 'Both are base × height, so nothing is doubled.']])});
+}
+// back to a side: from an area or a perimeter?
+function pmMSide() {
+  const u = pmU();
+  if (Math.random() < .35) { const per = Math.random() < .5, n = per ? pick([16, 20, 24, 36, 40, 44, 64, 100, 12, 28, 32, 48]) : pick([9, 16, 25, 36, 49, 64, 81, 100, 121, 144]), v = per ? n / 4 : Math.sqrt(n);
+    return q(`A square has ${per ? 'a perimeter' : 'an area'} of ${n} ${u}${per ? '' : '²'}. How long is each side?`, v, {suf: ' ' + u, show: [per ? `Four equal sides: ${n} ÷ 4 = ${v} ${u}` : `Side × side = ${n}, so the side is √${n} = ${v} ${u}`], ...pmNotes(v, [per ? [Math.sqrt(n), 'The square root undoes an area. This is a perimeter: four equal sides.'] : [n / 4, 'Dividing by 4 undoes a perimeter. This is an area: take the square root.'], [n / 2, per ? 'A square has four sides, not two.' : 'Halving isn\'t the square root.']].filter(x => Number.isInteger(x[0] * 100)))}); }
+  let w, h; do { w = ri(3, 12); h = ri(3, 12); } while (w === h); const per = Math.random() < .5, n = per ? 2 * (w + h) : w * h;
+  return q(`A rectangle has ${per ? 'a perimeter' : 'an area'} of ${n} ${u}${per ? '' : '²'}. One side is ${w} ${u}. How long is the other side?`, h, {suf: ' ' + u, show: per ? [`Half way round: ${n} ÷ 2 = ${n / 2}`, `${n / 2} − ${w} = ${h} ${u}`] : [`${n} ÷ ${w} = ${h} ${u}`],
+    ...pmNotes(h, per ? [[n - w, 'Take off both of the known sides, then halve what is left.'], [n - 2 * w, 'That is the other two sides together. Halve it.'], ...(n % w ? [] : [[n / w, 'Dividing undoes an area. This is a perimeter.']])] : [[n - w, 'Taking away undoes a perimeter. This is an area: divide.'], ...(n % 2 ? [] : [[n / 2 - w, 'That undoes a perimeter. This is an area: divide by the side.']])])});
+}
+// for the book: two steps
+function pmMTwo() {
+  const u = pick(['cm', 'm']), t = Math.random();
+  if (t < .3) { const [w, h] = pick([[9, 4], [16, 4], [12, 3], [18, 2], [8, 2], [25, 4], [20, 5], [18, 8], [16, 9], [27, 3], [32, 2], [24, 6], [36, 4], [48, 3]]), n = Math.sqrt(w * h), P = 4 * n;
+    return q(`A square has the same area as a rectangle ${w} ${u} by ${h} ${u}. Work out the perimeter of the square.`, P, {suf: ' ' + u, show: [`Area: ${w} × ${h} = ${w * h}, so each side is √${w * h} = ${n}`, `Perimeter: 4 × ${n} = ${P} ${u}`], ...pmNotes(P, [[2 * (w + h), 'That is the perimeter of the rectangle. Equal areas don\'t mean equal perimeters.'], [n, 'That is one side of the square. Now go all the way round.']])}); }
+  if (t < .55) { let w, h; do { w = ri(5, 20); h = ri(2, 12); } while (w <= h || (w + h) % 2); const n = (w + h) / 2, A = n * n;
+    return q(`A square has the same perimeter as a rectangle ${w} ${u} by ${h} ${u}. Work out the area of the square.`, A, {suf: ` ${u}²`, show: [`Perimeter: 2 × (${w} + ${h}) = ${4 * n}, so each side is ${4 * n} ÷ 4 = ${n}`, `Area: ${n} × ${n} = ${A} ${u}²`], ...pmNotes(A, [[w * h, 'That is the area of the rectangle. Equal perimeters don\'t mean equal areas.'], [n, 'That is one side of the square. Now find its area.']])}); }
+  let S; do S = pmScene(); while (S.u !== 'm' || S.A > 120); const cur = pick(['£', '$']), a = ri(2, 6), e = ri(2, 6), v = a * S.A + e * S.P;
+  return q(`This is a plan of a garden. Turf to cover it costs ${cur}${a} for each m². Edging to go all the way round costs ${cur}${e} for each metre. Work out the total cost.`, v, {pre: cur, shape: S.shape, qw: `A plan of a garden. ${S.words} Turf to cover it costs ${cur}${a} for each m². Edging to go all the way round costs ${cur}${e} for each metre. Work out the total cost.`,
+    show: [`Turf: ${pmAreaW(S)} = ${S.A} m², and ${S.A} × ${a} = ${cur}${S.A * a}`, `Edging: ${pmPerW(S)} = ${S.P} m, and ${S.P} × ${e} = ${cur}${S.P * e}`, `${cur}${S.A * a} + ${cur}${S.P * e} = ${cur}${v}`], ...pmNotes(v, [[a * S.P + e * S.A, 'Turf covers the inside (area). Edging goes round (perimeter).'], [a * S.A, 'That is the turf. Add the edging.'], [e * S.P, 'That is the edging. Add the turf.']])});
+}
+const pmMixed = () => { const r = Math.random(); return r < .23 ? pmMWhich() : r < .35 ? pmMSame() : r < .8 ? pmMDo() : pmMSide(); };
+sk('PA14', 'GP', 'Which method? (mixed)', 'All the way round, or the space inside? Perimeter: add every edge, never the dashed height. Area: name the shape first. Triangle ½ × base × height, parallelogram base × height, trapezium ½ × (a + b) × height. Some lengths aren\'t needed.', pmMixed,
+  {pl: false, egen: () => pmMWhich(), book: () => Math.random() < .6 ? pmMTwo() : pmBook(pmMixed)(), chain: () => { const S = pmScene(pick(['tri', 'para', 'trap'])); return [pmMWhich(false, S), pmMDo(false, S), pmMWhich(true, S), pmMDo(true, S)]; }});
+
+// what does this working find?
+function crFind() {
+  const u = pick(['cm', 'm']), r = ri(3, 12), ang = pick([40, 50, 60, 72, 80, 100, 120, 150, 200, 240]), part = pick(['whole', 'half', 'quarter', 'sector', 'sector']), whole = part === 'whole';
+  const f = {whole: '', half: ' ÷ 2', quarter: ' ÷ 4', sector: ''}[part], g = part === 'sector' ? `${ang}/360 × ` : '', ar = `${g}π × ${r}²${f}`, cu = `${g}2 × π × ${r}${f}`, ask = whole ? pick(['a', 'c']) : pick(['a', 'c', 'p']);
+  const o = whole ? {a: 'Its area', c: 'Its circumference', p: 'Its diameter'} : {a: 'Its area', c: part === 'sector' ? 'Its arc length' : 'The length of its curved edge', p: 'Its perimeter'};
+  const no = {a: {c: 'r² gives an area, not a length.', p: 'r² gives an area, not a length.'}, c: {a: 'An area has r² in it. This only has r.', p: whole ? 'The diameter is just 2 × r. This has π as well, so it goes round.' : 'This is only the curve. The perimeter adds the straight edges too.'}, p: {a: 'An area has r² in it. This only has r.', c: `The + ${2 * r} adds the two radii as well.`}}[ask];
+  if (ask === 'p' && part === 'half') no.c = `The + ${2 * r} adds the straight edge as well.`;
+  return q(`${{whole: 'A circle', half: 'A semicircle', quarter: 'A quarter circle', sector: 'A sector'}[part]} has radius ${r} ${u}${part === 'sector' ? ` and angle ${ang}°` : ''}. What does ${ask === 'a' ? ar : ask === 'c' ? cu : `${cu} + ${2 * r}`} find?`, o[ask], {kind: 'choice', alone: false, nb: true, opts: [o.a, o.c, o.p],
+    show: [ask === 'a' ? 'r is squared, so it is an area' : ask === 'c' ? '2 × π × r is the distance round' : `The curve, then ${2 * r} for the straight ${part === 'half' ? 'edge' : 'edges'}`], cnotes: Object.fromEntries(Object.entries(no).map(([k, t]) => [o[k], t]))});
+}
+// what is wrong with this working?
+function crSlip() {
+  const u = pick(['cm', 'm']), r = ri(3, 15), d = 2 * r, who = pick(['Sam', 'Mia', 'Leo', 'Ava', 'Noor', 'Ben', 'Zoe', 'Kai', 'Tia', 'Omar']);
+  const D = 'It uses the diameter, not the radius', C = 'It finds the circumference, not the area', AR = 'It finds an area, not a length', H = 'It forgets to halve', E = 'It leaves out the straight edge', R = 'It uses the radius, not the diameter';
+  const noD = `${d} is the diameter, and it has been squared.`, [want, given, w, right, fix, wrong] = pick([
+    ['area of a circle', `diameter ${d}`, `π × ${d}²`, D, `π × ${r}²`, [[C, 'It has a square in it, so it does find an area.'], [H, 'A whole circle isn\'t halved. Look at the number that is squared.']]],
+    ['area of a circle', `radius ${r}`, `2 × π × ${r}`, C, `π × ${r}²`, [[D, `${r} is the radius.`], [H, 'A whole circle isn\'t halved. Look for the square.']]],
+    ['circumference of a circle', `radius ${r}`, `π × ${r}`, R, `π × ${d}, or 2 × π × ${r}`, [[AR, 'Nothing is squared, so it is a length.'], [E, 'A whole circle has no straight edge.']]],
+    ['circumference of a circle', `radius ${r}`, `π × ${r}²`, AR, `2 × π × ${r}`, [[R, 'Using the diameter won\'t fix it while the number is squared.'], [E, 'A whole circle has no straight edge.']]],
+    ['perimeter of a semicircle', `diameter ${d}`, `π × ${d} ÷ 2`, E, `π × ${d} ÷ 2 + ${d}`, [[AR, 'Nothing is squared, so it is a length.'], [H, 'It does halve: ÷ 2.']]],
+    ['area of a semicircle', `diameter ${d}`, `π × ${d}² ÷ 2`, D, `π × ${r}² ÷ 2`, [[H, 'It does halve: ÷ 2.'], [E, 'Edges matter for a perimeter. This is an area.']]],
+    ['area of a semicircle', `radius ${r}`, `π × ${r}²`, H, `π × ${r}² ÷ 2`, [[D, `${r} is the radius.`], [E, 'Edges matter for a perimeter. This is an area.']]]]);
+  return q(`${who} wants the ${want} with ${given} ${u}, and writes ${w}. What is wrong?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf([right, ...wrong.map(x => x[0])]), cnotes: Object.fromEntries(wrong), show: [`It should be ${fix}`]});
+}
+// [the story (# a length, @ an angle, minutes or slices), what it needs, radius or diameter, unit, smallest, largest, decimals?, choices for @]
+const CR_JOBS = [
+  ['A wheel has diameter #. How far does it roll in one full turn?', 'C', 'd', 'cm', 40, 75],
+  ['A low fence goes all the way round a circular pond with radius #. How long is the fence?', 'C', 'r', 'm', 2, 9, 1],
+  ['Ribbon goes once round the side of a round cake with diameter #. How much ribbon is that?', 'C', 'd', 'cm', 15, 32],
+  ['A horse walks once round a circle with radius #. How far does it walk?', 'C', 'r', 'm', 4, 12, 1],
+  ['A hoop has diameter #. How much plastic tube is needed to make it?', 'C', 'd', 'cm', 60, 100],
+  ['The minute hand of a clock is # long. How far does its tip move in one hour?', 'C', 'r', 'cm', 8, 20],
+  ['A round table top has diameter #. All of the top is varnished. How much wood is that?', 'A', 'd', 'cm', 60, 120],
+  ['A goat is tied to a post in a field by a rope # long. How much grass can it reach?', 'A', 'r', 'm', 3, 9, 1],
+  ['A sprinkler sprays water up to # away, all the way round. How much ground gets wet?', 'A', 'r', 'm', 2, 9, 1],
+  ['A circular pond has diameter #. How much netting just covers the top?', 'A', 'd', 'm', 3, 10, 1],
+  ['A pizza has diameter #. How much of the box does it cover?', 'A', 'd', 'cm', 20, 38],
+  ['A round window has radius #. How much glass fills it?', 'A', 'r', 'cm', 15, 45],
+  ['The minute hand of a clock is # long. How far does its tip move in @ minutes?', 'arc', 'r', 'cm', 8, 20, 0, [5, 10, 15, 20, 25, 35, 40, 45], 6],
+  ['The ropes of a swing are # long. It swings through @°. How far does the seat travel?', 'arc', 'r', 'm', 2, 4, 1, [40, 50, 60, 70, 80, 90]],
+  ['A gate # wide swings open through @°. How far does the end of the gate move?', 'arc', 'r', 'm', 2, 4, 1, [70, 80, 90, 100, 110, 120]],
+  ['A pizza with diameter # is cut into @ equal slices. How much of the box does one slice cover?', 'sec', 'd', 'cm', 20, 38, 0, [5, 6, 8, 10, 12]],
+  ['A windscreen wiper is # long and turns through @°. How much glass does it sweep over?', 'sec', 'r', 'cm', 35, 60, 0, [90, 100, 110, 120, 130, 140]],
+  ['A sprinkler sprays up to # away and turns through @°. How much ground gets wet?', 'sec', 'r', 'm', 3, 9, 1, [90, 120, 150, 180, 210, 240, 270]],
+  ['A security camera sees up to # away and turns through @°. How much ground can it see?', 'sec', 'r', 'm', 10, 25, 0, [60, 75, 90, 100, 120, 150]]];
+function crStory() {
+  const need = pick(['C', 'C', 'A', 'A', 'arc', 'arc', 'sec', 'sec']), [t, , gv, u, lo, hi, dec, ats, mul] = pick(CR_JOBS.filter(j => j[1] === need)), n = dec && Math.random() < .6 ? ri(lo * 10 + 1, hi * 10 - 1) / 10 : ri(lo, hi);
+  const at = ats ? pick(ats) : 0, slices = /slices/.test(t), ang = ats ? slices ? 360 / at : at * (mul || 1) : 360, f = ang / 360, r = gv === 'd' ? n / 2 : n, len = need === 'C' || need === 'arc', circ = f * 2 * Math.PI * r, area = f * Math.PI * r * r, v = pm1(len ? circ : area), R1 = nstr(r), U = len ? u : u + '²';
+  const fr = !ats ? '' : slices ? `1/${at} × ` : `${ang}/360 × `, half = gv === 'd' ? [`r = ${n} ÷ 2 = ${R1}`] : [];
+  return q(`${t.replace('#', `${n} ${u}`).replace('@', at)} Give your answer to 1 decimal place.`, v, {suf: ' ' + U, show: [...(mul ? [`${at} minutes is ${at} × 6 = ${ang}°`] : []), ...(len ? [`${ats ? 'Part of the way round, an arc' : 'All the way round, the circumference'}: ${fr}${gv === 'd' ? `π × ${n}` : `2 × π × ${R1}`} = ${v.toFixed(1)} ${U}`] : [...half, `${ats ? 'A slice, a sector' : 'The space inside, the area'}: ${fr}π × ${R1}² = ${v.toFixed(1)} ${U}`])],
+    ...pmNotes(v, [len ? [pm1(area), 'That is an area. This is a distance.'] : [pm1(circ), 'That is a distance round. This one covers a space, so it is an area.'], ...(ats ? [[pm1(len ? circ / f : area / f), 'That is for the whole circle. Take only part of it.']] : []), gv === 'd' ? len ? [pm1(2 * circ), 'That is 2 × π × d. With the diameter it is just π × d.'] : [pm1(4 * area), 'That squares the diameter. Halve it first.'] : len ? [pm1(circ / 2), 'That is π × r. Use the diameter, or 2 × π × r.'] : [pm1(4 * area), 'Square the radius, not the diameter.']])});
+}
+// a drawing: whole, half, quarter or any sector, with the shape not named
+function crDrawn() {
+  const u = pmU(), t = Math.random(), x = t < .15 ? crCircQ(Math.random() < .5, true, crLen(), u) : t < .3 ? crAreaQ(Math.random() < .5, true, crLen(), u) : t < .6 ? crHalf(pick(['area', 'quarter', 'per', 'qper'])) : crSector(pick(['arc', 'area', 'per']));
+  x.q = x.q.replace(/ of the (circle|semicircle|quarter circle|sector),/, ' of the shape,'); return x;
+}
+const crBackOnly = () => { let x; do x = crBack(); while (x.nb); return x; };
+// for the book: two steps
+function crTwo() {
+  const t = Math.random(), u = pmU();
+  if (t < .25) { const C = ri(20, 120), r = C / Math.PI / 2, A = pm1(Math.PI * r * r); return q(`A circle has a circumference of ${C} ${u}. Work out its area, to 1 decimal place.`, A, {suf: ` ${u}²`, show: [`r = ${C} ÷ π ÷ 2 = ${crKeep(r)}`, `Area: π × ${crKeep(r)}² = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(4 * Math.PI * r * r), `${C} ÷ π is the diameter. Halve it before you square.`], [pm1(r), 'That is the radius. Now find the area.']])}); }
+  if (t < .5) { const A = ri(20, 400), r = Math.sqrt(A / Math.PI), C = pm1(2 * Math.PI * r); return q(`A circle has an area of ${A} ${u}². Work out its circumference, to 1 decimal place.`, C, {suf: ' ' + u, show: [`r = √(${A} ÷ π) = ${crKeep(r)}`, `Circumference: 2 × π × ${crKeep(r)} = ${C.toFixed(1)} ${u}`], ...pmNotes(C, [[pm1(r), 'That is the radius. Now find the circumference.'], [pm1(Math.PI * r), 'That is π × r. The circumference is 2 × π × r.'], [2 * A, 'Take the square root after dividing by π.']])}); }
+  if (t < .75) { let d, m, turn, n; do { d = ri(40, 75); m = ri(2, 16) * 50; turn = Math.PI * d; n = m * 100 / turn; } while (n % 1 < .1 || n % 1 > .9);
+    return q(`A wheel has diameter ${d} cm. How many full turns does it make in ${m} m?`, Math.floor(n), {suf: ' turns', show: [`One turn: π × ${d} = ${crKeep(turn)} cm`, `${m} m is ${pmBig(m * 100)} cm, and ${pmBig(m * 100)} ÷ ${crKeep(turn)} = ${nstr(Math.floor(n * 10) / 10)}…`, `So ${Math.floor(n)} full turns`], ...pmNotes(Math.floor(n), [[Math.floor(n) + 1, 'The last turn isn\'t finished, so round down.'], [Math.floor(n / 2), 'One turn is π × d. With the diameter there is no extra 2.'], [Math.floor(2 * n), 'One turn uses the diameter, not the radius.']])}); }
+  let d, P, n; do { d = Math.random() < .5 ? ri(3, 10) : ri(31, 99) / 10; P = Math.PI * d / 2 + d; n = Math.ceil(P); } while (n - P < .05 || n - P > .95); const c = ri(3, 9), cur = pick(['£', '$']);
+  return q(`A flower bed is a semicircle with diameter ${d} m. Edging goes all the way round it. It costs ${cur}${c} a metre and is sold in whole metres. How much does the edging cost?`, n * c, {pre: cur, show: [`Curve: π × ${d} ÷ 2 = ${crKeep(Math.PI * d / 2)}`, `All the way round: ${crKeep(Math.PI * d / 2)} + ${d} = ${crKeep(P)} m, so buy ${n} m`, `${n} × ${cur}${c} = ${cur}${n * c}`], ...pmNotes(n * c, [[(n - 1) * c, 'That isn\'t quite enough edging. Round up to the next metre.'], [Math.ceil(Math.PI * d / 2) * c, 'Add the straight edge as well.'], [Math.ceil(Math.PI * d + d) * c, 'The curve is only half the circumference.']])});
+}
+// one round table, four jobs
+function crTable(d) {
+  const r = d / 2, C = Math.PI * d, A = Math.PI * r * r, Q = (t, v, show, bad) => q(`${t} Give your answer to 1 decimal place.`, pm1(v), {suf: bad === C || bad === C / 2 ? ' cm²' : ' cm', show: [`${show} = ${pm1(v).toFixed(1)} cm${bad === C || bad === C / 2 ? '²' : ''}`], ...pmNotes(pm1(v), [[pm1(bad), bad === C || bad === C / 2 ? 'That is a distance round. This one covers a space.' : 'That is an area. This is a distance.']])});
+  return [Q(`A round table has diameter ${d} cm. Tape goes all the way round its edge. How much tape is that?`, C, `π × ${d}`, A), Q('The top of the same table is painted. How much is painted?'.replace('the same table', `a round table with diameter ${d} cm`), A, `π × ${r}²`, C),
+    Q(`Only half of the top is painted. The table has diameter ${d} cm. How much is painted?`, A / 2, `π × ${r}² ÷ 2`, C / 2), Q(`Tape goes round the curved edge of that half only. The table has diameter ${d} cm. How much tape is that?`, C / 2, `π × ${d} ÷ 2`, A / 2)];
+}
+// every typed length or area in this level: the student types the units too (Matt, 27 Dec 2026)
+const crU = x => { if (x.kind !== 'choice' && /^ (mm|cm|m)²?$/.test(x.suf || '')) { x.unit = x.suf.trim(); x.suf = ''; for (const k of ['q', 'qw']) if (x[k]) x[k] = x[k].replace(/ to 1 decimal place\.$/, ' to 1 decimal place, with units.'); } return x; };
+const crMixedAll = () => crU(crMixedOne());
+const crMixedOne = () => { const r = Math.random(); return r < .18 ? crFind() : r < .33 ? crSlip() : r < .62 ? crStory() : r < .88 ? crDrawn() : crBackOnly(); };
+sk('CI9', 'GC', 'Which circle formula? (mixed)', 'Round the edge or the space inside? Round: 2 × π × r, or π × d. Inside: π × r². Then ask how much of the circle: all of it, a half, a quarter, or angle/360. A perimeter adds the straight edges too. Check: is the number you were given the radius or the diameter?', crMixedAll,
+  {pl: false, calc: true, stretch: true, egen: () => crU(crStory()), book: () => Math.random() < .6 ? crU(crTwo()) : pmBook(crMixedAll)(), chain: () => crTable(pick([60, 80, 100, 120])).map(crU)});
 
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
@@ -9660,8 +9873,8 @@ const GROUPS = [
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'PY9'], {mixBook: 2}],
-    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
-    ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}],
+    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA14', 'PA12', 'PA13'], {mixBook: 2}],
+    ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI9', 'CI8'], {mixBook: 2}],
     ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}],
     ['GS', 'Shapes and symmetry', ['SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
@@ -10153,16 +10366,53 @@ const whyAsk = W => W.n > 1 ? `Which ${['', '', 'two', 'three'][W.n]} facts did 
 function ask(Q, o) { V.ask = {q: Q, left: o.tries || 1, tries0: o.tries || 1, why: !!o.why && !o.quiet, wsel: [], wtry: false, wlock: false, wres: null, steps: !!o.steps, tick: !!o.tick, unsure: !!o.unsure, label: o.label || '', quiet: !!o.quiet, skip: !!o.skip, hint: o.hint || '', onDone: o.onDone, state: 'open', fb: '', cls: '', first: null, val: '', t0: Date.now(), ms: null, lim: o.timed ? autoLimit(Q) : 0, auto: false};
   const u = (Q.pre || Q.suf || '').trim();      // word problems with units: the student picks the unit separately from the number
   if (o.steps && u && (Q.units || unitOpts(u))) { V.ask.units = Q.units || unitOpts(u); V.ask.cu = u; V.ask.unit = null; }
+  if (Q.unit) V.ask.ub = 0;      // the units are typed in their own box: see uSplit
   if (Q.pick) V.ask.pk = null;      // a choice as well as a number (Yes or No, which shop): both are needed
 }
 function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked && !TEACH, fn, err: ''}; render(); }
 function runQ(items, onEach, onEnd) { let i = 0; const step = () => { if (i >= items.length) { V.ask = null; return onEnd(); } const it = items[i++]; ask(it.q, {...it, onDone: (first, fin, auto) => { onEach(it, first, fin, items, auto); step(); }}); render(); }; step(); }
+/* Typed units (CI9, Matt, 27 Dec 2026). Q.unit is the unit of the answer ('cm²'). The student types the number in one box and the unit in
+   another, with a power key for the small raised 2 or 3. Both sit in the one input as 'number|unit' ('78.5|cm^2'); V.ask.ub is 1 while the
+   unit box is lit. The question must not give the unit away. The right number with the wrong unit is a miss, with a note. */
+const uSplit = v => { const [n, u] = String(v).split('|'); return [n || '', u || '']; };
+const uKey = u => u.replace('²', '^2').replace('³', '^3');
+const uNorm = u => uKey(u.toLowerCase()).replace(/[^a-z0-9^]/g, '').replace(/^[\d^]+/, '').replace(/^([a-z]+)\^?(\d).*$/, '$1^$2').slice(0, 7);
+const uView = (u, on) => { const [a, d] = u.split('^'), caret = on ? '<i class="caret"></i>' : ''; return esc(a) + (d === undefined ? caret : `<sup>${d ? esc(d) : '<span class="box"></span>'}</sup>${caret}`); };
+const uSet = (n, u) => setAns(n + (V.ask.ub || u ? '|' + u : ''));
+function uBox(i) { const A = V.ask; if (!A || A.state !== 'open' || !A.q.unit) return; const [n, u] = uSplit($('#ans')?.value ?? A.val); A.ub = i; A.val = n + (i || u ? '|' + u : ''); if (A.cls === 'warn') { A.fb = ''; A.cls = ''; } render(); }
+// typed on a keyboard: letters always go to the unit box, wherever the cursor is
+function uInput(v) {
+  const A = V.ask, was = A.ub; let [n, u] = uSplit(v); if (was && !v.includes('|')) A.ub = 0;
+  const L = n.match(/[a-z²³^].*$/i); if (L) { n = n.slice(0, L.index); u += L[0]; A.ub = 1; }
+  n = n.replace(/\s+/g, ''); u = uNorm(u); if (A.ub === was) return uSet(n, u);
+  A.val = n + (A.ub || u ? '|' + u : ''); render();
+}
+const UNIT_KEYS = [['k', 'k'], ['c', 'c'], ['m', 'm'], ['⌫', '⌫', 'Delete'], ['pow', '<span class="ic pw"><i class="sq"></i><i class="sq"></i></span>', 'Power: then type the small raised number'], ['2', '2'], ['3', '3'], ['num', '<span style="font-size:14px">Number</span>', 'Back to the number box']];
+const UNUM_KEYS = [['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['4', '4'], ['5', '5'], ['6', '6'], ['.', '.', 'Decimal point'], ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0']];
+function unitKey(c) {
+  const [n, u] = uSplit($('#ans')?.value ?? ''), p = u.includes('^');
+  if (c === 'num') return uBox(0);
+  if (c === '⌫') return u ? uSet(n, u.slice(0, -1)) : uBox(0);
+  if (c === 'pow') return p ? undefined : u ? uSet(n, u + '^') : hintAns('Type the letters first, then tap the power key.');
+  if (/\d/.test(c)) return !p ? hintAns('For a small raised number, tap the power key first.') : /\^$/.test(u) ? uSet(n, u + c) : undefined;
+  if (p) return hintAns('The power goes last. Tap ⌫ to change the letters.');
+  if (u.length < 4) uSet(n, u + c);
+}
 function submitAns(val) {
   const A = V.ask; if (!A || A.state !== 'open') return;
+  const full = val; let uTyped = '';
+  if (A.q.unit) {
+    const [n, u] = uSplit(val), stop = (i, t) => { A.val = n + (i || u ? '|' + u : ''); A.ub = i; A.fb = t; A.cls = 'warn'; render(); };
+    if (!n) return stop(0, 'Type the number in the first box.');
+    if (!u) return stop(1, 'Now type the units in the second box.');
+    if (/\^$/.test(u)) return stop(1, 'Finish the units: type the small raised number.');
+    if (!/^(mm|cm|m|km)(\^\d)?$/.test(u)) return stop(1, 'Those aren\'t units for measuring. Check the letters.');
+    uTyped = u; val = n;
+  }
   if (A.q.ex && /\{\}/.test(val)) { A.val = val; A.fb = 'Finish the fraction: fill in its top and its bottom.'; A.cls = 'warn'; return render(); }
   if (A.q.kind !== 'choice' && !A.q.ex && (/\/\s*$/.test(val) || /^-?\d+ \d*$/.test(val))) { A.val = val; A.fb = 'Finish the fraction: tap the fraction key, then type the bottom number.'; A.cls = 'warn'; return render(); }
   let r = A.q.kind === 'choice' ? {ok: val === A.q.a, note: val === A.q.a ? '' : A.q.cnotes?.[val] || A.q.notes?.[val] || A.q.notes?.[csK(val)]} : check(A.q, val);
-  A.val = val;
+  A.val = full; if (A.q.unit) A.ub = 0;
   if (r.bad && r.pat) { A.fb = 'Draw the pattern on the grid first.'; A.cls = 'warn'; return render(); }
   if (r.bad && r.mline) { A.fb = 'Type an equation, such as x = 2 or y = x.'; A.cls = 'warn'; return render(); }
   if (r.bad && r.pair) { A.fb = A.q.vec ? 'Type the top number, tap the comma key, then type the bottom number.' : 'Type the x number, tap the comma key, then type the y number.'; A.cls = 'warn'; return render(); }
@@ -10180,9 +10430,10 @@ function submitAns(val) {
     if (!A.wtry) { A.wtry = true; A.wlock = true; A.fb = 'Not quite. The angle is right. Check which facts you used.'; A.cls = 'no'; return render(); }
     r = {ok: false}; A.wres = false;
   } else if (W && r.ok) A.wres = true;
-  const unitWrong = r.ok && A.units && A.unit !== A.cu;
+  const unitBad = r.ok && A.q.unit && uTyped !== uKey(A.q.unit), unitSay = !unitBad ? '' : uTyped.split('^')[0] === uKey(A.q.unit).split('^')[0] ? 'The number is right. Check the units: is it a length or an area?' : 'The number is right. Check the units: use the ones in the question.';
+  const unitWrong = unitBad || r.ok && A.units && A.unit !== A.cu;
   const pickWrong = r.ok && A.q.pick && A.pk !== A.q.pick.a, near = unitWrong || pickWrong;
-  if (near) r = {ok: false};
+  if (near) r = {ok: false, note: unitSay}; if (unitBad) A.ub = 1;
   if (A.first === null) { A.first = r.ok; A.ms = Date.now() - A.t0; A.auto = r.ok && A.ms <= A.lim * 1000; if (A.lim) fcNote(A.q, r.ok, A.ms, A.lim); }
   if (r.ok && A.q.then) return stepOn(A);
   if (r.ok) {
@@ -10191,11 +10442,12 @@ function submitAns(val) {
     if (whyOn(A) && A.q.why.mode === 'after') { A.state = 'why'; return render(); }
     if (A.steps || A.snote || (A.q.work && !A.quiet)) return render(); render(); setTimeout(() => { if (V.ask === A) nextAsk(); }, A.q.fig?.far && !A.quiet ? 2600 : A.q.kind === 'plot' ? 1800 : r.est ? 1600 : A.lim && !A.auto ? 1300 : 700);
   }
-  else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = pickWrong ? `The number is right. Check your choice${unitWrong ? ' and the units' : ''}.` : unitWrong ? 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!near && A.q.kind !== 'pat') A.val = ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
+  else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = pickWrong ? `The number is right. Check your choice${unitWrong ? ' and the units' : ''}.` : unitWrong ? unitSay || 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!near && A.q.kind !== 'pat') A.val = A.q.unit ? '|' + uTyped : ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
 }
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
+  if (V.ask?.q.unit) return esc(uSplit(v)[0].replace('-', '−')) + (V.ask.ub ? '' : caret);
   if (V.ask?.q.none && v === 'none') return (V.ask.q.noneLab || 'Not in it') + caret;
   if (V.ask?.q.ex) return exView(v, exCur(v));
   if (V.ask?.q.kind === 'ineq') return iqShow(v) + caret;
@@ -10224,10 +10476,11 @@ function pairKey(c, v) {
   else if (pb === 0) a += c; else b = (b || '') + c;
   setAns(b === undefined ? a : a + ',' + b);
 }
-function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); if (V.ask?.q.ex) { const k = exCur(v); try { i.setSelectionRange(k, k); } catch (e) {} } if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
+function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); const uv = $('#unitview'); if (uv) uv.innerHTML = uView(uSplit(v)[1], V.ask.ub); i.focus(); if (uv) { const at = V.ask.ub ? v.length : uSplit(v)[0].length; try { i.setSelectionRange(at, at); } catch (e) {} } if (V.ask?.q.ex) { const k = exCur(v); try { i.setSelectionRange(k, k); } catch (e) {} } if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
 function padKey(c) {
   let v = $('#ans')?.value ?? '';
   if (V.ask?.q.none) { if (c === 'none') { V.ask.cur = null; return setAns('none'); } if (v === 'none') { if (c === '⌫') return setAns(''); v = ''; $('#ans').value = ''; V.ask.cur = null; } }
+  if (V.ask?.q.unit) { if (V.ask.ub) return unitKey(c); const [n, u] = uSplit(v); return uSet(c === '⌫' ? n.slice(0, -1) : /^[\d.−-]$/.test(c) ? n + c.replace('−', '-') : n, u); }
   if (V.ask && V.ask.q.ex) return algKey(c, v);
   if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
   if (V.ask?.q.form === 'rec') {      // recurring decimals: the key marks the last digit, then one more each press
@@ -10248,7 +10501,7 @@ function padKey(c) {
   setAns(v + c);
 }
 function hintAns(t) { if (!V.ask) return; V.ask.fb = t; V.ask.cls = 'warn'; V.ask.val = $('#ans')?.value ?? V.ask.val; render(); }
-document.addEventListener('input', e => { if (e.target.id !== 'ans') return; const v = e.target.value; if (V.ask?.q.ex) V.ask.cur = e.target.selectionStart; if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','); V.ask.pb = k >= 0 && e.target.selectionStart > k ? 1 : 0; } setAns(v); });
+document.addEventListener('input', e => { if (e.target.id !== 'ans') return; const v = e.target.value; if (V.ask?.q.unit) return uInput(v); if (V.ask?.q.ex) V.ask.cur = e.target.selectionStart; if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','); V.ask.pb = k >= 0 && e.target.selectionStart > k ? 1 : 0; } setAns(v); });
 // Word problems (22 Dec 2026): "I'm not sure how to start this one" shows one way to do it, then carries on.
 function unsureAns() { const A = V.ask; if (!A || A.state !== 'open') return; A.first = false; A.unsureUsed = true; A.state = 'wrong'; render(); window.scrollTo(0, 0); }
 function skipAns() { const A = V.ask; if (!A) return; if (A.lim && A.first === null) fcNote(A.q, false); A.first = false; A.skipped = true; A.state = 'wrong'; nextAsk(); }
@@ -10282,11 +10535,11 @@ function askHTML() {
     else if (Q.kind === 'plot') h += grCtl(A);
     else if (Q.kind === 'pat') h += patPad(A);
     else if (A.wlock) h += `<div class="wlock">${esc(A.val)}${esc(Q.suf || '')} ✓</div><input id="ans" type="hidden" value="${esc(A.val)}">${whyBtns(A)}<div style="max-width:420px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="submit">Check</button></div>`;
-    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')' || /^π/.test(Q.suf || '')) && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
+    else h += `<div style="max-width:420px;margin:0 auto;position:relative">${Q.unit ? `<div class="nubox"><div><p class="lb">Number</p><div class="ansbox ${A.ub ? '' : 'on'}" data-act="ubox" data-b="0" role="button" aria-label="The number box"><span id="ansview">${ansView(A.val)}</span></div></div><div class="ub"><p class="lb">Units</p><div class="ansbox ${A.ub ? 'on' : ''}" data-act="ubox" data-b="1" role="button" aria-label="The units box"><span id="unitview">${uView(uSplit(A.val)[1], A.ub)}</span></div></div></div>` : `<div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')' || /^π/.test(Q.suf || '')) && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div>`}<input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${Q.unit ? 'Your answer: the number, then the units' : 'Your answer'}" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
-      <div class="pad${isAlgPad(Q) ? ' alg' : Q.form === 'keys' ? ' calc' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'keys' ? `<p class="center muted small">Tap the keys in the order you would press them on a calculator, ending with =. ⌫ takes off the last key. On a keyboard: + - * / ( ), r for √, s for x², n for (−).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.vec ? '<p class="center muted small">Type the top number, tap <b>,</b> then type the bottom number.</p>' : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      <div class="pad${isAlgPad(Q) ? ' alg' : Q.form === 'keys' ? ' calc' : ''}">${(Q.unit ? A.ub ? UNIT_KEYS : UNUM_KEYS : padKeys(Q)).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
+      ${Q.unit ? `<p class="center muted small">Two boxes: the number, then the units. Tap a box to type in it. For a small raised number, tap <span class="ic">${POW_IC}</span> first. Use the units in the question.</p>` : Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'keys' ? `<p class="center muted small">Tap the keys in the order you would press them on a calculator, ending with =. ⌫ takes off the last key. On a keyboard: + - * / ( ), r for √, s for x², n for (−).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.vec ? '<p class="center muted small">Type the top number, tap <b>,</b> then type the bottom number.</p>' : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'self') {      // written in the book, marked by the student against a model answer (Matt, 25 Dec 2026): Q.ticks, one a mark
@@ -11234,7 +11487,7 @@ function render() {
   if (!S.name && V.view === 'home') V.view = 'welcome';
   const m = V.modal;
   app.innerHTML = (views[V.view] || homeHTML)() + (m ? `<div class="modal"><div class="card"><p><b>${esc(m.msg)}</b></p>${m.pin ? `<label class="f"><span>Teacher PIN</span><input type="password" id="mpin" inputmode="numeric" autocomplete="off"></label>` : ''}<div class="fb no">${esc(m.err)}</div><div class="row"><button class="btn pri" data-act="myes">${m.pin ? 'Confirm' : 'Yes'}</button><button class="btn" data-act="mno">Cancel</button></div></div></div>` : '');
-  const a = $('#mpin') || $('#ans'); if (a) { a.focus(); try { a.setSelectionRange(a.value.length, a.value.length); } catch (e) {} }
+  const a = $('#mpin') || $('#ans'); if (a) { a.focus(); const at = a.id === 'ans' && V.ask?.q.unit && !V.ask.ub ? uSplit(a.value)[0].length : a.value.length; try { a.setSelectionRange(at, at); } catch (e) {} }
   if (!TEACH) keepHistory();
 }
 const head = (t, back = true) => `<div class="top">${back ? '<button class="btn sm ghost" data-act="up" aria-label="Back">✕</button>' : ''}<h1 style="margin:0">${esc(t)}</h1></div>`;
@@ -11771,6 +12024,7 @@ document.addEventListener('click', e => {
     case 'unit': V.ask.val = $('#ans').value; V.ask.unit = el.dataset.u; render(); break;
     case 'typed': startTyped(); break;
     case 'key': padKey(el.dataset.k); break;
+    case 'ubox': uBox(+el.dataset.b); break;
     case 'pbox': if (V.ask && V.ask.state === 'open') { const v = $('#ans')?.value ?? V.ask.val; V.ask.pb = +el.dataset.b; setAns(V.ask.pb === 1 && !v.includes(',') ? v + ',' : v); } break;
     case 'grtap': grTap(el, e); break;
     case 'patundo': if (V.ask?.hist?.length) { V.ask.val = V.ask.hist.pop(); V.ask.fb = ''; render(); } break;
@@ -11856,6 +12110,7 @@ document.addEventListener('keydown', e => {
   if (V.view === 'fcs' && !V.modal) { if (/^\d$/.test(e.key)) fcKey(e.key); else if (e.key === 'Backspace') fcKey('⌫'); else if (e.key === 'Enter') $('[data-act=fcnext]')?.click(); return; }
   if (V.view === 'speed' && !V.modal) { if (!V.t0) { if (e.key === 'Enter') speedGo(); } else if (/^\d$/.test(e.key)) speedKey(e.key); else if (e.key === 'Backspace') speedKey('⌫'); return; }
   if (V.ask?.state === 'open' && V.ask.q.ex && e.target?.id === 'ans' && ['ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.key)) { e.preventDefault(); return algKey(e.key === 'Backspace' ? '⌫' : e.key === 'ArrowLeft' ? 'left' : 'right', $('#ans').value); }
+  if (e.key === 'Tab' && V.ask?.state === 'open' && V.ask.q.unit && e.target?.id === 'ans' && !V.modal && !!V.ask.ub === e.shiftKey) { e.preventDefault(); return uBox(e.shiftKey ? 0 : 1); }
   if (e.key !== 'Enter') return;
   if (V.modal) { e.preventDefault(); return $('[data-act=myes]')?.click(); }
   if (V.ask?.state === 'open' && $('#ans')) { e.preventDefault(); submitAns($('#ans').value); }
