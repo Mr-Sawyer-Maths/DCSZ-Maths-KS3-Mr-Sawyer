@@ -1478,6 +1478,8 @@ sk('MO6', 'FM', 'Money problems', 'Work in pence, then write the answer in pound
   if (r < .8) { for (;;) { const p = ri(45, 240), B = pick([500, 1000, 2000]), k = Math.floor(B / p); if (B % p === 0 || k > 20 || k < 2) continue; return q(`Drinks cost ${s15M(p)} each. How many can you buy with £${B / 100}?`, k, {show: [`${B}p ÷ ${p}p = ${nstr(Math.round(B / p * 100) / 100)}…`, `Round down: ${k} drinks`], notes: {[String(k + 1)]: `${k + 1} drinks cost ${s15M((k + 1) * p)}: too much. Round down.`}}); } }
   const p = ri(105, 595), n = ri(2, 4), B = Math.ceil(p * n / 500) * 500 + pick([0, 500]); return q(`You buy ${n} items at £${(p / 100).toFixed(2)} each and pay with £${B / 100}. How much change do you get?`, (B - p * n) / 100, {pre: '£', show: [`${p}p × ${n} = ${p * n}p`, `${B}p − ${p * n}p = ${B - p * n}p = ${s15M(B - p * n)}`]});
 }, {chain: () => { const p = ri(2, 6) * 100 + 50; return [q(`2 tickets cost £${(p / 100).toFixed(2)} each. What is the total cost?`, p * 2 / 100, {pre: '£'}), q(`4 tickets cost £${(p / 100).toFixed(2)} each. What is the total cost?`, p * 4 / 100, {pre: '£'}), q(`4 tickets cost £${(p / 100).toFixed(2)} each. You pay with £50. How much change?`, (5000 - p * 4) / 100, {pre: '£'}), q(`How many £${(p / 100).toFixed(2)} tickets can you buy with £20?`, Math.floor(2000 / p))]; }});
+// fkMix(f, {type: share}): a level made from one function, with a share for each type of question (from Fractions, SEC-53)
+const fkMix = (f, w) => { const T = Object.entries(w), tot = T.reduce((a, x) => a + x[1], 0); return () => { let r = Math.random() * tot; for (const [t, v] of T) if ((r -= v) < 0) return f(t); return f(T[0][0]); }; };
 /* ---- SEC-36, Units and measures (24 Dec 2026): UM1–UM6. Outline: um-outline.md in the teaching notes. Atoms N-MU-01 to 08 (N-MU-09,
    nano to giga, is left for standard form). Gates (in the level check): UM2, UM4. Stretch: UM6. No calculator: every change is × or ÷
    by 10, 100 or 1000 (twice in two steps), and UM6 always gives its fact. ---- */
@@ -1633,7 +1635,7 @@ const tfTap = (text, P, I, o) => q(`${text} Tap the corners of its image.`, grSe
 // where does one corner go: typed as a pair; o.wrong = [[the map a slip uses, note]]
 const tfOne = (text, P, I, i, o) => q(`${text} Where does corner ${'ABCD'[i]} go?`, `(${I[i][0]},${I[i][1]})`, {kind: 'pair', xy: false, fig: TF_G({shapes: [tfObj(P)], lines: o.lines || [], pts: o.pts || []}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], lines: o.lines || [], pts: o.pts || []}), show: [o.show[0], tfArrow(P, I, i)], notes: tfNotes(I[i].join(), (o.wrong || []).map(([f, n]) => [f(P[i]).join(), n]))});
 const tfBook = g => () => { const Q = g(), B = tfBookQ(Q); if (B.fig) B.wide = true; return B; };      // wide: the answer goes under the question
-const tfBookQ = Q => { if (Q.kind === 'plot' && Q.on) return q(Q.bq, Q.aTxt, {self: true, fig: Q.fig, afig: {...Q.fig, lines: [Q.on]}, show: Q.show}); if (Q.kind === 'plot') return q(Q.bq, Q.aTxt, {self: true, fig: {...Q.fig, after: undefined}, afig: {...Q.fig, after: undefined, shapes: [...Q.fig.shapes, ...Q.fig.after]}, show: Q.show}); if (Q.then) return q(Q.desc, Q.full, {self: true, fig: Q.fig}); if (Q.kind === 'choice') return q(`${Q.q} (${Q.opts.join(', ')})`, Q.a, {self: true, fig: Q.fig, show: Q.show}); return Q; };
+const tfBookQ = Q => { if (Q.kind === 'plot' && Q.on) return q(Q.bq, Q.aTxt, {self: true, fig: Q.fig, afig: {...Q.fig, lines: [Q.on]}, show: Q.show}); if (Q.kind === 'plot') return q(Q.bq, Q.aTxt, {self: true, fig: {...Q.fig, after: undefined}, afig: {...Q.fig, after: undefined, shapes: [...Q.fig.shapes, ...Q.fig.after]}, show: Q.show}); if (Q.then) return q(Q.desc, Q.full, {self: true, fig: Q.fig}); if (Q.bk) return q(Q.bq, Q.bk, {self: true, wide: true, fig: Q.fig, afig: Q.rfig, show: Q.show}); if (Q.kind === 'choice') return q(`${Q.q} (${Q.opts.join(', ')})`, Q.a, {self: true, fig: Q.fig, show: Q.show}); return Q; };
 const tfPQ = (text, x, y) => q(text, `(${x},${y})`, {kind: 'pair', xy: false});
 
 /* translations */
@@ -1641,8 +1643,8 @@ const tfMove = () => { for (;;) { const dx = ri(-5, 5), dy = ri(-5, 5); if (dx &
 const tfWords = (dx, dy) => [dx && `${Math.abs(dx)} ${dx > 0 ? 'right' : 'left'}`, dy && `${Math.abs(dy)} ${dy > 0 ? 'up' : 'down'}`].filter(Boolean).join(' and ');
 const tfVec = (a, b) => `⟮${gxS(a)}|${gxS(b)}⟯`;
 const tfShift = (dx, dy) => ([x, y]) => [x + dx, y + dy];
-const tf1Gen = () => {
-  const r = Math.random(), [dx, dy] = tfMove(), got = tfPlace(tfShift(dx, dy)); if (!got) return tf1Gen();
+const tf1Core = () => {
+  const r = Math.random(), [dx, dy] = tfMove(), got = tfPlace(tfShift(dx, dy)); if (!got) return tf1Core();
   const [P, I] = got, words = r < .4 || r >= .8 && Math.random() < .5, how = words ? tfWords(dx, dy) : `by the vector ${tfVec(dx, dy)}`;
   const show = [words ? `Every corner moves ${how}.` : `${tfVec(dx, dy)} means ${tfWords(dx, dy)}, for every corner.`, tfArrow(P, I)];
   const wrong = [[tfShift(dy, dx), words ? 'Right and left change x. Up and down change y.' : 'The top number is across. The bottom number is up or down.'], [tfShift(dx, -dy), 'Check up and down: down makes y smaller.'], [tfShift(-dx, dy), 'Check right and left: left makes x smaller.']];
@@ -1650,13 +1652,13 @@ const tf1Gen = () => {
   return tfOne(`The ${tfName(P)} is translated ${how}.`, P, I, ri(0, P.length - 1), {show, wrong});
 };
 const tfOver = (P, I) => [0, 1].every(c => Math.min(...P.map(p => p[c])) < Math.max(...I.map(p => p[c])) && Math.min(...I.map(p => p[c])) < Math.max(...P.map(p => p[c])));
-const tf2Gen = () => {
+const tf2Core = () => {
   const [dx, dy] = tfMove(), back = 'That goes the wrong way. Start on the shape and finish on its image.';
   if (Math.random() < .3) {
-    const x = ri(-9, 9), y = ri(-9, 9), X = x + dx, Y = y + dy; if (Math.abs(X) > 9 || Math.abs(Y) > 9) return tf2Gen();
+    const x = ri(-9, 9), y = ri(-9, 9), X = x + dx, Y = y + dy; if (Math.abs(X) > 9 || Math.abs(Y) > 9) return tf2Core();
     return q(`Which column vector translates the point ${gxPt([x, y])} to ${gxPt([X, Y])}?`, `(${dx},${dy})`, {kind: 'pair', vec: true, xy: false, show: [`Across: from ${gxS(x)} to ${gxS(X)} is ${gxS(dx)}. Up: from ${gxS(y)} to ${gxS(Y)} is ${gxS(dy)}.`], notes: tfNotes(`${dx},${dy}`, [[`${-dx},${-dy}`, 'That goes the wrong way. Start at the first point.'], [`${X + x},${Y + y}`, 'Subtract to find the move: where it ends take away where it starts.']])});
   }
-  const over = Math.random() < 1 / 3, got = tfPlace(tfShift(dx, dy), (P, I) => tfOver(P, I) === over); if (!got) return tf2Gen();
+  const over = Math.random() < 1 / 3, got = tfPlace(tfShift(dx, dy), (P, I) => tfOver(P, I) === over); if (!got) return tf2Core();
   const [P, I] = got, gap = (c, d) => { const w = Math.max(...P.map(p => p[c])) - Math.min(...P.map(p => p[c])); return Math.abs(d) > w ? d - Math.sign(d) * w : d; }, gx = gap(0, dx), gy = gap(1, dy), g = 'That counts the gap between the shapes. Follow one corner: from A to A′.';
   return q(`Which column vector translates ${tfName(P)} ${tfNm(P)} to ${tfNm2(P)}?`, `(${dx},${dy})`, {kind: 'pair', vec: true, xy: false, fig: TF_G({shapes: [tfObj(P), tfImg(I)]}), show: [`${tfArrow(P, I)}: ${tfWords(dx, dy)}.`], notes: tfNotes(`${dx},${dy}`, [[`${gx},${gy}`, g], [`${gx},${dy}`, g], [`${dx},${gy}`, g], [`${-dx},${-dy}`, back]])});
 };
@@ -1676,8 +1678,8 @@ const tfDLine = (s, pts) => [{m: s, c: 0, lab: TF_D[s].eq, at: tfAt([[3.2, 4.5 *
 const tfAcross = 'Each corner goes straight across the line, the same distance out the other side.';
 // a shape for a diagonal mirror: mostly clear of the line, sometimes crossing it
 const tfDPlace = s => { const cross = Math.random() < .3; return tfPlace(TF_D[s].f, P => { const a = P.map(p => p[1] - s * p[0]); return (Math.min(...a) < 0 && Math.max(...a) > 0) === cross; }); };
-const tf3Gen = () => {
-  const r = Math.random(), L = tfLine(), got = tfPlace(tfRef(L), P => tfSide(L)(P)); if (!got) return tf3Gen();
+const tf3Core = () => {
+  const r = Math.random(), L = tfLine(), got = tfPlace(tfRef(L), P => tfSide(L)(P)); if (!got) return tf3Core();
   const [P, I] = got, other = {v: !L.v, k: L.k}, axis = {v: L.v, k: 0};
   const flip = L.k ? `${tfEq(L)} is a ${L.v ? 'vertical' : 'horizontal'} line.` : `The mirror is the ${L.v ? 'y' : 'x'}-axis.`;
   if (r < .6) {
@@ -1689,18 +1691,18 @@ const tf3Gen = () => {
   const opts = shuf([tfEq(L), tfEq(other), tfEq({v: L.v, k: L.k + 1}), tfEq({v: L.v, k: L.k - 1})]);
   return q(`${tfNm(P)} is reflected to ${tfNm2(P)}. Which is the mirror line?`, tfEq(L), {kind: 'choice', opts, fig: TF_G({shapes: [tfObj(P), tfImg(I)]}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], lines: tfMirror(L, [...P, ...I])}), show: ['The mirror line is halfway between each corner and its image.', tfArrow(P, I)], cnotes: {[tfEq(other)]: flip}});
 };
-const tf4Gen = () => {
-  const s = pick([1, -1]), D = TF_D[s], got = tfDPlace(s); if (!got) return tf4Gen();
+const tf4Core = () => {
+  const s = pick([1, -1]), D = TF_D[s], got = tfDPlace(s); if (!got) return tf4Core();
   const [P, I] = got, O = TF_D[-s];
   const wrong = [[([x, y]) => [0 - x, y], 'That reflects in the y-axis. The mirror line is the diagonal.'], [([x, y]) => [x, 0 - y], 'That reflects in the x-axis. The mirror line is the diagonal.'], [O.f, `That is the reflection in the other diagonal. ${D.eq.replace(/_/g, '')} goes ${s > 0 ? 'up' : 'down'} to the right.`]];
   return tfTap(`Reflect the ${tfName(P)} in the line ${D.eq}.`, P, I, {draw: true, lines: tfDLine(s, [...P, ...I]), show: ['From each corner, go diagonally across the squares to the line, then the same number again.', tfArrow(P, I)], wrong: wrong.map(([f, n]) => [P.map(f), n])});
 };
 /* TF5: tap the mirror line, then say what kind of line it is. Equations come later (TF9). */
 const TF5_OPTS = ['the _y_-axis', 'the _x_-axis', 'horizontal', 'vertical', 'diagonal _y_ = _x_', 'diagonal _y_ = −_x_'];
-const tf5Gen = () => {
+const tf5Core = () => {
   const n = ri(0, 5), diag = n > 3, s = n === 4 ? 1 : -1, L = diag ? null : {v: n === 0 || n === 3, k: n < 2 ? 0 : pick([-3, -2, -1, 1, 2, 3])};
   // (the shape stays clear of an across or up-and-down mirror, so the line isn't just a side of it)
-  const got = diag ? tfDPlace(s) : tfPlace(tfRef(L), P => tfSide(L)(P) && P.every(p => p[L.v ? 0 : 1] !== L.k)); if (!got) return tf5Gen();
+  const got = diag ? tfDPlace(s) : tfPlace(tfRef(L), P => tfSide(L)(P) && P.every(p => p[L.v ? 0 : 1] !== L.k)); if (!got) return tf5Core();
   const [P, I] = got, a = TF5_OPTS[n], line = {...(diag ? tfDLine(s, [...P, ...I]) : tfMirror(L, [...P, ...I]))[0]};
   if (!diag) line.lab = 'mirror';
   const two = diag ? [[-2, -2 * s], [2, 2 * s]] : L.v ? [[L.k, -3], [L.k, 3]] : [[-3, L.k], [3, L.k]];
@@ -1717,9 +1719,9 @@ const tf5Gen = () => {
     aTxt: `the mirror line on the grid: ${a}`, bq: `${tfNm(P)} is reflected to ${tfNm2(P)}. Draw the mirror line. Then say what kind of line it is: ${TF5_OPTS.join(', ')}.`,
     then: q('What kind of line is the mirror line?', a, {kind: 'choice', opts: TF5_OPTS.slice(), fig: drawn, show, cnotes: cn, stepAsk: 'say what kind of line it is.'})});
 };
-const tf9Gen = () => {
+const tf9Core = () => {
   const typed = Math.random() < .75, diag = Math.random() < .35, s = pick([1, -1]), L = tfLine();
-  const got = diag ? tfDPlace(s) : tfPlace(tfRef(L), tfSide(L)); if (!got) return tf9Gen();
+  const got = diag ? tfDPlace(s) : tfPlace(tfRef(L), tfSide(L)); if (!got) return tf9Core();
   const [P, I] = got, lines = diag ? tfDLine(s, [...P, ...I]) : tfMirror(L, [...P, ...I]), eq = diag ? TF_D[s].eq : tfEq(L), a = diag ? TF_D[s].a : `${L.v ? 'x' : 'y'}=${L.k}`;
   const show = diag ? [`${tfArrow(P, I)}. ${TF_D[s].show}`, `The mirror line is ${eq}.`] : [`Halfway from ${tfArrow(P, I).replace(' → ', ' to ')} is ${eq}.`];
   const o = {fig: TF_G({shapes: [tfObj(P), tfImg(I)]}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], lines}), show};
@@ -1730,16 +1732,92 @@ const tf9Gen = () => {
       ...[...P, ...I].map(p => [`${c}=${p[L.v ? 0 : 1]}`, 'That line goes through a corner. The mirror line is halfway between a corner and its image.'])];
   return q(text + 'Type the equation of the mirror line.', a, {form: 'mline', notes: tfNotes(a, notes), ...o});
 };
+/* SEC-57 (27 Dec 2026): sense questions and more templates for TF1-TF11. tfNCore is the level as it first went live; fkMix-style shares
+   add the new kinds. Choices stay out of the level check (pgen), and in the book they are asked openly (bq, answered by bk). */
+// someone's image with one known slip in it (always a slip: Matt, 27 Dec 2026): slips = [[points, what went wrong]]. Returns null if the slips can't be told apart here.
+const tfSlip = (task, P, I, slips, o = {}) => {
+  const key = W => W.map(p => p.join()).join(';');
+  if (slips.some(([W], i) => tfSame(W, I) || slips.some(([V], j) => j < i && key(V) === key(W)))) return null;
+  const fits = slips.filter(([W]) => tfIn(W) && W.every(p => Number.isInteger(p[0]) && Number.isInteger(p[1])) && !tfSame(W, P)); if (!fits.length) return null;
+  const [D, a] = pick(fits), who = nm(), at = p => `(${nstr(p[0]).replace('-', '−')}, ${nstr(p[1]).replace('-', '−')})`, cn = {};
+  const diff = (U, V) => { const i = U.findIndex((p, j) => p.join() !== V[j].join()); return [`${'ABCD'[i]}′`, U[i]]; };
+  slips.forEach(([W, l]) => { if (l !== a) { const [L, w] = diff(W, D); cn[l] = `That slip would put ${L} at ${at(w)}.`; } });
+  const figs = {lines: o.lines || [], pts: o.pts || []}, lead = `${task}\n${who}'s image is ${tfNm2(P)}.`;
+  return q(`${lead} What has gone wrong?`, a, {kind: 'choice', opts: slips.map(x => x[1]), fig: TF_G({shapes: [tfObj(P), tfImg(D)], ...figs}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], ...figs}), cnotes: cn,
+    show: [...(o.show || []), `The right image has ${I.map((p, i) => `${'ABCD'[i]}′ ${at(p)}`).join(', ')}.`],
+    bq: `${lead} Say what went wrong and write the coordinates of the right image.`, bk: `${a[0].toUpperCase() + a.slice(1)}. ${I.map((p, i) => `${'ABCD'[i]}′ ${at(p)}`).join(', ')}`});
+};
+const tfTry = f => { for (;;) { const Q = f(); if (Q) return Q; } };
+const tfList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+// how many corners stay where they are: on the mirror line, or at the centre
+const tfStay = (text, P, I, why, o) => { const on = tfLet(P.length).filter((_, i) => P[i].join() === I[i].join()), figs = {lines: o.lines || [], pts: o.pts || []};
+  return q(`${text} How many of its corners stay where they are?`, on.length, {fig: TF_G({shapes: [tfObj(P)], ...figs}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], ...figs}), show: [why, on.length ? `Here that is ${tfList(on)}: ${on.length}.` : 'Here no corner does: 0.'], ...(on.length ? {notes: {0: why}} : {})}); };
+const TF_COULD = ['yes', 'no: it has turned', 'no: it has been flipped over', 'no: it is a different size'];
+const tfCould = () => tfTry(() => {
+  const n = ri(0, 3), c = [ri(-2, 2), ri(-2, 2)], f = n === 0 ? tfShift(...tfMove()) : n === 1 ? tfRot(c, pick([1, 2, 3])) : n === 2 ? tfRef({v: Math.random() < .5, k: ri(-2, 2)}) : null;
+  const got = f ? tfPlace(f) : tfEnl(2); if (!got) return null; const [P, I] = got, mv = P.map(tfShift(I[0][0] - P[0][0], I[0][1] - P[0][1]));
+  if (n && P.some((_, i) => tfSame(P.map(tfShift(I[i][0] - P[0][0], I[i][1] - P[0][1])), I))) return null;
+  const why = ['It is the same size and the same way up, and every corner moves the same way.', 'It is the same size, but it has turned.', 'It is the same size, but it has been flipped over.', 'The image is bigger. A translation never changes the size.'][n];
+  return q(`Could ${tfNm2(P)} be a translation of ${tfNm(P)}?`, TF_COULD[n], {kind: 'choice', opts: TF_COULD.slice(), fig: TF_G({shapes: [tfObj(P), tfImg(I)]}), show: ['A translation only slides: same size, same way up.'], cnotes: Object.fromEntries(TF_COULD.filter((_, i) => i !== n).map(x => [x, why])), bq: `Could ${tfNm2(P)} be a translation of ${tfNm(P)}? Say how you know.`, bk: `${n ? 'No' : 'Yes'}. ${why}`});
+});
+const tf1Slip = () => tfTry(() => { const [dx, dy] = tfMove(), got = tfPlace(tfShift(dx, dy)); if (!got || !dx || !dy) return null; const [P, I] = got, w = Math.random() < .4, how = w ? tfWords(dx, dy) : `by the vector ${tfVec(dx, dy)}`;
+  return tfSlip(`Translate the ${tfName(P)} ${how}.`, P, I, [[P.map(tfShift(dx, -dy)), 'up and down are mixed up'], [P.map(tfShift(-dx, dy)), 'left and right are mixed up'], [P.map(tfShift(dy, dx)), w ? 'the two moves are swapped over' : 'the top and bottom numbers are swapped']], {show: w ? [] : [`${tfVec(dx, dy)} means ${tfWords(dx, dy)}.`]}); });
+const tf1Gen = fkMix(k => k === 'core' ? tf1Core() : k === 'slip' ? tf1Slip() : tfCould(), {core: 78, slip: 12, could: 10});
+const tf2Back = () => { const [dx, dy] = tfMove(), T = Math.random() < .5, a = `${0 - dx},${0 - dy}`;
+  return q(`${tfVec(dx, dy)} translates ${T ? 'triangle ABC to A′B′C′' : 'quadrilateral ABCD to A′B′C′D′'}. Which column vector takes ${T ? 'A′B′C′' : 'A′B′C′D′'} back to ${T ? 'ABC' : 'ABCD'}?`, `(${a})`, {kind: 'pair', vec: true, xy: false, show: [`${tfVec(dx, dy)} is ${tfWords(dx, dy)}. Going back is ${tfWords(0 - dx, 0 - dy)}.`], notes: tfNotes(a, [[`${dx},${dy}`, 'That does the same move again. Going back is the opposite move.'], [`${0 - dx},${dy}`, 'Change both numbers: across and up both go back.'], [`${dx},${0 - dy}`, 'Change both numbers: across and up both go back.']])}); };
+const tf2Slip = () => tfTry(() => {
+  const [dx, dy] = tfMove(), got = tfPlace(tfShift(dx, dy), (P, I) => !tfOver(P, I)); if (!got) return null;
+  const [P, I] = got, gap = (c, d) => { const w = Math.max(...P.map(p => p[c])) - Math.min(...P.map(p => p[c])); return Math.abs(d) > w ? d - Math.sign(d) * w : d; };
+  const L = [[[gap(0, dx), gap(1, dy)], 'counted the gap between the shapes'], [[dy, dx], 'swapped the top and bottom numbers'], [[0 - dx, 0 - dy], 'went from the image back to the shape']]; if (new Set([[dx, dy], ...L.map(x => x[0])].map(String)).size < 4) return null;
+  const [v, a] = pick(L), who = nm(), lead = `${who} says the vector from ${tfNm(P)} to ${tfNm2(P)} is ${tfVec(...v)}.`;
+  return q(`${lead} What has ${who} done wrong?`, a, {kind: 'choice', opts: L.map(x => x[1]), fig: TF_G({shapes: [tfObj(P), tfImg(I)]}), show: [`${tfArrow(P, I)}: ${tfWords(dx, dy)}, so ${tfVec(dx, dy)}.`], cnotes: Object.fromEntries(L.filter(x => x[1] !== a).map(([u, l]) => [l, `That would give ${tfVec(...u)}.`])), bq: `${lead} Say what went wrong and give the right vector.`, bk: `${who} ${a}. The vector is ${tfVec(dx, dy)}.`});
+});
+const tf2G = k => k === 'core' ? tf2Core() : k === 'back' ? tf2Back() : tf2Slip(), tf2Gen = fkMix(tf2G, {core: 74, back: 12, slip: 14});
+const tf3Stay = () => tfTry(() => { const L = tfLine(), want = Math.random() < .7, c = L.v ? 0 : 1, got = tfPlace(tfRef(L), P => tfSide(L)(P) && P.some(p => p[c] === L.k) === want); if (!got) return null; const [P, I] = got;
+  return tfStay(`The ${tfName(P)} is reflected in ${tfLineName(L)}.`, P, I, 'A corner stays where it is only if it is on the mirror line.', {lines: tfMirror(L, [...P, ...I])}); });
+const tf3Slip = () => tfTry(() => { const L = tfLine(), got = tfPlace(tfRef(L), tfSide(L)); if (!got) return null; const [P, I] = got, c = L.v ? 0 : 1, d = Math.min(...I.map(p => p[c])) - Math.min(...P.map(p => p[c])), s = pick([1, -1]);
+  return tfSlip(`Reflect the ${tfName(P)} in ${tfLineName(L)}.`, P, I, [[P.map(tfShift(L.v ? d : 0, L.v ? 0 : d)), 'it has slid across, not flipped'], [P.map(tfRef({v: !L.v, k: L.k})), `it is reflected in a ${L.v ? 'horizontal' : 'vertical'} line`], [I.map(tfShift(L.v ? s : 0, L.v ? 0 : s)), 'it is not the same distance from the line']], {lines: tfMirror(L, [...P, ...I]), show: [tfAcross]}); });
+const tf3Gen = fkMix(k => k === 'core' ? tf3Core() : k === 'stay' ? tf3Stay() : tf3Slip(), {core: 76, stay: 11, slip: 13});
+const tf4Stay = () => tfTry(() => { const s = pick([1, -1]), want = Math.random() < .7, got = tfPlace(TF_D[s].f, P => P.some(p => p[1] === s * p[0]) === want); if (!got) return null; const [P, I] = got;
+  return tfStay(`The ${tfName(P)} is reflected in the line ${TF_D[s].eq}.`, P, I, 'A corner stays where it is only if it is on the mirror line.', {lines: tfDLine(s, [...P, ...I])}); });
+const tf4Slip = () => tfTry(() => { const s = pick([1, -1]), got = tfDPlace(s); if (!got) return null; const [P, I] = got;
+  return tfSlip(`Reflect the ${tfName(P)} in the line ${TF_D[s].eq}.`, P, I, [[P.map(([x, y]) => [0 - x, y]), 'it is reflected in the _y_-axis'], [P.map(([x, y]) => [x, 0 - y]), 'it is reflected in the _x_-axis'], [P.map(TF_D[-s].f), 'it is reflected in the other diagonal']], {lines: tfDLine(s, [...P, ...I]), show: ['Go diagonally across the squares to the line, then the same number again.']}); });
+// three diagonals, named P, Q and R: which one is the mirror?
+const tf4Which = () => tfTry(() => { const s = pick([1, -1]), got = tfDPlace(s); if (!got) return null; const [S, I] = got, o = pick([2, 3, -2, -3]), e = pick([1, -1]), L = shuf([[s, 0], [0 - s, 0], [e, o]]), N = ['line P', 'line Q', 'line R'], i = L.findIndex(([m, c]) => m === s && !c);
+  const ends = (m, c) => [-4.5, -3.8, -3.2, 3.2, 3.8, 4.5].map(x => [x, m * x + c]).filter(p => Math.abs(p[1]) <= 4.6).flatMap(([x, y]) => [[x + .5, y - .5 * m], [x - .5, y + .5 * m]]).filter(p => Math.abs(p[0]) <= 4.8 && Math.abs(p[1]) <= 4.8);
+  const clear = (m, c) => { const away = p => Math.min(...L.filter(x => x[0] !== m || x[1] !== c).map(([M, C]) => Math.abs(M * p[0] - p[1] + C) / Math.SQRT2)); return ends(m, c).sort((a, b) => Math.min(away(b), Math.min(...S.map(p => Math.hypot(p[0] - b[0], p[1] - b[1])))) - Math.min(away(a), Math.min(...S.map(p => Math.hypot(p[0] - a[0], p[1] - a[1])))))[0]; };
+  const lines = L.map(([m, c], j) => ({m, c, lab: 'PQR'[j], at: clear(m, c)})), why = `${TF_D[s].eq} goes through (0, 0) and ${gxPt([2, 2 * s])}, so it goes ${s > 0 ? 'up' : 'down'} to the right.`;
+  return q(`The ${tfName(S)} is reflected in the line ${TF_D[s].eq}. Which line is the mirror?`, N[i], {kind: 'choice', opts: N, fig: TF_G({shapes: [tfObj(S)], lines}), rfig: TF_G({shapes: [tfObj(S), tfImg(I)], lines: tfDLine(s, [...S, ...I])}), show: [why], cnotes: Object.fromEntries(N.map((n, j) => [n, L[j][1] ? 'That line does not go through (0, 0).' : `That is the other diagonal, ${TF_D[-s].eq}.`]).filter(x => x[0] !== N[i])), bq: `The ${tfName(S)} is reflected in the line ${TF_D[s].eq}. Which line is the mirror: P, Q or R? Say how you know.`, bk: `${N[i][0].toUpperCase() + N[i].slice(1)}: ${why}`}); });
+const tf4Gen = fkMix(k => ({core: tf4Core, stay: tf4Stay, slip: tf4Slip, which: tf4Which})[k](), {core: 62, stay: 12, slip: 14, which: 12});
+const tf5Far = () => tfTry(() => { const L = tfLine(), c = L.v ? 0 : 1, got = tfPlace(tfRef(L), P => tfSide(L)(P) && P.every(p => p[c] !== L.k)); if (!got) return null; const [P, I] = got, i = ri(0, P.length - 1), d = Math.abs(P[i][c] - L.k), l = 'ABCD'[i];
+  return q(`${tfNm(P)} is reflected to ${tfNm2(P)}. How many squares is corner ${l} from the mirror line?`, d, {fig: TF_G({shapes: [tfObj(P), tfImg(I)]}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], lines: [{...tfMirror(L, [...P, ...I])[0], lab: 'mirror'}]}), show: [`${l} to ${l}′ is ${2 * d} squares.`, `The mirror line is halfway: ${2 * d} ÷ 2 = ${d}.`], notes: {[2 * d]: `That is all the way from ${l} to ${l}′. The mirror line is halfway.`}}); });
+const TF5_IS = ['yes', 'no: it is not halfway', 'no: it goes in the wrong direction'];
+const tf5Is = () => tfTry(() => {
+  const n = pick([0, 0, 1, 1, 2]), diag = Math.random() < .3, s = pick([1, -1]), L = tfLine(), got = diag ? tfDPlace(s) : tfPlace(tfRef(L), P => tfSide(L)(P) && P.every(p => p[L.v ? 0 : 1] !== L.k)); if (!got) return null;
+  const [P, I] = got, all = [...P, ...I], off = pick([1, -1]), good = diag ? tfDLine(s, all)[0] : tfMirror(L, all)[0], bad = n === 0 ? good : n === 1 ? (diag ? {m: s, c: 2 * off} : {[L.v ? 'x' : 'y']: L.k + off}) : diag ? {m: 0 - s, c: 0} : {[L.v ? 'y' : 'x']: ri(-2, 2)};
+  const {lab, at, ...bare} = bad, why = n === 0 ? 'Every corner and its image are the same distance from the line, straight across it.' : n === 1 ? 'The line in the question is nearer to one shape than the other.' : 'Going from A to A′ should cross the mirror line at right angles. The line in the question does not.';
+  return q(`${tfNm(P)} is reflected to ${tfNm2(P)}. Is the line drawn the mirror line?`, TF5_IS[n], {kind: 'choice', opts: TF5_IS.slice(), fig: TF_G({shapes: [tfObj(P), tfImg(I)], lines: [bare]}), rfig: TF_G({shapes: [tfObj(P), tfImg(I)], lines: [{...good, lab: 'mirror'}]}), show: ['The mirror line is halfway between each corner and its image.'], cnotes: Object.fromEntries(TF5_IS.filter((_, i) => i !== n).map(x => [x, why])), bq: `${tfNm(P)} is reflected to ${tfNm2(P)}. Is the line drawn the mirror line? Say how you know.`, bk: `${n ? 'No' : 'Yes'}. ${why}`});
+});
+const tf5G = k => k === 'core' ? tf5Core() : k === 'far' ? tf5Far() : tf5Is(), tf5Gen = fkMix(tf5G, {core: 68, far: 15, is: 17});
+// TF9: a line from words, and what being on a line means
+const tf9Thru = () => { if (Math.random() < .25) { const s = pick([1, -1]), x = ri(2, 6), a = TF_D[s].a; return q(`A straight line goes through (0, 0) and ${gxPt([x, s * x])}. What is its equation?`, a, {form: 'mline', show: [s > 0 ? 'At both points the two numbers are the same: _y_ = _x_.' : 'At both points the second number is the first with its sign changed: _y_ = −_x_.'], notes: {[TF_D[-s].a]: `Check with ${gxPt([x, s * x])}: does it fit that equation?`}}); }
+  let x, y; do { x = ri(-6, 6); y = ri(-6, 6); } while (!x || !y || x === y); const v = Math.random() < .5, a = v ? `x=${x}` : `y=${y}`;
+  return q(`A ${v ? 'vertical' : 'horizontal'} line goes through ${gxPt([x, y])}. What is its equation?`, a, {form: 'mline', show: [v ? `Every point on a vertical line has the same _x_: here _x_ = ${gxS(x)}.` : `Every point on a horizontal line has the same _y_: here _y_ = ${gxS(y)}.`], notes: tfNotes(a, [[v ? `y=${y}` : `x=${x}`, v ? 'That is the horizontal line through the point.' : 'That is the vertical line through the point.'], [v ? `x=${y}` : `y=${x}`, 'Check which number is _x_ and which is _y_.'.replace(/_/g, '')], [v ? `y=${x}` : `x=${y}`, v ? 'y = … is a horizontal line.' : 'x = … is a vertical line.']])}); };
+const tf9On = () => { const r = Math.random(); let eq, good, bad, why;
+  if (r < .4) { const s = pick([1, -1]), k = ri(1, 6) * pick([1, -1]); eq = TF_D[s].eq; good = [k, s * k]; bad = [[k, -s * k], [k, 0], [0, k]]; why = s > 0 ? 'On _y_ = _x_ the two numbers are the same.' : 'On _y_ = −_x_ the second number is the first with its sign changed.'; }
+  else { let k, m; do { k = ri(-5, 5); m = ri(-5, 5); } while (!k || !m || Math.abs(k) === Math.abs(m)); const v = r < .7; eq = tfEq({v, k}); good = v ? [k, m] : [m, k]; bad = [[good[1], good[0]], v ? [-k, m] : [m, -k], v ? [0, k] : [k, 0]]; why = `On ${eq} the ${v ? '_x_' : '_y_'} number is always ${gxS(k)}.`; }
+  const a = tfPt(good); return q(`Which of these points is on the line ${eq}?`, a, {kind: 'choice', opts: shuf([a, ...bad.map(tfPt)]), show: [why], cnotes: Object.fromEntries(bad.map(b => [tfPt(b), `Here _x_ = ${gxS(b[0])} and _y_ = ${gxS(b[1])}.`])), bq: `Write the coordinates of two points on the line ${eq}.`, bk: `For example ${tfPt(good)} and ${tfPt(eq.startsWith('_y_ = _x_') ? [good[0] + 1, good[1] + 1] : eq.startsWith('_y_ = −_x_') ? [good[0] + 1, good[1] - 1] : eq.startsWith('_x_') ? [good[0], good[1] + 1] : [good[0] + 1, good[1]])}. ${why}`}); };
+const tf9Gen = fkMix(k => k === 'core' ? tf9Core() : k === 'thru' ? tf9Thru() : tf9On(), {core: 72, thru: 14, on: 14});
 sk('TF1', 'GT', 'Translations', 'Every corner moves the same way, say 3 right and 2 down. A column vector says it in two numbers: the top is across (right is +), the bottom is up (down is −).', tf1Gen,
   {pl: false, book: tfBook(tf1Gen), chain: () => { const x = ri(-3, 3), y = ri(-3, 3), a = ri(2, 5), b = ri(2, 5); return [tfPQ(`Translate ${gxPt([x, y])} by ${a} right.`, x + a, y), tfPQ(`Translate ${gxPt([x, y])} by ${a} right and ${b} down.`, x + a, y - b), tfPQ(`Translate ${gxPt([x, y])} by the vector ${tfVec(a, -b)}.`, x + a, y - b), tfPQ(`Translate ${gxPt([x, y])} by the vector ${tfVec(-a, b)}.`, x - a, y + b)]; }});
 sk('TF2', 'GT', 'Describe a translation', 'Follow one corner from the shape to its image and count: across first, then up or down. Don\'t count the gap between the shapes.', tf2Gen,
-  {book: tfBook(tf2Gen)});
+  {pgen: fkMix(tf2G, {core: 85, back: 15}), book: tfBook(tf2Gen)});
 sk('TF3', 'GT', 'Reflections', 'Each corner goes straight across the mirror line, the same distance out the other side. _x_ = 2 is the vertical line through 2 on the _x_-axis.', tf3Gen,
   {pl: false, book: tfBook(tf3Gen), chain: () => { const x = ri(2, 4), y = ri(1, 4); return [tfPQ(`Reflect ${gxPt([x, y])} in the _y_-axis.`, -x, y), tfPQ(`Reflect ${gxPt([x, y])} in the _x_-axis.`, x, -y), tfPQ(`Reflect ${gxPt([x, y])} in the line _x_ = 1.`, 2 - x, y)]; }});
 sk('TF4', 'GT', 'Reflect in y = x and y = −x', '_y_ = _x_ is the diagonal that goes up to the right through (0, 0). _y_ = −_x_ goes down to the right. From each corner, go diagonally across the squares to the line, then the same number again.', tf4Gen,
   {pl: false, book: tfBook(tf4Gen)});
 sk('TF5', 'GT', 'Find the mirror line', 'The mirror line is halfway between each corner and its image. Then name it: an axis, horizontal, vertical, or diagonal (_y_ = _x_ goes up to the right, _y_ = −_x_ goes down to the right).', tf5Gen,
-  {book: tfBook(tf5Gen)});
+  {pgen: fkMix(tf5G, {core: 80, far: 20}), book: tfBook(tf5Gen)});
 
 /* ---- SEC-37 build B (24 Dec 2026): rotations, enlargements, describing any of the four, and the Stretch level. A centre is a
    point with cen: true (grDraw draws a cross). Describing in steps uses Q.then, as Sequences does. ---- */
@@ -2393,7 +2471,6 @@ function fkW(N, D, list) { const o = {}, got = []; for (const [n, d, t] of list)
 const fkC = (text, a, opts, notes, o = {}) => q(text, a, {kind: 'choice', opts, notes: Object.fromEntries(Object.entries(notes).filter(([k]) => k !== a).map(([k, v]) => [csK(k), v])), ...o});
 // The book can't show buttons: the options go in the question (unless its words already give them, inq) and the answer says why (bk).
 const fkBook = g => () => { const Q = g(); return Q.kind === 'choice' ? q(Q.inq ? Q.q : `${Q.q} (${Q.opts.join(', ')})`, Q.bk || Q.a, {self: true, show: Q.show, wide: !!Q.bk, ...(Q.chart ? {chart: Q.chart, qw: Q.qw} : {})}) : Q; };
-const fkMix = (f, w) => { const T = Object.entries(w), tot = T.reduce((a, x) => a + x[1], 0); return () => { let r = Math.random() * tot; for (const [t, v] of T) if ((r -= v) < 0) return f(t); return f(T[0][0]); }; };
 // A fraction worked out as N/D: the lines that finish it (simplest form, then a mixed number).
 const fkEnd = (N, D) => { const g = gcd(N, D), n = N / g, d = D / g; return [...(g > 1 && d > 1 ? [`Divide top and bottom by ${g}: ${F(n, d)}`] : []), ...(d === 1 ? [`${F(N, D)} = ${n}`] : n > d ? [`${F(n, d)} = ${s14MixT(n, d)}`] : [])]; };
 const fkMore = x => [`More than ${x}`, `Less than ${x}`, `Exactly ${x}`];
