@@ -684,7 +684,7 @@ function ansHTML(Q) {
   else if (Q.form === 'keys') s = esc(Q.a);
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
-  else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
+  else s = fmt(Q.a.includes('/') ? Q.a.replace(/^(-?)(.+)$/, (m, g, x) => `${g ? '−' : ''}{${x}}`) : Q.a);
   return (Q.pick ? fmt(String(Q.pick.a)) + ', ' : '') + preHTML(Q.pre) + s + esc(Q.suf || '') + (Q.unit ? ' ' + esc(Q.unit) : '');
 }
 const preHTML = p => esc(p || '').replace(/^([A-Za-z]) = $/, '<i>$1</i> = ');      // 'x = ' before an equation's answer (or 'C = ' before a formula), with the letter in italics
