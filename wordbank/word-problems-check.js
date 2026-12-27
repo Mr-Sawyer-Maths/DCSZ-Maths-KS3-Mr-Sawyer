@@ -125,7 +125,7 @@ function checkAnswer(e, x, where) {
 function checkKind(e, x) {
   const f = [], has = Array.isArray(x.steps) && x.steps.length && x.steps.every(s => typeof s === 'string' && s.trim());
   if (typeof x.a !== 'string' || !x.a.trim()) return ['an answer of this kind must be text'];
-  if (x.kind === 'pair') { if (!/^\(-?\d+(\.\d+)?,-?\d+(\.\d+)?\)$/.test(x.a)) f.push("a pair is written '(3,-2)'"); if (!has) f.push('steps missing'); else if (!x.steps.join(' ').replace(/−/g, '-').replace(/\s/g, '').includes(x.a)) f.push('the answer does not appear anywhere in the steps'); }
+  if (x.kind === 'pair') { if (!/^\(-?\d+(\.\d+)?,-?\d+(\.\d+)?\)$/.test(x.a)) f.push("a pair is written '(3,-2)'"); if (!has) f.push('steps missing'); else if (!x.steps.join(' ').replace(/⟮([^|⟯]*)\|([^⟯]*)⟯/g, '($1,$2)').replace(/−/g, '-').replace(/\s/g, '').includes(x.a)) f.push('the answer does not appear anywhere in the steps'); }
   else if (x.kind === 'choice') {
     if (!Array.isArray(x.opts) || x.opts.length < 2 || x.opts.length > 5 || new Set(x.opts).size !== x.opts.length || !x.opts.includes(x.a)) f.push('opts must be 2 to 5 different options with the answer among them');
     else x.opts.forEach(o => { if (o !== x.a && !x.notes?.[o]) f.push(`the wrong option "${o}" needs a note saying the mistake behind it`); });
@@ -134,6 +134,15 @@ function checkKind(e, x) {
     if (e.type < 4) f.push('an answer in words is for levels 4 and 5: use a choice at levels 1 to 3');
     if (!Array.isArray(x.ticks) || !x.ticks.length || x.ticks.some(t => typeof t !== 'string' || !t.trim()) || x.ticks.length !== (x.marks || e.marks)) f.push('ticks needs one line for each mark');
     if (words(x.a) > 45) f.push('the full answer is over 45 words');
+  } else if (x.kind === 'plot') {
+    const pts = s => String(s).split(';').map(p => p.split(',').map(Number)), g = x.fig && x.fig.grid, gx = g?.x || [-5, 5], gy = g?.y || [-5, 5], on = ([a, b]) => a >= gx[0] && a <= gx[1] && b >= gy[0] && b <= gy[1];
+    if (!/^-?\d+,-?\d+(;-?\d+,-?\d+)*$/.test(x.a)) f.push("points to plot are written '3,-2;1,4'");
+    else if (!g) f.push('an answer drawn on the grid needs fig: {grid: …}');
+    else { const want = pts(x.a); if (!want.every(on)) f.push('a point to plot is off the grid'); if (new Set(want.map(String)).size !== want.length) f.push('the same point twice');
+      if ((g.after || []).some(s => !s.p.every(on))) f.push('the shape shown after the answer is off the grid');
+      for (const [w, note] of x.pnotes || []) if (pts(w).length !== want.length || pts(w).every(p => want.some(q => String(p) === String(q))) || !String(note).trim()) f.push('pnotes: [wrong points, the mistake], the same number of points and not the answer'); }
+    if (!x.aTxt) f.push('aTxt says the answer in words');
+    if (!has) f.push('steps missing');
   } else f.push('unknown kind: ' + x.kind);
   if (x.suf || x.pre || x.pick) f.push('no units or pick with this kind of answer');
   return f;
@@ -434,7 +443,7 @@ const figTxt = (g, w = 'diagram') => !g ? '' : ` [${w}: ` + (['shape', 'solid', 
 const optTxt = x => x.opts ? ` (${x.opts.join(' / ')})` : '', stepTxt = x => x.kind === 'self' ? 'Marks: ' + x.ticks.join(' · ') : x.steps.join(' → ');
 const sampleTxt = x => x.parts ? `- ${x.stem}${figTxt(x.fig)}${x.table ? tableTxt(x.table) : ''}\n` + x.parts.map((p, j) => `  - (${'abcd'[j]}) ${p.q}${optTxt(p)}${figTxt(p.fig)} [${p.marks}]  \n    *${stepTxt(p)}*${figTxt(p.sol, 'diagram in the solution')} · **${ansTxt(p)}**`).join('\n')
   : `- ${x.q}${optTxt(x)}${figTxt(x.fig)}${x.table ? tableTxt(x.table) : ''}  \n  *${stepTxt(x)}*${figTxt(x.sol, 'diagram in the solution')} · **Answer: ${ansTxt(x)}**`;
-const ansTxt = x => (x.pick ? x.pick.a + ', ' : '') + (x.pre || '') + (typeof x.a === 'string' ? (x.kind === 'pair' ? x.a.replace(',', ', ').replace(/-/g, '−') : x.a) : (x.pre === '£' || x.pre === '$') && !Number.isInteger(x.a) ? x.a.toFixed(2) : nstr(x.a)) + (x.suf || '');
+const ansTxt = x => x.kind === 'plot' ? 'draws ' + x.aTxt : (x.pick ? x.pick.a + ', ' : '') + (x.pre || '') + (typeof x.a === 'string' ? (x.kind === 'pair' ? x.a.replace(',', ', ').replace(/-/g, '−') : x.a) : (x.pre === '£' || x.pre === '$') && !Number.isInteger(x.a) ? x.a.toFixed(2) : nstr(x.a)) + (x.suf || '');
 if (require.main === module) {
   const todo = BANK.filter(e => st(e) === 'todo'), written = BANK.filter(e => typeof e.gen === 'function');
   if (args.length) {
