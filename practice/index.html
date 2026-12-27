@@ -3993,7 +3993,8 @@ sk('NX15', 'N', 'Standard form: small numbers', 'Keep dividing by 10: 10¹ = 10,
   const fx15 = t => {
     for (;;) {
       const m = Math.random() < .2 ? ri(1, 9) : ri(11, 99) / 10, e = ri(1, 5), v = +pwSmall(m, e), S = pwSmall(m, e), T = pwS(10 ** e); if (Math.random() > .2 && Number.isInteger(m) && m > 9 || nstr(v) !== S) continue;
-      if (t === 'pow') { const k = ri(1, 5), d = +pwSmall(1, k); return q(`Write 10${sup(-k)} as a decimal`, d, {show: [`1 ÷ ${pwS(10 ** k)} = ${pwSmall(1, k)}`], ...ngW(d, [[-(10 ** k), 'A negative power makes a small number, not a negative one.'], [+pwSmall(1, k + 1), `That is 10${sup(-k - 1)}: the 1 is in place ${k + 1} after the point.`], [k > 1 ? +pwSmall(1, k - 1) : d, `That is 10${sup(-k + 1)}.`]])}); }
+      if (t === 'ord' && S.length > 6) continue;                             // at most 4 decimal places to type
+      if (t === 'pow') { const k = ri(1, 4), d = +pwSmall(1, k); return q(`Write 10${sup(-k)} as a decimal`, d, {show: [`1 ÷ ${pwS(10 ** k)} = ${pwSmall(1, k)}`], ...ngW(d, [[-(10 ** k), 'A negative power makes a small number, not a negative one.'], [+pwSmall(1, k + 1), `That is 10${sup(-k - 1)}: the 1 is in place ${k + 1} after the point.`], [k > 1 ? +pwSmall(1, k - 1) : d, `That is 10${sup(-k + 1)}.`]])}); }
       if (t === 'frac') { const k = ri(1, 6); return Math.random() < .5 ? q(`10${sup(-k)} = {1/□}`, 10 ** k, {show: [`1 over 10${sup(k)}: ${pwS(10 ** k)}`], ...ngW(10 ** k, [[10 * k, `10${sup(k)} is ${pwS(10 ** k)}, not 10 × ${k}.`]])}) : q(`{1/${pwS(10 ** k)}} = 10^□`, -k, {show: [`${pwS(10 ** k)} = 10${sup(k)}, and 1 over it is 10${sup(-k)}`], ...ngW(-k, [[k, `10${sup(k)} is ${pwS(10 ** k)}. For 1 over it, the power is negative.`]])}); }
       if (t === 'ord') return q(`Write ${nstr(m)} × 10${sup(-e)} as an ordinary number`, v, {show: [`${nstr(m)} ÷ ${T} = ${S}`], ...ngW(v, [[pwBig(m, e), `That is × 10${sup(e)}. The power is negative, so divide.`], [+pwSmall(m, e - 1), `That is × 10${e > 1 ? sup(-e + 1) : '⁰'}. Divide by ${T}.`], [e < 5 ? +pwSmall(m, e + 1) : v, `That is × 10${sup(-e - 1)}. Divide by ${T}.`]])});
       if (t === 'sf1') return q(`${S} = ${nstr(m)} × 10^□`, -e, {show: [`${S} = ${nstr(m)} ÷ ${T}`, `÷ ${T} is × 10${sup(-e)}`], ...ngW(-e, [[e, `${S} is less than 1, so the power is negative.`], [-(e - 1), `That counts the zeros after the point. What do you divide ${nstr(m)} by?`]])});
@@ -10752,7 +10753,7 @@ const showClock = (k, Q) => isFacts(k) && isWholeQ(Q);
 const OLD_LISTS = {A: 'A1 A2 A3 A4 A5 A6 A7', S: 'S1 S2 S3 S4 S5 S6 S7 S8', M: 'M2 M10 M5 M01 M4 M3 M11 M9 M6 M8 M7 M12', D: 'D2 D10 D5 D01 D4 D3 D11 D9 D6 D8 D7 D12 KX', NM: 'N3 N4 N5 N12', NP: 'N11 N16 N17 NE', NW: 'WA WS WM1 WM2 WD1 WM3 WM4 WD2 WD3', NN: 'N13 N14 N15', NX: 'N18 N19 NX5 NX1 NX2 NX3 NX4', FF: 'F1 F2 F3 F4 F10 F11 F12 F13 F14', FD: 'F5 F15 F16', FE: 'F6 F9', FP: 'F7 F8 F17 F18 F19 F20', W: 'W1 W2 W3 W4 W5 W6'};
 for (const t in OLD_LISTS) OLD_LISTS[t] = OLD_LISTS[t].split(' ');
 // Levels moved to an earlier place, listed under a new level that arrived in the same build (SEC-53, 25 Dec 2026): see migrate().
-const MOVED = {F33: ['F26', 'F12']};
+const MOVED = {F33: ['F26', 'F12'], N51: ['NX1']};
 /* Word problems went from W1-W6 to WT1-WT5 on 22 Dec 2026 (WP-8). W1-W6 are never used again; old records keep their names.
    What a student had done carries over from the highest old level done: W1 or W2 = the first new level, W3 or W4 = three, W5 = four,
    W6 = all five. W_NEXT turns an old "next up" into a new one, W_EXP an old expected level. */
