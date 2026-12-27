@@ -8831,6 +8831,149 @@ function crRingWhich() {
 }
 const crMixed = () => { const r = Math.random(); return r < .28 ? crRectSemi() : r < .56 ? crCut() : r < .82 ? crRing() : crRingWhich(); };
 sk('CI8', 'GC', 'Compound shapes with circles', 'Split the shape into pieces you know, then add them or take one away. A square of side 10 cm with a circle of radius 5 cm cut out: 100 − 78.5 = 21.5 cm². Keep the calculator value until the end.', crMixed, {pl: false, calc: true, stretch: true, book: pmBook(crMixed)});
+/* ----- the two mixed levels (27 Dec 2026): PA14 after PA11, CI9 after CI7. About a third only choose the method; the rest choose, then work it out ----- */
+// heights with whole sloping sides: height, then [across, sloping side] for each side that fits it
+const PM_LEAN = [[3, [[4, 5]]], [4, [[3, 5]]], [5, [[12, 13]]], [6, [[8, 10]]], [8, [[6, 10], [15, 17]]], [9, [[12, 15]]], [12, [[5, 13], [9, 15]]]];
+// a triangle, parallelogram or trapezium with every length you need for the area and the perimeter, and one you don't
+// never one whose area and perimeter are the same number (a 6, 8, 10 triangle), or both answers would be right
+function pmScene(kind = pick(['tri', 'rtri', 'para', 'trap'])) { let S; do S = pmSceneAny(kind); while (S.A === S.P); return S; }
+function pmSceneAny(kind) {
+  const u = pmU(), [h, sides] = pick(PM_LEAN), [x1, s1] = pick(sides), [x2, s2] = pick(sides), L = v => `${v} ${u}`;
+  if (kind === 'rtri') { const flip = Math.random() < .5, lab = flip ? {s0: L(x1), s1: L(h), s2: L(s1)} : {s0: L(x1), s2: L(h), s1: L(s1)};
+    return {kind: 'tri', right: true, u, b: x1, h, sl: s1, edges: [x1, h, s1], A: x1 * h / 2, P: x1 + h + s1, shape: pmTri(x1, h, flip ? x1 : 0, lab), words: `A right-angled triangle with sides ${L(x1)}, ${L(h)} and ${L(s1)}; the right angle is between the first two.`}; }
+  if (kind === 'tri') { const b = x1 + x2; if (b > 24) return pmSceneAny(kind);
+    return {kind, u, b, h, sl: s1, edges: [b, s2, s1], A: b * h / 2, P: b + s1 + s2, shape: pmTri(b, h, x1, {s0: L(b), s1: L(s2), s2: L(s1), h: L(h)}), words: `A triangle with base ${L(b)}, sloping sides ${L(s1)} and ${L(s2)}, and height ${L(h)}.`}; }
+  if (kind === 'para') { if (x1 > 12) return pmSceneAny(kind); let b; do b = ri(Math.max(3, x1 + 1), x1 + 8); while (b === h || b === s1);
+    return {kind, u, b, h, sl: s1, edges: [b, s1, b, s1], A: b * h, P: 2 * (b + s1), shape: {k: 'para', b, h, s: (Math.random() < .5 ? 1 : -1) * x1, lab: {s0: L(b), s1: L(s1), h: L(h)}, aria: 'A parallelogram'}, words: `A parallelogram with sides ${L(b)} and ${L(s1)}; its height, square to the ${L(b)} side, is ${L(h)}.`}; }
+  const a = ri(2, 9), b = a + x1 + x2; if (b > 26 || a === h || b === h || (a + b) * h % 2) return pmSceneAny(kind);
+  return {kind: 'trap', u, a, b, h, sl: s1, edges: [b, s2, a, s1], A: (a + b) * h / 2, P: a + b + s1 + s2, shape: {k: 'trap', a, b, h, s: x1, lab: {s0: L(b), s1: L(s2), s2: L(a), s3: L(s1), h: L(h)}, aria: 'A trapezium'}, words: `A trapezium with parallel sides ${L(a)} and ${L(b)}, sloping sides ${L(s1)} and ${L(s2)}, and height ${L(h)}.`};
+}
+const PM_SAY = {tri: 'Triangle: ½ × base × height', para: 'Parallelogram: base × height', trap: 'Trapezium: ½ × (a + b) × height'};
+const pmAreaW = (S, h = S.h) => S.kind === 'tri' ? `½ × ${S.b} × ${h}` : S.kind === 'para' ? `${S.b} × ${h}` : `½ × (${S.a} + ${S.b}) × ${h}`;
+const pmPerW = S => S.kind === 'para' ? `2 × (${S.b} + ${S.sl})` : S.edges.join(' + ');
+// choose the working only
+function pmMWhich(per = Math.random() < .4, S = pmScene()) {
+  const full = S.kind === 'para' ? `½ × ${S.b} × ${S.h}` : S.kind === 'tri' ? `${S.b} × ${S.h}` : `(${S.a} + ${S.b}) × ${S.h}`, right = per ? pmPerW(S) : pmAreaW(S);
+  const wrong = per ? [S.right ? [`${S.b} + ${S.h}`, 'That is only two of the sides. Go all the way round.'] : [S.kind === 'para' ? `2 × (${S.b} + ${S.h})` : `${right} + ${S.h}`, 'The dashed height is inside the shape, not part of the edge.'], [pmAreaW(S), 'That gives the area. The perimeter adds the edges.']]
+    : [[full, S.kind === 'para' ? 'No halving: a parallelogram is a whole base × height.' : S.kind === 'tri' ? 'A triangle is half of base × height.' : 'Halve it: two trapezia make a parallelogram.'], [pmAreaW(S, S.sl), 'That uses a sloping side. The height is at right angles to the base.']];
+  return q(`Which working gives the ${per ? 'perimeter' : 'area'}?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf([right, ...wrong.map(w => w[0])]), cnotes: Object.fromEntries(wrong), shape: S.shape, qw: `${S.words} Which working gives the ${per ? 'perimeter' : 'area'}?`, show: [per ? 'Perimeter: add every edge, all the way round' : PM_SAY[S.kind]]});
+}
+// choose, then work it out
+function pmMDo(per = Math.random() < .4, S = pmScene()) {
+  const u = S.u, what = per ? 'perimeter' : 'area', v = per ? S.P : S.A;
+  return q(`Work out the ${what} of the shape.`, v, {suf: per ? ' ' + u : ` ${u}²`, shape: S.shape, qw: `${S.words} Work out the ${what}.`, show: per ? [`Add the edges: ${pmPerW(S)} = ${v} ${u}`] : [PM_SAY[S.kind], `${pmAreaW(S)} = ${v} ${u}²`],
+    ...pmNotes(v, per ? [[S.A, 'That is the area. The perimeter goes round the edge.'], ...(S.right ? [] : [[S.P + S.h, 'The dashed height is inside the shape. Add only the edges.']]), ...(S.kind === 'para' ? [[S.b + S.sl, 'Opposite sides are equal, so there are four sides to add.'], [2 * (S.b + S.h), 'Use the sloping side, not the height, for the perimeter.']] : [])]
+      : [[S.P, 'That is the perimeter. The area is the space inside.'], S.kind === 'para' ? [S.A / 2, 'No halving: a parallelogram is a whole base × height.'] : [2 * S.A, S.kind === 'tri' ? 'A triangle is half of base × height.' : 'Halve it: two trapezia make a parallelogram.'], [S.kind === 'tri' ? S.b * S.sl / 2 : S.kind === 'para' ? S.b * S.sl : (S.a + S.b) * S.sl / 2, 'That uses a sloping side. The height is at right angles to the base.']])});
+}
+// the same base and height: how do the areas compare?
+function pmMSame() {
+  const u = pmU(), t = Math.random(), n = ri(4, 60), box = pick(['rectangle', 'parallelogram']), A = t < .4 ? n : t < .8 ? 2 * n : 2 * n;
+  const [from, to, had] = t < .4 ? [box, 'triangle', 2 * n] : t < .8 ? ['triangle', box, n] : box === 'rectangle' ? ['rectangle', 'parallelogram', 2 * n] : ['parallelogram', 'rectangle', 2 * n];
+  return q(`A ${from} has an area of ${had} ${u}². What is the area of a ${to} with the same base and the same height?`, A, {suf: ` ${u}²`, show: [t < .4 ? `The triangle is half of it: ${had} ÷ 2 = ${A} ${u}²` : t < .8 ? `Two of the triangles make it: 2 × ${had} = ${A} ${u}²` : `Both are base × height, so the areas are equal: ${A} ${u}²`],
+    ...pmNotes(A, t < .4 ? [[had, 'A triangle is only half of base × height.'], [2 * had, 'The triangle is the smaller one: half, not double.']] : t < .8 ? [[had, 'The triangle is only half of base × height, so this shape is bigger.'], [had / 2, 'The triangle is the smaller one, so double it.']] : [[n, 'Neither shape is halved: both are base × height.'], [4 * n, 'Both are base × height, so nothing is doubled.']])});
+}
+// back to a side: from an area or a perimeter?
+function pmMSide() {
+  const u = pmU();
+  if (Math.random() < .35) { const per = Math.random() < .5, n = per ? pick([16, 20, 24, 36, 40, 44, 64, 100, 12, 28, 32, 48]) : pick([9, 16, 25, 36, 49, 64, 81, 100, 121, 144]), v = per ? n / 4 : Math.sqrt(n);
+    return q(`A square has ${per ? 'a perimeter' : 'an area'} of ${n} ${u}${per ? '' : '²'}. How long is each side?`, v, {suf: ' ' + u, show: [per ? `Four equal sides: ${n} ÷ 4 = ${v} ${u}` : `Side × side = ${n}, so the side is √${n} = ${v} ${u}`], ...pmNotes(v, [per ? [Math.sqrt(n), 'The square root undoes an area. This is a perimeter: four equal sides.'] : [n / 4, 'Dividing by 4 undoes a perimeter. This is an area: take the square root.'], [n / 2, per ? 'A square has four sides, not two.' : 'Halving isn\'t the square root.']].filter(x => Number.isInteger(x[0] * 100)))}); }
+  let w, h; do { w = ri(3, 12); h = ri(3, 12); } while (w === h); const per = Math.random() < .5, n = per ? 2 * (w + h) : w * h;
+  return q(`A rectangle has ${per ? 'a perimeter' : 'an area'} of ${n} ${u}${per ? '' : '²'}. One side is ${w} ${u}. How long is the other side?`, h, {suf: ' ' + u, show: per ? [`Half way round: ${n} ÷ 2 = ${n / 2}`, `${n / 2} − ${w} = ${h} ${u}`] : [`${n} ÷ ${w} = ${h} ${u}`],
+    ...pmNotes(h, per ? [[n - w, 'Take off both of the known sides, then halve what is left.'], [n - 2 * w, 'That is the other two sides together. Halve it.'], ...(n % w ? [] : [[n / w, 'Dividing undoes an area. This is a perimeter.']])] : [[n - w, 'Taking away undoes a perimeter. This is an area: divide.'], ...(n % 2 ? [] : [[n / 2 - w, 'That undoes a perimeter. This is an area: divide by the side.']])])});
+}
+// for the book: two steps
+function pmMTwo() {
+  const u = pick(['cm', 'm']), t = Math.random();
+  if (t < .3) { const [w, h] = pick([[9, 4], [16, 4], [12, 3], [18, 2], [8, 2], [25, 4], [20, 5], [18, 8], [16, 9], [27, 3], [32, 2], [24, 6], [36, 4], [48, 3]]), n = Math.sqrt(w * h), P = 4 * n;
+    return q(`A square has the same area as a rectangle ${w} ${u} by ${h} ${u}. Work out the perimeter of the square.`, P, {suf: ' ' + u, show: [`Area: ${w} × ${h} = ${w * h}, so each side is √${w * h} = ${n}`, `Perimeter: 4 × ${n} = ${P} ${u}`], ...pmNotes(P, [[2 * (w + h), 'That is the perimeter of the rectangle. Equal areas don\'t mean equal perimeters.'], [n, 'That is one side of the square. Now go all the way round.']])}); }
+  if (t < .55) { let w, h; do { w = ri(5, 20); h = ri(2, 12); } while (w <= h || (w + h) % 2); const n = (w + h) / 2, A = n * n;
+    return q(`A square has the same perimeter as a rectangle ${w} ${u} by ${h} ${u}. Work out the area of the square.`, A, {suf: ` ${u}²`, show: [`Perimeter: 2 × (${w} + ${h}) = ${4 * n}, so each side is ${4 * n} ÷ 4 = ${n}`, `Area: ${n} × ${n} = ${A} ${u}²`], ...pmNotes(A, [[w * h, 'That is the area of the rectangle. Equal perimeters don\'t mean equal areas.'], [n, 'That is one side of the square. Now find its area.']])}); }
+  let S; do S = pmScene(); while (S.u !== 'm' || S.A > 120); const cur = pick(['£', '$']), a = ri(2, 6), e = ri(2, 6), v = a * S.A + e * S.P;
+  return q(`This is a plan of a garden. Turf to cover it costs ${cur}${a} for each m². Edging to go all the way round costs ${cur}${e} for each metre. Work out the total cost.`, v, {pre: cur, shape: S.shape, qw: `A plan of a garden. ${S.words} Turf to cover it costs ${cur}${a} for each m². Edging to go all the way round costs ${cur}${e} for each metre. Work out the total cost.`,
+    show: [`Turf: ${pmAreaW(S)} = ${S.A} m², and ${S.A} × ${a} = ${cur}${S.A * a}`, `Edging: ${pmPerW(S)} = ${S.P} m, and ${S.P} × ${e} = ${cur}${S.P * e}`, `${cur}${S.A * a} + ${cur}${S.P * e} = ${cur}${v}`], ...pmNotes(v, [[a * S.P + e * S.A, 'Turf covers the inside (area). Edging goes round (perimeter).'], [a * S.A, 'That is the turf. Add the edging.'], [e * S.P, 'That is the edging. Add the turf.']])});
+}
+const pmMixed = () => { const r = Math.random(); return r < .23 ? pmMWhich() : r < .35 ? pmMSame() : r < .8 ? pmMDo() : pmMSide(); };
+sk('PA14', 'GP', 'Which method? (mixed)', 'All the way round, or the space inside? Perimeter: add every edge, never the dashed height. Area: name the shape first. Triangle ½ × base × height, parallelogram base × height, trapezium ½ × (a + b) × height. Some lengths aren\'t needed.', pmMixed,
+  {pl: false, egen: () => pmMWhich(), book: () => Math.random() < .6 ? pmMTwo() : pmBook(pmMixed)(), chain: () => { const S = pmScene(pick(['tri', 'para', 'trap'])); return [pmMWhich(false, S), pmMDo(false, S), pmMWhich(true, S), pmMDo(true, S)]; }});
+
+// what does this working find?
+function crFind() {
+  const u = pick(['cm', 'm']), r = ri(3, 12), ang = pick([40, 50, 60, 72, 80, 100, 120, 150, 200, 240]), part = pick(['whole', 'half', 'quarter', 'sector', 'sector']), whole = part === 'whole';
+  const f = {whole: '', half: ' ÷ 2', quarter: ' ÷ 4', sector: ''}[part], g = part === 'sector' ? `${ang}/360 × ` : '', ar = `${g}π × ${r}²${f}`, cu = `${g}2 × π × ${r}${f}`, ask = whole ? pick(['a', 'c']) : pick(['a', 'c', 'p']);
+  const o = whole ? {a: 'Its area', c: 'Its circumference', p: 'Its diameter'} : {a: 'Its area', c: part === 'sector' ? 'Its arc length' : 'The length of its curved edge', p: 'Its perimeter'};
+  const no = {a: {c: 'r² gives an area, not a length.', p: 'r² gives an area, not a length.'}, c: {a: 'An area has r² in it. This only has r.', p: whole ? 'The diameter is just 2 × r. This has π as well, so it goes round.' : 'This is only the curve. The perimeter adds the straight edges too.'}, p: {a: 'An area has r² in it. This only has r.', c: `The + ${2 * r} adds the two radii as well.`}}[ask];
+  if (ask === 'p' && part === 'half') no.c = `The + ${2 * r} adds the straight edge as well.`;
+  return q(`${{whole: 'A circle', half: 'A semicircle', quarter: 'A quarter circle', sector: 'A sector'}[part]} has radius ${r} ${u}${part === 'sector' ? ` and angle ${ang}°` : ''}. What does ${ask === 'a' ? ar : ask === 'c' ? cu : `${cu} + ${2 * r}`} find?`, o[ask], {kind: 'choice', alone: false, nb: true, opts: [o.a, o.c, o.p],
+    show: [ask === 'a' ? 'r is squared, so it is an area' : ask === 'c' ? '2 × π × r is the distance round' : `The curve, then ${2 * r} for the straight ${part === 'half' ? 'edge' : 'edges'}`], cnotes: Object.fromEntries(Object.entries(no).map(([k, t]) => [o[k], t]))});
+}
+// what is wrong with this working?
+function crSlip() {
+  const u = pick(['cm', 'm']), r = ri(3, 15), d = 2 * r, who = pick(['Sam', 'Mia', 'Leo', 'Ava', 'Noor', 'Ben', 'Zoe', 'Kai', 'Tia', 'Omar']);
+  const D = 'It uses the diameter, not the radius', C = 'It finds the circumference, not the area', AR = 'It finds an area, not a length', H = 'It forgets to halve', E = 'It leaves out the straight edge', R = 'It uses the radius, not the diameter';
+  const noD = `${d} is the diameter, and it has been squared.`, [want, given, w, right, fix, wrong] = pick([
+    ['area of a circle', `diameter ${d}`, `π × ${d}²`, D, `π × ${r}²`, [[C, 'It has a square in it, so it does find an area.'], [H, 'A whole circle isn\'t halved. Look at the number that is squared.']]],
+    ['area of a circle', `radius ${r}`, `2 × π × ${r}`, C, `π × ${r}²`, [[D, `${r} is the radius.`], [H, 'A whole circle isn\'t halved. Look for the square.']]],
+    ['circumference of a circle', `radius ${r}`, `π × ${r}`, R, `π × ${d}, or 2 × π × ${r}`, [[AR, 'Nothing is squared, so it is a length.'], [E, 'A whole circle has no straight edge.']]],
+    ['circumference of a circle', `radius ${r}`, `π × ${r}²`, AR, `2 × π × ${r}`, [[R, 'Using the diameter won\'t fix it while the number is squared.'], [E, 'A whole circle has no straight edge.']]],
+    ['perimeter of a semicircle', `diameter ${d}`, `π × ${d} ÷ 2`, E, `π × ${d} ÷ 2 + ${d}`, [[AR, 'Nothing is squared, so it is a length.'], [H, 'It does halve: ÷ 2.']]],
+    ['area of a semicircle', `diameter ${d}`, `π × ${d}² ÷ 2`, D, `π × ${r}² ÷ 2`, [[H, 'It does halve: ÷ 2.'], [E, 'Edges matter for a perimeter. This is an area.']]],
+    ['area of a semicircle', `radius ${r}`, `π × ${r}²`, H, `π × ${r}² ÷ 2`, [[D, `${r} is the radius.`], [E, 'Edges matter for a perimeter. This is an area.']]]]);
+  return q(`${who} wants the ${want} with ${given} ${u}, and writes ${w}. What is wrong?`, right, {kind: 'choice', alone: false, nb: true, opts: shuf([right, ...wrong.map(x => x[0])]), cnotes: Object.fromEntries(wrong), show: [`It should be ${fix}`]});
+}
+// [the story (# a length, @ an angle, minutes or slices), what it needs, radius or diameter, unit, smallest, largest, decimals?, choices for @]
+const CR_JOBS = [
+  ['A wheel has diameter #. How far does it roll in one full turn?', 'C', 'd', 'cm', 40, 75],
+  ['A low fence goes all the way round a circular pond with radius #. How long is the fence?', 'C', 'r', 'm', 2, 9, 1],
+  ['Ribbon goes once round the side of a round cake with diameter #. How much ribbon is that?', 'C', 'd', 'cm', 15, 32],
+  ['A horse walks once round a circle with radius #. How far does it walk?', 'C', 'r', 'm', 4, 12, 1],
+  ['A hoop has diameter #. How much plastic tube is needed to make it?', 'C', 'd', 'cm', 60, 100],
+  ['The minute hand of a clock is # long. How far does its tip move in one hour?', 'C', 'r', 'cm', 8, 20],
+  ['A round table top has diameter #. All of the top is varnished. How much wood is that?', 'A', 'd', 'cm', 60, 120],
+  ['A goat is tied to a post in a field by a rope # long. How much grass can it reach?', 'A', 'r', 'm', 3, 9, 1],
+  ['A sprinkler sprays water up to # away, all the way round. How much ground gets wet?', 'A', 'r', 'm', 2, 9, 1],
+  ['A circular pond has diameter #. How much netting just covers the top?', 'A', 'd', 'm', 3, 10, 1],
+  ['A pizza has diameter #. How much of the box does it cover?', 'A', 'd', 'cm', 20, 38],
+  ['A round window has radius #. How much glass fills it?', 'A', 'r', 'cm', 15, 45],
+  ['The minute hand of a clock is # long. How far does its tip move in @ minutes?', 'arc', 'r', 'cm', 8, 20, 0, [5, 10, 15, 20, 25, 35, 40, 45], 6],
+  ['The ropes of a swing are # long. It swings through @°. How far does the seat travel?', 'arc', 'r', 'm', 2, 4, 1, [40, 50, 60, 70, 80, 90]],
+  ['A gate # wide swings open through @°. How far does the end of the gate move?', 'arc', 'r', 'm', 2, 4, 1, [70, 80, 90, 100, 110, 120]],
+  ['A pizza with diameter # is cut into @ equal slices. How much of the box does one slice cover?', 'sec', 'd', 'cm', 20, 38, 0, [5, 6, 8, 10, 12]],
+  ['A windscreen wiper is # long and turns through @°. How much glass does it sweep over?', 'sec', 'r', 'cm', 35, 60, 0, [90, 100, 110, 120, 130, 140]],
+  ['A sprinkler sprays up to # away and turns through @°. How much ground gets wet?', 'sec', 'r', 'm', 3, 9, 1, [90, 120, 150, 180, 210, 240, 270]],
+  ['A security camera sees up to # away and turns through @°. How much ground can it see?', 'sec', 'r', 'm', 10, 25, 0, [60, 75, 90, 100, 120, 150]]];
+function crStory() {
+  const need = pick(['C', 'C', 'A', 'A', 'arc', 'arc', 'sec', 'sec']), [t, , gv, u, lo, hi, dec, ats, mul] = pick(CR_JOBS.filter(j => j[1] === need)), n = dec && Math.random() < .6 ? ri(lo * 10 + 1, hi * 10 - 1) / 10 : ri(lo, hi);
+  const at = ats ? pick(ats) : 0, slices = /slices/.test(t), ang = ats ? slices ? 360 / at : at * (mul || 1) : 360, f = ang / 360, r = gv === 'd' ? n / 2 : n, len = need === 'C' || need === 'arc', circ = f * 2 * Math.PI * r, area = f * Math.PI * r * r, v = pm1(len ? circ : area), R1 = nstr(r), U = len ? u : u + '²';
+  const fr = !ats ? '' : slices ? `1/${at} × ` : `${ang}/360 × `, half = gv === 'd' ? [`r = ${n} ÷ 2 = ${R1}`] : [];
+  // no unit beside the answer box: it would give away whether it is a length or an area
+  return q(`${t.replace('#', `${n} ${u}`).replace('@', at)} Give your answer to 1 decimal place.`, v, {show: [...(mul ? [`${at} minutes is ${at} × 6 = ${ang}°`] : []), ...(len ? [`${ats ? 'Part of the way round, an arc' : 'All the way round, the circumference'}: ${fr}${gv === 'd' ? `π × ${n}` : `2 × π × ${R1}`} = ${v.toFixed(1)} ${U}`] : [...half, `${ats ? 'A slice, a sector' : 'The space inside, the area'}: ${fr}π × ${R1}² = ${v.toFixed(1)} ${U}`])],
+    ...pmNotes(v, [len ? [pm1(area), 'That is an area. This is a distance.'] : [pm1(circ), 'That is a distance round. This one covers a space, so it is an area.'], ...(ats ? [[pm1(len ? circ / f : area / f), 'That is for the whole circle. Take only part of it.']] : []), gv === 'd' ? len ? [pm1(2 * circ), 'That is 2 × π × d. With the diameter it is just π × d.'] : [pm1(4 * area), 'That squares the diameter. Halve it first.'] : len ? [pm1(circ / 2), 'That is π × r. Use the diameter, or 2 × π × r.'] : [pm1(4 * area), 'Square the radius, not the diameter.']])});
+}
+// a drawing: whole, half, quarter or any sector, with the shape not named
+function crDrawn() {
+  const u = pmU(), t = Math.random(), x = t < .15 ? crCircQ(Math.random() < .5, true, crLen(), u) : t < .3 ? crAreaQ(Math.random() < .5, true, crLen(), u) : t < .6 ? crHalf(pick(['area', 'quarter', 'per', 'qper'])) : crSector(pick(['arc', 'area', 'per']));
+  x.q = x.q.replace(/ of the (circle|semicircle|quarter circle|sector),/, ' of the shape,'); return x;
+}
+const crBackOnly = () => { let x; do x = crBack(); while (x.nb); return x; };
+// for the book: two steps
+function crTwo() {
+  const t = Math.random(), u = pmU();
+  if (t < .25) { const C = ri(20, 120), r = C / Math.PI / 2, A = pm1(Math.PI * r * r); return q(`A circle has a circumference of ${C} ${u}. Work out its area, to 1 decimal place.`, A, {suf: ` ${u}²`, show: [`r = ${C} ÷ π ÷ 2 = ${crKeep(r)}`, `Area: π × ${crKeep(r)}² = ${A.toFixed(1)} ${u}²`], ...pmNotes(A, [[pm1(4 * Math.PI * r * r), `${C} ÷ π is the diameter. Halve it before you square.`], [pm1(r), 'That is the radius. Now find the area.']])}); }
+  if (t < .5) { const A = ri(20, 400), r = Math.sqrt(A / Math.PI), C = pm1(2 * Math.PI * r); return q(`A circle has an area of ${A} ${u}². Work out its circumference, to 1 decimal place.`, C, {suf: ' ' + u, show: [`r = √(${A} ÷ π) = ${crKeep(r)}`, `Circumference: 2 × π × ${crKeep(r)} = ${C.toFixed(1)} ${u}`], ...pmNotes(C, [[pm1(r), 'That is the radius. Now find the circumference.'], [pm1(Math.PI * r), 'That is π × r. The circumference is 2 × π × r.'], [2 * A, 'Take the square root after dividing by π.']])}); }
+  if (t < .75) { let d, m, turn, n; do { d = ri(40, 75); m = ri(2, 16) * 50; turn = Math.PI * d; n = m * 100 / turn; } while (n % 1 < .1 || n % 1 > .9);
+    return q(`A wheel has diameter ${d} cm. How many full turns does it make in ${m} m?`, Math.floor(n), {suf: ' turns', show: [`One turn: π × ${d} = ${crKeep(turn)} cm`, `${m} m is ${pmBig(m * 100)} cm, and ${pmBig(m * 100)} ÷ ${crKeep(turn)} = ${nstr(Math.floor(n * 10) / 10)}…`, `So ${Math.floor(n)} full turns`], ...pmNotes(Math.floor(n), [[Math.floor(n) + 1, 'The last turn isn\'t finished, so round down.'], [Math.floor(n / 2), 'One turn is π × d. With the diameter there is no extra 2.'], [Math.floor(2 * n), 'One turn uses the diameter, not the radius.']])}); }
+  let d, P, n; do { d = Math.random() < .5 ? ri(3, 10) : ri(31, 99) / 10; P = Math.PI * d / 2 + d; n = Math.ceil(P); } while (n - P < .05 || n - P > .95); const c = ri(3, 9), cur = pick(['£', '$']);
+  return q(`A flower bed is a semicircle with diameter ${d} m. Edging goes all the way round it. It costs ${cur}${c} a metre and is sold in whole metres. How much does the edging cost?`, n * c, {pre: cur, show: [`Curve: π × ${d} ÷ 2 = ${crKeep(Math.PI * d / 2)}`, `All the way round: ${crKeep(Math.PI * d / 2)} + ${d} = ${crKeep(P)} m, so buy ${n} m`, `${n} × ${cur}${c} = ${cur}${n * c}`], ...pmNotes(n * c, [[(n - 1) * c, 'That isn\'t quite enough edging. Round up to the next metre.'], [Math.ceil(Math.PI * d / 2) * c, 'Add the straight edge as well.'], [Math.ceil(Math.PI * d + d) * c, 'The curve is only half the circumference.']])});
+}
+// one round table, four jobs
+function crTable(d) {
+  const r = d / 2, C = Math.PI * d, A = Math.PI * r * r, Q = (t, v, show, bad) => q(`${t} Give your answer to 1 decimal place.`, pm1(v), {show: [`${show} = ${pm1(v).toFixed(1)} cm${bad === C || bad === C / 2 ? '²' : ''}`], ...pmNotes(pm1(v), [[pm1(bad), bad === C || bad === C / 2 ? 'That is a distance round. This one covers a space.' : 'That is an area. This is a distance.']])});
+  return [Q(`A round table has diameter ${d} cm. Tape goes all the way round its edge. How much tape is that?`, C, `π × ${d}`, A), Q('The top of the same table is painted. How much is painted?'.replace('the same table', `a round table with diameter ${d} cm`), A, `π × ${r}²`, C),
+    Q(`Only half of the top is painted. The table has diameter ${d} cm. How much is painted?`, A / 2, `π × ${r}² ÷ 2`, C / 2), Q(`Tape goes round the curved edge of that half only. The table has diameter ${d} cm. How much tape is that?`, C / 2, `π × ${d} ÷ 2`, A / 2)];
+}
+const crMixedAll = () => { const r = Math.random(); return r < .18 ? crFind() : r < .33 ? crSlip() : r < .62 ? crStory() : r < .88 ? crDrawn() : crBackOnly(); };
+sk('CI9', 'GC', 'Which circle formula? (mixed)', 'Round the edge or the space inside? Round: 2 × π × r, or π × d. Inside: π × r². Then ask how much of the circle: all of it, a half, a quarter, or angle/360. A perimeter adds the straight edges too. Check: is the number you were given the radius or the diameter?', crMixedAll,
+  {pl: false, calc: true, stretch: true, egen: () => crStory(), book: () => Math.random() < .6 ? crTwo() : pmBook(crMixedAll)(), chain: () => crTable(pick([60, 80, 100, 120]))});
 
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
@@ -9566,7 +9709,7 @@ sk('DC8', 'SK', 'Cumulative frequency', 'Cumulative frequency is a running total
   stM(dc8Q, [[3, 'run'], [2, 'plot'], [1, 'back'], [3, 'less'], [2, 'more']]), {pl: false, stretch: true, graphs: [1, 1], graph: dc8Graph, book: () => dc8Q(pick(['run', 'plot', 'back', 'less', 'more']))});
 sk('DC9', 'SK', 'Median and quartiles from a graph', 'Median: go across from half the total to the curve, then down. Quartiles: use a quarter and three quarters. Interquartile range = upper quartile − lower quartile.',
   stM(dc9Q, [[3, 'median'], [2, 'lq'], [2, 'uq'], [3, 'iqr'], [1, 'where'], [1, 'pct']]), {pl: false, stretch: true, book: () => dc9Q(pick(['median', 'lq', 'uq', 'iqr', 'pct']))});
-const WAITING = {levels: ['F44'], words: []};      // F44: with the changed older Percentages levels, waiting for Matt's samples (SEC-53, 27 Dec)
+const WAITING = {levels: ['F44', 'PA14', 'CI9'], words: []};      // F44: with the changed older Percentages levels, waiting for Matt's samples (SEC-53, 27 Dec)
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -9610,8 +9753,8 @@ const GROUPS = [
   {id: 'G', name: 'Geometry', short: 'Geometry', head: 'Topics', col: '--g', tint: '--gt', tracks: [
     ['GA', 'Angles', ['AN1', 'AN2', 'AN3', 'AN4', 'AN5', 'AN6', 'AN7', 'AN8', 'AN9', 'AN10', 'AN18', 'AN11', 'AN12', 'AN13', 'AN14', 'AN15', 'AN16', 'AN17'], {mixBook: 2}],
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'PY9'], {mixBook: 2}],
-    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA12', 'PA13'], {mixBook: 2}],
-    ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI8'], {mixBook: 2}],
+    ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA14', 'PA12', 'PA13'], {mixBook: 2}],
+    ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI9', 'CI8'], {mixBook: 2}],
     ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}],
     ['GS', 'Shapes and symmetry', ['SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
