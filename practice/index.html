@@ -3977,7 +3977,8 @@ function grFig(Q, show) {
   let key = '';
   if (Q.kind === 'plot') {
     const right = Q.on ? null : grPts(Q.a), mine = A ? grPts(A.val) : [];
-    if (A && A.state === 'open') { f.plot = true; mine.forEach(p => f.pts.push({p})); if (Q.line && mine.length > 1) f.lines.push({pts: mine.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), join: true}); }
+    if (A && A.state === 'open') { f.plot = true; mine.forEach(p => f.pts.push({p})); if (Q.line && mine.length > 1) f.lines.push({pts: mine.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), join: true});
+      if (Q.poly && mine.length > 1) f.lines.push({pts: mine.length > 2 ? [...mine, mine[0]] : mine, join: true}); }      // drawing a shape: the corners join up
     else if (A || show) {
       const good = Q.on ? (A ? mine.filter(m => !Q.more || grOnLine(Q.on, m)) : grPts(Q.a)) : right;
       good.forEach(p => f.pts.push({p}));
@@ -10977,7 +10978,7 @@ function submitAns(val) {
     if (whyOn(A) && A.q.why.mode === 'after') { A.state = 'why'; return render(); }
     if (A.steps || A.snote || (A.q.work && !A.quiet)) return render(); render(); setTimeout(() => { if (V.ask === A) nextAsk(); }, A.q.fig?.far && !A.quiet ? 2600 : A.q.kind === 'plot' ? 1800 : r.est ? 1600 : A.lim && !A.auto ? 1300 : 700);
   }
-  else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = pickWrong ? `The number is right. Check your choice${unitWrong ? ' and the units' : ''}.` : unitWrong ? unitSay || 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!near && A.q.kind !== 'pat') A.val = A.q.unit ? '|' + uTyped : ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
+  else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = pickWrong ? `The number is right. Check your choice${unitWrong ? ' and the units' : ''}.` : unitWrong ? unitSay || 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!near && A.q.kind !== 'pat' && !A.q.poly) A.val = A.q.unit ? '|' + uTyped : ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
 }
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
@@ -11063,7 +11064,7 @@ function askHTML() {
   const A = V.ask, Q = A.q, wp = !!Q.steps;
   let h = `${A.label ? `<div class="muted small center">${esc(A.label)}</div>` : ''}${qHTML(Q, wp)}${A.hint && A.state === 'open' ? `<p class="muted small center">${esc(A.hint)}</p>` : ''}${A.state === 'open' ? (A.lim ? `<p class="center small"><span class="chip">⏱ Timed</span> <span id="qt" class="chip timer">${secsTxt(Date.now() - A.t0)}</span> <span class="muted">Automatic goal: under ${A.lim} s</span></p>` : wp ? `<p class="center small"><span class="chip">Not timed</span> <span class="chip${Q.calc ? ' calc' : ''}">${Q.calc ? 'Calculator' : 'Non-calculator'}</span>${Q.sty ? ` <span class="chip">${Q.sty}</span>` : ''}</p>` : `<p class="center small"><span class="chip">No time goal</span> <span class="muted">Take your time</span></p>`) : ''}`;
   if (A.state === 'open') {
-    h += `<div class="fb ${A.cls}">${itl(frs(esc(A.fb)))}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : wp ? `<p class="wnote">${Q.kind === 'self' ? 'Write your answer in your book, in words. Then mark it yourself.' : Q.kind === 'choice' ? 'Work it out in your book, then choose your answer.' : 'Write your working in your book, then type your final answer.'}</p>` : ''}`;
+    h += `<div class="fb ${A.cls}">${itl(frs(esc(A.fb)))}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : wp ? `<p class="wnote">${Q.kind === 'self' ? 'Write your answer in your book, in words. Then mark it yourself.' : Q.kind === 'plot' ? 'Write any working in your book, then tap your answer on the grid.' : Q.kind === 'choice' ? 'Work it out in your book, then choose your answer.' : 'Write your working in your book, then type your final answer.'}</p>` : ''}`;
     if (Q.pick) h += `<div class="row wpk" role="group" aria-label="Your choice">${Q.pick.opts.map((o, i) => `<button class="btn ${A.pk === o ? 'pri' : ''}" data-act="wpk" data-i="${i}" aria-pressed="${A.pk === o}">${fmt(String(o))}</button>`).join('')}</div>`;
     if (Q.kind === 'self') h += `<div style="max-width:420px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="selfshow">I've written it. Show the marks</button></div>`;
     else if (Q.kind === 'choice') h += `<div class="row" style="justify-content:center">${Q.opts.map((o, i) => `<button class="btn big" data-act="choice" data-i="${i}">${fmt(o)}</button>`).join('')}</div>`;
