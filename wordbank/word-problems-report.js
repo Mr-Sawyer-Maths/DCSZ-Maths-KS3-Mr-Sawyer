@@ -1,7 +1,7 @@
 /* Writes word-problems-status.md from word-problems-bank.js and every wp-batch-*.js in this folder.
    Usage, in this folder: node word-problems-report.js path/to/word-problems-status.md */
 const fsx = require('fs');
-const {BANK, st, TRACKS, TARGET, CTX, STYLE, UK, TW, errs, warns} = require('./word-problems-check.js');
+const {BANK, cut, HIDDEN, st, TRACKS, TARGET, CTX, STYLE, UK, TW, errs, warns} = require('./word-problems-check.js');
 const twl = e => [...e.twists].sort().join(', ');
 const outFile = process.argv[2] || 'word-problems-status.md';      // where to write it: the status report lives in the hub's word problems docs
 // ---- report ----
@@ -13,6 +13,29 @@ L.push('# Word problem bank: status', '', `Made by \`word-problems-report.js\` f
   `**${BANK.length} entries:** ${BANK.filter(e => st(e) === 'in app').length} in the app, ${BANK.filter(e => st(e) === 'written').length} written and passing the checks, ${todo.length} slots to do. **Errors: ${errs.length}. Warnings: ${warns.length}.**`, '');
 if (errs.length) { L.push('## Errors (fix these)', ''); errs.forEach(x => L.push('- ' + x)); L.push(''); }
 if (warns.length) { L.push('## Warnings (a person should look)', ''); warns.forEach(x => L.push('- ' + x)); L.push(''); }
+
+// ---- coverage by exam topic (WP-20) ---- the topics and what counts as Core or Extended come from practice/index.html
+const {SPINE, tierOf} = new Function(cut('const tierOf = ', 'const STYLES') + cut('const SPINE = [', '/* How a question fits') + '\nreturn {SPINE, tierOf};')();
+const EXAM = {core: 4, ext: 4}, AREA_GOAL = 12;      // Core and Extended for each topic (outline, 17 Nov 2026); templates for each area (Matt, 24 Dec 2026)
+const appArea = a => a === 'NO' ? 'NN' : a, areasOf = e => [...new Set(e.areas.map(appArea))], name = a => a === 'NN' ? 'Negative numbers and order of operations' : TRACKS[a][0];
+const open = live.filter(e => !e.needs.some(n => HIDDEN.includes(n))), inAreas = (l, as) => l.filter(e => areasOf(e).some(a => as.includes(a))), nCalc = l => l.filter(e => e.calc).length;
+const know = SPINE.flatMap(s => s[2]), extra = [...new Set(Object.keys(TRACKS).map(appArea))].filter(a => !know.includes(a));
+const topics = [...SPINE, ...extra.map(a => ['', `${name(a)} (no exam topic)`, [a]])];
+L.push('## Coverage by exam topic', '', `Templates students can meet, by exam topic. **Core** is a board style at problem levels 1 to 3, **Extended** at levels 4 and 5 (or as the entry's \`hub\` says); **Other** is everything else, met in the problem levels and on the area's page. Goals: ${EXAM.core} Core and ${EXAM.ext} Extended for each topic, and ${AREA_GOAL} templates in all for each area. ✓ goal met. A question that uses two topics counts in both.`, '');
+const cov = topics.map(([id, nm_, as]) => { const g = inAreas(open, as), tier = t => g.filter(e => tierOf(e) === t), core = tier('core'), ext = tier('ext');
+  const low = as.map(a => [a, inAreas(open, [a]).length]).filter(x => x[1] < AREA_GOAL), marks = l => l.filter(e => !e.calc).reduce((s, e) => s + (e.marks || 2), 0);
+  return {id, nm: nm_, as, g, core, ext, short: id ? Math.max(0, EXAM.core - core.length) + Math.max(0, EXAM.ext - ext.length) : 0, low, rounds: Math.floor(marks([...core, ...ext]) / 10)}; });
+const got = (n, goal) => `${n >= goal ? '✓ ' : ''}${n}/${goal}`;
+tbl(['Exam topic', 'Core', 'Extended', 'Other', 'All', 'Of these, calculator', 'Exam rounds with no repeat', 'Areas under ' + AREA_GOAL], cov.map(c => [c.nm, c.id ? got(c.core.length, EXAM.core) : '–', c.id ? got(c.ext.length, EXAM.ext) : '–', c.g.length - c.core.length - c.ext.length, c.g.length, nCalc(c.g) || '', c.id ? c.rounds : '–', c.low.map(([a, n]) => `${name(a)} ${n}`).join(', ') || '✓']));
+const gaps = cov.filter(c => c.short), most = [...gaps].sort((a, b) => b.short - a.short);
+L.push('"Exam rounds with no repeat": non-calculator marks in the topic, in rounds of about 10. It shows how near timed exam rounds are (WP-26).', '',
+  gaps.length ? `**Gaps, biggest first:** ${most.map(c => `${c.nm} (${[['Core', EXAM.core - c.core.length], ['Extended', EXAM.ext - c.ext.length]].filter(x => x[1] > 0).map(x => `${x[1]} ${x[0]}`).join(', ')})`).join(' · ')}.` : '**No gaps:** every exam topic has its Core and Extended questions.', '');
+/* Calculator questions students can't reach yet. A calculator round needs company, as in practice/index.html: 2 in an area (doorKinds),
+   3 exam questions for Exam style questions (hubCalc), 3 at a problem level (wpCalcTurn). Change these if those change. */
+const calcs = open.filter(e => e.calc), way = e => inAreas(calcs, areasOf(e)).length && areasOf(e).some(a => inAreas(calcs, [a]).length >= 2) || tierOf(e) && calcs.filter(tierOf).length >= 3 || calcs.filter(x => x.type === e.type).length >= 3;
+const shut = calcs.filter(e => !way(e)), waiting = live.filter(e => !open.includes(e));
+L.push('**Hidden from students now:** ' + (shut.length || waiting.length ? [...shut.map(e => `\`${e.id}\` (${name(areasOf(e)[0])}, calculator, level ${e.type}): shows once its area has 2 calculator questions`), ...waiting.map(e => `\`${e.id}\`: needs a level that isn't live (${e.needs.filter(n => HIDDEN.includes(n)).join(', ')})`)].join(' · ') + '.' : 'nothing.'), '',
+  ...(shut.length ? ['All calculator questions also show once there are 3 in a board style (Exam style questions) or 3 at one problem level. **Writing for one of these areas?** Add at least 2 calculator questions of your own, so the round opens with 3.', ''] : []));
 
 L.push('## 0. Batches', '');
 const bs = [...new Set(BANK.filter(e => e.batch).map(e => e.batch))].sort((a, b) => a - b);
@@ -60,4 +83,5 @@ L.push('## 7. Slots to do', '');
 if (!todo.length) L.push('None.', ''); else tbl(['Batch', 'Id', 'Area', 'Level', 'Skeleton', 'Style', 'Money'], todo.map(e => [e.batch, e.id, TRACKS[e.areas[0]][0], 'L' + e.type, e.skel, STYLE[e.style], e.cur]));
 
 fsx.writeFileSync(outFile, L.join('\n'));
+console.log(`Exam topics short of Core or Extended: ${gaps.length}. Hidden: ${[...shut, ...waiting].map(e => e.id).join(', ') || 'nothing'}`);
 console.log(`Status written to ${outFile}: ${BANK.length} entries, ${todo.length} to do, ${errs.length} errors, ${warns.length} warnings`);

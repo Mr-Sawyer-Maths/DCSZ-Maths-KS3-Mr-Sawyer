@@ -450,4 +450,4 @@ if (require.main === module) {
   console.log(errs.length ? `${errs.length} error(s). Fix them and run again.` : 'No errors.');
   process.exit(errs.length ? 1 : 0);
 }
-module.exports = {BANK, st, TRACKS, TARGET, TYPES, CTX, STYLE, UK, TW, AUTO, LEVEL, FACTS, errs, warns, samples, nstr, ansTxt, sampleTxt};
+module.exports = {BANK, cut, HIDDEN, st, TRACKS, TARGET, TYPES, CTX, STYLE, UK, TW, AUTO, LEVEL, FACTS, errs, warns, samples, nstr, ansTxt, sampleTxt};
