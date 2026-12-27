@@ -2711,6 +2711,18 @@ T({id: 'pr-5a', type: 5, needs: ['P4'], areas: ['RP'], skel: 'proportion-additiv
         [`${n} × ${mult} = ${m}`, `${g(tot)} × ${mult} = ${g(ans)}`, `${S}: ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`], {pre: '£', pick: {opts: shuf(Object.values(O)), a: O[kind]}});
     }
   }});
+T({id: 'pr-5b', type: 5, needs: ['P2'], areas: ['RP'], skel: 'recipe-backwards-how-many-people', ctx: 'food', style: 'cam', cur: '', marks: 3, tw: ['back'], topics: ['proportion'],
+  desc: 'recipe for p people uses an amount of one ingredient; someone uses a different amount of it: how many people are they cooking for (working backwards, through a small group)',
+  gen: () => {
+    for (;;) {
+      const {dish, ing, unit, max} = prIng(), S = nm(), p = pick([4, 6, 8, 12]), d = pick([2, 3, 4].filter(x => p % x === 0)), sz = p / d;
+      const u = unit ? prPart() : ri(2, 3), k = ri(2, 9), a = u * d, b = u * k, ans = k * sz;
+      if (k === d || a > max || b > max || ans > 30 || (unit && a / p < (['apples', 'carrots', 'milk', 'stock'].includes(ing) ? 50 : 25))) continue;
+      const amt = v => unit ? `${v} ${unit} of ${ing}` : `${v} ${ing}`, grp = sz === 1 ? '1 person' : `${sz} people`;
+      return W(`A recipe for ${dish} for ${p} people uses ${amt(a)}. ${S} follows the recipe and uses ${amt(b)}. How many people is ${S} making ${dish} for?`, ans,
+        [`For ${grp}: ${a} ÷ ${d} = ${u}`, sz === 1 ? `${u} × ${k} = ${b}, so ${k} people` : `${u} × ${k} = ${b}, so ${k} lots of ${sz} people`, ...(sz === 1 ? [] : [`${k} × ${sz} = ${ans}`])]);
+    }
+  }});
 })();
 // wp-batch-17-time-compound-money.js
 (() => {
