@@ -63,6 +63,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}.center{text-alig
 #ans{position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0;pointer-events:none}
 .ansbox{display:flex;align-items:center;justify-content:center;gap:4px;min-height:64px;font-size:30px;padding:6px 10px;border:2px solid var(--accent);border-radius:12px;background:var(--panel);cursor:text}
 .ansbox .pre{color:var(--muted)}
+.nubox{display:flex;gap:10px;align-items:flex-end}.nubox>div{flex:1 1 60%;min-width:0}.nubox>.ub{flex:1 1 40%}.nubox .lb{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 3px 4px}.nubox .ansbox{border-color:var(--line)}.nubox .ansbox.on{border-color:var(--accent)}.nubox .ub .ansbox{border-color:var(--muted);border-style:dashed;border-radius:28px;background:var(--soft);font-size:24px}.nubox .ub .ansbox.on{border-color:var(--accent);border-style:dashed;border-width:3px}.nubox sup{font-size:.65em;line-height:0;position:relative;top:-.55em;vertical-align:baseline}.nubox sup .box{display:inline-block;width:.8em;height:.9em;border:1.5px dashed currentColor;border-radius:3px;vertical-align:middle}
 .ghead{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:20px 4px 6px}
 .ansbox .fr{font-size:.8em}.ansbox .fr span{min-width:1.1em;display:block}
 .caret{display:inline-block;width:2px;height:.95em;background:currentColor;vertical-align:middle;margin-left:1px;animation:blink 1s steps(1) infinite}
@@ -684,7 +685,7 @@ function ansHTML(Q) {
   else if (isRatio(Q.a)) s = esc(ratioTxt(Q.a));
   else if (typeof Q.a === 'number') s = ((Q.pre === '£' || Q.pre === '$') && !Number.isInteger(Q.a) ? Q.a.toFixed(2) : nstr(Q.a)).replace('-', '−');
   else s = fmt(Q.a.includes('/') ? `{${Q.a}}` : Q.a);
-  return (Q.pick ? fmt(String(Q.pick.a)) + ', ' : '') + preHTML(Q.pre) + s + esc(Q.suf || '');
+  return (Q.pick ? fmt(String(Q.pick.a)) + ', ' : '') + preHTML(Q.pre) + s + esc(Q.suf || '') + (Q.unit ? ' ' + esc(Q.unit) : '');
 }
 const preHTML = p => esc(p || '').replace(/^([A-Za-z]) = $/, '<i>$1</i> = ');      // 'x = ' before an equation's answer (or 'C = ' before a formula), with the letter in italics
 
@@ -8945,8 +8946,7 @@ function crStory() {
   const need = pick(['C', 'C', 'A', 'A', 'arc', 'arc', 'sec', 'sec']), [t, , gv, u, lo, hi, dec, ats, mul] = pick(CR_JOBS.filter(j => j[1] === need)), n = dec && Math.random() < .6 ? ri(lo * 10 + 1, hi * 10 - 1) / 10 : ri(lo, hi);
   const at = ats ? pick(ats) : 0, slices = /slices/.test(t), ang = ats ? slices ? 360 / at : at * (mul || 1) : 360, f = ang / 360, r = gv === 'd' ? n / 2 : n, len = need === 'C' || need === 'arc', circ = f * 2 * Math.PI * r, area = f * Math.PI * r * r, v = pm1(len ? circ : area), R1 = nstr(r), U = len ? u : u + '²';
   const fr = !ats ? '' : slices ? `1/${at} × ` : `${ang}/360 × `, half = gv === 'd' ? [`r = ${n} ÷ 2 = ${R1}`] : [];
-  // no unit beside the answer box: it would give away whether it is a length or an area
-  return q(`${t.replace('#', `${n} ${u}`).replace('@', at)} Give your answer to 1 decimal place.`, v, {show: [...(mul ? [`${at} minutes is ${at} × 6 = ${ang}°`] : []), ...(len ? [`${ats ? 'Part of the way round, an arc' : 'All the way round, the circumference'}: ${fr}${gv === 'd' ? `π × ${n}` : `2 × π × ${R1}`} = ${v.toFixed(1)} ${U}`] : [...half, `${ats ? 'A slice, a sector' : 'The space inside, the area'}: ${fr}π × ${R1}² = ${v.toFixed(1)} ${U}`])],
+  return q(`${t.replace('#', `${n} ${u}`).replace('@', at)} Give your answer to 1 decimal place.`, v, {suf: ' ' + U, show: [...(mul ? [`${at} minutes is ${at} × 6 = ${ang}°`] : []), ...(len ? [`${ats ? 'Part of the way round, an arc' : 'All the way round, the circumference'}: ${fr}${gv === 'd' ? `π × ${n}` : `2 × π × ${R1}`} = ${v.toFixed(1)} ${U}`] : [...half, `${ats ? 'A slice, a sector' : 'The space inside, the area'}: ${fr}π × ${R1}² = ${v.toFixed(1)} ${U}`])],
     ...pmNotes(v, [len ? [pm1(area), 'That is an area. This is a distance.'] : [pm1(circ), 'That is a distance round. This one covers a space, so it is an area.'], ...(ats ? [[pm1(len ? circ / f : area / f), 'That is for the whole circle. Take only part of it.']] : []), gv === 'd' ? len ? [pm1(2 * circ), 'That is 2 × π × d. With the diameter it is just π × d.'] : [pm1(4 * area), 'That squares the diameter. Halve it first.'] : len ? [pm1(circ / 2), 'That is π × r. Use the diameter, or 2 × π × r.'] : [pm1(4 * area), 'Square the radius, not the diameter.']])});
 }
 // a drawing: whole, half, quarter or any sector, with the shape not named
@@ -8967,13 +8967,16 @@ function crTwo() {
 }
 // one round table, four jobs
 function crTable(d) {
-  const r = d / 2, C = Math.PI * d, A = Math.PI * r * r, Q = (t, v, show, bad) => q(`${t} Give your answer to 1 decimal place.`, pm1(v), {show: [`${show} = ${pm1(v).toFixed(1)} cm${bad === C || bad === C / 2 ? '²' : ''}`], ...pmNotes(pm1(v), [[pm1(bad), bad === C || bad === C / 2 ? 'That is a distance round. This one covers a space.' : 'That is an area. This is a distance.']])});
+  const r = d / 2, C = Math.PI * d, A = Math.PI * r * r, Q = (t, v, show, bad) => q(`${t} Give your answer to 1 decimal place.`, pm1(v), {suf: bad === C || bad === C / 2 ? ' cm²' : ' cm', show: [`${show} = ${pm1(v).toFixed(1)} cm${bad === C || bad === C / 2 ? '²' : ''}`], ...pmNotes(pm1(v), [[pm1(bad), bad === C || bad === C / 2 ? 'That is a distance round. This one covers a space.' : 'That is an area. This is a distance.']])});
   return [Q(`A round table has diameter ${d} cm. Tape goes all the way round its edge. How much tape is that?`, C, `π × ${d}`, A), Q('The top of the same table is painted. How much is painted?'.replace('the same table', `a round table with diameter ${d} cm`), A, `π × ${r}²`, C),
     Q(`Only half of the top is painted. The table has diameter ${d} cm. How much is painted?`, A / 2, `π × ${r}² ÷ 2`, C / 2), Q(`Tape goes round the curved edge of that half only. The table has diameter ${d} cm. How much tape is that?`, C / 2, `π × ${d} ÷ 2`, A / 2)];
 }
-const crMixedAll = () => { const r = Math.random(); return r < .18 ? crFind() : r < .33 ? crSlip() : r < .62 ? crStory() : r < .88 ? crDrawn() : crBackOnly(); };
+// every typed length or area in this level: the student types the units too (Matt, 27 Dec 2026)
+const crU = x => { if (x.kind !== 'choice' && /^ (mm|cm|m)²?$/.test(x.suf || '')) { x.unit = x.suf.trim(); x.suf = ''; for (const k of ['q', 'qw']) if (x[k]) x[k] = x[k].replace(/ to 1 decimal place\.$/, ' to 1 decimal place, with units.'); } return x; };
+const crMixedAll = () => crU(crMixedOne());
+const crMixedOne = () => { const r = Math.random(); return r < .18 ? crFind() : r < .33 ? crSlip() : r < .62 ? crStory() : r < .88 ? crDrawn() : crBackOnly(); };
 sk('CI9', 'GC', 'Which circle formula? (mixed)', 'Round the edge or the space inside? Round: 2 × π × r, or π × d. Inside: π × r². Then ask how much of the circle: all of it, a half, a quarter, or angle/360. A perimeter adds the straight edges too. Check: is the number you were given the radius or the diameter?', crMixedAll,
-  {pl: false, calc: true, stretch: true, egen: () => crStory(), book: () => Math.random() < .6 ? crTwo() : pmBook(crMixedAll)(), chain: () => crTable(pick([60, 80, 100, 120]))});
+  {pl: false, calc: true, stretch: true, egen: () => crU(crStory()), book: () => Math.random() < .6 ? crU(crTwo()) : pmBook(crMixedAll)(), chain: () => crTable(pick([60, 80, 100, 120])).map(crU)});
 
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
@@ -9709,7 +9712,7 @@ sk('DC8', 'SK', 'Cumulative frequency', 'Cumulative frequency is a running total
   stM(dc8Q, [[3, 'run'], [2, 'plot'], [1, 'back'], [3, 'less'], [2, 'more']]), {pl: false, stretch: true, graphs: [1, 1], graph: dc8Graph, book: () => dc8Q(pick(['run', 'plot', 'back', 'less', 'more']))});
 sk('DC9', 'SK', 'Median and quartiles from a graph', 'Median: go across from half the total to the curve, then down. Quartiles: use a quarter and three quarters. Interquartile range = upper quartile − lower quartile.',
   stM(dc9Q, [[3, 'median'], [2, 'lq'], [2, 'uq'], [3, 'iqr'], [1, 'where'], [1, 'pct']]), {pl: false, stretch: true, book: () => dc9Q(pick(['median', 'lq', 'uq', 'iqr', 'pct']))});
-const WAITING = {levels: ['F44', 'PA14', 'CI9'], words: []};      // F44: with the changed older Percentages levels, waiting for Matt's samples (SEC-53, 27 Dec)
+const WAITING = {levels: ['F44'], words: []};      // F44: with the changed older Percentages levels, waiting for Matt's samples (SEC-53, 27 Dec)
 const isWaiting = id => !DRAFT_ON && WAITING.levels.includes(id);
 const BY = Object.fromEntries(SK.map(s => [s.id, s]));
 const famIds = op => SK.filter(s => s.op === op).map(s => s.id);
@@ -10246,16 +10249,53 @@ const whyAsk = W => W.n > 1 ? `Which ${['', '', 'two', 'three'][W.n]} facts did 
 function ask(Q, o) { V.ask = {q: Q, left: o.tries || 1, tries0: o.tries || 1, why: !!o.why && !o.quiet, wsel: [], wtry: false, wlock: false, wres: null, steps: !!o.steps, tick: !!o.tick, unsure: !!o.unsure, label: o.label || '', quiet: !!o.quiet, skip: !!o.skip, hint: o.hint || '', onDone: o.onDone, state: 'open', fb: '', cls: '', first: null, val: '', t0: Date.now(), ms: null, lim: o.timed ? autoLimit(Q) : 0, auto: false};
   const u = (Q.pre || Q.suf || '').trim();      // word problems with units: the student picks the unit separately from the number
   if (o.steps && u && (Q.units || unitOpts(u))) { V.ask.units = Q.units || unitOpts(u); V.ask.cu = u; V.ask.unit = null; }
+  if (Q.unit) V.ask.ub = 0;      // the units are typed in their own box: see uSplit
   if (Q.pick) V.ask.pk = null;      // a choice as well as a number (Yes or No, which shop): both are needed
 }
 function guard(msg, fn, pin = true) { V.modal = {msg, pin: pin && !V.unlocked && !TEACH, fn, err: ''}; render(); }
 function runQ(items, onEach, onEnd) { let i = 0; const step = () => { if (i >= items.length) { V.ask = null; return onEnd(); } const it = items[i++]; ask(it.q, {...it, onDone: (first, fin, auto) => { onEach(it, first, fin, items, auto); step(); }}); render(); }; step(); }
+/* Typed units (CI9, Matt, 27 Dec 2026). Q.unit is the unit of the answer ('cm²'). The student types the number in one box and the unit in
+   another, with a power key for the small raised 2 or 3. Both sit in the one input as 'number|unit' ('78.5|cm^2'); V.ask.ub is 1 while the
+   unit box is lit. The question must not give the unit away. The right number with the wrong unit is a miss, with a note. */
+const uSplit = v => { const [n, u] = String(v).split('|'); return [n || '', u || '']; };
+const uKey = u => u.replace('²', '^2').replace('³', '^3');
+const uNorm = u => uKey(u.toLowerCase()).replace(/[^a-z0-9^]/g, '').replace(/^[\d^]+/, '').replace(/^([a-z]+)\^?(\d).*$/, '$1^$2').slice(0, 7);
+const uView = (u, on) => { const [a, d] = u.split('^'), caret = on ? '<i class="caret"></i>' : ''; return esc(a) + (d === undefined ? caret : `<sup>${d ? esc(d) : '<span class="box"></span>'}</sup>${caret}`); };
+const uSet = (n, u) => setAns(n + (V.ask.ub || u ? '|' + u : ''));
+function uBox(i) { const A = V.ask; if (!A || A.state !== 'open' || !A.q.unit) return; const [n, u] = uSplit($('#ans')?.value ?? A.val); A.ub = i; A.val = n + (i || u ? '|' + u : ''); if (A.cls === 'warn') { A.fb = ''; A.cls = ''; } render(); }
+// typed on a keyboard: letters always go to the unit box, wherever the cursor is
+function uInput(v) {
+  const A = V.ask, was = A.ub; let [n, u] = uSplit(v); if (was && !v.includes('|')) A.ub = 0;
+  const L = n.match(/[a-z²³^].*$/i); if (L) { n = n.slice(0, L.index); u += L[0]; A.ub = 1; }
+  n = n.replace(/\s+/g, ''); u = uNorm(u); if (A.ub === was) return uSet(n, u);
+  A.val = n + (A.ub || u ? '|' + u : ''); render();
+}
+const UNIT_KEYS = [['k', 'k'], ['c', 'c'], ['m', 'm'], ['⌫', '⌫', 'Delete'], ['pow', '<span class="ic pw"><i class="sq"></i><i class="sq"></i></span>', 'Power: then type the small raised number'], ['2', '2'], ['3', '3'], ['num', '<span style="font-size:14px">Number</span>', 'Back to the number box']];
+const UNUM_KEYS = [['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['4', '4'], ['5', '5'], ['6', '6'], ['.', '.', 'Decimal point'], ['1', '1'], ['2', '2'], ['3', '3'], ['0', '0']];
+function unitKey(c) {
+  const [n, u] = uSplit($('#ans')?.value ?? ''), p = u.includes('^');
+  if (c === 'num') return uBox(0);
+  if (c === '⌫') return u ? uSet(n, u.slice(0, -1)) : uBox(0);
+  if (c === 'pow') return p ? undefined : u ? uSet(n, u + '^') : hintAns('Type the letters first, then tap the power key.');
+  if (/\d/.test(c)) return !p ? hintAns('For a small raised number, tap the power key first.') : /\^$/.test(u) ? uSet(n, u + c) : undefined;
+  if (p) return hintAns('The power goes last. Tap ⌫ to change the letters.');
+  if (u.length < 4) uSet(n, u + c);
+}
 function submitAns(val) {
   const A = V.ask; if (!A || A.state !== 'open') return;
+  const full = val; let uTyped = '';
+  if (A.q.unit) {
+    const [n, u] = uSplit(val), stop = (i, t) => { A.val = n + (i || u ? '|' + u : ''); A.ub = i; A.fb = t; A.cls = 'warn'; render(); };
+    if (!n) return stop(0, 'Type the number in the first box.');
+    if (!u) return stop(1, 'Now type the units in the second box.');
+    if (/\^$/.test(u)) return stop(1, 'Finish the units: type the small raised number.');
+    if (!/^(mm|cm|m|km)(\^\d)?$/.test(u)) return stop(1, 'Those aren\'t units for measuring. Check the letters.');
+    uTyped = u; val = n;
+  }
   if (A.q.ex && /\{\}/.test(val)) { A.val = val; A.fb = 'Finish the fraction: fill in its top and its bottom.'; A.cls = 'warn'; return render(); }
   if (A.q.kind !== 'choice' && !A.q.ex && (/\/\s*$/.test(val) || /^-?\d+ \d*$/.test(val))) { A.val = val; A.fb = 'Finish the fraction: tap the fraction key, then type the bottom number.'; A.cls = 'warn'; return render(); }
   let r = A.q.kind === 'choice' ? {ok: val === A.q.a, note: val === A.q.a ? '' : A.q.cnotes?.[val] || A.q.notes?.[val] || A.q.notes?.[csK(val)]} : check(A.q, val);
-  A.val = val;
+  A.val = full; if (A.q.unit) A.ub = 0;
   if (r.bad && r.pat) { A.fb = 'Draw the pattern on the grid first.'; A.cls = 'warn'; return render(); }
   if (r.bad && r.mline) { A.fb = 'Type an equation, such as x = 2 or y = x.'; A.cls = 'warn'; return render(); }
   if (r.bad && r.pair) { A.fb = A.q.vec ? 'Type the top number, tap the comma key, then type the bottom number.' : 'Type the x number, tap the comma key, then type the y number.'; A.cls = 'warn'; return render(); }
@@ -10273,9 +10313,10 @@ function submitAns(val) {
     if (!A.wtry) { A.wtry = true; A.wlock = true; A.fb = 'Not quite. The angle is right. Check which facts you used.'; A.cls = 'no'; return render(); }
     r = {ok: false}; A.wres = false;
   } else if (W && r.ok) A.wres = true;
-  const unitWrong = r.ok && A.units && A.unit !== A.cu;
+  const unitBad = r.ok && A.q.unit && uTyped !== uKey(A.q.unit), unitSay = !unitBad ? '' : uTyped.split('^')[0] === uKey(A.q.unit).split('^')[0] ? 'The number is right. Check the units: is it a length or an area?' : 'The number is right. Check the units: use the ones in the question.';
+  const unitWrong = unitBad || r.ok && A.units && A.unit !== A.cu;
   const pickWrong = r.ok && A.q.pick && A.pk !== A.q.pick.a, near = unitWrong || pickWrong;
-  if (near) r = {ok: false};
+  if (near) r = {ok: false, note: unitSay}; if (unitBad) A.ub = 1;
   if (A.first === null) { A.first = r.ok; A.ms = Date.now() - A.t0; A.auto = r.ok && A.ms <= A.lim * 1000; if (A.lim) fcNote(A.q, r.ok, A.ms, A.lim); }
   if (r.ok && A.q.then) return stepOn(A);
   if (r.ok) {
@@ -10284,11 +10325,12 @@ function submitAns(val) {
     if (whyOn(A) && A.q.why.mode === 'after') { A.state = 'why'; return render(); }
     if (A.steps || A.snote || (A.q.work && !A.quiet)) return render(); render(); setTimeout(() => { if (V.ask === A) nextAsk(); }, A.q.fig?.far && !A.quiet ? 2600 : A.q.kind === 'plot' ? 1800 : r.est ? 1600 : A.lim && !A.auto ? 1300 : 700);
   }
-  else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = pickWrong ? `The number is right. Check your choice${unitWrong ? ' and the units' : ''}.` : unitWrong ? 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!near && A.q.kind !== 'pat') A.val = ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
+  else { A.note = r.note || ''; if (A.wres === false) A.note = 'The angle is right, but not the facts.'; A.left--; if (A.left > 0) { A.fb = pickWrong ? `The number is right. Check your choice${unitWrong ? ' and the units' : ''}.` : unitWrong ? unitSay || 'The number is right. Check the units.' : r.note || 'Not yet. Check your working and try again.'; A.cls = 'no'; if (!near && A.q.kind !== 'pat') A.val = A.q.unit ? '|' + uTyped : ''; render(); } else { A.state = 'wrong'; if (A.quiet) return nextAsk(); render(); } }
 }
 // The answer is typed as plain text (3/4, 2 3/4, 30%) but shown stacked, the way fractions are entered on a computer or calculator.
 function ansView(v) {
   const caret = '<i class="caret"></i>', box = '<span class="box"></span>';
+  if (V.ask?.q.unit) return esc(uSplit(v)[0].replace('-', '−')) + (V.ask.ub ? '' : caret);
   if (V.ask?.q.none && v === 'none') return (V.ask.q.noneLab || 'Not in it') + caret;
   if (V.ask?.q.ex) return exView(v, exCur(v));
   if (V.ask?.q.kind === 'ineq') return iqShow(v) + caret;
@@ -10317,10 +10359,11 @@ function pairKey(c, v) {
   else if (pb === 0) a += c; else b = (b || '') + c;
   setAns(b === undefined ? a : a + ',' + b);
 }
-function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); i.focus(); if (V.ask?.q.ex) { const k = exCur(v); try { i.setSelectionRange(k, k); } catch (e) {} } if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
+function setAns(v) { const i = $('#ans'); if (!i) return; i.value = v; if (V.ask) { V.ask.val = v; if (V.ask.cls === 'warn' && V.ask.fb) { V.ask.fb = ''; const f = $('.fb.warn'); if (f) f.textContent = ''; } } const el = $('#ansview'); if (el) el.innerHTML = ansView(v); const uv = $('#unitview'); if (uv) uv.innerHTML = uView(uSplit(v)[1], V.ask.ub); i.focus(); if (uv) { const at = V.ask.ub ? v.length : uSplit(v)[0].length; try { i.setSelectionRange(at, at); } catch (e) {} } if (V.ask?.q.ex) { const k = exCur(v); try { i.setSelectionRange(k, k); } catch (e) {} } if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','), at = pairBox(v) === 0 && k >= 0 ? k : v.length; try { i.setSelectionRange(at, at); } catch (e) {} } }
 function padKey(c) {
   let v = $('#ans')?.value ?? '';
   if (V.ask?.q.none) { if (c === 'none') { V.ask.cur = null; return setAns('none'); } if (v === 'none') { if (c === '⌫') return setAns(''); v = ''; $('#ans').value = ''; V.ask.cur = null; } }
+  if (V.ask?.q.unit) { if (V.ask.ub) return unitKey(c); const [n, u] = uSplit(v); return uSet(c === '⌫' ? n.slice(0, -1) : /^[\d.−-]$/.test(c) ? n + c.replace('−', '-') : n, u); }
   if (V.ask && V.ask.q.ex) return algKey(c, v);
   if (V.ask?.q.kind === 'pair' && c !== 'frac') return pairKey(c, v);
   if (V.ask?.q.form === 'rec') {      // recurring decimals: the key marks the last digit, then one more each press
@@ -10341,7 +10384,7 @@ function padKey(c) {
   setAns(v + c);
 }
 function hintAns(t) { if (!V.ask) return; V.ask.fb = t; V.ask.cls = 'warn'; V.ask.val = $('#ans')?.value ?? V.ask.val; render(); }
-document.addEventListener('input', e => { if (e.target.id !== 'ans') return; const v = e.target.value; if (V.ask?.q.ex) V.ask.cur = e.target.selectionStart; if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','); V.ask.pb = k >= 0 && e.target.selectionStart > k ? 1 : 0; } setAns(v); });
+document.addEventListener('input', e => { if (e.target.id !== 'ans') return; const v = e.target.value; if (V.ask?.q.unit) return uInput(v); if (V.ask?.q.ex) V.ask.cur = e.target.selectionStart; if (V.ask?.q.kind === 'pair') { const k = v.indexOf(','); V.ask.pb = k >= 0 && e.target.selectionStart > k ? 1 : 0; } setAns(v); });
 // Word problems (22 Dec 2026): "I'm not sure how to start this one" shows one way to do it, then carries on.
 function unsureAns() { const A = V.ask; if (!A || A.state !== 'open') return; A.first = false; A.unsureUsed = true; A.state = 'wrong'; render(); window.scrollTo(0, 0); }
 function skipAns() { const A = V.ask; if (!A) return; if (A.lim && A.first === null) fcNote(A.q, false); A.first = false; A.skipped = true; A.state = 'wrong'; nextAsk(); }
@@ -10375,11 +10418,11 @@ function askHTML() {
     else if (Q.kind === 'plot') h += grCtl(A);
     else if (Q.kind === 'pat') h += patPad(A);
     else if (A.wlock) h += `<div class="wlock">${esc(A.val)}${esc(Q.suf || '')} ✓</div><input id="ans" type="hidden" value="${esc(A.val)}">${whyBtns(A)}<div style="max-width:420px;margin:8px auto"><button class="btn pri big" style="width:100%" data-act="submit">Check</button></div>`;
-    else h += `<div style="max-width:420px;margin:0 auto;position:relative"><div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')' || /^π/.test(Q.suf || '')) && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div><input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A.val)}"></div>
+    else h += `<div style="max-width:420px;margin:0 auto;position:relative">${Q.unit ? `<div class="nubox"><div><p class="lb">Number</p><div class="ansbox ${A.ub ? '' : 'on'}" data-act="ubox" data-b="0" role="button" aria-label="The number box"><span id="ansview">${ansView(A.val)}</span></div></div><div class="ub"><p class="lb">Units</p><div class="ansbox ${A.ub ? 'on' : ''}" data-act="ubox" data-b="1" role="button" aria-label="The units box"><span id="unitview">${uView(uSplit(A.val)[1], A.ub)}</span></div></div></div>` : `<div class="ansbox" data-act="focusans">${Q.pre && !A.units ? `<span class="pre">${preHTML(Q.pre)}</span>` : ''}<span id="ansview">${ansView(A.val)}</span>${(Q.suf === '°' || Q.suf === ')' || /^π/.test(Q.suf || '')) && !A.units ? `<span class="pre">${Q.suf}</span>` : ''}</div>`}<input id="ans" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${Q.unit ? 'Your answer: the number, then the units' : 'Your answer'}" value="${esc(A.val)}"></div>
       ${A.units ? `<div class="row" style="justify-content:center;margin-top:10px"><span class="muted small">Units</span>${A.units.map(u => `<button class="btn ${A.unit === u ? 'pri' : ''}" data-act="unit" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div>` : ''}
       ${whyOn(A) && Q.why.mode === 'with' ? whyBtns(A) : ''}
-      <div class="pad${isAlgPad(Q) ? ' alg' : Q.form === 'keys' ? ' calc' : ''}">${padKeys(Q).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
-      ${Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'keys' ? `<p class="center muted small">Tap the keys in the order you would press them on a calculator, ending with =. ⌫ takes off the last key. On a keyboard: + - * / ( ), r for √, s for x², n for (−).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.vec ? '<p class="center muted small">Type the top number, tap <b>,</b> then type the bottom number.</p>' : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
+      <div class="pad${isAlgPad(Q) ? ' alg' : Q.form === 'keys' ? ' calc' : ''}">${(Q.unit ? A.ub ? UNIT_KEYS : UNUM_KEYS : padKeys(Q)).map(([k, lab, aria]) => `<button data-act="key" data-k="${k}"${aria ? ` aria-label="${aria}"` : ''}${k === 'none' ? ' class="nonek"' : ''}>${lab}</button>`).join('')}${Q.ex ? '<button data-act="key" data-k="left" aria-label="Move left">←</button><button class="go mid" data-act="submit">Check</button><button data-act="key" data-k="right" aria-label="Move right">→</button>' : '<button class="go wide" data-act="submit">Check</button>'}</div>
+      ${Q.unit ? `<p class="center muted small">Two boxes: the number, then the units. Tap a box to type in it. For a small raised number, tap <span class="ic">${POW_IC}</span> first. Use the units in the question.</p>` : Q.kind === 'ineq' ? `<p class="center muted small">${Q.list ? 'Type each number, with a comma between them.' : 'Type the letter, the sign and the number, in order. On a keyboard, type &lt;= for ≤.'}</p>` : Q.ex ? `<p class="center muted small">Letters: tap them or type them. Powers: tap <span class="ic">${POW_IC}</span>, then the power. Fractions: type the top, tap <span class="ic">${FRAC_IC}</span>, then the bottom. To move between the parts, tap them or use <b>←</b> <b>→</b>.</p>` : Q.form === 'rec' ? `<p class="center muted small">Recurring decimals: type the decimal with the repeating digits once, then tap <b>x\u0305</b>: once puts a dot on the last digit, and each tap after that stretches a bar over one more digit (0.2\u03057\u0305). On a keyboard, put the repeating digits in brackets: 0.(27).</p>` : Q.form === 'keys' ? `<p class="center muted small">Tap the keys in the order you would press them on a calculator, ending with =. ⌫ takes off the last key. On a keyboard: + - * / ( ), r for √, s for x², n for (−).</p>` : Q.form === 'surd' ? `<p class="center muted small">Surds: type the number in front, tap <b>√</b>, then the number under it (5√2). On a keyboard, type r for √.</p>` : Q.form === 'time' ? `<p class="center muted small">Time: type the hours, tap <b>:</b>, then the minutes, as a 24-hour time (15:45).</p>` : isRatio(Q.a) ? `<p class="center muted small">Ratio: type the first number, tap <b>:</b>, then type the next one.</p>` : Q.kind === 'pair' && Q.seq2 ? `<p class="center muted small">Type the next term, tap <b>,</b> then type the one after it.</p>` : Q.kind === 'pair' && Q.lab ? `<p class="center muted small">Type <i>${Q.lab[0]}</i>, tap <b>,</b> then type <i>${Q.lab[1]}</i>.</p>` : Q.vec ? '<p class="center muted small">Type the top number, tap <b>,</b> then type the bottom number.</p>' : Q.kind === 'pair' ? `<p class="center muted small">Coordinates: type the <i>x</i> number, tap <b>,</b> then type the <i>y</i> number.</p>` : Q.form === 'bearing' ? `<p class="center muted small">Bearings have three figures: type 070, not 70.</p>` : typeof Q.a === 'string' && /\d/.test(Q.a) && Q.kind !== 'choice' ? `<p class="center muted small">Fraction: type the top number, tap <span class="ic">${FRAC_IC}</span>, type the bottom. Mixed number: type the whole number, tap <span class="ic">${MIXED_IC}</span>, then the fraction.</p>` : ''}`;
     if (A.skip) h += `<p class="center"><button class="btn ghost sm" data-act="skip">I haven't learned this yet</button></p>`;
     if (A.unsure) h += `<p class="center"><button class="btn ghost" data-act="unsure">I'm not sure how to start this one</button></p>`;
   } else if (A.state === 'self') {      // written in the book, marked by the student against a model answer (Matt, 25 Dec 2026): Q.ticks, one a mark
@@ -11327,7 +11370,7 @@ function render() {
   if (!S.name && V.view === 'home') V.view = 'welcome';
   const m = V.modal;
   app.innerHTML = (views[V.view] || homeHTML)() + (m ? `<div class="modal"><div class="card"><p><b>${esc(m.msg)}</b></p>${m.pin ? `<label class="f"><span>Teacher PIN</span><input type="password" id="mpin" inputmode="numeric" autocomplete="off"></label>` : ''}<div class="fb no">${esc(m.err)}</div><div class="row"><button class="btn pri" data-act="myes">${m.pin ? 'Confirm' : 'Yes'}</button><button class="btn" data-act="mno">Cancel</button></div></div></div>` : '');
-  const a = $('#mpin') || $('#ans'); if (a) { a.focus(); try { a.setSelectionRange(a.value.length, a.value.length); } catch (e) {} }
+  const a = $('#mpin') || $('#ans'); if (a) { a.focus(); const at = a.id === 'ans' && V.ask?.q.unit && !V.ask.ub ? uSplit(a.value)[0].length : a.value.length; try { a.setSelectionRange(at, at); } catch (e) {} }
   if (!TEACH) keepHistory();
 }
 const head = (t, back = true) => `<div class="top">${back ? '<button class="btn sm ghost" data-act="up" aria-label="Back">✕</button>' : ''}<h1 style="margin:0">${esc(t)}</h1></div>`;
@@ -11864,6 +11907,7 @@ document.addEventListener('click', e => {
     case 'unit': V.ask.val = $('#ans').value; V.ask.unit = el.dataset.u; render(); break;
     case 'typed': startTyped(); break;
     case 'key': padKey(el.dataset.k); break;
+    case 'ubox': uBox(+el.dataset.b); break;
     case 'pbox': if (V.ask && V.ask.state === 'open') { const v = $('#ans')?.value ?? V.ask.val; V.ask.pb = +el.dataset.b; setAns(V.ask.pb === 1 && !v.includes(',') ? v + ',' : v); } break;
     case 'grtap': grTap(el, e); break;
     case 'patundo': if (V.ask?.hist?.length) { V.ask.val = V.ask.hist.pop(); V.ask.fb = ''; render(); } break;
@@ -11949,6 +11993,7 @@ document.addEventListener('keydown', e => {
   if (V.view === 'fcs' && !V.modal) { if (/^\d$/.test(e.key)) fcKey(e.key); else if (e.key === 'Backspace') fcKey('⌫'); else if (e.key === 'Enter') $('[data-act=fcnext]')?.click(); return; }
   if (V.view === 'speed' && !V.modal) { if (!V.t0) { if (e.key === 'Enter') speedGo(); } else if (/^\d$/.test(e.key)) speedKey(e.key); else if (e.key === 'Backspace') speedKey('⌫'); return; }
   if (V.ask?.state === 'open' && V.ask.q.ex && e.target?.id === 'ans' && ['ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.key)) { e.preventDefault(); return algKey(e.key === 'Backspace' ? '⌫' : e.key === 'ArrowLeft' ? 'left' : 'right', $('#ans').value); }
+  if (e.key === 'Tab' && V.ask?.state === 'open' && V.ask.q.unit && e.target?.id === 'ans' && !V.modal && !!V.ask.ub === e.shiftKey) { e.preventDefault(); return uBox(e.shiftKey ? 0 : 1); }
   if (e.key !== 'Enter') return;
   if (V.modal) { e.preventDefault(); return $('[data-act=myes]')?.click(); }
   if (V.ask?.state === 'open' && $('#ans')) { e.preventDefault(); submitAns($('#ans').value); }
