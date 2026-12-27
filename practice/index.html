@@ -1489,11 +1489,11 @@ sk('MO6', 'FM', 'Money problems', 'Work in pence, then write the answer in pound
 }, {chain: () => { const p = ri(2, 6) * 100 + 50; return [q(`2 tickets cost £${(p / 100).toFixed(2)} each. What is the total cost?`, p * 2 / 100, {pre: '£'}), q(`4 tickets cost £${(p / 100).toFixed(2)} each. What is the total cost?`, p * 4 / 100, {pre: '£'}), q(`4 tickets cost £${(p / 100).toFixed(2)} each. You pay with £50. How much change?`, (5000 - p * 4) / 100, {pre: '£'}), q(`How many £${(p / 100).toFixed(2)} tickets can you buy with £20?`, Math.floor(2000 / p))]; }});
 // fkMix(f, {type: share}): a level made from one function, with a share for each type of question (from Fractions, SEC-53)
 const fkMix = (f, w) => { const T = Object.entries(w), tot = T.reduce((a, x) => a + x[1], 0); return () => { let r = Math.random() * tot; for (const [t, v] of T) if ((r -= v) < 0) return f(t); return f(T[0][0]); }; };
-/* ---- SEC-36, Units and measures (24 Dec 2026): UM1–UM6. Outline: um-outline.md in the teaching notes. Atoms N-MU-01 to 08 (N-MU-09,
+/* ---- SEC-36, Units and measures (24 Dec 2026): UM1–UM6, and UM7 below. Outline: um-outline.md in the teaching notes. Atoms N-MU-01 to 08 (N-MU-09,
    nano to giga, is left for standard form). Gates (in the level check): UM2, UM4. Stretch: UM6. No calculator: every change is × or ÷
    by 10, 100 or 1000 (twice in two steps), and UM6 always gives its fact. ---- */
 const umN = x => { const [i, d] = nstr(x).split('.'); return (i.length > 4 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i) + (d ? '.' + d : ''); };      // 240 000
-const umU = (v, u) => v === 1 ? {tonnes: 'tonne', litres: 'litre', miles: 'mile', inches: 'inch', pounds: 'pound', gallons: 'gallon'}[u] || u : u;
+const umU = (v, u) => v === 1 ? {tonnes: 'tonne', litres: 'litre', hours: 'hour', minutes: 'minute', seconds: 'second', miles: 'mile', inches: 'inch', pounds: 'pound', gallons: 'gallon'}[u] || u : u;
 const umQ = (v, u) => `${umN(v)} ${umU(v, u)}`;
 // a choice question in the book or on a sheet: its choices go in the words, and it is self-marked
 const umBook = g => () => { const Q = g(); return Q.kind === 'choice' ? q(`${Q.q} (${Q.opts.join(', ')})`, Q.a, {self: true, show: Q.show}) : Q; };
@@ -1595,11 +1595,14 @@ const UM_TWO = [['cm', 'km', 'm', 100, 1000], ['mm', 'm', 'cm', 10, 100], ['g', 
 const UM_FIT = [[(p, T) => `How many ${p} g bags can you fill from ${T} of rice?`, 'g', 'kg', [200, 250, 500, 750], 4, 40, 'bags'], [(p, T) => `How many ${p} ml glasses can you fill from ${T} of juice?`, 'ml', 'litres', [150, 200, 250, 300], 4, 40, 'glasses'], [(p, T) => `How many pieces of ribbon, each ${p} cm long, can be cut from ${T} of ribbon?`, 'cm', 'm', [20, 25, 40, 50, 60, 75], 4, 40, 'pieces'], [(p, T) => `A running track is ${p} m long. How many laps make ${T}?`, 'm', 'km', [200, 250, 400, 500], 4, 30, 'laps'], [(p, T) => `Sand comes in ${p} kg sacks. How many sacks make ${T}?`, 'kg', 'tonnes', [20, 25, 50], 10, 80, 'sacks']];
 const UM_TOTAL = [[(n, p, B) => `${n} cups each hold ${p} ml of water. How many ${B} is that altogether?`, 'ml', 'litres', [100, 150, 200, 250, 300]], [(n, p, B) => `${n} bags of pasta each have a mass of ${p} g. What is their total mass in ${B}?`, 'g', 'kg', [250, 300, 400, 500, 750]], [(n, p, B) => `${n} planks, each ${p} cm long, are laid end to end. How many ${B} long is the line?`, 'cm', 'm', [60, 80, 120, 150, 250]], [(n, p, B) => `Ali runs ${n} laps of a ${p} m track. How many ${B} is that?`, 'm', 'km', [200, 250, 400, 500]], [(n, p, B) => `A lorry carries ${n} sacks of ${p} kg. What is the load in ${B}?`, 'kg', 'tonnes', [20, 25, 50]]];
 const UM_CUT = [[(T, k, p) => `${k} pieces of ${p} cm are cut from a ${T} length of wood. How much is left, in cm?`, 'cm', 'm', [25, 35, 45, 60], [2, 3, 4]], [(T, k, p) => `A bag holds ${T} of flour. ${k} lots of ${p} g are used. How much is left, in g?`, 'g', 'kg', [120, 150, 200, 250, 350], [1, 1.5, 2, 2.5]], [(T, k, p) => `A jug holds ${T} of juice. ${k} glasses of ${p} ml are poured. How much is left, in ml?`, 'ml', 'litres', [150, 200, 250, 330], [1, 1.5, 2, 3]], [(T, k, p) => `${k} pieces of ribbon, each ${p} cm long, are cut from ${T} of ribbon. How much is left, in cm?`, 'cm', 'm', [15, 30, 40, 55, 75], [1.5, 2, 3, 5]]];
+const umTwo = pool => {
+  const [s, b, mid, f1, f2] = pick(pool), f = f1 * f2, v = f1 === 60 ? pick([.5, 1.5, 2, 2.5, 3, 4]) : pick([ri(2, 9), umR(ri(1, 9) / 10), umR((ri(1, 9) * 10 + ri(1, 9)) / 10), umR((ri(1, 9) * 10 + ri(1, 9)) / 10)]), m = umR(v * f2), w = umR(v * f);
+    if (Math.random() < .55) return q(`${nstr(v)} ${umU(v, b)} = □ ${s}`, w, {suf: ' ' + s, show: [`${nstr(v)} ${umU(v, b)} = ${umN(m)} ${mid}`, `${umN(m)} ${mid} = ${umN(w)} ${s}`], notes: {[nstr(m)]: `That is ${umN(m)} ${mid}. There is one more step, into ${s}.`}});
+    return q(`${umN(w)} ${s} = □ ${umU(v, b)}`, v, {suf: ' ' + umU(v, b), show: [`${umN(w)} ${s} = ${umN(m)} ${mid}`, `${umN(m)} ${mid} = ${nstr(v)} ${umU(v, b)}`], notes: {[nstr(m)]: `That is ${umN(m)} ${mid}. There is one more step, into ${umU(2, b)}.`}});
+};
 const um5Gen = () => {
   const r = Math.random();
-  if (r < .35) { const [s, b, mid, f1, f2] = pick(UM_TWO), f = f1 * f2, v = pick([ri(2, 9), umR(ri(1, 9) / 10), umR((ri(1, 9) * 10 + ri(1, 9)) / 10), umR((ri(1, 9) * 10 + ri(1, 9)) / 10)]), m = umR(v * f2), w = umR(v * f);
-    if (Math.random() < .55) return q(`${nstr(v)} ${umU(v, b)} = □ ${s}`, w, {suf: ' ' + s, show: [`${nstr(v)} ${umU(v, b)} = ${umN(m)} ${mid}`, `${umN(m)} ${mid} = ${umN(w)} ${s}`], notes: {[nstr(m)]: `That is ${umN(m)} ${mid}. There is one more step, into ${s}.`}});
-    return q(`${umN(w)} ${s} = □ ${umU(v, b)}`, v, {suf: ' ' + umU(v, b), show: [`${umN(w)} ${s} = ${umN(m)} ${mid}`, `${umN(m)} ${mid} = ${nstr(v)} ${umU(v, b)}`], notes: {[nstr(m)]: `That is ${umN(m)} ${mid}. There is one more step, into ${umU(2, b)}.`}}); }
+  if (r < .35) return umTwo(UM_TWO);
   if (r < .6) { for (;;) { const [t, s, b, ps, lo, hi, what] = pick(UM_FIT), p = pick(ps), n = ri(lo, hi), tot = n * p, f = b === 'm' ? 100 : 1000, T = umR(tot / f);
     if (!Number.isInteger(umR(T * 10))) continue;
     return q(t(p, umQ(T, b)), n, {suf: ' ' + what, show: [`${umQ(T, b)} = ${umN(tot)} ${s}`, `${umN(tot)} ÷ ${p} = ${n}`], notes: {[nstr(umR(T / p))]: `Change ${umU(2, b)} into ${s} first, so both amounts are in ${s}.`, ...(umR(p / T) !== n ? {[nstr(umR(p / T))]: 'Divide the whole amount by the size of one.'} : {})}}); } }
@@ -1612,6 +1615,45 @@ const um5Gen = () => {
 };
 sk('UM5', 'NU', 'Two steps, and problems', 'Change one step at a time: 2.4 km = 2400 m = 240 000 cm. In a problem, get both amounts into the same unit first, then work it out.', um5Gen,
   {pl: false, chain: () => { const k = ri(2, 6); return [q('1 km = □ m', 1000, {suf: ' m'}), q('1 m = □ cm', 100, {suf: ' cm'}), q('1 km = □ cm', 100000, {suf: ' cm'}), q(`${k}.4 km = □ cm`, k * 100000 + 40000, {suf: ' cm'})]; }});
+/* UM7 (SEC-57, 27 Dec 2026): the mixed level. Length, mass, capacity, mixed units and two steps, not told which. About 1 in 8 is time, because
+   × 60 breaks the pattern (Matt). It sits before UM6, so everyone meets it. Its book has the problems of UM5 as well. */
+const UM_SETS = [[['mm', 1], ['cm', 10], ['m', 1000], ['km', 1e6]], [['g', 1], ['kg', 1000], ['tonnes', 1e6]], [['seconds', 1], ['minutes', 60], ['hours', 3600]]];
+const UM_TIME = [['minutes', 'hours', 60, 4], ['seconds', 'minutes', 60, 4]];
+const umAny = () => { const r = Math.random(); return r < .125 ? pick(UM_TIME) : r < .47 ? pick(UM_LEN) : r < .76 ? pick([['g', 'kg', 1000, 20], ['g', 'kg', 1000, 20], ['kg', 'tonnes', 1000, 20]]) : ['ml', 'litres', 1000, 20]; };
+const umVal = (f, hi) => f === 60 ? ri(0, 4) + pick([.25, .5, .5, .75, 1]) : umAmount(f, hi);
+const umOne = () => { const P = umAny(), down = Math.random() < .5; if (P[2] !== 60) return umStep(P, down);
+  const [s, b, f, hi] = P, v = umVal(f, hi), w = umR(v * f), fact = `1 ${umU(1, b)} = 60 ${s}`;
+  return down ? q(`${umQ(v, b)} = □ ${s}`, w, {suf: ' ' + s, show: [`${fact}. A smaller unit, so multiply`, `${nstr(v)} × 60 = ${umN(w)} ${s}`], notes: stNotes(w, [[umR(v * 100), `${fact}: multiply by 60, not 100.`], ...(Number.isInteger(v) ? [] : [[umR(Math.floor(v) * 60 + umR((v % 1) * 100)), `${nstr(umR(v % 1))} of ${b === 'hours' ? 'an hour' : 'a minute'} is ${nstr(umR(v % 1))} × 60 = ${umR((v % 1) * 60)} ${s}.`]])])})
+    : q(`${umN(w)} ${s} = □ ${umU(v, b)}`, v, {suf: ' ' + umU(v, b), show: [`${fact}. A larger unit, so divide`, `${umN(w)} ÷ 60 = ${nstr(v)} ${umU(v, b)}`], notes: stNotes(v, [[umR(w / 100), `${fact}: divide by 60, not 100.`], ...(w > 60 && w % 60 ? [[umR(Math.floor(w / 60) + (w % 60) / 100), `The ${w % 60} ${s} left over are ${w % 60}/60 of ${b === 'hours' ? 'an hour' : 'a minute'}: ${nstr(umR((w % 60) / 60))}.`]] : [])])}); };
+// a mixed amount: [big, small, how many, comparing word, whole part, small part]
+const umMixAny = () => { if (Math.random() < .14) return ['hours', 'minutes', 60, 'longer', ri(1, 5), pick([6, 15, 30, 45])]; const [b, s, f, , more, top] = pick(UM_MIX); return [b, s, f, more, ri(1, top), umPart(f)]; };
+const umWrite = () => { const [b, s, f, , W, p] = umMixAny(), v = umR(W + p / f), slip = +`${W}.${p}`;
+  return q(`Write ${umMixed(W, p, b, s)} in ${umU(2, b)}.`, v, {suf: ' ' + umU(v, b), show: [f === 60 ? `${p} ${s} = ${p} ÷ 60 = ${nstr(p / f)} ${b}` : `${p} ${s} = ${p}/${f} ${umU(2, b)} = ${nstr(p / f)} ${umU(2, b)}`, `${W} + ${nstr(p / f)} = ${nstr(v)}`], notes: stNotes(v, [[slip, `That is ${W} ${umU(W, b)} ${umR((slip - W) * f)} ${s}.${f === 60 ? ' There are 60 minutes in an hour, not 100.' : ' Keep the zeros that hold the places.'}`]])}); };
+const umDo = () => { const [s, b, f, hi] = umAny(), down = Math.random() < .5, v = umVal(f, hi), x = down ? v : umR(v * f), [from, to] = down ? [b, s] : [s, b], other = f === 60 ? 100 : f === 10 ? 100 : f === 100 ? 1000 : 100, [m, d] = down ? ['×', '÷'] : ['÷', '×'], fact = `1 ${umU(1, b)} = ${umN(f)} ${s}`;
+  const why = down ? `${s} are smaller than ${b}, so there are more of them: multiply.` : `${b} are larger than ${s}, so there are fewer of them: divide.`, ok = `${m} ${f}`;
+  return q(`To change ${umQ(x, from)} into ${to}, what do you do to the number?`, ok, {kind: 'choice', opts: shuf([ok, `${d} ${f}`, `${m} ${other}`, `${d} ${other}`]), show: [`${fact}. ${why}`], cnotes: {[`${d} ${f}`]: 'The right fact, but the wrong way round.', [`${m} ${other}`]: `Check the fact: ${fact}.`, [`${d} ${other}`]: `Check the fact: ${fact}. Then ask: more of them, or fewer?`}, bq: `To change ${umQ(x, from)} into ${to}, do you multiply or divide, and by what?`, bk: `${down ? 'Multiply' : 'Divide'} by ${f}`}); };
+const umMore = () => { const [b, s, f, more, W, p] = umMixAny(), v = umR(W + p / f), slip = +`${W}.${p}`, r = Math.random(), o = r < .3 ? v : slip !== v && r < .8 ? slip : umR(v + pick([-1, 1]) * (f === 60 ? .25 : f === 1000 ? .05 : .1)); if (o <= 0) return umMore();
+  const A = umMixed(W, p, b, s), B = umQ(o, b), eq = 'they are equal', a = o === v ? eq : o > v ? B : A, [X, Y] = shuf([A, B]), lead = `Which is ${more}: ${X} or ${Y}?`, why = `${A} = ${nstr(v)} ${umU(v, b)}`;
+  return q(lead, a, {kind: 'choice', opts: [X, Y, eq], show: [`${p} ${s} = ${nstr(umR(p / f))} ${umU(2, b)}, so ${why}.`], cnotes: Object.fromEntries([A, B, eq].filter(x => x !== a).map(x => [x, `${umQ(o, b)} is ${umN(umR(o * f))} ${s}. How many ${s} is ${A}?`])), bq: `${lead.slice(0, -1)}, or are they equal?`, bk: `${a[0].toUpperCase() + a.slice(1)}: ${why}`}); };
+const umBox = () => { const S = Math.random() < .2 ? UM_SETS[2] : pick([UM_SETS[0], UM_SETS[0], UM_SETS[1]]), i = ri(0, S.length - 2), [s, us] = S[i], [b, ub] = S[i + 1], f = ub / us, v = f === 60 ? pick([.5, 1.5, 2, 2.5, 3, 4]) : umAmount(f, 20), w = umR(v * f), big = Math.random() < .5, a = big ? b : s, n = big ? v : w, given = big ? umQ(w, s) : umQ(v, b);
+  return q(`${given} = ${umN(n)} □\nWhich unit goes in the box?`, a, {kind: 'choice', opts: S.map(x => x[0]), show: [`1 ${umU(1, b)} = ${umN(f)} ${s}, so ${given} = ${umQ(n, a)}.`], cnotes: Object.fromEntries(S.filter(x => x[0] !== a).map(([u, z]) => [u, u === (big ? s : b) ? `Then the two numbers would be the same.` : `1 ${umU(1, z > (big ? us : ub) ? u : big ? s : b)} = ${umN(z > (big ? us : ub) ? z / (big ? us : ub) : (big ? us : ub) / z)} ${z > (big ? us : ub) ? (big ? s : b) : u}. Does that fit the numbers?`])), bq: `${given} = ${umN(n)} □. Which unit goes in the box?`, bk: a}); };
+// finish someone's working: right so far half the time (see tfFinish)
+const umFinish = () => {
+  const r = Math.random(), wrong = Math.random() < .5, who = nm(); let task, row, was, a, u, fix, end;
+  if (r < .45) { const time = Math.random() < .12, [s, b, mid, f1, f2] = time ? UM_TWO7[3] : pick(UM_TWO), v = time ? pick([.5, 1.5, 2, 3]) : pick([ri(2, 9), umR(ri(11, 99) / 10), umR(ri(1, 9) / 10)]), m = umR(v * f2), w = umR(v * f2 * f1), down = Math.random() < .5;
+    if (down) { const o = time ? 100 : f2 === 1000 ? 100 : 1000, back = !time && Math.random() < .35, x = umR(back ? v / f2 : v * o); task = `Change ${umQ(v, b)} into ${s}.`; row = [`${umQ(v, b)} in ${mid}`, `${wrong ? umN(x) : umN(m)} ${mid}`]; was = umQ(m, mid); a = w; u = s; end = umR(x * f1); fix = back ? `${mid} are smaller than ${b}, so multiply.` : `1 ${umU(1, b)} = ${umN(f2)} ${mid}, not ${o}.`; }
+    else { const o = time ? 100 : f1 === 10 ? 100 : f1 === 100 ? 10 : 100, x = umR(w / o); task = `Change ${umQ(w, s)} into ${b}.`; row = [`${umQ(w, s)} in ${mid}`, `${wrong ? umN(x) : umN(m)} ${mid}`]; was = umQ(m, mid); a = v; u = umU(v, b); end = umR(x / f2); fix = `1 ${umU(1, mid)} = ${umN(f1)} ${s}, not ${o}.`; } }
+  else if (r < .8) { const [b, s, f, , W, p] = umMixAny(), d = umR(p / f), x = +`0.${p}`; if (x === d) return umFinish(); task = `Write ${umMixed(W, p, b, s)} in ${umU(2, b)}.`; row = [`${p} ${s} in ${b}`, `${nstr(wrong ? x : d)} ${b}`]; was = umQ(d, b); a = umR(W + d); u = umU(a, b); end = umR(W + x); fix = `${p} ${s} is ${p} out of ${f}: ${nstr(d)} ${b}.`; }
+  else { const [b, s, f] = pick(UM_MIX), big = umR(ri(11, 59) / 10), x = f === 1000 ? ri(3, 19) * 50 : ri(3, 19) * 5, o = f === 1000 ? 100 : 1000; task = `Work out ${nstr(big)} ${b} + ${x} ${s}, in ${s}.`; row = [`${nstr(big)} ${b} in ${s}`, `${umN(umR(big * (wrong ? o : f)))} ${s}`]; was = umQ(umR(big * f), s); a = umR(big * f + x); u = s; end = umR(big * o + x); fix = `1 ${umU(1, b)} = ${umN(f)} ${s}, not ${o}.`; }
+  return q(`${task}\nCheck ${who}'s working, fix any mistake and finish it.`, a, {suf: ' ' + u, kq: true, tbl: Object.assign([row, ['Answer', '□']], {cls: 'wk'}), qw: `${task}\n${who}'s working so far: ${row.join(' = ')}\nCheck it, fix any mistake and finish it.`, show: [wrong ? `There is a mistake: ${fix}` : TF_FINE, `${row[0]} is ${was}, so the answer is ${umQ(a, u)}.`], notes: wrong ? stNotes(a, [[end, `That carries on from ${who}'s mistake: ${fix}`]]) : {}});
+};
+const UM_TWO7 = [...UM_TWO, ['seconds', 'hours', 'minutes', 60, 60]];
+const um7Kinds = {one: umOne, write: umWrite, two: () => umTwo(Math.random() < .125 ? [UM_TWO7[3]] : UM_TWO), finish: umFinish, does: umDo, more: umMore, box: umBox};
+const um7Gen = fkMix(k => um7Kinds[k](), {one: 24, write: 14, two: 14, finish: 15, does: 11, more: 12, box: 10});
+const um7Prob = () => { for (;;) { const Q = um5Gen(); if (!/□/.test(Q.q)) return Q; } };
+const um7Book = () => { if (Math.random() < .35) return um7Prob(); const Q = um7Gen(); if (Q.tbl) { const B = {...Q, q: Q.qw, wide: true}; delete B.tbl; delete B.kq; return B; } return Q.bk ? q(Q.bq, Q.bk, {self: true, wide: true, show: Q.show}) : Q; };
+sk('UM7', 'NU', 'Which change? Units mixed', 'Ask three things. Which fact? Is the new unit smaller (more of them, so multiply) or larger (fewer, so divide)? One step or two? Time is different: 1 hour = 60 minutes, so 2.5 hours = 2.5 × 60 = 150 minutes.', um7Gen,
+  {pl: false, book: um7Book});
 /* UM6: [the fact, unit A, unit B, A in the fact, B in the fact, steps of the fact to use, the comparing word] */
 const UM_IMP = [['5 miles is about 8 km.', 'miles', 'km', 5, 8, () => ri(2, 25), 'further'], ['1 inch is about 2.5 cm.', 'inches', 'cm', 1, 2.5, () => ri(2, 30) * 2, 'longer'], ['1 kg is about 2.2 pounds.', 'kg', 'pounds', 1, 2.2, () => ri(1, 20) * 5, 'heavier'], ['1 gallon is about 4.5 litres.', 'gallons', 'litres', 1, 4.5, () => ri(1, 25) * 2, 'more']];
 const um6Gen = () => {
@@ -10118,7 +10160,7 @@ const GROUPS = [
     ['NR', 'Surds', ['SR1', 'SR2', 'SR3', 'SR4', 'SR5'], {mixBook: 2}],
     ['NT', 'Time', ['TM1', 'TM2', 'TM3', 'TM4', 'TM5', 'TM6'], {mixBook: 2}],
     ['NC', 'Calculator skills', ['CS1', 'CS2', 'CS3', 'CS4', 'CS5', 'CS6', 'CS7'], {mixBook: 2}],
-    ['NU', 'Units and measures', ['UM1', 'UM2', 'UM3', 'UM4', 'UM5', 'UM6'], {mixBook: 2}]]},
+    ['NU', 'Units and measures', ['UM1', 'UM2', 'UM3', 'UM4', 'UM5', 'UM7', 'UM6'], {mixBook: 2}]]},
   {id: 'F', name: 'Fractions, decimals, percentages', short: 'FDP', col: '--f', head: 'Number', tracks: [
     ['FF', 'Fractions', ['F36', 'F1', 'F2', 'F3', 'F21', 'F4', 'F26', 'F29', 'F38', 'F12', 'F10', 'F37', 'F11', 'F22', 'F13', 'F33', 'F39', 'F14', 'F23', 'F34'], {mixBook: 2}],
     ['FD', 'Decimals', ['F5', 'F15', 'F16', 'F46', 'F47', 'F24', 'F48'], {mixBook: 2}],
