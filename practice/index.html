@@ -7127,21 +7127,24 @@ function soDraw(f) {
   const T = (x, y, s, a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" dominant-baseline="middle">${esc(String(s))}</text>`;
   const Ln = (a, b, dash) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="currentColor" stroke-width="${dash ? 1.2 : 2}"${dash ? ' stroke-dasharray="5 4"' : ''} stroke-linecap="round"/>`;
   const L = f.lab || {}; let body = '', vb = '-50 -10 400 240';
-  if (f.k === 'net') { const s = 34, xs = f.cells.map(c => c[0]), ys = f.cells.map(c => c[1]), w = Math.max(...xs) + 1, h = Math.max(...ys) + 1, ox = (300 - w * s) / 2, oy = (200 - h * s) / 2;
-    body = f.cells.map(([x, y]) => `<rect x="${ox + x * s}" y="${oy + y * s}" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2"/>`).join(''); vb = '0 0 300 200'; }
+  if (f.k === 'netp') return soNet(f, T);
+  if (f.k === 'pyr' || f.k === 'cone' || f.k === 'sphere') { body = soPoint(f, Ln); vb = '0 0 300 210'; }
+  else if (f.k === 'net') { const xs = f.cells.map(c => c[0]), ys = f.cells.map(c => c[1]), w = Math.max(...xs) + 1, h = Math.max(...ys) + 1, s = Math.min(34, 190 / h, 290 / w), ox = (300 - w * s) / 2, oy = (200 - h * s) / 2;
+    body = f.cells.map(([x, y], i) => `<rect x="${ox + x * s}" y="${oy + y * s}" width="${s}" height="${s}" fill="${f.on === i ? 'var(--soft)' : 'none'}" stroke="currentColor" stroke-width="2"/>` + (f.t ? T(ox + (x + .5) * s, oy + (y + .5) * s, f.t[i]) : '')).join(''); vb = '0 0 300 200'; }
   else if (f.k === 'cyl') { const rx = 60, ry = 18, H = Math.min(150, Math.max(60, 60 * f.h / f.r)), cx = 150, top = 44, bot = top + H;
     body = `<ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" fill="none" stroke="currentColor" stroke-width="2"/>` + Ln([cx - rx, top], [cx - rx, bot]) + Ln([cx + rx, top], [cx + rx, bot]) +
       `<path d="M${cx - rx} ${bot} A${rx} ${ry} 0 0 0 ${cx + rx} ${bot}" fill="none" stroke="currentColor" stroke-width="2"/><path d="M${cx - rx} ${bot} A${rx} ${ry} 0 0 1 ${cx + rx} ${bot}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>` +
-      `<circle cx="${cx}" cy="${top}" r="2.5" fill="currentColor"/>` + Ln([cx, top], [cx + rx, top]) + (f.show === 'd' ? '' : T(cx + rx / 2, top - ry - 10, L.r || '')) + (f.show === 'd' ? Ln([cx - rx, top], [cx, top]) + T(cx, top - ry - 10, L.d || '') : '') + T(cx + rx + 8, (top + bot) / 2, L.h || '', 'start');
+      (f.show === 'none' ? '' : `<circle cx="${cx}" cy="${top}" r="2.5" fill="currentColor"/>` + Ln([cx, top], [cx + rx, top])) + (f.show === 'd' ? '' : T(cx + rx / 2, top - ry - 10, L.r || '')) + (f.show === 'd' ? Ln([cx - rx, top], [cx, top]) + T(cx, top - ry - 10, L.d || '') : '') + T(cx + rx + 8, (top + bot) / 2, L.h || '', 'start');
     vb = `0 0 300 ${bot + 30}`; }
   else {
     // the end shape in its own units (x along, y up), then fitted; depth goes back at 30°, drawn at half its length
-    const E = f.k === 'tri' ? [[0, 0], [f.b, 0], [f.o, f.h]] : f.k === 'trap' ? [[0, 0], [f.b, 0], [f.s + f.a, f.h], [f.s, f.h]] : [[0, 0], [f.w, 0], [f.w, f.h], [0, f.h]];
+    const E = f.k === 'ngon' ? soReg(f.n) : f.k === 'tri' ? [[0, 0], [f.b, 0], [f.o, f.h]] : f.k === 'trap' ? [[0, 0], [f.b, 0], [f.s + f.a, f.h], [f.s, f.h]] : [[0, 0], [f.w, 0], [f.w, f.h], [0, f.h]];
+    const [ca, sa] = f.k === 'ngon' ? {5: [.95, .31], 7: [.78, .63], 8: [.93, .38]}[f.n] || [.87, .5] : [.87, .5];      // the way back: never along one of the end's own edges
     const dl = f.k === 'cuboid' || f.k === 'cubes' ? f.d : f.l, W = Math.max(...E.map(p => p[0])), H = Math.max(...E.map(p => p[1])), D = dl * .5;
-    const k = Math.min(200 / (W + D * .87), 150 / (H + D * .5)), kx = Math.min(k * 2.2, 200 / (W + D * .87)), ky = Math.min(Math.max(k, W * kx / (2.5 * H)), 130 / H), dx = D * .87 * k, dy = D * .5 * k;      // a flat end is drawn a little taller
+    const k = Math.min(200 / (W + D * ca), 150 / (H + D * sa)), kx = Math.min(k * 2.2, 200 / (W + D * ca)), ky = Math.min(Math.max(k, W * kx / (2.5 * H)), 130 / H), dx = D * ca * k, dy = D * sa * k;      // a flat end is drawn a little taller
     const sq = f.k === 'cubes', F = E.map(p => [20 + p[0] * (sq ? k : kx), 20 + dy + (H - p[1]) * (sq ? k : ky)]), B = F.map(p => [p[0] + dx, p[1] - dy]), n = E.length;
     const cx = E.reduce((a, p) => a + p[0], 0) / n, cy = E.reduce((a, p) => a + p[1], 0) / n;
-    const vis = E.map((p, i) => { const q2 = E[(i + 1) % n]; let nx = q2[1] - p[1], ny = p[0] - q2[0]; const mx = (p[0] + q2[0]) / 2 - cx, my = (p[1] + q2[1]) / 2 - cy; if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; } return nx * .87 + ny * .5 > 1e-9; });
+    const vis = E.map((p, i) => { const q2 = E[(i + 1) % n]; let nx = q2[1] - p[1], ny = p[0] - q2[0]; const mx = (p[0] + q2[0]) / 2 - cx, my = (p[1] + q2[1]) / 2 - cy; if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; } return nx * ca + ny * sa > 1e-9; });
     if (f.k === 'cubes') { const u = (F[1][0] - F[0][0]) / f.w;      // unit cubes on the three faces you can see
       for (let i = 1; i < f.w; i++) body += Ln([F[0][0] + i * u, F[0][1]], [F[0][0] + i * u, F[3][1]]) + Ln([F[3][0] + i * u, F[3][1]], [B[3][0] + i * u, B[3][1]]);
       for (let j = 1; j < f.h; j++) { const y = F[0][1] - j * (F[0][1] - F[3][1]) / f.h; body += Ln([F[0][0], y], [F[1][0], y]) + Ln([F[1][0], y], [F[1][0] + dx, y - dy]); }
@@ -7157,6 +7160,7 @@ function soDraw(f) {
       body += edge ? shRA(foot, [foot[0] - 30 * edge, foot[1]], top) + hT(top[0] + 8 * edge, edge > 0 ? 'start' : 'end') : `<line x1="${top[0].toFixed(1)}" y1="${top[1].toFixed(1)}" x2="${foot[0].toFixed(1)}" y2="${foot[1].toFixed(1)}" style="stroke:var(--g)" stroke-width="1.8" stroke-dasharray="8 3 2 3"/>` + shRA(foot, [foot[0] + 30, foot[1]], top, true) + hT(top[0] + 6, 'start'); } else { const m = mid(F[0], F[3]); body += T(m[0] - 8, m[1], L.h, 'end'); } }
     if (L.a) body += T(F[3][0] - 6, F[3][1] - 4, L.a, 'end');
     if (L.d || L.l) { const m = mid(F[1], B[1]); body += T(m[0] + 8, m[1] + 8, L.d || L.l, 'start'); }
+    if (f.k !== 'cubes' && !f.diag) { const P_ = F.concat(B), xs_ = P_.map(p => p[0]), ys_ = P_.map(p => p[1]), mid_ = (Math.min(...xs_) + Math.max(...xs_)) / 2, top_ = Math.min(...ys_) - 10, half_ = Math.max(135, (Math.max(...xs_) - Math.min(...xs_)) / 2 + (f.lab ? Math.max(56, 14 + 8.5 * Math.max(...Object.values(f.lab).map(t => String(t).length))) : 12)); vb = `${(mid_ - half_).toFixed(0)} ${top_.toFixed(0)} ${(2 * half_).toFixed(0)} ${(Math.max(...ys_) + (f.lab ? 28 : 12) - top_).toFixed(0)}`; }      // centred, no empty space
     if (f.diag) {      // of the four corner to opposite corner lines, the longest that keeps clear of the other corners, and its letter off every line
       const V8 = F.concat(B), seg = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy))); return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); };
       const [a, b] = [[F[0], B[2]], [F[1], B[3]], [F[2], B[0]], [F[3], B[1]]].map(([a, b]) => [a, b, Math.min(...V8.filter(v => v !== a && v !== b).map(v => seg(v, a, b)))]).sort((x, y) => (y[2] >= 14) - (x[2] >= 14) || (x[2] >= 14 ? Math.hypot(y[1][0] - y[0][0], y[1][1] - y[0][1]) - Math.hypot(x[1][0] - x[0][0], x[1][1] - x[0][1]) : y[2] - x[2]))[0];
@@ -7169,7 +7173,29 @@ function soDraw(f) {
   }
   return `<svg class="shfig" viewBox="${vb}" role="img" aria-label="${esc(f.aria || '')}" font-size="15" fill="currentColor">${body}</svg>`;
 }
-const soHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${soDraw(Q.solid)}${Q.solid.k === 'net' || Q.solid.k === 'cubes' ? '' : '<div class="fignote">Not drawn accurately</div>'}</div>`;
+// a regular polygon with a flat bottom edge, in the box from (0, 0) up
+const soReg = (n, r = 1) => { const P = Array.from({length: n}, (_, i) => { const a = Math.PI * (2 * i / n - .5 + 1 / n) - 2 * Math.PI / n; return [r * Math.cos(a), r * Math.sin(a)]; }), x = Math.min(...P.map(p => p[0])), y = Math.min(...P.map(p => p[1])); return P.map(p => [p[0] - x, p[1] - y]); };
+// solids that come to a point, and a sphere. A pyramid stands on its base, seen from a little above; an edge is dashed when both faces beside it are at the back
+function soPoint(f, Ln) {
+  const E = (cx, cy, rx, ry, half) => `<path d="M${cx - rx} ${cy} A${rx} ${ry} 0 0 ${half} ${cx + rx} ${cy}" fill="none" stroke="currentColor" stroke-width="${half ? 1.2 : 2}"${half ? ' stroke-dasharray="5 4"' : ''}/>`;
+  if (f.k === 'sphere') return `<circle cx="150" cy="105" r="82" fill="none" stroke="currentColor" stroke-width="2"/>` + E(150, 105, 82, 24, 0) + E(150, 105, 82, 24, 1);
+  const H = f.tall || 150, cy = 170, top = [150, cy - H];
+  if (f.k === 'cone') return E(150, cy, 72, 22, 0) + E(150, cy, 72, 22, 1) + Ln([78, cy], top) + Ln([222, cy], top);
+  const n = f.n, P = Array.from({length: n}, (_, i) => { const a = (2 * i / n) * Math.PI + (f.turn || 0); return [150 + 92 * Math.cos(a), cy - 4 + (n > 5 ? 38 : 30) * Math.sin(a)]; });
+  const seen = P.map((p, i) => { const b = P[(i + 1) % n]; return (b[0] - p[0]) * (top[1] - p[1]) - (b[1] - p[1]) * (top[0] - p[0]) > 0; });      // turning the same way as the front
+  return P.map((p, i) => Ln(p, P[(i + 1) % n], !seen[i]) + Ln(p, top, !(seen[i] || seen[(i + n - 1) % n]))).join('');
+}
+// a net of any flat shapes: f.polys (corner lists, y up), f.circles ([x, y, r]), f.arcs (a sector: [x, y, r, from, to] in degrees), f.txt ([x, y, words, dx, dy, anchor])
+function soNet(f, T) {
+  const pts = [...(f.polys || []).flat(), ...(f.circles || []).flatMap(([x, y, r]) => [[x - r, y - r], [x + r, y + r]]), ...(f.arcs || []).flatMap(([x, y, r, a, b]) => [[x, y], ...Array.from({length: 25}, (_, i) => { const t = (a + (b - a) * i / 24) * Math.PI / 180; return [x + r * Math.cos(t), y + r * Math.sin(t)]; })])];
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = f.txt ? 58 : 10, W = 320, H = f.txt ? 250 : 210, k = Math.min((W - 2 * pad) / (x1 - x0), (H - (f.txt ? 48 : 20)) / (y1 - y0));
+  const X = x => W / 2 + (x - (x0 + x1) / 2) * k, Y = y => H / 2 - (y - (y0 + y1) / 2) * k, st = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"';
+  const body = (f.polys || []).map(P => `<polygon points="${P.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" ${st}/>`).join('') + (f.circles || []).map(([x, y, r]) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${(r * k).toFixed(1)}" ${st}/>`).join('')
+    + (f.arcs || []).map(([x, y, r, a, b]) => { const at = t => [X(x + r * Math.cos(t * Math.PI / 180)).toFixed(1), Y(y + r * Math.sin(t * Math.PI / 180)).toFixed(1)]; return `<path d="M${X(x).toFixed(1)} ${Y(y).toFixed(1)} L${at(a).join(' ')} A${(r * k).toFixed(1)} ${(r * k).toFixed(1)} 0 ${b - a > 180 ? 1 : 0} 0 ${at(b).join(' ')} Z" ${st}/>`; }).join('')
+    + (f.txt || []).map(([x, y, w, dx, dy, an]) => T(X(x) + (dx || 0), Y(y) + (dy || 0), w, an)).join('');
+  return `<svg class="shfig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.aria || '')}" font-size="15" fill="currentColor">${body}</svg>`;
+}
+const soHTML = (Q, small) => `<div class="qfig${small ? ' sm' : ''}">${soDraw(Q.solid)}${Q.solid.k === 'net' || Q.solid.k === 'netp' || Q.solid.k === 'cubes' || !Q.solid.lab ? '' : '<div class="fignote">Not drawn accurately</div>'}</div>`;
 const SO_NETS = [[[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [2, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2]], [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]]];
 const SO_NOT = [[[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [3, 1]], [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1]], [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1]]];
 sk('SD2', 'GD', 'Solid drawings (preview)', 'A preview of the drawings for Volume and surface area, and Solids. Cuboid: length × width × height. Prism: the area of the end × the length. Cylinder: πr² × the height. A net is the solid opened out flat: a cube has 6 square faces.', () => {
@@ -9921,6 +9947,201 @@ const crMixedOne = () => { const r = Math.random(); return r < .18 ? crFind() : 
 sk('CI9', 'GC', 'Which circle formula? (mixed)', 'Round the edge or the space inside? Round: 2 × π × r, or π × d. Inside: π × r². Then ask how much of the circle: all of it, a half, a quarter, or angle/360. A perimeter adds the straight edges too. Check: is the number you were given the radius or the diameter?', crMixedAll,
   {pl: false, calc: true, stretch: true, egen: () => crU(crStory()), book: () => Math.random() < .6 ? crU(crTwo()) : pmBook(crMixedAll)(), chain: () => crTable(pick([60, 80, 100, 120])).map(crU)});
 
+/* ===== Solids, nets, and volume and surface area, batch 1 (SEC-41, 27 Dec 2026): SH7, SH8, VO2, VO3, VO4 ===== */
+// prisms and pyramids by the number of sides of the end or base
+const SO_N = {3: ['triangular', 'triangle'], 4: ['rectangular', 'square'], 5: ['pentagonal', 'pentagon'], 6: ['hexagonal', 'hexagon'], 7: ['heptagonal', 'heptagon'], 8: ['octagonal', 'octagon']};
+const soCap = t => t[0].toUpperCase() + t.slice(1), soAn = t => (/^[aeiou]/.test(t) ? 'an ' : 'a ') + t;
+const soPrism = n => n === 4 ? 'cuboid' : SO_N[n][0] + ' prism', soPyr = n => SO_N[n][1] + '-based pyramid';
+// [name, sides, prism or pyramid, faces, edges, vertices, a drawing]
+const soPrismPic = n => n === 4 ? {k: 'cuboid', w: ri(5, 9), h: ri(3, 5), d: ri(4, 8)} : n === 3 ? (() => { const b = ri(5, 8); return {k: 'tri', b, h: ri(4, 6), o: pick([0, b / 2, b / 2]), l: ri(7, 12)}; })() : {k: 'ngon', n, l: ri(25, 45) / 10};
+// turned so that no edge hides behind another: they are there to be counted
+const soPyrPic = n => ({k: 'pyr', n, tall: n > 5 ? ri(118, 135) : ri(125, 158), turn: pick({3: [1.48, 1.57, 1.67, .52], 4: [.26, .32, 1.31, 1.25], 5: [.94, .9, .98]}[n] || [0])});
+const soSolid = (n, pyr) => pyr ? {name: soPyr(n), n, pyr, F: n + 1, E: 2 * n, V: n + 1, pic: soPyrPic(n)} : {name: soPrism(n), n, pyr, F: n + 2, E: 3 * n, V: 2 * n, pic: soPrismPic(n)};
+const soAny = (hi = 6) => soSolid(ri(3, hi), Math.random() < .45);
+const SO_ROUND = [['cylinder', () => ({k: 'cyl', r: 3, h: ri(5, 8), show: 'none'})], ['cone', () => ({k: 'cone', tall: ri(120, 158)})], ['sphere', () => ({k: 'sphere'})], ['cube', () => ({k: 'cuboid', w: 5, h: 5, d: 6.2})]];
+function soName() {
+  const nm = t => soCap(t);
+  if (Math.random() < .38) { const [name, pic] = pick(SO_ROUND), why = {cylinder: 'A cylinder has two circles for ends and one curved face.', cone: 'A cone has one circle and comes to a point.', sphere: 'A sphere is round all over, like a ball.', cube: 'Every face of a cube is a square.'};
+    const bad = name === 'cube' ? ['square-based pyramid', 'triangular prism', 'cylinder'] : shuf(['cylinder', 'cone', 'sphere', 'cuboid', 'square-based pyramid'].filter(x => x !== name)).slice(0, 3), no = {...why, cuboid: 'A cuboid has six flat faces, all rectangles.', 'square-based pyramid': 'A square-based pyramid has a square base and four triangles.', 'triangular prism': 'A triangular prism has two triangles for ends.'};
+    return q('What is the name of this solid?', nm(name), {kind: 'choice', opts: shuf([name, ...bad]).map(nm), solid: {...pic(), aria: 'A solid to name'}, show: [why[name]], cnotes: Object.fromEntries(bad.map(b => [nm(b), no[b]]))}); }
+  const S = soAny(), other = S.pyr ? soPrism(S.n) : soPyr(S.n), m = pick([3, 4, 5, 6].filter(x => x !== S.n)), near = S.pyr ? soPyr(m) : soPrism(m), far = S.pyr ? soPrism(m) : soPyr(m), [adj, shape] = SO_N[S.n];
+  return q('What is the name of this solid?', nm(S.name), {kind: 'choice', opts: shuf([S.name, other, near, far]).map(nm), solid: {...S.pic, aria: 'A solid to name'}, show: [S.pyr ? `It comes to a point, so it is a pyramid. Its base is ${soAn(S.n === 4 ? 'square' : shape)}.` : `It has two matching ends, so it is a prism. ${S.n === 4 ? 'All its faces are rectangles: a cuboid.' : `Each end is ${soAn(shape)}.`}`],
+    cnotes: {[nm(other)]: S.pyr ? 'A prism has two matching ends. This one comes to a point.' : 'A pyramid comes to a point. This one has two matching ends.', [nm(near)]: `Count the sides of the ${S.pyr ? 'base' : 'end'}: ${S.n}.`, [nm(far)]: S.pyr ? 'A prism has two matching ends. This one comes to a point.' : 'A pyramid comes to a point. This one has two matching ends.'}});
+}
+// faces, edges and vertices; flat-faced solids only
+function soCount(hi = 6) {
+  const drawn = Math.random() < .7, S = drawn ? soAny(hi) : soSolid(ri(3, 8), Math.random() < .45), w = pick(['faces', 'edges', 'edges', 'vertices']), v = {faces: S.F, edges: S.E, vertices: S.V}[w], n = S.n, end = S.pyr ? 'base' : 'end', sh = SO_N[n][1];
+  const say = {faces: S.pyr ? `${n} triangles and the base: ${n} + 1 = ${v}` : `${n} round the side and 2 ends: ${n} + 2 = ${v}`, edges: S.pyr ? `${n} round the base and ${n} up to the point: ${v}` : `${n} round each end and ${n} joining them: 3 × ${n} = ${v}`, vertices: S.pyr ? `${n} round the base and the point on top: ${v}` : `${n} on each end: 2 × ${n} = ${v}`}[w];
+  const bad = {faces: [[n, S.pyr ? 'Count the base as well.' : 'Count the two ends as well.'], [S.E, 'That counts the edges. Faces are the flat surfaces.'], [S.V, 'That counts the vertices (corners). Faces are the flat surfaces.']], edges: [[S.V, 'That counts the vertices (corners). Edges are the lines where two faces meet.'], [S.F, 'That counts the faces. Edges are the lines where two faces meet.'], [2 * n, 'Count the edges that join the two ends as well.'], [n, `Count more than the edges round the ${end}.`]], vertices: [[S.E, 'That counts the edges. Vertices are the corners.'], [S.F, 'That counts the faces. Vertices are the corners.'], [n, S.pyr ? 'Count the point on top as well.' : 'Count the corners on both ends.']]}[w];
+  return q(drawn ? `How many ${w} does this solid have?` : `How many ${w} does ${soAn(S.name)} have?`, v, {...(drawn ? {solid: {...S.pic, aria: soCap(S.name)}, qw: `How many ${w} does ${soAn(S.name)} have?`} : {}), show: [say], ...pmNotes(v, bad)});
+}
+function soKind() {
+  const r = Math.random(), S = soAny(8 - 2), round = pick([SO_ROUND[1], SO_ROUND[2]]), a = r < .2 ? 'Neither' : S.pyr ? 'Pyramid' : 'Prism';
+  return q('Is this solid a prism, a pyramid or neither?', a, {kind: 'choice', opts: ['Prism', 'Pyramid', 'Neither'], solid: r < .2 ? {...round[1](), aria: soCap(round[0])} : {...S.pic, aria: soCap(S.name)}, qw: `Is ${soAn(r < .2 ? round[0] : S.name)} a prism, a pyramid or neither?`,
+    show: [a === 'Neither' ? 'It has a curved face. Prisms and pyramids have only flat faces.' : a === 'Prism' ? 'Two matching ends, the same shape all the way along: a prism' : 'A flat base, and triangles that meet at a point: a pyramid'],
+    cnotes: a === 'Neither' ? {Prism: 'A prism has two matching flat ends and flat sides.', Pyramid: 'A pyramid has triangles meeting at a point. This has a curved face.'} : a === 'Prism' ? {Pyramid: 'A pyramid comes to a point.', Neither: 'It has two matching ends and is the same all the way along.'} : {Prism: 'A prism has two matching ends. This one comes to a point.', Neither: 'It has a flat base and comes to a point.'}});
+}
+// from its faces back to the solid
+function soFrom() {
+  const S = soSolid(ri(3, 8), Math.random() < .5), n = S.n, m = n === 3 ? 4 : n === 8 ? 7 : n + pick([-1, 1]), sh = SO_N[n][1], cap = n === 4 && !S.pyr;
+  const say = S.pyr ? n === 3 ? '4 faces, all triangles' : `${n + 1} faces: 1 ${sh} and ${n} triangles` : cap ? '6 faces, all rectangles' : `${n + 2} faces: 2 ${sh}s and ${n} rectangles`, nm = soCap, a = nm(S.name), flip = nm(S.pyr ? soPrism(n) : soPyr(n)), near = nm(S.pyr ? soPyr(m) : soPrism(m)), far = nm(S.pyr ? soPrism(m) : soPyr(m));
+  return q(`A solid has ${say}. What is it?`, a, {kind: 'choice', opts: shuf([a, flip, near, far]), show: [S.pyr ? `One base and triangles that meet at a point: ${soAn(S.name)}` : `Two matching ends joined by rectangles: ${soAn(S.name)}`],
+    cnotes: {[flip]: S.pyr ? 'A prism has two matching ends, joined by rectangles.' : 'A pyramid has only one base, and its other faces are triangles.', [near]: `The ${S.pyr ? 'base has' : 'ends have'} ${n} sides.`, [far]: S.pyr ? 'A prism has two matching ends, joined by rectangles.' : 'A pyramid has only one base, and its other faces are triangles.'}});
+}
+// for the book: faces + vertices − edges = 2
+function soEuler() {
+  const S = soSolid(ri(4, 12) > 8 ? ri(5, 8) : ri(3, 8), Math.random() < .4), w = pick(['faces', 'edges', 'vertices']), F = S.F, E = S.E, V = S.V, v = {faces: F, edges: E, vertices: V}[w], g = {faces: `${V} vertices and ${E} edges`, edges: `${F} faces and ${V} vertices`, vertices: `${F} faces and ${E} edges`}[w];
+  return q(`A solid with flat faces has ${g}. How many ${w} does it have? Use faces + vertices − edges = 2.`, v, {show: [w === 'edges' ? `${F} + ${V} − 2 = ${v}` : w === 'faces' ? `2 + ${E} − ${V} = ${v}` : `2 + ${E} − ${F} = ${v}`], ...pmNotes(v, [w === 'edges' ? [F + V, 'Take away 2: faces + vertices is 2 more than edges.'] : [Math.abs(E - (w === 'faces' ? V : F)), 'Add the 2 as well.']])});
+}
+const sh7Gen = () => { const r = Math.random(); return r < .3 ? soName() : r < .65 ? soCount() : r < .8 ? soKind() : soFrom(); };
+sk('SH7', 'GS', 'Solids', 'A prism has two matching ends and is the same all the way along. A pyramid has one base and comes to a point. Faces are the flat surfaces, edges are the lines where two faces meet, and vertices are the corners. Dashed lines are edges at the back.', sh7Gen,
+  {pl: false, book: () => Math.random() < .3 ? soEuler() : sh7Gen(), chain: () => { const n = pick([3, 5, 6]), S = soSolid(n, false), P = soSolid(n, true), Q = (S, w, v, t) => q(`How many ${w} does ${soAn(S.name)} have?`, v, {solid: {...S.pic, aria: soCap(S.name)}, show: [t]}); return [Q(S, 'faces', n + 2, `${n} round the side and 2 ends: ${n + 2}`), Q(S, 'vertices', 2 * n, `${n} on each end: ${2 * n}`), Q(S, 'edges', 3 * n, `${n} round each end and ${n} joining them: ${3 * n}`), Q(P, 'edges', 2 * n, `${n} round the base and ${n} up to the point: ${2 * n}`)]; }});
+
+/* Cube nets are found by folding, not from a typed list: roll a cube over the squares and note which face lands on each one. Six
+   different faces means it folds up. Of the 35 ways to join six squares, 11 do. */
+function cubeFold(cells) {
+  const at = {}, key = c => c.join(), has = new Set(cells.map(key)), face = {}, todo = [[cells[0], [0, 1, 2, 3, 4, 5]]];      // [top, bottom, up the page, down, right, left]
+  while (todo.length) { const [c, [u, d, n, s, e, w]] = todo.pop(); if (at[key(c)]) continue; at[key(c)] = 1; face[key(c)] = d;
+    for (const [dx, dy, die] of [[1, 0, [w, e, n, s, u, d]], [-1, 0, [e, w, n, s, d, u]], [0, -1, [s, n, u, d, e, w]], [0, 1, [n, s, d, u, e, w]]]) { const t = [c[0] + dx, c[1] + dy]; if (has.has(key(t)) && !at[key(t)]) todo.push([t, die]); } }
+  const f = cells.map(c => face[key(c)]); return new Set(f).size === 6 ? f : null;      // opposite faces are 0 and 1, 2 and 3, 4 and 5
+}
+const cellsAt = C => { const x = Math.min(...C.map(c => c[0])), y = Math.min(...C.map(c => c[1])); return C.map(c => [c[0] - x, c[1] - y]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); };
+const cellTurns = C => Array.from({length: 8}, (_, i) => cellsAt(C.map(([x, y]) => { if (i > 3) x = -x; for (let k = 0; k < i % 4; k++) [x, y] = [-y, x]; return [x, y]; })));
+let soSix;
+function sixSquares() {
+  if (soSix) return soSix;
+  let L = [[[0, 0]]];
+  for (let n = 1; n < 6; n++) { const seen = new Set(), out = []; for (const C of L) for (const [x, y] of C) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = [x + dx, y + dy]; if (C.some(c => c[0] === t[0] && c[1] === t[1])) continue; const D = cellTurns([...C, t]), k = D.map(c => c.join(';')).sort()[0]; if (!seen.has(k)) { seen.add(k); out.push(D[0]); } } L = out; }
+  return soSix = {yes: L.filter(C => cubeFold(C)), no: L.filter(C => !cubeFold(C))};
+}
+const soWords = C => `Six squares, at ${C.map(c => `(${c[0]}, ${c[1]})`).join(', ')} counting across and down from the top left.`;
+function netCube() {
+  const S = sixSquares(), ok = Math.random() < .5, C = pick(cellTurns(pick(ok ? S.yes : S.no))), block = C.some(([x, y]) => [[1, 0], [0, 1], [1, 1]].every(([a, b]) => C.some(c => c[0] === x + a && c[1] === y + b))), row = Math.max(...[0, 1, 2, 3, 4, 5].flatMap(i => [C.filter(c => c[0] === i).length, C.filter(c => c[1] === i).length]));
+  const why = block ? 'No: four squares in a 2 by 2 block meet at a point, and a cube has only three faces at each corner.' : row > 4 ? 'No: only four squares fit in a row round a cube. The fifth would cover the first.' : 'No: when it is folded, two of the squares land on the same face.';
+  return q('Does this fold up to make a cube?', ok ? 'Yes' : 'No', {kind: 'choice', opts: ['Yes', 'No'], solid: {k: 'net', cells: C, aria: 'Six squares joined together'}, qw: `${soWords(C)} Does this fold up to make a cube?`, show: [ok ? 'Yes: every square lands on a different face.' : why], cnotes: ok ? {No: 'Choose one square as the base and fold the others up. Each lands on a different face.'} : {Yes: why.slice(4, 5).toUpperCase() + why.slice(5)}});
+}
+function netOpp() {
+  const C = pick(cellTurns(pick(sixSquares().yes))), f = cubeFold(C), t = 'ABCDEF'.split(''), i = ri(0, 5), j = f.findIndex(x => x === (f[i] ^ 1)), touch = k => Math.abs(C[k][0] - C[i][0]) + Math.abs(C[k][1] - C[i][1]) === 1, rest = shuf([0, 1, 2, 3, 4, 5].filter(k => k !== i && k !== j)).sort((a, b) => touch(b) - touch(a)).slice(0, 3);
+  const strip = (C[i][0] === C[j][0] || C[i][1] === C[j][1]) && Math.abs(C[i][0] - C[j][0]) + Math.abs(C[i][1] - C[j][1]) === 2;
+  return q(`This net folds up to make a cube. Which face is opposite ${t[i]}?`, t[j], {kind: 'choice', alone: true, opts: [j, ...rest].sort((a, b) => a - b).map(k => t[k]), solid: {k: 'net', cells: C, t, on: i, aria: `A net of a cube with faces A to F; ${t[i]} is shaded`}, qw: `${soWords(C)} They are labelled A to F in that order. It folds up to make a cube. Which face is opposite ${t[i]}?`,
+    show: [strip ? `In a straight line, opposite faces have one square between them: ${t[i]} and ${t[j]}` : `Fold the net round ${t[i]}: four faces touch it, and ${t[j]} is the one that doesn't`], cnotes: Object.fromEntries(rest.map(k => [t[k], touch(k) ? `${t[k]} is joined to ${t[i]}, so they share an edge.` : `When it is folded, ${t[k]} shares an edge with ${t[i]}.`]))});
+}
+// nets of other solids, to scale: each joins up when folded
+const netPoly = (n, s, x, y, up) => { const R0 = soReg(n), k = s / Math.hypot(R0[1][0] - R0[0][0], R0[1][1] - R0[0][1]), i0 = R0.findIndex((p, i) => Math.abs(p[1]) < 1e-9 && Math.abs(R0[(i + 1) % n][1]) < 1e-9), P = R0.map(p => [(p[0] - Math.min(R0[i0][0], R0[(i0 + 1) % n][0])) * k, p[1] * k]); return P.map(p => [x + p[0], up ? y + p[1] : y - p[1]]); };
+const netRect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+function netPrism(n) {
+  if (n === 4) { const [w, h, d] = pick([[5, 3, 2], [6, 2, 3], [4, 6, 2], [5, 4, 3], [3, 6, 2], [6, 4, 2]]); return {polys: [netRect(0, 0, d, h), netRect(d, 0, w, h), netRect(d + w, 0, d, h), netRect(2 * d + w, 0, w, h), netRect(d, h, w, d), netRect(d, -d, w, d)]}; }
+  const s = 2, l = ri(5, 9) / (n > 4 ? 1.6 : 1.8), m = Math.floor((n - 1) / 2); return {polys: [...Array.from({length: n}, (_, i) => netRect(i * s, 0, s, l)), netPoly(n, s, m * s, l, true), netPoly(n, s, m * s, 0, false)]};
+}
+function netPyr(n) {
+  if (n === 3 && Math.random() < .5) { const h = Math.sqrt(3), T = (x, up) => up ? [[x, 0], [x + 2, 0], [x + 1, h]] : [[x, h], [x + 2, h], [x + 1, 0]]; return {polys: [T(0, true), T(1, false), T(2, true), T(3, false)]}; }
+  const P = soReg(n), c = P.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]), s = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), ap = s / 2 / Math.tan(Math.PI / n), t = n === 3 ? s * Math.sqrt(3) / 2 : Math.max(ap * 1.35, s * ri(10, 14) / 10);
+  return {polys: [P, ...P.map((p, i) => { const b = P[(i + 1) % n], m = [(p[0] + b[0]) / 2, (p[1] + b[1]) / 2], k = (ap + t) / ap; return [p, b, [c[0] + (m[0] - c[0]) * k, c[1] + (m[1] - c[1]) * k]]; })]};
+}
+const netCyl = () => { const r = 1, h = ri(20, 34) / 10, w = 2 * Math.PI, x = w * ri(25, 75) / 100; return {polys: [netRect(0, 0, w, h)], circles: [[x, h + r, r], [x, -r, r]]}; };
+const netCone = () => { const L = 3, a = pick([120, 144, 160]), r = L * a / 360; return {arcs: [[0, 0, L, 270 - a / 2, 270 + a / 2]], circles: [[0, -L - r, r]]}; };
+function netSolid() {
+  const r = Math.random(); let a, f, why, bad;
+  if (r < .22) { const cyl = r < .13; a = cyl ? 'cylinder' : 'cone'; f = cyl ? netCyl() : netCone(); why = cyl ? 'The rectangle rolls up into the curved face, and the two circles are the ends.' : 'The part of a circle rolls up to a point, and the small circle is the base.'; bad = cyl ? ['cone', 'sphere', 'cuboid'] : ['cylinder', 'sphere', 'triangle-based pyramid']; }
+  else { const pyr = r < .6, n = pick(pyr ? [3, 4, 5, 6] : [3, 3, 4, 5, 6]), m = pick([3, 4, 5, 6].filter(x => x !== n)); a = pyr ? soPyr(n) : soPrism(n); f = pyr ? netPyr(n) : netPrism(n); bad = pyr ? [soPrism(n), soPyr(m), soPrism(m)] : [soPyr(n), soPrism(m), soPyr(m)];
+    why = pyr ? n === 3 ? 'Four triangles: one is the base and three meet at a point.' : `One ${SO_N[n][1]} for the base and ${n} triangles that meet at a point.` : n === 4 ? 'Six rectangles, in matching pairs.' : `Two ${SO_N[n][1]}s for the ends and ${n} rectangles round the side.`; }
+  const no = b => /cone|cylinder|sphere/.test(b) ? {cone: 'A cone has only one circle, and part of a bigger circle.', cylinder: 'A cylinder has two circles and a rectangle.', sphere: 'A ball can\'t be opened out flat.'}[b] : /pyramid/.test(b) ? /pyramid/.test(a) ? 'Count the sides of the base.' : 'A pyramid has triangles that meet at a point.' : /prism|cuboid/.test(a) ? 'Count the sides of the two matching ends.' : 'A prism has two matching ends joined by rectangles.';
+  return q('Which solid does this net make?', soCap(a), {kind: 'choice', opts: shuf([a, ...bad]).map(soCap), solid: {k: 'netp', ...f, aria: 'A net of a solid'}, qw: `A net: ${why.replace(/ (rolls up|, in matching|that meet|for the ends|for the base).*/, '')} Which solid does it make?`, show: [why], cnotes: Object.fromEntries(bad.map(b => [soCap(b), no(b)]))});
+}
+function netCount() {
+  const pyr = Math.random() < .45, n = pick(pyr ? [4, 5, 6, 7, 8] : [3, 5, 6, 7, 8]), S = soSolid(n, pyr), r = Math.random(), all = r < .4, w = all ? 'shapes' : pyr ? 'triangles' : 'rectangles', v = all ? S.F : n;
+  return q(all ? `How many separate faces are in the net of ${soAn(S.name)}?` : `How many ${w} are in the net of ${soAn(S.name)}?`, v, {show: [pyr ? `${n} triangles${all ? ` and the ${SO_N[n][1]}: ${n + 1}` : ', one for each side of the base'}` : `${n} rectangles${all ? ` and 2 ends: ${n + 2}` : ', one for each side of the end'}`],
+    ...pmNotes(v, all ? [[n, pyr ? 'Count the base as well.' : 'Count the two ends as well.'], [S.E, 'That counts the edges. A net shows the faces.'], [S.V, 'That counts the vertices. A net shows the faces.']] : [[S.F, pyr ? `That is every face. The base is ${soAn(SO_N[n][1])}, not a triangle.` : `That is every face. The two ends are ${SO_N[n][1]}s, not rectangles.`]])});
+}
+const sh8Gen = () => { const r = Math.random(); return r < .3 ? netCube() : r < .62 ? netSolid() : r < .82 ? netOpp() : netCount(); };
+sk('SH8', 'GS', 'Nets', 'A net is a solid opened out flat. It folds up with no gaps and no overlaps, so it has every face once. A cube has six faces: choose one square as the base, then fold the others up in your head. Faces joined on the net can\'t be opposite.', sh8Gen, {pl: false});
+
+/* VO2 to VO4: cuboids. Whole numbers in VO2 and VO3; some halves in VO4. Every mistake note is for the wrong method that gives that number. */
+const voBox = (w, d, h, L = {}) => ({k: 'cuboid', w: +w || 6, d: +d || 5, h: +h || 4, lab: {w: L.w, d: L.d, h: L.h}, aria: 'A cuboid'});
+const voCuboid = (w, d, h, u) => ({solid: voBox(w, d, h, {w: `${w} ${u}`, d: `${d} ${u}`, h: `${h} ${u}`})});
+const voDims = (cap = 700) => { let w, d, h; do { w = ri(2, 12); d = ri(2, 10); h = ri(2, 10); } while (w * d * h > cap || (w === d && d === h) || (w > 9) + (d > 9) + (h > 9) > 1); return [w, d, h]; };
+const voSA = (w, d, h) => 2 * (w * d + w * h + d * h);
+const voVNotes = (V, w, d, h) => pmNotes(V, [[w + d + h, 'Multiply the three lengths, don\'t add them.'], [voSA(w, d, h), 'That is the surface area. Volume fills the inside: length × width × height.'], [w * d, 'That is only the bottom layer. Multiply by the height as well.'], [w * h, 'That is only the front face. Multiply by how far back it goes as well.'], [d * h, 'That is only the end face. Multiply by the length as well.']]);
+function voVol([w, d, h] = voDims(), u = pmU()) {
+  return q('Work out the volume of the cuboid.', w * d * h, {suf: ` ${u}³`, ...voCuboid(w, d, h, u), qw: `A cuboid has edges of ${w} ${u}, ${d} ${u} and ${h} ${u}. Work out its volume.`, show: [`${w} × ${d} × ${h} = ${w * d * h} ${u}³`], ...voVNotes(w * d * h, w, d, h)});
+}
+function voCubeV() {
+  const s = ri(2, 10), u = pmU(), V = s ** 3, drawn = Math.random() < .6;
+  return q(drawn ? 'This is a cube. Work out its volume.' : `Each edge of a cube is ${s} ${u}. Work out the volume of the cube.`, V, {suf: ` ${u}³`, ...(drawn ? {solid: {k: 'cuboid', w: 5, h: 5, d: 6.2, lab: {w: `${s} ${u}`}, aria: 'A cube'}, qw: `Each edge of a cube is ${s} ${u}. Work out the volume of the cube.`} : {}), show: [`${s} × ${s} × ${s} = ${V} ${u}³`], ...pmNotes(V, [[3 * s, `Cubed means ${s} × ${s} × ${s}, not ${s} × 3.`], [s * s, 'That is the area of one face. Multiply by the edge once more.'], [6 * s * s, 'That is the surface area. Volume fills the inside.']])});
+}
+// [thing, unit, smallest and largest along, smallest and largest up]
+const VO_THINGS = [['A gift box', 'cm', 5, 12, 3, 9], ['A brick', 'cm', 9, 12, 5, 7], ['A small box', 'cm', 4, 12, 2, 9], ['A tea box', 'cm', 6, 12, 5, 12], ['A soap bar', 'cm', 4, 9, 2, 3], ['A skip', 'm', 2, 5, 1, 2], ['A shipping crate', 'm', 2, 6, 2, 3], ['A classroom', 'm', 6, 12, 3, 4], ['A storeroom', 'm', 2, 8, 2, 4], ['A swimming pool', 'm', 5, 12, 2, 3], ['A block of cheese', 'cm', 4, 10, 3, 6], ['A jewellery box', 'cm', 5, 12, 3, 8]];
+function voThing() {
+  const [t, u, lo, hi, up, tall] = pick(VO_THINGS); let w, d, h; do { w = ri(lo, hi); d = ri(lo, hi); h = ri(up, tall); } while (w * d * h > 1000 || (w === d && d === h) || w < d || (w > 9) + (d > 9) + (h > 9) > 2);
+  return q(`${t} is a cuboid. It is ${w} ${u} long, ${d} ${u} wide and ${h} ${u} high. Work out its volume.`, w * d * h, {suf: ` ${u}³`, show: [`${w} × ${d} × ${h} = ${w * d * h} ${u}³`], ...voVNotes(w * d * h, w, d, h)});
+}
+function voBase() {
+  const u = pmU(), A = ri(6, 40), h = ri(2, 12), top = Math.random() < .3, V = A * h;
+  return q(top ? `The end of a cuboid has an area of ${A} ${u}². The cuboid is ${h} ${u} long. Work out its volume.` : `The base of a cuboid has an area of ${A} ${u}². The cuboid is ${h} ${u} high. Work out its volume.`, V, {suf: ` ${u}³`, show: [`${top ? 'Area of the end × length' : 'Area of the base × height'}: ${A} × ${h} = ${V} ${u}³`], ...pmNotes(V, [[A + h, 'Multiply the area by the other length, don\'t add.'], [A * h * h, `The area already uses two of the lengths. Multiply by ${h} once.`], [A * A * h, `The area is already worked out. Use ${A} once.`]])});
+}
+// for the book: packing small cubes into a box
+function voPack() {
+  const e = pick([2, 2, 3, 4, 5]), a = ri(3, 8), b = ri(2, 6), c = ri(2, 5), n = a * b * c, u = 'cm', V = n * e ** 3;
+  return q(`A box is ${a * e} ${u} long, ${b * e} ${u} wide and ${c * e} ${u} high. It is filled with cubes with edges of ${e} ${u}. How many cubes fit in the box?`, n, {show: [`Cubes along each edge: ${a * e} ÷ ${e} = ${a}, ${b * e} ÷ ${e} = ${b}, ${c * e} ÷ ${e} = ${c}`, `${a} × ${b} × ${c} = ${n} cubes`], ...pmNotes(n, [[V, 'That is the volume in cm³. Each cube takes up more than 1 cm³.'], [V / e, `Each cube is ${e} × ${e} × ${e}, so divide by ${e ** 3}, not by ${e}.`], [V / e / e, `Each cube is ${e} × ${e} × ${e}, so divide by ${e ** 3}.`]].filter(x => Number.isInteger(x[0])))});
+}
+const vo2Gen = () => { const r = Math.random(); return r < .4 ? voVol() : r < .6 ? voCubeV() : r < .8 ? voThing() : voBase(); };
+sk('VO2', 'GV', 'Volume of a cuboid', 'The layers again: length × width counts the cubes in one layer, and the height is the number of layers. So volume = length × width × height, in any order. A cube is edge × edge × edge. The units are cubed: cm³.', vo2Gen,
+  {pl: false, book: () => Math.random() < .35 ? voPack() : vo2Gen(), chain: () => { const w = ri(4, 7), d = ri(3, 5), k = ri(2, 3); return [1, k, 2 * k, 10].map(h => voVol([w, d, h], 'cm')); }});
+
+// a missing length: the drawing has a question mark
+function voSide() {
+  const [w, d, h] = voDims(), u = pmU(), V = w * d * h, i = ri(0, 2), D = [w, d, h], x = D[i], [a, b] = D.filter((_, j) => j !== i), L = D.map((v, j) => j === i ? '?' : `${v} ${u}`), nm = ['length', 'width', 'height'][i];
+  return q(`The volume of the cuboid is ${V} ${u}³. Work out the missing length.`, x, {suf: ' ' + u, solid: voBox(w, d, h, {w: L[0], d: L[1], h: L[2]}), qw: `The volume of a cuboid is ${V} ${u}³. Two of its edges are ${a} ${u} and ${b} ${u}. Work out the length of the third edge.`, show: [`${a} × ${b} = ${a * b}`, `${V} ÷ ${a * b} = ${x} ${u}`],
+    ...pmNotes(x, [[V / a, `Divide by ${b} as well.`], [V / b, `Divide by ${a} as well.`], [V / (a + b), 'Multiply the two lengths you know, don\'t add them.'], [V - a * b, 'Divide by the area of that face, don\'t take it away.'], [V - a - b, 'The lengths are multiplied to make the volume, so divide.']].filter(z => Number.isInteger(z[0])))});
+}
+function voHigh() {
+  const u = pmU(), A = ri(6, 40), h = ri(2, 12), V = A * h, back = Math.random() < .35;
+  return back ? q(`A cuboid has a volume of ${V} ${u}³ and is ${h} ${u} high. Work out the area of its base.`, A, {suf: ` ${u}²`, show: [`${V} ÷ ${h} = ${A} ${u}²`], ...pmNotes(A, [[V - h, 'Volume = area of the base × height, so divide.'], [V * h, 'Divide by the height, don\'t multiply.']])})
+    : q(`A cuboid has a volume of ${V} ${u}³. The area of its base is ${A} ${u}². Work out its height.`, h, {suf: ' ' + u, show: [`${V} ÷ ${A} = ${h} ${u}`], ...pmNotes(h, [[V - A, 'Volume = area of the base × height, so divide.'], [V * A, 'Divide by the area of the base, don\'t multiply.']])});
+}
+function voRoot() {
+  const s = ri(2, 10), u = pmU(), V = s ** 3;
+  return q(`A cube has a volume of ${V} ${u}³. How long is each edge?`, s, {suf: ' ' + u, show: [`Which number, used three times, makes ${V}? ${s} × ${s} × ${s} = ${V}, so ${s} ${u}`], ...pmNotes(s, [[Math.round(V / 3 * 10) / 10, 'Dividing by 3 isn\'t the cube root. Find the number that is multiplied by itself three times.'], [Math.sqrt(V), 'That is the square root. A cube needs the cube root.'], [V / 6, 'Six faces is for surface area. Find the cube root.']].filter(z => Number.isInteger(z[0] * 10)))});
+}
+function voSame() {
+  let w, d, h, a, b, c, V; do { [w, d, h] = voDims(360); V = w * d * h; a = ri(2, 12); b = ri(2, 10); c = V / a / b; } while (!Number.isInteger(c) || c < 2 || c > 12 || [a, b, c].slice().sort().join() === [w, d, h].slice().sort().join());
+  const u = pmU(); return q(`Cuboid A is ${w} ${u} by ${d} ${u} by ${h} ${u}. Cuboid B has the same volume. Two of its edges are ${a} ${u} and ${b} ${u}. How long is its third edge?`, c, {suf: ' ' + u, show: [`Volume: ${w} × ${d} × ${h} = ${V}`, `${V} ÷ ${a * b} = ${c} ${u}`], ...pmNotes(c, [[w + d + h - a - b, 'The same volume doesn\'t mean the edges add up to the same.'], [V / a, `Divide by ${b} as well.`], [V / b, `Divide by ${a} as well.`]].filter(z => z[0] > 0 && Number.isInteger(z[0])))});
+}
+const vo3Gen = () => { const r = Math.random(); return r < .4 ? voSide() : r < .6 ? voHigh() : r < .85 ? voRoot() : voSame(); };
+sk('VO3', 'GV', 'Back to a side', 'Volume = length × width × height, so work backwards by dividing. Multiply the two lengths you know, then divide the volume by the answer. For a cube, find the number that is multiplied by itself three times: the cube root.', vo3Gen,
+  {pl: false, book: () => Math.random() < .3 ? voSame() : vo3Gen()});
+
+// surface area
+const voF = nstr;
+const voDims4 = () => { let w, d, h, half = Math.random() < .35; do { w = ri(2, 10); d = ri(2, 9); h = ri(2, 8); if (half) { const i = ri(0, 2); if (i === 0) w -= .5; else if (i === 1) d -= .5; else h -= .5; } } while (w === d && d === h || half && [w, d, h].filter(x => x % 2 === 0).length < 2); return [w, d, h]; };
+const voSNotes = (S, w, d, h) => pmNotes(S, [[S / 2, 'That is three of the faces. Every face has a matching one opposite, so double it.'], [w * d * h, 'That is the volume. Surface area adds the areas of the faces.'], [2 * (w * h + d * h), 'That is the four faces round the side. Add the top and the bottom.'], [w * h + d * h + w * d + w * h, 'Every face has a matching one opposite. Count all six.'], [6 * w * h, 'The faces aren\'t all the same. There are three pairs.']]);
+const voSShow = (w, d, h, u) => { const a = w * d, b = w * h, c = d * h; return [`One face from each pair: ${voF(w)} × ${voF(d)} = ${voF(a)}, ${voF(w)} × ${voF(h)} = ${voF(b)}, ${voF(d)} × ${voF(h)} = ${voF(c)}`, `Two of each: 2 × (${voF(a)} + ${voF(b)} + ${voF(c)}) = ${voF(2 * (a + b + c))} ${u}²`]; };
+function voSurf([w, d, h] = voDims4(), u = pmU()) {
+  const S = voSA(w, d, h); return q('Work out the surface area of the cuboid.', S, {suf: ` ${u}²`, ...voCuboid(w, d, h, u), qw: `A cuboid has edges of ${w} ${u}, ${d} ${u} and ${h} ${u}. Work out its surface area.`, show: voSShow(w, d, h, u), ...voSNotes(S, w, d, h)});
+}
+function voNetS() {
+  let w, d, h; do { w = ri(2, 9); d = ri(2, 6); h = ri(2, 9); } while (new Set([w, d, h]).size < 3 || Math.max(w, d, h) > 3 * Math.min(w, d, h)); const u = pmU(), S = voSA(w, d, h), L = x => `${x} ${u}`;
+  return q('This is the net of a cuboid. Work out the surface area.', S, {suf: ` ${u}²`, solid: {k: 'netp', polys: [netRect(0, 0, d, h), netRect(d, 0, w, h), netRect(d + w, 0, d, h), netRect(2 * d + w, 0, w, h), netRect(d, h, w, d), netRect(d, -d, w, d)], txt: [[0, h / 2, L(h), -7, 0, 'end'], [2 * d + 1.5 * w, 0, L(w), 0, 14], [d + w, h + d / 2, L(d), 7, 0, 'start']], aria: 'The net of a cuboid, with its lengths'}, qw: `The net of a cuboid ${w} ${u} by ${d} ${u} by ${h} ${u}. Work out the surface area.`, show: voSShow(w, d, h, u), ...voSNotes(S, w, d, h)});
+}
+function voCubeS() {
+  const s = Math.random() < .2 ? pick([1.5, 2.5]) : ri(2, 12), u = pmU(), S = 6 * s * s, drawn = Math.random() < .6;
+  return q(drawn ? 'This is a cube. Work out its surface area.' : `Each edge of a cube is ${s} ${u}. Work out the surface area of the cube.`, S, {suf: ` ${u}²`, ...(drawn ? {solid: {k: 'cuboid', w: 5, h: 5, d: 6.2, lab: {w: `${s} ${u}`}, aria: 'A cube'}, qw: `Each edge of a cube is ${s} ${u}. Work out the surface area of the cube.`} : {}), show: [`One face: ${s} × ${s} = ${voF(s * s)}`, `Six faces: 6 × ${voF(s * s)} = ${voF(S)} ${u}²`], ...pmNotes(S, [[s ** 3, 'That is the volume. Surface area is six square faces.'], [s * s, 'That is one face. A cube has six.'], [4 * s * s, 'A cube has six faces, not four: count the top and the bottom.'], [12 * s, 'That adds the edges. Work out the area of each face.']])});
+}
+function voOpen() {
+  const [t, u, k] = pick([['A gift box', 'cm', 1], ['A pencil box', 'cm', 1], ['A small box', 'cm', 1], ['A fish tank', 'cm', 10], ['A drawer', 'cm', 10], ['A planter', 'cm', 10], ['A storage box', 'cm', 10], ['A water tank', 'm', 0]]); let w, d, h; do [w, d, h] = voDims4(); while (w < d || (k !== 1 && ![w, d, h].every(Number.isInteger)) || (!k && Math.max(w, d, h) > 5) || (k === 10 && h > 6)); if (k === 10) [w, d, h] = [10 * w, 10 * d, 10 * h];
+  const S = voSA(w, d, h) - w * d;
+  return q(`${t} is a cuboid with no lid. It is ${w} ${u} long, ${d} ${u} wide and ${h} ${u} high. Work out the total area of the five faces.`, S, {suf: ` ${u}²`, show: [`Bottom: ${voF(w)} × ${voF(d)} = ${voF(w * d)}`, `Sides: 2 × ${voF(w * h)} + 2 × ${voF(d * h)} = ${voF(2 * (w * h + d * h))}`, `${voF(w * d)} + ${voF(2 * (w * h + d * h))} = ${voF(S)} ${u}²`], ...pmNotes(S, [[voSA(w, d, h), 'There is no lid, so leave out the top.'], [voSA(w, d, h) - 2 * w * d, 'It has no lid, but it does have a bottom.'], [w * d * h, 'That is the volume. Add the areas of the five faces.'], [w * d + w * h + d * h, 'There are two of each side face.']])});
+}
+// for the book: back from the surface area of a cube
+function voCubeBack() {
+  const s = ri(2, 10), u = pmU(), S = 6 * s * s, vol = Math.random() < .5;
+  return q(`The surface area of a cube is ${S} ${u}². Work out ${vol ? 'its volume' : 'the length of each edge'}.`, vol ? s ** 3 : s, {suf: vol ? ` ${u}³` : ' ' + u, show: [`One face: ${S} ÷ 6 = ${s * s}, so each edge is √${s * s} = ${s} ${u}`, ...(vol ? [`Volume: ${s} × ${s} × ${s} = ${s ** 3} ${u}³`] : [])], ...pmNotes(vol ? s ** 3 : s, [[s * s, 'That is the area of one face. Now find the edge.'], ...(vol ? [[s, 'That is the edge. Now find the volume.']] : [])])});
+}
+const vo4Gen = () => { const r = Math.random(); return r < .25 ? voNetS() : r < .65 ? voSurf() : r < .82 ? voCubeS() : voOpen(); };
+sk('VO4', 'GV', 'Surface area of cuboids', 'Surface area is the total area of the faces: think of the net. A cuboid has six faces in three matching pairs, so find three areas, add them and double. A cube has six equal faces. The units are squared: cm².', vo4Gen,
+  {pl: false, book: () => Math.random() < .3 ? voCubeBack() : vo4Gen(), chain: () => { const [w, d, h] = pick([[5, 4, 3], [6, 4, 2], [7, 3, 2], [6, 5, 3], [8, 5, 2]]), u = 'cm', b = voCuboid(w, d, h, u), S = voSA(w, d, h), one = (t, v, m) => q(t, v, {suf: ' cm²', ...b, show: [m]});
+    return [one('What is the area of the front face?', w * h, `${w} × ${h} = ${w * h} cm²`), one('What is the area of the front and back faces together?', 2 * w * h, `Two the same: 2 × ${w * h} = ${2 * w * h} cm²`), one('What is the area of the top and bottom faces together?', 2 * w * d, `2 × ${w} × ${d} = ${2 * w * d} cm²`), voSurf([w, d, h], u)]; }});
+
 /* Built and tested, but Mr Sawyer hasn't looked at samples yet (24 Dec 2026). Students don't see these levels, or word and exam questions
    that need them or whose id starts with one of the words prefixes. ?draft in the address shows them. Once he says OK, take the id out here:
    nothing else changes. */
@@ -10701,8 +10922,9 @@ const GROUPS = [
     ['GY', 'Pythagoras', ['PY1', 'PY2', 'PY3', 'PY4', 'PY5', 'PY6', 'PY7', 'PY8', 'PY9'], {mixBook: 2}],
     ['GP', 'Perimeter and area', ['PA1', 'PA1a', 'PA1b', 'VO1', 'PA1c', 'PA2', 'PA3', 'PA4', 'PA5', 'PA6', 'PA7', 'PA7a', 'PA8', 'PA9', 'PA10', 'PA10a', 'PA11', 'PA14', 'PA12', 'PA13'], {mixBook: 2}],
     ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI9', 'CI8'], {mixBook: 2}],
+    ['GV', 'Volume and surface area', ['VO2', 'VO3', 'VO4'], {mixBook: 2}],
     ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}],
-    ['GS', 'Shapes and symmetry', ['SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6'], {mixBook: 2}]]},
+    ['GS', 'Shapes and symmetry', ['SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6', 'SH7', 'SH8'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SG', 'Data and graphs', ['DG1', 'DG2', 'DG3', 'DG4', 'DG5', 'DG6', 'DG7', 'DG8', 'DG9', 'DG10', 'DG11', 'DG12', 'DG13', 'DG14'], {mixBook: 2}],
     ['SK', 'Graph calculations', ['DC1', 'DC2', 'DC3', 'DC4', 'DC5', 'DC6', 'DC7', 'DC8', 'DC9'], {mixBook: 2}],
@@ -10967,7 +11189,7 @@ const marksTxt = (n, st) => st === 'aqa' ? `[${n} mark${n > 1 ? 's' : ''}]` : ['
 // The shared topic list (the hub's progressions): which areas each exam topic takes in. A topic shows once it has questions.
 const SPINE = [['number-facts', 'Number facts and mental methods', ['A', 'S', 'X', 'M', 'D', 'NM']], ['place-value', 'Place value, rounding, estimating, written methods', ['NP', 'NW']], ['negatives', 'Negative numbers and order of operations', ['NN']],
   ['factors-powers', 'Factors, primes, powers and roots', ['NX', 'NR']], ['fdp', 'Fractions, decimals, percentages', ['FF', 'FD', 'FE', 'FP']], ['ratio', 'Ratio and proportion', ['RA', 'RP']], ['algebra', 'Expressions, equations, formulae', ['LN', 'LB', 'LE', 'LF', 'LI']], ['sequences', 'Sequences', ['LQ']], ['graphs', 'Straight-line graphs', ['LG', 'LR', 'LC']], ['angles', 'Angles and bearings', ['GA']],
-  ['shape', 'Shapes, area and Pythagoras', ['GS', 'GP', 'GC', 'GY']], ['transformations', 'Transformations', ['GT']], ['measures', 'Units, time, money and speed', ['NU', 'NT', 'FM', 'RC']], ['statistics', 'Averages, charts and graphs', ['SG', 'SK', 'SA']], ['probability', 'Probability', ['SP']]];      // every area but Calculator skills (NC): the tests say if a new one is missing
+  ['shape', 'Shapes, area and Pythagoras', ['GS', 'GP', 'GC', 'GV', 'GY']], ['transformations', 'Transformations', ['GT']], ['measures', 'Units, time, money and speed', ['NU', 'NT', 'FM', 'RC']], ['statistics', 'Averages, charts and graphs', ['SG', 'SK', 'SA']], ['probability', 'Probability', ['SP']]];      // every area but Calculator skills (NC): the tests say if a new one is missing
 
 /* How a question fits this student. 0, ready: every level it needs is done. 1, not checked yet: what is missing is all in areas they
    have never checked or practised, so it is unknown, not missing. 2, ahead: it needs a level they haven't reached in an area they
@@ -11879,7 +12101,7 @@ function placeHTML() {
 const factsStrong = () => ['A', 'S', 'M'].every(t => pos(t) >= L[t].length - 1);
 /* MP-15 (Matt, 9 Dec 2026): an area that is new (never checked, never practised, still at its first level) starts with Find my level.
    Number facts has the Fluency challenge instead; word problems have their own check (startWordCheck, 22 Dec 2026). */
-const hasCheck = t => (t !== 'GP' && t !== 'GC') || plList(t).length > 0;
+const hasCheck = t => !['GP', 'GC', 'GV'].includes(t) || plList(t).length > 0;
 const newArea = t => STR[t].g.id !== 'K' && hasCheck(t) && !S.chk[t] && pos(t) === 0 && !L[t].some(k => S.skills[k.id]?.rounds);
 const newIn = g => { const r = recTrack(g); return newArea(r) ? r : g.t.find(newArea); };
 // The check offered when number facts are strong covers Number skills and FDP; every other area starts with its own check (Matt, 9 Dec 2026).
