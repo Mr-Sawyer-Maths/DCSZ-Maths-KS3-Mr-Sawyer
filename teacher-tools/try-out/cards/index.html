@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Challenge cards</title>
+<!-- Challenge cards (try out): puzzle cards that make fresh questions, and build-up cards from the Park Maths books (CC BY-NC-SA 3.0), each climbing to a contest question. Built by Duet on branch duet/challenge-cards; not linked from any student page. Saves only mathsCards.try.v1 (not in KEEP, like every game to try out). -->
+<style>
+:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--hi:#f2b705;--sq:#274c77;--ci:#c4512b;--tr:#d99a00;--wt:#6b7280}
+@media (prefers-color-scheme:dark){:root{--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--sq:#7fb0e6;--ci:#f08a64;--tr:#f2c14e;--wt:#9aa3b2}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%;overflow-x:hidden}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:21px;margin:18px 0 6px}
+.muted{color:var(--muted)}.small{font-size:14px}
+a{color:var(--accent)}
+.card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;color:inherit;font:inherit;cursor:pointer}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.card b{font-size:19px;color:var(--accent)}
+.kind{font-size:13px;color:var(--muted)}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--panel)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.strip button{min-width:48px;padding:6px 10px}
+.strip button.on{background:var(--accent);color:var(--panel)}
+.strip button.done::after{content:" ✓"}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.box svg{width:100%;height:auto;max-height:330px;display:block;color:var(--ink)}
+.q{font-size:18px;margin:8px 0}
+.book{font-size:14px;color:var(--muted);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+input{font:inherit;font-size:18px;width:120px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.fb{font-weight:600;min-height:1.4em;margin:6px 0}
+.why{border-left:4px solid var(--hi);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:6px}
+.streak{font-size:15px;color:var(--muted)}
+.tiles{display:flex;gap:8px;flex-wrap:wrap}
+.tile{width:50px;height:50px;padding:0;font-size:22px}
+.tile.used{opacity:.3}
+.tmpl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:24px;font-weight:600;margin:8px 0}
+.slot{width:50px;height:54px;padding:0;font-size:22px;border:2px dashed var(--accent);color:var(--ink)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{text-align:left;font-weight:500;color:var(--ink);border-color:var(--line)}
+.opts button.pick{border-color:var(--accent);border-width:3px}
+.step{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.credit{font-size:13px;color:var(--muted);margin-top:14px}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='mathsCards.try.v1';
+let S={p:{}};try{S=JSON.parse(localStorage.getItem(KEY))||S;S.p=S.p||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${inner}</svg>`;
+const LET='ABCDE';
+// five options A to E with the right one among them
+function mc(right,wrong,fmt=x=>x){const o=[right];for(const w of wrong){if(o.length>=5)break;if(!o.includes(w))o.push(w)}let k=1;while(o.length<5){const c=right+k*(k%2?1:-1)*(Math.abs(right)>20?5:1);k++;if(!o.includes(c))o.push(c)}
+ const s=typeof right=='number'?o.sort((a,b)=>a-b):shuffle(o);return{opts:s.map(fmt),ans:s.indexOf(right)}}
+
+/* ============ drawings ============ */
+const PIPS={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.22],[.75,.22],[.25,.5],[.75,.5],[.25,.78],[.75,.78]]};
+function die(x,y,s,top){const d=s*.35;let g=`<polygon points="${x},${y} ${x+d},${y-d} ${x+s+d},${y-d} ${x+s},${y}" fill="#fff" stroke="#333" stroke-width="2"/><polygon points="${x+s},${y} ${x+s+d},${y-d} ${x+s+d},${y+s-d} ${x+s},${y+s}" fill="#e6e6ec" stroke="#333" stroke-width="2"/><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fafafa" stroke="#333" stroke-width="2"/>`;
+ if(top)for(const [u,v] of PIPS[top])g+=`<ellipse cx="${x+d*(1-v)+s*u}" cy="${y-d*(1-v)}" rx="${s*.07}" ry="${s*.045}" fill="#c4512b"/>`;return g}
+const SH={sq:['■','var(--sq)','square'],ci:['●','var(--ci)','circle'],tr:['▲','var(--tr)','triangle']};
+function shape(k,x,y){const c=SH[k][1];if(k=='sq')return`<rect x="${x-11}" y="${y-22}" width="22" height="22" fill="${c}"/>`;if(k=='ci')return`<circle cx="${x}" cy="${y-11}" r="11" fill="${c}"/>`;return`<polygon points="${x-12},${y} ${x+12},${y} ${x},${y-22}" fill="${c}"/>`}
+function wt(v,x,y){return`<rect x="${x-13}" y="${y-24}" width="26" height="22" rx="4" fill="var(--wt)"/><text x="${x}" y="${y-8}" text-anchor="middle" font-size="12" fill="#fff">${v}</text>`}
+function pan(items,cx,y){const n=items.length,w=26,hw=Math.max(60,(n*w+16)/2);let g=`<line x1="${cx-hw}" y1="${y}" x2="${cx+hw}" y2="${y}" stroke="currentColor" stroke-width="4"/>`;items.forEach((it,i)=>{const x=cx-(n-1)*w/2+i*w;g+=typeof it=='number'?wt(it,x,y):shape(it,x,y-2)});return g}
+function scale(L,Rt,ox,tip=0){const y=60,t=tip*12;return`<g transform="translate(${ox},0)"><line x1="170" y1="${y}" x2="170" y2="150" stroke="currentColor" stroke-width="5"/><polygon points="140,160 200,160 170,140" fill="currentColor"/><line x1="85" y1="${y-t}" x2="255" y2="${y+t}" stroke="currentColor" stroke-width="4"/><line x1="85" y1="${y-t}" x2="85" y2="${y+40-t}" stroke="currentColor" stroke-width="2"/><line x1="255" y1="${y+t}" x2="255" y2="${y+40+t}" stroke="currentColor" stroke-width="2"/>${pan(L,85,y+40-t)}${pan(Rt,255,y+40+t)}</g>`}
+const rep=(k,n)=>Array(n).fill(k);
+const text=s=>s.map(x=>typeof x=='number'?x+' kg':SH[x][0]).join(' + ');
+function bal(bs,ans,why,extra=''){const w=340,pic=svg(w*Math.min(bs.length,2),bs.length>2?360:180,bs.map((b,i)=>`<g transform="translate(0,${i>1?180:0})">${scale(b[0],b[1],(i%2)*w)}</g>`).join(''));
+ const keys=Object.keys(ans);return{pic,q:bs.map(b=>text(b[0])+' balances '+text(b[1])).join('. ')+'. '+(extra||'What does each shape weigh?'),ask:keys.map(k=>[SH[k][0]+' '+SH[k][2]+' (kg)',k]),ans,why}}
+
+/* ============ Make the target helpers ============ */
+function perms(a,k){if(k===0)return[[]];const o=[];a.forEach((x,i)=>{const r=a.slice(0,i).concat(a.slice(i+1));perms(r,k-1).forEach(p=>o.push([x,...p]))});return o}
+function evalT(tm,p){let i=0;const s=tm.replace(/\?/g,()=>p[i++]).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');const v=Function('return ('+s+')')();return Number.isInteger(v)?v:null}
+function allVals(tm,dg){const k=(tm.match(/\?/g)||[]).length,m=new Map();for(const p of perms(dg,k)){const v=evalT(tm,p);if(v===null)continue;if(!m.has(v))m.set(v,[]);m.get(v).push(p)}return m}
+const fill=(tm,p)=>{let i=0;return tm.replace(/\?/g,()=>p[i++])};
+function targetLevel(name,idea,show,dgf,hard){return{name,idea,make(){const dg=dgf();const calc=show.replace(/\?\?/g,'(10*?+?)');const m=allVals(calc,dg);let c=[...m.entries()];if(hard)c=c.filter(([v,s])=>s.length<=4);const [v,s]=pick(c);
+ return{tiles:{show,calc,dg,target:v,check:p=>evalT(calc,p)===v},q:`Use ${dg.join(', ')} once each to make ${v}.`,why:`One way: ${fill(show,s[0])} = ${v}.${s.length>1?' There are '+s.length+' ways in all.':' It is the only way.'}`}}}}
+
+/* ============ puzzle cards ============ */
+const HF={id:'hidden-faces',kind:'puzzle',title:'Hidden faces',blurb:'Dice, boxes and cubes: what can\'t you see?',topics:['Number and calculation','Area perimeter and volume'],src:'Idea from Park Maths PK0008.',levels:[
+{name:'Dice tower',idea:'A tower of ordinary dice on a table. Opposite faces of a die add to 7.',make(){const n=R(2,7),t=R(1,6);let g='';for(let i=0;i<n;i++)g+=die(130,36+i*46,46,i==0?t:0);
+ return{pic:svg(320,60+n*46,g),q:`${n} dice are stacked. The top face shows ${t}. What is the total of all the faces you can't see (the faces that touch and the bottom)?`,ask:[['Total','a']],ans:{a:7*n-t},why:`Each die's top and bottom add to 7, so ${n} dice give 7 × ${n} = ${7*n}. Only the very top shows, so take away ${t}: ${7*n-t}.`}}},
+{name:'Dice in a row',idea:'Dice side by side on a table. You can walk all the way round them.',make(){const n=R(2,5),tops=[...Array(n)].map(()=>R(1,6));const ok=t=>[1,2,3,4,5,6].filter(v=>v!==t&&v!==7-t);const e1=pick(ok(tops[0])),e2=pick(ok(tops[n-1]));const s=50;let g='';for(let i=0;i<n;i++)g+=die(34+i*s,60,s,tops[i]);
+ g+=`<text x="22" y="90" text-anchor="end" font-size="16" fill="currentColor">${e1}</text><text x="${46+n*s+16}" y="84" font-size="16" fill="currentColor">${e2}</text>`;const T=tops.reduce((a,b)=>a+b,0),h=14*n-T-e1-e2;
+ return{pic:svg(n*s+110,140,g),q:`The tops show ${tops.join(', ')} (left to right). The left end shows ${e1} and the right end shows ${e2}. What is the total of the faces you can't see (the bottoms and the faces that touch)?`,ask:[['Total','a']],ans:{a:h},why:`Bottoms: 7 × ${n} − ${T} = ${7*n-T}. Each die's left and right add to 7, making ${7*n}, and only the two ends show: ${7*n} − ${e1} − ${e2} = ${7*n-e1-e2}. Total ${h}.`}}},
+{name:'What you can see',idea:'New avenue: the faces you CAN see. The four sides of a die are two opposite pairs.',make(){const n=R(2,8),t=R(1,6);let g='';for(let i=0;i<n;i++)g+=die(130,36+i*40,40,i==0?t:0);
+ return{pic:svg(320,60+n*40,g),q:`${n} dice are stacked and the top shows ${t}. You walk all the way round. What is the total of every face you can see (all the sides and the top)?`,ask:[['Total','a']],ans:{a:14*n+t},why:`The four sides of each die are two pairs that each add to 7, so 14 a die: 14 × ${n} = ${14*n}. Add the top: ${14*n+t}.`}}},
+{name:'Boxes and cubes',idea:'New avenue: boxes instead of dice, and hidden area instead of a total.',make(){if(R(0,1)){const a=R(2,9),b=R(2,9),c=R(2,6),n=R(2,6);let g='';for(let i=0;i<n;i++)g+=`<rect x="90" y="${30+i*22}" width="150" height="22" fill="#fff4cf" stroke="#333" stroke-width="2"/>`;g+=`<text x="165" y="${30+n*22+22}" text-anchor="middle" font-size="15" fill="currentColor">${a} cm by ${b} cm base, ${c} cm tall</text>`;
+ return{pic:svg(330,30+n*22+40,g),q:`${n} boxes, ${a} cm by ${b} cm by ${c} cm, are stacked on a table, each standing on its ${a} by ${b} face. How much of their surface can't you see, in cm²?`,ask:[['Area (cm²)','a']],ans:{a:a*b*(2*n-1)},why:`The bottom box hides its base (${a*b}). Each of the ${n-1} joins hides two faces of ${a*b}. Total ${a*b} × ${2*n-1} = ${a*b*(2*n-1)} cm².`}}
+ const n=R(3,4),s=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,n).sort((a,b)=>b-a),k=12;let g='',y=20;for(let i=n-1;i>=0;i--){const w=s[i]*k;g+=`<rect x="${150-w/2}" y="${y}" width="${w}" height="${w}" fill="#dfe5ff" stroke="#333" stroke-width="2"/><text x="${150+w/2+8}" y="${y+w/2+5}" font-size="14" fill="currentColor">${s[i]} cm</text>`;y+=w}
+ const h=s[0]**2+2*s.slice(1).reduce((a,b)=>a+b*b,0);return{pic:svg(330,y+20,g),q:`Cubes with sides ${s.join(', ')} cm are stacked from the bottom up on a table, each in the middle of the one below. How much of their surface can't you see, in cm²?`,ask:[['Area (cm²)','a']],ans:{a:h},why:`The bottom cube hides its base: ${s[0]}² = ${s[0]**2}. Each cube above hides its own base and the same area of the top below: ${s.slice(1).map(v=>'2 × '+v+'²').join(' + ')}. Total ${h} cm².`}}},
+{name:'Other dice',idea:'New avenue: dice with more faces. Opposite faces add to one more than the number of faces: d8 to 9, d12 to 13, d20 to 21.',make(){const T=[[6,7],[8,9],[12,13],[20,21]];const n=R(3,5),st=[...Array(n)].map(()=>pick(T)),t=R(1,st[n-1][0]);let g='';st.slice().reverse().forEach((d,i)=>{const y=20+i*40;g+=`<rect x="60" y="${y}" width="200" height="36" rx="10" fill="#fff" stroke="#333" stroke-width="2"/><text x="160" y="${y+24}" text-anchor="middle" font-size="16" fill="#222">d${d[0]}${i==0?' (top shows '+t+')':''}</text>`});
+ const tot=st.reduce((a,d)=>a+d[1],0);return{pic:svg(320,40+n*40,g),q:`From the bottom up: ${st.map(d=>'d'+d[0]).join(', ')}, stacked face to face. The top shows ${t}. What is the total of the faces you can't see (the faces that touch and the bottom)?`,ask:[['Total','a']],ans:{a:tot-t},why:`Each die's top and bottom add to ${st.map(d=>d[1]).join(' + ')} = ${tot}. Take away the top: ${tot-t}.`}}},
+{name:'A block of dice',idea:'New avenue: 8 dice glued into a 2 by 2 by 2 block on a table. Each die\'s hidden faces are opposite its visible ones.',make(){const adj=(k)=>{const fs=[];const used=new Set();while(fs.length<k){const f=R(1,6);if(used.has(f)||used.has(7-f))continue;used.add(f);fs.push(f)}return fs};let V=0;const top=[],bot=[];for(let i=0;i<4;i++){const a=adj(3);top.push(a);V+=a.reduce((x,y)=>x+y,0)}for(let i=0;i<4;i++){const a=adj(2);bot.push(a);V+=a.reduce((x,y)=>x+y,0)}
+ let g='';[[150,40],[200,40],[150,90],[200,90]].forEach(([x,y])=>g+=die(x,y,50,0));return{pic:svg(330,170,g),q:`8 dice are glued into a 2 by 2 by 2 block and set on a table. Walking all round it, the faces you can see add up to ${V}. What do all the faces you can't see add up to?`,ask:[['Total','a']],ans:{a:168-V},why:`All the faces of one die add to 21, so 8 dice make 168. Everything is either seen or hidden: 168 − ${V} = ${168-V}.`}}},
+{name:'Painted cube',idea:'New avenue: a big cube painted all over, then cut into 1 cm cubes. Corners have 3 painted faces, edges 2, faces 1, the inside none.',make(){const n=R(3,7),k=R(0,3);const v=[(n-2)**3,6*(n-2)**2,12*(n-2),8][k];const w=[`the inside is a ${n-2} by ${n-2} by ${n-2} cube: ${v}`,`each of the 6 faces has a ${n-2} by ${n-2} middle: 6 × ${(n-2)**2} = ${v}`,`each of the 12 edges has ${n-2} cubes between its corners: 12 × ${n-2} = ${v}`,`only the 8 corners: ${v}`][k];
+ let g='';const s=24,o=20;for(let i=0;i<=n;i++)g+=`<line x1="${o}" y1="${o+i*s}" x2="${o+n*s}" y2="${o+i*s}" stroke="currentColor"/><line x1="${o+i*s}" y1="${o}" x2="${o+i*s}" y2="${o+n*s}" stroke="currentColor"/>`;
+ return{pic:svg(n*s+40,n*s+40,g),q:`A ${n} cm cube is painted on every face, then cut into 1 cm cubes. How many small cubes have exactly ${k} painted face${k==1?'':'s'}?`,ask:[['Cubes','a']],ans:{a:v},why:`With exactly ${k} painted: ${w}.`}}},
+{name:'★ Contest',contest:1,idea:'A contest question: five options, one right. Work it out in your book first.',make(){const n=R(3,9),mx=R(0,1);const right=14*n+(mx?6:1);const o=mc(right,[21*n,14*n+(mx?1:6),7*n+(mx?6:1),21*n-(mx?1:6)]);
+ return{q:`A tower of ${n} ordinary dice stands on a table. Ali walks all the way round it, looking at every face he can see. What is the ${mx?'largest':'smallest'} total of spots he could have seen?`,mc:o.opts,ans:o.ans,why:`The four sides of each die are two opposite pairs, 14 a die: 14 × ${n} = ${14*n}. Only the top face can change, so add ${mx?'6':'1'}: ${right}.`}}}
+]};
+
+const MT={id:'make-the-target',kind:'puzzle',title:'Make the target',blurb:'Put the digits in the boxes to hit the number.',topics:['Number and calculation'],src:'Idea from Park Maths PK0004.',levels:[
+ targetLevel('Three digits','Use each digit once. Multiplying comes before adding.','? + ? × ?',()=>[1,2,3]),
+ targetLevel('Two products','Four digits, two multiplications.','? × ? + ? × ?',()=>[1,2,3,4]),
+ targetLevel('Five boxes','Five digits with a take-away in the middle, so the answer can be negative.','? × ? − ? × ? + ?',()=>[1,2,3,4,5],1),
+ targetLevel('Brackets','Four digits from 1 to 9. Brackets first.','(? + ?) × (? − ?)',()=>shuffle([1,2,3,4,5,6,7,8,9]).slice(0,4).sort((a,b)=>a-b),1),
+ targetLevel('Two-digit numbers','Boxes side by side make a two-digit number.','?? × ? − ??',()=>[1,2,3,4,5],1),
+ {name:'Fill the operations',idea:'New avenue: the digits stay put. Choose + − × or ÷ for each gap. × and ÷ come before + and −.',make(){let dg,v,sols;for(;;){dg=[R(1,9),R(1,9),R(1,9),R(1,9)];const m=new Map();for(const a of '+−×÷')for(const b of '+−×÷')for(const c of '+−×÷'){const e=`${dg[0]} ${a} ${dg[1]} ${b} ${dg[2]} ${c} ${dg[3]}`;const r=evalT(e.replace(/ /g,''),[]);if(r===null)continue;if(!m.has(r))m.set(r,[]);m.get(r).push(e)}const c=[...m.entries()].filter(([x,s])=>s.length<=2&&x>=0&&x<=60);if(c.length){[v,sols]=pick(c);break}}
+  return{ops:{dg,target:v,check:o=>evalT(`${dg[0]}${o[0]}${dg[1]}${o[1]}${dg[2]}${o[2]}${dg[3]}`,[])===v},q:`Choose an operation for each gap to make ${v}.`,why:`One way: ${sols[0]} = ${v}.`}}},
+ {name:'Biggest you can',idea:'New avenue: no target. Find the largest value the boxes can make.',make(){const tms=['? × ? − ? × ? + ?','? × ? + ? − ?','?? − ? × ?','(? + ?) × ? − ?'];const tm=pick(tms),dg=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,(tm.match(/\?/g)||[]).length).sort((a,b)=>a-b);const calc=tm.replace(/\?\?/g,'(10*?+?)');const m=allVals(calc,dg);const mx=Math.max(...m.keys());
+  return{q:`Use ${dg.join(', ')} once each in  ${tm}  to make the largest value you can. What is it?`,ask:[['Largest','a']],ans:{a:mx},why:`${fill(tm,m.get(mx)[0])} = ${mx}. Big numbers go where they are multiplied or added, small ones where they are taken away.`}}},
+ {name:'★ Contest',contest:1,idea:'A contest question: five options, one right. Work it out in your book first.',make(){const tm=pick(['? × ? − ? × ?','? × ? − ? × ? + ?']),k=(tm.match(/\?/g)||[]).length,dg=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,k).sort((a,b)=>a-b);const m=allVals(tm,dg);const lo=Math.min(...m.keys());const vals=[...m.keys()].sort((a,b)=>a-b);const o=mc(lo,[vals[1],vals[2],-lo,vals[3]]);
+  return{q:`Each of ${dg.join(', ')} is used once to fill the boxes in  ${tm}. What is the smallest possible value?`,mc:o.opts,ans:o.ans,why:`Make the first product small and the one taken away big: ${fill(tm,m.get(lo)[0])} = ${lo}.`}}}
+]};
+
+const BP={id:'balance-puzzles',kind:'puzzle',title:'Balance puzzles',blurb:'Find what each shape weighs from the scales.',topics:['Expressions and equations'],src:'Idea from Park Maths PK0263.',levels:[
+ {name:'One shape',idea:'Grey blocks are weights in kilograms. Shapes of the same kind weigh the same.',make(){const c=R(2,9),k=R(2,5);return bal([[rep('ci',k),[c*k]]],{ci:c},`${k} circles weigh ${c*k} kg, so one weighs ${c*k} ÷ ${k} = ${c} kg.`)}},
+ {name:'Shapes and weights',idea:'Take the same off both sides first.',make(){const s=R(2,9),k=R(2,4),w=R(1,9);return bal([[[...rep('sq',k),w],[s*k+w]]],{sq:s},`Take ${w} kg off both pans: ${k} squares weigh ${s*k} kg, so one weighs ${s} kg.`)}},
+ {name:'Two balances',idea:'Use one balance to swap shapes in the other.',make(){const c=R(1,6),m=R(2,3),s=c*m,n=R(1,3);return bal([[['sq'],rep('ci',m)],[['sq',...rep('ci',n)],[s+n*c]]],{sq:s,ci:c},`A square is ${m} circles, so the second balance is ${m+n} circles = ${s+n*c} kg. A circle is ${c} kg and a square ${s} kg.`)}},
+ {name:'Both sides',idea:'Shapes on both pans. Take the same shapes off each side.',make(){const s=R(2,9),b=R(1,2),a=b+R(1,3),p=R(1,6),q=p+(a-b)*s;return bal([[[...rep('sq',a),p],[...rep('sq',b),q]]],{sq:s},`Take ${b} square${b>1?'s':''} and ${p} kg off both pans: ${a-b} square${a-b>1?'s':''} weigh ${q-p} kg, so one is ${s} kg.`)}},
+ {name:'Three shapes',idea:'Three balances, three shapes. Try adding all the balances together.',make(){const v={sq:R(1,9),ci:R(1,9),tr:R(1,9)};const A=v.sq+v.ci,B=v.ci+v.tr,C=v.tr+v.sq;return bal([[['sq','ci'],[A]],[['ci','tr'],[B]],[['tr','sq'],[C]]],v,`Add all three: two of each shape weigh ${A+B+C} kg, so one of each is ${(A+B+C)/2}. Take away each balance: triangle ${v.tr}, square ${v.sq}, circle ${v.ci} kg.`)}},
+ {name:'Tipping scales',idea:'New avenue: the scale tips down on the heavier side. Shapes weigh whole kilograms.',make(){const k=R(2,4),w=R(1,6),cap=R(15,40);const mx=Math.floor((cap-w-1)/k);const pic=svg(340,180,scale([...rep('sq',k),w],[cap],0,1));
+  return{pic,q:`${text([...rep('sq',k),w])} is lighter than ${cap} kg: the scale tips down on the right. Each square weighs a whole number of kilograms. What is the most one square can weigh?`,ask:[['Most (kg)','a']],ans:{a:mx},why:`${k} squares weigh less than ${cap} − ${w} = ${cap-w} kg. ${k} × ${mx} = ${k*mx} is less, but ${k} × ${mx+1} = ${k*(mx+1)} is not. So ${mx} kg.`}}},
+ {name:'Mobiles',idea:'New avenue: a hanging bar balances when weight × distance from the middle is the same on both sides.',make(){let w1,d1,d2;do{w1=R(2,12);d1=R(1,6);d2=R(1,6)}while(d1===d2||(w1*d1)%d2);const x=w1*d1/d2;const c=170,u=22;let g=`<line x1="${c}" y1="10" x2="${c}" y2="40" stroke="currentColor" stroke-width="2"/><line x1="${c-6*u}" y1="40" x2="${c+6*u}" y2="40" stroke="currentColor" stroke-width="4"/>`;for(let i=-6;i<=6;i++)g+=`<line x1="${c+i*u}" y1="36" x2="${c+i*u}" y2="44" stroke="currentColor"/>`;
+  g+=`<line x1="${c-d1*u}" y1="40" x2="${c-d1*u}" y2="80" stroke="currentColor"/>${wt(w1,c-d1*u,104)}<line x1="${c+d2*u}" y1="40" x2="${c+d2*u}" y2="80" stroke="currentColor"/>${shape('sq',c+d2*u,104)}`;
+  return{pic:svg(340,120,g),q:`A ${w1} kg block hangs ${d1} marks left of the middle. A square hangs ${d2} marks right. The bar balances. What does the square weigh?`,ask:[['■ square (kg)','a']],ans:{a:x},why:`${w1} × ${d1} = ${w1*d1}, so the square × ${d2} = ${w1*d1}: ${x} kg.`}}},
+ {name:'★ Contest',contest:1,idea:'A contest question: five options, one right. Work it out in your book first.',make(){const m=R(2,4),n=R(2,4);const right=(m+1)*n;const o=mc(right,[m*n,m+n,(m+1)*(n+1),m*n+1]);
+  return{q:`One ■ balances ${m} ●. One ● balances ${n} ▲. How many ▲ balance one ■ and one ● together?`,mc:o.opts,ans:o.ans,why:`One ■ is ${m} ●, so ■ + ● is ${m+1} ●, and each ● is ${n} ▲: ${m+1} × ${n} = ${right}.`}}}
+]};
+
+const CARDS=[HF,MT,BP,...(window.BUILD_CARDS||[])];
+
+/* ============ screens ============ */
+let C=null,L=0,Q=null,streak=0,tries=0,stepAt=0;
+const done=(c,l)=>!!(S.p[c.id]&&S.p[c.id][l]);
+function home(){C=null;if(location.hash)history.replaceState(null,'',location.pathname);const sec=(k,h)=>{const cs=CARDS.filter(c=>c.kind==k);return cs.length?`<h2>${h}</h2>`+cs.map(c=>{const n=c.levels.filter((l,i)=>done(c,i)).length;return`<button class="card" data-c="${c.id}"><b>${esc(c.title)} →</b><br>${esc(c.blurb)}<br><span class="kind">${n} of ${c.levels.length} done${c.topics?' · '+c.topics.map(esc).join(', '):''}</span></button>`}).join(''):''};
+ $('app').innerHTML=`<p class="small"><a href="../">← Games to try out</a></p><h1>Challenge cards</h1><p class="muted">Cards that climb from a first idea to a contest question. Work in your book; the page checks your answer. Try out: not on the student site yet.</p>${sec('puzzle','Puzzle cards')}${sec('build','Build-up cards')}`}
+function open(id,l){C=CARDS.find(c=>c.id===id);if(!C)return home();L=l??C.levels.findIndex((x,i)=>!done(C,i));if(L<0)L=0;location.hash=C.id;newQ()}
+function strip(){return`<div class="strip">${C.levels.map((l,i)=>`<button class="${i==L?'on ':''}${done(C,i)?'done':''}" data-l="${i}" aria-label="${esc(l.name)}${done(C,i)?', done':''}">${l.contest?'★':i+1}</button>`).join('')}</div>`}
+function newQ(){const lv=C.levels[L];Q=lv.make?lv.make():lv;streak=C.kind=='puzzle'?streak:0;tries=0;stepAt=0;Q.slots=Q.tiles?Array(Q.tiles.dg.length).fill(null):null;Q.opsSel=Q.ops?[null,null,null]:null;Q.pick=null;draw()}
+function draw(){const lv=C.levels[L];let w='';
+ if(Q.steps){w+=Q.steps.slice(0,stepAt).map((s,i)=>`<div class="step"><b>Step ${i+1}.</b> ${esc(s.q)}<br>✓ ${esc(s.show||s.a)}</div>`).join('');}
+ const st=Q.steps&&stepAt<Q.steps.length?Q.steps[stepAt]:null;
+ const cur=st||Q;
+ if(st)w+=`<div class="step"><b>Step ${stepAt+1}.</b> ${esc(st.q)}</div>`;
+ if(cur.mc)w+=`<div class="opts">${cur.mc.map((o,i)=>`<button data-o="${i}" class="${cur.pick===i?'pick':''}">${LET[i]}&nbsp;&nbsp;${esc(o)}</button>`).join('')}</div>`;
+ else if(cur.tiles){let i=0;const t=cur.tiles,h=esc(t.show).replace(/\?/g,()=>{const j=i++;return`<button class="slot" data-s="${j}" aria-label="Box ${j+1}">${cur.slots[j]??''}</button>`});w+=`<div class="tmpl">${h}<span>= ${t.target}</span></div><div class="tiles">${t.dg.map((d,j)=>`<button class="tile${cur.used&&cur.used[j]?' used':''}" data-t="${j}">${d}</button>`).join('')}</div><p class="small muted">Tap a digit to fill the next box. Tap a box to empty it.</p>`}
+ else if(cur.ops){const o=cur.ops;w+=`<div class="tmpl">${o.dg.map((d,i)=>d+(i<3?` <button class="slot" data-g="${i}" aria-label="Gap ${i+1}">${cur.opsSel[i]??'?'}</button> `:'')).join('')}<span>= ${o.target}</span></div><p class="small muted">Tap a gap to change it: + then − then × then ÷.</p>`}
+ else w+=`<div class="row">${(cur.ask||[['Answer','a']]).map(([lab,k])=>`<label for="in-${k}">${esc(lab)}</label><input id="in-${k}" inputmode="decimal" autocomplete="off">`).join('')}</div>`;
+ $('app').innerHTML=`<p class="small"><a href="#" data-home="1">← All cards</a></p><div class="top"><h1>${esc(C.title)}</h1><span class="kind">${C.kind=='puzzle'?'Puzzle card':'Build-up card'}</span></div>${strip()}
+ <div class="box"><h2>${lv.contest?'★ Contest':(C.kind=='puzzle'?'Level '+(L+1)+': ':'')+esc(lv.contest?'':lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p><p class="book">Work it out in your book.</p>${Q.pic||''}<p class="q">${esc(Q.q)}</p>${w}
+ <div class="row"><button class="main" id="check">Check</button>${st?'':'<button id="show">Show me</button>'}${C.kind=='puzzle'?'<button id="next">New question</button>':''}${Q.steps&&!st?'':''}${Q.steps&&stepAt==0&&C.kind=='build'?'':''}</div>
+ <p class="fb" id="fb" aria-live="polite"></p><div id="why"></div>${C.kind=='puzzle'?`<p class="streak">${lv.contest?'Get it right to finish the card.':'Right in a row: '+'●'.repeat(streak)+'○'.repeat(Math.max(0,3-streak))+' (3 to pass)'}</p>`:''}</div>
+ ${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
+ const f=document.querySelector('input');if(f)f.focus({preventScroll:true})}
+function val(cur){if(cur.mc)return cur.pick===null?null:cur.pick===cur.ans;
+ if(cur.tiles){if(cur.slots.some(v=>v===null))return null;return cur.tiles.check(cur.slots)}
+ if(cur.ops){if(cur.opsSel.some(v=>v===null))return null;return cur.ops.check(cur.opsSel)}
+ const ask=cur.ask||[['Answer','a']];const ans=cur.ans&&typeof cur.ans=='object'?cur.ans:{a:cur.a};let empty=false;const ok=ask.every(([l,k])=>{const s=$('in-'+k).value.trim().replace(/,/g,'');if(s==='')empty=true;const v=Number(s),t=Number(ans[k]);return s!==''&&Math.abs(v-t)<=(cur.tol||1e-9)});return empty&&!ok?null:ok}
+function say(t){$('fb').textContent=t}
+function why(t){$('why').innerHTML=`<div class="why">${esc(t)}</div>`}
+function pass(){S.p[C.id]=S.p[C.id]||{};S.p[C.id][L]=new Date().toISOString().slice(0,10);save()}
+function check(){const st=Q.steps&&stepAt<Q.steps.length?Q.steps[stepAt]:null,cur=st||Q;const ok=val(cur);if(ok===null)return say('Answer every part first.');
+ if(st){if(ok){stepAt++;tries=0;draw();say('✓ Right. Next step.')}else{tries++;say(tries>=2?'✗ Not yet. The answer is shown below; carry on from it.':'✗ Not yet. Try again.');if(tries>=2){stepAt++;tries=0;setTimeout(()=>{draw();say('Step '+stepAt+' was '+(st.show||st.a)+'.')},0)}}return}
+ if(C.kind=='puzzle'){if(ok){streak++;if(C.levels[L].contest||streak>=3){pass();say(C.levels[L].contest?'✓ Right. Card finished!':'✓ Right. Level passed!');why(Q.why);streak=0;nextBtn()}else{say('✓ Right. '+(3-streak)+' more to pass.');why(Q.why);setTimeout(()=>{},0);$('check').textContent='Next question';$('check').onclick=()=>{newQ()}}}else{streak=0;say('✗ Not this time. Here is how:');why(Q.why);$('check').textContent='Next question';$('check').onclick=()=>newQ()}return}
+ if(ok){pass();say('✓ Right.');why(Q.why);nextBtn()}else{tries++;say(tries>=3?'✗ Not yet. Here is how:':'✗ Not yet. Try again'+(Q.steps?', or tap Show me.':'.'));if(tries>=3)why(Q.why)}}
+function nextBtn(){const n=L+1<C.levels.length?L+1:null;$('check').textContent=n!==null?'Next level →':'All cards';$('check').onclick=()=>{if(n!==null){L=n;streak=0;newQ()}else home()}}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.home){e.preventDefault();return home()}
+ if(t.dataset.c)return open(t.dataset.c);
+ if(t.dataset.l){L=+t.dataset.l;streak=0;return newQ()}
+ const st=Q&&Q.steps&&stepAt<Q.steps.length?Q.steps[stepAt]:null,cur=st||Q;
+ if(t.dataset.o!=null){cur.pick=+t.dataset.o;document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('pick',+b.dataset.o===cur.pick));return}
+ if(t.dataset.t!=null){const j=+t.dataset.t;cur.used=cur.used||[];if(cur.used[j])return;const k=cur.slots.indexOf(null);if(k<0)return;cur.slots[k]=cur.tiles.dg[j];cur.used[j]=1;cur.from=cur.from||[];cur.from[k]=j;return redraw()}
+ if(t.dataset.s!=null){const k=+t.dataset.s;if(cur.slots[k]===null)return;cur.used[cur.from[k]]=0;cur.slots[k]=null;return redraw()}
+ if(t.dataset.g!=null){const i=+t.dataset.g,O='+−×÷';const c=cur.opsSel[i];cur.opsSel[i]=c===null?'+':O[(O.indexOf(c)+1)%4];return redraw()}
+ if(t.id=='check'&&t.textContent=='Check')return check();
+ if(t.id=='show'){why(Q.steps&&stepAt<Q.steps.length?'Step '+(stepAt+1)+': '+(Q.steps[stepAt].show||Q.steps[stepAt].a):Q.why);return}
+ if(t.id=='next'){streak=0;return newQ()}});
+function redraw(){const fb=$('fb').textContent;draw();say(fb)}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=$('check');b&&b.click()}});
+window.CARDS_TEST={CARDS,evalT,cur:()=>Q,level:()=>L,card:()=>C&&C.id};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&(!C||C.id!==h))open(h);else if(!h&&C)home()});
+const h=location.hash.slice(1);h?open(h):home();
+}
+</script>
+</body>
+</html>
