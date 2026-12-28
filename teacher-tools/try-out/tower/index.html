@@ -6,10 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <title>Line Defence (prototype)</title>
-<!-- Line Defence: a tower defence prototype (FG-5), built in Duet. Build 2, 28 Dec 2026.
-     The Greeks (enemy ranks Alpha, Beta, Gamma ...) hop along a rough path from an entry point to the defend point.
-     Each wave: charge energy with quick facts (until the bar reaches the ON mark), place towers by typing coordinates,
-     move towers with a translation, then the wave. Towers switch on at the ON mark and stay on until the bar drains to the OFF mark.
+<!-- Line Defence: a tower defence prototype (FG-5), built in Duet. Build 3, 28 Dec 2026.
+     The Greeks (enemy ranks Alpha, Beta, Gamma ...) march in a straight line from their entry point to the Keep,
+     going round rocks when the line is blocked. Charge energy with quick facts before wave 1, place towers by typing
+     coordinates, move towers with a translation, then the wave. Towers switch on at the ON mark and stay on until the bar is empty.
+     Levels: entry and path shown (waves 1-2), path hidden until the wave starts (3-4), rocks across the line (5 on).
+     ?wave=N in the address starts at wave N (for trying later levels).
      Prototype only: saves its options on this device (mathsTower.proto.v1) and writes nothing to the Maths Games record yet.
      Every number to tune is in the block C at the top of the script. -->
 <style>
@@ -100,21 +102,26 @@ details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;alig
 /* ---------- tuning: every number to try changing is here ---------- */
 const C = {
   eMax: 100,           // the energy bar
-  onMark: 60,          // towers switch on when energy reaches this
-  offMark: 20,         // ... and stay on until it drains below this
-  easyGain: 6,         // energy for an easy fact
-  hardGain: 15,        // energy for a hard fact
-  drain: w => 4 + 0.6 * (w - 1),     // energy a second while towers are on, wave w (slow at first, then faster)
+  onMark: 50,          // towers switch on when energy reaches this ...
+  offMark: 0,          // ... and stay on until the bar is empty (OFF is the bottom of the bar)
+  easyGain: 10,        // energy for an easy fact: 5 easy facts from empty to ON
+  hardGain: 25,        // energy for a hard fact: 2 hard facts from empty to ON
+  drain: w => 1 + 0.3 * (w - 1),     // energy a second while towers are on: wave 1 = 1 (one easy fact every 10 s keeps level), wave 6 = 2.5 (one every 4 s)
   wrongPause: 1.2,     // seconds before the next fact after a wrong answer
-  baseHP: 10,          // health of the defend point, for the whole game
+  baseHP: 10,          // health of the Keep, for the whole game
   slotsStart: 2,       // towers you can place before wave 1
   slotsPerWave: 1,     // extra towers each wave
-  band: 1,             // no building this close to the path (grid units)
-  walk: 0.45,          // Greek speed, grid units a second (Normal)
+  band: 0.75,          // no building closer than this to the path (grid units): grid points beside a straight path are allowed
+  movesPerWave: 2,     // tower moves before each wave; a move that would land on the path uses one up too
+  walk: 0.6,           // Greek speed, grid units a second (Normal)
   speeds: {slow: 0.7, normal: 1, fast: 1.4},
-  hopMove: 0.4,        // hopping: share of each step spent moving; the rest is a pause
-  spawnGap: 3.0,       // seconds between Greeks from one entry (Normal)
-  secondEntry: 4,      // the wave where a second entry (from the other side) starts
+  hopMove: 0.62,       // hopping: share of each step spent moving; the rest is a pause
+  spawnGap: 3.5,       // seconds between Greeks from one entry (Normal)
+  diagFrom: 3,         // from this wave the straight line can be diagonal
+  hideFrom: 3,         // from this wave the path is hidden until the wave starts (the entry is still given)
+  rocksFrom: 5,        // from this wave rocks block the straight line, and the Greeks go round
+  newSideFrom: 5,      // waves before this all come from the same side; after it the side can change each wave
+  secondEntry: 7,      // the wave where a second entry (from the opposite side) starts
   tower: {nm: 'Tower', sides: 6, range: 2.5, reload: 0.85, dmg: 1, r: 0.34},
   // the Greeks: ranks from the weakest and most common (Alpha) upwards
   ranks: [
@@ -133,13 +140,13 @@ const C = {
 
 /* ---------- options, saved on this device ---------- */
 const KEY = 'mathsTower.proto.v1';
-const DEF = {tut: 'first', move: 'hop', speed: 'normal', show: 'yes', place: 'type', grid: 6, factStart: 1, grow: 'yes', waves: 6};
+const DEF = {tut: 'first', move: 'hop', speed: 'normal', show: 'levels', place: 'type', grid: 6, factStart: 1, grow: 'yes', waves: 6};
 let store;
 try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
 const O = Object.assign({}, DEF);
-for (const k in DEF) if (store.opts && store.opts[k] !== undefined && store.v2) O[k] = store.opts[k];
+for (const k in DEF) if (store.opts && store.opts[k] !== undefined && store.v3) O[k] = store.opts[k];
 store.seen = store.seen || {};
-function save() { store.opts = O; store.v2 = true; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function save() { store.opts = O; store.v3 = true; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
 /* ---------- small helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -171,31 +178,46 @@ const ENTRY = {
   point: {make: (p) => ({kind: 'point', p}), say: e => 'enter at ' + pt(e.p[0], e.p[1])}
 };
 
-/* ---------- paths: a rough walk of grid steps from the entry to the defend point ---------- */
-function walk(a, b) { // grid steps from a to b, x always moving towards b: straight and diagonal steps in a shuffled order
-  const dx = b[0] - a[0], dy = b[1] - a[1], sx = Math.sign(dx), sy = Math.sign(dy);
-  const nd = Math.min(Math.abs(dx), Math.abs(dy)), ns = Math.abs(Math.abs(dx) - Math.abs(dy));
-  const straight = Math.abs(dx) > Math.abs(dy) ? [sx, 0] : [0, sy];
-  const steps = []; for (let i = 0; i < nd; i++) steps.push([sx, sy]); for (let i = 0; i < ns; i++) steps.push(straight);
-  for (let i = steps.length - 1; i > 0; i--) { const j = ri(0, i); [steps[i], steps[j]] = [steps[j], steps[i]]; }
-  // the first step must move in x, so a path never doubles back on itself at a corner
-  const k = steps.findIndex(s => s[0] !== 0); if (k > 0) [steps[0], steps[k]] = [steps[k], steps[0]];
-  const pts = []; let p = a.slice();
-  for (const s of steps) { p = [p[0] + s[0], p[1] + s[1]]; pts.push(p); }
+/* ---------- paths: a straight line from the entry to the Keep; round rocks when it is blocked ---------- */
+const SIDES = {below: [0, 1], above: [0, -1], left: [1, 0], right: [-1, 0]}; // the direction the Greeks march in
+function shortest(E, K, rocks, R, d) { // grid steps (straight or diagonal) from E to K, avoiding rocks, keeping close to the straight line
+  const key = p => p[0] + ',' + p[1], blocked = new Set(rocks.map(key));
+  const off = p => Math.abs((p[0] - E[0]) * d[1] - (p[1] - E[1]) * d[0]) / Math.hypot(d[0], d[1]); // distance from the line
+  const dist = new Map([[key(E), 0]]), prev = new Map(), todo = [E];
+  while (todo.length) {
+    todo.sort((p, q) => dist.get(key(q)) - dist.get(key(p)));
+    const p = todo.pop(), dp = dist.get(key(p));
+    if (p[0] === K[0] && p[1] === K[1]) break;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      if (!dx && !dy) continue;
+      const q = [p[0] + dx, p[1] + dy];
+      if (Math.abs(q[0]) > R || Math.abs(q[1]) > R || blocked.has(key(q))) continue;
+      if (dx && dy && blocked.has(key([p[0] + dx, p[1]])) && blocked.has(key([p[0], p[1] + dy]))) continue; // no squeezing between two rocks
+      const nd = dp + Math.hypot(dx, dy) + 0.6 * off(q);
+      if (!dist.has(key(q)) || nd < dist.get(key(q)) - 1e-9) { dist.set(key(q), nd); prev.set(key(q), p); todo.push(q); }
+    }
+  }
+  const pts = [K]; let c = K; while (key(c) !== key(E)) { c = prev.get(key(c)); if (!c) return null; pts.unshift(c); }
   return pts;
 }
-function makeRoute(side, B, R) { // side +1: in from the right edge, -1: from the left
-  const E = [side * R, ri(-R + 1, R - 1)];
-  const span = Math.abs(E[0] - B[0]);
-  const wps = [E];
-  const n = span >= 6 ? 2 : span >= 3 ? 1 : 0;
-  const xs = []; while (xs.length < n) { const x = B[0] + side * ri(1, span - 1); if (!xs.includes(x)) xs.push(x); }
-  xs.sort((a, b) => side * (b - a)); // from the edge inwards
-  for (const x of xs) wps.push([x, ri(-R + 1, R - 1)]);
-  wps.push(B);
-  let pts = [E];
-  for (let i = 0; i < wps.length - 1; i++) pts = pts.concat(walk(wps[i], wps[i + 1]));
-  return prepRoute(pts);
+function makeRoute(side, K, R, w, diag) {
+  let d = SIDES[side].slice();
+  if (diag) d = d[0] === 0 ? [K[0] >= 0 ? 1 : -1, d[1]] : [d[0], K[1] >= 0 ? 1 : -1]; // a diagonal; the entry is back towards the middle of its edge
+  // walk back from the Keep, against the march, to the edge: that is the entry
+  let E = K.slice(); while (Math.abs(E[0] - d[0]) <= R && Math.abs(E[1] - d[1]) <= R) E = [E[0] - d[0], E[1] - d[1]];
+  const line = []; for (let p = E.slice(); ; p = [p[0] + d[0], p[1] + d[1]]) { line.push(p); if (p[0] === K[0] && p[1] === K[1]) break; }
+  let rocks = [], pts = line;
+  if (w >= C.rocksFrom && line.length >= 6) {
+    const n = w >= C.rocksFrom + 2 ? 2 : 1; // more rocks later
+    const picks = n === 2 ? [Math.floor(line.length * 0.35), Math.floor(line.length * 0.65)] : [Math.floor(line.length / 2)];
+    const perp = [-d[1], d[0]];
+    for (const i of picks) {
+      const c = line[i]; rocks.push(c);
+      if (Math.random() < .6) { const s = Math.random() < .5 ? 1 : -1; const r2 = [c[0] + s * perp[0], c[1] + s * perp[1]]; if (Math.abs(r2[0]) <= R && Math.abs(r2[1]) <= R) rocks.push(r2); }
+    }
+    pts = shortest(E, K, rocks, R, d) || line;
+  }
+  const route = prepRoute(pts); route.rocks = rocks; return route;
 }
 function prepRoute(pts) {
   const seg = []; let tot = 0; const stops = [0];
@@ -204,13 +226,24 @@ function prepRoute(pts) {
   const rough = []; for (let s = 0; s <= tot + 0.01; s += 0.25) rough.push({s, w: 0.34 + Math.random() * 0.14, j: (Math.random() - .5) * 0.16});
   return {pts, seg, L: tot, stops, rough};
 }
+function onSide(E, side, R) { const d = SIDES[side]; return d[0] ? E[0] === -d[0] * R : E[1] === -d[1] * R; }
 function makeWave(w) {
-  const R = O.grid, two = w >= C.secondEntry;
-  const B = [ri(two ? -R + 4 : -R + 3, R - 4), ri(-R + 2, R - 2)];
-  const sides = two ? [1, -1] : [1];
-  const routes = sides.map(s => makeRoute(s, B, R));
+  const R = O.grid, sides = Object.keys(SIDES);
+  if (!G.side || w >= C.newSideFrom) G.side = pick(sides);
+  const two = w >= C.secondEntry;
+  const s1 = G.side, s2 = {below: 'above', above: 'below', left: 'right', right: 'left'}[s1];
+  const d = SIDES[s1], along = d[0] !== 0, sg = along ? d[0] : d[1];
+  // the Keep: at least 5 steps in from the entry edge (from both edges when there are two entries)
+  const lo = two || sg > 0 ? -R + 5 : -R + 2, hi = two || sg < 0 ? R - 5 : R - 2;
+  let routes = null;
+  for (let tries = 0; tries < 60 && !routes; tries++) {
+    const diag = w >= C.diagFrom && tries < 40 && Math.random() < .5;
+    const a = ri(lo, hi), b = ri(-R + 2, R - 2), K = along ? [a, b] : [b, a];
+    const rs = [makeRoute(s1, K, R, w, diag)]; if (two) rs.push(makeRoute(s2, K, R, w, diag));
+    if (rs.every((r, i) => r.pts.length >= 6 && onSide(r.pts[0], i ? s2 : s1, R))) routes = rs;
+  }
   const entries = routes.map(r => ENTRY.point.make(r.pts[0]));
-  return {B, routes, entries};
+  return {B: routes[0].pts[routes[0].pts.length - 1], routes, entries, rocks: routes.flatMap(r => r.rocks)};
 }
 function at(route, s) {
   s = Math.max(0, Math.min(route.L, s));
@@ -222,11 +255,11 @@ function distSeg(p, a, b) {
   let t = L2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
-function noBuild(p) { // on the path, in the band beside it, or at the defend point
-  if (Math.hypot(p[0] - G.path.B[0], p[1] - G.path.B[1]) <= C.band + 1e-9) return true;
-  for (const r of G.path.routes) for (const g of r.seg) if (distSeg(p, g.a, g.b) <= C.band + 1e-9) return true;
-  return false;
+function noBuild(p) { // in the band around the path (the Keep is at its end), or on a rock
+  for (const r of G.path.routes) for (const g of r.seg) if (distSeg(p, g.a, g.b) < C.band - 1e-9) return true;
+  return G.path.rocks.some(k => k[0] === p[0] && k[1] === p[1]);
 }
+const pathShown = () => G.phase === 'wave' || G.phase === 'held' || O.show === 'always' || G.wave < C.hideFrom;
 
 /* ---------- moving a tower: one skill now, more to rotate through later ---------- */
 const MOVES = [
@@ -238,26 +271,30 @@ const MOVES = [
 let G = null, scr = 'start';
 function newGame() {
   G = {wave: 0, hp: C.baseHP, energy: 0, on: false, towers: [], foes: [], shots: [], parts: [], spawn: [],
-       path: null, phase: 'charge', paused: false, xy: ['', ''], fld: 0, moving: -1, moves: 0,
+       path: null, phase: 'charge', paused: false, xy: ['', ''], fld: 0, moving: -1, moves: 0, movesLeft: 0, side: null,
        q: null, ans: '', tier: 'easy', lock: 0, stats: {right: 0, tried: 0, easy: 0, hard: 0, kills: 0, leaks: 0, moved: 0},
        shake: 0, flash: 0, t: 0, msg: '', fbt: '', fbc: ''};
-  nextWave();
+  const sw = +(new URLSearchParams(location.search).get('wave') || 1); // ?wave=N: start at a later wave
+  if (sw > 1) G.wave = Math.min(sw, 30) - 1;
+  nextWave(true);
 }
-function nextWave() {
+function nextWave(first) {
   G.wave++;
   G.path = makeWave(G.wave);
   const before = G.towers.length;
   G.towers = G.towers.filter(t => !noBuild([t.x, t.y]));
   const back = before - G.towers.length;
-  G.msg = back ? back + ' tower' + (back > 1 ? 's were' : ' was') + ' too close to the new path, so ' + (back > 1 ? 'they are' : 'it is') + ' back in your hand.' : '';
-  G.fbc = ''; G.fbt = ''; G.xy = ['', '']; G.fld = 0; G.moving = -1;
-  G.phase = G.energy >= C.onMark ? 'build' : 'charge';
+  G.msg = back ? back + ' tower' + (back > 1 ? 's were' : ' was') + ' on the new path, so ' + (back > 1 ? 'they are' : 'it is') + ' back in your hand.' : '';
+  G.fbc = ''; G.fbt = ''; G.xy = ['', '']; G.fld = 0; G.moving = -1; G.movesLeft = C.movesPerWave;
+  G.phase = first && G.energy < C.onMark ? 'charge' : 'build'; // charge only before the first wave
   if (G.phase === 'charge') { G.tier = 'easy'; newQ(); }
   render();
   const tr = C.topRank(G.wave);
   if (G.wave > 1 && tr > C.topRank(G.wave - 1)) banner('New rank: ' + C.ranks[tr].nm + ' (' + C.ranks[tr].ch + ')');
   if (G.wave === C.secondEntry) banner('Now from both sides');
-  if (G.phase === 'charge') tut('charge'); else tut('path');
+  else if (G.wave === C.rocksFrom) banner('Rocks! The Greeks go round them');
+  else if (G.wave === C.hideFrom) banner('The path is hidden now');
+  if (G.phase === 'charge') tut('charge'); else if (!tut(G.wave >= C.rocksFrom && G.path.rocks.length ? 'rocks' : G.wave >= C.hideFrom ? 'hidden' : 'path')) tut('path');
 }
 function slots() { return C.slotsStart + C.slotsPerWave * (G.wave - 1); }
 function startWave() {
@@ -273,7 +310,7 @@ function startWave() {
   }
   G.spawn.sort((a, b) => a.at - b.at);
   G.t = 0; G.lock = 0; G.ans = ''; G.fbt = ''; G.fbc = '';
-  if (G.energy >= C.onMark) G.on = true;
+  G.on = G.energy >= C.onMark || (G.wasOn && G.energy > C.offMark); // towers that were on at the end of the last wave stay on
   newQ();
   banner('Wave ' + G.wave + '!');
   render();
@@ -311,9 +348,11 @@ function answer() {
 /* ---------- tutorial pop-ups: the first time, or every time when tutorials are on ---------- */
 const TUT = {
   charge: () => ['Charge up first', 'Answer facts to fill the energy bar. When it reaches the <b>ON</b> mark you can place towers. <b>Easy</b> facts give +' + C.easyGain + ', <b>Hard</b> facts +' + C.hardGain + '. There is no clock while you charge.'],
-  path: () => ['The path', 'The Greeks ' + G.path.entries.map(e => ENTRY[e.kind].say(e)).join(' and ') + ' and march along the rough red path to your defend point. You can\'t build on the path, in the shaded band beside it, or right next to the defend point.'],
-  health: () => ['Your defend point', 'The octagon is your defend point, and its number is its health (' + G.hp + '). Each Greek that reaches it takes health away: Alpha 1, Beta 1, Gamma 2 and more for higher ranks. It moves each wave to where the next attack is aimed.<br><br>During the wave your towers stay on until the energy bar drains to the <b>OFF</b> mark. Keep answering facts to switch them on again.'],
-  move: () => ['Moving a tower', 'Give a translation vector: the top number moves it across, the bottom number moves it up (negative for left or down). If it lands somewhere you can\'t build, it stays put.']
+  path: () => ['The path', 'The Greeks ' + G.path.entries.map(e => ENTRY[e.kind].say(e)).join(' and ') + ' and march in a straight line along the red path to the Keep. You can\'t build in the shaded band around the path.'],
+  hidden: () => ['The hidden path', 'From now on the path is hidden until the wave starts. The Greeks still ' + G.path.entries.map(e => ENTRY[e.kind].say(e)).join(' and ') + ' and march in a straight line to the Keep, so work out where that line runs before you place towers.'],
+  rocks: () => ['Rocks', 'Rocks now block the straight line. The Greeks go round them and then head back towards their line. The path is still hidden until the wave starts.'],
+  health: () => ['The Keep', 'The octagon is the Keep, and its number is its health (' + G.hp + '). Each Greek that reaches it takes health away: Alpha 1, Beta 1, Gamma 2 and more for higher ranks. The Keep moves each wave.<br><br>During the wave your towers stay on until the energy bar is empty. Keep answering facts to switch them on again.'],
+  move: () => ['Moving a tower', 'Give a translation vector: the top number moves it across, the bottom number moves it up (negative for left or down). You get ' + C.movesPerWave + ' moves before each wave. A move that would land on the path, a rock, another tower or off the grid fails and uses up a move.']
 };
 let tutOpen = false;
 function tut(id) {
@@ -349,16 +388,13 @@ function draw() {
   cx.clearRect(0, 0, S, S);
   cx.save();
   if (G.shake > 0) cx.translate((Math.random() - .5) * 8 * G.shake, (Math.random() - .5) * 8 * G.shake);
-  const showPath = G.phase === 'wave' || G.phase === 'held' || O.show === 'yes';
-  // no-build band (under the grid lines)
+  const showPath = pathShown();
+  // the no-build band: one colour around the path
   if (showPath) {
-    cx.fillStyle = col.band;
-    const bw = (C.band + 0.25) * u; // drawn a little wider than the rule, so a point on its edge is clearly inside
-    for (const r of G.path.routes) for (const p of r.pts) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), bw, 0, 7); cx.fill(); }
+    const bw = (C.band + 0.08) * u;
     cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = col.band; cx.lineWidth = 2 * bw;
     for (const r of G.path.routes) { cx.beginPath(); r.pts.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke(); }
   }
-  cx.beginPath(); cx.arc(X(G.path.B[0]), Y(G.path.B[1]), (C.band + 0.25) * u, 0, 7); cx.fillStyle = col.band; cx.fill();
   // grid
   cx.lineWidth = 1; cx.strokeStyle = col.line;
   for (let i = -R; i <= R; i++) { cx.beginPath(); cx.moveTo(X(i), Y(-R)); cx.lineTo(X(i), Y(R)); cx.moveTo(X(-R), Y(i)); cx.lineTo(X(R), Y(i)); cx.stroke(); }
@@ -369,15 +405,18 @@ function draw() {
   for (let i = -R; i <= R; i += step) if (i) { cx.fillText(sgn(i), X(i), Y(-R) + 12); cx.fillText(sgn(i), X(-R) - 12, Y(i)); }
   cx.font = 'italic bold 13px system-ui,sans-serif'; cx.fillStyle = col.ink;
   cx.fillText('x', X(R) + 12, Y(0)); cx.fillText('y', X(0), Y(R) - 12);
-  // the rough red path
+  // the rough red path down the middle of the band
   if (showPath) for (const r of G.path.routes) {
-    cx.fillStyle = col.path;
-    for (const k of r.rough) { const p = at(r, k.s); cx.beginPath(); cx.arc(X(p[0] + k.j), Y(p[1] - k.j), k.w * u, 0, 7); cx.fill(); }
-    cx.strokeStyle = col.crack; cx.lineWidth = Math.max(1.5, u * .07); cx.lineJoin = 'round';
-    cx.beginPath(); r.rough.forEach((k, i) => { const p = at(r, k.s), x = X(p[0] + k.j * .6), y = Y(p[1] + k.j * .6); i ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.stroke();
+    cx.strokeStyle = col.crack; cx.lineWidth = Math.max(2.5, u * .12); cx.lineJoin = 'round'; cx.lineCap = 'round';
+    cx.beginPath(); r.rough.forEach((k, i) => { const p = at(r, k.s), x = X(p[0] + k.j * .5), y = Y(p[1] - k.j * .5); i ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.stroke();
   }
-  // entry points, labelled
-  for (const r of G.path.routes) {
+  // rocks
+  for (const k of G.path.rocks) {
+    cx.fillStyle = col.muted; poly(X(k[0]), Y(k[1]), u * .42, 7, (k[0] * 7 + k[1] * 3) % 5); cx.fill();
+    cx.fillStyle = col.line; poly(X(k[0]) - u * .08, Y(k[1]) - u * .08, u * .18, 5, 1); cx.fill();
+  }
+  // entry points, labelled (only while the path shows)
+  if (showPath) for (const r of G.path.routes) {
     const a = r.pts[0], b = r.pts[1], ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
     cx.save(); cx.translate(X(a[0]), Y(a[1])); cx.rotate(ang); cx.fillStyle = col.crack;
     cx.beginPath(); cx.moveTo(10, 0); cx.lineTo(-6, -9); cx.lineTo(-6, 9); cx.closePath(); cx.fill(); cx.restore();
@@ -386,7 +425,7 @@ function draw() {
     cx.lineWidth = 4; cx.strokeStyle = col.panel; cx.strokeText(pt(a[0], a[1]), X(a[0]) - Math.sign(a[0]) * 6, ly); cx.fillText(pt(a[0], a[1]), X(a[0]) - Math.sign(a[0]) * 6, ly);
     cx.textAlign = 'center';
   }
-  // defend point
+  // the Keep
   const bx = X(G.path.B[0]), by = Y(G.path.B[1]), br = u * .5;
   cx.fillStyle = col.panel; cx.strokeStyle = G.flash > 0 ? col.crack : col.accent; cx.lineWidth = 3;
   poly(bx, by, br, 8, Math.PI / 8); cx.fill(); cx.stroke();
@@ -416,7 +455,7 @@ function draw() {
   }
   // the Greeks
   for (const f of G.foes) {
-    const K = C.ranks[f.r], p = at(f.route, f.s), r = K.r * u * (1 + f.lift * .3), x = X(p[0]), y = Y(p[1]) - f.lift * u * .2;
+    const K = C.ranks[f.r], p = at(f.route, f.s), r = K.r * u * (1 + f.lift * .12), x = X(p[0]), y = Y(p[1]) - f.lift * u * .12;
     cx.fillStyle = f.hit > 0 ? col.gold : (f.r % 2 ? col.f : col.ink);
     poly(x, y, r, 4 + Math.min(f.r, 4), f.rot); cx.fill();
     if (f.hp < K.hp) { cx.strokeStyle = col.ink; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r + 3, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * f.hp / K.hp); cx.stroke(); }
@@ -455,7 +494,7 @@ function step(dt) {
   // energy drains while the towers are on
   if (G.on) {
     G.energy = Math.max(0, G.energy - C.drain(G.wave) * dt);
-    if (G.energy < C.offMark) { G.on = false; banner('Towers off: answer facts'); }
+    if (G.energy <= C.offMark) { G.on = false; banner('Towers off: answer facts'); }
     paintEnergy();
   }
   const sp = C.speeds[O.speed];
@@ -468,7 +507,7 @@ function step(dt) {
       const st = f.route.stops, a = st[f.stop], b = st[Math.min(st.length - 1, f.stop + 1)], L = b - a;
       f.ph += dt / Math.max(0.05, L / v);
       if (f.ph >= 1) { f.stop++; f.ph = 0; f.s = b; f.lift = 0; }
-      else if (f.ph < C.hopMove) { const k = f.ph / C.hopMove, e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; f.s = a + L * e; f.lift = Math.sin(Math.PI * k); }
+      else if (f.ph < C.hopMove) { const k = f.ph / C.hopMove, e = (1 - Math.cos(Math.PI * k)) / 2; f.s = a + L * e; f.lift = Math.sin(Math.PI * k); }
       else { f.s = b; f.lift = 0; }
     }
     if (f.s >= f.route.L - 1e-6) { f.done = true; G.hp -= K.hit; G.stats.leaks++; G.shake = 1; G.flash = .4; }
@@ -492,7 +531,7 @@ function step(dt) {
   if (G.hp <= 0) { G.hp = 0; endGame(false); return; }
   if (!G.spawn.length && !G.foes.length) {
     if (O.waves && G.wave >= O.waves) { endGame(true); return; }
-    G.phase = 'held'; G.on = false; G.q = null; banner('Wave ' + G.wave + ' held');
+    G.phase = 'held'; G.wasOn = G.on; G.on = false; G.q = null; banner('Wave ' + G.wave + ' held');
     setTimeout(() => { if (scr === 'play' && G && G.phase === 'held') nextWave(); }, 1400);
     paintSide();
   }
@@ -530,10 +569,11 @@ function render() {
   }
   paintHud(); paintEq(); paintSide(); fit();
 }
+function repaint() { paintHud(); paintEq(); paintSide(); }
 function paintHud() {
   const h = $('#hud'); if (!h) return;
   if (scr !== 'play') { h.innerHTML = ''; return; }
-  h.innerHTML = '<span class="stat">Wave ' + G.wave + (O.waves ? ' of ' + O.waves : '') + '</span><span class="stat" title="Health of the defend point">Health ' + Math.max(0, G.hp) + '</span>' +
+  h.innerHTML = '<span class="stat">Wave ' + G.wave + (O.waves ? ' of ' + O.waves : '') + '</span><span class="stat" title="Health of the Keep">Keep  ' + Math.max(0, G.hp) + '</span>' +
     (G.phase === 'wave' ? '<button class="btn" id="pause" aria-label="Pause">' + (G.paused ? '▶' : '❚❚') + '</button>' : '') +
     '<button class="btn" id="quit" aria-label="Options">⚙</button>';
   const p = $('#pause'); if (p) p.onclick = () => { if (tutOpen) return; G.paused = !G.paused; paintHud(); banner(G.paused ? 'Paused' : 'Go'); };
@@ -542,13 +582,14 @@ function paintHud() {
 function paintEq() {
   const e = $('#eq'); if (!e) return;
   const ent = G.path.entries.map(x => ENTRY[x.kind].say(x)).join(' and ');
-  e.innerHTML = 'Wave ' + G.wave + ': the Greeks ' + ent + '. Defend point ' + pt(G.path.B[0], G.path.B[1]) + '.';
+  e.innerHTML = 'Wave ' + G.wave + ': the Greeks ' + ent + '. The Keep is at ' + pt(G.path.B[0], G.path.B[1]) + '.' + (pathShown() ? '' : ' <span class="muted small">The path shows when the wave starts.</span>');
 }
 function energyHTML(withTier) {
   const on = G.phase === 'wave' && G.on;
   const state = G.phase === 'charge' ? 'Charging' : G.phase === 'build' ? 'Charged' : on ? 'Towers ON' : 'Towers OFF';
-  return '<div class="energy"><span class="stat">⚡</span><div class="bar' + (on ? ' on' : '') + '"><i></i><b style="left:' + (100 * C.offMark / C.eMax) + '%"></b><b style="left:' + (100 * C.onMark / C.eMax) + '%"></b></div><span class="state">' + state + '</span></div>' +
-    '<div class="marks"><span style="left:' + (100 * C.offMark / C.eMax) + '%">OFF</span><span style="left:' + (100 * C.onMark / C.eMax) + '%">ON</span></div>' +
+  const offTick = C.offMark > 0 ? '<b style="left:' + (100 * C.offMark / C.eMax) + '%"></b>' : '';
+  return '<div class="energy"><span class="stat">⚡</span><div class="bar' + (on ? ' on' : '') + '"><i></i>' + offTick + '<b style="left:' + (100 * C.onMark / C.eMax) + '%"></b></div><span class="state">' + state + '</span></div>' +
+    '<div class="marks"><span style="left:' + (C.offMark > 0 ? 100 * C.offMark / C.eMax : 4) + '%">OFF</span><span style="left:' + (100 * C.onMark / C.eMax) + '%">ON</span></div>' +
     (withTier ? '<div class="tier" style="justify-content:center"><button class="btn' + (G.tier === 'easy' ? ' on' : '') + '" data-t="easy">Easy +' + C.easyGain + '</button><button class="btn' + (G.tier === 'hard' ? ' on' : '') + '" data-t="hard">Hard +' + C.hardGain + '</button></div>' : '');
 }
 function paintEnergy() {
@@ -575,14 +616,15 @@ function paintSide() {
       '<div class="pair"><span>(</span><button data-f="0" class="' + (G.fld === 0 ? 'on' : '') + '">' + (sh(G.xy[0]) || '<span class="muted">x</span>') + '</button><span>,</span><button data-f="1" class="' + (G.fld === 1 ? 'on' : '') + '">' + (sh(G.xy[1]) || '<span class="muted">y</span>') + '</button><span>)</span></div>' +
       fb(G.msg || (O.place === 'tap' ? 'Tap the grid, or type a tower\'s coordinates.' : 'Type a tower\'s coordinates.')) +
       digits('<button data-n="neg" aria-label="Negative">' + MINUS + '</button><button class="go" data-n="place"' + (left > 0 ? '' : ' disabled') + '>Place (' + left + ' left)</button><button class="go alt" id="go">Start wave ▶</button>') +
-      '<div class="chips">' + G.towers.map((t, i) => '<span class="chip">⬢ ' + pt(t.x, t.y) + '<button data-mv="' + i + '">Move</button><button class="x" data-rm="' + i + '" aria-label="Remove">✕</button></span>').join('') + '</div>';
+      '<div class="chips">' + G.towers.map((t, i) => '<span class="chip">⬢ ' + pt(t.x, t.y) + '<button data-mv="' + i + '"' + (G.movesLeft > 0 ? '' : ' disabled') + '>Move</button><button class="x" data-rm="' + i + '" aria-label="Remove">✕</button></span>').join('') + '</div>' +
+      (G.towers.length ? '<p class="small muted center" style="margin:4px 0 0">Moves left before this wave: ' + G.movesLeft + '</p>' : '');
     G.msg = '';
-    s.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { G.moving = +b.dataset.mv; G.xy = ['', '']; G.fld = 0; G.fbt = ''; G.fbc = ''; paintSide(); tut('move'); });
+    s.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { if (G.movesLeft <= 0) return; G.moving = +b.dataset.mv; G.xy = ['', '']; G.fld = 0; G.fbt = ''; G.fbc = ''; paintSide(); tut('move'); });
     s.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { G.towers.splice(+b.dataset.rm, 1); G.fbt = ''; paintSide(); });
     $('#go').onclick = () => { if (!G.towers.length && !confirm('No towers yet. Start anyway?')) return; startWave(); };
   } else { // charge, wave, held: facts
     const L = lvFor(G.wave);
-    const def = G.phase === 'charge' ? 'Fill the bar to the ON mark, then place towers.' : G.on ? 'Towers are on. Keep the bar up with more facts.' : 'Towers are off. Fill to the ON mark to switch them on.';
+    const def = G.phase === 'charge' ? 'Fill the bar to the ON mark, then place towers.' : G.on ? 'Towers are on until the bar is empty. Facts keep it up.' : 'Towers are off. Fill to the ON mark to switch them on.';
     s.innerHTML = energyHTML(true) +
       '<div class="q">' + (G.q ? '<span>' + sh(G.q[0]).replace('?', '□') + (G.q[0].includes('?') ? '' : ' =') + '</span><span class="ans">' + (G.lock ? '…' : G.ans || '&nbsp;') + '</span>' : '<span class="muted">Wave held</span>') + '</div>' +
       fb(def) + digits('<button data-n="ok" aria-label="Enter">✓</button>') +
@@ -627,7 +669,7 @@ function place() {
   if (!g) { setFb('Type both coordinates, between ' + MINUS + O.grid + ' and ' + O.grid + '.', 'warn'); return; }
   if (G.towers.length >= slots()) { setFb('No towers left to place this wave.', 'warn'); return; }
   if (G.towers.some(t => t.x === g.x && t.y === g.y)) { setFb('There is already a tower at ' + pt(g.x, g.y) + '.', 'warn'); return; }
-  if (noBuild([g.x, g.y])) { setFb(pt(g.x, g.y) + ' is too close to the path. Towers go outside the shaded band.', 'warn'); return; }
+  if (noBuild([g.x, g.y])) { setFb(pt(g.x, g.y) + (G.path.rocks.some(k => k[0] === g.x && k[1] === g.y) ? ' is a rock.' : ' is on the path. Towers go outside the shaded band.'), 'warn'); return; }
   G.towers.push({x: g.x, y: g.y, kick: 1});
   G.xy = ['', '']; G.fld = 0; G.fbt = 'Tower at ' + pt(g.x, g.y) + '.'; G.fbc = 'ok';
   paintSide();
@@ -636,8 +678,9 @@ function doMove() {
   const t = G.towers[G.moving], [a, b] = G.xy;
   if (a === '' || b === '' || a === '-' || b === '-') { setFb('Type both numbers of the vector.', 'warn'); return; }
   const mv = MOVES[G.moves % MOVES.length], to = mv.apply([t.x, t.y], [+a, +b]);
-  const why = Math.abs(to[0]) > O.grid || Math.abs(to[1]) > O.grid ? 'off the grid' : noBuild(to) ? 'too close to the path' : G.towers.some((o, i) => i !== G.moving && o.x === to[0] && o.y === to[1]) ? 'where another tower is' : '';
-  if (why) { G.xy = ['', '']; G.fld = 0; G.fbt = 'That takes it to ' + pt(to[0], to[1]) + ', ' + why + '. It stays put.'; G.fbc = 'warn'; paintSide(); return; }
+  const why = Math.abs(to[0]) > O.grid || Math.abs(to[1]) > O.grid ? 'off the grid' : G.path.rocks.some(k => k[0] === to[0] && k[1] === to[1]) ? 'onto a rock' : noBuild(to) ? 'onto the path' : G.towers.some((o, i) => i !== G.moving && o.x === to[0] && o.y === to[1]) ? 'where another tower is' : '';
+  G.movesLeft--;
+  if (why) { G.moving = -1; G.xy = ['', '']; G.fld = 0; G.fbt = 'That takes it to ' + pt(to[0], to[1]) + ', ' + why + '. It stays put, and that move is used up.'; G.fbc = 'warn'; paintSide(); return; }
   t.anim = {from: [t.x, t.y], t: 0}; t.x = to[0]; t.y = to[1];
   G.moves++; G.stats.moved++;
   G.moving = -1; G.xy = ['', '']; G.fld = 0; G.fbt = 'Moved to ' + pt(to[0], to[1]) + '.'; G.fbc = 'ok';
@@ -685,19 +728,19 @@ function renderStart() {
     (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div></div>';
   $('#app').innerHTML =
     '<h1>Line Defence <span class="chip">prototype</span></h1>' +
-    '<p>The Greeks march along a rough path to your defend point. Charge your energy with quick facts, place towers by their coordinates, then hold off each wave. Towers switch on when the bar reaches ON and stay on until it drains to OFF.</p>' +
+    '<p>The Greeks march in a straight line to your Keep. Charge your energy with quick facts, place towers by their coordinates, then hold off each wave. Towers switch on when the bar reaches ON and stay on until it is empty.</p>' +
     '<p class="ranks">' + C.ranks.slice(0, 5).map(k => '<span>' + k.ch + ' ' + k.nm + '</span>').join('') + '<span>and higher ranks</span></p>' +
     '<div class="row"><button class="btn pri" id="play">Play ▶</button><span class="sp"></span>' + (store.best ? '<span class="muted small">Best: ' + store.best + '</span>' : '') + '</div>' +
     '<div class="card">' + opt('Tutorials', 'tut', [['first', 'First time only'], ['on', 'Always'], ['off', 'Off']]) +
     '<details' + (store.open ? ' open' : '') + ' id="more"><summary>More options (for trying things out)</summary>' +
     opt('Movement', 'move', [['hop', 'Hop and pause'], ['glide', 'Glide']], 'Hop: one grid point at a time, with a pause, like a marching line.') +
     opt('Speed', 'speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]) +
-    opt('Path before the wave', 'show', [['yes', 'Drawn'], ['no', 'Entry point only']], 'Entry point only: the path shows when the wave starts.') +
+    opt('Path before the wave', 'show', [['levels', 'Hidden from wave ' + C.hideFrom], ['always', 'Always drawn']], 'Hidden: the entry point is given, and the path shows when the wave starts.') +
     opt('Placing towers', 'place', [['type', 'Type coordinates'], ['tap', 'Type or tap']]) +
     opt('Grid', 'grid', [[6, '−6 to 6'], [8, '−8 to 8']]) +
     opt('Facts start at', 'factStart', LV.map((l, i) => [i, 'Level ' + i]), 'Level ' + O.factStart + ': ' + LV[O.factStart].nm + '. Easy facts come from the level below. One level up every second wave.') +
     opt('Facts get harder', 'grow', [['yes', 'Yes'], ['no', 'Stay the same']]) +
-    opt('Waves', 'waves', [[6, '6'], [10, '10'], [0, 'Endless']], 'A second entry, from the other side, starts on wave ' + C.secondEntry + '.') +
+    opt('Waves', 'waves', [[6, '6'], [10, '10'], [0, 'Endless']], 'Rocks start on wave ' + C.rocksFrom + '; a second entry, from the other side, on wave ' + C.secondEntry + '.') +
     '<div class="row" style="margin-top:6px"><button class="btn sm" id="reset">Reset options and tutorials</button></div></details></div>' +
     '<p class="small muted">Prototype for Mr Sawyer to try: plain shapes for now. Nothing goes in the Maths Games record yet.</p>';
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const k = b.dataset.o, v = b.dataset.v; O[k] = typeof DEF[k] === 'number' ? +v : v; save(); renderStart(); });
@@ -712,7 +755,7 @@ function endGame(won) {
 }
 function renderEnd() {
   const st = G.stats; paintHud();
-  $('#app').innerHTML = '<div class="card center"><p class="big">' + (G.won ? 'The defend point held!' : 'The defend point fell on wave ' + G.wave + '.') + '</p>' +
+  $('#app').innerHTML = '<div class="card center"><p class="big">' + (G.won ? 'The Keep held!' : 'The Keep fell on wave ' + G.wave + '.') + '</p>' +
     '<p>' + G.held + ' wave' + (G.held === 1 ? '' : 's') + ' held. Facts: ' + st.right + ' right out of ' + st.tried + ' (' + st.easy + ' easy, ' + st.hard + ' hard). Greeks stopped: ' + st.kills + '. Towers moved: ' + st.moved + '.</p>' +
     '<div class="row" style="justify-content:center"><button class="btn pri" id="again">Play again</button><button class="btn" id="opts">Options</button></div></div>';
   $('#again').onclick = () => { scr = 'play'; $('#app').innerHTML = ''; newGame(); };
