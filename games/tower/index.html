@@ -294,7 +294,10 @@ function nextWave(first) {
   if (G.wave === C.secondEntry) banner('Now from both sides');
   else if (G.wave === C.rocksFrom) banner('Rocks! The Greeks go round them');
   else if (G.wave === C.hideFrom) banner('The path is hidden now');
-  if (G.phase === 'charge') tut('charge'); else if (!tut(G.wave >= C.rocksFrom && G.path.rocks.length ? 'rocks' : G.wave >= C.hideFrom ? 'hidden' : 'path')) tut('path');
+  if (G.phase === 'charge') tut('charge'); else waveTut();
+}
+function waveTut() { // the tutorial for this level, or the path one if that has not been seen yet
+  if (!tut(G.wave >= C.rocksFrom && G.path.rocks.length ? 'rocks' : G.wave >= C.hideFrom ? 'hidden' : 'path')) tut('path');
 }
 function slots() { return C.slotsStart + C.slotsPerWave * (G.wave - 1); }
 function startWave() {
@@ -335,7 +338,7 @@ function answer() {
     if (!G.on && G.energy >= C.onMark && G.phase === 'wave') { G.on = true; banner('Towers on'); }
     if (G.phase === 'charge' && G.energy >= C.onMark) {
       G.phase = 'build'; G.q = null; G.fbt = ''; G.fbc = ''; banner('Charged! Now place your towers');
-      render(); tut('path'); return;
+      render(); waveTut(); return;
     }
     newQ();
   } else {
@@ -569,7 +572,6 @@ function render() {
   }
   paintHud(); paintEq(); paintSide(); fit();
 }
-function repaint() { paintHud(); paintEq(); paintSide(); }
 function paintHud() {
   const h = $('#hud'); if (!h) return;
   if (scr !== 'play') { h.innerHTML = ''; return; }
