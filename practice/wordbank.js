@@ -2371,8 +2371,8 @@ T({id: 'mx-whole-3', type: 5, needs: ['WM4', 'WD1', 'N5'], areas: ['NW', 'D'], s
   desc: 'music festival: money from tickets (3 figures × 2 figures), buses needed (long division by 48, 52 or 56, round up), the price of one bus from the total bill (uses (b))',
   gen: () => {
     const V = pick([{stem: pr => `A music festival sells weekend tickets for ${mon(pr, '$')} each.`, sell: t => `The festival sells ${t} weekend tickets.`, veh: 'bus', vehs: 'buses', cap: [48, 52, 56], go: n => `${n} people need a bus to the festival.`, payer: 'The festival'},
-      {stem: pr => `A football club sells away-match tickets for ${mon(pr, '$')} each.`, sell: t => `The club sells ${t} tickets.`, veh: 'coach', vehs: 'coaches', cap: [49, 53, 57], go: n => `${n} supporters need a coach to the match.`, payer: 'The club'},
-      {stem: pr => `A theme park charges ${mon(pr, '$')} for each school group ticket.`, sell: t => `The park sells ${t} group tickets in a week.`, veh: 'bus', vehs: 'buses', cap: [45, 48, 52], go: n => `${n} students need a bus to the park.`, payer: 'The schools'}]);
+      {stem: pr => `A football club sells away-match tickets for ${mon(pr, '$')} each.`, sell: t => `The club sells ${t} tickets.`, veh: 'coach', vehs: 'coaches', cap: [48, 52, 56], go: n => `${n} supporters need a coach to the match.`, payer: 'The club'},
+      {stem: pr => `A theme park charges ${mon(pr, '$')} for each school group ticket.`, sell: t => `The park sells ${t} group tickets in a week.`, veh: 'bus', vehs: 'buses', cap: [48, 52, 56], go: n => `${n} students need a bus to the park.`, payer: 'The schools'}]);
     for (;;) {
       const t = ri(120, 899), pr = ri(21, 89), c = pick(V.cap), n = ri(1000, c * 98), q = Math.floor(n / c), k = q + 1, bp = ri(45, 160), bill = k * bp;
       if (t % 10 === 0 || pr % 10 === 0 || n % c === 0 || k > 99 || bill < 1000 || bill > 9999) continue;
@@ -2709,6 +2709,18 @@ T({id: 'pr-5a', type: 5, needs: ['P4'], areas: ['RP'], skel: 'proportion-additiv
       const kind = pick(Object.keys(O)), g = v => mon(v / 100);
       return W(`${n} ${it} cost ${g(tot)}. ${S} says that ${m} ${it} cost ${g(wrong[kind])}. ${S} is wrong. What mistake did ${S} make? Work out the correct cost of ${m} ${it}.`, ans / 100,
         [`${n} × ${mult} = ${m}`, `${g(tot)} × ${mult} = ${g(ans)}`, `${S}: ${O[kind].charAt(0).toLowerCase() + O[kind].slice(1)}`], {pre: '£', pick: {opts: shuf(Object.values(O)), a: O[kind]}});
+    }
+  }});
+T({id: 'pr-5b', type: 5, needs: ['P2'], areas: ['RP'], skel: 'recipe-backwards-how-many-people', ctx: 'food', style: 'cam', cur: '', marks: 3, tw: ['back'], topics: ['proportion'],
+  desc: 'recipe for p people uses an amount of one ingredient; someone uses a different amount of it: how many people are they cooking for (working backwards, through a small group)',
+  gen: () => {
+    for (;;) {
+      const {dish, ing, unit, max} = prIng(), S = nm(), p = pick([4, 6, 8, 12]), d = pick([2, 3, 4].filter(x => p % x === 0)), sz = p / d;
+      const u = unit ? prPart() : ri(2, 3), k = ri(2, 9), a = u * d, b = u * k, ans = k * sz;
+      if (k === d || a > max || b > max || ans > 30 || (unit && a / p < (['apples', 'carrots', 'milk', 'stock'].includes(ing) ? 50 : 25))) continue;
+      const amt = v => unit ? `${v} ${unit} of ${ing}` : `${v} ${ing}`, grp = sz === 1 ? '1 person' : `${sz} people`;
+      return W(`A recipe for ${dish} for ${p} people uses ${amt(a)}. ${S} follows the recipe and uses ${amt(b)}. How many people is ${S} making ${dish} for?`, ans,
+        [`For ${grp}: ${a} ÷ ${d} = ${u}`, sz === 1 ? `${u} × ${k} = ${b}, so ${k} people` : `${u} × ${k} = ${b}, so ${k} lots of ${sz} people`, ...(sz === 1 ? [] : [`${k} × ${sz} = ${ans}`])]);
     }
   }});
 })();
