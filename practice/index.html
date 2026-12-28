@@ -2096,8 +2096,14 @@ const syFinish = () => {
   return q('Copy the drawing on squared paper. Finish the shape so that the dashed line is a line of symmetry.', 'the other half is its mirror image: each corner the same number of squares from the line', {self: true, wide: true, shape, ashape: {...shape, it: [...base, ...segs(half.map(([x, y]) => [8 - x, y]))]}, show: ['Each corner goes straight across the mirror line, the same number of squares out the other side.']});
 };
 // on paper there are no buttons: list the choices, or ask it openly
-const syPaper = gen => () => { const x = gen(); if (x.kind !== 'choice') return x; if (/^Which of/.test(x.q)) x.q += ` (${x.opts.join(' · ')})`; else if (/^Which describes/.test(x.q)) x.q = 'Describe this triangle by its sides and by its angles.'; else if (/What do they do/.test(x.q)) x.q = 'The dashed lines are the diagonals. Are they equal? Do they cross at right angles? Do they cut each other in half?'; return x; };
+const syPaper = gen => () => { const x = gen(); if (isNaN(x.a) && String(x.a).length > 3) x.wide = true; if (x.kind === 'plot') return {...tfBookQ(x), wide: true}; if (x.kind !== 'choice') return x; if (/^Which of/.test(x.q)) x.q += ` (${x.opts.join(' · ')})`; else if (/^Which describes/.test(x.q)) x.q = 'Describe this triangle by its sides and by its angles.'; else if (/What do they do/.test(x.q)) x.q = 'The dashed lines are the diagonals. Are they equal? Do they cross at right angles? Do they cut each other in half?'; return x; };
+const SY_LINES = [['an equilateral triangle', 3, 'one from each corner to the middle of the opposite side'], ['a square', 4, 'its 2 diagonals, and 2 through the middles of opposite sides'], ['a rectangle that isn\'t a square', 2, 'through the middles of opposite sides. The diagonals don\'t work'], ['a rhombus that isn\'t a square', 2, 'its 2 diagonals'], ['a parallelogram with no right angles and sides of two lengths', 0, 'no fold makes the halves match'], ['a kite', 1, 'one diagonal'], ['an isosceles trapezium', 1, 'through the middles of the parallel sides'], ['an isosceles triangle that isn\'t equilateral', 1, 'from the corner between the equal sides'], ['a scalene triangle', 0, 'all its sides are different'], ['a regular pentagon', 5, 'one from each corner to the middle of the opposite side'], ['a regular hexagon', 6, '3 through corners and 3 through the middles of sides'], ['a regular octagon', 8, '4 through corners and 4 through the middles of sides']];
+const syLn = n => `${n || 'no'} line${n === 1 ? '' : 's'} of symmetry`, syCap = s => s[0].toUpperCase() + s.slice(1);
+const sy5Name = () => { const [s, n, why] = pick(SY_LINES); return q(`Sketch ${s}. How many lines of symmetry does it have?`, n, {show: [`${syCap(syLn(n))}: ${why}.`], notes: {.../rectangle/.test(s) ? {4: 'The diagonals of a rectangle are not lines of symmetry.'} : {}, .../rhombus/.test(s) ? {4: 'Only its diagonals work, not the lines through the middles of its sides.'} : {}, .../parallelogram/.test(s) ? {2: 'Fold along a diagonal: the corners miss.'} : {}, ...n > 4 && n % 2 === 0 ? {[n / 2]: 'Count the lines through the corners and the lines through the middles of the sides.'} : {}}}); };
+const sy5Which = () => { const n = pick([0, 1, 1, 2, 2, 3, 4]), yes = SY_LINES.filter(x => x[1] === n), no = SY_LINES.filter(x => x[1] !== n), a = pick(yes), o = shuf(no).slice(0, 3), sh = x => x[0].replace(/ that isn't a square| with no right angles and sides of two lengths| that isn't equilateral/, '');
+  return q(`Which of these has exactly ${n ? syLn(n) : '0 lines of symmetry'}?`, sh(a), {kind: 'choice', opts: shuf([a, ...o].map(sh)), show: [`${syCap(sh(a))} has ${syLn(n)}: ${a[2]}.`], cnotes: Object.fromEntries(o.map(x => [sh(x), `This one has ${syLn(x[1])}.`]))}); };
 const sh5Gen = () => {
+  const r0 = Math.random(); if (r0 < .15) return sy5Name(); if (r0 < .27) return sy5Which();
   const S = pick(SY_SHAPES), [name, P0, n, , trap] = S, P = syTurned(P0);
   if (Math.random() < .7) return q('How many lines of symmetry does this shape have?', n, {shape: syShape(P, `A ${name}`), show: [syFold, `This ${name} has ${n || 'no'} line${n === 1 ? '' : 's'} of symmetry.`], notes: trap ? {[trap[0]]: trap[1]} : {}});
   const all = syAxes(P), yes = all.filter(a => syFolds(P, a)), no = all.filter(a => !syFolds(P, a)), want = yes.length && (!no.length || Math.random() < .5), a = want ? pick(yes) : no.length ? pick(no) : (yes[0] + 27) % 180;
@@ -2108,8 +2114,10 @@ const SY_REG = [[3, 'equilateral triangle'], [4, 'square'], [5, 'regular pentago
 const SY_ORDER2 = ['parallelogram', 'rectangle', 'rhombus'], SY_NOT2 = ['kite', 'isosceles triangle', 'equilateral triangle', 'square', 'isosceles trapezium', 'regular pentagon', 'arrowhead'];
 const SY_ORD = {kite: 1, 'isosceles triangle': 1, 'equilateral triangle': 3, square: 4, 'isosceles trapezium': 1, 'regular pentagon': 5, arrowhead: 1};
 const syOnce = 'Every shape fits onto itself once in a full turn, so the order is at least 1.';
+const sy6Turn = () => { const [name, P0, n, ord] = pick(SY_SHAPES.filter(x => x[3] > 1 && 360 % x[3] === 0)), a = 360 / ord;
+  return q('Turn this shape about its middle. What is the smallest turn that makes it look the same?', a, {suf: '°', shape: syShape(syTurned(P0), `A ${name}`), show: [`It looks the same ${ord} times in a full turn: order ${ord}.`, `360° ÷ ${ord} = ${a}°`], notes: {[ord]: `That is the order. The turn is 360° ÷ ${ord}.`, 360: 'A full turn always works. Is there a smaller one?', ...(ord !== 4 && 360 / (2 * ord) !== a ? {[180 / ord]: `Try that turn: the corners land between the corners. It is 360° ÷ ${ord}.`} : {})}}); };
 const sh6Gen = () => {
-  const r = Math.random();
+  const r = Math.random(); if (Math.random() < .2) return sy6Turn();
   if (r < .65) {
     const [name, P0, n, ord] = pick(SY_SHAPES), P = syTurned(P0);
     return q('What is the order of rotational symmetry of this shape?', ord, {shape: syShape(P, `A ${name}`), show: ['Turn it through one full turn and count the times it looks the same.', `This ${name} has order ${ord}.`], notes: ord === 1 ? {0: syOnce} : n !== ord && n ? {[n]: 'That counts lines of symmetry. Count the turns that look the same.'} : {}});
@@ -2122,9 +2130,9 @@ const sh6Gen = () => {
   return q('Which of these has rotational symmetry of order 2?', a, {kind: 'choice', opts: shuf([a, ...wrong]), show: [`A ${a} looks the same after a half turn and after a full turn: order 2.`], cnotes: Object.fromEntries(wrong.map(w => [w, `The order for this one is ${SY_ORD[w]}.`]))});
 };
 sk('SH5', 'GS', 'Lines of symmetry', 'A line of symmetry is a mirror line: fold along it and the two halves match exactly. Check every direction, and turn your page if the shape is tilted.', sh5Gen,
-  {pl: false, book: () => Math.random() < .25 ? syFinish() : sh5Gen()});
+  {pl: false, book: () => Math.random() < .25 ? syFinish() : syPaper(sh5Gen)()});
 sk('SH6', 'GS', 'Rotational symmetry', 'Turn the shape through one full turn and count how many times it looks exactly the same. That number is the order. Every shape has order at least 1.', sh6Gen,
-  {book: syPaper(sh6Gen)});
+  {pgen: () => { for (;;) { const x = sh6Gen(); if (x.kind !== 'choice') return x; } }, book: syPaper(sh6Gen)});
 
 /* ---- SEC-40 SH1–SH4: names and marks, triangles, quadrilaterals, diagonals. Marks: dashes for equal sides, arrows for parallel
    sides, a small square for a right angle (G-LA-17). ---- */
@@ -2187,32 +2195,56 @@ const syQuad = name => { const j = pick([0, 1, 2]);
   if (name === 'parallelogram') { const s = [2.2, 2.8, 3.4][j]; return [[[0, 0], [8, 0], [8 + s, 3.6], [s, 3.6]], {eq: [1, 2, 1, 2], par: [1, 2, 1, 2]}]; }
   if (name === 'trapezium') { const s = [1.5, 2.5, 3.5][j]; return [[[0, 0], [9, 0], [s + 3.5, 4], [s, 4]], {par: [1, 0, 1, 0]}]; }
   const t = [2.2, 2.8, 3.4][j]; return [[[0, t], [3.2, 0], [0, -6], [-3.2, 0]], {eq: [1, 2, 2, 1]}]; };
+// a trapezium has at least one pair of parallel sides, so every parallelogram is one; questions ask for the most exact name (Matt, 27 Dec 2026)
+const SY_KIND = {square: ['rectangle', 'rhombus', 'parallelogram', 'trapezium', 'kite'], rectangle: ['parallelogram', 'trapezium'], rhombus: ['parallelogram', 'trapezium', 'kite'], parallelogram: ['trapezium'], trapezium: [], kite: []};
+const SY_WHY = {square: 'four equal sides and four right angles', rectangle: 'two pairs of parallel sides and four right angles', rhombus: 'two pairs of parallel sides and four equal sides', parallelogram: 'two pairs of parallel sides', trapezium: 'a pair of parallel sides', kite: 'two pairs of equal sides, each pair next to each other'};
+const syNote = (a, w) => SY_KIND[a].includes(w) ? `There is a more exact name: this one has ${SY_WHY[a]}.` : `A ${w} needs ${SY_WHY[w]}.`;
+const syNotes = (a, opts) => Object.fromEntries(opts.filter(o => o !== a).map(o => [o, syNote(a, o)]));
 const SY_PROPS = {
   square: ['four equal sides and four right angles', 'four right angles, and all its sides the same length', 'equal diagonals that cross at right angles and cut each other in half'],
   rectangle: ['four right angles, with sides next to each other of different lengths', 'two pairs of parallel sides, a right angle, and one side longer than the next', 'equal diagonals that cut each other in half but don\'t cross at right angles'],
   rhombus: ['four equal sides and no right angles', 'two pairs of parallel sides, all four sides equal, and no right angles', 'diagonals of different lengths that cross at right angles and cut each other in half'],
   parallelogram: ['two pairs of parallel sides, no right angles, and sides next to each other of different lengths', 'opposite angles equal, no right angles, and no line of symmetry'],
-  trapezium: ['exactly one pair of parallel sides', 'only one pair of sides that never meet, however far you make them'],
+  trapezium: ['one pair of parallel sides, and two sides that are not parallel', 'exactly one pair of sides that would never meet, however long you drew them'],
   kite: ['two pairs of equal sides next to each other, and no parallel sides', 'one line of symmetry along a diagonal, two pairs of equal sides and no parallel sides']};
 // what every one of each shape has, and something it need not have
 const SY_TRUE = {square: ['four equal sides', 'four right angles', 'equal diagonals', 'two pairs of parallel sides'], rectangle: ['four right angles', 'equal diagonals', 'opposite sides equal', 'two pairs of parallel sides'], rhombus: ['four equal sides', 'opposite angles equal', 'two pairs of parallel sides', 'diagonals that cross at right angles'], parallelogram: ['opposite sides equal', 'opposite angles equal', 'two pairs of parallel sides', 'diagonals that cut each other in half']};
 const SY_FALSE = {square: [], rectangle: ['four equal sides', 'diagonals that cross at right angles'], rhombus: ['four right angles', 'equal diagonals'], parallelogram: ['four right angles', 'four equal sides', 'equal diagonals', 'a line of symmetry']};
+// quadrilaterals on squares, tilted ones too: corners in order, inside the grid
+const syLattice = name => { for (;;) {
+  const a = ri(-4, 4), b = ri(-4, 4), m = ri(1, 3), n = ri(1, 3), u = [a, b]; let v, P = null; if (!a && !b) continue;
+  if (name === 'square') P = [[0, 0], u, [a - b, b + a], [-b, a]];
+  if (name === 'rectangle' && m !== n) P = [[0, 0], [a * m, b * m], [a * m - b * n, b * m + a * n], [-b * n, a * n]];
+  if (name === 'rhombus' && a && b && Math.abs(a) !== Math.abs(b)) { v = pick([[b, a], [a, -b]]); P = [[0, 0], u, [a + v[0], b + v[1]], v]; }
+  if (name === 'parallelogram') { v = [ri(-4, 4), ri(-4, 4)]; if (a * a + b * b !== v[0] ** 2 + v[1] ** 2 && a * v[0] + b * v[1]) P = [[0, 0], u, [a + v[0], b + v[1]], v]; }
+  if (name === 'trapezium' && m !== n) { v = [ri(-4, 4), ri(-4, 4)]; P = [[0, 0], [a * m, b * m], [v[0] + a * n, v[1] + b * n], v]; }
+  if (name === 'kite' && m !== n) { const s = ri(1, 3); P = [[a * m, b * m], [-b * s, a * s], [-a * n, -b * n], [b * s, -a * s]]; if (m === s && n === s) P = null; }
+  if (!P) continue; const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys); if (w > 9 || h > 9) continue;
+  const area = P.reduce((s, p, i) => { const q_ = P[(i + 1) % 4]; return s + p[0] * q_[1] - q_[0] * p[1]; }, 0) / 2; if (Math.abs(area) < 6) continue;
+  if (P.some((p, i) => { const A = P[(i + 3) % 4], B = P[(i + 1) % 4], c = (A[0] - p[0]) * (B[1] - p[1]) - (A[1] - p[1]) * (B[0] - p[0]), d = Math.hypot(A[0] - p[0], A[1] - p[1]) * Math.hypot(B[0] - p[0], B[1] - p[1]); return !d || Math.abs(c) / d < .42; })) continue;
+  const dx = ri(-5 - Math.min(...xs), 5 - Math.max(...xs)), dy = ri(-5 - Math.min(...ys), 5 - Math.max(...ys)); let Q = P.map(([x, y]) => [x + dx + 0, y + dy + 0]); if (area < 0) Q.reverse(); const k = ri(0, 3); return [...Q.slice(k), ...Q.slice(0, k)];
+} };
+const syMove = (p, r) => tfWords(r[0] - p[0], r[1] - p[1]);
+// three corners given: tap the fourth. Each of these four has only one place for D
+const syCorner = () => { const a = pick(['square', 'rectangle', 'rhombus', 'parallelogram']), P = syLattice(a), [A, B, C, D] = P, wrong = [[A[0] + B[0] - C[0], A[1] + B[1] - C[1]], [B[0] + C[0] - A[0], B[1] + C[1] - A[1]]].filter(p => p.every(v => Math.abs(v) <= 5));
+  return q(`ABCD is a ${a}. Tap where D goes.`, grSer([D]), {kind: 'plot', fig: TF_G({shapes: [], lines: [{join: true, pts: [A, B, C]}], pts: [A, B, C].map((p, i) => ({p, lab: 'ABC'[i]})), after: [tfObj(P)]}), aTxt: `D ${gxPt(D)}`, bq: `ABCD is a ${a}. Write the coordinates of D.`, show: [`Opposite sides are parallel and equal, so C to D is the same move as B to A: ${syMove(B, A)}.`], pnotes: wrong.map(w => [grSer([w]), 'Go round the shape in order: A, B, C, then D. D joins to C and to A.']), qw: `ABCD is a ${a}. A is ${gxPt(A)}, B is ${gxPt(B)} and C is ${gxPt(C)}. Where is D?`}); };
 const sh3Gen = () => {
   const r = Math.random();
-  if (r < .5) { const a = pick(SY_QUADS), [P, m] = syQuad(a), others = shuf(SY_QUADS.filter(x => x !== a)).slice(0, 3);
-    const cn = {parallelogram: a === 'rhombus' ? 'It is one, but all four sides are equal here: give the more exact name.' : a === 'rectangle' ? 'It is one, but it has right angles: give the more exact name.' : '', rectangle: a === 'square' ? 'It is one, but all four sides are equal: give the more exact name.' : '', rhombus: a === 'square' ? 'It is one, but it has right angles: give the more exact name.' : ''};
-    return q('What is the most exact name for this shape?', a, {kind: 'choice', opts: shuf([a, ...others]), shape: syMarked(syRot(P, 15 * ri(0, 23)), m, 'A quadrilateral with its marks'), show: ['Read the marks: dashes for equal sides, arrows for parallel sides, small squares for right angles.', `It is a ${a}.`], cnotes: Object.fromEntries(others.filter(o => cn[o]).map(o => [o, cn[o]]))}); }
-  if (r < .82) { const a = pick(SY_QUADS), p = pick(SY_PROPS[a]);
-    return q(`A quadrilateral has ${p}. What is it?`, a, {kind: 'choice', opts: shuf([a, ...shuf(SY_QUADS.filter(x => x !== a)).slice(0, 3)]), show: ['Picture each shape and test it against every property.', `It is a ${a}.`]}); }
+  if (r < .42) { const a = pick(SY_QUADS), [P, m] = syQuad(a), others = shuf(SY_QUADS.filter(x => x !== a)).slice(0, 3);
+    return q('What is the most exact name for this shape?', a, {kind: 'choice', opts: shuf([a, ...others]), shape: syMarked(syRot(P, 15 * ri(0, 23)), m, 'A quadrilateral with its marks'), show: ['Read the marks: dashes for equal sides, arrows for parallel sides, small squares for right angles.', `It is a ${a}.`], cnotes: syNotes(a, others)}); }
+  if (r < .62) return syCorner();
+  if (r < .86) { const a = pick(SY_QUADS), p = pick(SY_PROPS[a]), others = shuf(SY_QUADS.filter(x => x !== a)).slice(0, 3);
+    return q(`A quadrilateral has ${p}. What is its most exact name?`, a, {kind: 'choice', opts: shuf([a, ...others]), show: ['Picture each shape and test it against every property.', `It is a ${a}.`], cnotes: syNotes(a, others)}); }
   const a = pick(['rectangle', 'rhombus', 'parallelogram']), no = pick(SY_FALSE[a]);
   if (Math.random() < .45) { const yes = pick(SY_TRUE[a]);
     return q(`Which of these is true for every ${a}?`, yes, {kind: 'choice', opts: shuf([yes, ...shuf(SY_FALSE[a]).slice(0, 3)]), show: [`Every ${a} has ${yes}. The others are only true for some ${a}s.`]}); }
   return q(`Which of these is NOT true for every ${a}?`, no, {kind: 'choice', opts: shuf([no, ...shuf(SY_TRUE[a]).slice(0, 3)]), show: [`Some ${a}s might have ${no}, but not every one does.`]});
 };
 const SY_ASN = ['always', 'sometimes', 'never'];
+const SY_TRAP = 'A trapezium has at least one pair of parallel sides. A parallelogram has two pairs, so it is always a trapezium.';
 const SY_STATE = [['A square is a rectangle.', 0], ['A rectangle is a square.', 1], ['A square is a rhombus.', 0], ['A rhombus is a square.', 1], ['A rectangle is a parallelogram.', 0], ['A rhombus is a parallelogram.', 0], ['A parallelogram is a rectangle.', 1], ['A parallelogram has a line of symmetry.', 1], ['A kite has a line of symmetry.', 0], ['A trapezium has a line of symmetry.', 1], ['An isosceles triangle has a line of symmetry.', 0], ['A scalene triangle has a line of symmetry.', 2], ['A triangle has two right angles.', 2], ['A triangle has two obtuse angles.', 2], ['A right-angled triangle is isosceles.', 1], ['An obtuse-angled triangle is equilateral.', 2], ['A quadrilateral with four equal sides is a square.', 1], ['A quadrilateral with four right angles is a rectangle.', 0], ['A parallelogram has exactly one right angle.', 2], ['A rectangle is a regular polygon.', 1], ['A regular polygon has all its angles equal.', 0], ['The diagonals of a rectangle are equal.', 0], ['The diagonals of a rectangle cross at right angles.', 1], ['The diagonals of a rhombus are equal.', 1], ['The diagonals of a parallelogram cut each other in half.', 0], ['The diagonals of a square cross at right angles.', 0],
   ['A square is a parallelogram.', 0], ['A parallelogram is a rhombus.', 1], ['A rhombus is a rectangle.', 1], ['A rectangle is a rhombus.', 1], ['An equilateral triangle is acute-angled.', 0], ['A right-angled triangle is equilateral.', 2],
-  ['A triangle has a right angle and an obtuse angle.', 2], ['An isosceles triangle is obtuse-angled.', 1], ['A quadrilateral has four obtuse angles.', 2], ['A quadrilateral has exactly three right angles.', 2], ['A rectangle has four lines of symmetry.', 1],
+  ['A triangle has a right angle and an obtuse angle.', 2], ['An isosceles triangle is obtuse-angled.', 1], ['A quadrilateral has four obtuse angles.', 2], ['A parallelogram is a trapezium.', 0, SY_TRAP], ['A rectangle is a trapezium.', 0, SY_TRAP], ['A trapezium is a parallelogram.', 1, SY_TRAP], ['A trapezium has two right angles.', 1], ['A quadrilateral has exactly three right angles.', 2], ['A rectangle has four lines of symmetry.', 1],
   ['A rhombus has exactly two lines of symmetry.', 1], ['A triangle has exactly two lines of symmetry.', 2], ['A regular pentagon has five lines of symmetry.', 0], ['A hexagon is regular.', 1], ['A parallelogram has rotational symmetry.', 0],
   ['The angles of a rhombus are all equal.', 1], ['The diagonals of a square are equal.', 0], ['The diagonals of a rhombus cross at right angles.', 0], ['The diagonals of a parallelogram are equal.', 1]];
 // [equal, cross at right angles, cut each other in half]
@@ -2221,7 +2253,7 @@ const SY_DSAY = ['are equal in length', 'cross at right angles', 'cut each other
 const syDText = d => { const on = SY_DSAY.filter((_, i) => d[i]); return on.length ? on.join(' and ').replace(/^(.*) and (.*) and /, '$1, $2 and ') : 'do none of these'; };
 const sh4Gen = () => {
   const r = Math.random();
-  if (r < .45) { const [s, k] = pick(SY_STATE); return q(`Always, sometimes or never true? ${s}`, SY_ASN[k], {kind: 'choice', opts: SY_ASN.slice(), show: [k === 0 ? 'Every example works.' : k === 1 ? 'You can draw one that works and one that doesn\'t.' : 'No example can be drawn that works.']}); }
+  if (r < .45) { const [s, k, why] = pick(SY_STATE); return q(`Always, sometimes or never true?\n${s}`, SY_ASN[k], {kind: 'choice', opts: SY_ASN.slice(), show: [why || k === 0 && 'Every example works.' || (k === 1 ? 'You can draw one that works and one that doesn\'t.' : 'No example can be drawn that works.')]}); }
   if (r < .65) { const k = ri(0, 2), a = pick(Object.keys(SY_DIAG).filter(n => SY_DIAG[n][k])), others = shuf(Object.keys(SY_DIAG).filter(n => !SY_DIAG[n][k])).slice(0, 3);
     return q(`Which of these shapes always has diagonals that ${SY_DSAY[k]}?`, a, {kind: 'choice', opts: shuf([a, ...others]), show: ['Sketch each shape with both diagonals and look.', `In a ${a} the diagonals ${syDText(SY_DIAG[a])}.`]}); }
   const a = pick(Object.keys(SY_DIAG).filter(n => n !== 'trapezium')), [P] = syQuad(a), d = SY_DIAG[a], right = syDText(d);
@@ -2230,13 +2262,70 @@ const sh4Gen = () => {
   return q('The dashed lines are this shape\'s diagonals. What do they do?', right, {kind: 'choice', opts: shuf([right, ...shuf(pool).slice(0, 3)]), shape, show: [`This is a ${a}: its diagonals ${right}.`, 'Check three things: the same length? A right angle where they cross? Each one cut in half?']});
 };
 sk('SH1', 'GS', 'Names and marks', 'A polygon is named by its number of sides. Regular means all sides and all angles equal. Dashes show equal sides, arrows show parallel sides and a small square shows a right angle.', sh1Gen,
-  {pl: false});
+  {pl: false, book: syPaper(sh1Gen)});
 sk('SH2', 'GS', 'Triangles', 'By sides: equilateral (all equal), isosceles (two equal), scalene (none equal). By angles: acute-angled, right-angled or obtuse-angled.', sh2Gen,
   {pl: false, book: syPaper(sh2Gen)});
-sk('SH3', 'GS', 'Quadrilaterals', 'A parallelogram has two pairs of parallel sides. A rhombus is a parallelogram with all sides equal, a rectangle one with right angles, and a square is both. A trapezium has one pair of parallel sides; a kite has two pairs of equal sides next to each other.', sh3Gen,
+sk('SH3', 'GS', 'Quadrilaterals', 'A parallelogram has two pairs of parallel sides. A rhombus is a parallelogram with all sides equal, a rectangle one with right angles, and a square is both. A trapezium has at least one pair of parallel sides. A kite has two pairs of equal sides, each pair next to each other. Always give the most exact name that fits.', sh3Gen,
   {book: syPaper(sh3Gen)});
 sk('SH4', 'GS', 'Diagonals, and always, sometimes, never', 'A square is a special rectangle and a special rhombus. For "sometimes", find one example that works and one that does not.', sh4Gen,
   {pl: false, book: syPaper(sh4Gen)});
+
+/* SH10 (SEC-57, 27 Dec 2026): the mixed level. Which shape is it, from sides, angles, diagonals and symmetry together? Every set of clues below
+   fits one shape only, whatever quadrilateral or triangle you draw (checked by measures-solve.js against every one on a 5 by 5 grid). */
+const SY_CLUES = [
+  ['rectangle', 'diagonals that are equal and rotational symmetry of order 2', 'Order 2 makes it a parallelogram, and equal diagonals make that a rectangle. A square has order 4.'],
+  ['rectangle', 'four right angles and exactly 2 lines of symmetry', 'A square has four right angles too, but it has 4 lines of symmetry.'],
+  ['rectangle', 'equal diagonals that cut each other in half, but don\'t cross at right angles', 'A square\'s diagonals cross at right angles, so it isn\'t a square.'],
+  ['rhombus', 'four equal sides and rotational symmetry of order 2', 'A square has four equal sides too, but its order is 4.'],
+  ['rhombus', 'diagonals that cross at right angles and rotational symmetry of order 2', 'A kite has order 1 and a square has order 4.'],
+  ['rhombus', 'two pairs of parallel sides, exactly 2 lines of symmetry and no right angles', 'A rectangle has 2 lines of symmetry too, but it has right angles.'],
+  ['parallelogram', 'rotational symmetry of order 2 and no lines of symmetry', 'A rectangle and a rhombus have order 2 as well, but they have lines of symmetry.'],
+  ['parallelogram', 'diagonals that cut each other in half, but aren\'t equal and don\'t cross at right angles', 'Equal would make it a rectangle. Right angles would make it a rhombus.'],
+  ['square', 'four equal sides and equal diagonals', 'A rhombus has four equal sides, but equal diagonals as well make it a square.'],
+  ['square', 'four right angles and diagonals that cross at right angles', 'A rectangle has four right angles, but its diagonals only cross at right angles if it is a square.'],
+  ['square', 'two pairs of parallel sides, a right angle, and two equal sides next to each other', 'Parallel sides and a right angle make a rectangle. Equal sides next to each other make it a square.'],
+  ['trapezium', 'exactly 1 line of symmetry and exactly one pair of parallel sides', 'A kite has 1 line of symmetry, but no parallel sides.'],
+  ['kite', 'exactly 1 line of symmetry, no parallel sides, and diagonals that cross at right angles', 'A trapezium can have 1 line of symmetry, but it has parallel sides.']];
+const syClue = () => { const [a, c, why] = pick(SY_CLUES), others = [...SY_KIND[a].filter(x => x !== 'kite'), ...shuf(SY_QUADS)].filter((x, i, A) => x !== a && A.indexOf(x) === i).slice(0, 3);
+  return q(`A quadrilateral has ${c}. What is its most exact name?`, a, {kind: 'choice', opts: shuf([a, ...others]), show: [why], cnotes: Object.fromEntries(others.map(o => [o, SY_KIND[a].includes(o) ? 'There is a more exact name: use every clue.' : `Test a ${o} against every clue.`]))}); };
+// two angles of a triangle: find the third, then name it by its sides
+const syAngles = () => { const s = pick(['isosceles', 'isosceles', 'scalene', 'scalene', 'equilateral']); let A;
+  if (s === 'equilateral') A = [60, 60, 60]; else for (;;) { const b = ri(6, 34) * 2 + ri(0, 1), c = s === 'isosceles' ? b : ri(12, 80), t_ = 180 - b - c; A = [b, c, t_]; const k = new Set(A).size; if (t_ >= 12 && k === (s === 'isosceles' ? 2 : 3)) break; }
+  const [x, y, z] = s === 'isosceles' && Math.random() < .85 ? shuf([A[0], A[2]]).concat(A[0]) : shuf(A), a = z === 90 || x === 90 || y === 90 ? ', and right-angled' : '';
+  return q(`Two angles of a triangle are ${x}° and ${y}°. What kind of triangle is it, by its sides?`, s, {kind: 'choice', opts: SY_TRI.slice(), show: [`The third angle: 180° − ${x}° − ${y}° = ${z}°.`, `${s === 'equilateral' ? 'All three angles are equal, so all three sides are equal' : s === 'isosceles' ? 'Two angles are equal, so two sides are equal' : 'All three angles are different, so all three sides are different'}${a}.`], cnotes: Object.fromEntries(SY_TRI.filter(k => k !== s).map(k => [k, 'Work out the third angle first. Equal angles mean equal sides.']))}); };
+const SY_SEEN = {square: 'All four sides are the same length, and every corner is a right angle.', rectangle: 'Every corner is a right angle, but the sides next to each other are different lengths.', rhombus: 'All four sides are the same length, but the corners are not right angles.', parallelogram: 'Opposite sides are parallel, but there are no right angles and the sides are two different lengths.', trapezium: 'Only one pair of sides is parallel.', kite: 'There are two pairs of equal sides, each pair next to each other, and no parallel sides.'};
+const syGrid = () => { const a = pick(SY_QUADS), P = syLattice(a), o = [...shuf(SY_KIND[a].filter(x => x !== 'kite')).slice(0, 2), ...shuf(SY_QUADS)].filter((x, i, A) => x !== a && A.indexOf(x) === i).slice(0, 3), fig = TF_G({shapes: [tfObj(P)]});
+  return q('What is the most exact name for ABCD? Count squares along each side.', a, {kind: 'choice', opts: shuf([a, ...o]), fig, show: [`A to B is ${syMove(P[0], P[1])}. B to C is ${syMove(P[1], P[2])}. C to D is ${syMove(P[2], P[3])}. D to A is ${syMove(P[3], P[0])}.`, SY_SEEN[a]], cnotes: syNotes(a, o), bq: 'What is the most exact name for ABCD? Say how you know.', bk: `${syCap(a)}. ${SY_SEEN[a]}`}); };
+// one more fact that settles it: [from, to, facts that do it, [facts that don't, why]]
+const SY_EXTRA = [
+  ['parallelogram', 'rectangle', ['a right angle', 'equal diagonals'], [['four equal sides', 'That makes a rhombus.'], ['equal opposite angles', 'Every parallelogram has those already.'], ['diagonals that cross at right angles', 'That makes a rhombus.'], ['diagonals that cut each other in half', 'Every parallelogram has those already.']]],
+  ['parallelogram', 'rhombus', ['two equal sides next to each other', 'diagonals that cross at right angles'], [['a right angle', 'That makes a rectangle.'], ['equal opposite sides', 'Every parallelogram has those already.'], ['equal diagonals', 'That makes a rectangle.'], ['rotational symmetry of order 2', 'A rectangle has order 2 as well.']]],
+  ['rectangle', 'square', ['two equal sides next to each other', 'diagonals that cross at right angles', '4 lines of symmetry'], [['equal diagonals', 'Every rectangle has those already.'], ['equal opposite sides', 'Every rectangle has those already.'], ['four right angles', 'Every rectangle has those already.'], ['diagonals that cut each other in half', 'Every rectangle has those already.']]],
+  ['rhombus', 'square', ['a right angle', 'equal diagonals', 'rotational symmetry of order 4'], [['four equal sides', 'Every rhombus has those already.'], ['diagonals that cross at right angles', 'Every rhombus has those already.'], ['two pairs of parallel sides', 'Every rhombus has those already.'], ['equal opposite angles', 'Every rhombus has those already.']]],
+  ['trapezium', 'parallelogram', ['two pairs of parallel sides', 'rotational symmetry of order 2'], [['a pair of parallel sides', 'Every trapezium has that already.'], ['a right angle', 'A trapezium can have a right angle and only one pair of parallel sides.'], ['a line of symmetry', 'An isosceles trapezium has one, with only one pair of parallel sides.'], ['equal diagonals', 'An isosceles trapezium has those, with only one pair of parallel sides.']]],
+  ['isosceles triangle', 'equilateral triangle', ['an angle of 60°', '3 lines of symmetry'], [['two equal angles', 'Every isosceles triangle has those already.'], ['a line of symmetry', 'Every isosceles triangle has one already.'], ['three angles less than 90°', 'An isosceles triangle with angles of 70°, 70° and 40° has that too.']]]];
+const syAn = s => `${/^[aeiou]/.test(s) ? 'an' : 'a'} ${s}`;
+const syExtra = () => { const [f, g, yes, no] = pick(SY_EXTRA), a = pick(yes), o = shuf(no).slice(0, 3);
+  return q(`You know a shape is ${syAn(f)}. Which extra fact tells you it must be ${syAn(g)}?`, a, {kind: 'choice', opts: shuf([a, ...o.map(x => x[0])]), show: [`${syCap(syAn(f))} with ${a} is always ${syAn(g)}.`], cnotes: Object.fromEntries(o), bq: `You know a shape is ${syAn(f)}. What extra fact would tell you it must be ${syAn(g)}?`, bk: `For example, ${yes.join(', or ')}`}); };
+// one example shows someone is wrong: [what they say it is, because, the example, others, why]. No other option could be a shape that shows it
+const SY_COUNTER = [
+  ['square', 'it has four equal sides', 'rhombus', ['rectangle', 'square', 'isosceles trapezium'], 'A rhombus has four equal sides, but its angles needn\'t be right angles.'],
+  ['square', 'it has four right angles', 'rectangle', ['rhombus', 'square', 'kite'], 'A rectangle has four right angles, but its sides needn\'t all be equal.'],
+  ['rhombus', 'its diagonals cross at right angles', 'kite', ['rectangle', 'parallelogram', 'square'], 'A kite\'s diagonals cross at right angles too.'],
+  ['rectangle', 'it has two pairs of parallel sides', 'parallelogram', ['square', 'rectangle', 'isosceles trapezium'], 'A parallelogram has two pairs of parallel sides, but it needn\'t have a right angle.'],
+  ['rhombus', 'it has rotational symmetry of order 2', 'rectangle', ['kite', 'square', 'isosceles triangle'], 'A rectangle has order 2 as well, but its sides aren\'t all equal.'],
+  ['rectangle', 'it has exactly 2 lines of symmetry', 'rhombus', ['rectangle', 'square', 'isosceles trapezium'], 'A rhombus has 2 lines of symmetry as well: its diagonals.'],
+  ['kite', 'it has exactly 1 line of symmetry', 'isosceles trapezium', ['parallelogram', 'square', 'rhombus'], 'An isosceles trapezium has 1 line of symmetry as well.'],
+  ['parallelogram', 'its diagonals are equal', 'isosceles trapezium', ['rectangle', 'square', 'rhombus'], 'An isosceles trapezium has equal diagonals, but only one pair of parallel sides.']];
+const syCounter = () => { const [say, c, a, o, why] = pick(SY_COUNTER), who = nm(), isA = x => x === say || say !== 'kite' && (SY_KIND[x] || []).includes(say);
+  return q(`${who} says, “It must be ${syAn(say)}, because ${c}.” Which shape shows that ${who} is wrong?`, a, {kind: 'choice', opts: shuf([a, ...o]), show: [why], cnotes: Object.fromEntries(o.map(x => [x, isA(x) ? `That is ${syAn(say)}, so it would show ${who} is right.` : `Check: is it true for every ${x} that ${c}?`])), bq: `${who} says, “It must be ${syAn(say)}, because ${c}.” Draw a shape that shows ${who} is wrong.`, bk: `${syCap(syAn(a))}, for example. ${why}`}); };
+const syTurnN = () => { const n = pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]), a = 360 / n, back = Math.random() < .35;
+  return back ? q(`A regular polygon has ${n} lines of symmetry. What is the smallest turn that makes it look the same?`, a, {suf: '°', show: [`${n} lines of symmetry, so ${n} sides and order ${n}.`, `360° ÷ ${n} = ${a}°`], notes: {[n]: 'That is the order. How big is each turn?'}})
+    : q(`Turn a regular polygon about its middle. The smallest turn that makes it look the same is ${a}°. How many lines of symmetry does it have?`, n, {show: [`Order: 360° ÷ ${a}° = ${n}, so it has ${n} sides.`, 'A regular polygon has as many lines of symmetry as sides.'], notes: 180 % a === 0 && 180 / a !== n ? {[180 / a]: 'Use the full turn, 360°.'} : {}}); };
+const sh10Gen = fkMix(k => ({clue: syClue, tri: syAngles, grid: syGrid, extra: syExtra, counter: syCounter, turn: syTurnN})[k](), {clue: 24, tri: 15, grid: 22, extra: 15, counter: 15, turn: 9});
+const sh10Book = () => { const Q = sh10Gen(); if (Q.bk) return q(Q.bq, Q.bk, {self: true, wide: true, fig: Q.fig, show: Q.show}); if (Q.kind === 'choice') return q(Q.q, Q.a, {self: true, wide: true, show: Q.show}); return Q; };
+sk('SH10', 'GS', 'Which shape is it? (mixed)', 'Use every clue, and give the most exact name that fits. One clue is rarely enough: four equal sides could be a rhombus or a square, so check the angles, the diagonals or the symmetry too.', sh10Gen,
+  {pl: false, book: sh10Book});
 
 /* ---- SEC-14 part 2, build 1 (Claude Duet, 23 Dec 2026): more Number gaps (Matt: "keep building", 23 Dec). Value of a digit
    (N33), ordering decimals (N34), truncating (N35), division with remainders (WD4), finding the whole (F26, Stretch) and
@@ -10924,7 +11013,7 @@ const GROUPS = [
     ['GC', 'Circles', ['CI1', 'CI2', 'CI3', 'CI4', 'CI5', 'CI6', 'CI7', 'CI9', 'CI8'], {mixBook: 2}],
     ['GV', 'Volume and surface area', ['VO2', 'VO3', 'VO4'], {mixBook: 2}],
     ['GT', 'Transformations', ['TF1', 'TF2', 'TF3', 'TF4', 'TF5', 'TF6', 'TF7', 'TF8', 'TF9', 'TF10', 'TF11'], {mixBook: 2}],
-    ['GS', 'Shapes and symmetry', ['SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6', 'SH7', 'SH8'], {mixBook: 2}]]},
+    ['GS', 'Shapes and symmetry', ['SH1', 'SH2', 'SH3', 'SH4', 'SH5', 'SH6', 'SH10', 'SH7', 'SH8'], {mixBook: 2}]]},
   {id: 'S', name: 'Statistics and probability', short: 'Statistics', col: '--s', head: 'Topics', tracks: [      // AV1-AV5 OK'd by Matt, 24 Dec; the rest wait in WAITING
     ['SG', 'Data and graphs', ['DG1', 'DG2', 'DG3', 'DG4', 'DG5', 'DG6', 'DG7', 'DG8', 'DG9', 'DG10', 'DG11', 'DG12', 'DG13', 'DG14'], {mixBook: 2}],
     ['SK', 'Graph calculations', ['DC1', 'DC2', 'DC3', 'DC4', 'DC5', 'DC6', 'DC7', 'DC8', 'DC9'], {mixBook: 2}],
