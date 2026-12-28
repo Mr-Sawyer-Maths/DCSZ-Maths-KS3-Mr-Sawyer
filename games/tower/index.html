@@ -118,10 +118,10 @@ const C = {
   tower: {nm: 'Tower', sides: 6, range: 2.5, reload: 0.85, dmg: 1, r: 0.34},
   // the Greeks: ranks from the weakest and most common (Alpha) upwards
   ranks: [
-    {nm: 'Alpha',   ch: 'α', hp: 1,  spd: 1.0,  hit: 1, r: 0.24},
-    {nm: 'Beta',    ch: 'β', hp: 2,  spd: 0.92, hit: 1, r: 0.27},
-    {nm: 'Gamma',   ch: 'γ', hp: 3,  spd: 0.85, hit: 2, r: 0.30},
-    {nm: 'Delta',   ch: 'δ', hp: 5,  spd: 0.78, hit: 2, r: 0.33},
+    {nm: 'Alpha',   ch: 'α', hp: 1,  spd: 1.0,  hit: 1, r: 0.30},
+    {nm: 'Beta',    ch: 'β', hp: 2,  spd: 0.92, hit: 1, r: 0.33},
+    {nm: 'Gamma',   ch: 'γ', hp: 3,  spd: 0.85, hit: 2, r: 0.36},
+    {nm: 'Delta',   ch: 'δ', hp: 5,  spd: 0.78, hit: 2, r: 0.39},
     {nm: 'Epsilon', ch: 'ε', hp: 8,  spd: 0.7,  hit: 3, r: 0.36},
     {nm: 'Zeta',    ch: 'ζ', hp: 12, spd: 0.62, hit: 3, r: 0.39},
     {nm: 'Eta',     ch: 'η', hp: 16, spd: 0.56, hit: 4, r: 0.42},
@@ -297,7 +297,7 @@ function answer() {
     G.fbt = 'Right: +' + g + ' energy'; G.fbc = 'ok';
     if (!G.on && G.energy >= C.onMark && G.phase === 'wave') { G.on = true; banner('Towers on'); }
     if (G.phase === 'charge' && G.energy >= C.onMark) {
-      G.phase = 'build'; G.q = null; G.fbt = ''; banner('Charged! Now place your towers');
+      G.phase = 'build'; G.q = null; G.fbt = ''; G.fbc = ''; banner('Charged! Now place your towers');
       render(); tut('path'); return;
     }
     newQ();
@@ -321,6 +321,7 @@ function tut(id) {
   store.seen[id] = 1; save();
   const [h, body] = TUT[id]();
   const wasPaused = G ? G.paused : false; if (G) G.paused = true; tutOpen = true;
+  const o = $('.over'); if (o) o.innerHTML = '';
   const d = document.createElement('div'); d.className = 'tut';
   d.innerHTML = '<div class="card" role="dialog" aria-modal="true"><h2>' + h + '</h2><p>' + body + '</p><div class="row" style="justify-content:flex-end"><button class="btn pri">OK</button></div></div>';
   document.body.appendChild(d);
@@ -352,11 +353,12 @@ function draw() {
   // no-build band (under the grid lines)
   if (showPath) {
     cx.fillStyle = col.band;
-    for (const r of G.path.routes) for (const p of r.pts) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), C.band * u, 0, 7); cx.fill(); }
-    cx.lineCap = 'round'; cx.strokeStyle = col.band; cx.lineWidth = 2 * C.band * u;
+    const bw = (C.band + 0.25) * u; // drawn a little wider than the rule, so a point on its edge is clearly inside
+    for (const r of G.path.routes) for (const p of r.pts) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), bw, 0, 7); cx.fill(); }
+    cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = col.band; cx.lineWidth = 2 * bw;
     for (const r of G.path.routes) { cx.beginPath(); r.pts.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke(); }
   }
-  cx.beginPath(); cx.arc(X(G.path.B[0]), Y(G.path.B[1]), C.band * u, 0, 7); cx.fillStyle = col.band; cx.fill();
+  cx.beginPath(); cx.arc(X(G.path.B[0]), Y(G.path.B[1]), (C.band + 0.25) * u, 0, 7); cx.fillStyle = col.band; cx.fill();
   // grid
   cx.lineWidth = 1; cx.strokeStyle = col.line;
   for (let i = -R; i <= R; i++) { cx.beginPath(); cx.moveTo(X(i), Y(-R)); cx.lineTo(X(i), Y(R)); cx.moveTo(X(-R), Y(i)); cx.lineTo(X(R), Y(i)); cx.stroke(); }
@@ -415,10 +417,10 @@ function draw() {
   // the Greeks
   for (const f of G.foes) {
     const K = C.ranks[f.r], p = at(f.route, f.s), r = K.r * u * (1 + f.lift * .3), x = X(p[0]), y = Y(p[1]) - f.lift * u * .2;
-    cx.fillStyle = f.hit > 0 ? col.ink : (f.r % 2 ? col.f : col.w);
+    cx.fillStyle = f.hit > 0 ? col.gold : (f.r % 2 ? col.f : col.ink);
     poly(x, y, r, 4 + Math.min(f.r, 4), f.rot); cx.fill();
     if (f.hp < K.hp) { cx.strokeStyle = col.ink; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r + 3, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * f.hp / K.hp); cx.stroke(); }
-    cx.fillStyle = col.panel; cx.font = 'bold ' + Math.max(11, r * 1.15) + 'px system-ui,serif'; cx.fillText(K.ch, x, y + 1);
+    cx.fillStyle = col.panel; cx.font = 'bold ' + Math.max(13, r * 1.25) + 'px system-ui,serif'; cx.fillText(K.ch, x, y + 1);
   }
   cx.fillStyle = col.gold;
   for (const b of G.shots) { cx.beginPath(); cx.arc(X(b.x), Y(b.y), Math.max(3, u * .08), 0, 7); cx.fill(); }
@@ -500,7 +502,7 @@ function hitFoe(f, dmg) {
   if (f.hp <= 0) {
     G.stats.kills++;
     const K = C.ranks[f.r], p = at(f.route, f.s);
-    for (let i = 0; i < 7; i++) { const a = Math.random() * 7, s = 1 + Math.random() * 2; G.parts.push({x: p[0], y: p[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s + 1, r: K.r * .35, n: 3, rot: a, vr: 6, life: .6, max: .6, c: f.r % 2 ? col.f : col.w}); }
+    for (let i = 0; i < 7; i++) { const a = Math.random() * 7, s = 1 + Math.random() * 2; G.parts.push({x: p[0], y: p[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s + 1, r: K.r * .35, n: 3, rot: a, vr: 6, life: .6, max: .6, c: f.r % 2 ? col.f : col.ink}); }
   }
 }
 
