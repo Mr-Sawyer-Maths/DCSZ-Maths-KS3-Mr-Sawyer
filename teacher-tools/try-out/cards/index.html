@@ -36,6 +36,7 @@ input{font:inherit;font-size:18px;width:120px;min-height:44px;padding:6px 10px;b
 .why,.hint{white-space:pre-line}
 .hint{border-left:4px solid var(--accent);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:6px}
 .calc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;max-width:380px}.cdisp{font-size:18px;min-height:52px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);text-align:right;word-break:break-all;margin-bottom:8px}.cpad{grid-template-columns:repeat(5,1fr);gap:6px;max-width:none}.cpad button{font-size:19px;min-height:46px}.dctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}.box svg[data-draw],.box svg[data-trace]{cursor:pointer;touch-action:manipulation}
+.card.here{outline:3px solid var(--accent);outline-offset:2px}.card .lastop{font-size:13px;font-weight:600}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:8px 0}
 .pad button{min-height:52px;font-size:22px;padding:0}
 .why{border-left:4px solid var(--hi);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:6px}
@@ -108,8 +109,9 @@ function playTap(id){const P=Q.play;if(Q.answered||P.done(Q.pst))return;const r=
 let C=null,L=0,Q=null,streak=0,tries=0,stepAt=0,hintAt=0,lastIn=null;
 const TOUCH=matchMedia('(pointer: coarse)').matches;
 const done=(c,l)=>!!(S.p[c.id]&&S.p[c.id][l]);
-function home(){C=null;if(location.hash)history.replaceState(null,'',location.pathname);const sec=(k,h)=>{const cs=CARDS.filter(c=>c.kind==k);return cs.length?`<h2>${h}</h2>`+cs.map(c=>{const n=c.levels.filter((l,i)=>done(c,i)).length;return`<button class="card" data-c="${c.id}"><b>${esc(c.title)} →</b><br>${esc(c.blurb)}<br><span class="kind">${n} of ${c.levels.length} done${c.topics?' · '+c.topics.map(esc).join(', '):''}</span></button>`}).join(''):''};
- $('app').innerHTML=`<p class="small"><a href="../">← Games to try out</a></p><h1>Challenge cards</h1><p class="muted">Cards that climb from a first idea to a contest question. Work in your book; the page checks your answer. Try out: not on the student site yet.</p>${sec('puzzle','Puzzle cards')}${sec('build','Build-up cards')}`}
+function home(){/* back on the list, show the card you came from (Matt, 29 Dec) */const prev=C?C.id:null;C=null;if(location.hash)history.replaceState(null,'',location.pathname);const sec=(k,h)=>{const cs=CARDS.filter(c=>c.kind==k);return cs.length?`<h2>${h}</h2>`+cs.map(c=>{const n=c.levels.filter((l,i)=>done(c,i)).length;return`<button class="card" data-c="${c.id}"><b>${esc(c.title)} →</b><br>${esc(c.blurb)}<br><span class="kind">${n} of ${c.levels.length} done${c.topics?' · '+c.topics.map(esc).join(', '):''}</span></button>`}).join(''):''};
+ $('app').innerHTML=`<p class="small"><a href="../">← Games to try out</a></p><h1>Challenge cards</h1><p class="muted">Cards that climb from a first idea to a contest question. Work in your book; the page checks your answer. Try out: not on the student site yet.</p>${sec('puzzle','Puzzle cards')}${sec('build','Build-up cards')}`;
+ if(prev){const b=document.querySelector(`.card[data-c="${prev}"]`);if(b){b.classList.add('here');b.insertAdjacentHTML('beforeend','<br><span class="lastop">← the card you were on</span>');b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}}
 function open(id,l){C=CARDS.find(c=>c.id===id);if(!C)return home();L=l??C.levels.findIndex((x,i)=>!done(C,i));if(L<0)L=0;location.hash=C.id;newQ()}
 function strip(){return`<div class="strip">${C.levels.map((l,i)=>`<button class="${i==L?'on ':''}${done(C,i)?'done':''}" data-l="${i}" aria-label="${esc(l.name)}${done(C,i)?', done':''}">${l.contest?'★':i+1}</button>`).join('')}</div>`}
 function newQ(){const lv=C.levels[L];Q=lv.make?lv.make(C.kind=='puzzle'?streak:0):JSON.parse(JSON.stringify(lv));streak=C.kind=='puzzle'?streak:0;tries=0;stepAt=0;hintAt=0;Q.slots=Q.tiles?Array(Q.tiles.dg.length).fill(null):null;Q.opsSel=Q.ops?Array(Q.ops.dg.length-1).fill(null):null;Q.pick=null;if(Q.draw)Q.paths=[[]];if(Q.trace){Q.path=[];Q.used=[]}if(Q.play){Q.pst=Q.play.start;Q.phist=[]}draw()}
@@ -130,8 +132,10 @@ function draw(){const lv=C.levels[L];let w='';
  <div class="box"><h2>${lv.contest?'★ Contest':(C.kind=='puzzle'?'Level '+(L+1)+': ':'')+esc(lv.contest?'':lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p><p class="book">Work it out in your book.</p>${Q.play?'<div id="playpic"></div>':''}${Q.pic?(Q.trace?Q.pic.replace('<svg ','<svg data-trace="1" ').replace(/(<svg[^>]*>)/,'$1<g class="traced"></g>'):Q.pic):''}${Q.draw?'<div class="dctl"><span class="small muted">Tap dots to draw your own lines.</span><button id="dnew">New line</button><button id="dundo">Undo</button><button id="dclr">Clear</button></div>':''}<p class="q">${esc(Q.q)}</p>${w}
  <div class="row"><button class="main" id="check">Check</button>${Q.steps&&!Q.stepping?'<button id="steps">Step through it</button>':''}${!st&&!Q.answered&&hintsOf().length>hintAt?`<button id="hint">${hintAt==hintsOf().length-1?'Show full working':hintAt?'Another hint':'Hint'}</button>`:''}${C.kind=='puzzle'&&!lv.contest&&done(C,L)?'<button id="next">New question</button>':''}${Q.steps&&!st?'':''}${Q.steps&&stepAt==0&&C.kind=='build'?'':''}</div>
  <div id="hints">${hintsOf().slice(0,hintAt).map((h,i,a)=>`<div class="hint"><b>${!Q.steps&&i==hintsOf().length-1?'Full working.':'Hint '+(i+1)+'.'}</b>${!Q.steps&&i==hintsOf().length-1?'\n':' '}${esc(h)}</div>`).join('')}${hintAt?'<p class="small muted">Hint used: a right answer now won\'t count towards passing this level.</p>':''}</div><p class="fb" id="fb" aria-live="polite"></p><div id="why"></div>${C.kind=='puzzle'?`<p class="streak">${lv.contest?'Get it right to finish the card.':'Right in a row: '+'●'.repeat(streak)+'○'.repeat(Math.max(0,3-streak))+' (3 to pass)'}</p>`:''}</div>
- ${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
+ ${nextCardBtn()}${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
  paintDraw();if(Q.trace)paintTrace();if(Q.play)paintPlay();const f=document.querySelector('input');lastIn=f;if(f&&!TOUCH&&!calcOpen)f.focus({preventScroll:true})}
+function nextCard(){const same=CARDS.filter(c=>c.kind==C.kind);return same[(same.indexOf(C)+1)%same.length]}
+function nextCardBtn(){const n=nextCard();return n&&n!==C?`<p><button id="nextcard" data-n="${n.id}">Next ${C.kind=='puzzle'?'puzzle':'card'}: ${esc(n.title)} →</button></p>`:''}
 function hintsOf(){const h=(Q&&Q.hints)||C.levels[L].hints||[];return Q&&Q.why&&!Q.steps?[...h,Q.why]:h}
 const helped=()=>hintAt>0||!!Q.stepping;
 function val(cur){if(cur.mc)return cur.pick===null?null:cur.pick===cur.ans;
@@ -163,6 +167,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(t.id=='hint'){hintAt++;return redraw()}
  if(t.dataset.k!=null){const f=lastIn||document.querySelector('input');if(!f)return;const k=t.dataset.k;f.value=k=='⌫'?f.value.slice(0,-1):f.value+k;return}
  if(t.id=='next'){streak=0;return newQ()}
+ if(t.id=='nextcard'){streak=0;window.scrollTo(0,0);return open(t.dataset.n)}
  if(t.id=='calc'){calcOpen=!calcOpen;return redraw()}
  if(t.dataset.ck!=null)return calcKey(t.dataset.ck);
  if(t.id=='cuse'){const f=lastIn||document.querySelector('input');if(f&&typeof calcOut=='number')f.value=nice(calcOut);return}
