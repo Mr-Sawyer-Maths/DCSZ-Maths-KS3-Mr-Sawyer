@@ -101,8 +101,8 @@ function targetLevel(name,idea,show,dgf,hard){return{name,idea,make(){const dg=d
 /* ============ puzzle cards ============ */
 const HF={id:'hidden-faces',kind:'puzzle',title:'Hidden faces',blurb:'Dice, boxes and cubes: what can\'t you see?',topics:['Number and calculation','Area perimeter and volume'],src:'Idea from Park Maths PK0008 (a tower of dice on a table: the covered numbers).',levels:[
 {name:'Two dice',idea:'Two ordinary dice are stacked on a table.',make(){const t=R(1,6),A=orient(t),B=orient(),s=58;
- const g=`<g filter="url(#fz)" opacity=".85" data-die="${B}">${die(120,40+s,s,B)}</g><g data-die="${A}">${die(120,40,s,A)}</g>`;
- return{pic:svg(320,60+2*s,BLUR+g),q:`The top face shows ${t}. What is the total of the numbers on the covered faces?`,ans:{a:14-t},
+ const g=`<g data-die="${B}">${die(120,40+s,s,B)}</g><g data-die="${A}">${die(120,40,s,A)}</g>`;
+ return{pic:svg(320,60+2*s,g),q:`The top face shows ${t}. What is the total of the numbers on the covered faces?`,ans:{a:14-t},
   hints:['On an ordinary die, opposite faces add up to 7.','The covered faces are where the two dice touch, and the face on the table. Pair each die\'s top with its bottom.'],
   why:`Each die's top and bottom add to 7, so the two dice make 7 × 2 = 14.\nThe top face is the only one of those you can see, so take away ${t}.\nThe answer is 14 − ${t} = ${14-t}.`}}},
 {name:'Dice in a row',idea:'Dice in a row on a table, touching. The end faces are folded out in the drawing so you can see them.',make(){const n=R(2,4),s=48;const dice=[];for(let i=0;i<n;i++)dice.push(orient());
@@ -110,8 +110,13 @@ const HF={id:'hidden-faces',kind:'puzzle',title:'Hidden faces',blurb:'Dice, boxe
  for(let i=0;i<n;i++)g+=`<g data-die="${dice[i]}">${die(x0+i*s,64,s,dice[i])}</g>`;
  g+=flat(x0-s-6,64,s,e1)+`<line x1="${x0-6}" y1="64" x2="${x0-6}" y2="${64+s}" stroke="currentColor" stroke-dasharray="4 3"/>`;
  const d=s*.35,xr=x0+n*s+d+6;g+=flat(xr,64-d,s,e2)+`<line x1="${xr}" y1="${64-d}" x2="${xr}" y2="${64+s-d}" stroke="currentColor" stroke-dasharray="4 3"/>`;
+ const lx=x0-s/2-6,rx=xr+s/2,yl=64+s+34;
+ g+=`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>`;
+ g+=`<text x="${lx}" y="${yl+14}" text-anchor="middle" font-size="12" fill="currentColor">left end</text><path d="M${lx+20},${yl+4} Q${x0+4},${yl+4} ${x0+4},${64+s+4}" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>`;
+ g+=`<text x="${rx}" y="${yl+14}" text-anchor="middle" font-size="12" fill="currentColor">right end</text><path d="M${rx-22},${yl+4} Q${x0+n*s+d*.5},${yl+4} ${x0+n*s+d*.5},${64+s-d*.5+6}" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>`;
+ g+=`<text x="${lx}" y="${64-d-8}" text-anchor="middle" font-size="11" fill="currentColor">folded out</text><text x="${rx}" y="${64-2*d+2}" text-anchor="middle" font-size="11" fill="currentColor">folded out</text>`;
  const tops=dice.map(o=>o[0]),T=tops.reduce((a,b)=>a+b,0),h=14*n-T-e1-e2;
- return{pic:svg(x0+n*s+d+s+30,64+s+20,g),q:`${n} dice sit in a row on a table, touching. You can see the tops and both ends. What is the total of the numbers on the covered faces?`,ans:{a:h},
+ return{pic:svg(x0+n*s+d+s+30,64+s+60,g),q:`${n} dice sit in a row on a table, touching. You can see the tops and both ends. What is the total of the numbers on the covered faces?`,ans:{a:h},
   hints:['On an ordinary die, opposite faces add up to 7.','The covered faces are the bottoms, and the faces where two dice touch. Do the bottoms first, then the sides.'],
   why:`Bottoms: each die's top and bottom add to 7, so 7 × ${n} − ${T} = ${7*n-T}.\nSides: each die's left and right add to 7, making ${7*n}. Only the two ends show, so ${7*n} − ${e1} − ${e2} = ${7*n-e1-e2}.\nThe total is ${7*n-T} + ${7*n-e1-e2} = ${h}.`}}},
 {name:'What you can see',idea:'New avenue: the faces you can see.',make(){const n=R(2,6),s=38;const dice=[];for(let i=0;i<n;i++)dice.push(orient());const t=dice[0][0];let g='';
@@ -132,12 +137,23 @@ const HF={id:'hidden-faces',kind:'puzzle',title:'Hidden faces',blurb:'Dice, boxe
  return{pic:svg(330,oy+30,g),q:`Cubes with sides ${sz.join(', ')} cm are stacked on a table, biggest at the bottom, each in the middle of the one below. What is the total area of the covered faces, in cm²?`,ans:{a:h},
   hints:['A cube sitting on a bigger cube covers its own bottom face, and the same area on top of the cube below.',`The bottom cube's base is covered too: ${sz[0]} × ${sz[0]}.`],
   why:`The bottom cube covers its base: ${sz[0]}² = ${sz[0]**2}.\nEach cube above covers its own base and the same area under it: ${sz.slice(1).map(v=>'2 × '+v+'²').join(' + ')}.\nThe total is ${h} cm².`}}},
-{name:'Other dice',idea:'New avenue: dice with more faces. A d8 has faces 1 to 8 and opposite faces add to 9; a d12\'s add to 13 and a d20\'s to 21.',make(){const T=[[6,7],[8,9],[12,13],[20,21]];const n=R(3,5),st=[...Array(n)].map(()=>pick(T)),t=R(1,st[n-1][0]);let g='';st.slice().reverse().forEach((d,i)=>{const y=20+i*40;g+=`<rect x="60" y="${y}" width="200" height="36" rx="10" fill="#fff" stroke="#333" stroke-width="2"/><text x="160" y="${y+24}" text-anchor="middle" font-size="16" fill="#222">d${d[0]}${i==0?' (top shows '+t+')':''}</text>`});
- const tot=st.reduce((a,d)=>a+d[1],0);return{pic:svg(320,40+n*40,g),q:`From the bottom up: ${st.map(d=>'d'+d[0]).join(', ')}, stacked face to face on a table. The top shows ${t}. What is the total of the numbers on the covered faces?`,ans:{a:tot-t},
+{name:'Other dice',idea:'New avenue: dice with more faces, stacked face to face on a table.',make(){const T=[[6,7],[8,9],[12,13],[20,21]];const n=R(3,5),st=[...Array(n)].map(()=>pick(T)),t=R(1,st[n-1][0]);
+ const H={6:46,8:50,12:56,20:58},cx=80,w=64;let y=40+st.reduce((a,d)=>a+H[d[0]]+4,0),g='';const line='stroke="#333" stroke-width="2" fill="#fff"',thin='stroke="#333" stroke-width="1" fill="none"';
+ st.forEach((d,i)=>{const h=H[d[0]],yb=y,yt=y-h;y=d[0]==6?yt+h*.1:yt;const ym=(yt+yb)/2;let sh='';
+  if(d[0]==6){const sq=h*.8,dd=h*.2;sh=`<polygon points="${cx-sq/2},${yt+dd} ${cx-sq/2+dd},${yt} ${cx+sq/2+dd},${yt} ${cx+sq/2},${yt+dd}" ${line}/><polygon points="${cx+sq/2},${yt+dd} ${cx+sq/2+dd},${yt} ${cx+sq/2+dd},${yb-dd} ${cx+sq/2},${yb}" ${line} fill="#e6e6ec"/><rect x="${cx-sq/2}" y="${yt+dd}" width="${sq}" height="${sq}" ${line}/>`}
+  else if(d[0]==12){const pts=[...Array(10)].map((_,k)=>{const an=(k*36)*Math.PI/180;return[cx+w/2*Math.cos(an),ym+h/2*Math.sin(an)/Math.sin(72*Math.PI/180)]});const ip=[...Array(5)].map((_,k)=>{const an=(k*72-90)*Math.PI/180;return[cx+w*.24*Math.cos(an),ym+h*.26*Math.sin(an)]});
+   sh=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" ${line}/><polygon points="${ip.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" ${thin}/>`}
+  else{const q=d[0]==8?w/4:w/3.2;const hx=[[cx-q,yt],[cx+q,yt],[cx+w/2,ym],[cx+q,yb],[cx-q,yb],[cx-w/2,ym]];const tri=d[0]==8?[[cx-q,yt],[cx+q,yt],[cx,yb]]:[[cx,yt+3],[cx+w*.4,yb-3],[cx-w*.4,yb-3]];
+   sh=`<polygon points="${hx.map(p=>p.join(',')).join(' ')}" ${line}/><polygon points="${tri.map(p=>p.join(',')).join(' ')}" ${thin}/>`}
+  const top=i==n-1;g+=`<g>${sh}<text x="${cx}" y="${ym+(d[0]==8?-3:d[0]==20?10:5)}" text-anchor="middle" font-size="12" fill="#222">d${d[0]}</text></g>`;
+  g+=`<line x1="${cx+w/2+8}" y1="${ym}" x2="150" y2="${ym}" stroke="currentColor" stroke-dasharray="3 3"/><text x="156" y="${ym-2}" font-size="12" fill="currentColor">d${d[0]}: faces 1 to ${d[0]}</text><text x="156" y="${ym+13}" font-size="12" fill="currentColor">opposite faces add to ${d[1]}</text>`;
+  if(top)g+=`<text x="${cx}" y="${yt-8}" text-anchor="middle" font-size="13" fill="currentColor">top shows ${t}</text>`});
+ g=`<line x1="20" y1="${40+st.reduce((a,d)=>a+H[d[0]]+4,0)}" x2="150" y2="${40+st.reduce((a,d)=>a+H[d[0]]+4,0)}" stroke="currentColor" stroke-width="3"/>`+g;
+ const tot=st.reduce((a,d)=>a+d[1],0);return{pic:svg(340,50+st.reduce((a,d)=>a+H[d[0]]+4,0),g),q:`From the bottom up: ${st.map(d=>'d'+d[0]).join(', ')}, stacked face to face on a table. The top shows ${t}. What is the total of the numbers on the covered faces?`,ans:{a:tot-t},
   hints:['Each die\'s top and bottom are opposite faces.','Add up each die\'s top-and-bottom pair, then take away the one top you can see.'],
   why:`Each die's top and bottom add to ${st.map(d=>d[1]).join(' + ')} = ${tot}.\nThe top face shows, so take away ${t}.\nThe answer is ${tot} − ${t} = ${tot-t}.`}}},
-{name:'A block of dice',idea:'New avenue: 8 dice glued into a 2 by 2 by 2 block on a table.',make(){const adj=(k)=>{const fs=[];const used=new Set();while(fs.length<k){const f=R(1,6);if(used.has(f)||used.has(7-f))continue;used.add(f);fs.push(f)}return fs};let V=0;for(let i=0;i<4;i++)V+=adj(3).reduce((x,y)=>x+y,0);for(let i=0;i<4;i++)V+=adj(2).reduce((x,y)=>x+y,0);
- const s=52,d=s*.35;let g='';for(const j of [1,0])for(const k of [0,1])for(const i of [0,1])g+=die(110+i*s+j*d,40+d+s-k*s-j*d+s*0,s,null);
+{name:'A block of dice',idea:'New avenue: 8 dice glued into a 2 by 2 by 2 block on a table.',make(){const s=52,d=s*.35;let g='',V=0;
+ for(const j of [1,0])for(const k of [0,1])for(const i of [0,1]){const o=orient(),[t,f,r]=o;const out=[i==0?7-r:r,j==0?f:7-f];if(k==1)out.push(t);V+=out.reduce((a,b)=>a+b,0);g+=`<g data-die="${o}">${die(110+i*s+j*d,40+d+s-k*s-j*d,s,o)}</g>`}
  return{pic:svg(330,60+2*s+d,g),q:`8 dice are glued into a 2 by 2 by 2 block and set on a table. Walking all round it, the numbers you can see add up to ${V}. What do the numbers you can't see add up to?`,ans:{a:168-V},
   hints:['What do all six faces of one die add up to?','Every face of every die is either one you can see or one you can\'t.'],
   why:`All the faces of one die add to 21, so 8 dice make 21 × 8 = 168.\nEvery face is seen or not seen, so take away ${V}.\nThe answer is 168 − ${V} = ${168-V}.`}}},
@@ -325,11 +341,12 @@ function draw(){const lv=C.levels[L];let w='';
  else w+=`<div class="row">${(cur.ask||[['Answer','a']]).map(([lab,k])=>`<label for="in-${k}">${esc(lab)}</label><input id="in-${k}" inputmode="${TOUCH?'none':'decimal'}" autocomplete="off" enterkeyhint="done">`).join('')}</div>${TOUCH?`<div class="pad" aria-label="Number pad">${['1','2','3','⌫','4','5','6','−','7','8','9','.','0'].map(k=>`<button data-k="${k}" aria-label="${k=='⌫'?'Delete':k=='−'?'Minus':k}">${k}</button>`).join('')}</div>`:''}`;
  $('app').innerHTML=`<p class="small"><a href="#" data-home="1">← All cards</a></p><div class="top"><h1>${esc(C.title)}</h1><span class="kind">${C.kind=='puzzle'?'Puzzle card':'Build-up card'}</span></div>${strip()}
  <div class="box"><h2>${lv.contest?'★ Contest':(C.kind=='puzzle'?'Level '+(L+1)+': ':'')+esc(lv.contest?'':lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p><p class="book">Work it out in your book.</p>${Q.pic||''}<p class="q">${esc(Q.q)}</p>${w}
- <div class="row"><button class="main" id="check">Check</button>${Q.steps&&!Q.stepping?'<button id="steps">Step through it</button>':''}${!st&&!Q.answered&&hintsOf().length>hintAt?`<button id="hint">${hintAt?'Another hint':'Hint'}</button>`:''}${C.kind=='puzzle'&&!lv.contest&&done(C,L)?'<button id="next">New question</button>':''}${Q.steps&&!st?'':''}${Q.steps&&stepAt==0&&C.kind=='build'?'':''}</div>
- <div id="hints">${hintsOf().slice(0,hintAt).map((h,i)=>`<div class="hint"><b>Hint ${i+1}.</b> ${esc(h)}</div>`).join('')}</div><p class="fb" id="fb" aria-live="polite"></p><div id="why"></div>${C.kind=='puzzle'?`<p class="streak">${lv.contest?'Get it right to finish the card.':'Right in a row: '+'●'.repeat(streak)+'○'.repeat(Math.max(0,3-streak))+' (3 to pass)'}</p>`:''}</div>
+ <div class="row"><button class="main" id="check">Check</button>${Q.steps&&!Q.stepping?'<button id="steps">Step through it</button>':''}${!st&&!Q.answered&&hintsOf().length>hintAt?`<button id="hint">${hintAt==hintsOf().length-1?'Show full working':hintAt?'Another hint':'Hint'}</button>`:''}${C.kind=='puzzle'&&!lv.contest&&done(C,L)?'<button id="next">New question</button>':''}${Q.steps&&!st?'':''}${Q.steps&&stepAt==0&&C.kind=='build'?'':''}</div>
+ <div id="hints">${hintsOf().slice(0,hintAt).map((h,i,a)=>`<div class="hint"><b>${!Q.steps&&i==hintsOf().length-1?'Full working.':'Hint '+(i+1)+'.'}</b>${!Q.steps&&i==hintsOf().length-1?'\n':' '}${esc(h)}</div>`).join('')}${hintAt?'<p class="small muted">Help used: a right answer now won\'t count towards passing this level.</p>':''}</div><p class="fb" id="fb" aria-live="polite"></p><div id="why"></div>${C.kind=='puzzle'?`<p class="streak">${lv.contest?'Get it right to finish the card.':'Right in a row: '+'●'.repeat(streak)+'○'.repeat(Math.max(0,3-streak))+' (3 to pass)'}</p>`:''}</div>
  ${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
  const f=document.querySelector('input');lastIn=f;if(f&&!TOUCH)f.focus({preventScroll:true})}
-function hintsOf(){return(Q&&Q.hints)||C.levels[L].hints||[]}
+function hintsOf(){const h=(Q&&Q.hints)||C.levels[L].hints||[];return Q&&Q.why&&!Q.steps?[...h,Q.why]:h}
+const helped=()=>hintAt>0||!!Q.stepping;
 function val(cur){if(cur.mc)return cur.pick===null?null:cur.pick===cur.ans;
  if(cur.tiles){if(cur.slots.some(v=>v===null))return null;return cur.tiles.check(cur.slots)}
  if(cur.ops){if(cur.opsSel.some(v=>v===null))return null;return cur.ops.check(cur.opsSel)}
@@ -339,6 +356,7 @@ function why(t){Q.answered=1;const hb=$('hint');if(hb)hb.remove();$('why').inner
 function pass(){S.p[C.id]=S.p[C.id]||{};S.p[C.id][L]=new Date().toISOString().slice(0,10);save()}
 function check(){const st=curStep(),cur=st||Q;const ok=val(cur);if(ok===null)return say('Answer every part first.');
  if(st){if(ok){stepAt++;tries=0;draw();say('✓ Right. Next step.')}else{tries++;say(tries>=2?'✗ Not yet. The answer is shown below; carry on from it.':'✗ Not yet. Try again.');if(tries>=2){stepAt++;tries=0;setTimeout(()=>{draw();say('Step '+stepAt+' was '+(st.show||st.a)+'.')},0)}}return}
+ if(ok&&helped()){streak=0;say(C.kind=='puzzle'?'✓ Right, with help, so it doesn\'t count towards the pass. Try the next one on your own.':'✓ Right, with help, so this level isn\'t marked done. You can move on and come back to it on your own.');why(Q.why);if(C.kind=='puzzle'){$('check').textContent='Next question';$('check').onclick=()=>newQ()}else nextBtn();return}
  if(C.kind=='puzzle'){if(ok){streak++;if(C.levels[L].contest||streak>=3){pass();say(C.levels[L].contest?'✓ Right. Card finished!':'✓ Right. Level passed!');why(Q.why);streak=0;nextBtn()}else{say('✓ Right. '+(3-streak)+' more to pass.');why(Q.why);setTimeout(()=>{},0);$('check').textContent='Next question';$('check').onclick=()=>{newQ()}}}else{streak=0;say('✗ Not this time. Here is how:');why(Q.why);$('check').textContent='Next question';$('check').onclick=()=>newQ()}return}
  if(ok){pass();say('✓ Right.');why(Q.why);nextBtn()}else{tries++;say(tries>=3?'✗ Not yet. Here is how:':'✗ Not yet. Try again'+(Q.steps&&!Q.stepping?', or tap Step through it.':'.'));if(tries>=3)why(Q.why)}}
 function nextBtn(){const n=L+1<C.levels.length?L+1:null;$('check').textContent=n!==null?'Next level →':'All cards';$('check').onclick=()=>{if(n!==null){L=n;streak=0;newQ()}else home()}}
