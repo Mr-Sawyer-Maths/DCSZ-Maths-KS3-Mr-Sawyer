@@ -29,7 +29,9 @@ const scaleH=(L,Rt)=>180+scaleX(L,Rt);
 function scale(L,Rt,ox,tip=0){const y=60,t=tip*12,e=scaleX(L,Rt),py=y+40+e;return`<g transform="translate(${ox},0)"><line x1="170" y1="${y}" x2="170" y2="${150+e}" stroke="currentColor" stroke-width="5"/><polygon points="140,${160+e} 200,${160+e} 170,${140+e}" fill="currentColor"/><line x1="85" y1="${y-t}" x2="255" y2="${y+t}" stroke="currentColor" stroke-width="4"/><line x1="85" y1="${y-t}" x2="85" y2="${py-t}" stroke="currentColor" stroke-width="2"/><line x1="255" y1="${y+t}" x2="255" y2="${py+t}" stroke="currentColor" stroke-width="2"/>${pan(L,85,py-t)}${pan(Rt,255,py+t)}</g>`}
 const rep=(k,n)=>Array(n).fill(k);
 const text=s=>s.map(x=>typeof x=='number'?x+' kg':SH[x][0]).join(' + ');
-function bal(bs,ans,why,extra=''){const w=340,rh=[0,1].map(r=>Math.max(0,...bs.slice(r*2,r*2+2).map(b=>scaleH(b[0],b[1])))),pic=svg(w*Math.min(bs.length,2),rh[0]+rh[1],bs.map((b,i)=>`<g transform="translate(0,${i>1?rh[0]:0})">${scale(b[0],b[1],(i%2)*w)}</g>`).join(''));
+/* balances one under another, so the weights stay readable on a phone (found by the label-size check, 29 Dec) */
+function stackBal(bs){let y=0,g='';for(const [L,Rt,tip] of bs){g+=`<g transform="translate(0,${y})">${scale(L,Rt,0,tip||0)}</g>`;y+=scaleH(L,Rt)}return svg(340,y,g).replace('<svg ','<svg style="max-width:360px;max-height:none;margin:0 auto" ')}
+function bal(bs,ans,why,extra=''){const pic=bs.length>1?stackBal(bs.map(b=>[b[0],b[1]])):svg(340,scaleH(bs[0][0],bs[0][1]),scale(bs[0][0],bs[0][1],0));
  const keys=Object.keys(ans);return{pic,q:bs.map(b=>text(b[0])+' balances '+text(b[1])).join('. ')+'. '+(extra||'What does each shape weigh?'),ask:keys.map(k=>[SH[k][0]+' '+SH[k][2]+' (kg)',k]),ans,why}}
 
 /* ============ Make the target helpers ============ */
@@ -133,11 +135,11 @@ const BP={id:'balance-puzzles',kind:'puzzle',title:'Balance puzzles',blurb:'Find
  {name:'Two balances',idea:'Use one balance to swap shapes in the other.',make(){const c=R(1,6),m=R(2,3),s=c*m,n=R(1,3);return bal([[['sq'],rep('ci',m)],[['sq',...rep('ci',n)],[s+n*c]]],{sq:s,ci:c},`A square is ${m} circles, so the second balance is ${m+n} circles = ${s+n*c} kg. A circle is ${c} kg and a square ${s} kg.`)}},
  {name:'Both sides',idea:'Shapes on both pans. Take the same shapes off each side.',make(){const s=R(2,9),b=R(1,2),a=b+R(1,3),p=R(1,6),q=p+(a-b)*s;return bal([[[...rep('sq',a),p],[...rep('sq',b),q]]],{sq:s},`Take ${b} square${b>1?'s':''} and ${p} kg off both pans: ${a-b} square${a-b>1?'s':''} weigh ${q-p} kg, so one is ${s} kg.`)}},
  {name:'Three shapes',idea:'Three balances, three shapes. Try adding all the balances together.',make(){const v={sq:R(1,9),ci:R(1,9),tr:R(1,9)};const A=v.sq+v.ci,B=v.ci+v.tr,C=v.tr+v.sq;return bal([[['sq','ci'],[A]],[['ci','tr'],[B]],[['tr','sq'],[C]]],v,`Add all three: two of each shape weigh ${A+B+C} kg, so one of each is ${(A+B+C)/2}. Take away each balance: triangle ${v.tr}, square ${v.sq}, circle ${v.ci} kg.`)}},
- {name:'Swap shapes',idea:'No weights, only shapes. Answer in circles.',make(){const k=R(2,4),a=R(1,3),b=R(1,2),n=a*k+b;const B2=[['sq'],[...rep('tr',a),...rep('ci',b)]],pic=svg(680,Math.max(180,scaleH(...B2)),`${scale(['tr'],rep('ci',k),0)}${scale(...B2,340)}`);
+ {name:'Swap shapes',idea:'No weights, only shapes. Answer in circles.',make(){const k=R(2,4),a=R(1,3),b=R(1,2),n=a*k+b;const B2=[['sq'],[...rep('tr',a),...rep('ci',b)]],pic=stackBal([[['tr'],rep('ci',k)],B2]);
   return{pic,q:`One ▲ balances ${k} ●. One ■ balances ${a} ▲ and ${b} ●. How many ● balance one ■?`,ask:[['● circles','a']],ans:{a:n},hints:['Use the first balance to swap each ▲ in the second balance for circles.'],
   why:`Each ▲ is ${k} ●, so ${a} ▲ is ${a*k} ●.\nAdd the ${b} ● already there: one ■ balances ${n} ●.`}}},
  {name:'All together',idea:'Three balances at once, no weights. Answer in circles.',make(){const t=R(2,3),b=R(1,2),sq=t+b,d=2*sq,g=3*t-sq;
-  const B3=[rep('tr',3),['sq',...rep('ci',g)]],h1=Math.max(scaleH(['sq'],['tr',...rep('ci',b)]),scaleH(['sq','sq'],rep('ci',d))),pic=svg(680,h1+scaleH(...B3),`${scale(['sq'],['tr',...rep('ci',b)],0)}${scale(['sq','sq'],rep('ci',d),340)}<g transform="translate(0,${h1})">${scale(...B3,170)}</g>`);
+  const B3=[rep('tr',3),['sq',...rep('ci',g)]],h1=Math.max(scaleH(['sq'],['tr',...rep('ci',b)]),scaleH(['sq','sq'],rep('ci',d))),pic=stackBal([[['sq'],['tr',...rep('ci',b)]],[['sq','sq'],rep('ci',d)],B3]);
   return{pic,q:`■ balances ▲ and ${b} ●. Two ■ balance ${d} ●. Three ▲ balance ■ and ${g} ●. How many ● balance one ■ and one ▲ together?`,ask:[['● circles','a']],ans:{a:sq+t},hints:['Start with the balance that has only one kind of shape on each side.','Once you know ■ in circles, use the first balance to find ▲. The third balance lets you check.'],
   why:`Two ■ balance ${d} ●, so one ■ is ${sq} ●.\nThe first balance: ${sq} ● is ▲ and ${b} ●, so ▲ is ${t} ●.\nCheck with the third: three ▲ is ${3*t} ●, and ■ and ${g} ● is ${sq} + ${g} = ${3*t} ●.\nSo ■ and ▲ together balance ${sq} + ${t} = ${sq+t} ●.`}}},
  {name:'All together, in kg',idea:'The same kind of balances, and one weight in kilograms to start from.',make(){const t=R(2,3),b=R(1,2),sq=t+b,d=2*sq,g=3*t-sq,c=R(1,3),W=(2*sq+1)*c;
@@ -399,7 +401,7 @@ function jugPic(caps,full){/* measuring jugs, to scale, with a mark for every li
    +`<path d="M${x} ${y0-6} L${x-8} ${y0-13} L${x+8} ${y0-6}" fill="#fafaf7" stroke="#333" stroke-width="2" stroke-linejoin="round"/>`
    +`<path d="M${x+w} ${y0+4} C${x+w+16} ${y0+4} ${x+w+16} ${y0+Math.min(h*.55,46)} ${x+w} ${y0+Math.min(h*.55,46)}" fill="none" stroke="#333" stroke-width="4"/>`;
   if(full&&full[i])g+=`<rect x="${x+2}" y="${base-u*full[i]}" width="${w-4}" height="${u*full[i]-2}" rx="3" fill="#9cc8ee"/>`;
-  for(let l=1;l<=c;l++){const yy=base-u*l,lab=l%step==0||l==c;g+=`<line x1="${x}" x2="${x+(lab?16:10)}" y1="${yy}" y2="${yy}" stroke="#333" stroke-width="1.5"/>`+(lab?`<text x="${x+19}" y="${yy+4}" font-size="${u>=13?11:10}" fill="#333">${l}</text>`:'')}
+  for(let l=1;l<=c;l++){const yy=base-u*l,lab=(c-l)%step==0;g+=`<line x1="${x}" x2="${x+(lab?16:10)}" y1="${yy}" y2="${yy}" stroke="#333" stroke-width="1.5"/>`+(lab?`<text x="${x+19}" y="${yy+4}" font-size="${u>=13?11:10}" fill="#333">${l}</text>`:'')}
   g+=`<text x="${x+w/2}" y="${base+18}" text-anchor="middle" font-size="13" fill="currentColor">${c} litres</text>`;x+=w+40});
  return svg(Math.max(200,x),base+26,g)}
 const STEP_TXT='A step is filling a jug from the tap, emptying a jug, or pouring from one jug into another until the first is empty or the second is full.';
