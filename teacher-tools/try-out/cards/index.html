@@ -35,6 +35,7 @@ input{font:inherit;font-size:18px;width:120px;min-height:44px;padding:6px 10px;b
 .fb{font-weight:600;min-height:1.4em;margin:6px 0}
 .why,.hint{white-space:pre-line}
 .hint{border-left:4px solid var(--accent);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:6px}
+.calc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;max-width:380px}.cdisp{font-size:18px;min-height:52px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);text-align:right;word-break:break-all;margin-bottom:8px}.cpad{grid-template-columns:repeat(5,1fr);gap:6px;max-width:none}.cpad button{font-size:19px;min-height:46px}.dctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}.box svg[data-draw],.box svg[data-trace]{cursor:pointer;touch-action:manipulation}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:8px 0}
 .pad button{min-height:52px;font-size:22px;padding:0}
 .why{border-left:4px solid var(--hi);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:6px}
@@ -64,6 +65,41 @@ let S={p:{}};try{S=JSON.parse(localStorage.getItem(KEY))||S;S.p=S.p||{}}catch(e)
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const LET='ABCDE';
 const {CARDS,ORI,evalT}=window.CARD_DATA;
+/* calculator: the Casio-style key pad and its working-out from Maths Practice (Calculator skills, CS1, 24 Dec 2026), copied as it is.
+   Matt, 29 Dec: answers can be worked out on it, and the answer box also takes a calculation such as 26 × 4 ÷ 8. */
+const CS_KEYS = [['x²', 'x²', 'Square'], ['√', '√', 'Square root'], ['(−)', '(−)', 'Negative'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['⌫', '⌫', 'Delete'], ['AC', 'AC', 'Clear all'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '×', 'Times'], ['÷', '÷', 'Divide'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', 'Plus'], ['−', '−', 'Minus'], ['0', '0'], ['.', '.', 'Decimal point'], ['=', '=', 'Equals']];
+const csTok = v => { const out = []; String(v).replace(/\s+/g, '').replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−').replace(/\^2|s/g, '²').replace(/x²/g, '²').replace(/\(−\)|n/g, 'N').replace(/r|sqrt/g, '√')
+  .replace(/\d*\.?\d+|\d+\.|[()+−×÷²√N=]|./g, t => { out.push(t); return ''; }); return out; };
+function csEval(ts) {      // a calculator's answer to the keys, or null; also how many brackets were left open
+  let i = 0, open = 0; const peek = () => ts[i];
+  const atom = () => { const t = ts[i++]; let v;
+    if (t === 'N') { const x = power(); return x === null ? null : -x; }
+    if (t === '√') { const x = power(); return x === null || x < 0 ? null : Math.sqrt(x); }
+    if (t === '(') { open++; v = sum(); if (v === null) return null; if (peek() === ')') { i++; open--; } else if (peek() !== undefined && peek() !== '=') return null; }
+    else if (/^\d*\.?\d*$/.test(t || '') && /\d/.test(t)) v = +t; else return null;
+    return v; };
+  const power = () => { let v = atom(); while (v !== null && peek() === '²') { i++; v = v * v; } return v; };
+  const prod = () => { let v = power(); while (v !== null && (peek() === '×' || peek() === '÷')) { const o = ts[i++], w = power(); if (w === null) return null; v = o === '×' ? v * w : v / w; } return v; };
+  const sum = () => { let v; if (peek() === '−') { i++; const w = prod(); v = w === null ? null : -w; } else v = prod(); while (v !== null && (peek() === '+' || peek() === '−')) { const o = ts[i++], w = prod(); if (w === null) return null; v = o === '+' ? v + w : v - w; } return v; };
+  const v = sum(); if (v === null || !isFinite(v)) return null; const eq = peek() === '='; if (eq) i++; if (i !== ts.length) return null;
+  return {v, eq, open};
+}
+let calcOpen=false,calcTs=[],calcOut=null;
+const nice=v=>String(+(+v).toPrecision(12));
+function calcHTML(){return`<div class="calc" aria-label="Calculator"><div class="cdisp" id="cdisp">${esc(calcTs.join(' ')||'0')}<br><b>${calcOut===null?'':calcOut===false?'Check the keys':'= '+nice(calcOut)}</b></div><div class="pad cpad">${CS_KEYS.map(([k,lab,aria])=>`<button data-ck="${esc(k)}"${aria?` aria-label="${aria}"`:''}>${esc(lab)}</button>`).join('')}</div><button id="cuse"${typeof calcOut=='number'?'':' disabled'}>Put in the answer box</button></div>`}
+function calcKey(k){if(k==='AC'){calcTs=[];calcOut=null}else if(k==='⌫'){calcTs.pop();calcOut=null}else if(k==='='){const R=csEval(csTok(calcTs.join(' ')));calcOut=R?R.v:false}else{if(calcOut!==null&&calcOut!==false&&/^[×÷+−x²]/.test(k))calcTs=[nice(calcOut)];else if(calcOut!==null)calcTs=[];calcOut=null;calcTs.push(k)}const d=$('cdisp');if(d)redraw()}
+/* drawing on a dot grid, as Practice's plotting grids work: tap the nearest dot, points join as you go, tap the last dot again to take it off */
+function hitDot(el,ev){const [N,x0,y0,s_]=el.dataset.draw.split(',').map(Number);const pt=el.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=el.getScreenCTM();if(!m)return null;const p=pt.matrixTransform(m.inverse());const i=Math.round((p.x-x0)/s_),j=Math.round((p.y-y0)/s_);if(i<0||j<0||i>N||j>N||Math.hypot(p.x-x0-i*s_,p.y-y0-j*s_)>s_*.6)return null;return[i,j]}
+function paintDraw(){const el=document.querySelector('svg[data-draw]');if(!el||!Q.paths)return;const [N,x0,y0,s_]=el.dataset.draw.split(',').map(Number);const P=([i,j])=>`${x0+i*s_},${y0+j*s_}`;el.querySelector('.drawn').innerHTML=Q.paths.map(ps=>`<polyline points="${ps.map(P).join(' ')}" fill="none" stroke="#d9822b" stroke-width="3" stroke-dasharray="7 4" stroke-linecap="round"/>${ps.map(([i,j])=>`<circle cx="${x0+i*s_}" cy="${y0+j*s_}" r="5" fill="#d9822b"/>`).join('')}`).join('')}
+function drawTap(el,ev){const d=hitDot(el,ev);if(!d)return;const ps=Q.paths[Q.paths.length-1];const last=ps[ps.length-1];if(last&&last[0]===d[0]&&last[1]===d[1])ps.pop();else ps.push(d);paintDraw()}
+/* tracing a figure on screen (Trace it, level 1): tap a dot to start, then the next dot along an unused line */
+const traceP=n=>[...Array(n)].map((_,i)=>{const an=(i/n*360-90)*Math.PI/180;return[170+96*Math.cos(an),118+96*Math.sin(an)]});
+function paintTrace(){const el=document.querySelector('svg[data-trace]');if(!el)return;const T=Q.trace,P=traceP(T.n);el.querySelector('.traced').innerHTML=Q.used.map(e=>{const [a,b]=T.E[e];return`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#d9822b" stroke-width="10" stroke-linecap="round" opacity=".85"/>`}).join('')+(Q.path.length?`<circle cx="${P[Q.path[Q.path.length-1]][0]}" cy="${P[Q.path[Q.path.length-1]][1]}" r="20" fill="#d9822b" opacity=".85"/>`:'');const c=$('tcount');if(c)c.textContent=`${Q.used.length} of ${T.E.length} lines drawn`}
+function traceTap(el,ev){const pt=el.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=el.getScreenCTM();if(!m)return;const p=pt.matrixTransform(m.inverse());const T=Q.trace,P=traceP(T.n);let best=-1,bd=30;P.forEach(([x,y],i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=i}});if(best<0)return;traceTo(best)}
+function traceTo(v){const T=Q.trace;if(!Q.path.length){Q.path.push(v);say('');return paintTrace()}const u=Q.path[Q.path.length-1];if(u===v)return;const e=T.E.findIndex(([a,b],i)=>!Q.used.includes(i)&&((a===u&&b===v)||(a===v&&b===u)));if(e<0){say(T.E.some(([a,b])=>(a===u&&b===v)||(a===v&&b===u))?`The line from ${LET2[u]} to ${LET2[v]} is already drawn.`:`There is no line from ${LET2[u]} to ${LET2[v]}.`);return}Q.used.push(e);Q.path.push(v);say('');paintTrace()}
+const LET2='ABCDEFGHJK';
 /* ============ screens ============ */
 let C=null,L=0,Q=null,streak=0,tries=0,stepAt=0,hintAt=0,lastIn=null;
 const TOUCH=matchMedia('(pointer: coarse)').matches;
@@ -72,7 +108,7 @@ function home(){C=null;if(location.hash)history.replaceState(null,'',location.pa
  $('app').innerHTML=`<p class="small"><a href="../">← Games to try out</a></p><h1>Challenge cards</h1><p class="muted">Cards that climb from a first idea to a contest question. Work in your book; the page checks your answer. Try out: not on the student site yet.</p>${sec('puzzle','Puzzle cards')}${sec('build','Build-up cards')}`}
 function open(id,l){C=CARDS.find(c=>c.id===id);if(!C)return home();L=l??C.levels.findIndex((x,i)=>!done(C,i));if(L<0)L=0;location.hash=C.id;newQ()}
 function strip(){return`<div class="strip">${C.levels.map((l,i)=>`<button class="${i==L?'on ':''}${done(C,i)?'done':''}" data-l="${i}" aria-label="${esc(l.name)}${done(C,i)?', done':''}">${l.contest?'★':i+1}</button>`).join('')}</div>`}
-function newQ(){const lv=C.levels[L];Q=lv.make?lv.make():JSON.parse(JSON.stringify(lv));streak=C.kind=='puzzle'?streak:0;tries=0;stepAt=0;hintAt=0;Q.slots=Q.tiles?Array(Q.tiles.dg.length).fill(null):null;Q.opsSel=Q.ops?Array(Q.ops.dg.length-1).fill(null):null;Q.pick=null;draw()}
+function newQ(){const lv=C.levels[L];Q=lv.make?lv.make():JSON.parse(JSON.stringify(lv));streak=C.kind=='puzzle'?streak:0;tries=0;stepAt=0;hintAt=0;Q.slots=Q.tiles?Array(Q.tiles.dg.length).fill(null):null;Q.opsSel=Q.ops?Array(Q.ops.dg.length-1).fill(null):null;Q.pick=null;if(Q.draw)Q.paths=[[]];if(Q.trace){Q.path=[];Q.used=[]}draw()}
 function curStep(){return Q.steps&&Q.stepping&&stepAt<Q.steps.length?Q.steps[stepAt]:null}
 function draw(){const lv=C.levels[L];let w='';
  if(Q.steps&&Q.stepping){w+=Q.steps.slice(0,stepAt).map((s,i)=>`<div class="step"><b>Step ${i+1}.</b> ${esc(s.q)}<br>✓ ${esc(s.show||s.a)}</div>`).join('');}
@@ -83,23 +119,25 @@ function draw(){const lv=C.levels[L];let w='';
  if(cur.mc)w+=`<div class="opts">${cur.mc.map((o,i)=>`<button data-o="${i}" class="${cur.pick===i?'pick':''}">${LET[i]}&nbsp;&nbsp;${esc(o)}</button>`).join('')}</div>`;
  else if(cur.tiles){let i=0;const t=cur.tiles,h=esc(t.show).replace(/\?/g,()=>{const j=i++;return`<button class="slot" data-s="${j}" aria-label="Box ${j+1}">${cur.slots[j]??''}</button>`});w+=`<div class="tmpl">${h}<span>= ${t.target}</span></div><div class="tiles">${t.dg.map((d,j)=>`<button class="tile${cur.used&&cur.used[j]?' used':''}" data-t="${j}">${d}</button>`).join('')}</div><p class="small muted">Tap a digit to fill the next box. Tap a box to empty it.</p>`}
  else if(cur.ops){const o=cur.ops;w+=`<div class="tmpl">${o.dg.map((d,i)=>d+(i<o.dg.length-1?` <button class="slot" data-g="${i}" aria-label="Gap ${i+1}">${cur.opsSel[i]??'?'}</button> `:'')).join('')}<span>= ${o.target}</span></div><p class="small muted">Tap a gap to change it: + then − then × then ÷.</p>`}
- else w+=`<div class="row">${(cur.ask||[['Answer','a']]).map(([lab,k])=>`<label for="in-${k}">${esc(lab)}</label><input id="in-${k}" inputmode="${TOUCH?'none':'decimal'}" autocomplete="off" enterkeyhint="done">`).join('')}</div>${TOUCH?`<div class="pad" aria-label="Number pad">${['1','2','3','⌫','4','5','6','−','7','8','9','.','0','/'].map(k=>`<button data-k="${k}" aria-label="${k=='⌫'?'Delete':k=='−'?'Minus':k=='/'?'Fraction bar':k}">${k}</button>`).join('')}</div>`:''}`;
+ else if(cur.trace)w+=`<div class="dctl"><span class="small muted" id="tcount"></span><button id="tundo">Undo</button><button id="tclr">Clear</button></div>`;
+ else w+=`<div class="row">${(cur.ask||[['Answer','a']]).map(([lab,k])=>`<label for="in-${k}">${esc(lab)}</label><input id="in-${k}" inputmode="${TOUCH?'none':'decimal'}" autocomplete="off" enterkeyhint="done">`).join('')}</div>${TOUCH?`<div class="pad" aria-label="Number pad">${['1','2','3','⌫','4','5','6','−','7','8','9','.','0','/'].map(k=>`<button data-k="${k}" aria-label="${k=='⌫'?'Delete':k=='−'?'Minus':k=='/'?'Fraction bar':k}">${k}</button>`).join('')}</div>`:''}<div class="dctl"><button id="calc" aria-expanded="${calcOpen}">${calcOpen?'Hide calculator':'Calculator'}</button></div>${calcOpen?calcHTML():''}`;
  $('app').innerHTML=`<p class="small"><a href="#" data-home="1">← All cards</a></p><div class="top"><h1>${esc(C.title)}</h1><span class="kind">${C.kind=='puzzle'?'Puzzle card':'Build-up card'}</span></div>${strip()}
- <div class="box"><h2>${lv.contest?'★ Contest':(C.kind=='puzzle'?'Level '+(L+1)+': ':'')+esc(lv.contest?'':lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p><p class="book">Work it out in your book.</p>${Q.pic||''}<p class="q">${esc(Q.q)}</p>${w}
+ <div class="box"><h2>${lv.contest?'★ Contest':(C.kind=='puzzle'?'Level '+(L+1)+': ':'')+esc(lv.contest?'':lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p><p class="book">Work it out in your book.</p>${Q.pic?(Q.trace?Q.pic.replace('<svg ','<svg data-trace="1" ').replace(/(<svg[^>]*>)/,'$1<g class="traced"></g>'):Q.pic):''}${Q.draw?'<div class="dctl"><span class="small muted">Tap dots to draw your own lines.</span><button id="dnew">New line</button><button id="dundo">Undo</button><button id="dclr">Clear</button></div>':''}<p class="q">${esc(Q.q)}</p>${w}
  <div class="row"><button class="main" id="check">Check</button>${Q.steps&&!Q.stepping?'<button id="steps">Step through it</button>':''}${!st&&!Q.answered&&hintsOf().length>hintAt?`<button id="hint">${hintAt==hintsOf().length-1?'Show full working':hintAt?'Another hint':'Hint'}</button>`:''}${C.kind=='puzzle'&&!lv.contest&&done(C,L)?'<button id="next">New question</button>':''}${Q.steps&&!st?'':''}${Q.steps&&stepAt==0&&C.kind=='build'?'':''}</div>
  <div id="hints">${hintsOf().slice(0,hintAt).map((h,i,a)=>`<div class="hint"><b>${!Q.steps&&i==hintsOf().length-1?'Full working.':'Hint '+(i+1)+'.'}</b>${!Q.steps&&i==hintsOf().length-1?'\n':' '}${esc(h)}</div>`).join('')}${hintAt?'<p class="small muted">Hint used: a right answer now won\'t count towards passing this level.</p>':''}</div><p class="fb" id="fb" aria-live="polite"></p><div id="why"></div>${C.kind=='puzzle'?`<p class="streak">${lv.contest?'Get it right to finish the card.':'Right in a row: '+'●'.repeat(streak)+'○'.repeat(Math.max(0,3-streak))+' (3 to pass)'}</p>`:''}</div>
  ${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
- const f=document.querySelector('input');lastIn=f;if(f&&!TOUCH)f.focus({preventScroll:true})}
+ paintDraw();if(Q.trace)paintTrace();const f=document.querySelector('input');lastIn=f;if(f&&!TOUCH&&!calcOpen)f.focus({preventScroll:true})}
 function hintsOf(){const h=(Q&&Q.hints)||C.levels[L].hints||[];return Q&&Q.why&&!Q.steps?[...h,Q.why]:h}
 const helped=()=>hintAt>0||!!Q.stepping;
 function val(cur){if(cur.mc)return cur.pick===null?null:cur.pick===cur.ans;
+ if(cur.trace)return Q.used.length===cur.trace.E.length?true:null;
  if(cur.tiles){if(cur.slots.some(v=>v===null))return null;return cur.tiles.check(cur.slots)}
  if(cur.ops){if(cur.opsSel.some(v=>v===null))return null;return cur.ops.check(cur.opsSel)}
- const ask=cur.ask||[['Answer','a']];const ans=cur.ans&&typeof cur.ans=='object'?cur.ans:{a:cur.a};let empty=false;const ok=ask.every(([l,k])=>{const s0=$('in-'+k).value.trim().replace(/,/g,'').replace(/−/g,'-'),fr=s0.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/),s=fr&&+fr[2]?String(fr[1]/fr[2]):s0;if(s==='')empty=true;const v=Number(s),t=Number(ans[k]);return s!==''&&Math.abs(v-t)<=(cur.tol||1e-9)});return empty&&!ok?null:ok}
+ const ask=cur.ask||[['Answer','a']];const ans=cur.ans&&typeof cur.ans=='object'?cur.ans:{a:cur.a};let empty=false;const ok=ask.every(([l,k])=>{const s0=$('in-'+k).value.trim().replace(/,/g,'').replace(/−/g,'-'),fr=s0.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);let s=fr&&+fr[2]?String(fr[1]/fr[2]):s0;if(s!==''&&isNaN(Number(s))){const R=csEval(csTok(s0.replace(/x/gi,'×')));if(R)s=String(R.v)}if(s==='')empty=true;const v=Number(s),t=Number(ans[k]);return s!==''&&Math.abs(v-t)<=(cur.tol||1e-9)});return empty&&!ok?null:ok}
 function say(t){$('fb').textContent=t}
 function why(t){Q.answered=1;const hb=$('hint');if(hb)hb.remove();$('why').innerHTML=`<div class="why">${esc(t)}</div>`}
 function pass(){S.p[C.id]=S.p[C.id]||{};S.p[C.id][L]=new Date().toISOString().slice(0,10);save()}
-function check(){const st=curStep(),cur=st||Q;const ok=val(cur);if(ok===null)return say('Answer every part first.');
+function check(){const st=curStep(),cur=st||Q;const ok=val(cur);if(ok===null)return say(cur.trace?(Q.used.length?'Not finished: every line has to be drawn once. Keep going, or tap Undo to try another way.':'Tap a dot to start drawing.'):'Answer every part first.');
  if(st){if(ok){stepAt++;tries=0;draw();say('✓ Right. Next step.')}else{tries++;say(tries>=2?'✗ Not yet. The answer is shown below; carry on from it.':'✗ Not yet. Try again.');if(tries>=2){stepAt++;tries=0;setTimeout(()=>{draw();say('Step '+stepAt+' was '+(st.show||st.a)+'.')},0)}}return}
  if(ok&&helped()){streak=0;say('✓ Right. '+(Q.stepping?'Steps used: try it without the steps next time.':hintAt>=2?'Hints used: try to use fewer hints next time.':'Hint used: try to use no hints next time.')+(C.kind=='puzzle'?' This one doesn\'t count towards the pass.':' This level isn\'t marked done yet, so you can come back to it.'));why(Q.why);if(C.kind=='puzzle'){$('check').textContent='Next question';$('check').onclick=()=>newQ()}else nextBtn();return}
  if(C.kind=='puzzle'){if(ok){streak++;if(C.levels[L].contest||streak>=3){pass();say(C.levels[L].contest?'✓ Right. Card finished!':'✓ Right. Level passed!');why(Q.why);streak=0;nextBtn()}else{say('✓ Right. '+(3-streak)+' more to pass.');why(Q.why);setTimeout(()=>{},0);$('check').textContent='Next question';$('check').onclick=()=>{newQ()}}}else{streak=0;say('✗ Not this time. Here is how:');why(Q.why);$('check').textContent='Next question';$('check').onclick=()=>newQ()}return}
@@ -118,11 +156,20 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(t.id=='steps'){Q.stepping=true;stepAt=0;tries=0;draw();return}
  if(t.id=='hint'){hintAt++;return redraw()}
  if(t.dataset.k!=null){const f=lastIn||document.querySelector('input');if(!f)return;const k=t.dataset.k;f.value=k=='⌫'?f.value.slice(0,-1):f.value+k;return}
- if(t.id=='next'){streak=0;return newQ()}});
+ if(t.id=='next'){streak=0;return newQ()}
+ if(t.id=='calc'){calcOpen=!calcOpen;return redraw()}
+ if(t.dataset.ck!=null)return calcKey(t.dataset.ck);
+ if(t.id=='cuse'){const f=lastIn||document.querySelector('input');if(f&&typeof calcOut=='number')f.value=nice(calcOut);return}
+ if(t.id=='dnew'){if(Q.paths[Q.paths.length-1].length)Q.paths.push([]);return}
+ if(t.id=='dundo'){let ps=Q.paths[Q.paths.length-1];if(!ps.length&&Q.paths.length>1){Q.paths.pop();ps=Q.paths[Q.paths.length-1]}ps.pop();return paintDraw()}
+ if(t.id=='dclr'){Q.paths=[[]];return paintDraw()}
+ if(t.id=='tundo'){if(Q.used.length){Q.used.pop();Q.path.pop()}else Q.path=[];return paintTrace()}
+ if(t.id=='tclr'){Q.used=[];Q.path=[];return paintTrace()}});
+document.addEventListener('click',e=>{if(!Q||e.target.closest('button,a'))return;const d=e.target.closest('svg[data-draw]');if(d&&Q.draw)return drawTap(d,e);const tr=e.target.closest('svg[data-trace]');if(tr&&Q.trace&&!Q.answered)traceTap(tr,e)});
 function redraw(){const fb=$('fb').textContent,ws=$('why').innerHTML,vals=[...document.querySelectorAll('input')].map(i=>i.value);draw();say(fb);$('why').innerHTML=ws;document.querySelectorAll('input').forEach((i,j)=>{i.value=vals[j]??''})}
 document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')lastIn=e.target});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=$('check');b&&b.click()}});
-window.CARDS_TEST={CARDS,evalT,ORI,cur:()=>Q,level:()=>L,card:()=>C&&C.id};
+window.CARDS_TEST={CARDS,evalT,ORI,cur:()=>Q,level:()=>L,card:()=>C&&C.id,traceTo:v=>traceTo(v)};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&(!C||C.id!==h))open(h);else if(!h&&C)home()});
 const h=location.hash.slice(1);h?open(h):home();
 }
