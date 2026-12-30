@@ -98,7 +98,7 @@ T({id: 'nu-3b', type: 3, needs: ['UM4', 'F15'], areas: ['NU', 'FD'], skel: 'whic
       const mixed = Math.random() < .4, Bw = Math.floor(B / f), Bp = B % f, xB = mixed && Bw > 0 ? nuMix(Bw, Bp, b, s) : `${B} ${s}`, xA = nuQ(nuR(A / f), b), big = Math.random() < .5, who = A > B ? n1 : n2;
       const ans = big ? nuR(d / f) : d, unit = big ? b : s;
       if (big && !Number.isInteger(nuR(ans * 1000))) continue;
-      return W(`${say(n1, xA)} ${say(n2, xB)} Whose ${thing} ${more === 'more water' ? 'holds more water' : 'is ' + more}? Work out the difference in ${nuName[unit]}.`, ans,
+      return W(`${say(n1, xA)} ${say(n2, xB)} Whose ${more === 'more water' ? 'jug holds more water' : thing + ' is ' + more}? Work out the difference in ${nuName[unit]}.`, ans,
         [`${xA} = ${A} ${s}`, ...(mixed && Bw > 0 ? [`${xB} = ${B} ${s}`] : []), `${Math.max(A, B)} − ${Math.min(A, B)} = ${d} ${s}`, ...(big ? [`${d} ${s} = ${nstr(ans)} ${b}`] : [])],
         {suf: ' ' + unit, pick: {opts: [n1, n2], a: who}, wrongs: miss(ans, big ? [[String(d), `That is in ${s}. Divide by ${f} for ${nuName[b]}.`]] : [[nstr(nuR(d / f)), `That is in ${b}. Multiply by ${f} for ${nuName[s]}.`]])});
     }
@@ -211,7 +211,7 @@ T({id: 'nu-5a', type: 5, needs: ['UM5', 'F16', 'MO6'], areas: ['NU', 'FM'], skel
 T({id: 'nu-5b', type: 5, needs: ['UM4', 'F15'], areas: ['NU'], skel: 'find-the-mistake-adding-mixed-units', ctx: 'measures', style: 'aqa', cur: '', marks: 3, tw: ['error'],
   desc: 'a student adds (or takes away) an amount in the larger unit and one in the smaller unit and gets it wrong in one of four ways (varies): name the mistake, give the right answer',
   gen: () => {
-    const O = {raw: 'Added the numbers without changing to the same unit', fact: 'Used the wrong number of small units in one big unit', sub: 'Took away instead of adding', small: 'Gave the answer in the smaller unit, not the larger one'};
+    const O = {raw: 'Added the numbers without changing to the same unit', fact: 'Divided by the wrong number to change the units', sub: 'Took away instead of adding', small: 'Gave the answer in the smaller unit, not the larger one'};
     const S = [['kg', 'g', 1, 6, (a, x, y, t) => `${a} has two parcels. One has a mass of ${x} and the other has a mass of ${y}. ${a} works out their total mass in kilograms and writes ${t}.`],
       ['m', 'cm', 1, 4, (a, x, y, t) => `${a} has two pieces of ribbon, ${x} long and ${y} long. ${a} works out their total length in metres and writes ${t}.`],
       ['litres', 'ml', 1, 3, (a, x, y, t) => `${a} pours ${x} of water and then ${y} of water into a bucket. ${a} works out the total in litres and writes ${t}.`],

@@ -6,138 +6,138 @@ Three runs of each template. The checks cannot tell whether a problem reads well
 
 **nu-1a** · level 1 · change-a-length-in-context · needs UM2 · Plain · 1 mark
 
-- A beetle is 3.1 cm long. Write its length in millimetres.  
-  *1 cm = 10 mm → 3.1 × 10 = 31 mm* · **Answer: 31 mm**
-- A skipping rope is 360 cm long. Write its length in metres.  
-  *1 m = 100 cm → 360 ÷ 100 = 3.6 m* · **Answer: 3.6 m**
-- A walking trail is 7.02 km long. Write its length in metres.  
-  *1 km = 1000 m → 7.02 × 1000 = 7020 m* · **Answer: 7020 m**
+- A walking trail is 2.17 km long. Write its length in metres.  
+  *1 km = 1000 m → 2.17 × 1000 = 2170 m* · **Answer: 2170 m**
+- A garden fence is 9.4 m long. Write its length in centimetres.  
+  *1 m = 100 cm → 9.4 × 100 = 940 cm* · **Answer: 940 cm**
+- A shelf is 130 cm long. Write its length in metres.  
+  *1 m = 100 cm → 130 ÷ 100 = 1.3 m* · **Answer: 1.3 m**
 
 **nu-1b** · level 1 · change-a-mass-or-capacity-in-context · needs UM3 · Plain · 1 mark
 
-- A jug holds 1200 ml of milk. How many litres is that?  
-  *1 litre = 1000 ml → 1200 ÷ 1000 = 1.2 litres* · **Answer: 1.2 litres**
-- A watering can holds 7900 ml of water. How many litres is that?  
-  *1 litre = 1000 ml → 7900 ÷ 1000 = 7.9 litres* · **Answer: 7.9 litres**
-- A parcel has a mass of 3200 g. Write the mass in kilograms.  
-  *1 kg = 1000 g → 3200 ÷ 1000 = 3.2 kg* · **Answer: 3.2 kg**
+- A jug holds 1500 ml of milk. How many litres is that?  
+  *1 litre = 1000 ml → 1500 ÷ 1000 = 1.5 litres* · **Answer: 1.5 litres**
+- A bucket holds 5.5 litres of water. How many millilitres is that?  
+  *1 litre = 1000 ml → 5.5 × 1000 = 5500 ml* · **Answer: 5500 ml**
+- A parcel has a mass of 4740 g. Write the mass in kilograms.  
+  *1 kg = 1000 g → 4740 ÷ 1000 = 4.74 kg* · **Answer: 4.74 kg**
 
 **nu-2a** · level 2 · mixed-units-to-a-decimal-and-back · needs UM4 · Cambridge · 1 mark
 
-- A baby has a mass of 4 kg 930 g at birth. Write this in kilograms.  
-  *930 g = 930 ÷ 1000 = 0.93 kg → 4 + 0.93 = 4.93 kg* · **Answer: 4.93 kg**
-- A bottle holds 1 litre 920 ml of lemonade. Write this in litres.  
-  *920 ml = 920 ÷ 1000 = 0.92 litres → 1 + 0.92 = 1.92 litres* · **Answer: 1.92 litres**
-- A fish tank holds 29 litres 730 ml of water. Write this in litres.  
-  *730 ml = 730 ÷ 1000 = 0.73 litres → 29 + 0.73 = 29.73 litres* · **Answer: 29.73 litres**
+- A bag of potatoes has a mass of 3.073 kg. Complete this: 3.073 kg = 3 kg and □ g.  
+  *3.073 − 3 = 0.073 kg → 0.073 × 1000 = 73 g* · **Answer: 73 g**
+- A plank of wood is 3 m 57 cm long. Write this in metres.  
+  *57 cm = 57 ÷ 100 = 0.57 m → 3 + 0.57 = 3.57 m* · **Answer: 3.57 m**
+- A baby has a mass of 2 kg 975 g at birth. Write this in kilograms.  
+  *975 g = 975 ÷ 1000 = 0.975 kg → 2 + 0.975 = 2.975 kg* · **Answer: 2.975 kg**
 
 **nu-2b** · level 2 · how-many-fit-after-a-unit-change · needs UM5 · Plain · 2 marks · twists: convert
 
-- A sack holds 2.8 kg of rice. How many 400 g bags of rice can be filled from the sack?  
-  *2.8 kg = 2800 g → 2800 ÷ 400 = 7* · **Answer: 7**
-- A box holds 2.4 kg of nuts. How many 100 g packets of nuts can be filled from the box?  
-  *2.4 kg = 2400 g → 2400 ÷ 100 = 24* · **Answer: 24**
-- A reel holds 16.8 m of ribbon. How many pieces of ribbon, each 60 cm long, can be cut from the reel?  
-  *16.8 m = 1680 cm → 1680 ÷ 60 = 28* · **Answer: 28**
+- A sack holds 10.5 kg of rice. How many 500 g bags of rice can be filled from the sack?  
+  *10.5 kg = 10500 g → 10500 ÷ 500 = 21* · **Answer: 21**
+- A ball of wool is 5.5 m long. How many lengths of 50 cm can be cut from it?  
+  *5.5 m = 550 cm → 550 ÷ 50 = 11* · **Answer: 11**
+- A sack holds 4.8 kg of rice. How many 400 g bags of rice can be filled from the sack?  
+  *4.8 kg = 4800 g → 4800 ÷ 400 = 12* · **Answer: 12**
 
 **nu-3a** · level 3 · recipe-scaled-then-in-the-larger-unit · needs P2, UM3 · AQA · 3 marks · twists: convert, mix
 
-- A recipe for soup for 2 people uses 300 ml of stock. Work out the amount of stock needed for 3 people. Give your answer in litres.  
-  *3 ÷ 2 = 1.5, so 1.5 times as much → 300 × 1.5 = 450 ml → 450 ÷ 1000 = 0.45 litres* · **Answer: 0.45 litres**
-- A recipe for risotto for 4 people uses 300 g of rice. Work out the amount of rice needed for 6 people. Give your answer in kilograms.  
-  *6 ÷ 4 = 1.5, so 1.5 times as much → 300 × 1.5 = 450 g → 450 ÷ 1000 = 0.45 kg* · **Answer: 0.45 kg**
-- A recipe for a curry for 2 people uses 200 ml of coconut milk. Work out the amount of coconut milk needed for 4 people. Give your answer in litres.  
-  *4 ÷ 2 = 2, so 2 times as much → 200 × 2 = 400 ml → 400 ÷ 1000 = 0.4 litres* · **Answer: 0.4 litres**
+- A recipe for pasta bake for 6 people uses 540 g of pasta. Work out the amount of pasta needed for 9 people. Give your answer in kilograms.  
+  *9 ÷ 6 = 1.5, so 1.5 times as much → 540 × 1.5 = 810 g → 810 ÷ 1000 = 0.81 kg* · **Answer: 0.81 kg**
+- A recipe for a curry for 8 people uses 800 ml of coconut milk. Work out the amount of coconut milk needed for 12 people. Give your answer in litres.  
+  *12 ÷ 8 = 1.5, so 1.5 times as much → 800 × 1.5 = 1200 ml → 1200 ÷ 1000 = 1.2 litres* · **Answer: 1.2 litres**
+- A recipe for porridge for 4 people uses 240 g of oats. Work out the amount of oats needed for 8 people. Give your answer in kilograms.  
+  *8 ÷ 4 = 2, so 2 times as much → 240 × 2 = 480 g → 480 ÷ 1000 = 0.48 kg* · **Answer: 0.48 kg**
 
 **nu-3b** · level 3 · which-is-more-and-by-how-much-mixed-units · needs UM4, F15 · Edexcel · 3 marks · twists: mix, decide
 
-- Aisha has a plank of wood 2.6 m long. Jack has a plank of wood 245 cm long. Whose plank is longer? Work out the difference in metres.  
-  *2.6 m = 260 cm → 260 − 245 = 15 cm → 15 cm = 0.15 m* · **Answer: Aisha, 0.15 m**
-- Kai's parcel has a mass of 4.66 kg. Ella's parcel has a mass of 4 kg 810 g. Whose parcel is heavier? Work out the difference in kilograms.  
-  *4.66 kg = 4660 g → 4 kg 810 g = 4810 g → 4810 − 4660 = 150 g → 150 g = 0.15 kg* · **Answer: Ella, 0.15 kg**
-- Ben's jug holds 1.38 litres of water. Noah's jug holds 1230 ml of water. Whose jug of water holds more water? Work out the difference in millilitres.  
-  *1.38 litres = 1380 ml → 1380 − 1230 = 150 ml* · **Answer: Ben, 150 ml**
+- Isla has a ribbon 1.44 m long. Jack has a ribbon 104 cm long. Whose ribbon is longer? Work out the difference in metres.  
+  *1.44 m = 144 cm → 144 − 104 = 40 cm → 40 cm = 0.4 m* · **Answer: Isla, 0.4 m**
+- Isla has a plank of wood 2.9 m long. Priya has a plank of wood 3 m 25 cm long. Whose plank is longer? Work out the difference in centimetres.  
+  *2.9 m = 290 cm → 3 m 25 cm = 325 cm → 325 − 290 = 35 cm* · **Answer: Priya, 35 cm**
+- Ella has a plank of wood 1.68 m long. Kai has a plank of wood 160 cm long. Whose plank is longer? Work out the difference in centimetres.  
+  *1.68 m = 168 cm → 168 − 160 = 8 cm* · **Answer: Ella, 8 cm**
 
 **nu-3c** · level 3 · price-per-kg-buy-in-grams · needs MO5, UM3 · OCR · 2 marks · twists: mix
 
-- Rope costs £1.70 per metre. Work out the cost of 60 cm of rope. Give your answer in pounds (£).  
-  *1 m = 100 cm, so 10 cm costs £1.70 ÷ 10 = 17p → 60 cm is 6 lots of 10 cm: 6 × 17p = £1.02* · **Answer: £1.02**
-- Rope costs £1.40 per metre. Work out the cost of 40 cm of rope. Give your answer in pence.  
-  *1 m = 100 cm, so 20 cm costs £1.40 ÷ 5 = 28p → 40 cm is 2 lots of 20 cm: 2 × 28p = 56p* · **Answer: 56p**
-- Apples cost £1.80 per kilogram. Work out the cost of 750 g of apples. Give your answer in pounds (£).  
-  *1 kg = 1000 g, so 250 g costs £1.80 ÷ 4 = 45p → 750 g is 3 lots of 250 g: 3 × 45p = £1.35* · **Answer: £1.35**
+- Minced beef costs £8.40 per kilogram. Work out the cost of 500 g of minced beef. Give your answer in pounds (£).  
+  *1 kg = 1000 g, so 100 g costs £8.40 ÷ 10 = 84p → 500 g is 5 lots of 100 g: 5 × 84p = £4.20* · **Answer: £4.20**
+- Grapes cost £2.60 per kilogram. Work out the cost of 800 g of grapes. Give your answer in pounds (£).  
+  *1 kg = 1000 g, so 200 g costs £2.60 ÷ 5 = 52p → 800 g is 4 lots of 200 g: 4 × 52p = £2.08* · **Answer: £2.08**
+- Rope costs £1.90 per metre. Work out the cost of 80 cm of rope. Give your answer in pounds (£).  
+  *1 m = 100 cm, so 20 cm costs £1.90 ÷ 5 = 38p → 80 cm is 4 lots of 20 cm: 4 × 38p = £1.52* · **Answer: £1.52**
 
 **nu-4a** · level 4 · three-amounts-in-mixed-units-total-then-more · needs UM4, F15 · Cambridge · 5 marks · twists: mix, parts · hub core
 
-- Leah posts three parcels. Their masses are 1.4 kg, 630 g and 4 kg 62 g.
-  - (a) Write 4 kg 62 g in kilograms. [1]  
-    *62 g = 0.062 kg → 4 + 0.062 = 4.062 kg* · **4.062 kg**
-  - (b) Work out the total mass of the three parcels. Give your answer in kilograms. [2]  
-    *630 g = 0.63 kg → 1.4 + 0.63 + 4.062 = 6.092 kg* · **6.092 kg**
-  - (c) The three parcels go in a bag that can hold up to 7 kg. How many more grams can go in the bag? [2]  
-    *7 kg = 7000 g → 6.092 kg = 6092 g → 7000 − 6092 = 908 g* · **908 g**
-- Noah cuts three pieces from a plank of wood. The pieces are 1.4 m, 1 m 29 cm and 62 cm long.
-  - (a) Write 1 m 29 cm in metres. [1]  
-    *29 cm = 0.29 m → 1 + 0.29 = 1.29 m* · **1.29 m**
-  - (b) Work out the total length of the three pieces. Give your answer in metres. [2]  
-    *62 cm = 0.62 m → 1.4 + 0.62 + 1.29 = 3.31 m* · **3.31 m**
-  - (c) The plank was 5 m long. How much of the plank is left? Give your answer in centimetres. [2]  
-    *5 m = 500 cm → 3.31 m = 331 cm → 500 − 331 = 169 cm* · **169 cm**
-- Maya walks a route in three stages. The stages are 2.26 km, 760 m and 1 km 635 m long.
-  - (a) Write 1 km 635 m in kilometres. [1]  
-    *635 m = 0.635 km → 1 + 0.635 = 1.635 km* · **1.635 km**
+- Zara walks a route in three stages. The stages are 1.4 km, 840 m and 2 km 4 m long.
+  - (a) Write 2 km 4 m in kilometres. [1]  
+    *4 m = 0.004 km → 2 + 0.004 = 2.004 km* · **2.004 km**
   - (b) Work out the total length of the route. Give your answer in kilometres. [2]  
-    *760 m = 0.76 km → 2.26 + 0.76 + 1.635 = 4.655 km* · **4.655 km**
-  - (c) Maya wants to walk 5 km in total. How many more metres does Maya need to walk? [2]  
-    *5 km = 5000 m → 4.655 km = 4655 m → 5000 − 4655 = 345 m* · **345 m**
+    *840 m = 0.84 km → 1.4 + 0.84 + 2.004 = 4.244 km* · **4.244 km**
+  - (c) Zara wants to walk 6 km in total. How many more metres does Zara need to walk? [2]  
+    *6 km = 6000 m → 4.244 km = 4244 m → 6000 − 4244 = 1756 m* · **1756 m**
+- Ben cuts three pieces from a plank of wood. The pieces are 41 cm, 1 m 36 cm and 1.3 m long.
+  - (a) Write 1 m 36 cm in metres. [1]  
+    *36 cm = 0.36 m → 1 + 0.36 = 1.36 m* · **1.36 m**
+  - (b) Work out the total length of the three pieces. Give your answer in metres. [2]  
+    *41 cm = 0.41 m → 1.3 + 0.41 + 1.36 = 3.07 m* · **3.07 m**
+  - (c) The plank was 4 m long. How much of the plank is left? Give your answer in centimetres. [2]  
+    *4 m = 400 cm → 3.07 m = 307 cm → 400 − 307 = 93 cm* · **93 cm**
+- Femi cuts three pieces from a plank of wood. The pieces are 2 m 5 cm, 1.15 m and 71 cm long.
+  - (a) Write 2 m 5 cm in metres. [1]  
+    *5 cm = 0.05 m → 2 + 0.05 = 2.05 m* · **2.05 m**
+  - (b) Work out the total length of the three pieces. Give your answer in metres. [2]  
+    *71 cm = 0.71 m → 1.15 + 0.71 + 2.05 = 3.91 m* · **3.91 m**
+  - (c) The plank was 5 m long. How much of the plank is left? Give your answer in centimetres. [2]  
+    *5 m = 500 cm → 3.91 m = 391 cm → 500 − 391 = 109 cm* · **109 cm**
 
 **nu-4b** · level 4 · best-value-packs-in-different-units · needs P3, UM3 · AQA · 3 marks · twists: convert, mix, decide
 
-- A shop sells cereal in two sizes. Pack A is an 800 g box for £4.48. Pack B is a 1 kg box for £4.60. Which pack is better value? Work out the cost of 100 g in the better pack, in pence.  
-  *Pack A: 800 g = 8 × 100 g, £4.48 ÷ 8 = 56p for 100 g → Pack B: 1 kg = 1000 g = 10 × 100 g, £4.60 ÷ 10 = 46p for 100 g → 46p is less than 56p, so Pack B is better value* · **Answer: Pack B, 46p**
-- A shop sells rice in two sizes. Pack A is a 900 g bag for £2.25. Pack B is a 1 kg bag for £2.90. Which pack is better value? How much cheaper is 100 g in the better pack? Give your answer in pence.  
-  *Pack A: 900 g = 9 × 100 g, £2.25 ÷ 9 = 25p for 100 g → Pack B: 1 kg = 1000 g = 10 × 100 g, £2.90 ÷ 10 = 29p for 100 g → 25p is less than 29p, so Pack A is better value → 29 − 25 = 4p* · **Answer: Pack A, 4p**
-- A shop sells cola in two sizes. Pack A is a 700 ml bottle for £2.03. Pack B is a 1 litre bottle for £1.70. Which pack is better value? Work out the cost of 100 ml in the better pack, in pence.  
-  *Pack A: 700 ml = 7 × 100 ml, £2.03 ÷ 7 = 29p for 100 ml → Pack B: 1 litre = 1000 ml = 10 × 100 ml, £1.70 ÷ 10 = 17p for 100 ml → 17p is less than 29p, so Pack B is better value* · **Answer: Pack B, 17p**
+- A shop sells washing-up liquid in two sizes. Pack A is a 600 ml bottle for £2.40. Pack B is a 1 litre bottle for £3.30. Which pack is better value? Work out the cost of 100 ml in the better pack, in pence.  
+  *Pack A: 600 ml = 6 × 100 ml, £2.40 ÷ 6 = 40p for 100 ml → Pack B: 1 litre = 1000 ml = 10 × 100 ml, £3.30 ÷ 10 = 33p for 100 ml → 33p is less than 40p, so Pack B is better value* · **Answer: Pack B, 33p**
+- A shop sells orange juice in two sizes. Pack A is a 300 ml carton for £1.17. Pack B is a 1 litre carton for £3.40. Which pack is better value? How much cheaper is 100 ml in the better pack? Give your answer in pence.  
+  *Pack A: 300 ml = 3 × 100 ml, £1.17 ÷ 3 = 39p for 100 ml → Pack B: 1 litre = 1000 ml = 10 × 100 ml, £3.40 ÷ 10 = 34p for 100 ml → 34p is less than 39p, so Pack B is better value → 39 − 34 = 5p* · **Answer: Pack B, 5p**
+- A shop sells dog food in two sizes. Pack A is a 400 g bag for £1.76. Pack B is a 1 kg bag for £5.60. Which pack is better value? Work out the cost of 100 g in the better pack, in pence.  
+  *Pack A: 400 g = 4 × 100 g, £1.76 ÷ 4 = 44p for 100 g → Pack B: 1 kg = 1000 g = 10 × 100 g, £5.60 ÷ 10 = 56p for 100 g → 44p is less than 56p, so Pack A is better value* · **Answer: Pack A, 44p**
 
 **nu-4c** · level 4 · full-ones-and-what-is-left · needs UM5, WD1 · Edexcel · 3 marks · twists: convert, interpret, mix
 
-- A tin holds 13.71 litres of paint. Kai fills as many 600 ml pots as possible. How much is left over? Give your answer in millilitres.  
-  *13.71 litres = 13710 ml → 13710 ÷ 600 = 22 remainder 510 → 22 full pots, 510 ml left over* · **Answer: 510 ml**
-- A tin holds 2.81 litres of paint. Chloe fills as many 200 ml pots as possible. How much is left over? Give your answer in millilitres.  
-  *2.81 litres = 2810 ml → 2810 ÷ 200 = 14 remainder 10 → 14 full pots, 10 ml left over* · **Answer: 10 ml**
-- A rope is 14.33 m long. Priya cuts it into as many lengths of 70 cm as possible. How much is left over? Give your answer in centimetres.  
-  *14.33 m = 1433 cm → 1433 ÷ 70 = 20 remainder 33 → 20 lengths, 33 cm left over* · **Answer: 33 cm**
+- A water cooler holds 4.02 litres of water. Cups are filled with 400 ml each until no more full cups can be filled. How much is left over? Give your answer in millilitres.  
+  *4.02 litres = 4020 ml → 4020 ÷ 400 = 10 remainder 20 → 10 full cups, 20 ml left over* · **Answer: 20 ml**
+- A tin holds 7.85 litres of paint. Isla fills as many 400 ml pots as possible. How much is left over? Give your answer in millilitres.  
+  *7.85 litres = 7850 ml → 7850 ÷ 400 = 19 remainder 250 → 19 full pots, 250 ml left over* · **Answer: 250 ml**
+- A rope is 5.45 m long. Femi cuts it into as many lengths of 30 cm as possible. How much is left over? Give your answer in centimetres.  
+  *5.45 m = 545 cm → 545 ÷ 30 = 18 remainder 5 → 18 lengths, 5 cm left over* · **Answer: 5 cm**
 
 **nu-5a** · level 5 · total-in-the-larger-unit-packs-needed-is-the-money-enough · needs UM5, F16, MO6 · Cambridge · 6 marks · twists: interpret, mix, parts, decide
 
-- A baker makes 11 loaves of bread. Each loaf needs 350 g of flour. Flour is sold in 500 g bags costing $0.95 each.
+- Ella puts edging along a garden path 6.21 m long. Edging strips are 60 cm long and cost $2.40 each.
+  - (a) Write the length of the path in centimetres. [1]  
+    *1 m = 100 cm → 6.21 × 100 = 621 cm* · **621 cm**
+  - (b) Work out how many strips are needed to go along the whole path. [2]  
+    *621 ÷ 60 = 10 remainder 21 → 10 strips are not enough, so 11 strips* · **11**
+  - (c) There is $24.30 to spend on the strips. Is this enough? Work out how much money would be left over, or how much more is needed. [3]  
+    *11 × $2.40 = $26.40 → $26.40 − $24.30 = $2.10 more is needed, so no* · **No, $2.10**
+- Jack puts edging along a garden path 6.34 m long. Edging strips are 60 cm long and cost $3.20 each.
+  - (a) Write the length of the path in centimetres. [1]  
+    *1 m = 100 cm → 6.34 × 100 = 634 cm* · **634 cm**
+  - (b) Work out how many strips are needed to go along the whole path. [2]  
+    *634 ÷ 60 = 10 remainder 34 → 10 strips are not enough, so 11 strips* · **11**
+  - (c) There is $35.55 to spend on the strips. Is this enough? Work out how much money would be left over, or how much more is needed. [3]  
+    *11 × $3.20 = $35.20 → $35.55 − $35.20 = $0.35 left over, so yes* · **Yes, $0.35**
+- A baker makes 5 loaves of bread. Each loaf needs 500 g of flour. Flour is sold in 1 kg bags costing $3.45 each.
   - (a) Work out the total mass of flour needed, in kilograms. [1]  
-    *11 × 350 = 3850 g → 3850 ÷ 1000 = 3.85 kg* · **3.85 kg**
+    *5 × 500 = 2500 g → 2500 ÷ 1000 = 2.5 kg* · **2.5 kg**
   - (b) Work out how many bags of flour the baker needs to buy. [2]  
-    *3850 ÷ 500 = 7 remainder 350 → 7 bags are not enough, so 8 bags* · **8**
-  - (c) The baker has $7.95 to spend on the flour. Is this enough? Work out how much money would be left over, or how much more is needed. [3]  
-    *8 × $0.95 = $7.60 → $7.95 − $7.60 = $0.35 left over, so yes* · **Yes, $0.35**
-- Femi puts edging along a garden path 4.79 m long. Edging strips are 50 cm long and cost $2.75 each.
-  - (a) Write the length of the path in centimetres. [1]  
-    *1 m = 100 cm → 4.79 × 100 = 479 cm* · **479 cm**
-  - (b) Work out how many strips are needed to go along the whole path. [2]  
-    *479 ÷ 50 = 9 remainder 29 → 9 strips are not enough, so 10 strips* · **10**
-  - (c) There is $25.40 to spend on the strips. Is this enough? Work out how much money would be left over, or how much more is needed. [3]  
-    *10 × $2.75 = $27.50 → $27.50 − $25.40 = $2.10 more is needed, so no* · **No, $2.10**
-- Isla puts edging along a garden path 3.74 m long. Edging strips are 50 cm long and cost $3.20 each.
-  - (a) Write the length of the path in centimetres. [1]  
-    *1 m = 100 cm → 3.74 × 100 = 374 cm* · **374 cm**
-  - (b) Work out how many strips are needed to go along the whole path. [2]  
-    *374 ÷ 50 = 7 remainder 24 → 7 strips are not enough, so 8 strips* · **8**
-  - (c) There is $25.10 to spend on the strips. Is this enough? Work out how much money would be left over, or how much more is needed. [3]  
-    *8 × $3.20 = $25.60 → $25.60 − $25.10 = $0.50 more is needed, so no* · **No, $0.50**
+    *2500 ÷ 1000 = 2 remainder 500 → 2 bags are not enough, so 3 bags* · **3**
+  - (c) The baker has $8.25 to spend on the flour. Is this enough? Work out how much money would be left over, or how much more is needed. [3]  
+    *3 × $3.45 = $10.35 → $10.35 − $8.25 = $2.10 more is needed, so no* · **No, $2.10**
 
 **nu-5b** · level 5 · find-the-mistake-adding-mixed-units · needs UM4, F15 · AQA · 3 marks · twists: error, mix, decide
 
-- Zara has two parcels. One has a mass of 3.2 kg and the other has a mass of 680 g. Zara works out their total mass in kilograms and writes 10 kg. Zara is wrong. What mistake did Zara make? Work out the correct total in kilograms.  
-  *680 g = 680 ÷ 1000 = 0.68 kg → 3.2 + 0.68 = 3.88 kg → Zara: used the wrong number of small units in one big unit* · **Answer: Used the wrong number of small units in one big unit, 3.88 kg**
-- Femi walks 5.2 km and then 405 m. Femi works out the total distance in kilometres and writes 5605 km. Femi is wrong. What mistake did Femi make? Work out the correct total in kilometres.  
-  *405 m = 405 ÷ 1000 = 0.405 km → 5.2 + 0.405 = 5.605 km → Femi: gave the answer in the smaller unit, not the larger one* · **Answer: Gave the answer in the smaller unit, not the larger one, 5.605 km**
-- Femi walks 4.8 km and then 110 m. Femi works out the total distance in kilometres and writes 114.8 km. Femi is wrong. What mistake did Femi make? Work out the correct total in kilometres.  
-  *110 m = 110 ÷ 1000 = 0.11 km → 4.8 + 0.11 = 4.91 km → Femi: added the numbers without changing to the same unit* · **Answer: Added the numbers without changing to the same unit, 4.91 km**
+- Grace pours 2.38 litres of water and then 520 ml of water into a bucket. Grace works out the total in litres and writes 522.38 litres. Grace is wrong. What mistake did Grace make? Work out the correct total in litres.  
+  *520 ml = 520 ÷ 1000 = 0.52 litres → 2.38 + 0.52 = 2.9 litres → Grace: added the numbers without changing to the same unit* · **Answer: Added the numbers without changing to the same unit, 2.9 litres**
+- Jack has two parcels. One has a mass of 2.66 kg and the other has a mass of 38 g. Jack works out their total mass in kilograms and writes 2698 kg. Jack is wrong. What mistake did Jack make? Work out the correct total in kilograms.  
+  *38 g = 38 ÷ 1000 = 0.038 kg → 2.66 + 0.038 = 2.698 kg → Jack: gave the answer in the smaller unit, not the larger one* · **Answer: Gave the answer in the smaller unit, not the larger one, 2.698 kg**
+- Grace pours 2.9 litres of water and then 330 ml of water into a bucket. Grace works out the total in litres and writes 332.9 litres. Grace is wrong. What mistake did Grace make? Work out the correct total in litres.  
+  *330 ml = 330 ÷ 1000 = 0.33 litres → 2.9 + 0.33 = 3.23 litres → Grace: added the numbers without changing to the same unit* · **Answer: Added the numbers without changing to the same unit, 3.23 litres**
