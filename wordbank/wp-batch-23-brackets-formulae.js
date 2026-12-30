@@ -88,14 +88,29 @@ T({id: 'bk-3a', type: 3, needs: ['BR12', 'PA5'], areas: ['LB', 'GP'], skel: 'squ
 
 /* ---- Level 4 ---- */
 T({id: 'fo-4a', type: 4, needs: ['FO4'], areas: ['LF'], skel: 'make-a-letter-the-subject-of-a-cost-or-time-formula', ctx: 'money', style: 'cam', cur: '', marks: 2,
-  desc: 'a formula like C = a + bk (taxi, tickets, hire), T = a + bm (cooking), P = 2l + 2w or v = u + at: make the other letter the subject',
+  desc: 'a formula like C = a + bk (taxi, tickets, hire), T = a + bm (cooking), a perimeter (rectangle, isosceles triangle, kite) or v = u + at: make another letter the subject (D29, 31 Dec 2026: more perimeter and speed settings)',
   gen: () => {
     const k = ri(0, 4), a = ri(2, 9), b = ri(2, 9);
     if (k <= 2) { const [stem, L, R] = [[`A taxi fare, _C_ dollars, for _k_ km is _C_ = ${a} + ${b}_k_.`, 'C', 'k'], [`The cost, _C_ dollars, of _n_ concert tickets with a booking fee is _C_ = ${a} + ${b * 5}_n_.`, 'C', 'n'],
         [`A turkey of _m_ kg needs _T_ minutes in the oven, where _T_ = ${a * 5} + ${b * 5}_m_.`, 'T', 'm']][k], A = k === 2 ? a * 5 : a, B = k === 0 ? b : b * 5;
       return W(`${stem} Make _${R}_ the subject of the formula.`, `(${L}-${A})/${B}`, [`_${L}_ − ${A} = ${B}_${R}_`, `_${R}_ = (_${L}_ − ${A})/${B}`], {ex: true, pre: `${R} = `, alts: [`${L}/${B}-${A}/${B}`]}); }
-    if (k === 3) return W('The perimeter of a rectangle is _P_ = 2_l_ + 2_w_. Make _w_ the subject of the formula.', '(P-2l)/2', ['_P_ − 2_l_ = 2_w_', '_w_ = (_P_ − 2_l_)/2'], {ex: true, pre: 'w = ', alts: ['P/2-l']});
-    return W('The speed of a car is given by _v_ = _u_ + _at_. Make _t_ the subject of the formula.', '(v-u)/a', ['_v_ − _u_ = _at_', '_t_ = (_v_ − _u_)/_a_'], {ex: true, pre: 't = ', alts: ['v/a-u/a']});
+    if (k === 3) {
+      const [stem, R, ans, steps, alts] = pick([
+        ['The perimeter of a rectangle is _P_ = 2_l_ + 2_w_, where _l_ is its length and _w_ its width. Make _w_ the subject of the formula.', 'w', '(P-2l)/2', ['_P_ − 2_l_ = 2_w_', '_w_ = (_P_ − 2_l_)/2'], ['P/2-l']],
+        ['The perimeter of a rectangle is _P_ = 2_l_ + 2_w_, where _l_ is its length and _w_ its width. Make _l_ the subject of the formula.', 'l', '(P-2w)/2', ['_P_ − 2_w_ = 2_l_', '_l_ = (_P_ − 2_w_)/2'], ['P/2-w']],
+        ['An isosceles triangle has two sides of length _s_ and a base of length _b_. Its perimeter is _P_ = 2_s_ + _b_. Make _s_ the subject of the formula.', 's', '(P-b)/2', ['_P_ − _b_ = 2_s_', '_s_ = (_P_ − _b_)/2'], ['P/2-b/2']],
+        ['An isosceles triangle has two sides of length _s_ and a base of length _b_. Its perimeter is _P_ = 2_s_ + _b_. Make _b_ the subject of the formula.', 'b', 'P-2s', ['_P_ − 2_s_ = _b_', '_b_ = _P_ − 2_s_'], []],
+        ['A kite has two short sides of length _a_ and two long sides of length _c_. Its perimeter is _P_ = 2_a_ + 2_c_. Make _c_ the subject of the formula.', 'c', '(P-2a)/2', ['_P_ − 2_a_ = 2_c_', '_c_ = (_P_ − 2_a_)/2'], ['P/2-a']],
+        ['A picture frame is _w_ cm wide and _h_ cm high. The length of wood round it is _L_ = 2_w_ + 2_h_. Make _h_ the subject of the formula.', 'h', '(L-2w)/2', ['_L_ − 2_w_ = 2_h_', '_h_ = (_L_ − 2_w_)/2'], ['L/2-w']]]);
+      return W(stem, ans, steps, {ex: true, pre: `${R} = `, alts});
+    }
+    const [stem, R, ans, steps, alts] = pick([
+      ['A car starts at speed _u_ and speeds up by _a_ every second. After _t_ seconds its speed is _v_ = _u_ + _at_. Make _t_ the subject of the formula.', 't', '(v-u)/a', ['_v_ − _u_ = _at_', '_t_ = (_v_ − _u_)/_a_'], ['v/a-u/a']],
+      ['A car starts at speed _u_ and speeds up by _a_ every second. After _t_ seconds its speed is _v_ = _u_ + _at_. Make _a_ the subject of the formula.', 'a', '(v-u)/t', ['_v_ − _u_ = _at_', '_a_ = (_v_ − _u_)/_t_'], ['v/t-u/t']],
+      ['A car starts at speed _u_ and speeds up by _a_ every second. After _t_ seconds its speed is _v_ = _u_ + _at_. Make _u_ the subject of the formula.', 'u', 'v-at', ['_v_ − _at_ = _u_', '_u_ = _v_ − _at_'], []],
+      ['A plant is _p_ cm tall when it is bought. It grows _g_ cm a week. After _w_ weeks its height is _H_ = _p_ + _gw_. Make _w_ the subject of the formula.', 'w', '(H-p)/g', ['_H_ − _p_ = _gw_', '_w_ = (_H_ − _p_)/_g_'], ['H/g-p/g']],
+      ['A phone plan costs _f_ dollars a month plus _r_ dollars for each GB of data. For _d_ GB the bill is _B_ = _f_ + _rd_. Make _d_ the subject of the formula.', 'd', '(B-f)/r', ['_B_ − _f_ = _rd_', '_d_ = (_B_ − _f_)/_r_'], ['B/r-f/r']]]);
+    return W(stem, ans, steps, {ex: true, pre: `${R} = `, alts});
   }});
 
 T({id: 'fo-4b', type: 4, needs: ['FO1', 'FO3'], areas: ['LF'], skel: 'temperature-formula-both-ways-then-compare', ctx: 'science', style: 'cam', cur: '', marks: 5, hub: 'core', neg: true,
@@ -145,14 +160,15 @@ T({id: 'fo-5a', type: 5, needs: ['FO4', 'FO1', 'RC1'], areas: ['LF', 'RC'], skel
     }
   }});
 
-T({id: 'bk-5a', type: 5, needs: ['BR12', 'BR7', 'RC1'], areas: ['LB', 'RC'], skel: 'average-speed-cancel-a-difference-of-two-squares', ctx: 'travel', style: 'aqa', cur: '', marks: 3,
-  desc: 'a journey of (x² − a²) km in (x + a) or (x − a) hours: the average speed, simplified by cancelling',
+T({id: 'bk-5a', type: 5, needs: ['BR12', 'BR7', 'PA7'], areas: ['LB', 'GP'], skel: 'square-minus-corner-square-rearranged-into-rectangle', ctx: 'school', style: 'aqa', cur: '', marks: 3,
+  desc: 'a square sheet of side x with a square of side a cut from one corner; what is left is rearranged into a rectangle of width (x + a) or (x − a): its length, by the difference of two squares (D29, 31 Dec 2026: was a journey of (x² − a²) km)',
   gen: () => {
-    const a = ri(2, 12), v = pick(['x', 'y', 't']), x = bfV(v), plus = Math.random() < .5, what = pick(['A coach', 'A delivery van', 'A train', 'A ferry', 'A lorry', 'A cyclist']);
-    const t = plus ? `(${x} + ${a})` : `(${x} − ${a})`, ans = plus ? `${v}-${a}` : `${v}+${a}`;
-    const q = pick([`${what} travels (${x}² − ${a * a}) km in ${t} hours. Write an expression for its average speed in km/h. Simplify your answer.`,
-      `${what} takes ${t} hours to go (${x}² − ${a * a}) km. Find its average speed, in km/h, as simply as you can.`]);
-    return W(q, ans, [`Speed = distance ÷ time = (${x}² − ${a * a}) ÷ ${t}`, `${x}² − ${a * a} = (${x} + ${a})(${x} − ${a})`, `Cancel ${t}: ${plus ? `${x} − ${a}` : `${x} + ${a}`}`], {ex: true, need: 'collect'});
+    const a = ri(2, 12), v = pick(['x', 'y', 't']), x = bfV(v), plus = Math.random() < .5, [sheet, u] = pick([['A square sheet of card', 'cm'], ['A square piece of felt', 'cm'], ['A square sheet of paper', 'cm'], ['A square piece of fabric', 'cm'], ['A square sheet of plywood', 'cm'], ['A square piece of wrapping paper', 'cm']]);
+    const w = plus ? `(${x} + ${a})` : `(${x} − ${a})`, ans = plus ? `${v}-${a}` : `${v}+${a}`, left = plus ? `${x} − ${a}` : `${x} + ${a}`;
+    const q = pick([`${sheet} has sides of ${x} ${u}. A square with sides of ${a} ${u} is cut from one corner. The piece that is left is cut up and rearranged, with no gaps, into a rectangle ${w} ${u} wide. Find an expression for the length of the rectangle, as simply as you can.`,
+      `${sheet} measures ${x} ${u} by ${x} ${u}. A ${a} ${u} by ${a} ${u} square is cut out of one corner. The rest is rearranged, with no gaps or overlaps, into a rectangle with width ${w} ${u}. Write an expression for its length. Simplify your answer.`]);
+    return W(q, ans, [`Area left: ${x}² − ${a * a} ${u}²`, `${x}² − ${a * a} = (${x} + ${a})(${x} − ${a})`, `Length = area ÷ width: ${left} ${u}`], {ex: true, need: 'collect',
+      sol: {shape: {k: 'pm', words: `A square of side ${x} with a square of side ${a} cut from one corner`, it: [{t: 'poly', p: [[0, 0], [10, 0], [10, 10 - 3], [10 - 3, 10 - 3], [10 - 3, 10], [0, 10]]}], nonote: true}}});
   }});
 
 T({id: 'bk-5b', type: 5, needs: ['BR8', 'EQ12'], areas: ['LB', 'LE'], skel: 'area-gives-a-quadratic-then-solve', ctx: 'building', style: 'cam', cur: '', marks: 4,
