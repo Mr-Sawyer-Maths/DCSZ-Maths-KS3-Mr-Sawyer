@@ -42,7 +42,7 @@ p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:14px}
 <body>
 <main id="app"></main>
 <script>
-/* Star Streams (Duet build, 21 Dec 2026; a star lets go after an order, 21 Dec; arrow ships that cancel when they meet, 21 Dec). A strategy game in the "grow and send" genre: each star makes ships at the
+/* Star Streams (Duet build, 21 Dec 2026; a star lets go after an order, 21 Dec; arrow ships that cancel when they meet, 21 Dec; ships stop at the first star in their way, 30 Dec). A strategy game in the "grow and send" genre: each star makes ships at the
    rate it shows; bank them, send a share, or set a steady stream to another star. Capture every star to win.
    Saved data: mathsStars.v1 = {v, best: {levelId: secs}, won: {levelId: true}}. Each finished or stopped go adds an
    entry to the Maths Games record (mathsGames.v1 -> log) with id 'stars'. Every number to tune is in C. */
@@ -88,12 +88,25 @@ function newGame(lv, seed) {
   return {lv, stars: makeMap(lv, seed), fleets: [], t: 0, thinkAt: lv.think, over: null, factions: 1 + lv.rivals};
 }
 const rad = s => 26 + s.size * 9;
+/* Ships can't fly through a star (Matt's thought dump, built 30 Dec): a fleet stops at the first star on its straight path.
+   It joins that star if it's yours and attacks it if not. Fleets never turn back. */
+function aim(g, from, to) {
+  const a = g.stars[from], b = g.stars[to], dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+  let hit = to, bt = 1;
+  g.stars.forEach((s, k) => {
+    if (k === from || k === to) return;
+    const t = ((s.x - a.x) * dx + (s.y - a.y) * dy) / L2;
+    if (t <= 0 || t >= bt) return;
+    if (Math.hypot(a.x + dx * t - s.x, a.y + dy * t - s.y) < rad(s)) { hit = k; bt = t; }
+  });
+  return hit;
+}
 function launch(g, from, to, n) {
   const a = g.stars[from], b = g.stars[to];
   if (!a || !b || from === to || n < 1) return;
   n = Math.min(Math.floor(n), Math.floor(a.n)); if (n < 1) return;
   a.n -= n;
-  g.fleets.push({owner: a.owner, n, x: a.x, y: a.y, to});
+  g.fleets.push({owner: a.owner, n, x: a.x, y: a.y, to: aim(g, from, to)});
 }
 function sendShare(g, from, to, share) { const a = g.stars[from]; if (a) launch(g, from, to, Math.max(1, Math.floor(a.n * share))); }
 function setStream(g, from, to) { const a = g.stars[from]; if (a) a.stream = (to === from ? -1 : to); }
@@ -106,7 +119,7 @@ function step(g, dt) {
     const r = C.rate[s.size];
     if (s.stream >= 0 && g.stars[s.stream]) {
       s.acc += r * dt;                       // a stream sends what the star makes, one ship at a time
-      while (s.acc >= 1) { s.acc -= 1; g.fleets.push({owner: s.owner, n: 1, x: s.x, y: s.y, to: s.stream}); }
+      while (s.acc >= 1) { s.acc -= 1; g.fleets.push({owner: s.owner, n: 1, x: s.x, y: s.y, to: aim(g, i, s.stream)}); }
     } else if (s.n < C.cap[s.size]) s.n = Math.min(C.cap[s.size], s.n + r * dt);
   }
   for (const f of g.fleets) {
@@ -150,7 +163,7 @@ function think(g, f, aggro = g.lv.aggro) {
   for (const [s, i] of mine) {
     if (s.n < 8) continue;
     g.stars.forEach((t, j) => {
-      if (t.owner === f) return;
+      if (t.owner === f || aim(g, i, j) !== j) return;   // only stars it can reach without hitting another first
       const d = Math.hypot(t.x - s.x, t.y - s.y), travel = d / C.speed;
       const grow = t.owner >= 0 ? C.rate[t.size] * travel : 0;
       const need = t.n + grow - incoming(j) + 3;
@@ -199,7 +212,7 @@ function menu() {
   <div class="card"><h2>How to play</h2>
   <p>1. Tap one of your stars (${MARK[0]}, blue).</p>
   <p>2. Pick a share: ¼, ½, ¾ or all of its ships.</p>
-  <p>3. Tap another star to send them. More ships than the star holds takes it. Your star lets go by itself, ready for the next order.</p>
+  <p>3. Tap another star to send them. More ships than the star holds takes it. Ships stop at the first star in their way. Your star lets go by itself, ready for the next order.</p>
   <p>4. <b>Stream</b> sends a steady line of new ships to a star instead of banking them. <b>Bank</b> stops the stream.</p></div>
   <div class="card">${LEVELS.map((l, i) => `<div class="lv"><div class="sp"><b>${i + 1}. ${l.name}${S.won[l.id + (l.seed === null ? today() : '')] ? ' ✓' : ''}</b>
   <span class="muted small">${l.sub}${S.best[l.id] ? ' · best ' + mmss(S.best[l.id]) : ''}</span></div>
@@ -308,9 +321,10 @@ function draw() {
   c.strokeStyle = css('--grid'); c.lineWidth = 1 / k;
   for (let i = 100; i < C.world; i += 100) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, C.world); c.moveTo(0, i); c.lineTo(C.world, i); c.stroke(); }
   // streams as dashed arrows
-  G.stars.forEach(s => {
+  G.stars.forEach((s, i) => {
     if (s.owner < 0 || s.stream < 0) return;
-    const t = G.stars[s.stream], a = Math.atan2(t.y - s.y, t.x - s.x), r1 = rad(s), r2 = rad(t);
+    // the stream line stops at the first star in its way
+    const t = G.stars[aim(G, i, s.stream)], a = Math.atan2(t.y - s.y, t.x - s.x), r1 = rad(s), r2 = rad(t);
     const x1 = s.x + Math.cos(a) * r1, y1 = s.y + Math.sin(a) * r1, x2 = t.x - Math.cos(a) * (r2 + 6), y2 = t.y - Math.sin(a) * (r2 + 6);
     c.strokeStyle = col(s.owner); c.globalAlpha = 0.55; c.lineWidth = 4; c.setLineDash([14, 10]);
     c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
