@@ -25,7 +25,7 @@ button.main{background:var(--accent);color:var(--panel)}
 .strip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .strip button{min-width:48px;padding:6px 10px}
 .strip button.on{background:var(--accent);color:var(--panel)}
-.strip button.done::after{content:" ✓"}
+.strip button.done::after{content:" ✓"}.strip button.warm{border-style:dashed}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
 .box svg{width:100%;height:auto;max-height:330px;display:block;color:var(--ink)}
 .q{font-size:18px;margin:8px 0}
@@ -113,7 +113,10 @@ function home(){/* back on the list, show the card you came from (Matt, 29 Dec) 
  $('app').innerHTML=`<p class="small"><a href="../">← Games to try out</a></p><h1>Challenge cards</h1><p class="muted">Cards that climb from a first idea to a contest question. Work in your book; the page checks your answer. Try out: not on the student site yet.</p>${sec('puzzle','Puzzle cards')}${sec('build','Build-up cards')}`;
  if(prev){const b=document.querySelector(`.card[data-c="${prev}"]`);if(b){b.classList.add('here');b.insertAdjacentHTML('beforeend','<br><span class="lastop">← the card you were on</span>');b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}}
 function open(id,l){C=CARDS.find(c=>c.id===id);if(!C)return home();L=l??C.levels.findIndex((x,i)=>!done(C,i));if(L<0)L=0;location.hash=C.id;newQ()}
-function strip(){return`<div class="strip">${C.levels.map((l,i)=>`<button class="${i==L?'on ':''}${done(C,i)?'done':''}" data-l="${i}" aria-label="${esc(l.name)}${done(C,i)?', done':''}">${l.contest?'★':i+1}</button>`).join('')}</div>`}
+/* warm-ups first (Matt, 30 Dec): a level with warm:1 comes before the main problem (main:1); the strip shows W1, W2, … then 1, 2, … */
+const mainIdx=()=>C.levels.findIndex(l=>l.main);
+function stripLab(i){const l=C.levels[i];if(l.contest)return'★';const w=C.levels.slice(0,i+1).filter(x=>x.warm).length;if(l.warm)return'W'+w;return String(C.levels.slice(0,i+1).filter(x=>!x.warm&&!x.contest).length)}
+function strip(){return`<div class="strip">${C.levels.map((l,i)=>`<button class="${i==L?'on ':''}${done(C,i)?'done':''}${l.warm?' warm':''}" data-l="${i}" aria-label="${esc(l.name)}${done(C,i)?', done':''}">${stripLab(i)}</button>`).join('')}</div>`}
 function newQ(){const lv=C.levels[L];Q=lv.make?lv.make(C.kind=='puzzle'?streak:0):JSON.parse(JSON.stringify(lv));streak=C.kind=='puzzle'?streak:0;tries=0;stepAt=0;hintAt=0;Q.slots=Q.tiles?Array(Q.tiles.dg.length).fill(null):null;Q.opsSel=Q.ops?Array(Q.ops.dg.length-1).fill(null):null;Q.pick=null;if(Q.draw)Q.paths=[[]];if(Q.trace){Q.path=[];Q.used=[]}if(Q.play){Q.pst=Q.play.start;Q.phist=[]}draw()}
 function curStep(){return Q.steps&&Q.stepping&&stepAt<Q.steps.length?Q.steps[stepAt]:null}
 function draw(){const lv=C.levels[L];let w='';
@@ -129,7 +132,7 @@ function draw(){const lv=C.levels[L];let w='';
  else if(cur.trace)w+=`<div class="dctl"><span class="small muted" id="tcount"></span><button id="tundo">Undo</button><button id="tclr">Clear</button></div>`;
  else w+=`<div class="row">${(cur.ask||[['Answer','a']]).map(([lab,k])=>`<label for="in-${k}">${esc(lab)}</label><input id="in-${k}" inputmode="${TOUCH?'none':'decimal'}" autocomplete="off" enterkeyhint="done">`).join('')}</div>${TOUCH?`<div class="pad" aria-label="Number pad">${['1','2','3','⌫','4','5','6','−','7','8','9','.','0','/'].map(k=>`<button data-k="${k}" aria-label="${k=='⌫'?'Delete':k=='−'?'Minus':k=='/'?'Fraction bar':k}">${k}</button>`).join('')}</div>`:''}<div class="dctl"><button id="calc" aria-expanded="${calcOpen}">${calcOpen?'Hide calculator':'Calculator'}</button></div>${calcOpen?calcHTML():''}`;
  $('app').innerHTML=`${navBar()}<div class="top"><h1>${esc(C.title)}</h1><span class="kind">${C.kind=='puzzle'?'Puzzle card':'Build-up card'}</span></div>${strip()}
- <div class="box"><h2>${(lv.contest?'':(C.kind=='puzzle'?'Level '+(L+1)+': ':''))+esc(lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p><p class="book">Work it out in your book.</p>${Q.play?'<div id="playpic"></div>':''}${Q.pic?(Q.trace?Q.pic.replace('<svg ','<svg data-trace="1" ').replace(/(<svg[^>]*>)/,'$1<g class="traced"></g>'):Q.pic):''}${Q.draw?'<div class="dctl"><span class="small muted">Tap dots to draw your own lines.</span><button id="dnew">New line</button><button id="dundo">Undo</button><button id="dclr">Clear</button></div>':''}<p class="q">${esc(Q.q)}</p>${w}
+ <div class="box"><h2>${(lv.contest?'':(C.kind=='puzzle'?'Level '+(L+1)+': ':''))+esc(lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p>${lv.warm&&mainIdx()>=0?`<p class="small"><button id="jumpmain">Jump to the main problem →</button></p>`:''}<p class="book">Work it out in your book.</p>${Q.play?'<div id="playpic"></div>':''}${Q.pic?(Q.trace?Q.pic.replace('<svg ','<svg data-trace="1" ').replace(/(<svg[^>]*>)/,'$1<g class="traced"></g>'):Q.pic):''}${Q.draw?'<div class="dctl"><span class="small muted">Tap dots to draw your own lines.</span><button id="dnew">New line</button><button id="dundo">Undo</button><button id="dclr">Clear</button></div>':''}<p class="q">${esc(Q.q)}</p>${w}
  <div class="row"><button class="main" id="check">Check</button>${Q.steps&&!Q.stepping?'<button id="steps">Step through it</button>':''}${!st&&!Q.answered&&hintsOf().length>hintAt?`<button id="hint">${hintAt==hintsOf().length-1?'Show full working':hintAt?'Another hint':'Hint'}</button>`:''}${C.kind=='puzzle'&&!lv.contest&&done(C,L)?'<button id="next">New question</button>':''}${Q.steps&&!st?'':''}${Q.steps&&stepAt==0&&C.kind=='build'?'':''}</div>
  <div id="hints">${hintsOf().slice(0,hintAt).map((h,i,a)=>`<div class="hint"><b>${!Q.steps&&i==hintsOf().length-1?'Full working.':'Hint '+(i+1)+'.'}</b>${!Q.steps&&i==hintsOf().length-1?'\n':' '}${esc(h)}</div>`).join('')}${hintAt?'<p class="small muted">Hint used: a right answer now won\'t count towards passing this level.</p>':''}</div><p class="fb" id="fb" aria-live="polite"></p><div id="why"></div>${C.kind=='puzzle'?`<p class="streak">${lv.contest?'Get it right to finish the card.':'Right in a row: '+'●'.repeat(streak)+'○'.repeat(Math.max(0,3-streak))+' (3 to pass)'}</p>`:''}</div>
  ${C.levels.every((l,i)=>done(C,i))?nextCardBtn():''}${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
@@ -153,7 +156,7 @@ function check(){const st=curStep(),cur=st||Q;Q.jmsg=null;const ok=val(cur);if(o
  if(st){if(ok){stepAt++;tries=0;draw();say('✓ Right. Next step.')}else{tries++;say(tries>=2?'✗ Not yet. The answer is shown below; carry on from it.':'✗ Not yet. Try again.');if(tries>=2){stepAt++;tries=0;setTimeout(()=>{draw();say('Step '+stepAt+' was '+(st.show||st.a)+'.')},0)}}return}
  if(ok&&helped()){streak=0;say('✓ Right. '+(Q.stepping?'Steps used: try it without the steps next time.':hintAt>=2?'Hints used: try to use fewer hints next time.':'Hint used: try to use no hints next time.')+(C.kind=='puzzle'?' This one doesn\'t count towards the pass.':' This level isn\'t marked done yet, so you can come back to it.'));why(Q.why);if(C.kind=='puzzle'){$('check').textContent='Next question';$('check').onclick=()=>newQ()}else nextBtn();return}
  if(C.kind=='puzzle'){if(ok){streak++;if(C.levels[L].contest||streak>=3){pass();say(C.levels[L].contest?(L==C.levels.length-1?'✓ Right. Card finished!':'✓ Right. Contest question passed!'):'✓ Right. Level passed!');why(Q.why);streak=0;nextBtn()}else{say('✓ Right. '+(3-streak)+' more to pass.');why(Q.why);setTimeout(()=>{},0);$('check').textContent='Next question';$('check').onclick=()=>{newQ()}}}else{streak=0;say('✗ '+(Q.jmsg?Q.jmsg+' ':'Not this time. ')+'Here is how:');why(Q.why);$('check').textContent='Next question';$('check').onclick=()=>newQ()}return}
- if(ok){pass();say('✓ Right.');why(Q.why);nextBtn()}else{tries++;say(tries>=3?'✗ Not yet. Here is how:':'✗ Not yet. Try again'+(Q.steps&&!Q.stepping?', or tap Step through it.':'.'));if(tries>=3)why(Q.why)}}
+ if(ok){pass();say('✓ Right.');why(Q.why);nextBtn()}else if(C.levels[L].main&&C.levels.some((l,i)=>l.warm&&!done(C,i))&&!$('towarm')){tries++;say('✗ Not yet. The warm-ups build up to this one.');$('check').insertAdjacentHTML('afterend','<button id="towarm">Try the warm-ups</button>')}else{tries++;say(tries>=3?'✗ Not yet. Here is how:':'✗ Not yet. Try again'+(Q.steps&&!Q.stepping?', or tap Step through it.':'.'));if(tries>=3)why(Q.why)}}
 function nextBtn(){const n=L+1<C.levels.length?L+1:null;$('check').textContent=n!==null?'Next level →':'All cards';$('check').onclick=()=>{if(n!==null){L=n;streak=0;newQ()}else home()}}
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
  if(t.dataset.home){e.preventDefault();return home()}
@@ -169,6 +172,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(t.id=='hint'){hintAt++;return redraw()}
  if(t.dataset.k!=null){const f=lastIn||document.querySelector('input');if(!f)return;const k=t.dataset.k;f.value=k=='⌫'?f.value.slice(0,-1):f.value+k;return}
  if(t.id=='next'){streak=0;return newQ()}
+ if(t.id=='jumpmain'){streak=0;L=mainIdx();return newQ()}
+ if(t.id=='towarm'){streak=0;L=C.levels.findIndex((l,i)=>l.warm&&!done(C,i));if(L<0)L=0;return newQ()}
  if(t.dataset.go){streak=0;window.scrollTo(0,0);return open(t.dataset.go)}
  if(t.id=='calc'){calcOpen=!calcOpen;return redraw()}
  if(t.dataset.ck!=null)return calcKey(t.dataset.ck);
