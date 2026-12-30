@@ -1,4 +1,4 @@
-/* BATCH 24: Perimeter and area (set 24, question-sets.md). Twelve questions; three with a calculator (pa-3c, pa-4a, pa-5a). Written by Claude Duet, 30 Dec 2026, on Matt's ask.
+/* BATCH 24: Perimeter and area (set 24, question-sets.md). Twelve questions; three with a calculator, all at level 4 (pa-4a, pa-4b, pa-4c), so no level of this set mixes the two (Matt, 30 Dec). Written by Claude Duet, 30 Dec 2026, on Matt's ask.
    Levels of problem 2/2/3/3/2. Three join another area (money 2, forming equations 1). Two are in parts: pa-4c (Core) and pa-5a (Extended).
    Types from the 0607 catalogue (Papers 2 and 4, skill "area2d"; only 37 parts, as Extended papers ask area inside bigger questions), commonest first:
    a triangle's area (and its height back from the area), rectangles and squares (a side from the area, equal areas), compound shapes (a rectangle
@@ -104,21 +104,23 @@ T({id: 'pa-3b', type: 3, needs: ['PA9', 'PA10'], areas: ['GP'], skel: 'trapezium
     }
   }});
 
-T({id: 'pa-3c', type: 3, needs: ['PA7a', 'WD4'], areas: ['GP'], skel: 'paint-or-turf-tins-to-buy-calculator', ctx: 'building', style: 'cam', cur: '', marks: 3, calc: true, tw: ['interpret'],
-  desc: 'a wall to paint or a lawn to turf, with sides in metres to 2 decimal places: how many tins or rolls to buy (round up)',
+T({id: 'pa-3c', type: 3, needs: ['PA5', 'WD4'], areas: ['GP'], skel: 'paint-or-turf-tins-to-buy', ctx: 'building', style: 'cam', cur: '', marks: 3, tw: ['interpret'],
+  desc: 'a wall to paint, a lawn to turf or a floor to tile: how many tins, rolls or boxes to buy (round up)',
   gen: () => {
     for (;;) {
-      const w = ri(301, 899) / 100, h = ri(181, 395) / 100, A = Math.round(w * h * 1e6) / 1e6;
-      if (w * 100 % 10 === 0 || h * 100 % 10 === 0) continue;
-      const S = pick([{what: 'A wall', dim: 'high', one: 'One tin of paint covers', per: pick([5, 6, 8, 10]), many: 'tins of paint', u: 'm'},
-        {what: 'A lawn', dim: 'wide', one: 'One roll of turf covers', per: pick([1.5, 2, 2.5]), many: 'rolls of turf', u: 'm'},
-        {what: 'A floor', dim: 'wide', one: 'One box of tiles covers', per: pick([1.5, 2, 3]), many: 'boxes of tiles', u: 'm'}]);
-      const k = A / S.per, n = Math.ceil(k);
-      if (Math.abs(k - Math.round(k)) < .08 || n < 2) continue;
-      return W(`${S.what} is a rectangle ${nstr(w)} m long and ${nstr(h)} m ${S.dim}. ${S.one} ${nstr(S.per)} m². Work out how many ${S.many} are needed.`, n,
-        [`Area: ${nstr(w)} × ${nstr(h)} = ${full(A)} m²`, `${full(A)} ÷ ${nstr(S.per)} = ${full(k)}`, `${Math.floor(k)} is not enough, so ${n}`],
-        {fig: {shape: {k: 'rect', w, h, lab: {s0: `${nstr(w)} m`, s1: `${nstr(h)} m`}}},
-          wrongs: miss(n, [[String(n - 1), `${n - 1} ${S.many} cover only ${nstr(Math.round((n - 1) * S.per * 100) / 100)} m². Round up.`], [String(Math.ceil(2 * (w + h) / S.per)), 'That uses the perimeter. Paint, turf and tiles cover the area.']])});
+      const S = pick([{what: 'A wall', dim: 'high', w: ri(4, 12), h: ri(2, 3), one: 'One tin of paint covers', per: pick([5, 6, 8, 10]), many: 'tins of paint', few: 'tins'},
+        {what: 'A lawn', dim: 'wide', w: ri(5, 12), h: ri(3, 9), one: 'One roll of turf covers', per: pick([2, 3, 4]), many: 'rolls of turf', few: 'rolls'},
+        {what: 'A floor', dim: 'wide', w: ri(3, 8), h: ri(2, 6), one: 'One box of tiles covers', per: pick([2, 3, 4]), many: 'boxes of tiles', few: 'boxes'},
+        {what: 'A fence', dim: 'high', w: ri(6, 15), h: 2, one: 'One tin of wood stain covers', per: pick([4, 5, 7]), many: 'tins of wood stain', few: 'tins'},
+        {what: 'A patio', dim: 'wide', w: ri(4, 9), h: ri(2, 5), one: 'One pack of paving slabs covers', per: pick([3, 4, 5]), many: 'packs of slabs', few: 'packs'}]);
+      const A = S.w * S.h, q = Math.floor(A / S.per), r = A % S.per, n = q + 1;
+      if (S.h >= S.w || r === 0 || q < 2 || q > 12) continue;
+      const who = nm(), job = {wall: 'paint a wall', lawn: 'turf a lawn', floor: 'tile a floor', fence: 'stain a fence', patio: 'pave a patio'}[S.what.split(' ')[1]];
+      return W(pick([`${S.what} is a rectangle ${S.w} m long and ${S.h} m ${S.dim}. ${S.one} ${S.per} m². Work out how many ${S.many} are needed.`,
+        `${who} wants to ${job}. It is a rectangle ${S.w} m long and ${S.h} m ${S.dim}. ${S.one} ${S.per} m². How many ${S.many} does ${who} need to buy?`]), n,
+        [`Area: ${S.w} × ${S.h} = ${A} m²`, `${A} ÷ ${S.per} = ${q} remainder ${r}`, `${q} ${S.few} is not enough, so ${n}`],
+        {fig: {shape: {k: 'rect', w: S.w, h: S.h, lab: {s0: `${S.w} m`, s1: `${S.h} m`}}},
+          wrongs: miss(n, [[String(q), `${q} ${S.few} cover only ${q * S.per} m². Round up.`], [String(Math.ceil(2 * (S.w + S.h) / S.per)), 'That uses the perimeter. Paint, turf and tiles cover the area.']])});
     }
   }});
 
@@ -137,56 +139,57 @@ T({id: 'pa-4a', type: 4, needs: ['PA11', 'PA10a'], areas: ['GP'], skel: 'house-e
     }
   }});
 
-T({id: 'pa-4b', type: 4, needs: ['PA11', 'PA5'], areas: ['GP'], skel: 'path-round-a-rectangle-area-of-the-path', ctx: 'nature', style: 'cam', cur: '', marks: 3,
-  desc: 'a path (or border, or frame) of the same width all round a rectangle: the area of the path',
+T({id: 'pa-4b', type: 4, needs: ['PA11', 'PA7a'], areas: ['GP'], skel: 'path-round-a-rectangle-area-of-the-path-calculator', ctx: 'nature', style: 'cam', cur: '', marks: 3, calc: true,
+  desc: 'a path (or border) of the same width all round a rectangle, sizes in metres to 1 decimal place: the area of the path, to 3 significant figures',
   gen: () => {
     for (;;) {
-      const L = ri(6, 18), Wd = ri(3, 10), p = ri(1, 2), OL = L + 2 * p, OW = Wd + 2 * p;
-      if (Wd >= L || OW > 12 || (OL > 12 && OL % 10 && OW > 12)) continue;
-      const [inner, outer, u] = pick([['lawn', 'path', 'm'], ['pond', 'path', 'm'], ['swimming pool', 'tiled edge', 'm'], ['photo', 'frame', 'cm'], ['flower bed', 'gravel path', 'm']]);
-      const A = OL * OW - L * Wd;
-      return W(`A rectangular ${inner} is ${L} ${u} long and ${Wd} ${u} wide. A ${outer} ${p} ${u} wide goes all the way round it. Work out the area of the ${outer}.`, A,
-        [`${inner[0].toUpperCase() + inner.slice(1)} and ${outer} together: ${L} + ${2 * p} = ${OL} ${u} by ${Wd} + ${2 * p} = ${OW} ${u}`, `${OL} × ${OW} = ${OL * OW} ${u}²`, `${inner[0].toUpperCase() + inner.slice(1)}: ${L} × ${Wd} = ${L * Wd} ${u}²`, `${OL * OW} − ${L * Wd} = ${A} ${u}²`],
-        {suf: ` ${u}²`, sol: {shape: {k: 'rect', w: OL, h: OW, lab: {s0: `${OL} ${u}`, s1: `${OW} ${u}`}}},
-          wrongs: miss(A, [[String((L + p) * (Wd + p) - L * Wd), `The ${outer} is on both sides: add ${2 * p} ${u} to each length, not ${p}.`], [String(OL * OW), `That is the ${inner} and the ${outer} together. Take away the ${inner}.`]])});
+      const L_ = ri(60, 149) / 10, Wd = ri(30, 89) / 10, p = ri(5, 15) / 10, OL = Math.round((L_ + 2 * p) * 10) / 10, OW = Math.round((Wd + 2 * p) * 10) / 10, A = Math.round((OL * OW - L_ * Wd) * 1e6) / 1e6;
+      if (Wd >= L_ || [L_, Wd, p].some(v => Number.isInteger(v)) || !clear3sf(A) || Number.isInteger(A * 10)) continue;
+      const [inner, outer] = pick([['lawn', 'path'], ['pond', 'path'], ['swimming pool', 'tiled edge'], ['flower bed', 'gravel path'], ['patio', 'border of pebbles']]), In = inner[0].toUpperCase() + inner.slice(1);
+      return W(`A rectangular ${inner} is ${nstr(L_)} m long and ${nstr(Wd)} m wide. A ${outer} ${nstr(p)} m wide goes all the way round it. Work out the area of the ${outer}. Give your answer correct to 3 significant figures.`, to3sf(A),
+        [`${In} and ${outer} together: ${nstr(OL)} m by ${nstr(OW)} m`, `${nstr(OL)} × ${nstr(OW)} = ${full(OL * OW)} m²`, `${In}: ${nstr(L_)} × ${nstr(Wd)} = ${full(L_ * Wd)} m²`, `${full(OL * OW)} − ${full(L_ * Wd)} = ${full(A)} = ${to3sf(A)} m²`],
+        {suf: ' m²', sf3: A, sol: {shape: {k: 'rect', w: OL, h: OW, lab: {s0: `${nstr(OL)} m`, s1: `${nstr(OW)} m`}}},
+          wrongs: miss(to3sf(A), [[String(to3sf((L_ + p) * (Wd + p) - L_ * Wd)), `The ${outer} is on both sides: add ${nstr(2 * p)} m to each length, not ${nstr(p)} m.`], [String(to3sf(OL * OW)), `That is the ${inner} and the ${outer} together. Take away the ${inner}.`]])});
     }
   }});
 
-T({id: 'pa-4c', type: 4, needs: ['PA5', 'PA3', 'MO6'], areas: ['GP', 'FM'], skel: 'room-floor-area-carpet-cost-skirting-length', ctx: 'building', style: 'cam', cur: '$', marks: 5, hub: 'core',
-  desc: 'in parts: a rectangular room: the floor area, the cost of carpet at so much a square metre, then the skirting board round the edge, less the doorway',
+T({id: 'pa-4c', type: 4, needs: ['PA7a', 'PA3', 'MO6'], areas: ['GP', 'FM'], skel: 'room-floor-area-carpet-cost-skirting-length-calculator', ctx: 'building', style: 'cam', cur: '$', marks: 5, hub: 'core', calc: true,
+  desc: 'in parts: a rectangular room with sides in metres to 1 decimal place: the floor area, the cost of carpet at so much a square metre, then the skirting board round the edge, less the doorway',
   gen: () => {
     for (;;) {
-      const w = ri(4, 9), h = ri(3, 8), c = pick([12, 15, 20, 25, 30]), d = 1, room = pick(['bedroom', 'kitchen', 'office', 'dining room', 'living room']);
-      if (h >= w) continue;
-      const A = w * h, P_ = 2 * (w + h), name = nm();
-      return P(`${name}'s ${room} is a rectangle ${w} m long and ${h} m wide.`, [
-        W('Work out the area of the floor.', A, [`${w} × ${h} = ${A} m²`], {suf: ' m²', marks: 1, wrongs: miss(A, [[String(P_), 'That is the perimeter. Area is length × width.']])}),
-        W(`Carpet costs $${c} for each square metre. Work out the cost of carpet for the whole floor.`, A * c, [`${A} × ${c} = $${A * c}`], {pre: '$', marks: 2,
-          wrongs: miss(A * c, [[String(P_ * c), 'Carpet covers the floor: use the area, not the perimeter.']])}),
-        W(`Skirting board goes all the way round the edge of the floor, except for a doorway ${d} m wide. Work out the length of skirting board needed.`, P_ - d,
-          [`Perimeter: ${w} + ${h} + ${w} + ${h} = ${P_} m`, `${P_} − ${d} = ${P_ - d} m`], {suf: ' m', marks: 2, units: paUnits('m'),
-            wrongs: miss(P_ - d, [[String(P_), 'Take away the doorway: no skirting board goes there.'], [String(w + h - d), 'Add all four walls, then take away the doorway.']])})],
-        {sol: {shape: {k: 'rect', w, h, lab: {s0: `${w} m`, s1: `${h} m`}}}});
+      const W10 = ri(35, 79), H10 = ri(26, 54), w = W10 / 10, h = H10 / 10, c = pick([12, 15, 18, 22, 25]), d = pick([0.8, 0.9]), room = pick(['bedroom', 'kitchen', 'office', 'dining room', 'living room']);
+      if (H10 >= W10 || W10 % 10 === 0 || H10 % 10 === 0) continue;
+      const A = W10 * H10 / 100, P_ = (2 * W10 + 2 * H10) / 10, cost = Math.round(A * c * 100) / 100, sk = Math.round((P_ - d) * 10) / 10, name = nm();
+      return P(`${name}'s ${room} is a rectangle ${nstr(w)} m long and ${nstr(h)} m wide.`, [
+        W('Work out the area of the floor.', A, [`${nstr(w)} × ${nstr(h)} = ${nstr(A)} m²`], {suf: ' m²', marks: 1, wrongs: miss(A, [[nstr(P_), 'That is the perimeter. Area is length × width.']])}),
+        W(`Carpet costs $${c} for each square metre. Work out the cost of carpet for the whole floor.`, cost, [`${nstr(A)} × ${c} = $${cost.toFixed(2)}`], {pre: '$', marks: 2,
+          wrongs: miss(cost, [[(Math.round(P_ * c * 100) / 100).toFixed(2), 'Carpet covers the floor: use the area, not the perimeter.']])}),
+        W(`Skirting board goes all the way round the edge of the floor, except for a doorway ${nstr(d)} m wide. Work out the length of skirting board needed.`, sk,
+          [`Perimeter: ${nstr(w)} + ${nstr(h)} + ${nstr(w)} + ${nstr(h)} = ${nstr(P_)} m`, `${nstr(P_)} − ${nstr(d)} = ${nstr(sk)} m`], {suf: ' m', marks: 2, units: paUnits('m'),
+            wrongs: miss(sk, [[nstr(P_), 'Take away the doorway: no skirting board goes there.'], [nstr(Math.round((w + h - d) * 10) / 10), 'Add all four walls, then take away the doorway.']])})],
+        {sol: {shape: {k: 'rect', w, h, lab: {s0: `${nstr(w)} m`, s1: `${nstr(h)} m`}}}});
     }
   }});
 
 /* ---- Level 5 ---- */
-T({id: 'pa-5a', type: 5, needs: ['PA12', 'PA13', 'PA10a'], areas: ['GP'], skel: 'triangle-height-from-area-units-then-trapezium-side-calculator', ctx: 'leisure', style: 'edexcel', cur: '', marks: 6, hub: 'ext', calc: true, tw: ['back'],
+T({id: 'pa-5a', type: 5, needs: ['PA12', 'PA13', 'PA10'], areas: ['GP'], skel: 'triangle-height-from-area-units-then-trapezium-side', ctx: 'leisure', style: 'edexcel', cur: '', marks: 6, hub: 'ext', tw: ['back'],
   desc: 'in parts: a triangular sail of known area and base: its height, its area in cm², then the missing parallel side of a trapezium-shaped sail with the same area',
   gen: () => {
     for (;;) {
-      const A = ri(251, 899) / 100, b = ri(181, 399) / 100, hh = 2 * A / b, a2 = ri(11, 29) / 10, h2 = ri(21, 39) / 10, x = 2 * A / h2 - a2;
-      if (A * 100 % 10 === 0 || b * 100 % 10 === 0 || !clear3sf(hh) || !clear3sf(x) || x < 0.6 || Math.abs(x - a2) < .2 || a2 * 10 % 10 === 0 || h2 * 10 % 10 === 0) continue;
-      const boat = pick(['a sailing boat', 'a model boat', 'a windsurf board', 'a small yacht']);
-      return P(`A sail on ${boat} is a triangle. Its area is ${nstr(A)} m² and its base is ${nstr(b)} m.`, [
-        W('Work out the height of the sail. Give your answer correct to 3 significant figures.', to3sf(hh), [`½ × ${nstr(b)} × _h_ = ${nstr(A)}`, `_h_ = ${nstr(A)} × 2 ÷ ${nstr(b)} = ${full(hh)}`, `= ${to3sf(hh)} m`],
-          {suf: ' m', sf3: hh, marks: 2, wrongs: miss(to3sf(hh), [[String(to3sf(A / b)), 'Double the area first: the area is ½ × base × height.']])}),
-        W('Write the area of the sail in cm².', Math.round(A * 10000), [`1 m² = 100 × 100 = 10 000 cm²`, `${nstr(A)} × 10 000 = ${Math.round(A * 10000)} cm²`], {suf: ' cm²', marks: 1,
-          wrongs: miss(Math.round(A * 10000), [[String(Math.round(A * 100)), '1 m² is 100 cm by 100 cm, so it is 10 000 cm², not 100.']])}),
-        W(`A second sail is a trapezium with the same area. Its parallel sides are ${nstr(a2)} m and ${'_x_'} m, and they are ${nstr(h2)} m apart. Work out ${'_x_'}. Give your answer correct to 3 significant figures.`, to3sf(x),
-          [`½ × (${nstr(a2)} + _x_) × ${nstr(h2)} = ${nstr(A)}`, `${nstr(a2)} + _x_ = ${nstr(A)} × 2 ÷ ${nstr(h2)} = ${full(2 * A / h2)}`, `_x_ = ${full(x)} = ${to3sf(x)} m`],
-          {suf: ' m', sf3: x, marks: 3, wrongs: miss(to3sf(x), [[String(to3sf(2 * A / h2)), `That is both parallel sides together. Take away ${nstr(a2)}.`], [String(to3sf(A / h2 - a2)), 'Double the area first: the area is ½ × (a + b) × height.']])})],
-        {sol: {shape: {k: 'tri', b, h: hh, o: b / 3, lab: {s0: `${nstr(b)} m`}}}});
+      const b = ri(2, 6), h = ri(2, 9), A2 = b * h, A = A2 / 2, h2 = pick([2, 3, 4, 5, 6, 8].filter(d => A2 % d === 0 && d !== h)), a2 = ri(1, 6);
+      if (!h2 || b === h) continue;
+      const x = A2 / h2 - a2;
+      if (x <= 0 || x === a2) continue;
+      const boat = pick(['a sailing boat', 'a model boat', 'a windsurf board', 'a small yacht', 'a canoe']);
+      return P(`A sail on ${boat} is a triangle. Its area is ${nstr(A)} m² and its base is ${b} m.`, [
+        W('Work out the height of the sail.', h, [`½ × ${b} × _h_ = ${nstr(A)}`, `${b} × _h_ = ${A2}`, `_h_ = ${A2} ÷ ${b} = ${h} m`], {suf: ' m', marks: 2,
+          wrongs: miss(h, [[nstr(A / b), 'Double the area first: the area is ½ × base × height.']])}),
+        W('Write the area of the sail in cm².', A * 10000, [`1 m² is 100 cm by 100 cm, so multiply by 100 twice`, `${nstr(A)} × 100 = ${A * 100}`, `${A * 100} × 100 = ${A * 10000} cm²`], {suf: ' cm²', marks: 1,
+          wrongs: miss(A * 10000, [[String(A * 100), '1 m² is 100 cm by 100 cm, so it is 10 000 cm², not 100.']])}),
+        W(`A second sail is a trapezium with the same area. Its parallel sides are ${a2} m and _x_ m, and they are ${h2} m apart. Work out _x_.`, x,
+          [`½ × (${a2} + _x_) × ${h2} = ${nstr(A)}`, `(${a2} + _x_) × ${h2} = ${A2}, so ${a2} + _x_ = ${A2 / h2}`, `_x_ = ${A2 / h2} − ${a2} = ${x} m`], {suf: ' m', marks: 3,
+            wrongs: miss(x, [[String(A2 / h2), `That is both parallel sides together. Take away ${a2}.`], [nstr(A / h2 - a2), 'Double the area first: the area is ½ × (a + b) × height.']])})],
+        {sol: {shape: {k: 'tri', b, h, o: b / 3, lab: {s0: `${b} m`, h: `${h} m`}}}});
     }
   }});
 

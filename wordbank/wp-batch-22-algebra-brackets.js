@@ -1,5 +1,5 @@
-/* BATCH 22: Algebra basics (6) and Brackets (6) (set 22, question-sets.md). Twelve questions, no calculator. Written by Claude Duet, 30 Dec 2026, on Matt's ask.
-   Levels of problem 2/2/4/2/2. Five join another area (perimeter and area 4, angles 1). Two are in parts: br-4a (Core) and br-5a (Extended), plus al-5a (Extended).
+/* BATCH 22: Algebra basics (6) and Brackets (7) (set 22, question-sets.md). Thirteen questions, no calculator. Written by Claude Duet, 30 Dec 2026, on Matt's ask.
+   Levels of problem 2/2/4/3/2. br-4b (factorising in pairs) added on Matt's ask, 30 Dec. Five join another area (perimeter and area 4, angles 1). Two are in parts: br-4a (Core) and br-5a (Extended), plus al-5a (Extended).
    Types from the 0607 catalogue (Papers 2 and 4, skills "expand", "indices", "algfrac", "subject"), commonest first, kept to what the
    Algebra basics and Brackets levels teach: powers of terms (multiplying and dividing), algebraic fractions as one fraction, expanding two brackets,
    taking out a common factor, factorising a quadratic, a shape's area or border in algebra, collecting like terms, substituting, expanding one bracket.
@@ -18,10 +18,10 @@ T({id: 'al-1a', type: 1, needs: ['AL2'], areas: ['LN'], skel: 'substitute-into-a
   gen: () => {
     const S = pick([
       () => { const a = ri(2, 5), b = ri(10, 30), n = ri(3, 9); return [a, b, n, `A plant is ${abTi(a, 'w')} + ${b} cm tall after ${abV('w')} weeks. Work out its height after ${n} weeks.`, ' cm']; },
-      () => { const a = pick([30, 35, 40, 45]), b = pick([15, 20, 25]), n = ri(2, 5); return [a, b, n, `A chicken needs ${abTi(a, 'm')} + ${b} minutes in the oven. ${abV('m')} is its mass in kilograms. Work out the time for a ${n} kg chicken.`, ' minutes']; },
+      () => { const a = pick([30, 35, 40, 45]), b = pick([15, 20, 25]), n = ri(2, 5); return [a, b, n, `A chicken needs ${a} minutes in the oven for each kilogram, plus ${b} minutes. So a chicken of ${abV('k')} kg needs ${abTi(a, 'k')} + ${b} minutes. Work out the time for a ${n} kg chicken.`, ' minutes']; },
       () => { const a = ri(2, 4), b = ri(6, 12), n = ri(5, 12); return [a, b, n, `A stack of ${abV('n')} cups is ${abTi(a, 'n')} + ${b} cm tall. Work out the height of a stack of ${n} cups.`, ' cm']; },
       () => { const a = ri(2, 4), b = 2, n = ri(5, 12); return [a, b, n, `${abV('t')} tables in a row seat ${abTi(a, 't')} + ${b} people. Work out how many people ${n} tables in a row seat.`, '']; },
-      () => { const a = ri(20, 25), b = ri(10, 20), n = ri(3, 9); return [a, b, n, `A train with ${abV('c')} carriages is ${abTi(a, 'c')} + ${b} metres long. Work out the length of a train with ${n} carriages.`, ' m']; }]);
+      () => { const a = ri(20, 25), b = ri(10, 20), n = ri(3, 9); return [a, b, n, `A train with ${abV('c')} carriages is ${abTi(a, 'c')} + ${b} m long. Work out the length, in m, of a train with ${n} carriages.`, ' m']; }]);
     const [a, b, n, q, suf] = S(), ans = a * n + b;
     return W(q, ans, [`${a} × ${n} = ${a * n}`, `${a * n} + ${b} = ${ans}`], {suf,
       wrongs: miss(ans, [[String(+`${a}${n}` + b), `You wrote ${a} and ${n} side by side. ${a} next to a letter means ${a} ×.`], [String((a + b) * n), `You added first. Multiply first, then add ${b}.`], [String(a * n), `You forgot to add the ${b}.`]])});
@@ -185,6 +185,20 @@ T({id: 'br-4a', type: 4, needs: ['BR2', 'AL2', 'PA5'], areas: ['LB', 'GP'], skel
         [w === 1 ? `Top and bottom strips: 2(${x} + 2) = 2${x} + 4` : `Top and bottom strips: 2 × ${w}(${x} + ${2 * w}) = ${2 * w}${x} + ${4 * w * w}`, w === 1 ? `Two side strips: ${x} + ${x} = 2${x}` : `Two side strips: 2 × ${w}${x} = ${2 * w}${x}`, `${2 * w}${x} + ${4 * w * w} + ${2 * w}${x} = ${A}${x} + ${B}`], {ex: true, need: 'expand', marks: 3}),
       W(`Work out the area of the ${outer} when ${x} = ${n}.`, val, [`${A} × ${n} + ${B} = ${A * n} + ${B} = ${val} ${u}²`], {suf: ` ${u}²`, marks: 1,
         wrongs: miss(val, [[String(outerArea), `That is the ${inner} and the ${outer} together. Take away the ${inner}.`], [String(n * n), `That is the ${inner} only.`]])})]);
+  }});
+
+T({id: 'br-4b', type: 4, needs: ['BR15', 'BR4'], areas: ['LB'], skel: 'factorise-four-terms-in-pairs-sides-of-a-rectangle', ctx: 'building', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a rectangle whose area has four terms (xy + bx + ay + ab): factorise in pairs to find its length and width. No level teaches four-term grouping on its own yet; BR15 (splitting the middle, then pairs) is the nearest',
+  gen: () => {
+    for (;;) {
+      const [u, v] = pick([['x', 'y'], ['a', 'b'], ['p', 'q'], ['s', 't']]), a = ri(2, 9), b = ri(2, 9), neg = Math.random() < .35, U = abV(u), V = abV(v);
+      if (a === b) continue;
+      const what = pick(['A rectangular rug', 'A rectangular field', 'A rectangular poster', 'A rectangular table top', 'A rectangular window']), B = neg ? -b : b;
+      const UV = abV(u + v), area = `${UV} ${neg ? '−' : '+'} ${b}${U} + ${a}${V} ${neg ? '−' : '+'} ${a * b}`;
+      return W(`${what} has an area of (${area}) cm². Factorise the area to find the length and width of the ${what.split(' ').pop()}.`, `(${u}+${a})(${v}${abK(B)})`,
+        [`Pair the terms: ${UV} ${neg ? '−' : '+'} ${b}${U} = ${U}(${V} ${neg ? '−' : '+'} ${b}) and ${a}${V} ${neg ? '−' : '+'} ${a * b} = ${a}(${V} ${neg ? '−' : '+'} ${b})`, `${U}(${V} ${neg ? '−' : '+'} ${b}) + ${a}(${V} ${neg ? '−' : '+'} ${b}) = (${U} + ${a})(${V} ${neg ? '−' : '+'} ${b})`],
+        {ex: true, need: 'factor', alts: [`(${v}${abK(B)})(${u}+${a})`]});
+    }
   }});
 
 /* ---- Level 5 ---- */
