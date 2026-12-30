@@ -313,6 +313,7 @@ function checkTable(t) {
 }
 /* Non-calculator bounds (Matt, 17 Nov 2026): every word problem must be doable without a calculator, however hard it is.
    The script reads every "a × b" and "a ÷ b" in the steps and checks it against what the app's levels teach.
+   Times/divide by a power of 10 or equivalent is fine (Matt, 30 Dec 2026): × or ÷ 10, 100, 1000, 0.1, 0.01 never needs written working.
    Zeros at the end don't count: ×: counted by significant figures (trailing zeros and the decimal point ignored, so 300 × 0.4 is 1 by 1, 4000 × 250 is 1 by 2).
    The upper end (ladder levels 4 and 5, the hub's Extended tier) may go a step further (Matt, 17 Nov 2026): 4 figures × 2 figures and
    3 × 3 figures with WM4; a 5-figure number × 1 digit with WM2; long division by a 2-digit number with an answer under 1000 (WM4 stands in).
@@ -333,7 +334,7 @@ function calcLoad(steps, upper) {      // upper: ladder level 4 or 5, or the hub
     OPRE.lastIndex = m.index + m[0].length - m[4].length;      // overlapping: 5 × 5 × 5 reads both
     if (op === '×') {
       if (a === 1 || b === 1 || FRIENDLY.includes(a) || FRIENDLY.includes(b)) continue;      // × 2.5, × 25, × 12.5 ...: halving and scaling, not long multiplication
-      if ([10, 100, 1000].includes(a) || [10, 100, 1000].includes(b)) continue;      // × 10, 100, 1000 moves the digits (N11), like ÷ 10, 100, 1000 below (Duet, 30 Dec 2026: units questions)
+      if (POW10(a) || POW10(b)) continue;      // Matt, 30 Dec 2026: "Times/divide by a power of 10 or equivalent is fine" (× 10, 100, 1000, 0.1, 0.01 ... moves the digits)
       if ((Number.isInteger(a) && a <= 12) || (Number.isInteger(b) && b <= 12)) { const h = Math.max(sigs(m[1]), sigs(m[4])); if (h <= 2) continue; if (h <= 4) { out.push(['WM2', `${m[1]} × ${m[4]}`]); continue; } }      // tables, and × 11 or 12 by splitting
       if (a === b && a <= 15 && Number.isInteger(a)) { out.push(['N18', `${m[1]} × ${m[4]}`]); continue; }      // squares to 15 × 15 are known facts once N18 is done
       const [hi, lo] = [sigs(m[1]), sigs(m[4])].sort((x, y) => y - x);
@@ -355,6 +356,7 @@ function calcLoad(steps, upper) {      // upper: ladder level 4 or 5, or the hub
   return out;
 }
 const WRITTEN_X = {LD: ['WM4'], WM2: ['WM2', 'WM3', 'WM4', 'F16', 'WD3'], WM3: ['WM3', 'WM4'], WM4: ['WM4'], N18: ['N18', 'WM3', 'WM4']};
+const POW10 = x => x > 0 && Math.abs(Math.log10(x) - Math.round(Math.log10(x))) < 1e-9;      // 10, 100, 1000 ... and 0.1, 0.01, 0.001 ...
 const FRIENDLY = [0.25, 0.5, 1.5, 2.5, 25, 250, 15, 1.25, 12.5, 125];
 const allText = x => x.parts ? [x.stem, ...x.parts.map(p => p.q)].join(' ') : x.q;
 const seen = new Set();
