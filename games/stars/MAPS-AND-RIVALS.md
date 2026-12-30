@@ -6,6 +6,8 @@ The numbers in `RULES` are the starting values. Matt can change them on one devi
 
 ## Rules every rival follows (Matt, 21 Dec)
 
+- No colour's behaviour is ever described to the player (Matt, 30 Dec): intros say only "Meet Red.", "Meet Blue.", "Meet Yellow." Players work out how each one plays.
+
 - Rivals send only what a player can: ¼, ½, ¾ or all of a star's ships. Where a rule wants an amount, it picks the share closest to it.
 - Ships move only along lines. Enemy ships that meet head-on on a line cancel one for one.
 - The game goes on while any rival has a star or ships in flight. Grey stars don't have to be taken, except in the welcome level.
@@ -41,6 +43,21 @@ Back stars (no enemy next to them) send everything one hop toward the front.
 
 While things are busy, a star with spare ships tops up the neighbour that's furthest short of its guard, and back stars feed the front. When it's quiet, the stack is its biggest front star; everything flows there until the stack can take something, then it strikes.
 
+### Yellow: the seizer (built 30 Dec)
+
+Matt, 30 Dec: Yellow "doesn't have to just feed one front but it'll commit its sends in order to grab greys and move ships to fronts that lead to value first so it'll show players how to use that send mechanic again". It is the only rival that streams, so it shows players what streams are for.
+
+| Number | Start | What it does |
+| --- | --- | --- |
+| `edgeMin` | 1 | Takes a star with this many spare... |
+| `edgeMax` | 2 | ...to this many (it spreads fast, but each new star starts weak) |
+| `rich` | 2 | A star making at least this many a second is a prize it goes for first |
+| `hit` | 1 | A coloured star counts this much extra, so it attacks rivals as well as greys |
+| `guard` | 0.3 | Keeps this share of the biggest threat next to a star |
+| `shift` | 0.6 | A front star whose best target is worth less than this share of the best front's streams its ships there |
+
+Each turn: every Yellow star takes the best star it can afford (rich ones first, then the most rate per ship). Then Yellow finds its front star with the most value in reach, and every back star, and every front star with little to do, streams toward it. Its home star often streams itself empty, which is the way to beat it: hit its fresh grabs or its emptied back stars. Gold, with its own mark (◆).
+
 ### In a long build-up (both sides stockpiling)
 
 - **Red:** never really builds up. It keeps poking with sends of 10 or more that are a bit short or a bit over, and drains a star it can't take once a quarter of its ships is 10 or more. A big player stack will beat it.
@@ -71,8 +88,18 @@ Stars are [grid x, grid y, owner, ships, rate]. The grid is 16 by 12. Shape maps
 | 6 | s4 | Triangle | Red, Blue | The original's triangle: three corners joined round the edge, and a straight Y from the centre to each corner through one star each | 7 of 12 |
 | 7 | k1 | Knife fight | Red, Blue | A small triangle with a star at the middle of each side and one in the centre; short lines, fast fighting | 4 of 12 |
 | 8 | t4 | Crossfire | Red, Blue | Red and Blue start near each other; let them fight. Matt: "really good design" (21 Dec). Was Three-way | 5 of 12 |
+| 9 | y1 | Gold rush | Yellow | Fair mirror, 1 against 1, a field of +2 and +3 greys between. Challenge: Yellow grabs the rich greys faster. Win: take your nearest greys, then hit Yellow's new stars and its emptied home | 22 of 24 |
+| 10 | y2 | Hourglass | Yellow, Red | Two triangles meeting at a +3 centre; you and Yellow share the top, Red has the bottom. Challenge: Yellow and you race for the top, Red keeps hitting the centre. Win: when Yellow turns on Red, take its corner | 9 of 24 |
+| 11 | y3 | Pentagram | Yellow, Blue | Five points joined across, five +2 inner stars. Challenge: no safe back stars. Win: hold the inner pentagon; the points are worth less | 11 of 24 |
+| 12 | y4 | Four corners | Red, Blue, Yellow | Matt's design: a ring of 4 stars, each joined to its 2 neighbours, each with one outer start star; fully symmetrical. Blue faces you across the ring, Red and Yellow are your neighbours. Challenge: every ring star touches two rivals. Win: let your neighbours wear each other down, take the weaker one, and get big before Blue's stack comes | 9 of 24 |
+| 13 | y5 | Hexagon | Red, Blue, Yellow | Six round a +3 hub. You have a grey on each side; Yellow sits between Red and Blue. Challenge: the hub touches everyone. Win: take your greys, then use the hub to hit whoever is weakest | 11 of 24 |
+| 14 | y6 | Solar system | Red, Blue, Yellow | A +4 sun, 4 inner planets turning one way (150 s a turn), 8 outer planets turning the other way (300 s). Sun to inner and round each ring are fixed lines; an inner and an outer planet are joined only while they pass close (a line in play 88% of the time, about 10 changes a minute). Challenge: the way in keeps moving. Win: time your sends for when a line to the inner ring opens, and take the sun last | 8 of 24 |
+| 15 | y7 | Binary stars | Red, Blue, Yellow | Two systems, each a +3 sun with 4 planets turning opposite ways; you and Yellow in one, Red and Blue in the other. The systems are joined only while two planets face each other (60% of the time). Challenge: win your own system before the other side reaches you. Win: let Yellow overreach, take its planets, then guard the planets that face the other system | 7 of 24 |
+| 16 | y8 | Spiral arm | Red, Blue, Yellow | A +3 core with four curved arms, a colour at each tip; each arm's middle star joins the next arm's first star, so the arms connect. Challenge: the core is everyone's road. Win: grow your arm, then go into the core from the side away from the strongest rival | 10 of 24 |
 
-The careful test player checks every 1 to 3 seconds. Each of its stars looks at the joined stars it doesn't own, works out what it would take (ships there, plus growth on the way, plus help already flying in, minus its own ships already on the way), adds 2 or 5 spare, and goes for the best value: the most ships a second per ship spent. It sends the smallest of ¼, ½, ¾ or All that covers it, but keeps enough at home to match the biggest rival star next door. Stars with no enemy next to them send everything one step toward the front. It never streams. It's a rough guide, not a person.
+Levels 0 to 8 above show the 21 Dec test player out of 12. From 30 Dec a new test player is used (out of 24): the same rules, but it keeps only 0.7 of the biggest rival star next to it (not counting the star it attacks), and helps a joined star that's more threatened. Its results for the old levels: Welcome 24, Red 24, Rectangle 20, Neighbours 23, Three roads 14, Lepus 16, Triangle 16, Knife fight 11, Crossfire 11.
+
+The 21 Dec careful test player checks every 1 to 3 seconds. Each of its stars looks at the joined stars it doesn't own, works out what it would take (ships there, plus growth on the way, plus help already flying in, minus its own ships already on the way), adds 2 or 5 spare, and goes for the best value: the most ships a second per ship spent. It sends the smallest of ¼, ½, ¾ or All that covers it, but keeps enough at home to match the biggest rival star next door. Stars with no enemy next to them send everything one step toward the front. It never streams. It's a rough guide, not a person.
 
 ## Level plan (older notes, 21 Dec; the plan below replaces it)
 
@@ -151,7 +178,9 @@ Main stars joined by set lines, as in the tracks version. Around each main star,
 - "maths useage vs none - ?? who cares? - for fun while using logic to do well required"
 - "star tracks - do some train and or star trek adjacent theming while keeping things simple?"
 
-## Level plan, version 2 (30 Dec 2026, not built; for Matt to check)
+## Level plan, version 2 (30 Dec 2026)
+
+**Built 30 Dec (Matt's choices):** Gold rush, Hourglass, Pentagram, Four corners, Hexagon (all colours), Solar system (turning), Binary stars (turning), Spiral arm (arms joined): levels 9 to 16 in the table above. Not built: Square of nine, Two islands, Ladder, Big Dipper and Tree (no more levels with Red or Blue alone), Crossroads and Frontier (Matt: skip). No chapters in the player's view. Time to win and ships lost are recorded instead of goals.
 
 Matt, 30 Dec: "a few more geometric ones, to introduce a 4th colour yellow we could do a 1v1 map, yellow needs a new idea from the others ... Then multi event maps like the center of 4 stars each linked to 2 neighbours and each one has an outer star where all of the colours start on one of those, all symmetrical ... I like the idea of a star system, and some galactic map style places. We should have a good idea of the challenge we have in mind for each of these and how players could win."
 
