@@ -59,7 +59,7 @@ T({id: 'sh-2a', type: 2, needs: ['SH2'], areas: ['GS'], skel: 'name-a-triangle-b
     }
     for (;;) {
       const k = ri(0, 2), a = k === 1 ? 90 : ri(4, 16) * 5, b = k === 2 ? ri(19, 26) * 5 : ri(4, 16) * 5, c = 180 - a - b;
-      if (c <= 0 || (k === 0 && Math.max(a, b, c) >= 90) || (k === 2 && Math.max(a, b, c) <= 90) || new Set([a, b, c]).size < 3) continue;
+      if (c < 15 || (k === 0 && Math.max(a, b, c) >= 90) || (k === 2 && Math.max(a, b, c) <= 90) || new Set([a, b, c]).size < 3) continue;
       const ans = ['Acute-angled', 'Right-angled', 'Obtuse-angled'][k], all = ['Acute-angled', 'Right-angled', 'Obtuse-angled'], ang = shuf([a, b, c]);
       const notes = {'Acute-angled': 'Acute-angled means every angle is less than 90°.', 'Right-angled': 'Right-angled means one angle is exactly 90°.', 'Obtuse-angled': 'Obtuse-angled means one angle is more than 90°.'};
       return W(`${what} is a triangle with angles ${ang[0]}°, ${ang[1]}° and ${ang[2]}°. By its angles, what type of triangle is it?`, ans,

@@ -3738,7 +3738,7 @@ T({id: 'pa-1b', type: 1, needs: ['PA5'], areas: ['GP'], skel: 'area-of-a-rectang
     for (;;) {
       const w = ri(3, 12), h = ri(2, 9);
       if (h >= w) continue;
-      const [q, u] = pick([['A rectangular lawn is covered with turf. Work out the area of the lawn.', 'm'], ['A rectangular rug lies on a floor. Work out the area of the rug.', 'm'],
+      const [q, u] = pick([['A rectangular lawn is covered with turf. Work out the area of the lawn.', 'm'], ['A rectangular patio is covered with paving. Work out the area of the patio.', 'm'],
         ['A rectangular classroom floor is covered with carpet. Work out the area of the floor.', 'm'], ['A rectangular poster is on a wall. Work out the area of the poster.', 'cm'],
         ['A rectangular tray is lined with paper. Work out the area of the tray.', 'cm']]);
       const A = w * h;
@@ -4225,7 +4225,7 @@ T({id: 'sh-2a', type: 2, needs: ['SH2'], areas: ['GS'], skel: 'name-a-triangle-b
     }
     for (;;) {
       const k = ri(0, 2), a = k === 1 ? 90 : ri(4, 16) * 5, b = k === 2 ? ri(19, 26) * 5 : ri(4, 16) * 5, c = 180 - a - b;
-      if (c <= 0 || (k === 0 && Math.max(a, b, c) >= 90) || (k === 2 && Math.max(a, b, c) <= 90) || new Set([a, b, c]).size < 3) continue;
+      if (c < 15 || (k === 0 && Math.max(a, b, c) >= 90) || (k === 2 && Math.max(a, b, c) <= 90) || new Set([a, b, c]).size < 3) continue;
       const ans = ['Acute-angled', 'Right-angled', 'Obtuse-angled'][k], all = ['Acute-angled', 'Right-angled', 'Obtuse-angled'], ang = shuf([a, b, c]);
       const notes = {'Acute-angled': 'Acute-angled means every angle is less than 90°.', 'Right-angled': 'Right-angled means one angle is exactly 90°.', 'Obtuse-angled': 'Obtuse-angled means one angle is more than 90°.'};
       return W(`${what} is a triangle with angles ${ang[0]}°, ${ang[1]}° and ${ang[2]}°. By its angles, what type of triangle is it?`, ans,

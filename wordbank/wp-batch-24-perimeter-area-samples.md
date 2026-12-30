@@ -6,138 +6,138 @@ Three runs of each template. The checks cannot tell whether a problem reads well
 
 **pa-1a** · level 1 · fence-round-a-rectangle · needs PA3 · Plain · 1 mark
 
-- A square pen for goats has a fence all the way round it. Work out the length of the fence. [diagram: A rectangle, marked 19 m]  
-  *4 × 19 = 76 m* · **Answer: 76 m**
-- Ribbon goes all the way round the edge of a square card. Work out the length of ribbon needed. [diagram: A rectangle, marked 18 cm]  
-  *4 × 18 = 72 cm* · **Answer: 72 cm**
-- A rectangular pen for goats has a fence all the way round it. Work out the length of the fence. [diagram: A rectangle, marked 5 m, 3 m]  
-  *5 + 3 + 5 + 3 = 16 m* · **Answer: 16 m**
+- A square pen for goats has a fence all the way round it. Work out the length of the fence. [diagram: A rectangle, marked 5 m]  
+  *4 × 5 = 20 m* · **Answer: 20 m**
+- Ribbon goes all the way round the edge of a square card. Work out the length of ribbon needed. [diagram: A rectangle, marked 16 cm]  
+  *4 × 16 = 64 cm* · **Answer: 64 cm**
+- A farmer puts a fence all the way round a rectangular field. Work out the length of fence needed. [diagram: A rectangle, marked 17 m, 5 m]  
+  *17 + 5 + 17 + 5 = 44 m* · **Answer: 44 m**
 
 **pa-1b** · level 1 · area-of-a-rectangle-in-context · needs PA5 · Plain · 1 mark
 
-- A rectangular tray is lined with paper. Work out the area of the tray. [diagram: A rectangle, marked 10 cm, 6 cm]  
-  *10 × 6 = 60 cm²* · **Answer: 60 cm²**
-- A rectangular poster is on a wall. Work out the area of the poster. [diagram: A rectangle, marked 8 cm, 3 cm]  
-  *8 × 3 = 24 cm²* · **Answer: 24 cm²**
-- A rectangular classroom floor is covered with carpet. Work out the area of the floor. [diagram: A rectangle, marked 7 m, 4 m]  
-  *7 × 4 = 28 m²* · **Answer: 28 m²**
+- A rectangular tray is lined with paper. Work out the area of the tray. [diagram: A rectangle, marked 11 cm, 4 cm]  
+  *11 × 4 = 44 cm²* · **Answer: 44 cm²**
+- A rectangular lawn is covered with turf. Work out the area of the lawn. [diagram: A rectangle, marked 6 m, 2 m]  
+  *6 × 2 = 12 m²* · **Answer: 12 m²**
+- A rectangular patio is covered with paving. Work out the area of the patio. [diagram: A rectangle, marked 8 m, 6 m]  
+  *8 × 6 = 48 m²* · **Answer: 48 m²**
 
 **pa-2a** · level 2 · area-of-a-triangle-sloping-side-given · needs PA8 · AQA · 2 marks · twists: extra
 
-- A sail is a triangle. Work out the area of the sail. [diagram: A triangle, marked 7 m, height 4 m, 5 m]  
-  *½ × 7 × 4 → = 14 m²* · **Answer: 14 m²**
-- A flower bed is a triangle. Work out the area of the flower bed. [diagram: A triangle, marked 13 m, height 8 m, 10 m]  
-  *½ × 13 × 8 → = 52 m²* · **Answer: 52 m²**
-- A piece of card is a triangle. Work out its area. [diagram: A triangle, marked 11 cm, height 12 cm, 15 cm]  
-  *½ × 11 × 12 → = 66 cm²* · **Answer: 66 cm²**
+- A field is a triangle. Work out the area of the field. [diagram: A triangle, marked 14 m, height 8 m, 10 m]  
+  *½ × 14 × 8 → = 56 m²* · **Answer: 56 m²**
+- A piece of card is a triangle. Work out its area. [diagram: A triangle, marked 11 cm, height 4 cm, 5 cm]  
+  *½ × 11 × 4 → = 22 cm²* · **Answer: 22 cm²**
+- A sail is a triangle. Work out the area of the sail. [diagram: A triangle, marked 11 m, height 12 m, 13 m]  
+  *½ × 11 × 12 → = 66 m²* · **Answer: 66 m²**
 
 **pa-2b** · level 2 · width-from-area-then-perimeter · needs PA5, PA3 · Cambridge · 2 marks · twists: back
 
-- A rectangular photo has an area of 56 cm². Its length is 8 cm. Work out its perimeter. [diagram: A rectangle, marked 8 cm, ?]  
-  *Width: 56 ÷ 8 = 7 cm → 8 + 7 + 8 + 7 = 30 cm* · **Answer: 30 cm**
-- A rectangular tile has an area of 50 cm². Its length is 10 cm. Work out its perimeter. [diagram: A rectangle, marked 10 cm, ?]  
-  *Width: 50 ÷ 10 = 5 cm → 10 + 5 + 10 + 5 = 30 cm* · **Answer: 30 cm**
-- A rectangular car park has an area of 66 m². Its length is 11 m. Work out its perimeter. [diagram: A rectangle, marked 11 m, ?]  
-  *Width: 66 ÷ 11 = 6 m → 11 + 6 + 11 + 6 = 34 m* · **Answer: 34 m**
+- A rectangular garden has an area of 20 m². Its length is 5 m. Work out its perimeter. [diagram: A rectangle, marked 5 m, ?]  
+  *Width: 20 ÷ 5 = 4 m → 5 + 4 + 5 + 4 = 18 m* · **Answer: 18 m**
+- A rectangular photo has an area of 72 cm². Its length is 12 cm. Work out its perimeter. [diagram: A rectangle, marked 12 cm, ?]  
+  *Width: 72 ÷ 12 = 6 cm → 12 + 6 + 12 + 6 = 36 cm* · **Answer: 36 cm**
+- A rectangular field has an area of 50 m². Its length is 10 m. Work out its perimeter. [diagram: A rectangle, marked 10 m, ?]  
+  *Width: 50 ÷ 10 = 5 m → 10 + 5 + 10 + 5 = 30 m* · **Answer: 30 m**
 
 **pa-3a** · level 3 · l-shape-perimeter-missing-sides-fence-cost · needs PA4, MO6 · OCR · 3 marks · twists: mix
 
-- The diagram shows the plan of a play area. Fencing costs £9 a metre. Work out the cost of a fence all the way round it. [diagram: An L-shape, marked 12 m, 6 m, 7 m, 13 m]  
-  *Missing sides: 12 − 7 = 5 m and 13 − 6 = 7 m → 12 + 6 + 5 + 7 + 7 + 13 = 50 m → 50 × 9 = £450* · **Answer: £450**
-- The diagram shows the plan of a sheep pen. Fencing costs £5 a metre. Work out the cost of a fence all the way round it. [diagram: An L-shape, marked 8 m, 5 m, 4 m, 10 m]  
-  *Missing sides: 8 − 4 = 4 m and 10 − 5 = 5 m → 8 + 5 + 4 + 5 + 4 + 10 = 36 m → 36 × 5 = £180* · **Answer: £180**
-- The diagram shows the plan of a paddock. Fencing costs £8 a metre. Work out the cost of a fence all the way round it. [diagram: An L-shape, marked 8 m, 6 m, 5 m, 12 m]  
-  *Missing sides: 8 − 5 = 3 m and 12 − 6 = 6 m → 8 + 6 + 3 + 6 + 5 + 12 = 40 m → 40 × 8 = £320* · **Answer: £320**
+- The diagram shows the plan of a play area. Fencing costs £15 a metre. Work out the cost of a fence all the way round it. [diagram: An L-shape, marked 11 m, 2 m, 3 m, 8 m]  
+  *Missing sides: 11 − 3 = 8 m and 8 − 2 = 6 m → 11 + 2 + 8 + 6 + 3 + 8 = 38 m → 38 × 15 = £570* · **Answer: £570**
+- The diagram shows the plan of a car park. Fencing costs £5 a metre. Work out the cost of a fence all the way round it. [diagram: An L-shape, marked 11 m, 9 m, 6 m, 13 m]  
+  *Missing sides: 11 − 6 = 5 m and 13 − 9 = 4 m → 11 + 9 + 5 + 4 + 6 + 13 = 48 m → 48 × 5 = £240* · **Answer: £240**
+- The diagram shows the plan of a yard. Fencing costs £4 a metre. Work out the cost of a fence all the way round it. [diagram: An L-shape, marked 15 m, 6 m, 8 m, 11 m]  
+  *Missing sides: 15 − 8 = 7 m and 11 − 6 = 5 m → 15 + 6 + 7 + 5 + 8 + 11 = 52 m → 52 × 4 = £208* · **Answer: £208**
 
 **pa-3b** · level 3 · trapezium-or-parallelogram-area-sloping-side-given · needs PA9, PA10 · Edexcel · 2 marks · twists: extra
 
-- The diagram shows a field in the shape of a parallelogram. Work out its area. [diagram: A parallelogram, marked 10 m, height 8 m, 10 m]  
-  *Base × height = 10 × 8 = 80 m²* · **Answer: 80 m²**
-- The diagram shows a window in the shape of a trapezium. Work out its area. [diagram: A trapezium, marked 10 m, 3 m, height 12 m, 13 m]  
-  *½ × (3 + 10) × 12 → = ½ × 13 × 12 = 78 m²* · **Answer: 78 m²**
-- The diagram shows a window in the shape of a parallelogram. Work out its area. [diagram: A parallelogram, marked 13 m, height 12 m, 15 m]  
-  *Base × height = 13 × 12 = 156 m²* · **Answer: 156 m²**
+- The diagram shows a flower bed in the shape of a parallelogram. Work out its area. [diagram: A parallelogram, marked 7 m, height 12 m, 13 m]  
+  *Base × height = 7 × 12 = 84 m²* · **Answer: 84 m²**
+- The diagram shows a field in the shape of a trapezium. Work out its area. [diagram: A trapezium, marked 16 m, 9 m, height 12 m, 13 m]  
+  *½ × (9 + 16) × 12 → = ½ × 25 × 12 = 150 m²* · **Answer: 150 m²**
+- The diagram shows a patio in the shape of a parallelogram. Work out its area. [diagram: A parallelogram, marked 11 m, height 4 m, 5 m]  
+  *Base × height = 11 × 4 = 44 m²* · **Answer: 44 m²**
 
 **pa-3c** · level 3 · paint-or-turf-tins-to-buy-calculator · needs PA7a, WD4 · Cambridge · 3 marks · twists: interpret, mix · **calculator**
 
-- A wall is a rectangle 8.7 m long and 1.94 m high. One tin of paint covers 10 m². Work out how many tins of paint are needed. [diagram: A rectangle, marked 8.7 m, 1.94 m]  
-  *Area: 8.7 × 1.94 = 16.878 m² → 16.878 ÷ 10 = 1.687… → 1 is not enough, so 2* · **Answer: 2**
-- A floor is a rectangle 7.81 m long and 3.25 m wide. One box of tiles covers 3 m². Work out how many boxes of tiles are needed. [diagram: A rectangle, marked 7.81 m, 3.25 m]  
-  *Area: 7.81 × 3.25 = 25.382… m² → 25.382… ÷ 3 = 8.460… → 8 is not enough, so 9* · **Answer: 9**
-- A wall is a rectangle 6.51 m long and 2.15 m high. One tin of paint covers 6 m². Work out how many tins of paint are needed. [diagram: A rectangle, marked 6.51 m, 2.15 m]  
-  *Area: 6.51 × 2.15 = 13.996… m² → 13.996… ÷ 6 = 2.332… → 2 is not enough, so 3* · **Answer: 3**
+- A wall is a rectangle 7.39 m long and 2.57 m high. One tin of paint covers 8 m². Work out how many tins of paint are needed. [diagram: A rectangle, marked 7.39 m, 2.57 m]  
+  *Area: 7.39 × 2.57 = 18.992… m² → 18.992… ÷ 8 = 2.374… → 2 is not enough, so 3* · **Answer: 3**
+- A lawn is a rectangle 7.59 m long and 2.67 m wide. One roll of turf covers 2 m². Work out how many rolls of turf are needed. [diagram: A rectangle, marked 7.59 m, 2.67 m]  
+  *Area: 7.59 × 2.67 = 20.265… m² → 20.265… ÷ 2 = 10.132… → 10 is not enough, so 11* · **Answer: 11**
+- A floor is a rectangle 5.33 m long and 2.98 m wide. One box of tiles covers 1.5 m². Work out how many boxes of tiles are needed. [diagram: A rectangle, marked 5.33 m, 2.98 m]  
+  *Area: 5.33 × 2.98 = 15.883… m² → 15.883… ÷ 1.5 = 10.588… → 10 is not enough, so 11* · **Answer: 11**
 
 **pa-4a** · level 4 · house-end-rectangle-and-triangle-calculator · needs PA11, PA10a · AQA · 3 marks · **calculator**
 
-- The end wall of a barn is a rectangle 5.98 m wide and 3.98 m high, with a triangle on top. The top of the triangle is 2.16 m above the rectangle. Work out the area of the end wall. Give your answer correct to 3 significant figures.  
-  *Rectangle: 5.98 × 3.98 = 23.800… m² → Triangle: ½ × 5.98 × 2.16 = 6.458… m² → Total: 30.258… = 30.3 m²* [diagram in the solution: The end of the barn, marked 5.98 m, 3.98 m] · **Answer: 30.3 m²**
-- The end wall of a shed is a rectangle 4.1 m wide and 4.21 m high, with a triangle on top. The top of the triangle is 1.04 m above the rectangle. Work out the area of the end wall. Give your answer correct to 3 significant figures.  
-  *Rectangle: 4.1 × 4.21 = 17.261 m² → Triangle: ½ × 4.1 × 1.04 = 2.132 m² → Total: 19.393 = 19.4 m²* [diagram in the solution: The end of the shed, marked 4.1 m, 4.21 m] · **Answer: 19.4 m²**
-- The end wall of a barn is a rectangle 7.67 m wide and 2.98 m high, with a triangle on top. The top of the triangle is 1.81 m above the rectangle. Work out the area of the end wall. Give your answer correct to 3 significant figures.  
-  *Rectangle: 7.67 × 2.98 = 22.856… m² → Triangle: ½ × 7.67 × 1.81 = 6.941… m² → Total: 29.797… = 29.8 m²* [diagram in the solution: The end of the barn, marked 7.67 m, 2.98 m] · **Answer: 29.8 m²**
+- The end wall of a house is a rectangle 7.91 m wide and 2.18 m high, with a triangle on top. The top of the triangle is 1.68 m above the rectangle. Work out the area of the end wall. Give your answer correct to 3 significant figures.  
+  *Rectangle: 7.91 × 2.18 = 17.243… m² → Triangle: ½ × 7.91 × 1.68 = 6.644… m² → Total: 23.888… = 23.9 m²* [diagram in the solution: The end of the house, marked 7.91 m, 2.18 m] · **Answer: 23.9 m²**
+- The end wall of a shed is a rectangle 8.68 m wide and 4.69 m high, with a triangle on top. The top of the triangle is 1.54 m above the rectangle. Work out the area of the end wall. Give your answer correct to 3 significant figures.  
+  *Rectangle: 8.68 × 4.69 = 40.709… m² → Triangle: ½ × 8.68 × 1.54 = 6.683… m² → Total: 47.392… = 47.4 m²* [diagram in the solution: The end of the shed, marked 8.68 m, 4.69 m] · **Answer: 47.4 m²**
+- The end wall of a barn is a rectangle 7.34 m wide and 3.13 m high, with a triangle on top. The top of the triangle is 2.09 m above the rectangle. Work out the area of the end wall. Give your answer correct to 3 significant figures.  
+  *Rectangle: 7.34 × 3.13 = 22.974… m² → Triangle: ½ × 7.34 × 2.09 = 7.670… m² → Total: 30.644… = 30.6 m²* [diagram in the solution: The end of the barn, marked 7.34 m, 3.13 m] · **Answer: 30.6 m²**
 
 **pa-4b** · level 4 · path-round-a-rectangle-area-of-the-path · needs PA11, PA5 · Cambridge · 3 marks
 
-- A rectangular flower bed is 18 m long and 9 m wide. A gravel path 1 m wide goes all the way round it. Work out the area of the gravel path.  
-  *Flower bed and gravel path together: 18 + 2 = 20 m by 9 + 2 = 11 m → 20 × 11 = 220 m² → Flower bed: 18 × 9 = 162 m² → 220 − 162 = 58 m²* [diagram in the solution: A rectangle, marked 20 m, 11 m] · **Answer: 58 m²**
-- A rectangular pond is 9 m long and 6 m wide. A path 1 m wide goes all the way round it. Work out the area of the path.  
-  *Pond and path together: 9 + 2 = 11 m by 6 + 2 = 8 m → 11 × 8 = 88 m² → Pond: 9 × 6 = 54 m² → 88 − 54 = 34 m²* [diagram in the solution: A rectangle, marked 11 m, 8 m] · **Answer: 34 m²**
-- A rectangular flower bed is 17 m long and 8 m wide. A gravel path 2 m wide goes all the way round it. Work out the area of the gravel path.  
-  *Flower bed and gravel path together: 17 + 4 = 21 m by 8 + 4 = 12 m → 21 × 12 = 252 m² → Flower bed: 17 × 8 = 136 m² → 252 − 136 = 116 m²* [diagram in the solution: A rectangle, marked 21 m, 12 m] · **Answer: 116 m²**
+- A rectangular photo is 11 cm long and 8 cm wide. A frame 1 cm wide goes all the way round it. Work out the area of the frame.  
+  *Photo and frame together: 11 + 2 = 13 cm by 8 + 2 = 10 cm → 13 × 10 = 130 cm² → Photo: 11 × 8 = 88 cm² → 130 − 88 = 42 cm²* [diagram in the solution: A rectangle, marked 13 cm, 10 cm] · **Answer: 42 cm²**
+- A rectangular lawn is 13 m long and 3 m wide. A path 2 m wide goes all the way round it. Work out the area of the path.  
+  *Lawn and path together: 13 + 4 = 17 m by 3 + 4 = 7 m → 17 × 7 = 119 m² → Lawn: 13 × 3 = 39 m² → 119 − 39 = 80 m²* [diagram in the solution: A rectangle, marked 17 m, 7 m] · **Answer: 80 m²**
+- A rectangular lawn is 18 m long and 7 m wide. A path 2 m wide goes all the way round it. Work out the area of the path.  
+  *Lawn and path together: 18 + 4 = 22 m by 7 + 4 = 11 m → 22 × 11 = 242 m² → Lawn: 18 × 7 = 126 m² → 242 − 126 = 116 m²* [diagram in the solution: A rectangle, marked 22 m, 11 m] · **Answer: 116 m²**
 
 **pa-4c** · level 4 · room-floor-area-carpet-cost-skirting-length · needs PA5, PA3, MO6 · Cambridge · 5 marks · twists: mix, parts · hub core
 
-- Ben's office is a rectangle 5 m long and 4 m wide.
+- Hamza's living room is a rectangle 8 m long and 6 m wide.
   - (a) Work out the area of the floor. [1]  
-    *5 × 4 = 20 m²* · **20 m²**
-  - (b) Carpet costs $30 for each square metre. Work out the cost of carpet for the whole floor. [2]  
-    *20 × 30 = $600* · **$600**
+    *8 × 6 = 48 m²* · **48 m²**
+  - (b) Carpet costs $15 for each square metre. Work out the cost of carpet for the whole floor. [2]  
+    *48 × 15 = $720* · **$720**
   - (c) Skirting board goes all the way round the edge of the floor, except for a doorway 1 m wide. Work out the length of skirting board needed. [2]  
-    *Perimeter: 5 + 4 + 5 + 4 = 18 m → 18 − 1 = 17 m* · **17 m**
-- Noah's kitchen is a rectangle 7 m long and 4 m wide.
+    *Perimeter: 8 + 6 + 8 + 6 = 28 m → 28 − 1 = 27 m* · **27 m**
+- Noah's dining room is a rectangle 7 m long and 3 m wide.
   - (a) Work out the area of the floor. [1]  
-    *7 × 4 = 28 m²* · **28 m²**
-  - (b) Carpet costs $30 for each square metre. Work out the cost of carpet for the whole floor. [2]  
-    *28 × 30 = $840* · **$840**
+    *7 × 3 = 21 m²* · **21 m²**
+  - (b) Carpet costs $20 for each square metre. Work out the cost of carpet for the whole floor. [2]  
+    *21 × 20 = $420* · **$420**
   - (c) Skirting board goes all the way round the edge of the floor, except for a doorway 1 m wide. Work out the length of skirting board needed. [2]  
-    *Perimeter: 7 + 4 + 7 + 4 = 22 m → 22 − 1 = 21 m* · **21 m**
-- Kai's living room is a rectangle 8 m long and 5 m wide.
+    *Perimeter: 7 + 3 + 7 + 3 = 20 m → 20 − 1 = 19 m* · **19 m**
+- Chloe's living room is a rectangle 9 m long and 6 m wide.
   - (a) Work out the area of the floor. [1]  
-    *8 × 5 = 40 m²* · **40 m²**
-  - (b) Carpet costs $30 for each square metre. Work out the cost of carpet for the whole floor. [2]  
-    *40 × 30 = $1200* · **$1200**
+    *9 × 6 = 54 m²* · **54 m²**
+  - (b) Carpet costs $25 for each square metre. Work out the cost of carpet for the whole floor. [2]  
+    *54 × 25 = $1350* · **$1350**
   - (c) Skirting board goes all the way round the edge of the floor, except for a doorway 1 m wide. Work out the length of skirting board needed. [2]  
-    *Perimeter: 8 + 5 + 8 + 5 = 26 m → 26 − 1 = 25 m* · **25 m**
+    *Perimeter: 9 + 6 + 9 + 6 = 30 m → 30 − 1 = 29 m* · **29 m**
 
 **pa-5a** · level 5 · triangle-height-from-area-units-then-trapezium-side-calculator · needs PA12, PA13, PA10a · Edexcel · 6 marks · twists: back, parts · hub ext · **calculator**
 
-- A sail on a small yacht is a triangle. Its area is 8.34 m² and its base is 3.72 m.
+- A sail on a small yacht is a triangle. Its area is 7.94 m² and its base is 3.64 m.
   - (a) Work out the height of the sail. Give your answer correct to 3 significant figures. [2]  
-    *½ × 3.72 × _h_ = 8.34 → _h_ = 8.34 × 2 ÷ 3.72 = 4.483… → = 4.48 m* · **4.48 m**
+    *½ × 3.64 × _h_ = 7.94 → _h_ = 7.94 × 2 ÷ 3.64 = 4.362… → = 4.36 m* · **4.36 m**
   - (b) Write the area of the sail in cm². [1]  
-    *1 m² = 100 × 100 = 10 000 cm² → 8.34 × 10 000 = 83400 cm²* · **83400 cm²**
-  - (c) A second sail is a trapezium with the same area. Its parallel sides are 1.5 m and _x_ m, and they are 3.2 m apart. Work out _x_. Give your answer correct to 3 significant figures. [3]  
-    *½ × (1.5 + _x_) × 3.2 = 8.34 → 1.5 + _x_ = 8.34 × 2 ÷ 3.2 = 5.212… → _x_ = 3.712… = 3.71 m* · **3.71 m**
-- A sail on a windsurf board is a triangle. Its area is 8.12 m² and its base is 3.93 m.
+    *1 m² = 100 × 100 = 10 000 cm² → 7.94 × 10 000 = 79400 cm²* · **79400 cm²**
+  - (c) A second sail is a trapezium with the same area. Its parallel sides are 2.7 m and _x_ m, and they are 3.1 m apart. Work out _x_. Give your answer correct to 3 significant figures. [3]  
+    *½ × (2.7 + _x_) × 3.1 = 7.94 → 2.7 + _x_ = 7.94 × 2 ÷ 3.1 = 5.122… → _x_ = 2.422… = 2.42 m* · **2.42 m**
+- A sail on a model boat is a triangle. Its area is 4.55 m² and its base is 2.26 m.
   - (a) Work out the height of the sail. Give your answer correct to 3 significant figures. [2]  
-    *½ × 3.93 × _h_ = 8.12 → _h_ = 8.12 × 2 ÷ 3.93 = 4.132… → = 4.13 m* · **4.13 m**
+    *½ × 2.26 × _h_ = 4.55 → _h_ = 4.55 × 2 ÷ 2.26 = 4.026… → = 4.03 m* · **4.03 m**
   - (b) Write the area of the sail in cm². [1]  
-    *1 m² = 100 × 100 = 10 000 cm² → 8.12 × 10 000 = 81200 cm²* · **81200 cm²**
-  - (c) A second sail is a trapezium with the same area. Its parallel sides are 1.5 m and _x_ m, and they are 3.4 m apart. Work out _x_. Give your answer correct to 3 significant figures. [3]  
-    *½ × (1.5 + _x_) × 3.4 = 8.12 → 1.5 + _x_ = 8.12 × 2 ÷ 3.4 = 4.776… → _x_ = 3.276… = 3.28 m* · **3.28 m**
-- A sail on a sailing boat is a triangle. Its area is 4.71 m² and its base is 3.03 m.
+    *1 m² = 100 × 100 = 10 000 cm² → 4.55 × 10 000 = 45500 cm²* · **45500 cm²**
+  - (c) A second sail is a trapezium with the same area. Its parallel sides are 2.2 m and _x_ m, and they are 2.8 m apart. Work out _x_. Give your answer correct to 3 significant figures. [3]  
+    *½ × (2.2 + _x_) × 2.8 = 4.55 → 2.2 + _x_ = 4.55 × 2 ÷ 2.8 = 3.25 → _x_ = 1.05 = 1.05 m* · **1.05 m**
+- A sail on a sailing boat is a triangle. Its area is 3.93 m² and its base is 3.06 m.
   - (a) Work out the height of the sail. Give your answer correct to 3 significant figures. [2]  
-    *½ × 3.03 × _h_ = 4.71 → _h_ = 4.71 × 2 ÷ 3.03 = 3.108… → = 3.11 m* · **3.11 m**
+    *½ × 3.06 × _h_ = 3.93 → _h_ = 3.93 × 2 ÷ 3.06 = 2.568… → = 2.57 m* · **2.57 m**
   - (b) Write the area of the sail in cm². [1]  
-    *1 m² = 100 × 100 = 10 000 cm² → 4.71 × 10 000 = 47100 cm²* · **47100 cm²**
-  - (c) A second sail is a trapezium with the same area. Its parallel sides are 1.7 m and _x_ m, and they are 2.2 m apart. Work out _x_. Give your answer correct to 3 significant figures. [3]  
-    *½ × (1.7 + _x_) × 2.2 = 4.71 → 1.7 + _x_ = 4.71 × 2 ÷ 2.2 = 4.281… → _x_ = 2.581… = 2.58 m* · **2.58 m**
+    *1 m² = 100 × 100 = 10 000 cm² → 3.93 × 10 000 = 39300 cm²* · **39300 cm²**
+  - (c) A second sail is a trapezium with the same area. Its parallel sides are 1.2 m and _x_ m, and they are 3.7 m apart. Work out _x_. Give your answer correct to 3 significant figures. [3]  
+    *½ × (1.2 + _x_) × 3.7 = 3.93 → 1.2 + _x_ = 3.93 × 2 ÷ 3.7 = 2.124… → _x_ = 0.924… = 0.924 m* · **0.924 m**
 
 **pa-5b** · level 5 · rectangle-k-times-as-long-same-perimeter-as-square-area · needs PA3, PA5, EQ7 · AQA · 4 marks · twists: mix
 
-- A square pen has sides 27 m long. A rectangular pen has the same perimeter. The rectangular pen is five times as long as it is wide. Work out the area of the rectangular pen.  
-  *Square: 4 × 27 = 108 m → Width _w_, length 5_w_: 12_w_ = 108, so _w_ = 9 m → Length: 5 × 9 = 45 m → Area: 45 × 9 = 405 m²* [diagram in the solution: A rectangle, marked 45 m, 9 m] · **Answer: 405 m²**
-- A square flower bed has sides 16 m long. A rectangular flower bed has the same perimeter. The rectangular flower bed is three times as long as it is wide. Work out the area of the rectangular flower bed.  
-  *Square: 4 × 16 = 64 m → Width _w_, length 3_w_: 8_w_ = 64, so _w_ = 8 m → Length: 3 × 8 = 24 m → Area: 24 × 8 = 192 m²* [diagram in the solution: A rectangle, marked 24 m, 8 m] · **Answer: 192 m²**
-- A square flower bed has sides 30 m long. A rectangular flower bed has the same perimeter. The rectangular flower bed is five times as long as it is wide. Work out the area of the rectangular flower bed.  
-  *Square: 4 × 30 = 120 m → Width _w_, length 5_w_: 12_w_ = 120, so _w_ = 10 m → Length: 5 × 10 = 50 m → Area: 50 × 10 = 500 m²* [diagram in the solution: A rectangle, marked 50 m, 10 m] · **Answer: 500 m²**
+- A square pen has sides 9 m long. A rectangular pen has the same perimeter. The rectangular pen is twice as long as it is wide. Work out the area of the rectangular pen.  
+  *Square: 4 × 9 = 36 m → Width _w_, length 2_w_: 6_w_ = 36, so _w_ = 6 m → Length: 2 × 6 = 12 m → Area: 12 × 6 = 72 m²* [diagram in the solution: A rectangle, marked 12 m, 6 m] · **Answer: 72 m²**
+- A square photo has sides 15 cm long. A rectangular photo has the same perimeter. The rectangular photo is four times as long as it is wide. Work out the area of the rectangular photo.  
+  *Square: 4 × 15 = 60 cm → Width _w_, length 4_w_: 10_w_ = 60, so _w_ = 6 cm → Length: 4 × 6 = 24 cm → Area: 24 × 6 = 144 cm²* [diagram in the solution: A rectangle, marked 24 cm, 6 cm] · **Answer: 144 cm²**
+- A square place mat has sides 8 cm long. A rectangular place mat has the same perimeter. The rectangular place mat is three times as long as it is wide. Work out the area of the rectangular place mat.  
+  *Square: 4 × 8 = 32 cm → Width _w_, length 3_w_: 8_w_ = 32, so _w_ = 4 cm → Length: 3 × 4 = 12 cm → Area: 12 × 4 = 48 cm²* [diagram in the solution: A rectangle, marked 12 cm, 4 cm] · **Answer: 48 cm²**
