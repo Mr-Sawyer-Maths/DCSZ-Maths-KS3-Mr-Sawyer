@@ -3513,6 +3513,406 @@ T({id: 'lg-3d', type: 3, needs: ['RG4', 'GR4'], areas: ['LR', 'LG'], skel: 'grap
       W('Work out the charge for each kilometre, in pounds (£).', L.m, [`${top} − ${L.c} = ${top - L.c} for ${end} km`, `${top - L.c} ÷ ${end} = ${L.m}`], {pre: '£', marks: 3})], {fig: lgFig(xl, 'Cost (£)', L)});
   }});
 })();
+// wp-batch-22-algebra-brackets.js
+(() => {
+var abV = v => `_${v}_`;
+var abT = (c, v) => c === 1 ? v : `${c}${v}`;
+var abTi = (c, v) => c === 1 ? abV(v) : `${c}${abV(v)}`;
+var abK = k => k < 0 ? `-${-k}` : `+${k}`;
+var abKi = k => k < 0 ? ` − ${-k}` : ` + ${k}`;
+var abSq = '²';
+T({id: 'al-1a', type: 1, needs: ['AL2'], areas: ['LN'], skel: 'substitute-into-a-rule-in-words', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'a rule written with a letter (a plant growing, a chicken cooking, a stack of cups, tables in a row): work out its value for a whole number',
+  gen: () => {
+    const S = pick([
+      () => { const a = ri(2, 5), b = ri(10, 30), n = ri(3, 9); return [a, b, n, `A plant is ${abTi(a, 'w')} + ${b} cm tall after ${abV('w')} weeks. Work out its height after ${n} weeks.`, ' cm']; },
+      () => { const a = pick([30, 35, 40, 45]), b = pick([15, 20, 25]), n = ri(2, 5); return [a, b, n, `A chicken needs ${a} minutes in the oven for each kilogram, plus ${b} minutes. So a chicken of ${abV('k')} kg needs ${abTi(a, 'k')} + ${b} minutes. Work out the time for a ${n} kg chicken.`, ' minutes']; },
+      () => { const a = ri(2, 4), b = ri(6, 12), n = ri(5, 12); return [a, b, n, `A stack of ${abV('n')} cups is ${abTi(a, 'n')} + ${b} cm tall. Work out the height of a stack of ${n} cups.`, ' cm']; },
+      () => { const a = ri(2, 4), b = 2, n = ri(5, 12); return [a, b, n, `${abV('t')} tables in a row seat ${abTi(a, 't')} + ${b} people. Work out how many people ${n} tables in a row seat.`, '']; },
+      () => { const a = ri(20, 25), b = ri(10, 20), n = ri(3, 9); return [a, b, n, `A train with ${abV('c')} carriages is ${abTi(a, 'c')} + ${b} m long. Work out the length, in m, of a train with ${n} carriages.`, ' m']; }]);
+    const [a, b, n, q, suf] = S(), ans = a * n + b;
+    return W(q, ans, [`${a} × ${n} = ${a * n}`, `${a * n} + ${b} = ${ans}`], {suf,
+      wrongs: miss(ans, [[String(+`${a}${n}` + b), `You wrote ${a} and ${n} side by side. ${a} next to a letter means ${a} ×.`], [String((a + b) * n), `You added first. Multiply first, then add ${b}.`], [String(a * n), `You forgot to add the ${b}.`]])});
+  }});
+T({id: 'br-1a', type: 1, needs: ['BR1'], areas: ['LB'], skel: 'expand-one-bracket-for-equal-groups', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'equal boxes, bags or rows that each hold x + k things: an expression without brackets for several of them',
+  gen: () => {
+    const k = ri(2, 9), m = ri(2, 9), v = pick(['x', 'n', 'p']), V = abV(v);
+    const q = pick([`A box holds ${V} + ${k} pens. Write an expression for the number of pens in ${m} boxes. Do not use brackets.`,
+      `A bag holds ${V} + ${k} sweets. Write an expression for the number of sweets in ${m} bags. Do not use brackets.`,
+      `Each row in a hall has ${V} + ${k} chairs. Write an expression for the number of chairs in ${m} rows. Do not use brackets.`,
+      `A packet has ${V} + ${k} stickers. Write an expression for the number of stickers in ${m} packets. Do not use brackets.`]);
+    return W(q, `${m}${v}+${m * k}`, [`${m} lots of ${V} + ${k} is ${m}(${V} + ${k})`, `= ${m}${V} + ${m * k}`], {ex: true, need: 'expand', alts: [`${m * k}+${m}${v}`]});
+  }});
+T({id: 'al-2a', type: 2, needs: ['AL1', 'AL4'], areas: ['LN'], skel: 'two-shoppers-two-items-collect-like-terms', ctx: 'shopping', style: 'cam', cur: '', marks: 2,
+  desc: 'two people buy different amounts of two things priced with letters: the total as an expression, like terms collected',
+  gen: () => {
+    const [A, B, place, a, b] = pick([['tea', 'cake', 'a café', 't', 'c'], ['pen', 'ruler', 'a shop', 'p', 'r'], ['apple', 'banana', 'a market', 'a', 'b'], ['bread roll', 'drink', 'a canteen', 'r', 'd'], ['notebook', 'glue stick', 'a school shop', 'n', 'g']]);
+    const [p1, p2] = two(), m1 = ri(1, 5), n1 = ri(1, 5), m2 = ri(1, 5), n2 = ri(1, 5), M = m1 + m2, N = n1 + n2;
+    const say = (m, X) => `${m} ${X}${m === 1 ? '' : 's'}`, tx = (m, n) => `${abTi(m, a)} + ${abTi(n, b)}`;
+    return W(`At ${place}, ${/^[aeiou]/.test(A) ? 'an' : 'a'} ${A} costs ${abV(a)} cents and a ${B} costs ${abV(b)} cents. ${p1} buys ${say(m1, A)} and ${say(n1, B)}. ${p2} buys ${say(m2, A)} and ${say(n2, B)}. Write an expression for the total cost, in cents. Simplify your answer.`,
+      `${abT(M, a)}+${abT(N, b)}`, [`${p1}: ${tx(m1, n1)}`, `${p2}: ${tx(m2, n2)}`, `Total: ${tx(M, N)}`], {ex: true, need: 'collect', alts: [`${abT(N, b)}+${abT(M, a)}`]});
+  }});
+T({id: 'br-2a', type: 2, needs: ['BR4'], areas: ['LB'], skel: 'length-from-area-by-taking-out-a-factor', ctx: 'building', style: 'cam', cur: '', marks: 2,
+  desc: 'a rectangle whose area is an expression and whose width is a number (or a number and x): an expression for its length',
+  gen: () => {
+    for (;;) {
+      const lettered = Math.random() < .4, h = lettered ? ri(2, 5) : ri(2, 9), a = ri(1, 5), b = ri(1, 9), what = pick(['A rectangular rug', 'A rectangular poster', 'A rectangular flower bed', 'A rectangular window', 'A rectangular tile']);
+      if (gcd(a, b) !== 1 || (lettered && a === 1 && b === 1)) continue;
+      if (!lettered) return W(`${what} has an area of ${abTi(h * a, 'x')} + ${h * b} cm². Its width is ${h} cm. Write an expression for its length.`, `${abT(a, 'x')}+${b}`,
+        [`Area = width × length`, `${abTi(h * a, 'x')} + ${h * b} = ${h}(${abTi(a, 'x')} + ${b})`, `Length = ${abTi(a, 'x')} + ${b}`], {ex: true, need: 'collect'});
+      return W(`${what} has an area of ${h * a}${abV('x')}² + ${abTi(h * b, 'x')} cm². Its width is ${abTi(h, 'x')} cm. Write an expression for its length.`, `${abT(a, 'x')}+${b}`,
+        [`Area = width × length`, `${h * a}${abV('x')}² + ${abTi(h * b, 'x')} = ${abTi(h, 'x')}(${abTi(a, 'x')} + ${b})`, `Length = ${abTi(a, 'x')} + ${b}`], {ex: true, need: 'collect'});
+    }
+  }});
+T({id: 'al-3a', type: 3, needs: ['AL3'], areas: ['LN'], skel: 'substitute-negatives-decimals-two-letters', ctx: 'science', style: 'edexcel', cur: '', marks: 2, neg: true,
+  desc: 'a rule with two letters: the temperature up a mountain (a negative answer), a car slowing down (a negative number in), or a perimeter with decimals',
+  gen: () => {
+    const k = ri(0, 4), h_ = abV('h'), a_ = abV('a'), t_ = abV('t'), u_ = abV('u'), l_ = abV('l'), w_ = abV('w');
+    if (k === 0) {
+      const t0 = ri(8, 20), c = pick([6, 7]), h = ri(3, 5), ans = t0 - c * h;
+      return W(`The temperature, in °C, at a height of ${h_} km up a mountain is ${t0} − ${c}${h_}. Work out the temperature at a height of ${h} km.`, ans,
+        [`${c} × ${h} = ${c * h}`, `${t0} − ${c * h} = ${ans}`], {suf: '°C',
+        wrongs: miss(ans, [[String((t0 - c) * h), `Multiply ${c} by ${h} first, then take it away from ${t0}.`], [String(t0 + c * h), `It gets colder going up: take ${c * h} away from ${t0}.`]])});
+    }
+    if (k === 3) {
+      const t = ri(5, 8), r = pick([4, 5, 6]), t0 = ri(15, 20), ans = t0 - r * t;
+      if (ans >= 0) return W(`A freezer is switched on. Its temperature, in °C, after ${t_} hours is ${t0} − ${r}${t_}. Work out its temperature after ${t + 2} hours.`, t0 - r * (t + 2), [`${r} × ${t + 2} = ${r * (t + 2)}`, `${t0} − ${r * (t + 2)} = ${t0 - r * (t + 2)}`], {suf: '°C'});
+      return W(`A freezer is switched on. Its temperature, in °C, after ${t_} hours is ${t0} − ${r}${t_}. Work out its temperature after ${t} hours.`, ans, [`${r} × ${t} = ${r * t}`, `${t0} − ${r * t} = ${ans}`], {suf: '°C',
+        wrongs: miss(ans, [[String(r * t - t0), `Start at ${t0} and take ${r * t} away: ${t0} − ${r * t}.`]])});
+    }
+    if (k === 4) {
+      const c = ri(2, 8), w = ri(c + 1, 12), ans = 3 * c - 2 * w, c_ = abV('c'), w2 = abV('w'), who = nm();
+      return W(`In a quiz, a team's score is 3${c_} − 2${w2}. ${c_} is the number of right answers and ${w2} is the number of wrong answers. ${who}'s team has ${c} right and ${w} wrong. Work out their score.`, ans,
+        [`3 × ${c} = ${3 * c}`, `2 × ${w} = ${2 * w}`, `${3 * c} − ${2 * w} = ${ans}`], {});
+    }
+    if (k === 1) {
+      const a = ri(2, 4), t = ri(2, 6), u = ri(Math.max(15, a * t + 2), 30), ans = u - a * t;
+      return W(`A car is slowing down. Its speed, in metres per second, is ${u_} + ${abV('at')}. Work out its speed when ${u_} = ${u}, ${a_} = −${a} and ${t_} = ${t}.`, ans,
+        [`${abV('at')} = −${a} × ${t} = −${a * t}`, `${u} + (−${a * t}) = ${ans}`], {
+        wrongs: miss(ans, [[String(u + a * t), `${a_} is −${a}, so ${abV('at')} is −${a * t}: the speed goes down.`], [String((u - a) * t), `Multiply ${a_} by ${t_} first, then add ${u_}.`]])});
+    }
+    for (;;) {
+      const L = ri(21, 69), Wd = ri(11, 49);
+      if (L % 10 === 0 || Wd % 10 === 0 || L === Wd) continue;
+      const l = L / 10, w = Wd / 10, P_ = (2 * L + 2 * Wd) / 10;
+      return W(`The perimeter of a rectangle is 2${l_} + 2${w_}. Work out the perimeter when ${l_} = ${nstr(l)} cm and ${w_} = ${nstr(w)} cm.`, P_,
+        [`2 × ${nstr(l)} = ${nstr(2 * L / 10)}`, `2 × ${nstr(w)} = ${nstr(2 * Wd / 10)}`, `${nstr(2 * L / 10)} + ${nstr(2 * Wd / 10)} = ${nstr(P_)} cm`], {suf: ' cm',
+        wrongs: miss(P_, [[nstr((L + Wd) / 10), `That is one length and one width. 2${l_} + 2${w_} uses each twice.`]])});
+    }
+  }});
+T({id: 'al-3b', type: 3, needs: ['AL5', 'PA5'], areas: ['LN', 'GP'], skel: 'area-of-a-rectangle-from-terms', ctx: 'building', style: 'ocr', cur: '', marks: 2,
+  desc: 'a rectangle or square whose sides are terms like 3x, 2y or 4x²: an expression for its area',
+  gen: () => {
+    const what = pick(['A rectangular field', 'A rectangular card', 'A rectangular table top', 'A rectangular garden', 'A rectangular sticker']), k = ri(0, 2);
+    if (k === 0) {
+      const a = ri(2, 9), b = ri(2, 9);
+      return W(`${what} is ${abTi(a, 'x')} cm long and ${abTi(b, 'y')} cm wide. Write an expression for its area, in cm².`, `${a * b}xy`,
+        [`Area = length × width`, `${abTi(a, 'x')} × ${abTi(b, 'y')} = ${a} × ${b} × ${abV('x')} × ${abV('y')}`, `= ${a * b}${abV('xy')}`], {ex: true, need: 'power'});
+    }
+    if (k === 1) {
+      const a = ri(2, 6), b = ri(2, 6);
+      return W(`${what} is ${a}${abV('x')}² cm long and ${abTi(b, 'x')} cm wide. Write an expression for its area, in cm².`, `${a * b}x^3`,
+        [`Area = length × width`, `${a}${abV('x')}² × ${abTi(b, 'x')} = ${a} × ${b} × ${abV('x')}² × ${abV('x')}`, `= ${a * b}${abV('x')}³`], {ex: true, need: 'power'});
+    }
+    const a = ri(2, 9), sq = pick(['A square tile', 'A square window', 'A square patio', 'A square chess board']);
+    return W(`${sq} has sides ${abTi(a, 'x')} cm long. Write an expression for its area, in cm².`, `${a * a}x^2`,
+      [`Area = side × side`, `${abTi(a, 'x')} × ${abTi(a, 'x')} = ${a} × ${a} × ${abV('x')} × ${abV('x')}`, `= ${a * a}${abV('x')}²`], {ex: true, need: 'power'});
+  }});
+T({id: 'br-3a', type: 3, needs: ['BR2', 'PA7'], areas: ['LB', 'GP'], skel: 'two-rectangles-total-area-expand-and-simplify', ctx: 'building', style: 'aqa', cur: '', marks: 3,
+  desc: 'two rectangles with sides m by (x + p) and n by (x − q): the total area, expanded and simplified',
+  gen: () => {
+    for (;;) {
+      const m = ri(2, 6), n = ri(2, 6), p = ri(1, 9), q = ri(1, 9), K = m * p - n * q;
+      if (m === n || K === 0) continue;
+      const [two_, u] = pick([['Two lawns', 'm'], ['Two flower beds', 'm'], ['Two rugs', 'm'], ['Two posters', 'cm'], ['Two pieces of card', 'cm']]);
+      const x = abV('x');
+      return W(`${two_} are rectangles. One is ${m} ${u} by (${x} + ${p}) ${u}. The other is ${n} ${u} by (${x} − ${q}) ${u}. Write an expression for their total area, in ${u}². Give your answer in its simplest form.`,
+        `${m + n}x${abK(K)}`, [`${m}(${x} + ${p}) + ${n}(${x} − ${q})`, `= ${m}${x} + ${m * p} + ${n}${x} − ${n * q}`, `= ${m + n}${x}${abKi(K)}`], {ex: true, need: 'expand'});
+    }
+  }});
+T({id: 'br-3b', type: 3, needs: ['BR8'], areas: ['LB'], skel: 'area-of-a-rectangle-two-brackets', ctx: 'building', style: 'ocr', cur: '', marks: 2,
+  desc: 'a rectangle (x + a) by (x + b) or (x − b), or a square (x + a): its area without brackets',
+  gen: () => {
+    for (;;) {
+      const k = ri(0, 2), a = ri(1, 9), b = ri(1, 9), x = abV('x');
+      const what = pick(['A rectangular photo', 'A rectangular mirror', 'A rectangular rug', 'A rectangular notice board', 'A rectangular placemat']);
+      if (k === 0) {
+        if (a === b) continue;
+        return W(`${what} is (${x} + ${a}) cm long and (${x} + ${b}) cm wide. Write an expression for its area. Do not use brackets.`, `x^2+${a + b}x+${a * b}`,
+          [`(${x} + ${a})(${x} + ${b}) = ${x}² + ${abTi(b, 'x')} + ${abTi(a, 'x')} + ${a * b}`, `= ${x}² + ${a + b}${x} + ${a * b}`], {ex: true, need: 'expand'});
+      }
+      if (k === 1) {
+        if (a <= b) continue;
+        return W(`${what} is (${x} + ${a}) cm long and (${x} − ${b}) cm wide. Write an expression for its area. Do not use brackets.`, `x^2+${abT(a - b, 'x')}-${a * b}`,
+          [`(${x} + ${a})(${x} − ${b}) = ${x}² − ${abTi(b, 'x')} + ${abTi(a, 'x')} − ${a * b}`, `= ${x}² + ${abTi(a - b, 'x')} − ${a * b}`], {ex: true, need: 'expand'});
+      }
+      const sq = pick(['A square photo', 'A square mirror', 'A square rug', 'A square table cloth']);
+      return W(`${sq} has sides (${x} + ${a}) cm long. Write an expression for its area. Do not use brackets.`, `x^2+${2 * a}x+${a * a}`,
+        [`(${x} + ${a})(${x} + ${a}) = ${x}² + ${abTi(a, 'x')} + ${abTi(a, 'x')} + ${a * a}`, `= ${x}² + ${2 * a}${x} + ${a * a}`], {ex: true, need: 'expand'});
+    }
+  }});
+T({id: 'al-4a', type: 4, needs: ['AL4', 'AN7', 'EQ2'], areas: ['LN', 'GA'], skel: 'triangle-angles-as-expressions-largest-angle', ctx: 'building', style: 'cam', cur: '', marks: 3,
+  desc: 'the three angles of a triangle written with x: collect them, solve, then give the largest (or smallest) angle',
+  gen: () => {
+    for (;;) {
+      const x = ri(10, 40), a = ri(2, 4), c = ri(1, 3), b = pick([5, 10, 15, 20, 25, 30]), S = 1 + a + c, d = S * x + b - 180;
+      if (d <= 0 || d > 60 || d % 5) continue;
+      const A2 = a * x + b, A3 = c * x - d, angs = [x, A2, A3];
+      if (A3 <= 0 || new Set(angs).size < 3) continue;
+      const big = Math.random() < .7, ans = big ? Math.max(...angs) : Math.min(...angs), X = abV('x'), e3 = c === 1 ? `(${X} − ${d})°` : `(${c}${X} − ${d})°`;
+      const label = v => v === x ? `${X}` : v === A2 ? `${a}${X} + ${b}` : `${abTi(c, 'x')} − ${d}`;
+      const K = b - d;
+      const stem = pick([`The angles of a triangle are ${X}°, (${a}${X} + ${b})° and ${e3}.`, `A triangle has angles of ${X}°, (${a}${X} + ${b})° and ${e3}.`, `In triangle ABC, angle A is ${X}°, angle B is (${a}${X} + ${b})° and angle C is ${e3}.`]);
+      return W(`${stem} Work out the size of the ${big ? 'largest' : 'smallest'} angle.`, ans,
+        [`${X} + ${a}${X} + ${b} + ${abTi(c, 'x')} − ${d} = 180`, K === 0 ? `${S}${X} = 180` : `${S}${X}${abKi(K)} = 180, so ${S}${X} = ${180 - K}`, `${X} = ${x}`,
+          `${big ? 'Largest' : 'Smallest'}: ${label(ans)} = ${ans}°`], {suf: '°',
+        wrongs: miss(ans, [...(ans !== x ? [[String(x), `That is ${X}. Put it into each angle to find the ${big ? 'largest' : 'smallest'}.`]] : []), [String(big ? Math.min(...angs) : Math.max(...angs)), `That is the ${big ? 'smallest' : 'largest'} angle.`]])});
+    }
+  }});
+T({id: 'br-4a', type: 4, needs: ['BR2', 'AL2', 'PA5'], areas: ['LB', 'GP'], skel: 'path-round-a-square-pond-area-in-algebra', ctx: 'building', style: 'cam', cur: '', marks: 5, hub: 'core',
+  desc: 'in parts: a square pond (or photo, or lawn) with a path (or frame, or border) of the same width all round: the outer side, the area of the path as four strips without brackets (one bracket each, so Core), then its area for one size',
+  gen: () => {
+    const [inner, outer, u] = pick([['pond', 'path', 'm'], ['lawn', 'path', 'm'], ['photo', 'frame', 'cm'], ['painting', 'frame', 'cm'], ['patio', 'border', 'm'], ['picture', 'card mount', 'cm'], ['sandpit', 'path', 'm']]), w = ri(1, 3), n = ri(3, 12), x = abV('x');
+    const A = 4 * w, B = 4 * w * w, val = A * n + B, outerArea = (n + 2 * w) * (n + 2 * w);
+    return P(`A square ${inner} has sides ${x} ${u} long. A ${outer === 'border' && inner === 'patio' ? 'gravel border' : outer} ${w} ${u} wide goes all the way round it.`, [
+      W(`Write an expression for the length of one side of the ${inner} and ${outer} together.`, `x+${2 * w}`, [`${w} ${u} on each side: ${x} + ${w} + ${w} = ${x} + ${2 * w}`], {ex: true, marks: 1}),
+      W(`Write an expression for the area of the ${outer}. Do not use brackets.`, `${A}x+${B}`,
+        [w === 1 ? `Top and bottom strips: 2(${x} + 2) = 2${x} + 4` : `Top and bottom strips: 2 × ${w}(${x} + ${2 * w}) = ${2 * w}${x} + ${4 * w * w}`, w === 1 ? `Two side strips: ${x} + ${x} = 2${x}` : `Two side strips: 2 × ${w}${x} = ${2 * w}${x}`, `${2 * w}${x} + ${4 * w * w} + ${2 * w}${x} = ${A}${x} + ${B}`], {ex: true, need: 'expand', marks: 3}),
+      W(`Work out the area of the ${outer} when ${x} = ${n}.`, val, [`${A} × ${n} + ${B} = ${A * n} + ${B} = ${val} ${u}²`], {suf: ` ${u}²`, marks: 1,
+        wrongs: miss(val, [[String(outerArea), `That is the ${inner} and the ${outer} together. Take away the ${inner}.`], [String(n * n), `That is the ${inner} only.`]])})]);
+  }});
+T({id: 'br-4b', type: 4, needs: ['BR15', 'BR4'], areas: ['LB'], skel: 'factorise-four-terms-in-pairs-sides-of-a-rectangle', ctx: 'building', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a rectangle whose area has four terms (xy + bx + ay + ab): factorise in pairs to find its length and width. No level teaches four-term grouping on its own yet; BR15 (splitting the middle, then pairs) is the nearest',
+  gen: () => {
+    for (;;) {
+      const [u, v] = pick([['x', 'y'], ['a', 'b'], ['p', 'q'], ['s', 't']]), a = ri(2, 9), b = ri(2, 9), neg = Math.random() < .35, U = abV(u), V = abV(v);
+      if (a === b) continue;
+      const what = pick(['A rectangular rug', 'A rectangular field', 'A rectangular poster', 'A rectangular table top', 'A rectangular window']), B = neg ? -b : b;
+      const UV = abV(u + v), area = `${UV} ${neg ? '−' : '+'} ${b}${U} + ${a}${V} ${neg ? '−' : '+'} ${a * b}`;
+      return W(`${what} has an area of (${area}) cm². Factorise the area to find the length and width of the ${what.split(' ').pop()}.`, `(${u}+${a})(${v}${abK(B)})`,
+        [`Pair the terms: ${UV} ${neg ? '−' : '+'} ${b}${U} = ${U}(${V} ${neg ? '−' : '+'} ${b}) and ${a}${V} ${neg ? '−' : '+'} ${a * b} = ${a}(${V} ${neg ? '−' : '+'} ${b})`, `${U}(${V} ${neg ? '−' : '+'} ${b}) + ${a}(${V} ${neg ? '−' : '+'} ${b}) = (${U} + ${a})(${V} ${neg ? '−' : '+'} ${b})`],
+        {ex: true, need: 'factor', alts: [`(${v}${abK(B)})(${u}+${a})`]});
+    }
+  }});
+T({id: 'al-5a', type: 5, needs: ['AL7', 'EQ11'], areas: ['LN'], skel: 'fractions-of-an-amount-spent-as-one-fraction-then-solve', ctx: 'money', style: 'cam', cur: '$', marks: 6, hub: 'ext',
+  desc: 'in parts: x dollars, with 1/p and 1/q of it spent: the amount spent as one fraction, the amount left, then x from the amount left',
+  gen: () => {
+    for (;;) {
+      const [p, q] = pick([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 7], [4, 7]]), r = p * q - p - q, k = ri(2, 8), X = p * q * k;
+      if (X > 200) continue;
+      const who = nm(), [t1, t2] = pick([['a jacket', 'shoes'], ['a concert ticket', 'food'], ['books', 'a game'], ['a bike lock', 'a helmet'], ['paint', 'brushes']]), x = abV('x'), D = p * q;
+      return P(`${who} has ${x} dollars. ${who} spends 1/${p} of it on ${t1} and 1/${q} of it on ${t2}.`, [
+        W(`Write an expression for the amount ${who} spends. Give your answer as a single fraction.`, `${p + q}x/${D}`, [`${x}/${p} + ${x}/${q} = ${q}${x}/${D} + ${p}${x}/${D}`, `= ${p + q}${x}/${D}`], {ex: true, need: 'onefrac', marks: 2}),
+        W(`Write an expression for the amount ${who} has left. Give your answer as a single fraction.`, `${r === 1 ? '' : r}x/${D}`, [`${x} = ${D}${x}/${D}`, `${D}${x}/${D} − ${p + q}${x}/${D} = ${r === 1 ? '' : r}${x}/${D}`], {ex: true, need: 'onefrac', marks: 2}),
+        W(`${who} has $${r * k} left. Work out ${x}.`, X, [`${r === 1 ? '' : r}${x}/${D} = ${r * k}`, ...(r === 1 ? [] : [`${x}/${D} = ${r * k} ÷ ${r} = ${k}`]), `${x} = ${k} × ${D} = ${X}`], {pre: '$', marks: 2,
+          wrongs: miss(X, [[String(r * k * r), `Divide by ${r}, don't multiply.`], [String(k), `That is ${x}/${D}. Multiply by ${D} to find ${x}.`]])})]);
+    }
+  }});
+T({id: 'br-5a', type: 5, needs: ['BR9', 'EQ3', 'PA3'], areas: ['LB', 'GP'], skel: 'factorise-an-area-then-perimeter-then-solve', ctx: 'building', style: 'aqa', cur: '', marks: 6, hub: 'ext',
+  desc: 'in parts: a rectangle with area x² + bx + c: factorise to find its sides, the perimeter as an expression, then the area from a given perimeter',
+  gen: () => {
+    for (;;) {
+      const a = ri(1, 6), b = ri(2, 7), x0 = ri(2, 6), x = abV('x');
+      if (a >= b || x0 + b > 12) continue;
+      const B = a + b, C = a * b, Pk = 2 * (a + b), Pv = 4 * x0 + Pk, area = (x0 + a) * (x0 + b), what = pick(['A rectangular garden', 'A rectangular playground', 'A rectangular car park', 'A rectangular field']);
+      return P(`${what} has an area of (${x}² + ${B}${x} + ${C}) m². Its length and width are both ${x} plus a whole number of metres.`, [
+        W(`Factorise ${x}² + ${B}${x} + ${C}.`, `(x+${a})(x+${b})`, [`Two numbers that multiply to ${C} and add to ${B}: ${a} and ${b}`, `(${x} + ${a})(${x} + ${b})`], {ex: true, need: 'factor', marks: 2, alts: [`(x+${b})(x+${a})`]}),
+        W(`Write an expression for the perimeter. Simplify your answer.`, `4x+${Pk}`, [`2(${x} + ${a}) + 2(${x} + ${b})`, `= 4${x} + ${Pk}`], {ex: true, need: 'collect', marks: 2}),
+        W(`The perimeter is ${Pv} m. Work out the area.`, area, [`4${x} + ${Pk} = ${Pv}, so 4${x} = ${Pv - Pk} and ${x} = ${x0}`, `Sides: ${x0 + a} m and ${x0 + b} m`, `${x0 + a} × ${x0 + b} = ${area} m²`], {suf: ' m²', marks: 2,
+          wrongs: miss(area, [[String(x0), `That is ${x}. Put it into each side, then multiply.`], [String(x0 * x0 + B * x0), `Add the ${C} as well: the area is ${x}² + ${B}${x} + ${C}.`]])})]);
+    }
+  }});
+})();
+// wp-batch-24-perimeter-area.js
+(() => {
+var paTri = pick => pick([[3, 4, 5], [6, 8, 10], [4, 3, 5], [8, 6, 10], [5, 12, 13], [9, 12, 15], [12, 5, 13]]);
+var paUnits = u => [u, u + '²'];
+T({id: 'pa-1a', type: 1, needs: ['PA3'], areas: ['GP'], skel: 'fence-round-a-rectangle', ctx: 'building', style: 'plain', cur: '', marks: 1,
+  desc: 'a fence, ribbon or edging all the way round a rectangle or square: the length needed',
+  gen: () => {
+    for (;;) {
+      const sq = Math.random() < .3, w = ri(4, 25), h = sq ? w : ri(3, 18);
+      if (!sq && (h >= w || h === w)) continue;
+      const [q, u] = pick([[`A farmer puts a fence all the way round a ${sq ? 'square' : 'rectangular'} field. Work out the length of fence needed.`, 'm'],
+        [`A ${sq ? 'square' : 'rectangular'} vegetable patch has edging all the way round it. Work out the length of the edging.`, 'm'],
+        [`Ribbon goes all the way round the edge of a ${sq ? 'square' : 'rectangular'} card. Work out the length of ribbon needed.`, 'cm'],
+        [`A ${sq ? 'square' : 'rectangular'} pen for goats has a fence all the way round it. Work out the length of the fence.`, 'm']]);
+      const P_ = 2 * (w + h);
+      return W(q, P_, sq ? [`4 × ${w} = ${P_} ${u}`] : [`${w} + ${h} + ${w} + ${h} = ${P_} ${u}`], {suf: ' ' + u, units: paUnits(u),
+        fig: {shape: {k: 'rect', w, h, lab: sq ? {s0: `${w} ${u}`} : {s0: `${w} ${u}`, s1: `${h} ${u}`}}},
+        wrongs: miss(P_, sq ? [[String(w * w), 'That is the area. The fence goes round the edge: add the four sides.'], [String(2 * w), 'A square has four sides, all the same length.']]
+          : [[String(w + h), 'That is only two sides. Add all four.'], [String(w * h), 'That is the area. The fence goes round the edge: add the sides.']])});
+    }
+  }});
+T({id: 'pa-1b', type: 1, needs: ['PA5'], areas: ['GP'], skel: 'area-of-a-rectangle-in-context', ctx: 'building', style: 'plain', cur: '', marks: 1,
+  desc: 'a rectangular rug, lawn, floor or poster: its area',
+  gen: () => {
+    for (;;) {
+      const w = ri(3, 12), h = ri(2, 9);
+      if (h >= w) continue;
+      const [q, u] = pick([['A rectangular lawn is covered with turf. Work out the area of the lawn.', 'm'], ['A rectangular patio is covered with paving. Work out the area of the patio.', 'm'],
+        ['A rectangular classroom floor is covered with carpet. Work out the area of the floor.', 'm'], ['A rectangular sticker is on a book. Work out the area of the sticker.', 'cm'],
+        ['A rectangular tray is lined with paper. Work out the area of the tray.', 'cm']]);
+      const A = w * h;
+      return W(q, A, [`${w} × ${h} = ${A} ${u}²`], {suf: ` ${u}²`, fig: {shape: {k: 'rect', w, h, lab: {s0: `${w} ${u}`, s1: `${h} ${u}`}}},
+        wrongs: miss(A, [[String(2 * (w + h)), 'That is the perimeter, the distance round the edge. Area is length × width.'], [String(w + h), 'Multiply the length by the width, don\'t add them.']])});
+    }
+  }});
+T({id: 'pa-2a', type: 2, needs: ['PA8'], areas: ['GP'], skel: 'area-of-a-triangle-sloping-side-given', ctx: 'leisure', style: 'aqa', cur: '', marks: 2, tw: ['extra'],
+  desc: 'a triangular sail, flag, garden or roof end, with its base, its height and a sloping side shown: its area',
+  gen: () => {
+    for (;;) {
+      const [o, h, s] = paTri(pick), b = o + ri(2, 8);
+      if ((b * h) % 2 || b > 20) continue;
+      const [q, u] = pick([['A sail is a triangle. Work out the area of the sail.', 'm'], ['A paper flag is a triangle. Work out the area of the flag.', 'cm'], ['A flower bed is a triangle. Work out the area of the flower bed.', 'm'],
+        ['A piece of card is a triangle. Work out its area.', 'cm'], ['A field is a triangle. Work out the area of the field.', 'm']]);
+      const A = b * h / 2;
+      return W(q, A, [`½ × ${b} × ${h}`, `= ${A} ${u}²`], {suf: ` ${u}²`, fig: {shape: {k: 'tri', b, h, o, lab: {s0: `${b} ${u}`, h: `${h} ${u}`, s2: `${s} ${u}`}}},
+        wrongs: miss(A, [[String(b * h), 'Area of a triangle is ½ × base × height. Halve it.'], [String(b * s / 2), `${s} ${u} is the sloping side. Use the height, at right angles to the base.`], [String(b * s), `Use the height, not the sloping side, and halve it.`]])});
+    }
+  }});
+T({id: 'pa-2b', type: 2, needs: ['PA5', 'PA3'], areas: ['GP'], skel: 'width-from-area-then-perimeter', ctx: 'nature', style: 'cam', cur: '', marks: 2, tw: ['back'],
+  desc: 'a rectangle with a known area and length: the width first, then the perimeter',
+  gen: () => {
+    for (;;) {
+      const w = ri(5, 12), h = ri(2, 9);
+      if (h >= w) continue;
+      const A = w * h, P_ = 2 * (w + h), [what, u] = pick([['A rectangular field', 'm'], ['A rectangular car park', 'm'], ['A rectangular garden', 'm'], ['A rectangular photo', 'cm'], ['A rectangular tile', 'cm']]);
+      return W(`${what} has an area of ${A} ${u}². Its length is ${w} ${u}. Work out its perimeter.`, P_, [`Width: ${A} ÷ ${w} = ${h} ${u}`, `${w} + ${h} + ${w} + ${h} = ${P_} ${u}`], {suf: ' ' + u, units: paUnits(u),
+        fig: {shape: {k: 'rect', w, h, lab: {s0: `${w} ${u}`, s1: '?'}}},
+        wrongs: miss(P_, [[String(h), `That is the width. Now add all four sides.`], [String(2 * (w + A)), `${A} is the area, not a side. Find the width first: ${A} ÷ ${w}.`], [String(w + h), 'That is only two sides. Add all four.']])});
+    }
+  }});
+T({id: 'pa-3a', type: 3, needs: ['PA4', 'MO6'], areas: ['GP', 'FM'], skel: 'l-shape-perimeter-missing-sides-fence-cost', ctx: 'building', style: 'ocr', cur: '£', marks: 3,
+  desc: 'an L-shaped garden with two sides not marked: the perimeter, then the cost of fencing at so much a metre',
+  gen: () => {
+    for (;;) {
+      const W_ = ri(8, 16), H = ri(7, 14), a = ri(3, W_ - 3), b = ri(2, H - 3), c = pick([4, 5, 6, 8, 9, 12, 15]);
+      if (W_ === H || a === b) continue;
+      const P_ = 2 * (W_ + H), cost = P_ * c, what = pick(['a garden', 'a yard', 'a play area', 'a paddock', 'a sheep pen', 'a car park']);
+      return W(`The diagram shows the plan of ${what}. Fencing costs £${c} a metre. Work out the cost of a fence all the way round it.`, cost,
+        [`Missing sides: ${W_} − ${a} = ${W_ - a} m and ${H} − ${b} = ${H - b} m`, `${W_} + ${b} + ${W_ - a} + ${H - b} + ${a} + ${H} = ${P_} m`, `${P_} × ${c} = £${cost}`],
+        {pre: '£', fig: {shape: {k: 'L', W: W_, H, a, b, lab: {s0: `${W_} m`, s1: `${b} m`, s4: `${a} m`, s5: `${H} m`}}},
+          wrongs: miss(cost, [[String((W_ + b + a + H) * c), 'Two sides have no length marked. Work them out and add all six.'], [String(P_), 'That is the length of fence. Now work out the cost.'],
+            [String((W_ * b + a * (H - b)) * c), 'That uses the area. A fence goes round the edge.']])});
+    }
+  }});
+T({id: 'pa-3b', type: 3, needs: ['PA9', 'PA10'], areas: ['GP'], skel: 'trapezium-or-parallelogram-area-sloping-side-given', ctx: 'building', style: 'edexcel', cur: '', marks: 2, tw: ['extra'],
+  desc: 'a garden bed, field or window shaped like a trapezium or a parallelogram, with a sloping side shown: its area',
+  gen: () => {
+    for (;;) {
+      const [s, h, sl] = paTri(pick), what = pick([['a flower bed', 'm'], ['a field', 'm'], ['a window', 'm'], ['a piece of card', 'cm'], ['a patio', 'm']]), u = what[1];
+      if (Math.random() < .55) {
+        const a = ri(3, 12), b = a + s + ri(1, 6), A = (a + b) * h / 2;
+        if ((a + b) * h % 2 || b > 24) continue;
+        return W(`The diagram shows ${what[0]} in the shape of a trapezium. Work out its area.`, A, [`½ × (${a} + ${b}) × ${h}`, `= ½ × ${a + b} × ${h} = ${A} ${u}²`],
+          {suf: ` ${u}²`, fig: {shape: {k: 'trap', a, b, h, s, lab: {s0: `${b} ${u}`, s2: `${a} ${u}`, h: `${h} ${u}`, s3: `${sl} ${u}`}}},
+            wrongs: miss(A, [[String((a + b) * h), 'Halve it: area = ½ × (a + b) × height.'], [String((a + b) * sl / 2), `${sl} ${u} is the sloping side. Use the height.`], [String(a * b * h / 2), 'Add the two parallel sides, then multiply by the height and halve.']])});
+      }
+      const b = ri(Math.max(5, s + 1), 15), A = b * h;
+      return W(`The diagram shows ${what[0]} in the shape of a parallelogram. Work out its area.`, A, [`Base × height = ${b} × ${h} = ${A} ${u}²`],
+        {suf: ` ${u}²`, fig: {shape: {k: 'para', b, h, s, lab: {s0: `${b} ${u}`, h: `${h} ${u}`, s3: `${sl} ${u}`}}},
+          wrongs: miss(A, [[String(b * sl), `${sl} ${u} is the sloping side. Use the height, at right angles to the base.`], [String(b * h / 2), 'Only a triangle has a half. A parallelogram is base × height.']])});
+    }
+  }});
+T({id: 'pa-3c', type: 3, needs: ['PA5', 'WD4'], areas: ['GP'], skel: 'paint-or-turf-tins-to-buy', ctx: 'building', style: 'cam', cur: '', marks: 3, tw: ['interpret'],
+  desc: 'a wall to paint, a lawn to turf or a floor to tile: how many tins, rolls or boxes to buy (round up)',
+  gen: () => {
+    for (;;) {
+      const S = pick([{what: 'A wall', dim: 'high', w: ri(4, 12), h: ri(2, 3), one: 'One tin of paint covers', per: pick([5, 6, 8, 10]), many: 'tins of paint', few: 'tins'},
+        {what: 'A lawn', dim: 'wide', w: ri(5, 12), h: ri(3, 9), one: 'One roll of turf covers', per: pick([2, 3, 4]), many: 'rolls of turf', few: 'rolls'},
+        {what: 'A floor', dim: 'wide', w: ri(3, 8), h: ri(2, 6), one: 'One box of tiles covers', per: pick([2, 3, 4]), many: 'boxes of tiles', few: 'boxes'},
+        {what: 'A fence', dim: 'high', w: ri(6, 15), h: 2, one: 'One tin of wood stain covers', per: pick([4, 5, 7]), many: 'tins of wood stain', few: 'tins'},
+        {what: 'A patio', dim: 'wide', w: ri(4, 9), h: ri(2, 5), one: 'One pack of paving slabs covers', per: pick([3, 4, 5]), many: 'packs of slabs', few: 'packs'}]);
+      const A = S.w * S.h, q = Math.floor(A / S.per), r = A % S.per, n = q + 1;
+      if (S.h >= S.w || r === 0 || q < 2 || q > 12) continue;
+      const who = nm(), job = {wall: 'paint a wall', lawn: 'turf a lawn', floor: 'tile a floor', fence: 'stain a fence', patio: 'pave a patio'}[S.what.split(' ')[1]];
+      return W(pick([`${S.what} is a rectangle ${S.w} m long and ${S.h} m ${S.dim}. ${S.one} ${S.per} m². Work out how many ${S.many} are needed.`,
+        `${who} wants to ${job}. It is a rectangle ${S.w} m long and ${S.h} m ${S.dim}. ${S.one} ${S.per} m². How many ${S.many} does ${who} need to buy?`]), n,
+        [`Area: ${S.w} × ${S.h} = ${A} m²`, `${A} ÷ ${S.per} = ${q} remainder ${r}`, `${q} ${S.few} is not enough, so ${n}`],
+        {fig: {shape: {k: 'rect', w: S.w, h: S.h, lab: {s0: `${S.w} m`, s1: `${S.h} m`}}},
+          wrongs: miss(n, [[String(q), `${q} ${S.few} cover only ${q * S.per} m². Round up.`], [String(Math.ceil(2 * (S.w + S.h) / S.per)), 'That uses the perimeter. Paint, turf and tiles cover the area.']])});
+    }
+  }});
+T({id: 'pa-4a', type: 4, needs: ['PA11', 'PA10a'], areas: ['GP'], skel: 'house-end-rectangle-and-triangle-calculator', ctx: 'building', style: 'aqa', cur: '', marks: 3, calc: true,
+  desc: 'the end wall of a house, shed or barn: a rectangle with a triangle on top, sizes in metres to 2 decimal places: its area to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      const w = ri(401, 899) / 100, h1 = ri(201, 499) / 100, h2 = ri(101, 299) / 100, A = Math.round((w * h1 + w * h2 / 2) * 1e8) / 1e8;
+      if ([w, h1, h2].some(v => v * 100 % 10 === 0) || !clear3sf(A)) continue;
+      const what = pick(['house', 'shed', 'barn', 'garage', 'cabin']);
+      return W(`The end wall of a ${what} is a rectangle ${nstr(w)} m wide and ${nstr(h1)} m high, with a triangle on top. The top of the triangle is ${nstr(h2)} m above the rectangle. Work out the area of the end wall. Give your answer correct to 3 significant figures.`,
+        to3sf(A), [`Rectangle: ${nstr(w)} × ${nstr(h1)} = ${full(w * h1)} m²`, `Triangle: ½ × ${nstr(w)} × ${nstr(h2)} = ${full(w * h2 / 2)} m²`, `Total: ${full(A)} = ${to3sf(A)} m²`],
+        {suf: ' m²', sf3: A, sol: {shape: {k: 'pm', words: `The end of the ${what}`, it: [{t: 'poly', p: [[0, 0], [w, 0], [w, h1], [w / 2, h1 + h2], [0, h1]], lab: [`${nstr(w)} m`, `${nstr(h1)} m`, null, null, null]}]}},
+          wrongs: miss(to3sf(A), [[String(to3sf(w * (h1 + h2))), 'The triangle is half of a rectangle: halve its part.'], [String(to3sf(w * h1)), 'Add the triangle on top as well.']])});
+    }
+  }});
+T({id: 'pa-4b', type: 4, needs: ['PA11', 'PA7a'], areas: ['GP'], skel: 'path-round-a-rectangle-area-of-the-path-calculator', ctx: 'nature', style: 'cam', cur: '', marks: 3, calc: true,
+  desc: 'a path (or border) of the same width all round a rectangle, sizes in metres to 1 decimal place: the area of the path, to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      const L_ = ri(60, 149) / 10, Wd = ri(30, 89) / 10, p = ri(5, 15) / 10, OL = Math.round((L_ + 2 * p) * 10) / 10, OW = Math.round((Wd + 2 * p) * 10) / 10, A = Math.round((OL * OW - L_ * Wd) * 1e6) / 1e6;
+      if (Wd >= L_ || [L_, Wd, p].some(v => Number.isInteger(v)) || !clear3sf(A) || Number.isInteger(A * 10)) continue;
+      const [inner, outer] = pick([['lawn', 'path'], ['pond', 'path'], ['swimming pool', 'tiled edge'], ['flower bed', 'gravel path'], ['patio', 'border of pebbles']]), In = inner[0].toUpperCase() + inner.slice(1);
+      return W(`A rectangular ${inner} is ${nstr(L_)} m long and ${nstr(Wd)} m wide. A ${outer} ${nstr(p)} m wide goes all the way round it. Work out the area of the ${outer}. Give your answer correct to 3 significant figures.`, to3sf(A),
+        [`${In} and ${outer} together: ${nstr(OL)} m by ${nstr(OW)} m`, `${nstr(OL)} × ${nstr(OW)} = ${full(OL * OW)} m²`, `${In}: ${nstr(L_)} × ${nstr(Wd)} = ${full(L_ * Wd)} m²`, `${full(OL * OW)} − ${full(L_ * Wd)} = ${full(A)} = ${to3sf(A)} m²`],
+        {suf: ' m²', sf3: A, sol: {shape: {k: 'rect', w: OL, h: OW, lab: {s0: `${nstr(OL)} m`, s1: `${nstr(OW)} m`}}},
+          wrongs: miss(to3sf(A), [[String(to3sf((L_ + p) * (Wd + p) - L_ * Wd)), `The ${outer} is on both sides: add ${nstr(2 * p)} m to each length, not ${nstr(p)} m.`], [String(to3sf(OL * OW)), `That is the ${inner} and the ${outer} together. Take away the ${inner}.`]])});
+    }
+  }});
+T({id: 'pa-4c', type: 4, needs: ['PA7a', 'PA3', 'MO6'], areas: ['GP', 'FM'], skel: 'room-floor-area-carpet-cost-skirting-length-calculator', ctx: 'building', style: 'cam', cur: '$', marks: 5, hub: 'core', calc: true,
+  desc: 'in parts: a rectangular room with sides in metres to 1 decimal place: the floor area, the cost of carpet at so much a square metre, then the skirting board round the edge, less the doorway',
+  gen: () => {
+    for (;;) {
+      const W10 = ri(35, 79), H10 = ri(26, 54), w = W10 / 10, h = H10 / 10, c = pick([12, 15, 18, 22, 25]), d = pick([0.8, 0.9]), room = pick(['bedroom', 'kitchen', 'office', 'dining room', 'living room']);
+      if (H10 >= W10 || W10 % 10 === 0 || H10 % 10 === 0) continue;
+      const A = W10 * H10 / 100, P_ = (2 * W10 + 2 * H10) / 10, cost = Math.round(A * c * 100) / 100, sk = Math.round((P_ - d) * 10) / 10, name = nm();
+      return P(`${name}'s ${room} is a rectangle ${nstr(w)} m long and ${nstr(h)} m wide.`, [
+        W('Work out the area of the floor.', A, [`${nstr(w)} × ${nstr(h)} = ${nstr(A)} m²`], {suf: ' m²', marks: 1, wrongs: miss(A, [[nstr(P_), 'That is the perimeter. Area is length × width.']])}),
+        W(`Carpet costs $${c} for each square metre. Work out the cost of carpet for the whole floor.`, cost, [`${nstr(A)} × ${c} = $${cost.toFixed(2)}`], {pre: '$', marks: 2,
+          wrongs: miss(cost, [[(Math.round(P_ * c * 100) / 100).toFixed(2), 'Carpet covers the floor: use the area, not the perimeter.']])}),
+        W(`Skirting board goes all the way round the edge of the floor, except for a doorway ${nstr(d)} m wide. Work out the length of skirting board needed.`, sk,
+          [`Perimeter: ${nstr(w)} + ${nstr(h)} + ${nstr(w)} + ${nstr(h)} = ${nstr(P_)} m`, `${nstr(P_)} − ${nstr(d)} = ${nstr(sk)} m`], {suf: ' m', marks: 2, units: paUnits('m'),
+            wrongs: miss(sk, [[nstr(P_), 'Take away the doorway: no skirting board goes there.'], [nstr(Math.round((w + h - d) * 10) / 10), 'Add all four walls, then take away the doorway.']])})],
+        {sol: {shape: {k: 'rect', w, h, lab: {s0: `${nstr(w)} m`, s1: `${nstr(h)} m`}}}});
+    }
+  }});
+T({id: 'pa-5a', type: 5, needs: ['PA12', 'PA13', 'PA10'], areas: ['GP'], skel: 'triangle-height-from-area-units-then-trapezium-side', ctx: 'leisure', style: 'edexcel', cur: '', marks: 6, hub: 'ext', tw: ['back'],
+  desc: 'in parts: a triangular sail of known area and base: its height, its area in cm², then the missing parallel side of a trapezium-shaped sail with the same area',
+  gen: () => {
+    for (;;) {
+      const b = ri(2, 6), h = ri(2, 9), A2 = b * h, A = A2 / 2, h2 = pick([2, 3, 4, 5, 6, 8].filter(d => A2 % d === 0 && d !== h)), a2 = ri(1, 6);
+      if (!h2 || b === h) continue;
+      const x = A2 / h2 - a2;
+      if (x <= 0 || x === a2) continue;
+      const boat = pick(['a sailing boat', 'a model boat', 'a windsurf board', 'a small yacht', 'a canoe']);
+      return P(`A sail on ${boat} is a triangle. Its area is ${nstr(A)} m² and its base is ${b} m.`, [
+        W('Work out the height of the sail.', h, [`½ × ${b} × _h_ = ${nstr(A)}`, `${b} × _h_ = ${A2}`, `_h_ = ${A2} ÷ ${b} = ${h} m`], {suf: ' m', marks: 2,
+          wrongs: miss(h, [[nstr(A / b), 'Double the area first: the area is ½ × base × height.']])}),
+        W('Write the area of the sail in cm².', A * 10000, [`1 m² is 100 cm by 100 cm, so multiply by 100 twice`, `${nstr(A)} × 100 = ${A * 100}`, `${A * 100} × 100 = ${A * 10000} cm²`], {suf: ' cm²', marks: 1,
+          wrongs: miss(A * 10000, [[String(A * 100), '1 m² is 100 cm by 100 cm, so it is 10 000 cm², not 100.']])}),
+        W(`A second sail is a trapezium with the same area. Its parallel sides are ${a2} m and _x_ m, and they are ${h2} m apart. Work out _x_.`, x,
+          [`½ × (${a2} + _x_) × ${h2} = ${nstr(A)}`, `(${a2} + _x_) × ${h2} = ${A2}, so ${a2} + _x_ = ${A2 / h2}`, `_x_ = ${A2 / h2} − ${a2} = ${x} m`], {suf: ' m', marks: 3,
+            wrongs: miss(x, [[String(A2 / h2), `That is both parallel sides together. Take away ${a2}.`], [nstr(A / h2 - a2), 'Double the area first: the area is ½ × (a + b) × height.']])})],
+        {sol: {shape: {k: 'tri', b, h, o: b / 3, lab: {s0: `${b} m`, h: `${h} m`}}}});
+    }
+  }});
+T({id: 'pa-5b', type: 5, needs: ['PA3', 'PA5', 'EQ7'], areas: ['GP', 'LE'], skel: 'rectangle-k-times-as-long-same-perimeter-as-square-area', ctx: 'nature', style: 'aqa', cur: '', marks: 4,
+  desc: 'a rectangle k times as long as it is wide has the same perimeter as a given square: the area of the rectangle',
+  gen: () => {
+    for (;;) {
+      const k = pick([2, 3, 4, 5]), w = ri(2, 12), s = (k + 1) * w / 2;
+      if (!Number.isInteger(s) || s < 4 || s > 30) continue;
+      const [it, u] = pick([['field', 'm'], ['garden', 'm'], ['pen', 'm'], ['photo', 'cm'], ['tile', 'cm'], ['place mat', 'cm'], ['flower bed', 'm'], ['play area', 'm']]);
+      const A = k * w * w, times = {2: 'twice', 3: 'three times', 4: 'four times', 5: 'five times'}[k];
+      return W(`A square ${it} has sides ${s} ${u} long. A rectangular ${it} has the same perimeter. The rectangular ${it} is ${times} as long as it is wide. Work out the area of the rectangular ${it}.`, A,
+        [`Square: 4 × ${s} = ${4 * s} ${u}`, `Width _w_, length ${k}_w_: ${2 * k + 2}_w_ = ${4 * s}, so _w_ = ${w} ${u}`, `Length: ${k} × ${w} = ${k * w} ${u}`, `Area: ${k * w} × ${w} = ${A} ${u}²`],
+        {suf: ` ${u}²`, sol: {shape: {k: 'rect', w: k * w, h: w, lab: {s0: `${k * w} ${u}`, s1: `${w} ${u}`}}},
+          wrongs: miss(A, [[String(s * s), 'That is the area of the square. The two have the same perimeter, not the same area.'], [String(w), `That is the width. Now work out the length and the area.`], [String(k * w * w * 2), 'Area is length × width.']])});
+    }
+  }});
+})();
 // wp-batch-31-units-measures.js
 (() => {
 var nuR = v => Math.round(v * 1e6) / 1e6;
@@ -4003,6 +4403,213 @@ T({id: 'gt-5b', type: 5, needs: ['TF8', 'TF11', 'GR1'], areas: ['GT'], skel: 'ce
           [`From A to D is ${txMove(A, D)}`, k > 0 ? `From the centre, D is ${k} times as far as A, so A to D is ${k - 1} times the step from the centre to A` : `The centre is between A and D, so A to D is split in the ratio 1 : ${-k}`, `From the centre to A is ${txMove(c, A)}`, `The centre is ${txP(c)}`],
           {kind: 'pair', xy: false, marks: 3, sol: {grid: {pts: [{p: A, lab: 'A'}, {p: B, lab: 'B'}, {p: D, lab: 'D'}, {p: E, lab: 'E'}, {p: c, cen: true}], lines: [{a: k < 0 ? A : c, b: D, seg: true, dash: true}, {a: k < 0 ? B : c, b: E, seg: true, dash: true}]}},
             notes: txNotes(c, [[[(A[0] + D[0]) / 2, (A[1] + D[1]) / 2], 'The centre is not halfway from A to D. Use the scale factor.'], [[0, 0], 'The centre is not always (0, 0). Find where the lines through A and D, and B and E, meet.']])})]);
+    }
+  }});
+})();
+// wp-batch-33-shapes-symmetry.js
+(() => {
+var syReg = (n, r = 3) => Array.from({length: n}, (_, k) => { const t = Math.PI / 2 + Math.PI / n + 2 * Math.PI * k / n; return [Math.round(r * Math.cos(t) * 1000) / 1000, Math.round(r * Math.sin(t) * 1000) / 1000]; });
+var sySh = {
+  'square': [4, 4, 4, [[0, 0], [4, 0], [4, 4], [0, 4]]], 'rectangle': [4, 2, 2, [[0, 0], [6, 0], [6, 3.5], [0, 3.5]]], 'rhombus': [4, 2, 2, [[0, 0], [4, 0], [6.4, 3.2], [2.4, 3.2]]],
+  'parallelogram': [4, 0, 2, [[0, 0], [5, 0], [7, 3], [2, 3]]], 'kite': [4, 1, 1, [[3, 0], [6, 4], [3, 6], [0, 4]]], 'isosceles trapezium': [4, 1, 1, [[0, 0], [7, 0], [5.5, 3], [1.5, 3]]],
+  'isosceles triangle': [3, 1, 1, [[0, 0], [5, 0], [2.5, 5]]], 'equilateral triangle': [3, 3, 3, syReg(3)], 'scalene triangle': [3, 0, 1, [[0, 0], [7, 0], [2, 4]]],
+  'regular pentagon': [5, 5, 5, syReg(5)], 'regular hexagon': [6, 6, 6, syReg(6)], 'regular octagon': [8, 8, 8, syReg(8)]};
+var syA = s => (/^[aeiou]/.test(s) ? 'an ' : 'a ') + s;
+var syLines = n => n === 0 ? 'no lines of symmetry' : n === 1 ? '1 line of symmetry' : `${n} lines of symmetry`;
+var syFig = (s, words) => ({shape: {k: 'pm', words, it: [{t: 'poly', p: sySh[s][3]}], nonote: true}});
+var syThing = () => pick(['a badge', 'a tile', 'a logo', 'a window', 'a sign', 'a mat', 'a coaster', 'a kite for a festival', 'a sticker', 'a mirror']);
+var syIntro = (th, s) => pick([`The diagram shows ${th} in the shape of ${syA(s)}.`, `${nm()} designs ${th} in the shape of ${syA(s)}, as shown.`, `${nm()} cuts out ${th} in the shape of ${syA(s)}, as shown.`, `This is ${th}. It is the shape of ${syA(s)}.`, `${nm()} draws ${th} shaped like ${syA(s)}, as shown.`]);
+T({id: 'sh-1a', type: 1, needs: ['SH5'], areas: ['GS'], skel: 'count-lines-of-symmetry-of-a-named-shape', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'a badge, tile or logo in the shape of a named quadrilateral, triangle or regular polygon, drawn: how many lines of symmetry',
+  gen: () => {
+    const s = pick(Object.keys(sySh).filter(x => sySh[x][1] > 0)), [, L] = sySh[s], th = syThing();
+    const why = {rectangle: [[4, 'The diagonals of a rectangle are not lines of symmetry: fold along one and the halves don\'t match.']], rhombus: [[4, 'Only the diagonals of a rhombus are lines of symmetry. The lines across the middle are not.']],
+      kite: [[2, 'Only one diagonal of a kite is a line of symmetry. Fold along the other and the halves don\'t match.']], 'isosceles trapezium': [[2, 'Only the line down the middle works. A line across the middle doesn\'t.']],
+      'isosceles triangle': [[3, 'Only two of the sides are equal, so only one line works: down the middle, between the equal sides.']], square: [[2, 'The diagonals of a square are lines of symmetry too.']],
+      'equilateral triangle': [[1, 'Each corner has its own line of symmetry, so there are three.']], 'regular pentagon': [[10, 'Each line goes through a corner and the middle of the side opposite it. Count each line once.']],
+      'regular hexagon': [[3, 'Count the lines through the middles of the sides as well as the lines through the corners.']], 'regular octagon': [[4, 'Count the lines through the middles of the sides as well as the lines through the corners.']]}[s];
+    return W(`${syIntro(th, s)} How many lines of symmetry does it have?`, L, [`${syA(s)[0].toUpperCase() + syA(s).slice(1)} has ${syLines(L)}`],
+      {fig: syFig(s, th.replace(/^an? /, "").replace(/^./, c => c.toUpperCase())), wrongs: miss(L, why)});
+  }});
+T({id: 'sh-1b', type: 1, needs: ['SH6'], areas: ['GS'], skel: 'order-of-rotational-symmetry-of-a-named-shape', ctx: 'school', style: 'plain', cur: '', marks: 1,
+  desc: 'a badge, tile or logo in the shape of a named quadrilateral, triangle or regular polygon, drawn: its order of rotational symmetry',
+  gen: () => {
+    const s = pick(Object.keys(sySh).filter(x => x !== 'scalene triangle')), [, , O] = sySh[s], th = syThing();
+    const why = O === 1 ? [[2, `${syA(s)[0].toUpperCase() + syA(s).slice(1)} looks the same only once in a full turn: when it gets back to the start. The order is 1.`]]
+      : O === 2 ? [[4, `${syA(s)[0].toUpperCase() + syA(s).slice(1)} fits onto itself twice in a full turn: after a half turn and a full turn.`]]
+      : [[O / 2 === Math.floor(O / 2) ? O / 2 : O * 2, `Count every position in one full turn where it looks the same: there are ${O}.`]];
+    return W(`${syIntro(th, s)} What is its order of rotational symmetry?`, O, [`In one full turn it looks the same ${O === 1 ? 'only once, so the order is 1' : O + ' times'}`],
+      {fig: syFig(s, th.replace(/^an? /, "").replace(/^./, c => c.toUpperCase())), wrongs: miss(O, why)});
+  }});
+T({id: 'sh-2a', type: 2, needs: ['SH2'], areas: ['GS'], skel: 'name-a-triangle-by-sides-or-angles', ctx: 'building', style: 'aqa', cur: '', marks: 1,
+  desc: 'a roof frame, sail or garden bed shaped like a triangle, given its sides or its angles: the type of triangle',
+  gen: () => {
+    const what = pick(['A roof frame', 'A sail', 'A garden bed', 'A shelf bracket', 'A flag', 'A tent end']), cm = /bracket|flag/.test(what) ? 'cm' : 'm';
+    if (Math.random() < .55) {
+      const k = ri(0, 2); let s_;
+      if (k === 0) { for (;;) { const a = ri(3, 12), b = ri(2, 2 * a - 1); if (b !== a) { s_ = shuf([a, a, b]); break; } } }
+      else if (k === 1) { const a = ri(3, 12); s_ = [a, a, a]; }
+      else { for (;;) { const t = [ri(3, 12), ri(3, 12), ri(3, 12)].sort((x, y) => x - y); if (t[0] + t[1] > t[2] && new Set(t).size === 3 && t[0] * t[0] + t[1] * t[1] !== t[2] * t[2]) { s_ = shuf(t); break; } } }
+      const ans = ['Isosceles', 'Equilateral', 'Scalene'][k], all = ['Equilateral', 'Isosceles', 'Scalene'];
+      const notes = {Equilateral: 'Equilateral means all three sides are equal.', Isosceles: k === 1 ? 'All three sides are equal, so there is a more exact name: equilateral.' : 'Isosceles means two sides are equal.', Scalene: 'Scalene means no sides are equal.'};
+      return W(`${what} is a triangle with sides ${s_[0]} ${cm}, ${s_[1]} ${cm} and ${s_[2]} ${cm}. By its sides, what type of triangle is it?`, ans,
+        [k === 0 ? 'Two sides are equal' : k === 1 ? 'All three sides are equal' : 'No two sides are equal', `So it is ${ans.toLowerCase()}`], {kind: 'choice', opts: all, notes: Object.fromEntries(all.filter(o => o !== ans).map(o => [o, notes[o]]))});
+    }
+    for (;;) {
+      const k = ri(0, 2), a = k === 1 ? 90 : ri(4, 16) * 5, b = k === 2 ? ri(19, 26) * 5 : ri(4, 16) * 5, c = 180 - a - b;
+      if (c < 15 || (k === 0 && Math.max(a, b, c) >= 90) || (k === 2 && Math.max(a, b, c) <= 90) || new Set([a, b, c]).size < 3) continue;
+      const ans = ['Acute-angled', 'Right-angled', 'Obtuse-angled'][k], all = ['Acute-angled', 'Right-angled', 'Obtuse-angled'], ang = shuf([a, b, c]);
+      const notes = {'Acute-angled': 'Acute-angled means every angle is less than 90°.', 'Right-angled': 'Right-angled means one angle is exactly 90°.', 'Obtuse-angled': 'Obtuse-angled means one angle is more than 90°.'};
+      return W(`${what} is a triangle with angles ${ang[0]}°, ${ang[1]}° and ${ang[2]}°. By its angles, what type of triangle is it?`, ans,
+        [k === 0 ? 'Every angle is less than 90°' : k === 1 ? 'One angle is 90°' : `One angle, ${Math.max(a, b, c)}°, is more than 90°`, `So it is ${ans.toLowerCase()}`], {kind: 'choice', opts: all, notes: Object.fromEntries(all.filter(o => o !== ans).map(o => [o, notes[o]]))});
+    }
+  }});
+T({id: 'sh-2b', type: 2, needs: ['SH7'], areas: ['GS'], skel: 'faces-edges-vertices-of-a-solid-in-context', ctx: 'leisure', style: 'cam', cur: '', marks: 1,
+  desc: 'a tent, box, tin or tower shaped like a named solid: how many faces, edges or vertices',
+  gen: () => {
+    const [solid, F, E, V, things] = pick([['cuboid', 6, 12, 8, ['A cereal box', 'A brick', 'A shoe box']], ['cube', 6, 12, 8, ['A dice', 'A sugar cube', 'A gift box']],
+      ['triangular prism', 5, 9, 6, ['A tent', 'A chocolate box', 'A doorstop']], ['square-based pyramid', 5, 8, 5, ['A model of a pyramid', 'A paperweight', 'A roof']],
+      ['hexagonal prism', 8, 18, 12, ['A pencil', 'A box of tea', 'A nut for a bolt']], ['pentagonal prism', 7, 15, 10, ['A gift box', 'A tin of sweets']], ['tetrahedron', 4, 6, 4, ['A dice for a game', 'A carton of milk']]]);
+    const ask = pick(['faces', 'edges', 'vertices']), ans = {faces: F, edges: E, vertices: V}[ask], what = pick(things);
+    const say = {faces: 'flat surfaces', edges: 'lines where two faces meet', vertices: 'corners'};
+    return W(pick([`${what} is the shape of ${syA(solid)}. How many ${ask} does it have?`, `${nm()} has ${what.replace(/^A /, 'a ')}. It is the shape of ${syA(solid)}. How many ${ask} does it have?`, `${nm()} makes ${what.replace(/^A /, 'a ')} shaped like ${syA(solid)}. How many ${ask} does it have?`, `${what} is ${syA(solid)}. Write down the number of ${ask} it has.`]), ans, [`${ask[0].toUpperCase() + ask.slice(1)} are the ${say[ask]}`, `${syA(solid)[0].toUpperCase() + syA(solid).slice(1)} has ${ans} ${ask}`],
+      {wrongs: miss(ans, [['faces', F], ['edges', E], ['vertices', V]].filter(([k, v]) => k !== ask && v !== ans).map(([k, v]) => [String(v), `That is the number of ${k} (${say[k]}). ${ask[0].toUpperCase() + ask.slice(1)} are the ${say[ask]}.`]))});
+  }});
+T({id: 'sh-3a', type: 3, needs: ['SH2', 'AN7', 'AN8'], areas: ['GS', 'GA'], skel: 'third-angle-then-type-by-sides', ctx: 'building', style: 'edexcel', cur: '', marks: 2,
+  desc: 'two angles of a triangular frame, sail or ramp: the third angle, then whether the triangle is equilateral, isosceles or scalene',
+  gen: () => {
+    for (;;) {
+      const k = Math.random() < .1 ? 2 : ri(0, 1); let a, b;
+      if (k === 2) { a = 60; b = 60; }
+      else if (k === 0) { a = ri(4, 16) * 5; b = Math.random() < .5 ? a : 180 - 2 * a; if (a === 60 || b <= 0 || b === a && 180 - 2 * a <= 0) continue; }
+      else { a = ri(4, 22) * 5; b = ri(4, 22) * 5; }
+      const c = 180 - a - b, set = new Set([a, b, c]);
+      if (c <= 0 || (k === 1 && set.size < 3) || (k === 0 && set.size !== 2)) continue;
+      const ans = ['Isosceles', 'Scalene', 'Equilateral'][k], what = pick(['A roof frame', 'A sail', 'A wooden ramp', 'A slice of cake', 'A road sign']);
+      return W(`${what} is a triangle. Two of its angles are ${a}° and ${b}°. Work out the third angle. Then say what type of triangle it is.`, c,
+        [`180 − ${a} − ${b} = ${c}°`, k === 2 ? 'All three angles are 60°, so all three sides are equal' : k === 0 ? 'Two angles are equal, so two sides are equal' : 'The angles are all different, so the sides are too', `It is ${ans.toLowerCase()}`],
+        {suf: '°', pick: {opts: ['Equilateral', 'Isosceles', 'Scalene'], a: ans}, wrongs: miss(c, [[String(360 - a - b), 'The angles in a triangle add up to 180°, not 360°.'], [String(90 - a - b), 'The angles in a triangle add up to 180°.']])});
+    }
+  }});
+T({id: 'sh-3b', type: 3, needs: ['SH8', 'SH7'], areas: ['GS'], skel: 'which-solid-from-the-faces-of-its-net', ctx: 'school', style: 'cam', cur: '', marks: 1,
+  desc: 'a net described by its faces (6 squares, 2 triangles and 3 rectangles, ...): which solid it folds into',
+  gen: () => {
+    const N = {'A cube': ['6 squares', 'Six squares, all the same: a cube'], 'A cuboid': ['6 rectangles, in three matching pairs', 'Three pairs of matching rectangles: a cuboid'], 'A triangular prism': ['2 triangles and 3 rectangles', 'Two matching triangle ends joined by rectangles: a triangular prism'],
+      'A square-based pyramid': ['1 square and 4 triangles', 'A square base with triangles meeting at a point: a square-based pyramid'], 'A tetrahedron': ['4 triangles', 'Four triangles: a triangle-based pyramid, a tetrahedron'],
+      'A hexagonal prism': ['2 hexagons and 6 rectangles', 'Two matching hexagon ends joined by rectangles: a hexagonal prism'], 'A pentagonal prism': ['2 pentagons and 5 rectangles', 'Two matching pentagon ends joined by rectangles: a pentagonal prism']};
+    const why = {'A cube': 'A cube has 6 square faces.', 'A cuboid': 'A cuboid has 6 rectangular faces.', 'A triangular prism': 'A triangular prism has 2 triangles and 3 rectangles.', 'A square-based pyramid': 'A square-based pyramid has 1 square and 4 triangles.',
+      'A tetrahedron': 'A tetrahedron has 4 triangles.', 'A hexagonal prism': 'A hexagonal prism has 2 hexagons and 6 rectangles.', 'A pentagonal prism': 'A pentagonal prism has 2 pentagons and 5 rectangles.'};
+    const ans = pick(Object.keys(N)), wrong = shuf(Object.keys(N).filter(s => s !== ans)).slice(0, 3), who = nm(), thing = pick(['a box', 'a model', 'a gift box', 'a sweet box', 'a dice']);
+    return W(`${who} draws a net to make ${thing}. The net has ${N[ans][0]}. What solid does it fold into?`, ans, [N[ans][1]],
+      {kind: 'choice', opts: shuf([ans, ...wrong]), notes: Object.fromEntries(wrong.map(s => [s, why[s] + ' This net has ' + N[ans][0] + '.']))});
+  }});
+T({id: 'sh-3c', type: 3, needs: ['SH3', 'SH2'], areas: ['GS'], skel: 'two-right-angled-triangles-make-a-shape', ctx: 'school', style: 'ocr', cur: '', marks: 1,
+  desc: 'two identical right-angled triangles put together along a side, drawn: the name of the shape they make',
+  gen: () => {
+    for (;;) {
+      const a = ri(3, 7), b = ri(2, 6);
+      if (a === b) continue;
+      const T1 = [[0, 0], [a, 0], [0, b]], d = a * a + b * b, rx = Math.round(2 * a * b * b / d * 1000) / 1000, ry = Math.round(2 * a * a * b / d * 1000) / 1000;
+      const C = pick([
+        ['A rectangle', [[a, 0], [a, b], [0, b]], 'One triangle is turned round onto the other\'s long side: four right angles, opposite sides equal'],
+        ['A kite', [[a, 0], [rx, ry], [0, b]], 'The long sides meet, and each triangle is the mirror image of the other: two pairs of equal sides next to each other'],
+        ['An isosceles triangle', [[0, 0], [-a, 0], [0, b]], 'The upright sides meet, and the bottoms make one straight line: two equal sloping sides'],
+        ['A parallelogram', [[0, b], [-a, b], [0, 0]], 'One triangle is turned round onto the upright side: two pairs of parallel sides, no right angles']]);
+      const [ans, T2, why] = C, all = ['A rectangle', 'A kite', 'An isosceles triangle', 'A parallelogram', 'A rhombus'], wrong = shuf(all.filter(s => s !== ans)).slice(0, 3);
+      const four = 'The shape has four sides, so it is not a triangle.', three = 'The bottoms make one straight line, so the shape has three sides, not four.';
+      const no = {'A rectangle': {'A kite': 'A kite has no parallel sides. This shape has two pairs.', 'A parallelogram': 'A rectangle is a parallelogram too, but rectangle is more exact: it has four right angles.', 'A rhombus': 'A rhombus has four equal sides. Here the long and short sides are different.', 'An isosceles triangle': four},
+        'A kite': {'A rectangle': 'A rectangle has four right angles. This shape has only two.', 'A parallelogram': 'A parallelogram has two pairs of parallel sides. This shape has none.', 'A rhombus': 'A rhombus has four equal sides. Here only the sides next to each other are equal.', 'An isosceles triangle': four},
+        'An isosceles triangle': {'A kite': three, 'A rectangle': three, 'A parallelogram': three, 'A rhombus': three},
+        'A parallelogram': {'A rectangle': 'A rectangle has four right angles. This shape has none.', 'A kite': 'A kite has no parallel sides. This shape has two pairs.', 'A rhombus': 'A rhombus has four equal sides. Here the long and short sides are different.', 'An isosceles triangle': four}}[ans];
+      const who = nm(), mat = pick(['card', 'paper', 'wood', 'felt', 'plastic']);
+      return W(pick([`Two identical right-angled triangles are put together as shown. What is the most exact name for the shape they make?`, `${who} cuts two identical right-angled triangles from ${mat} and puts them together as shown. What is the most exact name for the shape they make?`,
+        `${who} joins two identical right-angled triangles along one side, as shown. What is the most exact name for the new shape?`, `The diagram shows two identical right-angled triangles made of ${mat}, put side by side. What is the most exact name for the shape they make together?`, `${who} puts two identical right-angled triangles together, as shown. Write down the most exact name for the shape ${who} makes.`]), ans, [why],
+        {kind: 'choice', opts: shuf([ans, ...wrong]), notes: Object.fromEntries(wrong.map(s => [s, no[s]])),
+          fig: {shape: {k: 'pm', words: 'Two triangles', it: [{t: 'poly', p: T1}, {t: 'poly', p: T2}], nonote: true}}});
+    }
+  }});
+T({id: 'sh-4a', type: 4, needs: ['SH10', 'SH5', 'SH6'], areas: ['GS'], skel: 'name-a-shape-from-its-symmetry-and-sides', ctx: 'school', style: 'cam', cur: '', marks: 2,
+  desc: 'a shape described by its number of sides, its symmetry and one more fact: its most exact name',
+  gen: () => {
+    const C = {'An isosceles triangle': [3, 'It has exactly one line of symmetry.'], 'An equilateral triangle': [3, 'It has rotational symmetry of order 3.'], 'A scalene triangle': [3, 'It has no lines of symmetry.'],
+      'A parallelogram': [4, 'It has rotational symmetry of order 2, but no lines of symmetry.'], 'A rhombus': [4, 'It has exactly two lines of symmetry, and all its sides are equal.'],
+      'A rectangle': [4, 'It has exactly two lines of symmetry, and all its angles are 90°.'], 'A kite': [4, 'It has exactly one line of symmetry, and no parallel sides.'],
+      'An isosceles trapezium': [4, 'It has exactly one line of symmetry, and one pair of parallel sides.'], 'A square': [4, 'It has four lines of symmetry.'],
+      'A regular pentagon': [5, 'It has five lines of symmetry.'], 'A regular hexagon': [6, 'It has rotational symmetry of order 6.'], 'A regular octagon': [8, 'It has eight lines of symmetry.']};
+    const ans = pick(Object.keys(C)), [n, clue] = C[ans], key = s => s.replace(/^An? /, '').toLowerCase(), info = s => sySh[key(s)];
+    const near = shuf(Object.keys(C).filter(s => s !== ans && C[s][0] === n)), far = shuf(Object.keys(C).filter(s => s !== ans && C[s][0] !== n)), wrong = [...near, ...far].slice(0, 3);
+    const note = s => { const [k, L, O] = info(s); return `${s} has ${k} sides, ${syLines(L)} and rotational symmetry of order ${O}.`; };
+    const words = {3: 'three', 4: 'four', 5: 'five', 6: 'six', 8: 'eight'}[n], th = pick(['a badge', 'a window', 'a garden pond', 'a table top', 'a logo']);
+    return W(`${nm()} is designing ${th}. Its shape has ${words} straight sides. ${clue} What is the most exact name for the shape?`, ans, [`${words[0].toUpperCase() + words.slice(1)} sides: ${n === 3 ? 'a triangle' : n === 4 ? 'a quadrilateral' : 'a polygon with ' + n + ' sides'}`, note(ans)],
+      {kind: 'choice', opts: shuf([ans, ...wrong]), notes: Object.fromEntries(wrong.map(s => [s, note(s)])), sol: syFig(key(ans), ans)});
+  }});
+T({id: 'sh-4b', type: 4, needs: ['SH4', 'SH3'], areas: ['GS'], skel: 'always-sometimes-never-with-a-reason', ctx: 'school', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a statement about quadrilaterals or triangles: always, sometimes or never true, with a reason, self-marked',
+  gen: () => {
+    const [st, ans, reason] = pick([
+      ['A square is a rectangle.', 'Always', 'A square has four right angles and opposite sides equal, so it is a special rectangle'],
+      ['A rhombus is a square.', 'Sometimes', 'A rhombus with right angles is a square, but most rhombuses have no right angles'],
+      ['A rectangle has four lines of symmetry.', 'Sometimes', 'A square does, but a rectangle with two different side lengths has only two'],
+      ['A parallelogram has a line of symmetry.', 'Sometimes', 'A rectangle or a rhombus does, but an ordinary parallelogram has none'],
+      ['The diagonals of a rectangle are equal.', 'Always', 'Each diagonal goes across the same rectangle, from one corner to the opposite one, so they are the same length'],
+      ['The diagonals of a parallelogram cross at right angles.', 'Sometimes', 'They do in a rhombus or a square, but not in an ordinary parallelogram or a rectangle'],
+      ['A triangle has two right angles.', 'Never', 'Two right angles already add up to 180°, which leaves nothing for the third angle'],
+      ['An isosceles triangle has a line of symmetry.', 'Always', 'The line down the middle, between the two equal sides, is a line of symmetry'],
+      ['A trapezium has two lines of symmetry.', 'Never', 'A shape with two lines of symmetry and four sides has two pairs of parallel sides, so it is not a trapezium'],
+      ['A kite has rotational symmetry of order 2.', 'Never', 'An ordinary kite looks the same only once in a full turn, so its order is 1'],
+      ['A rectangle is a parallelogram.', 'Always', 'A rectangle has two pairs of parallel sides, so it is a special parallelogram'],
+      ['An equilateral triangle is isosceles.', 'Always', 'It has three equal sides, so it certainly has two equal sides'],
+      ['A triangle with two equal angles has two equal sides.', 'Always', 'The sides opposite the equal angles are equal: it is isosceles'],
+      ['The diagonals of a rhombus are equal.', 'Sometimes', 'They are equal in a square, but in other rhombuses one diagonal is longer']]);
+    const who = nm();
+    return W(`${who} says, "${st}" Is ${who} always right, sometimes right or never right? Give a reason for your answer.`, `${ans} right. ${reason}.`, [],
+      {kind: 'self', marks: 2, ticks: [`Says ${ans.toLowerCase()} right`, `Gives a reason, such as: ${reason.toLowerCase()}`]});
+  }});
+T({id: 'sh-4c', type: 4, needs: ['SH5', 'SH6', 'PA3'], areas: ['GS', 'GP'], skel: 'regular-polygon-tile-symmetry-and-perimeter', ctx: 'building', style: 'cam', cur: '', marks: 4, hub: 'core',
+  desc: 'in parts: a tile shaped like a regular pentagon, hexagon or octagon: its lines of symmetry, its order of rotational symmetry, then the edging round several tiles',
+  gen: () => {
+    const [s, n] = pick([['regular pentagon', 5], ['regular hexagon', 6], ['regular octagon', 8]]), side = ri(3, 12), k = ri(2, 9), th = pick(['tile', 'coaster', 'badge', 'sticker', 'place mat']);
+    const u = 'cm', P_ = n * side, all = k * P_;
+    return P(`A ${th} is the shape of ${syA(s)}. Each side is ${side} ${u} long.`, [
+      W(`How many lines of symmetry does the ${th} have?`, n, [`A regular shape with ${n} sides has ${n} lines of symmetry`], {marks: 1, wrongs: miss(n, n % 2 ? [] : [[String(n / 2), 'Count the lines through the middles of the sides as well as through the corners.']])}),
+      W(`What is the order of rotational symmetry of the ${th}?`, n, [`It looks the same ${n} times in one full turn`], {marks: 1}),
+      W(`Gold edging goes once round each of ${k} ${th}s. Work out the total length of edging.`, all, [`One ${th}: ${n} × ${side} = ${P_} ${u}`, `${k} × ${P_} = ${all} ${u}`], {suf: ' ' + u, marks: 2,
+        wrongs: miss(all, [[String(P_), `That is one ${th}. There are ${k}.`], [String(k * side), `Each ${th} has ${n} sides.`]])})],
+      {sol: syFig(s, `The ${th}`)});
+  }});
+T({id: 'sh-5a', type: 5, needs: ['SH5', 'AN14'], areas: ['GS', 'GA'], skel: 'regular-polygons-meeting-at-a-point-gap-filler', ctx: 'building', style: 'cam', cur: '', marks: 6, hub: 'ext',
+  desc: 'in parts: a floor pattern of regular pentagons, octagons or 12-sided shapes: lines of symmetry, the angle inside, then the regular shape that fills the gap where two meet',
+  gen: () => {
+    const [n, nm_] = pick([[5, 'pentagon'], [8, 'octagon'], [12, '12-sided shape']]), ext = 360 / n, I = 180 - ext, gap = 360 - 2 * I, gext = 180 - gap, m = 360 / gext;
+    const plural = nm_ === '12-sided shape' ? '12-sided shapes' : nm_ + 's', where = pick(['floor', 'wall', 'patio', 'bathroom floor', 'kitchen wall', 'quilt', 'game board']);
+    return P(pick([`A ${where} pattern uses tiles shaped like regular ${plural}.`, `${nm()} designs a ${where} pattern with tiles shaped like regular ${plural}.`, `A pattern for a ${where} is made from tiles shaped like regular ${plural}.`]), [
+      W(`How many lines of symmetry does one tile have?`, n, [`A regular shape with ${n} sides has ${n} lines of symmetry`], {marks: 1}),
+      W(`Work out the size of one angle inside a tile.`, I, [`Outside angle: 360 ÷ ${n} = ${ext}°`, `Inside angle: 180 − ${ext} = ${I}°`], {suf: '°', marks: 2,
+        wrongs: miss(I, [[String(ext), 'That is the outside angle. The inside angle is 180° take away it.'], [String(360 - ext), 'Inside and outside angles add to 180°, not 360°.']])}),
+      W(pick([`Two tiles meet at a point. A tile of another regular shape fills the gap exactly. How many sides does it have?`, `At one point, two of the tiles meet and leave a gap. A different regular shape fits the gap exactly. How many sides does it have?`]), m, [`The gap: 360 − ${I} − ${I} = ${gap}°`, `Its outside angle: 180 − ${gap} = ${gext}°`, gext > 100 ? `${gext} × ${m} = 360, so ${m} sides` : `360 ÷ ${gext} = ${m} sides`], {marks: 3,
+        wrongs: miss(m, [[String(Math.round(360 / gap)), `${gap}° is the angle inside the new shape. Find its outside angle first: 180 − ${gap}.`]])})],
+      {sol: {shape: {k: 'pm', words: 'One tile', it: [{t: 'poly', p: syReg(n)}], nonote: true}}});
+  }});
+T({id: 'sh-5b', type: 5, needs: ['SH10', 'SH3', 'CG1'], areas: ['GS'], skel: 'name-a-quadrilateral-from-points-on-a-grid-with-a-reason', ctx: 'school', style: 'cam', cur: '', marks: 2,
+  desc: 'four points on a grid make a quadrilateral: name it, with a reason, self-marked',
+  gen: () => {
+    for (;;) {
+      const k = pick(['square', 'rectangle', 'rhombus', 'kite', 'parallelogram', 'trapezium']), x0 = ri(-4, 0), y0 = ri(-4, 0); let P_;
+      if (k === 'square') { const p = ri(1, 3), q = ri(1, 3); P_ = [[x0, y0], [x0 + p, y0 + q], [x0 + p - q, y0 + q + p], [x0 - q, y0 + p]]; }
+      if (k === 'rectangle') { const p = ri(1, 2), q = ri(1, 2), r = 2; P_ = [[x0, y0], [x0 + p, y0 + q], [x0 + p - r * q, y0 + q + r * p], [x0 - r * q, y0 + r * p]]; }
+      if (k === 'rhombus') { const a = ri(1, 3), b = ri(2, 4); if (a === b) continue; P_ = [[x0, y0 + b], [x0 + a, y0], [x0, y0 - b], [x0 - a, y0]]; }
+      if (k === 'kite') { const a = ri(1, 3), t = ri(1, 2), d = ri(3, 5); P_ = [[x0, y0 + t], [x0 + a, y0], [x0, y0 - d], [x0 - a, y0]]; }
+      if (k === 'parallelogram') { const p = ri(3, 5), s = ri(1, 2), h = ri(2, 4); P_ = [[x0, y0], [x0 + p, y0], [x0 + p + s, y0 + h], [x0 + s, y0 + h]]; }
+      if (k === 'trapezium') { const a = ri(2, 3), c = ri(1, a - 1), h = ri(2, 4); P_ = [[x0 - a, y0], [x0 + a, y0], [x0 + c, y0 + h], [x0 - c, y0 + h]]; }
+      if (!P_.every(([x, y]) => Math.abs(x) <= 5 && Math.abs(y) <= 5)) continue;
+      const R = {square: 'all four sides are equal and every angle is 90°', rectangle: 'every angle is 90°, but the sides next to each other are not equal',
+        rhombus: 'all four sides are equal, but the angles are not 90°', kite: 'it has two pairs of equal sides next to each other, and one line of symmetry',
+        parallelogram: 'it has two pairs of parallel sides, but no right angles and no lines of symmetry', trapezium: 'it has exactly one pair of parallel sides'};
+      const name = k === 'trapezium' ? 'an isosceles trapezium' : syA(k);
+      return W(pick([`The points A, B, C and D are joined to make a quadrilateral. What special type of quadrilateral is ABCD? Give a reason for your answer.`, `${nm()} plots A, B, C and D and joins them in order. What special type of quadrilateral is ABCD? Give a reason for your answer.`,
+        `The diagram shows quadrilateral ABCD on a grid. Write down its special name. Give a reason for your answer.`, `A garden plan shows a flower bed ABCD on a grid. What special type of quadrilateral is it? Give a reason for your answer.`, `Four posts, A, B, C and D, mark the corners of a pen. What special type of quadrilateral is ABCD? Give a reason for your answer.`]), `${name[0].toUpperCase() + name.slice(1)}, because ${R[k]}.`, [],
+        {kind: 'self', marks: 2, ticks: [`Names it as ${name}${k === 'trapezium' ? ' (a trapezium is fine)' : ''}`, `Gives a reason, such as: ${R[k]}`],
+          fig: {grid: {pts: P_.map((p, i) => ({p, lab: 'ABCD'[i]})), lines: [...P_.slice(1).map((b, i) => ({a: P_[i], b, seg: true})), {a: P_[3], b: P_[0], seg: true}]}}});
     }
   }});
 })();
