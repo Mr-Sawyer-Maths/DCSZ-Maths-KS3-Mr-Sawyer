@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="robots" content="noindex">
 <title>Compounding Money</title>
 <style>
 :root{color-scheme:dark;--bg:#080c0a;--panel:#101713;--ink:#e6f0e9;--muted:#9db3a5;--line:#26352c;--accent:#35d07f;--accent-ink:#04140b;
@@ -118,10 +117,11 @@ h1,.kick{font-family:var(--mono);letter-spacing:.01em}.kick{font-size:12px;lette
    The main result is beating the bank (more than every dollar in the bank would give). Unlocking also needs every question right.
    Later (planned, not built): Nest Egg (to retirement), harder modes (FG-25), investor runs (FG-26), life runs (FG-27).
    Records go in the Maths Games record (mathsGames.v1 → log) so My record and 📋 My games record show them.
-   Where it lives (Matt, 24 Dec 2026): Teacher tools > Games to try out (teacher-tools/try-out/money/), for Mr Sawyer to try
-   before it joins the games list. Saved data belongs to the site, not the folder, so moving it to games/money/ later keeps
-   everyone's progress. When it moves: add the shared extension log block, so the outside links (marked data-away) ask
-   "What did you do?" when the student comes back, and give it a card on the games list.
+   Where it lives: live since 30 Dec 2026 (Matt). Students open it from Maths Challenges any time (quest compounding-money), and
+   from the Maths Games list only At home. It was in Teacher tools > Games to try out before. Its address must not change now.
+   In class the way back is Maths Challenges only; At home, Maths Games too.
+   The shared extension log block isn't on this page, so its "What did you do?" box never covers a game in progress: the visit
+   to an outside link is saved here (awayStart) and the next site page they open asks about it.
    Outside links: Build Your Stax once a game with an option on is beaten; Jones in the Fast Lane once the student ticks that
    they've finished a game of Build Your Stax (Matt, 24 Dec 2026: it pops up later, not straight away). */
 
@@ -305,6 +305,12 @@ let storageOK = true;
 const rstAt = () => { try { return localStorage.getItem('mathsSite.reset.v1') || ''; } catch (e) { return ''; } }, rst0 = rstAt();
 const rstCheck = () => { if (rstAt() !== rst0) location.reload(); };
 addEventListener('storage', e => { if (e.key === 'mathsSite.reset.v1') rstCheck(); }); addEventListener('pageshow', rstCheck);
+// At home today? The one switch for the whole site (mathsSite.home.v1 is the day it was tapped; every day starts In class).
+const atHome = () => { try { const x = new Date(); return JSON.parse(localStorage.getItem('mathsSite.home.v1') || '""') === [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'), String(x.getDate()).padStart(2, '0')].join('-'); } catch (e) { return false; } };
+// An outside link starts a visit in the shared extension log, unless one is already going (the Challenges quest, for example).
+const AWAY = {stax: ['https://buildyourstax.com/', 'Build Your Stax (an investing game)'], jones: ['https://jonesinthefastlane.com/', 'Jones in the Fast Lane (a life game)']};
+function awayStart(id) { try { if (AWAY[id] && !localStorage.getItem('mathsSite.away.v1')) localStorage.setItem('mathsSite.away.v1', JSON.stringify({src: 'games', id: AWAY[id][0], nm: AWAY[id][1], mode: 'screen', url: AWAY[id][0], t: Date.now(), at: location.pathname})); } catch (e) {} }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-away]'); if (a) awayStart(a.dataset.away); });
 // Every save is numbered (sv). If another copy of this page (one the browser kept, or another tab) has saved since this copy
 // last did, this copy takes up that newer data instead of writing its old copy over it.
 let svSeen = S.sv || 0;
@@ -710,7 +716,7 @@ function menuHTML() {
     ${more.map(r => `<div class="log"><div style="flex:1"><b>${r.ahead ? `✓ Beat the bank by ${money(r.w - r.b)}` : r.w >= r.b - 0.5 ? 'Level with the bank' : `${money(r.b - r.w)} behind the bank`}</b><br><span class="small muted">${dayLabel(r.d)} · ${r.kind === 'today' ? "today's ten years" : r.o ? optNames(r.o) || 'ten years' : 'ten years'} · questions ${r.ok}/${r.n}${r.mend ? ` (${r.mend} on a second try)` : ''}<br>Savings: ${svTag(r.sv)}</span></div><span class="small muted money">${money(r.w)}</span>${cur && cur.fin && r === all.find(x => x.kind !== 'today') ? '<button class="btn sm" data-act="cont">See it</button>' : ''}</div>`).join('')}
     ${list.length > 6 && !V.more ? `<button class="btn sm ghost" data-act="more">Show all ${list.length}</button>` : ''}</div>`;
   const ask = V.ask ? `<div class="card new"><b>Start a new game?</b><p class="small">The one you're playing (year ${cur.y}) will end and go in your record as stopped early.</p><div class="row"><button class="btn pri" data-act="ownyes">Start again</button><button class="btn" data-act="ownno">Keep playing it</button></div></div>` : '';
-  return `<div class="menu"><div class="row" style="gap:0"><a class="homelink" href="../">← Games to try out</a><a class="homelink" href="../../">Teacher tools</a></div>
+  return `<div class="menu"><div class="row" style="gap:0"><a class="homelink" href="../../challenges/">← Maths Challenges</a>${atHome() ? '<a class="homelink" href="../">← Maths Games</a>' : ''}<a class="homelink" href="../../">Mr Sawyer\'s Maths</a></div>
   <h1>💰 Compounding Money</h1>
   <p class="muted">Ten years of saving and investing. Each year you earn, save and choose where your savings go. Calculator allowed: real money isn't neat.</p>
   ${ask}

@@ -497,7 +497,7 @@ render();
    a backup, and a restore leaves this device's PIN alone.
    After a restore or an erase, mathsSite.reset.v1 tells any page still open to load again without saving (see XL.stale()). */
 const KP = 'mathsPractice.v1', KN = 'mathsSite.name.v1', KX = 'mathsSite.ext.v1', KF = 'mathsSite.photos.v1', KC = 'mathsChallenges.mine.v1', KB = 'mathsSite.backup.v1', KR = 'mathsSite.reset.v1';
-const KEEP = [KP, KC, 'mathsGames.v1', 'mathsCoords.v1', KN, KX, KF];
+const KEEP = [KP, KC, 'mathsGames.v1', 'mathsCoords.v1', 'mathsMoney.v1', KN, KX, KF];
 const PASSING = ['mathsSite.away.v1', 'mathsPractice.away.v1', 'mathsChallenges.away.v1', KB];      // a quest left open, and the last backup date: cleared, not backed up
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const today = () => iso(new Date()), nm = () => XL.name() || 'this student';
