@@ -105,7 +105,7 @@ T({id: 'sh-3b', type: 3, needs: ['SH8', 'SH7'], areas: ['GS'], skel: 'which-soli
       'A hexagonal prism': ['2 hexagons and 6 rectangles', 'Two matching hexagon ends joined by rectangles: a hexagonal prism'], 'A pentagonal prism': ['2 pentagons and 5 rectangles', 'Two matching pentagon ends joined by rectangles: a pentagonal prism']};
     const why = {'A cube': 'A cube has 6 square faces.', 'A cuboid': 'A cuboid has 6 rectangular faces.', 'A triangular prism': 'A triangular prism has 2 triangles and 3 rectangles.', 'A square-based pyramid': 'A square-based pyramid has 1 square and 4 triangles.',
       'A tetrahedron': 'A tetrahedron has 4 triangles.', 'A hexagonal prism': 'A hexagonal prism has 2 hexagons and 6 rectangles.', 'A pentagonal prism': 'A pentagonal prism has 2 pentagons and 5 rectangles.'};
-    const ans = pick(Object.keys(N)), wrong = shuf(Object.keys(N).filter(s => s !== ans)).slice(0, 3), who = nm(), thing = pick(['a box', 'a model', 'a gift box', 'a sweet box', 'a dice']);
+    const ans = pick(Object.keys(N)), wrong = shuf(Object.keys(N).filter(s => s !== ans)).slice(0, 3), who = nm(), thing = pick(['a box', 'a model', 'a gift box', 'a sweet box', 'a lampshade']);
     return W(`${who} draws a net to make ${thing}. The net has ${N[ans][0]}. What solid does it fold into?`, ans, [N[ans][1]],
       {kind: 'choice', opts: shuf([ans, ...wrong]), notes: Object.fromEntries(wrong.map(s => [s, why[s] + ' This net has ' + N[ans][0] + '.']))});
   }});
@@ -144,9 +144,9 @@ T({id: 'sh-4a', type: 4, needs: ['SH10', 'SH5', 'SH6'], areas: ['GS'], skel: 'na
       'A parallelogram': [4, 'It has rotational symmetry of order 2, but no lines of symmetry.'], 'A rhombus': [4, 'It has exactly two lines of symmetry, and all its sides are equal.'],
       'A rectangle': [4, 'It has exactly two lines of symmetry, and all its angles are 90°.'], 'A kite': [4, 'It has exactly one line of symmetry, and no parallel sides.'],
       'An isosceles trapezium': [4, 'It has exactly one line of symmetry, and one pair of parallel sides.'], 'A square': [4, 'It has four lines of symmetry.'],
-      'A regular pentagon': [5, 'It has five lines of symmetry.'], 'A regular hexagon': [6, 'It has rotational symmetry of order 6.'], 'A regular octagon': [8, 'It has eight lines of symmetry.']};
+    };      // three or four sides only: a wrong option has the right number of sides, so the symmetry decides
     const ans = pick(Object.keys(C)), [n, clue] = C[ans], key = s => s.replace(/^An? /, '').toLowerCase(), info = s => sySh[key(s)];
-    const near = shuf(Object.keys(C).filter(s => s !== ans && C[s][0] === n)), far = shuf(Object.keys(C).filter(s => s !== ans && C[s][0] !== n)), wrong = [...near, ...far].slice(0, 3);
+    const near = shuf(Object.keys(C).filter(s => s !== ans && C[s][0] === n)), wrong = near.slice(0, 3);
     const note = s => { const [k, L, O] = info(s); return `${s} has ${k} sides, ${syLines(L)} and rotational symmetry of order ${O}.`; };
     const words = {3: 'three', 4: 'four', 5: 'five', 6: 'six', 8: 'eight'}[n], th = pick(['a badge', 'a window', 'a garden pond', 'a table top', 'a logo']);
     return W(`${nm()} is designing ${th}. Its shape has ${words} straight sides. ${clue} What is the most exact name for the shape?`, ans, [`${words[0].toUpperCase() + words.slice(1)} sides: ${n === 3 ? 'a triangle' : n === 4 ? 'a quadrilateral' : 'a polygon with ' + n + ' sides'}`, note(ans)],

@@ -53,7 +53,7 @@ T({id: 'br-2a', type: 2, needs: ['BR4'], areas: ['LB'], skel: 'length-from-area-
   desc: 'a rectangle whose area is an expression and whose width is a number (or a number and x): an expression for its length',
   gen: () => {
     for (;;) {
-      const lettered = Math.random() < .4, h = lettered ? ri(2, 5) : ri(2, 9), a = ri(1, 5), b = ri(1, 9), what = pick(['A rectangular rug', 'A rectangular poster', 'A rectangular flower bed', 'A rectangular window', 'A rectangular tile']);
+      const lettered = Math.random() < .4, h = lettered ? ri(2, 5) : ri(2, 9), a = ri(1, 5), b = ri(1, 9), what = pick(['A rectangular sticker', 'A rectangular photo', 'A rectangular label', 'A rectangular ticket', 'A rectangular tile']);
       if (gcd(a, b) !== 1 || (lettered && a === 1 && b === 1)) continue;
       if (!lettered) return W(`${what} has an area of ${abTi(h * a, 'x')} + ${h * b} cm². Its width is ${h} cm. Write an expression for its length.`, `${abT(a, 'x')}+${b}`,
         [`Area = width × length`, `${abTi(h * a, 'x')} + ${h * b} = ${h}(${abTi(a, 'x')} + ${b})`, `Length = ${abTi(a, 'x')} + ${b}`], {ex: true, need: 'collect'});
@@ -103,7 +103,7 @@ T({id: 'al-3a', type: 3, needs: ['AL3'], areas: ['LN'], skel: 'substitute-negati
 T({id: 'al-3b', type: 3, needs: ['AL5', 'PA5'], areas: ['LN', 'GP'], skel: 'area-of-a-rectangle-from-terms', ctx: 'building', style: 'ocr', cur: '', marks: 2,
   desc: 'a rectangle or square whose sides are terms like 3x, 2y or 4x²: an expression for its area',
   gen: () => {
-    const what = pick(['A rectangular field', 'A rectangular card', 'A rectangular table top', 'A rectangular garden', 'A rectangular sticker']), k = ri(0, 2);
+    const what = pick(['A rectangular photo', 'A rectangular card', 'A rectangular table top', 'A rectangular poster', 'A rectangular sticker']), k = ri(0, 2);
     if (k === 0) {
       const a = ri(2, 9), b = ri(2, 9);
       return W(`${what} is ${abTi(a, 'x')} cm long and ${abTi(b, 'y')} cm wide. Write an expression for its area, in cm².`, `${a * b}xy`,
@@ -114,7 +114,7 @@ T({id: 'al-3b', type: 3, needs: ['AL5', 'PA5'], areas: ['LN', 'GP'], skel: 'area
       return W(`${what} is ${a}${abV('x')}² cm long and ${abTi(b, 'x')} cm wide. Write an expression for its area, in cm².`, `${a * b}x^3`,
         [`Area = length × width`, `${a}${abV('x')}² × ${abTi(b, 'x')} = ${a} × ${b} × ${abV('x')}² × ${abV('x')}`, `= ${a * b}${abV('x')}³`], {ex: true, need: 'power'});
     }
-    const a = ri(2, 9), sq = pick(['A square tile', 'A square window', 'A square patio', 'A square chess board']);
+    const a = ri(2, 9), sq = pick(['A square tile', 'A square window', 'A square photo', 'A square chess board']);
     return W(`${sq} has sides ${abTi(a, 'x')} cm long. Write an expression for its area, in cm².`, `${a * a}x^2`,
       [`Area = side × side`, `${abTi(a, 'x')} × ${abTi(a, 'x')} = ${a} × ${a} × ${abV('x')} × ${abV('x')}`, `= ${a * a}${abV('x')}²`], {ex: true, need: 'power'});
   }});
@@ -193,7 +193,7 @@ T({id: 'br-4b', type: 4, needs: ['BR15', 'BR4'], areas: ['LB'], skel: 'factorise
     for (;;) {
       const [u, v] = pick([['x', 'y'], ['a', 'b'], ['p', 'q'], ['s', 't']]), a = ri(2, 9), b = ri(2, 9), neg = Math.random() < .35, U = abV(u), V = abV(v);
       if (a === b) continue;
-      const what = pick(['A rectangular rug', 'A rectangular field', 'A rectangular poster', 'A rectangular table top', 'A rectangular window']), B = neg ? -b : b;
+      const what = pick(['A rectangular card', 'A rectangular photo', 'A rectangular poster', 'A rectangular tray', 'A rectangular tile']), B = neg ? -b : b;
       const UV = abV(u + v), area = `${UV} ${neg ? '−' : '+'} ${b}${U} + ${a}${V} ${neg ? '−' : '+'} ${a * b}`;
       return W(`${what} has an area of (${area}) cm². Factorise the area to find the length and width of the ${what.split(' ').pop()}.`, `(${u}+${a})(${v}${abK(B)})`,
         [`Pair the terms: ${UV} ${neg ? '−' : '+'} ${b}${U} = ${U}(${V} ${neg ? '−' : '+'} ${b}) and ${a}${V} ${neg ? '−' : '+'} ${a * b} = ${a}(${V} ${neg ? '−' : '+'} ${b})`, `${U}(${V} ${neg ? '−' : '+'} ${b}) + ${a}(${V} ${neg ? '−' : '+'} ${b}) = (${U} + ${a})(${V} ${neg ? '−' : '+'} ${b})`],
