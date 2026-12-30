@@ -95,7 +95,7 @@ Stars are [grid x, grid y, owner, ships, rate]. The grid is 16 by 12. Shape maps
 | 13 | y5 | Hexagon | Red, Blue, Yellow | Six round a +3 hub. You have a grey on each side; Yellow sits between Red and Blue. Challenge: the hub touches everyone. Win: take your greys, then use the hub to hit whoever is weakest | 11 of 24 |
 | 14 | y6 | Spinning (was Solar system; Matt, 30 Dec) | Red, Blue, Yellow | A +4 sun, 4 inner planets turning one way (150 s a turn), 8 outer planets turning the other way (300 s). Sun to inner and round each ring are fixed lines; an inner and an outer planet are joined only while they pass close (a line in play 88% of the time, about 10 changes a minute). Challenge: the way in keeps moving. Win: time your sends for when a line to the inner ring opens, and take the sun last | 8 of 24 |
 | 15 | y7 | Binary stars | Red, Blue, Yellow | Two systems, each a +3 sun with 4 planets turning opposite ways; you and Yellow in one, Red and Blue in the other. The systems are joined while two planets face each other, and otherwise by the closest pair, so there is always at least one line (Matt, 30 Dec). Now 11 of 24. Challenge: win your own system before the other side reaches you. Win: let Yellow overreach, take its planets, then guard the planets that face the other system | 7 of 24 |
-| 16 | y8 | Spiral arm | Red, Blue, Yellow | A +3 core with four arms that curl round towards the edge (Matt, 30 Dec: more planets per arm): a link star by the core, then 3 planets, with a colour on each tip. Each arm's third star joins the next arm's second star, so the arms connect and the curl carries on round the edge. Now 6 of 24. Challenge: the core is everyone's road. Win: grow your arm, then go into the core from the side away from the strongest rival | 10 of 24 |
+| 16 | y8 | Spiral arm | Red, Blue, Yellow | A +3 core with four arms that curl round towards the edge (Matt, 30 Dec: more planets per arm): a link star by the core, then 3 planets, with a colour on each tip. Later the same day (Matt): each start star joins the middle star near it on the next arm (that is how the arms connect now), and there is one more planet past each start, so each arm is a link star, 3 planets, the start and one more. Now 13 of 24. Challenge: the core is everyone's road. Win: grow your arm, then go into the core from the side away from the strongest rival | 10 of 24 |
 
 Levels 0 to 8 above show the 21 Dec test player out of 12. From 30 Dec a new test player is used (out of 24): the same rules, but it keeps only 0.7 of the biggest rival star next to it (not counting the star it attacks), and helps a joined star that's more threatened. Its results for the old levels: Welcome 24, Red 24, Rectangle 20, Neighbours 23, Three roads 14, Lepus 16, Triangle 16, Knife fight 11, Crossfire 11.
 
@@ -246,7 +246,7 @@ Each line says the challenge the level sets and how a player can win it. Levels 
 - **Team game:** 2 against 2 (you and a friendly colour) as a later option.
 - **Random maps** use the same families as the chapters above (ring, grid, ladder, plus sign, systems joined by lanes), with the fairness checks described earlier.
 
-## Random map maker: outline (30 Dec 2026, not built; for Matt to check)
+## Random map maker: outline (30 Dec 2026; built the same day, see below)
 
 Matt, 30 Dec: "Make up an outline of principles for a random generated map maker. I think it would be nice to have options between realistic and not and having a lot more things" that can vary.
 
@@ -291,3 +291,18 @@ Matt, 30 Dec: "Make up an outline of principles for a random generated map maker
 ### How it could appear
 
 A "Make a map" card under the levels: pick Realistic or Designed (or the slider), size, rivals and difficulty, with "Surprise me" for the rest. It shows the seed, and "Keep this map" saves it to a short list on the device.
+
+### What was built (30 Dec 2026)
+
+A **Make a map** card under the levels (tracks version). Choices are kept on the device (`mathsStarTracks.maker.v1`).
+
+- **Style:** Designed or Realistic. **Size:** small 6 to 9 stars, medium 10 to 14, large 15 to 20. **Difficulty:** easy, normal, hard. **Rivals:** any one, two or all three colours, or Surprise me. **Planets turn:** for Realistic only.
+- **Designed shapes** (the same for every seat, turned round the centre; two sides use the full width): Ring (a ring of stars, often with a hub joined between the starts), Wheel (hub, an inner star and an outer start for each side, like Four corners, with greys between the starts), Double ring (an inner and an outer ring joined by spokes), Clusters (one cluster per side round a hub, sometimes with bridges).
+- **Realistic shapes:** Drift (scattered clusters joined by nearness, starts as far apart as the lines allow, grey rates nudged until every side's share is within 1.5), System (a sun with an inner and an outer ring; turning if picked, with at least one line between the rings), Twins (two or three suns with planets; turning if picked, always joined).
+- **Rules each map must pass** (`mapProblems`): the right number of starts, no stars overlapping or at the very edge, no fixed line through a star, every star reachable, no star with more than 5 lines, every side's nearby rate within 1.5, starts at least 2 lines apart. Turning maps skip the last three (their lines move).
+- **Difficulty:** your start is 12 ships on easy, 8 on normal, 6 on hard (rivals 8); rivals think every 4 ticks on easy, 3 otherwise.
+- **Checks** (`checkMap`): the page plays each map 8 times with the test player (up to 7 game minutes each, in a fraction of a second). It is shown if the test player wins 5 to 8 (easy), 3 to 5 (normal) or 1 to 3 (hard) with at most one stalled game. After 8 checked maps it shows the closest one and says so. The intro says how many test games were won.
+- **Map number:** every map has one (its seed). Typing a number with the same choices makes exactly the same map again (it is not checked again). **Keep this map** saves it to a list on the device (`mathsStarTracks.maps.v1`, up to 30) with Play and remove buttons; records (best time, fewest lost) work for kept maps too.
+- **Not built yet from the outline:** the Realistic to Designed slider, other win conditions, themes and star names on stars, constellation and pentagram families, a shared "Today's map", seat-swap checks (Designed maps are fair by their shape; Realistic ones by the share rule).
+
+In sims (normal difficulty, medium size) most choices find a fitting map within a few tries; one rival (Yellow) on hard sometimes falls back to the closest map.
