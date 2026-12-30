@@ -4541,14 +4541,14 @@
    "atom_type": "routine",
    "keeps_growing": "",
    "tested": "",
-   "nz_2025": "P3 (Y8)",
-   "england": "KS3",
+   "nz_2025": "",
+   "england": "GCSE Higher",
    "australia_progression": "",
-   "cambridge": "Stage 8",
-   "igcse_core": "C1.1",
-   "gcse_foundation": "N4",
-   "igcse_extended": "",
-   "gcse_higher": "",
+   "cambridge": "",
+   "igcse_core": "",
+   "gcse_foundation": "",
+   "igcse_extended": "E1.1",
+   "gcse_higher": "N4",
    "addmaths": "",
    "ib_aa_sl": "",
    "ib_aa_hl": "",
@@ -4558,7 +4558,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Exam questions give the HCF and LCM in index form and ask for the number. Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for N-PR-15."
+   "notes": "Exam questions give the HCF and LCM in index form and ask for the number. Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for N-PR-15. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "factors-powers",
@@ -8714,7 +8714,7 @@
    "example": "After a 20% rise it costs $96: $96 ÷ 1.2 = $80",
    "next_atoms": "",
    "depends_on": "N-PC-18;N-PC-16;N-DE-10",
-   "supports": "N-PC-25;N-EXIT-25",
+   "supports": "N-PC-25;N-EXIT-25;N-MY-03",
    "alternatives": "N-PC-19",
    "row": "25",
    "band": "early secondary",
@@ -8764,7 +8764,7 @@
    "australia_progression": "Proportional thinking L7",
    "cambridge": "Stage 8",
    "igcse_core": "C1.13",
-   "gcse_foundation": "R16",
+   "gcse_foundation": "R9",
    "igcse_extended": "",
    "gcse_higher": "",
    "addmaths": "",
@@ -8776,7 +8776,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Uses any way of finding a percentage of an amount."
+   "notes": "Uses any way of finding a percentage of an amount. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "fdp",
@@ -8802,7 +8802,7 @@
    "australia_progression": "Proportional thinking L7",
    "cambridge": "Stage 8",
    "igcse_core": "C1.13",
-   "gcse_foundation": "R16",
+   "gcse_foundation": "R9",
    "igcse_extended": "",
    "gcse_higher": "",
    "addmaths": "",
@@ -8814,7 +8814,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for N-PC-21."
+   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for N-PC-21. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "fdp",
@@ -8915,9 +8915,9 @@
    "england": "GCSE",
    "australia_progression": "Proportional thinking L7",
    "cambridge": "Stage 9",
-   "igcse_core": "C1.13",
-   "gcse_foundation": "R16",
-   "igcse_extended": "",
+   "igcse_core": "",
+   "gcse_foundation": "R9; R16",
+   "igcse_extended": "E1.13",
    "gcse_higher": "",
    "addmaths": "",
    "ib_aa_sl": "",
@@ -8928,7 +8928,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for N-PC-23."
+   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for N-PC-23. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "fdp",
@@ -14831,7 +14831,7 @@
    "atom": "Scale problems in context: maps, plans, and models",
    "example": "At 1 : 25 000, 8 cm on a map is 200 000 cm = 2 km on the ground, and 3 km is 12 cm on the map",
    "next_atoms": "",
-   "depends_on": "N-SC-06;N-RA-07;N-SF-02",
+   "depends_on": "N-SC-06;N-RA-07;N-SF-02;N-MU-07",
    "supports": "N-EXIT-39;G-SD-03",
    "alternatives": "",
    "row": "12",
@@ -14856,7 +14856,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "A routine: scaling by 1 : n, then changing units. Maps, plans and models are contexts (Matt, 20 Dec 2026). Changing cm to km is measures."
+   "notes": "A routine: scaling by 1 : n, then changing units. Maps, plans and models are contexts (Matt, 20 Dec 2026). Changing cm to km is measures. Changing cm to km chains conversions, so it builds on N-MU-07 (context check, 30 Dec 2026)."
   },
   {
    "map": "ratio",
@@ -15174,7 +15174,7 @@
    "example": "5 m/s for 30 s: 5 × 30 = 150 m, since m/s × s = m. 0.8 g/cm³ × 750 cm³ = 600 g",
    "next_atoms": "",
    "depends_on": "N-RT-14;N-PP-04",
-   "supports": "N-RT-21;N-EXIT-38;N-MY-04",
+   "supports": "N-RT-21;N-EXIT-38;N-MY-04;N-MY-05",
    "alternatives": "",
    "row": "12",
    "band": "early secondary",
@@ -17948,7 +17948,7 @@
    "example": "2.4 km to cm: × 1 000, then × 100, so 240 000 cm; 2 weeks = 14 days = 336 h",
    "next_atoms": "",
    "depends_on": "N-MU-03;N-MU-04;N-TM-10",
-   "supports": "N-EXIT-48",
+   "supports": "N-SC-07;N-EXIT-48",
    "alternatives": "",
    "row": "15",
    "band": "early secondary",
@@ -18175,7 +18175,7 @@
    "atom": "Percentages with money: discounts, GST, profit, and loss",
    "example": "$80 + 15% GST = $80 × 1.15 = $92; bought for $40 and sold for $50 is a $10 profit, 25% of the cost; 20% off then 10% off is × 0.8 × 0.9 = × 0.72",
    "next_atoms": "",
-   "depends_on": "N-MY-02;N-PC-15;N-PC-16;N-PC-17",
+   "depends_on": "N-MY-02;N-PC-15;N-PC-16;N-PC-17;N-PC-20",
    "supports": "N-MY-05",
    "alternatives": "",
    "row": "14",
@@ -18200,7 +18200,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Contexts for percentage change (fractions map). Interest stays in the fractions map. Price before GST is a reverse percentage: $92 ÷ 1.15 = $80. Needs either way of increasing by a percentage."
+   "notes": "Contexts for percentage change (fractions map). Interest stays in the fractions map. Price before GST is a reverse percentage: $92 ÷ 1.15 = $80. Needs either way of increasing by a percentage. Price before GST is a reverse percentage, so it builds on N-PC-20 (context check, 30 Dec 2026)."
   },
   {
    "map": "number-in-context",
@@ -18859,7 +18859,7 @@
    "atom": "Money over time: tax in bands, monthly rates, repeated change",
    "example": "Tax 10% on the first $14 000 and 17.5% on the rest of $20 000: $1 400 + $1 050 = $2 450. 6% a year is 0.5% a month",
    "next_atoms": "",
-   "depends_on": "N-MY-03;N-PC-22;N-PC-23;N-PC-24;N-PC-25",
+   "depends_on": "N-MY-03;N-PC-22;N-PC-23;N-PC-24;N-PC-25;N-RT-15",
    "supports": "A-AN-01",
    "alternatives": "",
    "row": "19",
@@ -18884,7 +18884,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Contexts, not atoms (principle 21): tax bands are percentages of parts; a monthly rate is a rate per month."
+   "notes": "Contexts, not atoms (principle 21): tax bands are percentages of parts; a monthly rate is a rate per month. A monthly rate is a rate, so it builds on finding a total from a rate (N-RT-15) (context check, 30 Dec 2026)."
   },
   {
    "map": "equality",
@@ -22710,7 +22710,7 @@
    "australia_progression": "Y7",
    "cambridge": "Stage 7",
    "igcse_core": "C2.5",
-   "gcse_foundation": "A17",
+   "gcse_foundation": "A2; A17",
    "igcse_extended": "",
    "gcse_higher": "",
    "addmaths": "",
@@ -22722,7 +22722,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "The reverse of substituting into a formula (A-SB-05). Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for A-LE-05."
+   "notes": "The reverse of substituting into a formula (A-SB-05). Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for A-LE-05. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "equations",
@@ -27949,14 +27949,14 @@
    "atom_type": "transformation",
    "keeps_growing": "",
    "tested": "",
-   "nz_2025": "P4 (Y10)",
-   "england": "GCSE",
-   "australia_progression": "Y9",
-   "cambridge": "Stage 9",
+   "nz_2025": "",
+   "england": "GCSE Higher",
+   "australia_progression": "",
+   "cambridge": "",
    "igcse_core": "Extended",
-   "gcse_foundation": "A11",
+   "gcse_foundation": "",
    "igcse_extended": "",
-   "gcse_higher": "",
+   "gcse_higher": "A11",
    "addmaths": "",
    "ib_aa_sl": "",
    "ib_aa_hl": "",
@@ -27966,7 +27966,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for A-QG-07."
+   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for A-QG-07. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "quadratics",
@@ -53904,7 +53904,7 @@
    "keeps_growing": "",
    "tested": "",
    "nz_2025": "",
-   "england": "KS3",
+   "england": "GCSE",
    "australia_progression": "Y8",
    "cambridge": "",
    "igcse_core": "C1.2",
@@ -53920,7 +53920,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for P-ST-06."
+   "notes": "Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for P-ST-06. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "probability",
@@ -54169,14 +54169,14 @@
    "atom_type": "transformation",
    "keeps_growing": "",
    "tested": "",
-   "nz_2025": "Y9",
-   "england": "GCSE",
-   "australia_progression": "Y9",
-   "cambridge": "Stage 9",
-   "igcse_core": "C8.3",
-   "gcse_foundation": "P8",
-   "igcse_extended": "",
-   "gcse_higher": "",
+   "nz_2025": "",
+   "england": "GCSE Higher",
+   "australia_progression": "",
+   "cambridge": "",
+   "igcse_core": "",
+   "gcse_foundation": "",
+   "igcse_extended": "E8.3",
+   "gcse_higher": "P8",
    "addmaths": "",
    "ib_aa_sl": "",
    "ib_aa_hl": "",
@@ -54186,7 +54186,7 @@
    "a_level_further": "",
    "ncea": "",
    "christos": "",
-   "notes": "Without replacement the equation is usually a quadratic in the number of reds. Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for P-TD-04."
+   "notes": "Without replacement the equation is usually a quadratic in the number of reds. Reverse question, added 30 Dec 2026 (Matt's checklist line: each routine needs the reverse or missing-value question exams ask). Course refs as for P-TD-04. Course refs checked against the specs 30 Dec 2026."
   },
   {
    "map": "probability",
