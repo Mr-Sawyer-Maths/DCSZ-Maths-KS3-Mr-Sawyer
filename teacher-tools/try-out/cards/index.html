@@ -51,7 +51,7 @@ input{font:inherit;font-size:18px;width:120px;min-height:44px;padding:6px 10px;b
 .opts button.pick{border-color:var(--accent);border-width:3px}
 .step{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
 .credit{font-size:13px;color:var(--muted);margin-top:14px}
-.nav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.nav button{padding:6px 9px;font-size:15px}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 </style>
 </head>
 <body>
@@ -136,7 +136,7 @@ function draw(){const lv=C.levels[L];let w='';
  paintDraw();if(Q.trace)paintTrace();if(Q.play)paintPlay();const f=document.querySelector('input');lastIn=f;if(f&&!TOUCH&&!calcOpen)f.focus({preventScroll:true})}
 function nextCard(d=1){const same=CARDS.filter(c=>c.kind==C.kind);return same[(same.indexOf(C)+d+same.length)%same.length]}
 /* top of every card: All cards, Previous, Next (Matt, 30 Dec); the big Next button at the bottom shows once the whole card, contests too, is done */
-function navBar(){const w=C.kind=='puzzle'?'puzzle':'card',p=nextCard(-1),n=nextCard(1);return`<div class="nav"><button data-home="1">← All cards</button>${p&&p!==C?`<button data-go="${p.id}" aria-label="Previous ${w}: ${esc(p.title)}">← Previous</button>`:''}${n&&n!==C?`<button id="nextcard" data-go="${n.id}" aria-label="Next ${w}: ${esc(n.title)}">Next ${w} →</button>`:''}</div>`}
+function navBar(){const w=C.kind=='puzzle'?'puzzle':'card',p=nextCard(-1),n=nextCard(1);return`<div class="nav"><button data-home="1">← All cards</button>${p&&p!==C?`<button data-go="${p.id}" aria-label="Previous ${w}: ${esc(p.title)}">← Previous</button>`:''}${n&&n!==C?`<button id="nextcard" data-go="${n.id}" aria-label="Next ${w}: ${esc(n.title)}">Next →</button>`:''}</div>`}
 function nextCardBtn(){const n=nextCard();return n&&n!==C?`<p class="small muted">Card finished, contests and all.</p><p><button id="nextcard2" data-go="${n.id}">Next ${C.kind=='puzzle'?'puzzle':'card'}: ${esc(n.title)} →</button></p>`:''}
 function hintsOf(){const h=(Q&&Q.hints)||C.levels[L].hints||[];return Q&&Q.why&&!Q.steps?[...h,Q.why]:h}
 const helped=()=>hintAt>0||!!Q.stepping;
