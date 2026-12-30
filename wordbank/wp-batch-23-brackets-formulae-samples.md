@@ -6,138 +6,138 @@ Three runs of each template. The checks cannot tell whether a problem reads well
 
 **fo-1a** · level 1 · use-a-cost-formula · needs FO1 · Plain · 1 mark · twists: time
 
-- A taxi charges _C_ dollars for _k_ km, where _C_ = 3_k_ + 4. Work out _C_ when _k_ = 5.  
-  *_C_ = 3 × 5 + 4 → = 15 + 4 = 19* · **Answer: 19**
-- A gym charges _C_ dollars for _m_ months, where _C_ = 15_m_ + 50. Work out _C_ when _m_ = 9.  
-  *_C_ = 15 × 9 + 50 → = 135 + 50 = 185* · **Answer: 185**
-- A bike shop charges _C_ dollars for _d_ days of hire, where _C_ = 8_d_ + 10. Work out _C_ when _d_ = 4.  
-  *_C_ = 8 × 4 + 10 → = 32 + 10 = 42* · **Answer: 42**
+- A gym charges _C_ dollars for _m_ months, where _C_ = 20_m_ + 50. Work out _C_ when _m_ = 2.  
+  *_C_ = 20 × 2 + 50 → = 40 + 50 = 90* · **Answer: 90**
+- A bike shop charges _C_ dollars for _d_ days of hire, where _C_ = 5_d_ + 10. Work out _C_ when _d_ = 3.  
+  *_C_ = 5 × 3 + 10 → = 15 + 10 = 25* · **Answer: 25**
+- A boat hire company charges _C_ dollars for _h_ hours of hire, where _C_ = 15_h_ + 20. Work out _C_ when _h_ = 7.  
+  *_C_ = 15 × 7 + 20 → = 105 + 20 = 125* · **Answer: 125**
 
 **bk-1a** · level 1 · one-side-or-share-by-taking-out-a-factor · needs BR4 · Plain · 1 mark
 
-- Femi cuts a ribbon 5_x_ + 45 cm long into 5 equal pieces. Write an expression for the length of one piece.  
-  *5_x_ + 45 = 5(_x_ + 9) → One of the 5: _x_ + 9* · **Answer: x+9**
-- 3 friends share a bill of 3_y_ + 36 dollars equally. Write an expression for the amount each friend pays, in dollars.  
-  *3_y_ + 36 = 3(_y_ + 12) → One of the 3: _y_ + 12* · **Answer: y+12**
-- A regular pentagon has a perimeter of 5_y_ + 35 cm. Write an expression for the length of one side.  
-  *5_y_ + 35 = 5(_y_ + 7) → One of the 5: _y_ + 7* · **Answer: y+7**
+- An equilateral triangle has a perimeter of 3_y_ + 15 cm. Write an expression for the length of one side.  
+  *3_y_ + 15 = 3(_y_ + 5) → One of the 3: _y_ + 5* · **Answer: y+5**
+- An equilateral triangle has a perimeter of 3_n_ + 27 cm. Write an expression for the length of one side.  
+  *3_n_ + 27 = 3(_n_ + 9) → One of the 3: _n_ + 9* · **Answer: n+9**
+- A regular pentagon has a perimeter of 5_y_ + 30 cm. Write an expression for the length of one side.  
+  *5_y_ + 30 = 5(_y_ + 6) → One of the 5: _y_ + 6* · **Answer: y+6**
 
 **fo-2a** · level 2 · write-a-cost-formula-from-words · needs FO2 · Cambridge · 2 marks · twists: time
 
-- A phone company charges $13, plus $2 for each GB of data. Write a formula for the cost, _C_ dollars, for _g_ GB.  
-  *For each GB: 2 × _g_ = 2_g_ → Add the $13 paid once: _C_ = 2_g_ + 13* · **Answer: C = 2g+13**
-- A taxi charges $7, plus $4 for each km travelled. Write a formula for the cost, _C_ dollars, for _k_ km.  
-  *For each km: 4 × _k_ = 4_k_ → Add the $7 paid once: _C_ = 4_k_ + 7* · **Answer: C = 4k+7**
-- A phone company charges $19, plus $4 for each GB of data. Write a formula for the cost, _C_ dollars, for _g_ GB.  
-  *For each GB: 4 × _g_ = 4_g_ → Add the $19 paid once: _C_ = 4_g_ + 19* · **Answer: C = 4g+19**
+- An electrician charges $33, plus $40 for each hour of work. Write a formula for the cost, _C_ dollars, for _h_ hours.  
+  *For each hour: 40 × _h_ = 40_h_ → Add the $33 paid once: _C_ = 40_h_ + 33* · **Answer: C = 40h+33**
+- A kayak club charges $6, plus $12 for each hour on the water. Write a formula for the cost, _C_ dollars, for _h_ hours.  
+  *For each hour: 12 × _h_ = 12_h_ → Add the $6 paid once: _C_ = 12_h_ + 6* · **Answer: C = 12h+6**
+- A taxi charges $4, plus $3 for each km travelled. Write a formula for the cost, _C_ dollars, for _k_ km.  
+  *For each km: 3 × _k_ = 3_k_ → Add the $4 paid once: _C_ = 3_k_ + 4* · **Answer: C = 3k+4**
 
 **bk-2a** · level 2 · how-many-more-two-brackets-one-taken-away · needs BR2 · AQA · 2 marks
 
-- Zara buys 4 packs with _x_ + 5 cards in each. Noah buys 2 smaller packs with _x_ − 9 cards in each. How many more cards does Zara have than Noah? Simplify your answer.  
-  *4(_x_ + 5) − 2(_x_ − 9) → = 4_x_ + 20 − 2_x_ + 18 → = 2_x_ + 38* · **Answer: 2x+38**
-- Aisha buys 3 jars with _x_ + 6 sweets in each. Ben buys 2 smaller jars with _x_ − 8 sweets in each. How many more sweets does Aisha have than Ben? Simplify your answer.  
-  *3(_x_ + 6) − 2(_x_ − 8) → = 3_x_ + 18 − 2_x_ + 16 → = _x_ + 34* · **Answer: x+34**
-- Sam buys 4 jars with _x_ + 9 sweets in each. Aisha buys 2 smaller jars with _x_ − 8 sweets in each. How many more sweets does Sam have than Aisha? Simplify your answer.  
-  *4(_x_ + 9) − 2(_x_ − 8) → = 4_x_ + 36 − 2_x_ + 16 → = 2_x_ + 52* · **Answer: 2x+52**
+- Noah buys 7 bags with _x_ + 7 marbles in each. Chloe buys 3 smaller bags with _x_ − 2 marbles in each. How many more marbles does Noah have than Chloe? Simplify your answer.  
+  *7(_x_ + 7) − 3(_x_ − 2) → = 7_x_ + 49 − 3_x_ + 6 → = 4_x_ + 55* · **Answer: 4x+55**
+- Leah buys 4 bags with _x_ + 5 marbles in each. Sam buys 3 smaller bags with _x_ − 2 marbles in each. How many more marbles does Leah have than Sam? Simplify your answer.  
+  *4(_x_ + 5) − 3(_x_ − 2) → = 4_x_ + 20 − 3_x_ + 6 → = _x_ + 26* · **Answer: x+26**
+- Femi buys 6 jars with _x_ + 7 sweets in each. Ben buys 3 smaller jars with _x_ − 3 sweets in each. How many more sweets does Femi have than Ben? Simplify your answer.  
+  *6(_x_ + 7) − 3(_x_ − 3) → = 6_x_ + 42 − 3_x_ + 9 → = 3_x_ + 51* · **Answer: 3x+51**
 
 **fo-3a** · level 3 · find-the-other-letter-in-a-formula · needs FO3 · Cambridge · 2 marks · twists: back, time
 
-- A gym costs _C_ dollars for _n_ months, where _C_ = 25 + 25_n_. Ben pays $75 in all. Work out how many months Ben paid for.  
-  *75 = 25 + 25_n_ → 25_n_ = 50 → _n_ = 2* · **Answer: 2**
-- A taxi fare, _C_ dollars, for _k_ km is _C_ = 9 + 9_k_. A fare is $108. Work out how far the taxi went.  
-  *108 = 9 + 9_k_ → 9_k_ = 99 → _k_ = 11 km* · **Answer: 11 km**
-- A gym costs _C_ dollars for _n_ months, where _C_ = 40 + 15_n_. Sam pays $85 in all. Work out how many months Sam paid for.  
-  *85 = 40 + 15_n_ → 15_n_ = 45 → _n_ = 3* · **Answer: 3**
+- The speed of a cyclist is given by _v_ = _u_ + _at_. Work out _a_ when _v_ = 26, _u_ = 2 and _t_ = 8.  
+  *26 = 2 + 8_a_ → 8_a_ = 24 → _a_ = 3* · **Answer: 3**
+- The speed of a cyclist is given by _v_ = _u_ + _at_. Work out _a_ when _v_ = 15, _u_ = 6 and _t_ = 3.  
+  *15 = 6 + 3_a_ → 3_a_ = 9 → _a_ = 3* · **Answer: 3**
+- A turkey of _m_ kg needs _T_ minutes in the oven, where _T_ = 30 + 25_m_. A turkey needs 130 minutes. Work out its mass.  
+  *130 = 30 + 25_m_ → 25_m_ = 100 → _m_ = 4 kg* · **Answer: 4 kg**
 
 **bk-3a** · level 3 · square-with-a-square-cut-out-difference-of-two-squares · needs BR12, PA5 · OCR · 2 marks · twists: mix
 
-- A square piece with sides 9 cm long is taken out of a square sheet of metal with sides _y_ cm long. Write an expression for the area that is left, and factorise it.  
-  *Area left: _y_² − 81 → 81 = 9², so it is a difference of two squares → (_y_ + 9)(_y_ − 9)* · **Answer: (y+9)(y-9)**
-- A square piece with sides 11 cm long is taken out of a square sheet of metal with sides _n_ cm long. Write an expression for the area that is left, and factorise it.  
-  *Area left: _n_² − 121 → 121 = 11², so it is a difference of two squares → (_n_ + 11)(_n_ − 11)* · **Answer: (n+11)(n-11)**
-- A square piece with sides 9 cm long is taken out of a square tile with sides _y_ cm long. Write an expression for the area that is left, and factorise it.  
-  *Area left: _y_² − 81 → 81 = 9², so it is a difference of two squares → (_y_ + 9)(_y_ − 9)* · **Answer: (y+9)(y-9)**
+- A square flower bed with sides 6 m long is taken out of a square patio with sides _y_ m long. Write an expression for the area that is left, and factorise it.  
+  *Area left: _y_² − 36 → 36 = 6², so it is a difference of two squares → (_y_ + 6)(_y_ − 6)* · **Answer: (y+6)(y-6)**
+- A square tile has sides _x_ cm long. A square piece with sides 8 cm long is cut out of it. Write the area left as an expression, then factorise it.  
+  *Area left: _x_² − 64 → 64 = 8², so it is a difference of two squares → (_x_ + 8)(_x_ − 8)* · **Answer: (x+8)(x-8)**
+- A square piece with sides 7 cm long is taken out of a square sheet of metal with sides _n_ cm long. Write an expression for the area that is left, and factorise it.  
+  *Area left: _n_² − 49 → 49 = 7², so it is a difference of two squares → (_n_ + 7)(_n_ − 7)* · **Answer: (n+7)(n-7)**
 
 **fo-4a** · level 4 · make-a-letter-the-subject-of-a-cost-or-time-formula · needs FO4 · Cambridge · 2 marks · twists: time
 
-- The speed of a car is given by _v_ = _u_ + _at_. Make _t_ the subject of the formula.  
-  *_v_ − _u_ = _at_ → _t_ = (_v_ − _u_)/_a_* · **Answer: t = (v-u)/a**
-- A turkey of _m_ kg needs _T_ minutes in the oven, where _T_ = 25 + 30_m_. Make _m_ the subject of the formula.  
-  *_T_ − 25 = 30_m_ → _m_ = (_T_ − 25)/30* · **Answer: m = (T-25)/30**
-- The cost, _C_ dollars, of _n_ concert tickets with a booking fee is _C_ = 7 + 15_n_. Make _n_ the subject of the formula.  
-  *_C_ − 7 = 15_n_ → _n_ = (_C_ − 7)/15* · **Answer: n = (C-7)/15**
+- A turkey of _m_ kg needs _T_ minutes in the oven, where _T_ = 10 + 25_m_. Make _m_ the subject of the formula.  
+  *_T_ − 10 = 25_m_ → _m_ = (_T_ − 10)/25* · **Answer: m = (T-10)/25**
+- A turkey of _m_ kg needs _T_ minutes in the oven, where _T_ = 45 + 40_m_. Make _m_ the subject of the formula.  
+  *_T_ − 45 = 40_m_ → _m_ = (_T_ − 45)/40* · **Answer: m = (T-45)/40**
+- A taxi fare, _C_ dollars, for _k_ km is _C_ = 7 + 3_k_. Make _k_ the subject of the formula.  
+  *_C_ − 7 = 3_k_ → _k_ = (_C_ − 7)/3* · **Answer: k = (C-7)/3**
 
 **fo-4b** · level 4 · temperature-formula-both-ways-then-compare · needs FO1, FO3 · Cambridge · 5 marks · twists: parts, decide · hub core
 
 - The formula _F_ = 1.8_C_ + 32 changes a temperature in °C to °F.
-  - (a) It is 40°C in Cairo. Work out the temperature in °F. [1]  
-    *1.8 is 9 ÷ 5: 40 ÷ 5 = 8, and 8 × 9 = 72 → 72 + 32 = 104* · **104°**
+  - (a) It is 35°C in Cairo. Work out the temperature in °F. [1]  
+    *1.8 is 9 ÷ 5: 35 ÷ 5 = 7, and 7 × 9 = 63 → 63 + 32 = 95* · **95°**
+  - (b) An oven dial says 77°F. Work out the temperature in °C. [2]  
+    *77 = 1.8_C_ + 32 → 1.8_C_ = 45 → Dividing by 1.8 is × 5 ÷ 9: 45 × 5 = 225, and 225 ÷ 9 = 25* · **25°C**
+  - (c) Which is hotter, 25°C or 81°F? By how many °F? [2]  
+    *25°C: 25 ÷ 5 × 9 + 32 = 77°F → 77 − 81 = −4 → 81°F is hotter, by 4°F* · **81°F, 4°**
+- The formula _F_ = 1.8_C_ + 32 changes a temperature in °C to °F.
+  - (a) It is 15°C in Denver. Work out the temperature in °F. [1]  
+    *1.8 is 9 ÷ 5: 15 ÷ 5 = 3, and 3 × 9 = 27 → 27 + 32 = 59* · **59°**
+  - (b) An oven dial says 68°F. Work out the temperature in °C. [2]  
+    *68 = 1.8_C_ + 32 → 1.8_C_ = 36 → Dividing by 1.8 is × 5 ÷ 9: 36 × 5 = 180, and 180 ÷ 9 = 20* · **20°C**
+  - (c) Which is hotter, 30°C or 92°F? By how many °F? [2]  
+    *30°C: 30 ÷ 5 × 9 + 32 = 86°F → 86 − 92 = −6 → 92°F is hotter, by 6°F* · **92°F, 6°**
+- The formula _F_ = 1.8_C_ + 32 changes a temperature in °C to °F.
+  - (a) It is 35°C in Cairo. Work out the temperature in °F. [1]  
+    *1.8 is 9 ÷ 5: 35 ÷ 5 = 7, and 7 × 9 = 63 → 63 + 32 = 95* · **95°**
   - (b) An oven dial says 86°F. Work out the temperature in °C. [2]  
     *86 = 1.8_C_ + 32 → 1.8_C_ = 54 → Dividing by 1.8 is × 5 ÷ 9: 54 × 5 = 270, and 270 ÷ 9 = 30* · **30°C**
-  - (c) Which is hotter, 40°C or 100°F? By how many °F? [2]  
-    *40°C: 40 ÷ 5 × 9 + 32 = 104°F → 104 − 100 = 4 → 40°C is hotter, by 4°F* · **40°C, 4°**
-- The formula _F_ = 1.8_C_ + 32 changes a temperature in °C to °F.
-  - (a) It is 20°C in Lima. Work out the temperature in °F. [1]  
-    *1.8 is 9 ÷ 5: 20 ÷ 5 = 4, and 4 × 9 = 36 → 36 + 32 = 68* · **68°**
-  - (b) An oven dial says 95°F. Work out the temperature in °C. [2]  
-    *95 = 1.8_C_ + 32 → 1.8_C_ = 63 → Dividing by 1.8 is × 5 ÷ 9: 63 × 5 = 315, and 315 ÷ 9 = 35* · **35°C**
-  - (c) Which is hotter, 10°C or 54°F? By how many °F? [2]  
-    *10°C: 10 ÷ 5 × 9 + 32 = 50°F → 50 − 54 = −4 → 54°F is hotter, by 4°F* · **54°F, 4°**
-- The formula _F_ = 1.8_C_ + 32 changes a temperature in °C to °F.
-  - (a) It is 35°C in Lima. Work out the temperature in °F. [1]  
-    *1.8 is 9 ÷ 5: 35 ÷ 5 = 7, and 7 × 9 = 63 → 63 + 32 = 95* · **95°**
-  - (b) An oven dial says 104°F. Work out the temperature in °C. [2]  
-    *104 = 1.8_C_ + 32 → 1.8_C_ = 72 → Dividing by 1.8 is × 5 ÷ 9: 72 × 5 = 360, and 360 ÷ 9 = 40* · **40°C**
-  - (c) Which is hotter, 5°C or 45°F? By how many °F? [2]  
-    *5°C: 5 ÷ 5 × 9 + 32 = 41°F → 41 − 45 = −4 → 45°F is hotter, by 4°F* · **45°F, 4°**
+  - (c) Which is hotter, 15°C or 53°F? By how many °F? [2]  
+    *15°C: 15 ÷ 5 × 9 + 32 = 59°F → 59 − 53 = 6 → 15°C is hotter, by 6°F* · **15°C, 6°**
 
 **bk-4a** · level 4 · other-side-from-a-quadratic-area-harder · needs BR11 · Edexcel · 3 marks
 
-- The area of a rectangular field is (2_x_² + 5_x_ + 3) m², and one side is (2_x_ + 3) m long. By factorising, find an expression for the other side.  
-  *2 × 3 = 6: two numbers that multiply to 6 and add to 5 are 2 and 3 → 2_x_² + 2_x_ + 3_x_ + 3 = 2_x_(_x_ + 1) + 3(_x_ + 1) → = (2_x_ + 3)(_x_ + 1), so the length is _x_ + 1* · **Answer: x+1**
-- The area of a rectangular car park is (3_x_² + 19_x_ + 6) m², and one side is (3_x_ + 1) m long. By factorising, find an expression for the other side.  
-  *3 × 6 = 18: two numbers that multiply to 18 and add to 19 are 18 and 1 → 3_x_² + 18_x_ + _x_ + 6 = 3_x_(_x_ + 6) + 1(_x_ + 6) → = (3_x_ + 1)(_x_ + 6), so the length is _x_ + 6* · **Answer: x+6**
-- The area of a rectangular playground is (2_x_² + 7_x_ + 6) m², and one side is (2_x_ + 3) m long. By factorising, find an expression for the other side.  
-  *2 × 6 = 12: two numbers that multiply to 12 and add to 7 are 4 and 3 → 2_x_² + 4_x_ + 3_x_ + 6 = 2_x_(_x_ + 2) + 3(_x_ + 2) → = (2_x_ + 3)(_x_ + 2), so the length is _x_ + 2* · **Answer: x+2**
+- A rectangular garden has an area of (3_x_² + 11_x_ + 10) m². Its width is (3_x_ + 5) m. Factorise 3_x_² + 11_x_ + 10 to find an expression for its length.  
+  *3 × 10 = 30: two numbers that multiply to 30 and add to 11 are 6 and 5 → 3_x_² + 6_x_ + 5_x_ + 10 = 3_x_(_x_ + 2) + 5(_x_ + 2) → = (3_x_ + 5)(_x_ + 2), so the length is _x_ + 2* · **Answer: x+2**
+- A rectangular field has an area of (3_x_² + 7_x_ + 2) m². Its width is (3_x_ + 1) m. Factorise 3_x_² + 7_x_ + 2 to find an expression for its length.  
+  *3 × 2 = 6: two numbers that multiply to 6 and add to 7 are 6 and 1 → 3_x_² + 6_x_ + _x_ + 2 = 3_x_(_x_ + 2) + 1(_x_ + 2) → = (3_x_ + 1)(_x_ + 2), so the length is _x_ + 2* · **Answer: x+2**
+- A rectangular car park has an area of (3_x_² + 14_x_ + 15) m². Its width is (3_x_ + 5) m. Factorise 3_x_² + 14_x_ + 15 to find an expression for its length.  
+  *3 × 15 = 45: two numbers that multiply to 45 and add to 14 are 9 and 5 → 3_x_² + 9_x_ + 5_x_ + 15 = 3_x_(_x_ + 3) + 5(_x_ + 3) → = (3_x_ + 5)(_x_ + 3), so the length is _x_ + 3* · **Answer: x+3**
 
 **fo-5a** · level 5 · speed-formula-subject-then-time-then-distance · needs FO4, FO1, RC1 · Cambridge · 6 marks · twists: mix, parts, time · hub ext
 
 - A motorbike speeds up. Its speed, _v_ metres per second, after _t_ seconds is _v_ = _u_ + _at_.
   - (a) Make _t_ the subject of the formula. [2]  
     *_v_ − _u_ = _at_ → _t_ = (_v_ − _u_)/_a_* · **t = (v-u)/a**
-  - (b) It starts at 8 metres per second and speeds up by 2 metres per second every second. Work out how long it takes to reach 12 metres per second. [2]  
-    *_t_ = (12 − 8) ÷ 2 → = 4 ÷ 2 = 2* · **2 seconds**
+  - (b) It starts at 12 metres per second and speeds up by 3 metres per second every second. Work out how long it takes to reach 30 metres per second. [2]  
+    *_t_ = (30 − 12) ÷ 3 → = 18 ÷ 3 = 6* · **6 seconds**
   - (c) The distance, _s_ metres, it travels in that time is _s_ = ½(_u_ + _v_)_t_. Work out _s_. [2]  
-    *½ × (8 + 12) × 2 → = ½ × 20 × 2 = 20* · **20 m**
-- A cyclist going downhill speeds up. Its speed, _v_ metres per second, after _t_ seconds is _v_ = _u_ + _at_.
-  - (a) Make _t_ the subject of the formula. [2]  
-    *_v_ − _u_ = _at_ → _t_ = (_v_ − _u_)/_a_* · **t = (v-u)/a**
-  - (b) It starts at 9 metres per second and speeds up by 2 metres per second every second. Work out how long it takes to reach 23 metres per second. [2]  
-    *_t_ = (23 − 9) ÷ 2 → = 14 ÷ 2 = 7* · **7 seconds**
-  - (c) The distance, _s_ metres, it travels in that time is _s_ = ½(_u_ + _v_)_t_. Work out _s_. [2]  
-    *½ × (9 + 23) × 7 → = ½ × 32 × 7 = 112* · **112 m**
+    *½ × (12 + 30) × 6 → = ½ × 42 × 6 = 126* · **126 m**
 - A car speeds up. Its speed, _v_ metres per second, after _t_ seconds is _v_ = _u_ + _at_.
   - (a) Make _t_ the subject of the formula. [2]  
     *_v_ − _u_ = _at_ → _t_ = (_v_ − _u_)/_a_* · **t = (v-u)/a**
-  - (b) It starts at 10 metres per second and speeds up by 2 metres per second every second. Work out how long it takes to reach 16 metres per second. [2]  
-    *_t_ = (16 − 10) ÷ 2 → = 6 ÷ 2 = 3* · **3 seconds**
+  - (b) It starts at 5 metres per second and speeds up by 2 metres per second every second. Work out how long it takes to reach 9 metres per second. [2]  
+    *_t_ = (9 − 5) ÷ 2 → = 4 ÷ 2 = 2* · **2 seconds**
   - (c) The distance, _s_ metres, it travels in that time is _s_ = ½(_u_ + _v_)_t_. Work out _s_. [2]  
-    *½ × (10 + 16) × 3 → = ½ × 26 × 3 = 39* · **39 m**
+    *½ × (5 + 9) × 2 → = ½ × 14 × 2 = 14* · **14 m**
+- A car speeds up. Its speed, _v_ metres per second, after _t_ seconds is _v_ = _u_ + _at_.
+  - (a) Make _t_ the subject of the formula. [2]  
+    *_v_ − _u_ = _at_ → _t_ = (_v_ − _u_)/_a_* · **t = (v-u)/a**
+  - (b) It starts at 12 metres per second and speeds up by 2 metres per second every second. Work out how long it takes to reach 16 metres per second. [2]  
+    *_t_ = (16 − 12) ÷ 2 → = 4 ÷ 2 = 2* · **2 seconds**
+  - (c) The distance, _s_ metres, it travels in that time is _s_ = ½(_u_ + _v_)_t_. Work out _s_. [2]  
+    *½ × (12 + 16) × 2 → = ½ × 28 × 2 = 28* · **28 m**
 
-**bk-5a** · level 5 · average-speed-cancel-a-difference-of-two-squares · needs BR12, BR7, RC1 · AQA · 3 marks · twists: mix, time
+**bk-5a** · level 5 · square-minus-corner-square-rearranged-into-rectangle · needs BR12, BR7, PA7 · AQA · 3 marks · twists: mix
 
-- A lorry takes (_y_ + 9) hours to go (_y_² − 81) km. Find its average speed, in km/h, as simply as you can.  
-  *Speed = distance ÷ time = (_y_² − 81) ÷ (_y_ + 9) → _y_² − 81 = (_y_ + 9)(_y_ − 9) → Cancel (_y_ + 9): _y_ − 9* · **Answer: y-9**
-- A lorry travels (_x_² − 144) km in (_x_ + 12) hours. Write an expression for its average speed in km/h. Simplify your answer.  
-  *Speed = distance ÷ time = (_x_² − 144) ÷ (_x_ + 12) → _x_² − 144 = (_x_ + 12)(_x_ − 12) → Cancel (_x_ + 12): _x_ − 12* · **Answer: x-12**
-- A ferry takes (_x_ + 10) hours to go (_x_² − 100) km. Find its average speed, in km/h, as simply as you can.  
-  *Speed = distance ÷ time = (_x_² − 100) ÷ (_x_ + 10) → _x_² − 100 = (_x_ + 10)(_x_ − 10) → Cancel (_x_ + 10): _x_ − 10* · **Answer: x-10**
+- A square piece of felt measures _y_ cm by _y_ cm. A 6 cm by 6 cm square is cut out of one corner. The rest is rearranged, with no gaps or overlaps, into a rectangle with width (_y_ + 6) cm. Write an expression for its length. Simplify your answer.  
+  *Area left: _y_² − 36 cm² → _y_² − 36 = (_y_ + 6)(_y_ − 6) → Length = area ÷ width: _y_ − 6 cm* [diagram in the solution: A square of side _y_ with a square of side 6 cut from one corner] · **Answer: y-6**
+- A square piece of wrapping paper measures _t_ cm by _t_ cm. A 8 cm by 8 cm square is cut out of one corner. The rest is rearranged, with no gaps or overlaps, into a rectangle with width (_t_ − 8) cm. Write an expression for its length. Simplify your answer.  
+  *Area left: _t_² − 64 cm² → _t_² − 64 = (_t_ + 8)(_t_ − 8) → Length = area ÷ width: _t_ + 8 cm* [diagram in the solution: A square of side _t_ with a square of side 8 cut from one corner] · **Answer: t+8**
+- A square piece of felt has sides of _x_ cm. A square with sides of 5 cm is cut from one corner. The piece that is left is cut up and rearranged, with no gaps, into a rectangle (_x_ − 5) cm wide. Find an expression for the length of the rectangle, as simply as you can.  
+  *Area left: _x_² − 25 cm² → _x_² − 25 = (_x_ + 5)(_x_ − 5) → Length = area ÷ width: _x_ + 5 cm* [diagram in the solution: A square of side _x_ with a square of side 5 cut from one corner] · **Answer: x+5**
 
 **bk-5b** · level 5 · area-gives-a-quadratic-then-solve · needs BR8, EQ12 · Cambridge · 4 marks · twists: mix
 
-- A rectangular tile is (_x_ + 4) cm long and (_x_ − 2) cm wide. Its area is 91 cm². Work out its length.  
-  *(_x_ + 4)(_x_ − 2) = 91 → _x_² + 2_x_ − 8 = 91, so _x_² + 2_x_ − 99 = 0 → (_x_ − 9)(_x_ + 11) = 0, so _x_ = 9 (a length can't come from _x_ = -11) → Length: 9 + 4 = 13 cm* · **Answer: 13 cm**
-- A rectangular flower bed is (_x_ + 1) m long and (_x_ − 3) m wide. Its area is 21 m². Work out its length.  
-  *(_x_ + 1)(_x_ − 3) = 21 → _x_² − 2_x_ − 3 = 21, so _x_² − 2_x_ − 24 = 0 → (_x_ − 6)(_x_ + 4) = 0, so _x_ = 6 (a length can't come from _x_ = -4) → Length: 6 + 1 = 7 m* · **Answer: 7 m**
-- The length of a rectangular rug is (_x_ + 4) m and its width is (_x_ − 3) m. Its area is 18 m². Form an equation and solve it to find the length.  
-  *(_x_ + 4)(_x_ − 3) = 18 → _x_² + _x_ − 12 = 18, so _x_² + _x_ − 30 = 0 → (_x_ − 5)(_x_ + 6) = 0, so _x_ = 5 (a length can't come from _x_ = -6) → Length: 5 + 4 = 9 m* · **Answer: 9 m**
+- A rectangular tile is (_x_ + 5) cm long and (_x_ − 3) cm wide. Its area is 33 cm². Work out its length.  
+  *(_x_ + 5)(_x_ − 3) = 33 → _x_² + 2_x_ − 15 = 33, so _x_² + 2_x_ − 48 = 0 → (_x_ − 6)(_x_ + 8) = 0, so _x_ = 6 (a length can't come from _x_ = -8) → Length: 6 + 5 = 11 cm* · **Answer: 11 cm**
+- The length of a rectangular tile is (_x_ + 5) cm and its width is (_x_ − 4) cm. Its area is 36 cm². Form an equation and solve it to find the length.  
+  *(_x_ + 5)(_x_ − 4) = 36 → _x_² + _x_ − 20 = 36, so _x_² + _x_ − 56 = 0 → (_x_ − 7)(_x_ + 8) = 0, so _x_ = 7 (a length can't come from _x_ = -8) → Length: 7 + 5 = 12 cm* · **Answer: 12 cm**
+- The length of a rectangular flower bed is (_x_ + 5) m and its width is (_x_ − 4) m. Its area is 52 m². Form an equation and solve it to find the length.  
+  *(_x_ + 5)(_x_ − 4) = 52 → _x_² + _x_ − 20 = 52, so _x_² + _x_ − 72 = 0 → (_x_ − 8)(_x_ + 9) = 0, so _x_ = 8 (a length can't come from _x_ = -9) → Length: 8 + 5 = 13 m* · **Answer: 13 m**

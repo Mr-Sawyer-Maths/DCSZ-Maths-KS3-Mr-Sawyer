@@ -188,14 +188,15 @@ T({id: 'br-4a', type: 4, needs: ['BR2', 'AL2', 'PA5'], areas: ['LB', 'GP'], skel
   }});
 
 T({id: 'br-4b', type: 4, needs: ['BR15', 'BR4'], areas: ['LB'], skel: 'factorise-four-terms-in-pairs-sides-of-a-rectangle', ctx: 'building', style: 'edexcel', cur: '', marks: 2,
-  desc: 'a rectangle whose area has four terms (xy + bx + ay + ab): factorise in pairs to find its length and width. No level teaches four-term grouping on its own yet; BR15 (splitting the middle, then pairs) is the nearest',
+  desc: 'a rectangle whose area has four terms (xy + bx + ay + ab): its length and width (factorising in pairs, which the question does not name; D29, 31 Dec 2026). No level teaches four-term grouping on its own yet; BR15 (splitting the middle, then pairs) is the nearest',
   gen: () => {
     for (;;) {
       const [u, v] = pick([['x', 'y'], ['a', 'b'], ['p', 'q'], ['s', 't']]), a = ri(2, 9), b = ri(2, 9), neg = Math.random() < .35, U = abV(u), V = abV(v);
       if (a === b) continue;
       const what = pick(['A rectangular card', 'A rectangular photo', 'A rectangular poster', 'A rectangular tray', 'A rectangular tile']), B = neg ? -b : b;
       const UV = abV(u + v), area = `${UV} ${neg ? '−' : '+'} ${b}${U} + ${a}${V} ${neg ? '−' : '+'} ${a * b}`;
-      return W(`${what} has an area of (${area}) cm². Factorise the area to find the length and width of the ${what.split(' ').pop()}.`, `(${u}+${a})(${v}${abK(B)})`,
+      const ask = pick([`Its length and width are each a letter add or take away a number. Find them, and write the area as (length)(width).`, `Find expressions for its length and its width. Write your answer as (length)(width).`, `What could its length and width be? Write the area as (length)(width).`]);
+      return W(`${what} has an area of (${area}) cm². ${ask}`, `(${u}+${a})(${v}${abK(B)})`,
         [`Pair the terms: ${UV} ${neg ? '−' : '+'} ${b}${U} = ${U}(${V} ${neg ? '−' : '+'} ${b}) and ${a}${V} ${neg ? '−' : '+'} ${a * b} = ${a}(${V} ${neg ? '−' : '+'} ${b})`, `${U}(${V} ${neg ? '−' : '+'} ${b}) + ${a}(${V} ${neg ? '−' : '+'} ${b}) = (${U} + ${a})(${V} ${neg ? '−' : '+'} ${b})`],
         {ex: true, need: 'factor', alts: [`(${v}${abK(B)})(${u}+${a})`]});
     }
