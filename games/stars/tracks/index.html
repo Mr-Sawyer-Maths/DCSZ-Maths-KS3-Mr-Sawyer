@@ -117,7 +117,7 @@ const RULES = {
   aggressive: {          // Red: attacks a lot, not cleverly, and never runs away
     skip: 0.2,           // chance a star does nothing this turn
     coloured: 0.75,      // chance it picks a coloured star over a grey one, when it has both to choose from
-    minSend: 10,         // won't send fewer than this, unless fewer is enough to take the star
+    minSend: 10,         // won't send fewer than this, unless fewer is enough to take the star (never below RED_FLOOR)
     under: 3,            // a send can be up to this many short of taking the star...
     over: 5,             // ...or up to this many over
     drain: 0.25          // when it can't take the star, sends this share at it anyway (if that's at least minSend)
@@ -132,9 +132,10 @@ const RULES = {
     gather: 0.75         // share each star sends toward the stack while gathering
   }
 };
+const RED_FLOOR = 8;   // Matt (30 Dec): Red never sends fewer than 8 to 10 ships unless fewer takes the star; no wobble or slider goes below this
 const RULE_INFO = {     // for the Rules panel: [label, min, max, step]
   aggressive: {skip: ['Skips a turn (chance)', 0, 0.9, 0.05], coloured: ['Picks coloured over grey (chance)', 0, 1, 0.05],
-    minSend: ['Smallest send, unless fewer takes the star', 1, 30, 1],
+    minSend: ['Smallest send, unless fewer takes the star', RED_FLOOR, 30, 1],
     under: ['Can send this many too few', 0, 10, 1], over: ['Can send this many extra', 0, 15, 1],
     drain: ['When it can\'t take a star, sends this share anyway', 0, 1, 0.25]},
   cautious: {guard: ['Guards against this share of a threat', 0, 2, 0.1], greyGuard: ['...when taking a grey star', 0, 2, 0.1],
@@ -240,11 +241,11 @@ function think(g, f) {
     if (!targets.length) { passOn(i); continue; }
     const col = targets.filter(j => S[j].owner >= 0), grey = targets.filter(j => S[j].owner < 0);
     const j = col.length && grey.length ? pick(Math.random() < R.coloured ? col : grey) : pick(targets);
-    const nd = need(i, j), n = Math.floor(s.n);
+    const nd = need(i, j), n = Math.floor(s.n), min = Math.max(RED_FLOOR, R.minSend);   // the wobble never takes a send below min
     if (n >= nd) {
-      if (nd < R.minSend) sendNear(g, i, j, nd, true);                 // a weak star: send just enough to take it
-      else sendNear(g, i, j, nd - R.under + Math.floor(Math.random() * (R.under + R.over + 1)), false, 0, R.minSend);
-    } else if (R.drain > 0 && shareOf(n, Math.max(0.25, Math.round(R.drain * 4) / 4)) >= R.minSend)
+      if (nd < min) sendNear(g, i, j, nd, true);                       // a weak star: send just enough to take it
+      else sendNear(g, i, j, nd - R.under + Math.floor(Math.random() * (R.under + R.over + 1)), false, 0, min);
+    } else if (R.drain > 0 && shareOf(n, Math.max(0.25, Math.round(R.drain * 4) / 4)) >= min)
       sendShare(g, i, j, Math.min(1, Math.max(0.25, Math.round(R.drain * 4) / 4)));   // wear it down
   }
 }
@@ -297,7 +298,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catc
 const RKEY = 'mathsStarTracks.rules.v1', DEFAULT_RULES = JSON.parse(JSON.stringify(RULES));
 const TEACHER = /\/teacher-tools\//.test(location.pathname) || location.hash === '#rules';
 try { const saved = TEACHER ? JSON.parse(localStorage.getItem(RKEY) || '{}') : {};
-  for (const k in saved) if (RULES[k]) for (const r in saved[k]) if (r in RULES[k] && typeof saved[k][r] === 'number') RULES[k][r] = saved[k][r]; } catch (e) {}
+  for (const k in saved) if (RULES[k]) for (const r in saved[k]) if (r in RULES[k] && typeof saved[k][r] === 'number') {
+    const [, mn, mx] = (RULE_INFO[k] || {})[r] || [0, -Infinity, Infinity];
+    RULES[k][r] = Math.min(mx, Math.max(mn, saved[k][r]));   // an old saved value outside the slider's range comes back inside it
+  } } catch (e) {}
 const saveRules = () => { try { localStorage.setItem(RKEY, JSON.stringify(RULES)); } catch (e) {} };
 function rulesCard() {
   if (!TEACHER) return '';
