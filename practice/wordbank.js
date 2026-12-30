@@ -4126,9 +4126,8 @@ T({id: 'ci-3b', type: 3, needs: ['CI3', 'P3'], areas: ['GC', 'RP'], skel: 'pizza
       const u1 = A1 / p1, u2 = A2 / p2;
       if (Math.abs(u1 - u2) / Math.min(u1, u2) < .08 || !clear1dp(A2)) continue;
       const [food, s, L] = pick([['pizza', 'A small pizza', 'A large pizza'], ['cake', 'A small cake', 'A large cake'], ['pie', 'A small pie', 'A large pie'], ['tart', 'A small tart', 'A large tart'], ['quiche', 'A small quiche', 'A large quiche']]), best = u2 > u1 ? 'The large one' : 'The small one';
-      const ask = pick([`Work out the area of the large ${food}, correct to 1 decimal place. Then say which ${food} gives more for your money.`, `Work out the area of the top of the large ${food}, correct to 1 decimal place. Which ${food} is better value?`, `Find the area of the large ${food}, correct to 1 decimal place. Which gives more ${food} for each £1?`]);
-      const shop = pick(['', 'A shop sells round ' + food + 's. ', 'A café sells two sizes of round ' + food + '. ']);
-      return W(`${shop}${s} has a diameter of ${d1} cm and costs £${p1}. ${L} has a diameter of ${d2} cm and costs £${p2}. ${ask}`, to1dp(A2),
+      const ask = pick([`Work out the area of the large ${food}, to 1 decimal place. Which is better value?`, `Find the area of the large ${food}, to 1 decimal place. Which gives more for each £1?`, `Work out the area of the large one, to 1 decimal place. Which ${food} is better value?`]);
+      return W(`${s}: diameter ${d1} cm, £${p1}. ${L}: diameter ${d2} cm, £${p2}. ${ask}`, to1dp(A2),
         [`Radii: ${d2} ÷ 2 = ${nstr(d2 / 2)} cm and ${d1} ÷ 2 = ${nstr(d1 / 2)} cm`, `Large: π × ${nstr(d2 / 2)}² = ${full(A2)} = ${to1dp(A2)} cm²`, `Small: π × ${nstr(d1 / 2)}² = ${full(A1)} cm²`, `For each £1: large ${full(u2)} cm², small ${full(u1)} cm²`, `${best} gives more for each £1`],
         {suf: ' cm²', dp1: A2, pick: {opts: ['The small one', 'The large one'], a: best}, fig: crCirc(d2 / 2, 'd', 'cm'),
           wrongs: miss(to1dp(A2), [[to1dp(Math.PI * d2 * d2), 'Halve the diameter first: area is π × radius².'], [to1dp(Math.PI * d2), 'That is the circumference. Area is πr².']])});

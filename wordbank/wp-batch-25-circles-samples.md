@@ -6,138 +6,138 @@ Three runs of each template. The checks cannot tell whether a problem reads well
 
 **ci-1a** · level 1 · radius-to-diameter-and-back · needs CI1 · Plain · 1 mark
 
-- A clock face has a diameter of 22 cm. Work out its radius. [diagram: A circle, marked diameter 22 cm]  
-  *Radius = diameter ÷ 2 = 22 ÷ 2 = 11 cm* · **Answer: 11 cm**
-- A circular pond has a radius of 7 m. Work out its diameter. [diagram: A circle, marked radius 7 m]  
-  *Diameter = 2 × radius = 2 × 7 = 14 m* · **Answer: 14 m**
-- A circular pond has a radius of 9 m. Work out its diameter. [diagram: A circle, marked radius 9 m]  
-  *Diameter = 2 × radius = 2 × 9 = 18 m* · **Answer: 18 m**
+- A circular flower bed has a radius of 5 m. Work out its diameter. [diagram: A circle, marked radius 5 m]  
+  *Diameter = 2 × radius = 2 × 5 = 10 m* · **Answer: 10 m**
+- A circular pond has a diameter of 18 m. Work out its radius. [diagram: A circle, marked diameter 18 m]  
+  *Radius = diameter ÷ 2 = 18 ÷ 2 = 9 m* · **Answer: 9 m**
+- A round table has a diameter of 130 cm. Work out its radius. [diagram: A circle, marked diameter 130 cm]  
+  *Radius = diameter ÷ 2 = 130 ÷ 2 = 65 cm* · **Answer: 65 cm**
 
 **ci-1b** · level 1 · circumference-in-terms-of-pi · needs CI5 · Plain · 1 mark
 
-- A circular running track has a diameter of 78 m. Write its circumference in terms of π. [diagram: A circle, marked diameter 78 m]  
-  *Circumference = π × diameter = π × 78 = 78π m* · **Answer: 78π m**
-- A circular running track has a diameter of 102 m. Write its circumference in terms of π. [diagram: A circle, marked diameter 102 m]  
-  *Circumference = π × diameter = π × 102 = 102π m* · **Answer: 102π m**
-- A round mirror has a diameter of 46 cm. Write its circumference in terms of π. [diagram: A circle, marked diameter 46 cm]  
-  *Circumference = π × diameter = π × 46 = 46π cm* · **Answer: 46π cm**
+- A round clock has a diameter of 44 cm. Write its circumference in terms of π. [diagram: A circle, marked diameter 44 cm]  
+  *Circumference = π × diameter = π × 44 = 44π cm* · **Answer: 44π cm**
+- A hula hoop has a radius of 49 cm. Write its circumference in terms of π. [diagram: A circle, marked radius 49 cm]  
+  *Circumference = 2 × π × radius = 2 × π × 49 = 98π cm* · **Answer: 98π cm**
+- A round clock has a radius of 22 cm. Write its circumference in terms of π. [diagram: A circle, marked radius 22 cm]  
+  *Circumference = 2 × π × radius = 2 × π × 22 = 44π cm* · **Answer: 44π cm**
 
 **ci-2a** · level 2 · area-from-diameter-in-terms-of-pi · needs CI5, CI1 · AQA · 2 marks
 
-- A round trampoline has a diameter of 10 m. Work out the area of the trampoline. Give your answer in terms of π. [diagram: A circle, marked diameter 10 m]  
+- A circular pond has a diameter of 10 m. Work out the area of the surface of the pond. Give your answer in terms of π. [diagram: A circle, marked diameter 10 m]  
   *Radius: 10 ÷ 2 = 5 m → Area = π × 5² = 25π m²* · **Answer: 25π m²**
-- A pizza has a diameter of 38 cm. Work out the area of the top of the pizza. Give your answer in terms of π. [diagram: A circle, marked diameter 38 cm]  
-  *Radius: 38 ÷ 2 = 19 cm → Area = π × 19² = 361π cm²* · **Answer: 361π cm²**
-- A circular pond has a radius of 6 m. Work out the area of the surface of the pond. Give your answer in terms of π. [diagram: A circle, marked radius 6 m]  
-  *Area = π × 6² = 36π m²* · **Answer: 36π m²**
+- A round mirror has a diameter of 30 cm. Work out the area of the mirror. Give your answer in terms of π. [diagram: A circle, marked diameter 30 cm]  
+  *Radius: 30 ÷ 2 = 15 cm → Area = π × 15² = 225π cm²* · **Answer: 225π cm²**
+- A round coaster has a radius of 5 cm. Work out the area of the coaster. Give your answer in terms of π. [diagram: A circle, marked radius 5 cm]  
+  *Area = π × 5² = 25π cm²* · **Answer: 25π cm²**
 
 **ci-2b** · level 2 · semicircle-or-quarter-area-in-terms-of-pi · needs CI6, CI5 · Cambridge · 2 marks
 
-- A flower bed is a semicircle with a diameter of 8 m. Work out its area. Give your answer in terms of π. [diagram: A semicircle, marked 8 m]  
-  *Radius: 8 ÷ 2 = 4 m → Whole circle: π × 4² = 16π → Half of it: 16 ÷ 2 = 8, so 8π m²* · **Answer: 8π m²**
-- A window is a semicircle with a diameter of 160 cm. Work out its area. Give your answer in terms of π. [diagram: A semicircle, marked 160 cm]  
-  *Radius: 160 ÷ 2 = 80 cm → Whole circle: π × 80² = 6400π → Half of it: 6400 ÷ 2 = 3200, so 3200π cm²* · **Answer: 3200π cm²**
-- A sticker is a semicircle with a diameter of 12 cm. Work out its area. Give your answer in terms of π. [diagram: A semicircle, marked 12 cm]  
-  *Radius: 12 ÷ 2 = 6 cm → Whole circle: π × 6² = 36π → Half of it: 36 ÷ 2 = 18, so 18π cm²* · **Answer: 18π cm²**
+- A mirror is a semicircle with a diameter of 80 cm. Work out its area. Give your answer in terms of π. [diagram: A semicircle, marked 80 cm]  
+  *Radius: 80 ÷ 2 = 40 cm → Whole circle: π × 40² = 1600π → Half of it: 1600 ÷ 2 = 800, so 800π cm²* · **Answer: 800π cm²**
+- A badge is a semicircle with a radius of 4 cm. Work out its area. Give your answer in terms of π. [diagram: A semicircle, marked 4 cm]  
+  *Whole circle: π × 4² = 16π → Half of it: 16 ÷ 2 = 8, so 8π cm²* · **Answer: 8π cm²**
+- A flower bed is a semicircle with a diameter of 12 m. Work out its area. Give your answer in terms of π. [diagram: A semicircle, marked 12 m]  
+  *Radius: 12 ÷ 2 = 6 m → Whole circle: π × 6² = 36π → Half of it: 36 ÷ 2 = 18, so 18π m²* · **Answer: 18π m²**
 
 **ci-3a** · level 3 · fence-round-a-circle-whole-metres-cost · needs CI2, MO6 · Cambridge · 3 marks · twists: interpret, mix · **calculator**
 
-- A fence goes all the way round a circular pond with a radius of 1.5 m. Fencing is sold in whole metres and costs $5 a metre. Work out the cost of the fencing. [diagram: A circle, marked radius 1.5 m]  
-  *Circumference: 2 × π × 1.5 = 9.424… m → Buy 10 m (9 m is not enough) → 10 × 5 = $50* · **Answer: $50**
-- A fence goes all the way round a circular flower bed with a radius of 4.2 m. Fencing is sold in whole metres and costs $5 a metre. Work out the cost of the fencing. [diagram: A circle, marked radius 4.2 m]  
-  *Circumference: 2 × π × 4.2 = 26.389… m → Buy 27 m (26 m is not enough) → 27 × 5 = $135* · **Answer: $135**
-- A fence goes all the way round a round fire pit with a radius of 4.5 m. Fencing is sold in whole metres and costs $8 a metre. Work out the cost of the fencing. [diagram: A circle, marked radius 4.5 m]  
-  *Circumference: 2 × π × 4.5 = 28.274… m → Buy 29 m (28 m is not enough) → 29 × 8 = $232* · **Answer: $232**
+- A fence goes all the way round a round fire pit with a radius of 3.6 m. Fencing is sold in whole metres and costs $15 a metre. Work out the cost of the fencing. [diagram: A circle, marked radius 3.6 m]  
+  *Circumference: 2 × π × 3.6 = 22.619… m → Buy 23 m (22 m is not enough) → 23 × 15 = $345* · **Answer: $345**
+- A fence goes all the way round a circular sheep pen with a radius of 5.5 m. Fencing is sold in whole metres and costs $4 a metre. Work out the cost of the fencing. [diagram: A circle, marked radius 5.5 m]  
+  *Circumference: 2 × π × 5.5 = 34.557… m → Buy 35 m (34 m is not enough) → 35 × 4 = $140* · **Answer: $140**
+- A fence goes all the way round a round paddling pool with a radius of 3.7 m. Fencing is sold in whole metres and costs $6 a metre. Work out the cost of the fencing. [diagram: A circle, marked radius 3.7 m]  
+  *Circumference: 2 × π × 3.7 = 23.247… m → Buy 24 m (23 m is not enough) → 24 × 6 = $144* · **Answer: $144**
 
 **ci-3b** · level 3 · pizza-areas-better-value-calculator · needs CI3, P3 · AQA · 3 marks · twists: mix, decide · **calculator**
 
-- A café sells two sizes of round pie. A small pie has a diameter of 26 cm and costs £7. A large pie has a diameter of 36 cm and costs £9. Work out the area of the top of the large pie, correct to 1 decimal place. Which pie is better value? [diagram: A circle, marked diameter 36 cm]  
-  *Radii: 36 ÷ 2 = 18 cm and 26 ÷ 2 = 13 cm → Large: π × 18² = 1017.876… = 1017.9 cm² → Small: π × 13² = 530.929… cm² → For each £1: large 113.097… cm², small 75.847… cm² → The large one gives more for each £1* · **Answer: The large one, 1017.9 cm²**
-- A small pie has a diameter of 24 cm and costs £8. A large pie has a diameter of 35 cm and costs £12. Find the area of the large pie, correct to 1 decimal place. Which gives more pie for each £1? [diagram: A circle, marked diameter 35 cm]  
-  *Radii: 35 ÷ 2 = 17.5 cm and 24 ÷ 2 = 12 cm → Large: π × 17.5² = 962.112… = 962.1 cm² → Small: π × 12² = 452.389… cm² → For each £1: large 80.176… cm², small 56.548… cm² → The large one gives more for each £1* · **Answer: The large one, 962.1 cm²**
-- A café sells two sizes of round pizza. A small pizza has a diameter of 26 cm and costs £8. A large pizza has a diameter of 40 cm and costs £14. Find the area of the large pizza, correct to 1 decimal place. Which gives more pizza for each £1? [diagram: A circle, marked diameter 40 cm]  
-  *Radii: 40 ÷ 2 = 20 cm and 26 ÷ 2 = 13 cm → Large: π × 20² = 1256.637… = 1256.6 cm² → Small: π × 13² = 530.929… cm² → For each £1: large 89.759… cm², small 66.366… cm² → The large one gives more for each £1* · **Answer: The large one, 1256.6 cm²**
+- A small pizza: diameter 20 cm, £8. A large pizza: diameter 30 cm, £10. Work out the area of the large pizza, to 1 decimal place. Which is better value? [diagram: A circle, marked diameter 30 cm]  
+  *Radii: 30 ÷ 2 = 15 cm and 20 ÷ 2 = 10 cm → Large: π × 15² = 706.858… = 706.9 cm² → Small: π × 10² = 314.159… cm² → For each £1: large 70.685… cm², small 39.269… cm² → The large one gives more for each £1* · **Answer: The large one, 706.9 cm²**
+- A small quiche: diameter 20 cm, £8. A large quiche: diameter 36 cm, £9. Work out the area of the large quiche, to 1 decimal place. Which is better value? [diagram: A circle, marked diameter 36 cm]  
+  *Radii: 36 ÷ 2 = 18 cm and 20 ÷ 2 = 10 cm → Large: π × 18² = 1017.876… = 1017.9 cm² → Small: π × 10² = 314.159… cm² → For each £1: large 113.097… cm², small 39.269… cm² → The large one gives more for each £1* · **Answer: The large one, 1017.9 cm²**
+- A small pie: diameter 25 cm, £6. A large pie: diameter 30 cm, £14. Find the area of the large pie, to 1 decimal place. Which gives more for each £1? [diagram: A circle, marked diameter 30 cm]  
+  *Radii: 30 ÷ 2 = 15 cm and 25 ÷ 2 = 12.5 cm → Large: π × 15² = 706.858… = 706.9 cm² → Small: π × 12.5² = 490.873… cm² → For each £1: large 50.489… cm², small 81.812… cm² → The small one gives more for each £1* · **Answer: The small one, 706.9 cm²**
 
 **ci-3c** · level 3 · radius-back-from-area-or-distance-in-cm-calculator · needs CI4, UM2 · Edexcel · 3 marks · twists: back, convert, mix · **calculator**
 
-- The wheel of a pram turns 58 times and travels 41.5 m. It does not slip. Work out the radius of the wheel in centimetres. Give your answer correct to 1 decimal place. [diagram: A circle, marked radius r]  
-  *One turn: 41.5 ÷ 58 = 0.715… m → × 100 = 71.551… cm, the circumference → r = 71.551… ÷ (2 × π) = 11.387… = 11.4 cm* · **Answer: 11.4 cm**
-- The wheel of a bike turns 28 times and travels 55.6 m. It does not slip. Work out the radius of the wheel in centimetres. Give your answer correct to 1 decimal place. [diagram: A circle, marked radius r]  
-  *One turn: 55.6 ÷ 28 = 1.985… m → × 100 = 198.571… cm, the circumference → r = 198.571… ÷ (2 × π) = 31.603… = 31.6 cm* · **Answer: 31.6 cm**
-- A round mat has an area of 0.8 m². Work out its radius in centimetres. Give your answer correct to 1 decimal place. [diagram: A circle, marked radius r]  
-  *π × r² = 0.8 → r² = 0.8 ÷ π = 0.254… → r = √0.254… = 0.504… m → × 100 = 50.462… = 50.5 cm* · **Answer: 50.5 cm**
+- A round rug has an area of 3.1 m². Work out its radius in centimetres. Give your answer correct to 1 decimal place. [diagram: A circle, marked radius r]  
+  *π × r² = 3.1 → r² = 3.1 ÷ π = 0.986… → r = √0.986… = 0.993… m → × 100 = 99.335… = 99.3 cm* · **Answer: 99.3 cm**
+- A round rug has an area of 5.7 m². Work out its radius in centimetres. Give your answer correct to 1 decimal place. [diagram: A circle, marked radius r]  
+  *π × r² = 5.7 → r² = 5.7 ÷ π = 1.814… → r = √1.814… = 1.346… m → × 100 = 134.698… = 134.7 cm* · **Answer: 134.7 cm**
+- The wheel of a bike turns 26 times and travels 53.4 m. It does not slip. Work out the radius of the wheel in centimetres. Give your answer correct to 1 decimal place. [diagram: A circle, marked radius r]  
+  *One turn: 53.4 ÷ 26 = 2.053… m → × 100 = 205.384… cm, the circumference → r = 205.384… ÷ (2 × π) = 32.687… = 32.7 cm* · **Answer: 32.7 cm**
 
 **ci-4a** · level 4 · last-slice-angle-round-centre-then-sector-exact · needs CI7, CI5, AN3 · Cambridge · 3 marks · twists: mix
 
-- A round round cheese has a radius of 8 cm. It is cut into slices from the centre. Maya eats three slices with angles 100°, 80° and 135°. The rest of the round cheese is left in one piece. Work out the length of the curved edge of the piece that is left. Give your answer in terms of π.  
-  *Angles round the centre add to 360°: 360 − 100 − 80 − 135 = 45° → 45° is 1/8 of 360° → Whole edge: 2 × π × 8 = 16π → 16 ÷ 8 = 2, so 2π cm* [diagram in the solution: The piece that is left: radius 8 cm, angle 45°, marked 8 cm] · **Answer: 2π cm**
-- A round pizza has a radius of 4 cm. It is cut into slices from the centre. Ella eats three slices with angles 50°, 85° and 135°. The rest of the pizza is left in one piece. Work out the area of the top of the piece that is left. Give your answer in terms of π.  
-  *Angles round the centre add to 360°: 360 − 50 − 85 − 135 = 90° → 90° is 1/4 of 360° → Whole top: π × 4² = 16π → 16 ÷ 4 = 4, so 4π cm²* [diagram in the solution: The piece that is left: radius 4 cm, angle 90°, marked 4 cm] · **Answer: 4π cm²**
-- A round round cheese has a radius of 6 cm. It is cut into slices from the centre. Dev eats three slices with angles 110°, 120° and 70°. The rest of the round cheese is left in one piece. Work out the length of the curved edge of the piece that is left. Give your answer in terms of π.  
-  *Angles round the centre add to 360°: 360 − 110 − 120 − 70 = 60° → 60° is 1/6 of 360° → Whole edge: 2 × π × 6 = 12π → 12 ÷ 6 = 2, so 2π cm* [diagram in the solution: The piece that is left: radius 6 cm, angle 60°, marked 6 cm] · **Answer: 2π cm**
+- A round round cheese has a radius of 12 cm. It is cut into slices from the centre. Chloe eats three slices with angles 55°, 115° and 70°. The rest of the round cheese is left in one piece. Work out the area of the top of the piece that is left. Give your answer in terms of π.  
+  *Angles round the centre add to 360°: 360 − 55 − 115 − 70 = 120° → 120° is 1/3 of 360° → Whole top: π × 12² = 144π → 144 ÷ 3 = 48, so 48π cm²* [diagram in the solution: The piece that is left: radius 12 cm, angle 120°, marked 12 cm] · **Answer: 48π cm²**
+- A round round cheese has a radius of 6 cm. It is cut into slices from the centre. Ben eats three slices with angles 105°, 85° and 80°. The rest of the round cheese is left in one piece. Work out the length of the curved edge of the piece that is left. Give your answer in terms of π.  
+  *Angles round the centre add to 360°: 360 − 105 − 85 − 80 = 90° → 90° is 1/4 of 360° → Whole edge: 2 × π × 6 = 12π → 12 ÷ 4 = 3, so 3π cm* [diagram in the solution: The piece that is left: radius 6 cm, angle 90°, marked 6 cm] · **Answer: 3π cm**
+- A round round cheese has a radius of 8 cm. It is cut into slices from the centre. Isla eats three slices with angles 80°, 120° and 70°. The rest of the round cheese is left in one piece. Work out the length of the curved edge of the piece that is left. Give your answer in terms of π.  
+  *Angles round the centre add to 360°: 360 − 80 − 120 − 70 = 90° → 90° is 1/4 of 360° → Whole edge: 2 × π × 8 = 16π → 16 ÷ 4 = 4, so 4π cm* [diagram in the solution: The piece that is left: radius 8 cm, angle 90°, marked 8 cm] · **Answer: 4π cm**
 
 **ci-4b** · level 4 · ring-shaped-path-area-exact · needs CI8, CI5 · Edexcel · 3 marks
 
-- A circular pond has a radius of 3 m. A path 3 m wide goes all the way round it. Work out the area of the path. Give your answer in terms of π.  
-  *Outer radius: 3 + 3 = 6 m → Whole circle: π × 6² = 36π → Circular pond: π × 3² = 9π → 36π − 9π = 27π m²* [diagram in the solution: Two circles with the same centre: radii 3 m and 6 m, marked 3 m, 3 m] · **Answer: 27π m²**
-- A round bandstand has a radius of 7 m. A brick path 1 m wide goes all the way round it. Work out the area of the brick path. Give your answer in terms of π.  
-  *Outer radius: 7 + 1 = 8 m → Whole circle: π × 8² = 64π → Round bandstand: π × 7² = 49π → 64π − 49π = 15π m²* [diagram in the solution: Two circles with the same centre: radii 7 m and 8 m, marked 7 m, 1 m] · **Answer: 15π m²**
-- A round flower bed has a radius of 7 m. A border of bark 2 m wide goes all the way round it. Work out the area of the border of bark. Give your answer in terms of π.  
-  *Outer radius: 7 + 2 = 9 m → Whole circle: π × 9² = 81π → Round flower bed: π × 7² = 49π → 81π − 49π = 32π m²* [diagram in the solution: Two circles with the same centre: radii 7 m and 9 m, marked 7 m, 2 m] · **Answer: 32π m²**
+- A round swimming pool has a radius of 7 m. A tiled edge 2 m wide goes all the way round it. Work out the area of the tiled edge. Give your answer in terms of π.  
+  *Outer radius: 7 + 2 = 9 m → Whole circle: π × 9² = 81π → Round swimming pool: π × 7² = 49π → 81π − 49π = 32π m²* [diagram in the solution: Two circles with the same centre: radii 7 m and 9 m, marked 7 m, 2 m] · **Answer: 32π m²**
+- A round bandstand has a radius of 7 m. A brick path 3 m wide goes all the way round it. Work out the area of the brick path. Give your answer in terms of π.  
+  *Outer radius: 7 + 3 = 10 m → Whole circle: π × 10² = 100π → Round bandstand: π × 7² = 49π → 100π − 49π = 51π m²* [diagram in the solution: Two circles with the same centre: radii 7 m and 10 m, marked 7 m, 3 m] · **Answer: 51π m²**
+- A circular pond has a radius of 12 m. A path 4 m wide goes all the way round it. Work out the area of the path. Give your answer in terms of π.  
+  *Outer radius: 12 + 4 = 16 m → Whole circle: π × 16² = 256π → Circular pond: π × 12² = 144π → 256π − 144π = 112π m²* [diagram in the solution: Two circles with the same centre: radii 12 m and 16 m, marked 12 m, 4 m] · **Answer: 112π m²**
 
 **ci-4c** · level 4 · round-table-radius-circumference-area-half-exact · needs CI1, CI5, CI6 · Cambridge · 4 marks · twists: parts · hub core
 
-- Noah's round trampoline has a diameter of 6 m.
+- Olivia's circular pond has a diameter of 16 m.
   - (a) Write down its radius. [1]  
-    *6 ÷ 2 = 3 m* · **3 m**
+    *16 ÷ 2 = 8 m* · **8 m**
   - (b) Work out its circumference. Give your answer in terms of π. [1]  
-    *π × 6 = 6π m* · **6π m**
-  - (c) Noah covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π. [2]  
-    *Whole area: π × 3² = 9π → Half: 4.5π m²* · **4.5π m²**
-- Hamza's circular pond has a diameter of 14 m.
+    *π × 16 = 16π m* · **16π m**
+  - (c) Olivia covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π. [2]  
+    *Whole area: π × 8² = 64π → Half: 32π m²* · **32π m²**
+- Chloe's circular pond has a diameter of 10 m.
   - (a) Write down its radius. [1]  
-    *14 ÷ 2 = 7 m* · **7 m**
+    *10 ÷ 2 = 5 m* · **5 m**
   - (b) Work out its circumference. Give your answer in terms of π. [1]  
-    *π × 14 = 14π m* · **14π m**
-  - (c) Hamza covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π. [2]  
-    *Whole area: π × 7² = 49π → Half: 24.5π m²* · **24.5π m²**
-- Dev's round rug has a diameter of 4 m.
+    *π × 10 = 10π m* · **10π m**
+  - (c) Chloe covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π. [2]  
+    *Whole area: π × 5² = 25π → Half: 12.5π m²* · **12.5π m²**
+- Ella's round trampoline has a diameter of 4 m.
   - (a) Write down its radius. [1]  
     *4 ÷ 2 = 2 m* · **2 m**
   - (b) Work out its circumference. Give your answer in terms of π. [1]  
     *π × 4 = 4π m* · **4π m**
-  - (c) Dev covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π. [2]  
+  - (c) Ella covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π. [2]  
     *Whole area: π × 2² = 4π → Half: 2π m²* · **2π m²**
 
 **ci-5a** · level 5 · sector-area-then-angle-back-then-radius-back · needs CI7, CI5, CI4 · Cambridge · 6 marks · twists: back, parts · hub ext
 
-- A round cheese has a radius of 10 cm. It is cut into slices from the centre.
-  - (a) One slice has an angle of 72° at the centre. Work out the area of its top. Give your answer in terms of π. [2]  
-    *72° is 1/5 of 360° → Whole top: π × 10² = 100π → 100 ÷ 5 = 20, so 20π cm²* · **20π cm²**
-  - (b) Another slice has a top with an area of 25π cm². Work out its angle at the centre. [2]  
-    *Whole top: π × 10² = 100π → 100 ÷ 25 = 4, so the slice is 1/4 of the cheese → 360 ÷ 4 = 90°* · **90°**
-  - (c) A slice of a different round cheese has an angle of 90° and a top with an area of 4π cm². Work out the radius of that cheese. [2]  
-    *90° is 1/4 of 360° → Whole top: 4 × 4 = 16, so 16π → r² = 16, r = 4 cm* · **4 cm**
-- A round cake has a radius of 8 cm. It is cut into slices from the centre.
+- A round pie has a radius of 12 cm. It is cut into slices from the centre.
+  - (a) One slice has an angle of 40° at the centre. Work out the area of its top. Give your answer in terms of π. [2]  
+    *40° is 1/9 of 360° → Whole top: π × 12² = 144π → 144 ÷ 9 = 16, so 16π cm²* · **16π cm²**
+  - (b) Another slice has a top with an area of 48π cm². Work out its angle at the centre. [2]  
+    *Whole top: π × 12² = 144π → 144 ÷ 48 = 3, so the slice is 1/3 of the pie → 360 ÷ 3 = 120°* · **120°**
+  - (c) A slice of a different round pie has an angle of 72° and a top with an area of 5π cm². Work out the radius of that pie. [2]  
+    *72° is 1/5 of 360° → Whole top: 5 × 5 = 25, so 25π → r² = 25, r = 5 cm* · **5 cm**
+- A round cake has a radius of 6 cm. It is cut into slices from the centre.
+  - (a) One slice has an angle of 30° at the centre. Work out the area of its top. Give your answer in terms of π. [2]  
+    *30° is 1/12 of 360° → Whole top: π × 6² = 36π → 36 ÷ 12 = 3, so 3π cm²* · **3π cm²**
+  - (b) Another slice has a top with an area of 4π cm². Work out its angle at the centre. [2]  
+    *Whole top: π × 6² = 36π → 36 ÷ 4 = 9, so the slice is 1/9 of the cake → 360 ÷ 9 = 40°* · **40°**
+  - (c) A slice of a different round cake has an angle of 90° and a top with an area of 16π cm². Work out the radius of that cake. [2]  
+    *90° is 1/4 of 360° → Whole top: 16 × 4 = 64, so 64π → r² = 64, r = 8 cm* · **8 cm**
+- A round pizza has a radius of 12 cm. It is cut into slices from the centre.
   - (a) One slice has an angle of 90° at the centre. Work out the area of its top. Give your answer in terms of π. [2]  
-    *90° is 1/4 of 360° → Whole top: π × 8² = 64π → 64 ÷ 4 = 16, so 16π cm²* · **16π cm²**
-  - (b) Another slice has a top with an area of 8π cm². Work out its angle at the centre. [2]  
-    *Whole top: π × 8² = 64π → 64 ÷ 8 = 8, so the slice is 1/8 of the cake → 360 ÷ 8 = 45°* · **45°**
-  - (c) A slice of a different round cake has an angle of 36° and a top with an area of 10π cm². Work out the radius of that cake. [2]  
-    *36° is 1/10 of 360° → Whole top: 10 × 10 = 100, so 100π → r² = 100, r = 10 cm* · **10 cm**
-- A round cake has a radius of 9 cm. It is cut into slices from the centre.
-  - (a) One slice has an angle of 120° at the centre. Work out the area of its top. Give your answer in terms of π. [2]  
-    *120° is 1/3 of 360° → Whole top: π × 9² = 81π → 81 ÷ 3 = 27, so 27π cm²* · **27π cm²**
-  - (b) Another slice has a top with an area of 9π cm². Work out its angle at the centre. [2]  
-    *Whole top: π × 9² = 81π → 81 ÷ 9 = 9, so the slice is 1/9 of the cake → 360 ÷ 9 = 40°* · **40°**
-  - (c) A slice of a different round cake has an angle of 90° and a top with an area of 25π cm². Work out the radius of that cake. [2]  
-    *90° is 1/4 of 360° → Whole top: 25 × 4 = 100, so 100π → r² = 100, r = 10 cm* · **10 cm**
+    *90° is 1/4 of 360° → Whole top: π × 12² = 144π → 144 ÷ 4 = 36, so 36π cm²* · **36π cm²**
+  - (b) Another slice has a top with an area of 16π cm². Work out its angle at the centre. [2]  
+    *Whole top: π × 12² = 144π → 144 ÷ 16 = 9, so the slice is 1/9 of the pizza → 360 ÷ 9 = 40°* · **40°**
+  - (c) A slice of a different round pizza has an angle of 72° and a top with an area of 5π cm². Work out the radius of that pizza. [2]  
+    *72° is 1/5 of 360° → Whole top: 5 × 5 = 25, so 25π → r² = 25, r = 5 cm* · **5 cm**
 
 **ci-5b** · level 5 · semicircle-logo-two-small-semicircles-cut-out-exact · needs CI6, CI8, CI5 · AQA · 4 marks
 
-- Priya draws a logo. It starts as a semicircle with a diameter of 24 cm. Two smaller semicircles, with diameters 8 cm and 16 cm, are cut out side by side along the straight edge. Work out the area of the logo that is left. Give your answer in terms of π.  
-  *Large semicircle: radius 12, π × 12² ÷ 2 = 72π → Small ones: radius 4, π × 4² ÷ 2 = 8π and radius 8, π × 8² ÷ 2 = 32π → 72 − 8 − 32 = 32, so 32π cm²* [diagram in the solution: The logo: a semicircle of diameter 24 cm with semicircles of diameter 8 cm and 16 cm cut out along its straight edge] · **Answer: 32π cm²**
-- Ravi designs a badge. It starts as a semicircle with a diameter of 20 cm. Two smaller semicircles, with diameters 16 cm and 4 cm, are cut out side by side along the straight edge. Work out the area of the badge that is left. Give your answer in terms of π.  
-  *Large semicircle: radius 10, π × 10² ÷ 2 = 50π → Small ones: radius 8, π × 8² ÷ 2 = 32π and radius 2, π × 2² ÷ 2 = 2π → 50 − 32 − 2 = 16, so 16π cm²* [diagram in the solution: The badge: a semicircle of diameter 20 cm with semicircles of diameter 16 cm and 4 cm cut out along its straight edge] · **Answer: 16π cm²**
-- Olivia designs a badge. It starts as a semicircle with a diameter of 36 cm. Two smaller semicircles, with diameters 24 cm and 12 cm, are cut out side by side along the straight edge. Work out the area of the badge that is left. Give your answer in terms of π.  
-  *Large semicircle: radius 18, π × 18² ÷ 2 = 162π → Small ones: radius 12, π × 12² ÷ 2 = 72π and radius 6, π × 6² ÷ 2 = 18π → 162 − 72 − 18 = 72, so 72π cm²* [diagram in the solution: The badge: a semicircle of diameter 36 cm with semicircles of diameter 24 cm and 12 cm cut out along its straight edge] · **Answer: 72π cm²**
+- Hamza cuts out a card. It starts as a semicircle with a diameter of 32 cm. Two smaller semicircles, with diameters 24 cm and 8 cm, are cut out side by side along the straight edge. Work out the area of the card that is left. Give your answer in terms of π.  
+  *Large semicircle: radius 16, π × 16² ÷ 2 = 128π → Small ones: radius 12, π × 12² ÷ 2 = 72π and radius 4, π × 4² ÷ 2 = 8π → 128 − 72 − 8 = 48, so 48π cm²* [diagram in the solution: The card: a semicircle of diameter 32 cm with semicircles of diameter 24 cm and 8 cm cut out along its straight edge] · **Answer: 48π cm²**
+- Ravi cuts out a bookmark. It starts as a semicircle with a diameter of 32 cm. Two smaller semicircles, with diameters 20 cm and 12 cm, are cut out side by side along the straight edge. Work out the area of the bookmark that is left. Give your answer in terms of π.  
+  *Large semicircle: radius 16, π × 16² ÷ 2 = 128π → Small ones: radius 10, π × 10² ÷ 2 = 50π and radius 6, π × 6² ÷ 2 = 18π → 128 − 50 − 18 = 60, so 60π cm²* [diagram in the solution: The bookmark: a semicircle of diameter 32 cm with semicircles of diameter 20 cm and 12 cm cut out along its straight edge] · **Answer: 60π cm²**
+- Maya cuts out a bookmark. It starts as a semicircle with a diameter of 16 cm. Two smaller semicircles, with diameters 12 cm and 4 cm, are cut out side by side along the straight edge. Work out the area of the bookmark that is left. Give your answer in terms of π.  
+  *Large semicircle: radius 8, π × 8² ÷ 2 = 32π → Small ones: radius 6, π × 6² ÷ 2 = 18π and radius 2, π × 2² ÷ 2 = 2π → 32 − 18 − 2 = 12, so 12π cm²* [diagram in the solution: The bookmark: a semicircle of diameter 16 cm with semicircles of diameter 12 cm and 4 cm cut out along its straight edge] · **Answer: 12π cm²**
