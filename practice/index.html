@@ -1045,6 +1045,121 @@ const MT = {2: 'Double it.', 10: 'The digits move one place to the left: 7 becom
   ? fam('D01', 'Division: ÷1 and by itself', 'Dividing by 1 changes nothing. A number divided by itself is 1. Zero shared out is still 0.', () => { const k = ri(2, 12); return pick([q(`${k} ÷ 1`, k), q(`${k} ÷ ${k}`, 1), q(`0 ÷ ${k}`, 0)]); })
   : fam('D' + n, 'Division: ÷' + n, `Ask the multiplication question: ${n * 7} ÷ ${n} is "${n} times what makes ${n * 7}?"`, () => { const k = ri(2, n === 12 ? 12 : 10); return q(`${n * k} ÷ ${n}`, k); }));
 
+/* ---- SEC-53 (31 Dec 2026): working (show) and mistake notes (wrongs) for the first levels, which had neither. The lines follow each level's tip,
+   and the last one gives the answer. A note never sits on a right answer (ngW leaves it out), and the first in the list wins, so the most
+   likely mistake goes first. ewT: a wrong answer nobody would type (a long decimal, or 0 or less) gets no note. ---- */
+const EW_PL = ['ones', 'tens', 'hundreds', 'thousands'], ewD = (n, i) => Math.floor(n / 10 ** i) % 10, ewUp = i => rcap(EW_PL[i]);
+const ewT = (v, t) => [v, v > 0 && Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6 ? t : ''];
+function ewAdd(a, b) {
+  const r = a + b, la = String(a).length, lb = String(b).length, L = Math.max(la, lb), show = [], W = []; let c = 0, none = 0, beside = '';
+  for (let i = 0; i < L; i++) {
+    const x = ewD(a, i), y = ewD(b, i), s_ = x + y + c, ps = [...(i < la ? [x] : []), ...(i < lb ? [y] : []), ...(c ? [c] : [])], top = i === L - 1;
+    show.push(`${ewUp(i)}: ` + (ps.length === 1 ? `bring down the ${ps[0]}` : `${ps.join(' + ')} = ${s_}`) + (s_ > 9 && !top ? `. Write ${s_ % 10}, carry 1` : ''));
+    if (c) W.push([r - 10 ** i, `The 1 carried to the ${EW_PL[i]} is missing.`]);
+    none += (top ? x + y : (x + y) % 10) * 10 ** i; beside = (x + y) + beside; c = s_ > 9 ? 1 : 0;
+  }
+  return {show: [...show, `${a} + ${b} = ${r}`], ...ngW(r, [...W, [none, 'The 1s you carried are missing.'], [+beside, 'When a column makes 10 or more, write only its ones digit and carry the 1.'], [Math.abs(a - b), 'That takes away. Add.'],
+    ...(la !== lb ? [[la > lb ? a + b * 10 ** (la - lb) : b + a * 10 ** (lb - la), 'Line up the ones digits, not the first digits.']] : [])])};
+}
+function ewSub(a, b) {
+  const r = a - b, la = String(a).length, lb = String(b).length, show = [], W = []; let bor = 0, none = 0, swap = 0, sw = null;
+  for (let i = 0; i < la; i++) {
+    const t = ewD(a, i), y = ewD(b, i), low = i < lb, was = bor, now = bor ? (t ? t - 1 : 9) : t;
+    let l = `${ewUp(i)}: `;
+    if (!low) { l += was ? `${t} is now ${now}` : `bring down the ${t}`; bor = was && !t ? 1 : 0; }
+    else if (was && !t) { l += `0 is now 9, and 9 − ${y} = ${9 - y}`; bor = 1; }
+    else { bor = now < y ? 1 : 0; l += (was ? `${t} is now ${now}${bor ? ', so exchange: ' : ', and '}` : bor ? `${t} − ${y}, so exchange: ` : '') + `${bor ? 10 + now : now} − ${y} = ${bor ? 10 + now - y : now - y}`; }
+    show.push(l);
+    if (was && (t || y)) W.push([r + 10 ** i, t ? `You exchanged 1 from the ${EW_PL[i]}, so the ${t} becomes ${t - 1}.` : `When you exchange from a 0, it becomes 9.`]);
+    none += (t - y + 10) % 10 * 10 ** i; swap += Math.abs(t - y) * 10 ** i; if (t < y && !sw) sw = [t, y, i];
+  }
+  return {show: [...show, `${a} − ${b} = ${r}`], ...ngW(r, [[swap, sw ? `In the ${EW_PL[sw[2]]} you did ${sw[1]} − ${sw[0]}. It is ${sw[0]} − ${sw[1]}, so exchange.` : ''], ...W, [none, 'Each time you exchange, the next digit goes down by 1.'], [a + b, 'That adds. Take away.']])};
+}
+// 37 × 6 by splitting: 30 × 6 and 7 × 6
+function ewSplit(x, b) {
+  const o = x % 10, t = x - o, p = o * b, r = x * b;
+  return {show: [`${t} × ${b} = ${t * b}`, `${o} × ${b} = ${p}`, `${t * b} + ${p} = ${r}`], ...ngW(r, [[t / 10 * b + p, `The ${t / 10} in ${x} is ${t}: ${t} × ${b} = ${t * b}.`], [p > 9 ? t * b + p % 10 : r, `${o} × ${b} is ${p}, not ${p % 10}. Add all of it.`], [t * b + o, `Multiply the ${o} by ${b} too.`], [t + p, `Multiply the ${t} by ${b} too.`],
+    [t * b, `Multiply the ${o} by ${b} too, then add.`], [p, `Multiply the ${t} by ${b} too, then add.`], [+`${t / 10 * b}${p}`, `Add ${t * b} and ${p}: don't write them side by side.`], [(t / 10 + Math.floor(p / 10)) * b * 10 + p % 10, `Multiply the ${t} by ${b} first. Then add what you carried.`], [x + b, 'That adds. Multiply.']])};
+}
+// Short multiplication, from the ones
+function ewMul(x, b) {
+  const L = String(x).length, r = x * b, show = [], W = [], W2 = []; let c = 0, none = 0, beside = '';
+  for (let i = 0; i < L; i++) {
+    const d = ewD(x, i), p = d * b, s_ = p + c, top = i === L - 1;
+    show.push(`${ewUp(i)}: ${d} × ${b}${c ? ` + ${c}` : ''} = ${s_}${s_ > 9 && !top ? `. Write ${s_ % 10}, carry ${Math.floor(s_ / 10)}` : ''}`);
+    if (c) { W.push([r - c * 10 ** i, `The ${c} carried to the ${EW_PL[i]} is missing.`]); W2.push([r + c * (b - 1) * 10 ** i, `In the ${EW_PL[i]}, multiply first, then add the ${c} you carried.`]); }
+    none += (top ? p : p % 10) * 10 ** i; beside = p + beside; c = Math.floor(s_ / 10);
+  }
+  return {show: [...show, `${x} × ${b} = ${r}`], ...ngW(r, [...W, [none, 'The numbers you carried are missing.'], ...W2, [+beside, 'Write only the ones digit in each column, and carry the rest.'], [x - x % 10 + x % 10 * b, `Multiply every digit of ${x} by ${b}, not only the ones.`], [x + b, 'That adds. Multiply.']])};
+}
+// Two rows: by the ones, then by the tens
+function ewRows(a, b) {
+  const o = b % 10, t = b - o, r = a * b, ao = a % 10, at = a - ao;
+  return {show: [`Row 1: ${a} × ${o} = ${a * o}`, `Row 2: ${a} × ${t} = ${a * t}`, `Add: ${a * o} + ${a * t} = ${r}`], ...ngW(r, [[a * o + a * t / 10, `The ${t / 10} in ${b} is ${t}. Start row 2 with a 0: ${a} × ${t} = ${a * t}.`], [a * o, `That is row 1 only. Add row 2, ${a} × ${t}.`], [a * t, `That is row 2 only. Add row 1, ${a} × ${o}.`],
+    [a < 100 ? at * t + ao * o : r, `That is only ${at} × ${t} and ${ao} × ${o}. Each row multiplies all of ${a}.`], [a + b, 'That adds. Multiply.']])};
+}
+// Short division of S (written as text: '756', '57', '23.52') by d, adding 0s after the point until nothing is left over
+function ewDiv(S, d) {
+  const [w, f = ''] = S.split('.'), D = (w + f).split('').map(Number), n0 = D.length, wl = w.length, r = +S / d, st = [];
+  let rem = 0; for (let i = 0; i < D.length || rem; i++) { if (i >= D.length) D.push(0); const cur = rem * 10 + D[i], qd = Math.floor(cur / d); st.push({cur, qd, was: rem}); rem = cur % d; st[i].rem = rem; }
+  const s0 = st.findIndex(x => x.qd), show = [];
+  for (let i = s0; i < st.length; i++) { const {cur, qd, was, rem: m} = st[i], pt = i === wl;
+    show.push((i === s0 ? (i ? `Start with ${cur}: ` : '') : i >= n0 ? (pt ? 'Point, then a 0: ' : 'Add another 0: ') : (pt ? 'Point. ' : '') + (was ? `Carry the ${was}: ` : ''))
+      + `${cur} ÷ ${d} = ${qd}${m ? ` remainder ${m}` : ''}`); }
+  const val = qs => +(qs.slice(0, wl).join('') + (qs.length > wl ? '.' + qs.slice(wl).join('') : '')), run = k => { let m = 0; return val(D.map((x, i) => { const cur = m * 10 + x, qd = Math.floor(cur / d); m = i >= s0 && (k === i || k === 'all') ? 0 : cur % d; return qd; })); };
+  const W = [], qs = st.map(x => x.qd), whole = Math.floor(r), left = st[wl - 1].rem;
+  st.forEach((x, i) => { if (i > s0 && !x.qd && i < st.length - (st.length > wl ? 1 : 0)) W.push([i < wl ? +(qs.slice(0, i).join('') + qs.slice(i + 1, wl).join('') + (qs.length > wl ? '.' + qs.slice(wl).join('') : '')) : val(qs.filter((_, j) => j !== i)), `A 0 is missing: ${x.cur} ÷ ${d} is 0${x.cur ? ` remainder ${x.cur}` : ''}, so write the 0.`]); });
+  if (left && n0 === wl) W.push([whole + left / 10, `The remainder ${left} doesn't go after the point. Put a 0 on it: ${left}0 ÷ ${d}.`]);
+  st.forEach((x, i) => { if (i >= s0 && x.rem) W.push([run(i), i >= n0 - 1 ? `There is still ${x.rem} left over. ${i === wl - 1 ? 'Put in the point, add a 0' : 'Add a 0'} and keep dividing.` : `The remainder ${x.rem} is missing. Carry it: the next step is ${st[i + 1].cur} ÷ ${d}.`]); });
+  if (f) W.push([whole, 'That is only the whole number part. Keep dividing after the point.']);
+  W.push([run('all'), 'Carry every remainder across to the next digit.']);
+  if (st.length > wl) [10, .1, 100, .01].forEach(k => W.push([r * k, f ? `The point goes directly above the one in ${S}.` : `The whole number part is ${whole}, so the point goes straight after it.`]));
+  W.push([+S * d, 'That multiplies. Divide.'], ...[100, 10].map(k => [Math.round(r * k) / k, 'That is rounded. Keep dividing until nothing is left over.']));
+  return {show: [...show, `${S} ÷ ${d} = ${nstr(r)}`], ...ngW(r, W)};
+}
+// × and ÷ by 10, 100, 1000: x is the number, k how many places
+function ewTen(x, op, k) {
+  const up = op === '×', f = up ? 10 : .1, v = x * f ** k, T = 10 ** k, pl = n => `${n} place${n > 1 ? 's' : ''}`, way = up ? 'left' : 'right';
+  return {show: [`${op} ${T} moves every digit ${pl(k)} to the ${way}`, Array.from({length: k + 1}, (_, i) => nstr(x * f ** i)).join(' → ')],
+    ...ngW(v, [[x, up && !Number.isInteger(x) ? `Writing a 0 on the end of a decimal doesn't change it: ${nstr(x)}0 is still ${nstr(x)}.` : `The digits have to move ${pl(k)}.`], [x / f ** k, `The digits moved the wrong way. ${op} ${T} makes the number ${up ? 'bigger' : 'smaller'}.`], [x * f ** (k - 1), `That is ${pl(k - 1)}. ${op} ${T} is ${pl(k)}.`], [x * f ** (k + 1), `That is ${pl(k + 1)}. ${op} ${T} is ${pl(k)}.`]])};
+}
+// Rounding x: st is the size of a step (100, or 0.1), dp the decimal places to write
+function ewRound(x, st, dp, name, others) {
+  const n = Math.round(x * 1000), S = Math.round(st * 1000), lo = Math.floor(n / S) * S, F_ = v => (v / 1000).toFixed(dp), X = dp ? x.toFixed(3) : String(x), nx = Math.floor((n - lo) / (S / 10)), up = nx >= 5, a = (up ? lo + S : lo) / 1000;
+  if (n === lo) return {show: [`${X} is ${dp ? `exactly ${F_(lo)} already` : `already a multiple of ${st}: ${lo / 1000}`}`], ...ngW(a, [[a + st, `The next digit is 0, so it stays at ${F_(lo)}.`]])};
+  return {show: [`${X} is between ${F_(lo)} and ${F_(lo + S)}`, `The next digit is ${nx}, so round ${up ? 'up' : 'down'}: ${F_(a * 1000)}`],
+    ...ngW(a, [[(up ? lo : lo + S) / 1000, `Look at the digit after the ${name}: it is ${nx}. ${up ? '5 or more rounds up.' : 'Less than 5 rounds down.'}`], ...others(a)])};
+}
+const EW_DIG = {10: 'tens digit', 100: 'hundreds digit', 1000: 'thousands digit'};
+const ewRoundN = (n, k) => ewRound(n, k, 0, EW_DIG[k], a => [...(a ? [[a / k, `Keep the size of the number: ${a / k} is nowhere near ${n}. Fill the empty places with 0s.`]] : []), ...[10, 100, 1000].filter(j => j !== k).map(j => [Math.round(n / j) * j, `That is to the nearest ${j}. This asks for the nearest ${k}.`]), ...(k > 10 ? [[Math.floor(n / k) * k + (Math.round(n / k) * k - Math.floor(n / k) * k) + n % k, 'Every digit after the one you round to becomes 0.']] : [])]);
+const ewRoundD = (x, p) => ewRound(x, 10 ** -p, p, p === 1 ? '1st decimal place' : '2nd decimal place', () => [[Math.round(x * 10 ** (3 - p) + 1e-9) / 10 ** (3 - p), `That is to ${3 - p} decimal place${p === 1 ? 's' : ''}. This asks for ${p}.`], [Math.round(x + 1e-9), 'That is to the nearest whole number.']]);
+// Significant figures: the digits of x have no 0s or 5s in them
+function ewSf(x, k) {
+  const X = nstr(x), dig = X.replace(/^0\.0*/, ''), kept = dig.slice(0, k), nx = +dig[k], up = nx >= 5, a = Number(x.toPrecision(k)), whole = x >= 1, u = whole ? 10 ** (dig.length - k) : 10 ** (dig.length - k) / 10 ** X.split('.')[1].length;
+  return {show: [`${k === 1 ? `The first significant figure is ${kept}` : `The first 2 significant figures are ${kept[0]} and ${kept[1]}`}${whole ? '' : ' (0s at the start don\'t count)'}`, `The next digit is ${nx}, so round ${up ? 'up' : 'down'}: ${nstr(a)}`],
+    ...ngW(a, [[up ? a - u : a + u, `The next digit is ${nx}. ${up ? '5 or more rounds up.' : 'Less than 5 rounds down.'}`], ...(whole ? [[a / u, `Keep the size of the number: ${nstr(a / u)} is nowhere near ${X}. Fill the empty places with 0s.`]] : [[Number(x.toFixed(k)), `That is ${k} decimal place${k > 1 ? 's' : ''}. Start counting at the ${dig[0]}, the first digit that isn't 0.`]]),
+      [Number(x.toPrecision(3 - k)), `That is ${3 - k} significant figure${k === 1 ? 's' : ''}. This asks for ${k}.`], [Number(x.toPrecision(3)), `That is 3 significant figures. This asks for ${k}.`]])};
+}
+function ewEst(x, y) {
+  const r1 = n => Number(n.toPrecision(1)), X = r1(x), Y = r1(y), v = X * Y, dg = n => +String(n)[0], z = n => String(n).length - 1, far = (n, R) => { const u = 10 ** (String(n).length - 1); return n === R ? n : R > n ? R - u : R + u; }, say = (n, R) => n === R ? `${n} stays as ${n}` : `${n} is about ${R}`;
+  return {show: [`${say(x, X)}, and ${say(y, Y)}`, `${X} × ${Y} = ${v}`], ...ngW(v, [[x * y, 'That is the exact answer. Round both numbers first.'], [far(x, X) * Y, `${x} is closer to ${X} than to ${far(x, X)}.`], [X * far(y, Y), `${y} is closer to ${Y} than to ${far(y, Y)}.`], ...(x > 99 ? [[Math.round(x / 10) * 10 * Y, `1 significant figure means one digit, then 0s: ${x} is about ${X}.`]] : []),
+    [v / 10, `Count the 0s: ${dg(X)} × ${dg(Y)} = ${dg(X) * dg(Y)}, then ${z(X) + z(Y)} more 0s.`], [v * 10, `Count the 0s: ${dg(X)} × ${dg(Y)} = ${dg(X) * dg(Y)}, then ${z(X) + z(Y)} more 0s.`], [dg(X) * dg(Y), `${X} × ${Y}, not ${dg(X)} × ${dg(Y)}: put the 0s back.`], [X * y, `Round ${y} as well.`], [x * Y, `Round ${x} as well.`], [X + Y, 'That adds. Multiply.']])};
+}
+// 30 × 40 from 3 × 4: the fact, then the size
+function ewFact(t, a, b) {
+  const p = a * b, F1 = `${a} × ${b} = ${p}`, D1 = `${p} ÷ ${b} = ${a}`, M = (x, y, z) => { const v = x * y; return q(`${nstr(x)} × ${y}`, z === .1 ? p / 10 : v, {show: [F1, z === .1 ? `${nstr(x)} is ${a} tenths, so the answer is ${p} tenths: ${nstr(p / 10)}` : `${z === 100 && y > 9 ? `${x} × ${y} has two 10s in it` : `${x} is ${z} × ${a}`}, so ${p} × ${z} = ${v}`],
+    ...ngW(z === .1 ? p / 10 : v, [[p, `That is ${a} × ${b}. ${z === .1 ? `${nstr(x)} is 10 times smaller than ${a}` : z === 100 && y > 9 ? `Both numbers are 10 times bigger` : `${x} is ${z} times bigger than ${a}`}.`], ...(z === .1 ? [[p / 100, `Only one number is in tenths, so the answer is ${p} tenths.`]] : [[v / 10, `Check the size: ${p} × ${z} = ${v}.`], [v * 10, `Check the size: ${p} × ${z} = ${v}.`]]), [x + y, 'That adds. Multiply.']])}); };
+  if (t === 0) return M(a * 10, b, 10); if (t === 1) return M(a * 10, b * 10, 100); if (t === 2) return M(a * 100, b, 100); if (t === 5) return M(a / 10, b, .1);
+  const v = a * 10;
+  if (t === 3) return q(`${p * 10} ÷ ${b}`, v, {show: [D1, `${p * 10} is 10 × ${p}, so 10 × ${a} = ${v}`], ...ngW(v, [[a, `That is ${p} ÷ ${b}. ${p * 10} is 10 times bigger than ${p}.`], [a * 100, `Check: ${a * 100} × ${b} = ${a * 100 * b}, which is too big.`]])});
+  return q(`${p * 100} ÷ ${b * 10}`, v, {show: [`Divide both by 10: ${p * 10} ÷ ${b}`, `${D1}, so ${p * 10} ÷ ${b} = ${v}`], ...ngW(v, [[a, `Check: ${a} × ${b * 10} = ${p * 10}, which is too small.`], [a * 100, `Check: ${a * 100} × ${b * 10} = ${a * b * 1000}, which is too big.`], [a * 1000, `Check: ${a * 1000} × ${b * 10} = ${a * b * 10000}, which is too big.`]])});
+}
+// 47 + 29: add 30, then take 1 back
+function ewNear(x, op, n) {
+  const R = n + 1, add = op === '+', m = add ? x + R : x - R, v = add ? m - 1 : m + 1;
+  return q(`${x} ${op} ${n}`, v, {show: [`${x} ${op} ${R} = ${m}`, `${add ? `That added 1 too many: ${m} − 1` : `That took 1 too many: ${m} + 1`} = ${v}`], ...ngW(v, [[add ? m + 1 : m - 1, add ? `You added ${R}, which is 1 too many, so take 1 back.` : `You took away ${R}, which is 1 too many, so add 1 back.`], [m, `That is ${op} ${R}. ${n} is 1 less.`], [add ? (x > n ? x - n : v) : x + n, add ? 'That takes away. Add.' : 'That adds. Take away.'], [v + 10, 'Check the tens.'], [v - 10, 'Check the tens.']])});
+}
+
 /* ---- Strand N: number skills ---- */
 sk('N3', 'N', 'Adding and subtracting through a ten', 'Use the fact you know. 8 + 7 = 15, so 28 + 7 ends in 5 and goes into the next ten: 35.', () => { const u = ri(2, 9), v = ri(11 - u, 9), t = ri(1, 8); return pick([q(`${t}${u} + ${v}`, t * 10 + u + v), q(`${t}${u} + ${v}`, t * 10 + u + v), q(`${t * 10 + u + v} − ${v}`, t * 10 + u)]); },
   {chain: () => { const u = ri(4, 9), v = ri(11 - u, 9); return [q(`${u} + ${v}`, u + v), q(`1${u} + ${v}`, 10 + u + v), q(`3${u} + ${v}`, 30 + u + v), q(`6${u} + ${v}`, 60 + u + v)]; }});
@@ -1059,29 +1174,29 @@ sk('X4', 'X', 'Adding and taking ones (no new ten)', 'Only the ones change. 23 +
 sk('X5', 'X', 'Adding and taking tens', 'Only the tens change. 47 + 30: 4 tens and 3 tens make 7 tens, so 77.', () => { const t = ri(1, 8), u = ri(0, 9), s_ = ri(1, 9 - t); return pick([q(`${t}${u} + ${s_}0`, (t + s_) * 10 + u), q(`${t + s_}${u} − ${s_}0`, t * 10 + u)]); });
 sk('X6', 'X', 'Doubling and halving', 'Split it. Double 36 is double 30 and double 6: 60 + 12 = 72. Half of 74 is half of 70 and half of 4: 35 + 2 = 37.', () => { const a = ri(11, 49), b = ri(6, 99) * 2; return pick([q(`Double ${a}`, 2 * a), q(`Half of ${b}`, b / 2), q(`${a} + ${a}`, 2 * a)]); });
 /* ---- Mental methods with bigger numbers (added 14 Nov 2026): whole-number fluency with a longer time goal ---- */
-sk('N22', 'N', 'Adding and subtracting near tens and hundreds', 'Round, then adjust. 47 + 29: add 30 to get 77, then take 1 back: 76. 365 − 99: take 100, then add 1 back: 266.', () => { const a = ri(21, 79), n9 = pick([9, 19, 29, 39]), b = ri(150, 899); return pick([q(`${a} + ${n9}`, a + n9), q(`${a + 40} − ${n9}`, a + 40 - n9), q(`${b} + 99`, b + 99), q(`${b} − 99`, b - 99)]); });
-sk('N21', 'N', 'Multiplying by splitting', 'Split the bigger number into tens and ones. 14 × 6 is 10 × 6 = 60 plus 4 × 6 = 24, so 84.', () => { const a = ri(11, 29), b = ri(2, 9); return a % 10 === 0 ? q(`${a + 1} × ${b}`, (a + 1) * b) : q(com(a, b, '×'), a * b); });
+sk('N22', 'N', 'Adding and subtracting near tens and hundreds', 'Round, then adjust. 47 + 29: add 30 to get 77, then take 1 back: 76. 365 − 99: take 100, then add 1 back: 266.', () => { const a = ri(21, 79), n9 = pick([9, 19, 29, 39]), b = ri(150, 899); return pick([() => ewNear(a, '+', n9), () => ewNear(a + 40, '−', n9), () => ewNear(b, '+', 99), () => ewNear(b, '−', 99)])(); });
+sk('N21', 'N', 'Multiplying by splitting', 'Split the bigger number into tens and ones. 14 × 6 is 10 × 6 = 60 plus 4 × 6 = 24, so 84.', () => { const a = ri(11, 29), b = ri(2, 9); return a % 10 === 0 ? q(`${a + 1} × ${b}`, (a + 1) * b, ewSplit(a + 1, b)) : q(com(a, b, '×'), a * b, ewSplit(a, b)); });
 sk('KX', 'K', 'All tables mixed, with division', 'For division, ask the multiplication question: 56 ÷ 7 is "7 times what makes 56?"', tab([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]));
-sk('N11', 'N', 'Multiply and divide by 10, 100, 1000', 'The digits move, the decimal point stays. ×100 moves every digit two places to the left; ÷100 moves them two places to the right.', () => { let m = pick([ri(2, 9), ri(11, 99), ri(101, 999)]); if (m % 10 === 0) m++; const p = pick([0, 0, 1, 2]), op = pick(['×', '÷']); let k = pick([1, 2, 3]); if (op === '÷') k = Math.min(k, 4 - p); return q(`${ds(m, p)} ${op} ${10 ** k}`, parseFloat(ds(m, op === '×' ? p - k : p + k))); },
+sk('N11', 'N', 'Multiply and divide by 10, 100, 1000', 'The digits move, the decimal point stays. ×100 moves every digit two places to the left; ÷100 moves them two places to the right.', () => { let m = pick([ri(2, 9), ri(11, 99), ri(101, 999)]); if (m % 10 === 0) m++; const p = pick([0, 0, 1, 2]), op = pick(['×', '÷']); let k = pick([1, 2, 3]); if (op === '÷') k = Math.min(k, 4 - p); return q(`${ds(m, p)} ${op} ${10 ** k}`, parseFloat(ds(m, op === '×' ? p - k : p + k)), ewTen(m / 10 ** p, op, k)); },
   {chain: () => { let m = ri(12, 98); if (m % 10 === 0) m++; return [q(`${ds(m, 1)} × 10`, m), q(`${ds(m, 1)} × 100`, m * 10), q(`${ds(m, 1)} ÷ 10`, m / 100), q(`${m} ÷ 100`, m / 100)]; }});
-sk('N12', 'N', 'Using known facts (30 × 40, 0.3 × 4)', 'Do the fact, then fix the size. 30 × 40 is 3 × 4 = 12, made 10 times bigger twice: 1200.', () => { const a = ri(2, 9), b = ri(2, 9); return pick([q(`${a * 10} × ${b}`, a * b * 10), q(`${a * 10} × ${b * 10}`, a * b * 100), q(`${a * 100} × ${b}`, a * b * 100), q(`${a * b * 10} ÷ ${b}`, a * 10), q(`${a * b * 100} ÷ ${b * 10}`, a * 10), q(`0.${a} × ${b}`, a * b / 10)]); },
+sk('N12', 'N', 'Using known facts (30 × 40, 0.3 × 4)', 'Do the fact, then fix the size. 30 × 40 is 3 × 4 = 12, made 10 times bigger twice: 1200.', () => { const a = ri(2, 9), b = ri(2, 9); return ewFact(ri(0, 5), a, b); },
   {chain: () => { const a = ri(2, 9), b = ri(2, 9); return [q(`${a} × ${b}`, a * b), q(`${a * 10} × ${b}`, a * b * 10), q(`${a * 10} × ${b * 10}`, a * b * 100), q(`0.${a} × ${b}`, a * b / 10)]; }});
-sk('N16', 'N', 'Rounding: 10, 100, 1000 and decimal places', 'Find the digit you are rounding to. Look at the next digit: 5 or more rounds up.', () => { if (Math.random() < .5) { const n = ri(111, 9889), k = pick([10, 100, 1000]); return q(`Round ${n} to the nearest ${k}`, Math.round(n / k) * k); } for (;;) { const m = ri(1001, 9899), p = pick([1, 2]); const a = p === 1 ? Math.round(m / 100) / 10 : Math.round(m / 10) / 100; if (nstr(a).split('.')[1]?.length === p) return q(`Round ${(m / 1000).toFixed(3)} to ${p} decimal place${p > 1 ? 's' : ''}`, a); } });
-sk('N17', 'N', 'Significant figures', 'Start counting at the first digit that is not zero. Keep the size of the number the same.', () => { const k = pick([1, 2]); if (Math.random() < .5) { const n = no5(pick([4, 5])); return q(`Round ${n} to ${k} significant figure${k > 1 ? 's' : ''}`, Number(n.toPrecision(k))); } const x = no5(4) / pick([10000, 100000]); return q(`Round ${nstr(x)} to ${k} significant figure${k > 1 ? 's' : ''}`, Number(x.toPrecision(k))); });
+sk('N16', 'N', 'Rounding: 10, 100, 1000 and decimal places', 'Find the digit you are rounding to. Look at the next digit: 5 or more rounds up.', () => { if (Math.random() < .5) { const n = ri(111, 9889), k = pick([10, 100, 1000]); return q(`Round ${n} to the nearest ${k}`, Math.round(n / k) * k, ewRoundN(n, k)); } for (;;) { const m = ri(1001, 9899), p = pick([1, 2]); const a = p === 1 ? Math.round(m / 100) / 10 : Math.round(m / 10) / 100; if (nstr(a).split('.')[1]?.length === p) return q(`Round ${(m / 1000).toFixed(3)} to ${p} decimal place${p > 1 ? 's' : ''}`, a, ewRoundD(m / 1000, p)); } });
+sk('N17', 'N', 'Significant figures', 'Start counting at the first digit that is not zero. Keep the size of the number the same.', () => { const k = pick([1, 2]); if (Math.random() < .5) { const n = no5(pick([4, 5])); return q(`Round ${n} to ${k} significant figure${k > 1 ? 's' : ''}`, Number(n.toPrecision(k)), ewSf(n, k)); } const x = no5(4) / pick([10000, 100000]); return q(`Round ${nstr(x)} to ${k} significant figure${k > 1 ? 's' : ''}`, Number(x.toPrecision(k)), ewSf(x, k)); });
 
 /* ---- Written methods: worked in the book, so fewer and longer questions (2 typed, 5 in the book) ---- */
 const WR = {written: true, tn: 2, bn: 5};
-const wm = (a1, a2, b1, b2) => () => { let a = ri(a1, a2), b = ri(b1, b2); if (a % 10 === 0) a++; if (b % 10 === 0) b++; return q(`${a} × ${b}`, a * b); };
-sk('WA', 'N', 'Column addition', 'Line up the place values. Start from the ones and carry when a column makes 10 or more.', () => { const a = ri(234, 4999), b = ri(178, 4999); return q(`${a} + ${b}`, a + b); }, {...WR, pl: false});
-sk('WS', 'N', 'Column subtraction', 'Line up the place values and start from the ones. If the top digit is smaller, exchange from the next column.', () => { const a = ri(1000, 9000), b = ri(123, a - 100); return q(`${a} − ${b}`, a - b); }, WR);
-sk('WM1', 'N', 'Multiply 2 digits by 1 digit', 'Split it up: 37 × 6 is 30 × 6 plus 7 × 6.', wm(13, 98, 3, 9), {...WR, pl: false});
-sk('WM2', 'N', 'Multiply 3 digits by 1 digit', 'Work from the ones, carrying as you go. Estimate first so you know roughly what to expect.', wm(112, 987, 3, 9), WR);
-sk('WD1', 'N', 'Short division', 'Work from the left. Carry any remainder across to the next digit.', () => { const d = ri(3, 9), n = ri(24, 198); return q(`${d * n} ÷ ${d}`, n); }, WR);
-sk('WM3', 'N', 'Multiply 2 digits by 2 digits', 'Two rows. Multiply by the ones digit, then by the tens digit with a zero in the ones place. Add the rows.', wm(12, 98, 12, 89), {...WR, pl: false});
-sk('WM4', 'N', 'Multiply 3 digits by 2 digits', 'Two rows, exactly like 2 digits by 2 digits. Check your answer against an estimate.', wm(112, 987, 12, 89), {...WR, pl: false});
-sk('WD2', 'N', 'Short division with decimal answers', 'If there is a remainder at the end, put in a decimal point, add a zero and keep dividing. 57 ÷ 4 = 14.25.', () => { for (;;) { const d = pick([2, 4, 5, 8]), n = ri(13, 499); if (n % d) return q(`${n} ÷ ${d}`, n / d); } }, {...WR, pl: false});
-sk('WD3', 'N', 'Short division of decimals', 'Divide as normal. The decimal point in the answer goes directly above the one in the question.', () => { const d = ri(3, 9), n = ri(112, 987); return q(`${nstr(d * n / 100)} ÷ ${d}`, n / 100); }, {...WR, pl: false});
-sk('NE', 'N', 'Estimating by rounding', 'Round each number to 1 significant figure, then calculate. 38 × 52 is about 40 × 50 = 2000.', () => { const o = [1, 2, 3, 4, 6, 7, 8, 9], t = [0, 1, 2, 3, 4, 6, 7, 8, 9], r1 = x => Number(x.toPrecision(1)), a = ri(1, 9) * 10 + pick(o), b = ri(1, 9) * 10 + pick(o), c = ri(1, 9) * 100 + pick(t) * 10 + ri(0, 9); return pick([q(`Estimate ${a} × ${b} by rounding each number to 1 significant figure`, r1(a) * r1(b)), q(`Estimate ${c} × ${b} by rounding each number to 1 significant figure`, r1(c) * r1(b))]); });
+const wm = (a1, a2, b1, b2, how) => () => { let a = ri(a1, a2), b = ri(b1, b2); if (a % 10 === 0) a++; if (b % 10 === 0) b++; return q(`${a} × ${b}`, a * b, how(a, b)); };
+sk('WA', 'N', 'Column addition', 'Line up the place values. Start from the ones and carry when a column makes 10 or more.', () => { const a = ri(234, 4999), b = ri(178, 4999); return q(`${a} + ${b}`, a + b, ewAdd(a, b)); }, {...WR, pl: false});
+sk('WS', 'N', 'Column subtraction', 'Line up the place values and start from the ones. If the top digit is smaller, exchange from the next column.', () => { const a = ri(1000, 9000), b = ri(123, a - 100); return q(`${a} − ${b}`, a - b, ewSub(a, b)); }, WR);
+sk('WM1', 'N', 'Multiply 2 digits by 1 digit', 'Split it up: 37 × 6 is 30 × 6 plus 7 × 6.', wm(13, 98, 3, 9, ewSplit), {...WR, pl: false});
+sk('WM2', 'N', 'Multiply 3 digits by 1 digit', 'Work from the ones, carrying as you go. Estimate first so you know roughly what to expect.', wm(112, 987, 3, 9, ewMul), WR);
+sk('WD1', 'N', 'Short division', 'Work from the left. Carry any remainder across to the next digit.', () => { const d = ri(3, 9), n = ri(24, 198); return q(`${d * n} ÷ ${d}`, n, ewDiv(String(d * n), d)); }, WR);
+sk('WM3', 'N', 'Multiply 2 digits by 2 digits', 'Two rows. Multiply by the ones digit, then by the tens digit with a zero in the ones place. Add the rows.', wm(12, 98, 12, 89, ewRows), {...WR, pl: false});
+sk('WM4', 'N', 'Multiply 3 digits by 2 digits', 'Two rows, exactly like 2 digits by 2 digits. Check your answer against an estimate.', wm(112, 987, 12, 89, ewRows), {...WR, pl: false});
+sk('WD2', 'N', 'Short division with decimal answers', 'If there is a remainder at the end, put in a decimal point, add a zero and keep dividing. 57 ÷ 4 = 14.25.', () => { for (;;) { const d = pick([2, 4, 5, 8]), n = ri(13, 499); if (n % d) return q(`${n} ÷ ${d}`, n / d, ewDiv(String(n), d)); } }, {...WR, pl: false});
+sk('WD3', 'N', 'Short division of decimals', 'Divide as normal. The decimal point in the answer goes directly above the one in the question.', () => { const d = ri(3, 9), n = ri(112, 987); return q(`${nstr(d * n / 100)} ÷ ${d}`, n / 100, ewDiv(nstr(d * n / 100), d)); }, {...WR, pl: false});
+sk('NE', 'N', 'Estimating by rounding', 'Round each number to 1 significant figure, then calculate. 38 × 52 is about 40 × 50 = 2000.', () => { const o = [1, 2, 3, 4, 6, 7, 8, 9], t = [0, 1, 2, 3, 4, 6, 7, 8, 9], r1 = x => Number(x.toPrecision(1)), a = ri(1, 9) * 10 + pick(o), b = ri(1, 9) * 10 + pick(o), c = ri(1, 9) * 100 + pick(t) * 10 + ri(0, 9); return pick([q(`Estimate ${a} × ${b} by rounding each number to 1 significant figure`, r1(a) * r1(b), ewEst(a, b)), q(`Estimate ${c} × ${b} by rounding each number to 1 significant figure`, r1(c) * r1(b), ewEst(c, b))]); });
 /* ---- Powers ---- */
 /* ---- SEC-14 build 1 (Claude Duet, 22 Dec 2026): Year 7 Term 1 backfill in Number skills. Outline: the hub's
    student-site/docs/practice/duet/sec-14-outline.md. Factors and primes (N23-N27, in NX) and negatives and order of
@@ -3847,8 +3962,13 @@ sk('N49', 'N', 'Negative decimals and fractions', 'Everything still works: up or
    How a level like these is written: claude/section-fill-guide.md. Gates (in the level check): R3, R6, R9. Stretch: R10, R11. ---- */
 const COPRIME = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [2, 7], [3, 7], [4, 7], [5, 7], [3, 8], [5, 8], [7, 8], [2, 9], [4, 9], [5, 9], [7, 9]];
 const rord = ([a, b]) => Math.random() < .5 ? [a, b] : [b, a];
+// SEC-53 (31 Dec 2026): working and notes for Ratio and Proportion. ewR: notes for a wrong ratio, as typed and in its simplest form.
+const ewSimp = p => { const g = p.reduce(gcd), S = p.map(x => x / g).join(' : '); return g > 1 ? `Divide ${p.length > 2 ? 'every part' : 'both parts'} by ${g}: ${S}` : `Nothing divides into ${p.length > 2 ? 'all of them' : 'both'}, so it is ${S}`; };
+const ewR = (a, list) => { const t = a.split(':').map(Number), o = {}; for (const [w, n] of list) { if (!w || w.some(x => !(x > 0)) || propTo(w, t) || perms(t).some(p => propTo(w, p))) continue; const ks = [w.map(nstr).join(':')]; if (w.every(Number.isInteger)) ks.push(rsimp(...w)); ks.forEach(k => { o[k] = o[k] || n; }); } return Object.keys(o).length ? {notes: o} : {}; };
+const ewFW = (n, d, list) => { const o = {}; list.forEach(([p, r, t]) => { if (p !== r && p * d !== n * r) o[`${p}/${r}`] = o[`${p}/${r}`] || t; }); return {wrongs: o}; };      // the same for fractions, matched by value
+const ewPart = (n, v, u, f) => n === 1 ? `1 part is ${f(v)}` : `${n} parts are ${f(v)}, so 1 part is ${f(v)} ÷ ${n} = ${f(u)}`;
 sk('R3', 'RA', 'Simplifying ratios', 'Divide both parts by the same number. Keep going until nothing else divides into both. 18 : 24: divide by 6 to get 3 : 4. Dividing by the highest common factor does it in one go.',
-  () => { const [a, b] = rord(pick(COPRIME)), m = ri(2, 12); return q(`Simplify ${a * m} : ${b * m}`, `${a}:${b}`); },
+  () => { const [a, b] = rord(pick(COPRIME)), m = ri(2, 12); return q(`Simplify ${a * m} : ${b * m}`, `${a}:${b}`, {show: [`The highest common factor of ${a * m} and ${b * m} is ${m}`, ewSimp([a * m, b * m])], ...ewR(`${a}:${b}`, [[[a, b * m], `Divide both parts by ${m}, not only the first.`], [[a * m, b], `Divide both parts by ${m}, not only the second.`]])}); },
   {chain: () => { const [a, b] = rord(pick(COPRIME.filter(([x, y]) => y <= 5))); return [2, 4, 8].map(m => q(`Simplify ${a * m} : ${b * m}`, `${a}:${b}`)).concat(q(`Simplify ${b * 8} : ${a * 8}`, `${b}:${a}`)); }});
 // Helpers for the Ratio levels. rsimp: a ratio of whole numbers in simplest form, as an answer string ('3:4').
 const rsimp = (...p) => { const g = p.reduce(gcd); return p.map(x => x / g).join(':'); };
@@ -4151,35 +4271,38 @@ sk('R1', 'RA', 'Writing a ratio', 'The order matters. "Red to blue" means red fi
     if (r < .4) {      // drawn counters: two kinds, never sharing a factor
       const [s1, s2] = shuf(RSHAPES).slice(0, 2); let a, b; do { a = ri(2, 9); b = ri(2, 11); } while (a === b || gcd(a, b) > 1);
       const qq = `Write the ratio of ${RPL[s1]} to ${RPL[s2]}.`;
-      return q(qq, `${a}:${b}`, {pic: [[a, s1], [b, s2]], qw: `There are ${a} ${RPL[s1]} and ${b} ${RPL[s2]}. ${qq}`});
+      return q(qq, `${a}:${b}`, {pic: [[a, s1], [b, s2]], qw: `There are ${a} ${RPL[s1]} and ${b} ${RPL[s2]}. ${qq}`, show: [`${a} ${RPL[s1]} and ${b} ${RPL[s2]}`, `${rcap(RPL[s1])} to ${RPL[s2]} is ${a} : ${b}`], ...ewR(`${a}:${b}`, [[[a, a + b], `That compares the ${RPL[s1]} with all the shapes. Compare them with the ${RPL[s2]}.`]])});
     }
     if (r < .6) {      // counters in a bag, asked either way round
+      const bag = (x, m, y, n) => ({show: [`${rcap(x)} comes first: ${m} ${x} and ${n} ${y}`, `${rcap(x)} to ${y} is ${m} : ${n}`], ...ewR(`${m}:${n}`, [[[m, m + n], `That compares ${x} with all the counters. Compare ${x} with ${y}.`]])});
       const [c1, c2] = shuf(RCOL).slice(0, 2); let a, b; do { a = ri(2, 15); b = ri(2, 15); } while (a === b || gcd(a, b) > 1);
-      return Math.random() < .5 ? q(`A bag has ${a} ${c1} counters and ${b} ${c2} counters. Write the ratio of ${c1} to ${c2}.`, `${a}:${b}`)
-        : q(`A bag has ${a} ${c1} counters and ${b} ${c2} counters. Write the ratio of ${c2} to ${c1}.`, `${b}:${a}`);
+      return Math.random() < .5 ? q(`A bag has ${a} ${c1} counters and ${b} ${c2} counters. Write the ratio of ${c1} to ${c2}.`, `${a}:${b}`, bag(c1, a, c2, b))
+        : q(`A bag has ${a} ${c1} counters and ${b} ${c2} counters. Write the ratio of ${c2} to ${c1}.`, `${b}:${a}`, bag(c2, b, c1, a));
     }
     if (r < .8) {      // the total and one part given: find the other part first
-      const [x, y, where, all] = pick(RPAIRS); let T, a; do { T = ri(15, 35); a = ri(3, T - 3); } while (gcd(a, T) > 1);
-      return Math.random() < .5 ? q(`${where} there are ${T} ${all}, all ${x} or ${y}. ${a} are ${x}. Write the ratio of ${x} to ${y}.`, `${a}:${T - a}`)
-        : q(`${where} there are ${T} ${all}, all ${x} or ${y}. ${a} are ${x}. Write the ratio of ${y} to ${x}.`, `${T - a}:${a}`);
+      const [x, y, where, all] = pick(RPAIRS), o = (p, m, r, n) => ({show: [`${T} − ${a} = ${T - a} ${y}`, `${rcap(p)} to ${r} is ${m} : ${n}`], ...ewR(`${m}:${n}`, [[p === x ? [a, T] : [T, a], `${T} is all the ${all}. Take away the ${a} ${x} to find how many are ${y}.`], [p === x ? [T, a] : [a, T], `${T} is all the ${all}. Take away the ${a} ${x} to find how many are ${y}.`], [[m, T], `That compares the ${p} with all the ${all}. Compare them with the ${r}.`]])}); let T, a; do { T = ri(15, 35); a = ri(3, T - 3); } while (gcd(a, T) > 1);
+      return Math.random() < .5 ? q(`${where} there are ${T} ${all}, all ${x} or ${y}. ${a} are ${x}. Write the ratio of ${x} to ${y}.`, `${a}:${T - a}`, o(x, a, y, T - a))
+        : q(`${where} there are ${T} ${all}, all ${x} or ${y}. ${a} are ${x}. Write the ratio of ${y} to ${x}.`, `${T - a}:${a}`, o(y, T - a, x, a));
     }
     const fr = shuf([['apples', 'pears', 'plums'], ['pens', 'pencils', 'rulers'], ['red', 'green', 'yellow']].map(x => x)).pop(), isCol = fr[0] === 'red';
     let n; do { n = [ri(2, 12), ri(2, 12), ri(2, 12)]; } while (new Set(n).size < 3 || n.reduce(gcd) > 1);
     const o = shuf([0, 1, 2]), names = o.map(i => fr[i]);
     const what = isCol ? `${n[0]} red, ${n[1]} green and ${n[2]} yellow sweets` : `${n[0]} ${fr[0]}, ${n[1]} ${fr[1]} and ${n[2]} ${fr[2]}`;
-    return q(`A bag has ${what}. Write the ratio of ${names.join(' to ')}.`, o.map(i => n[i]).join(':'));
+    return q(`A bag has ${what}. Write the ratio of ${names.join(' to ')}.`, o.map(i => n[i]).join(':'), {show: [`Keep to the order asked: ${o.map(i => `${n[i]} ${fr[i]}`).join(', ')}`, `The ratio is ${o.map(i => n[i]).join(' : ')}`]});
   }, {pl: false});
 
 sk('R2', 'RA', 'Equivalent ratios', 'Whatever you do to one part, do to the other. 3 : 5 = 12 : □. The 3 was multiplied by 4 to make 12, so 5 × 4 = 20.',
   () => {
-    const [a, b] = rord(pick(COPRIME));
+    const [a, b] = rord(pick(COPRIME)), add = (v, w, more = []) => ngW(v, [ewT(w, 'That adds or takes away the same amount. In a ratio, multiply or divide both parts by the same number.'), ...more]);
     if (Math.random() < .2) {      // the scale factor isn't a whole number: go through the simplest ratio
       const [m1, m2] = shuf([2, 3, 4, 5, 6]).slice(0, 2);
-      return Math.random() < .5 ? q(`${a * m1} : ${b * m1} = ${a * m2} : □`, b * m2) : q(`${a * m1} : ${b * m1} = □ : ${b * m2}`, a * m2);
+      const S = `${a * m1} : ${b * m1} is ${a} : ${b} (divide by ${m1})`;
+      return Math.random() < .5 ? q(`${a * m1} : ${b * m1} = ${a * m2} : □`, b * m2, {show: [S, `${a} × ${m2} = ${a * m2}, so ${b} × ${m2} = ${b * m2}`], ...add(b * m2, b * m1 + a * m2 - a * m1)}) : q(`${a * m1} : ${b * m1} = □ : ${b * m2}`, a * m2, {show: [S, `${b} × ${m2} = ${b * m2}, so ${a} × ${m2} = ${a * m2}`], ...add(a * m2, a * m1 + b * m2 - b * m1)});
     }
     const m = ri(2, 9), big = [a * m, b * m], small = [a, b], hole = ri(0, 1), smallFirst = Math.random() < .6;
     const L = smallFirst ? small : big, R = (smallFirst ? big : small).slice(), ans = R[hole]; R[hole] = '□';
-    return q(`${L[0]} : ${L[1]} = ${R[0]} : ${R[1]}`, ans);
+    const k = 1 - hole, to = smallFirst ? big : small, sg = smallFirst ? '×' : '÷';
+    return q(`${L[0]} : ${L[1]} = ${R[0]} : ${R[1]}`, ans, {show: [`${L[k]} ${sg} ${m} = ${to[k]}, so ${smallFirst ? 'multiply' : 'divide'} both parts by ${m}`, `${L[hole]} ${sg} ${m} = ${ans}`], ...add(ans, L[hole] + to[k] - L[k], [[L[hole], `The ${k ? 'second' : 'first'} part changed, so the ${k ? 'first' : 'second'} part changes too.`]])});
   }, {pl: false, chain: () => { const [a, b] = rord(pick(COPRIME.filter(([x, y]) => y <= 5))); return [q(`${a} : ${b} = ${a * 4} : □`, b * 4), q(`${a} : ${b} = □ : ${b * 5}`, a * 5), q(`${a * 4} : ${b * 4} = ${a} : □`, b), q(`${a * 4} : ${b * 4} = ${a * 3} : □`, b * 3)]; }});
 
 // R3 is above (step C).
@@ -4190,14 +4313,17 @@ const rsmall = (u, v) => u === 'p' ? v + 'p' : v + ' ' + u;
 sk('R4', 'RA', 'Simplifying: three parts, units and decimals', 'Three parts: divide all three by the same number. Different units: change them to the same unit first. 40 cm : 2 m is 40 cm : 200 cm = 1 : 5. Decimals: multiply every part by 10 until they are all whole. 1.5 : 2 is 15 : 20 = 3 : 4.',
   () => {
     const r = Math.random();
-    if (r < 1 / 3) { const t = shuf(pick(RTRIPLES)), m = ri(2, 10); return q(`Simplify ${t.map(x => x * m).join(' : ')}`, t.join(':')); }
+    if (r < 1 / 3) { const t = shuf(pick(RTRIPLES)), m = ri(2, 10); return q(`Simplify ${t.map(x => x * m).join(' : ')}`, t.join(':'), {show: [`${m} divides into all three`, ewSimp(t.map(x => x * m))], ...ewR(t.join(':'), [[[t[0], t[1], t[2] * m], `Divide all three parts by ${m}.`], [[t[0], t[1] * m, t[2] * m], `Divide all three parts by ${m}.`]])}); }
     if (r < 2 / 3) {
       const [s, B, U, st, mx] = pick(RUNITS); let a, b, k, big;
       do { [a, b] = pick(COPRIME); k = st * ri(1, Math.floor(U / st)); big = b * k / U; } while (a * k >= U || !(big >= .5 && big <= mx) || (U === 60 ? !Number.isInteger(big) : (b * k) % (U / 10) !== 0) || (B === '£' && !Number.isInteger(big * 2)));
-      return Math.random() < .5 ? q(`Simplify ${rsmall(s, a * k)} : ${rbig(B, big)}`, `${a}:${b}`) : q(`Simplify ${rbig(B, big)} : ${rsmall(s, a * k)}`, `${b}:${a}`);
+      const fst = Math.random() < .5, o = p => fst ? p : [p[1], p[0]], wrongU = U === 60 ? 100 : U === 100 ? 1000 : 100, R = o([a, b]).join(':');
+      return q(fst ? `Simplify ${rsmall(s, a * k)} : ${rbig(B, big)}` : `Simplify ${rbig(B, big)} : ${rsmall(s, a * k)}`, R, {show: [`Use the same unit: ${rbig(B, big)} = ${rsmall(s, b * k)}`, `${o([a * k, b * k]).join(' : ')}. ${ewSimp(o([a * k, b * k]))}`],
+        ...ewR(R, [[o([a * k, big]), `The units are different. Change ${rbig(B, big)} into ${rsmall(s, b * k)} first.`], [o([a * k, big * wrongU]), `Check the units: ${rbig(B, 1)} is ${rsmall(s, U)}.`]])});
     }
     let a, b, j; do { [a, b] = rord(pick(COPRIME)); j = ri(1, 9); } while ((a * j) % 10 === 0 && (b * j) % 10 === 0);
-    return q(`Simplify ${nstr(a * j / 10)} : ${nstr(b * j / 10)}`, `${a}:${b}`);
+    const X = a * j, Y = b * j, one = [X, Y].findIndex(v => v % 10 === 0);
+    return q(`Simplify ${nstr(X / 10)} : ${nstr(Y / 10)}`, `${a}:${b}`, {show: [`Multiply both parts by 10: ${X} : ${Y}`, ewSimp([X, Y])], ...ewR(`${a}:${b}`, one < 0 ? [] : [[one ? [X, Y / 10] : [X / 10, Y], `Multiply both parts by 10, the ${one ? Y / 10 : X / 10} too.`]])});
   }, {pl: false, chain: () => { let a, b, c; do { [a, b, c] = shuf(pick(RTRIPLES)); } while (gcd(a, b) > 1); const m = pick([4, 6]); return [q(`Simplify ${a * m} : ${b * m}`, `${a}:${b}`), q(`Simplify ${a * m} : ${b * m} : ${c * m}`, `${a}:${b}:${c}`), q(`Simplify ${nstr(a * m / 10)} : ${nstr(b * m / 10)}`, `${a}:${b}`), q(`Simplify ${a * m} cm : ${nstr(b * m / 10)} m`, rsimp(a * m, b * m * 10))]; }});
 
 const RN_CTX = [['teachers', 'students', 'On a school trip'], ['sand', 'cement', 'In a mortar mix'], ['squash', 'water', 'In a drink']];
@@ -4205,8 +4331,10 @@ sk('R5', 'RA', 'The form 1 : n and n : 1', 'Divide both parts by the part that h
   () => {
     const d = pick([2, 4, 5, 8, 10, 20, 25]); let o; do { o = ri(1, Math.min(100, 4 * d)); } while (o === d || (o % d === 0 && Math.random() < .8) || (d >= 20 && o % 5 !== 0 && o % 4 !== 0));
     const n = nstr(o / d), first = Math.random() < .65;
-    if (Math.random() < .3) { const [x, y, where] = pick(RN_CTX); return first ? q(`${where}, the ratio of ${x} to ${y} is ${d} : ${o}. Write this ratio in the form 1 : n.`, `1:${n}`, {form: 'one1'}) : q(`${where}, the ratio of ${x} to ${y} is ${o} : ${d}. Write this ratio in the form n : 1.`, `${n}:1`, {form: 'n1'}); }
-    return first ? q(`Write ${d} : ${o} in the form 1 : n`, `1:${n}`, {form: 'one1'}) : q(`Write ${o} : ${d} in the form n : 1`, `${n}:1`, {form: 'n1'});
+    const how = {show: [`Divide both parts by ${d}, so that the ${d} becomes 1`, first ? `${d} ÷ ${d} = 1 and ${o} ÷ ${d} = ${n}, so 1 : ${n}` : `${o} ÷ ${d} = ${n} and ${d} ÷ ${d} = 1, so ${n} : 1`],
+      ...ewR(first ? `1:${n}` : `${n}:1`, [[ewT(d / o, 1)[1] ? first ? [1, d / o] : [d / o, 1] : null, `That is ${d} ÷ ${o}. Divide by the ${d}: ${o} ÷ ${d}.`], [first ? [1, o - d + 1] : [o - d + 1, 1], `Divide both parts by ${d}. Don't take away.`], [first ? [1, o] : [o, 1], `Divide the ${o} by ${d} as well.`]])};
+    if (Math.random() < .3) { const [x, y, where] = pick(RN_CTX); return first ? q(`${where}, the ratio of ${x} to ${y} is ${d} : ${o}. Write this ratio in the form 1 : n.`, `1:${n}`, {form: 'one1', ...how}) : q(`${where}, the ratio of ${x} to ${y} is ${o} : ${d}. Write this ratio in the form n : 1.`, `${n}:1`, {form: 'n1', ...how}); }
+    return first ? q(`Write ${d} : ${o} in the form 1 : n`, `1:${n}`, {form: 'one1', ...how}) : q(`Write ${o} : ${d} in the form n : 1`, `${n}:1`, {form: 'n1', ...how});
   }, {pl: false});
 
 // Sharing: a question in its parts, so the typed version and the book version ("give both shares") come from the same numbers.
@@ -4220,10 +4348,11 @@ function rShare() {
 }
 sk('R6', 'RA', 'Sharing in a ratio', 'Add the parts to find how many parts there are. Divide the total by that to find one part. Then multiply. Share £40 in the ratio 3 : 5: 8 parts, one part is £5, so the shares are £15 and £25.',
   () => {
-    const {p, u, who, kind, lead} = rShare(), o = {pre: kind === 'money' ? '£' : '', suf: kind === 'grams' ? ' g' : ''};
+    const {p, u, who, kind, lead, amt, T} = rShare(), o = {pre: kind === 'money' ? '£' : '', suf: kind === 'grams' ? ' g' : ''}, n = p.reduce((x, y) => x + y);
+    const how = m => ({show: [`${p.join(' + ')} = ${n} parts`, `1 part is ${amt(T)} ÷ ${n} = ${amt(u)}`, `${m} × ${amt(u)} = ${amt(m * u)}`], ...ngW(m * u, [[u, `That is 1 part. This share is ${m} parts.`], ...p.filter(x => x !== m).map(x => [x * u, `That is the share with ${x} parts. This one has ${m}.`]), ewT(T / p.length, `The shares aren't equal. Find 1 part first: there are ${n} parts.`), ewT(T / m, `Divide by all ${n} parts, not by ${m}. Then multiply by ${m}.`), [T - m * u, `That is what is left for the others.`]])});
     const mx = Math.max(...p), mn = Math.min(...p);
-    if (kind === 'grams' || Math.random() < .5) { const big = Math.random() < .5; return q(`${lead} How much is the ${p.length > 2 ? (big ? 'largest' : 'smallest') : (big ? 'larger' : 'smaller')} share?`, (big ? mx : mn) * u, o); }
-    const i = ri(0, p.length - 1); return q(`${lead} How ${kind === 'money' ? 'much does' : 'many does'} ${who[i]} get?`, p[i] * u, o);
+    if (kind === 'grams' || Math.random() < .5) { const big = Math.random() < .5; return q(`${lead} How much is the ${p.length > 2 ? (big ? 'largest' : 'smallest') : (big ? 'larger' : 'smaller')} share?`, (big ? mx : mn) * u, {...o, ...how(big ? mx : mn)}); }
+    const i = ri(0, p.length - 1); return q(`${lead} How ${kind === 'money' ? 'much does' : 'many does'} ${who[i]} get?`, p[i] * u, {...o, ...how(p[i])});
   }, {chain: () => { const T = 8 * ri(2, 8); return [q(`Share £${T} in the ratio 1 : 1. How much is each share?`, T / 2, {pre: '£'}), q(`Share £${T} in the ratio 1 : 3. How much is the larger share?`, 3 * T / 4, {pre: '£'}), q(`Share £${T} in the ratio 3 : 5. How much is the larger share?`, 5 * T / 8, {pre: '£'}), q(`Share £${2 * T} in the ratio 3 : 5. How much is the larger share?`, 5 * T / 4, {pre: '£'})]; },
     book: () => { const {p, u, who, kind, lead, amt} = rShare(); const sh = p.map(x => amt(x * u)); const list = sh.slice(0, -1).join(', ') + ' and ' + sh[sh.length - 1];
       return kind === 'grams' ? q(`${lead} Work out each share.`, list, {self: true}) : q(`${lead} How ${kind === 'money' ? 'much does' : 'many does'} each person get?`, p.map((x, i) => `${who[i]} ${amt(x * u)}`).join(', '), {self: true}); }});
@@ -4231,47 +4360,55 @@ sk('R6', 'RA', 'Sharing in a ratio', 'Add the parts to find how many parts there
 sk('R7', 'RA', 'One part given', 'Use the part you know to find what one part is worth, then multiply. Blue : yellow = 2 : 3, with 8 litres of blue: 2 parts are 8 litres, so one part is 4 litres and yellow is 3 × 4 = 12 litres.',
   () => {
     const [a, b] = rord(pick(COPRIME.filter(([x, y]) => y <= 7))), u = ri(2, 12), r = Math.random();
-    if (r < .25) { const [c1, c2] = pick([['blue', 'yellow'], ['red', 'white'], ['black', 'white']]); return Math.random() < .5 ? q(`${rcap(c1)} and ${c2} paint are mixed in the ratio ${a} : ${b}. ${a * u} litres of ${c1} paint are used. How many litres of ${c2} paint are needed?`, b * u, {suf: ' litres'}) : q(`${rcap(c1)} and ${c2} paint are mixed in the ratio ${a} : ${b}. ${b * u} litres of ${c2} paint are used. How many litres of ${c1} paint are needed?`, a * u, {suf: ' litres'}); }
-    if (r < .45) { const g = u * 10; return Math.random() < .5 ? q(`A recipe uses flour and sugar in the ratio ${a} : ${b}. It uses ${a * g} g of flour. How much sugar does it use?`, b * g, {suf: ' g'}) : q(`A recipe uses flour and sugar in the ratio ${a} : ${b}. It uses ${b * g} g of sugar. How much flour does it use?`, a * g, {suf: ' g'}); }
+    // k: the parts we know, U: what 1 part is worth, f: how an amount is written, all: the total is asked for, not the other part
+    const how = (k, U, f, all) => { const n = a + b, o = n - k, m = all ? n : o, v = m * U; return {show: [ewPart(k, k * U, U, f), ...(all ? [`${a} + ${b} = ${n} parts altogether`] : []), `${m} × ${f(U)} = ${f(v)}`],
+      ...ngW(v, [...(all ? [[o * U, `That is the other part. Add the ${f(k * U)} as well.`]] : [[n * U, `That is everything together. Find the other part only.`]]), [U, `That is 1 part. You need ${m} parts.`], [k * U * m, `${f(k * U)} is ${k} parts, not 1. Find 1 part first.`], ewT(k * U / n * m, `${f(k * U)} is only ${k} of the ${n} parts, not the total.`), ewT(k * U / n * o, `${f(k * U)} is only ${k} of the ${n} parts, not the total.`), ...(all ? [] : [[k * U + o - k, `Don't add the difference. Find 1 part, then multiply.`]])])}; };
+    const L = v => v + (v === 1 ? ' litre' : ' litres'), G = v => v + ' g', N = v => String(v), M = v => '£' + v;
+    if (r < .25) { const [c1, c2] = pick([['blue', 'yellow'], ['red', 'white'], ['black', 'white']]); return Math.random() < .5 ? q(`${rcap(c1)} and ${c2} paint are mixed in the ratio ${a} : ${b}. ${a * u} litres of ${c1} paint are used. How many litres of ${c2} paint are needed?`, b * u, {suf: ' litres', ...how(a, u, L)}) : q(`${rcap(c1)} and ${c2} paint are mixed in the ratio ${a} : ${b}. ${b * u} litres of ${c2} paint are used. How many litres of ${c1} paint are needed?`, a * u, {suf: ' litres', ...how(b, u, L)}); }
+    if (r < .45) { const g = u * 10; return Math.random() < .5 ? q(`A recipe uses flour and sugar in the ratio ${a} : ${b}. It uses ${a * g} g of flour. How much sugar does it use?`, b * g, {suf: ' g', ...how(a, g, G)}) : q(`A recipe uses flour and sugar in the ratio ${a} : ${b}. It uses ${b * g} g of sugar. How much flour does it use?`, a * g, {suf: ' g', ...how(b, g, G)}); }
     if (r < .75) { const [x, y, where, all] = pick(RPAIRS), s = Math.random() < .5;
-      return pick([q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b}. There are ${(s ? a : b) * u} ${s ? x : y}. How many ${s ? y : x} are there?`, (s ? b : a) * u),
-        q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b}. There are ${(s ? a : b) * u} ${s ? x : y}. How many ${all} are there altogether?`, (a + b) * u)]); }
+      return pick([q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b}. There are ${(s ? a : b) * u} ${s ? x : y}. How many ${s ? y : x} are there?`, (s ? b : a) * u, how(s ? a : b, u, N)),
+        q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b}. There are ${(s ? a : b) * u} ${s ? x : y}. How many ${all} are there altogether?`, (a + b) * u, how(s ? a : b, u, N, true))]); }
     const [x, y] = two(), m = pick([1, 5]), big = a > b ? x : y;
-    return q(`${x} and ${y} share some money in the ratio ${a} : ${b}. ${big} gets £${Math.max(a, b) * u * m}. How much money did they share?`, (a + b) * u * m, {pre: '£'});
+    return q(`${x} and ${y} share some money in the ratio ${a} : ${b}. ${big} gets £${Math.max(a, b) * u * m}. How much money did they share?`, (a + b) * u * m, {pre: '£', ...how(Math.max(a, b), u * m, M, true)});
   }, {pl: false});
 
 sk('R8', 'RA', 'Difference given', 'The difference in parts matches the difference in amounts. 3 : 7 is 4 parts apart. If one person gets £20 more, 4 parts are £20, so one part is £5.',
   () => {
     const [a, b] = pick(COPRIME.filter(([x, y]) => y <= 9)), u = ri(2, 12), r = Math.random();      // a < b
+    // m: how many parts are asked for (a + b for the total), U: what 1 part is worth
+    const how = (m, U, f) => { const d = b - a, D = d * U, v = m * U, tot = m === a + b; return {show: [`${b} − ${a} = ${d} part${d > 1 ? 's' : ''} apart`, ewPart(d, D, U, f), ...(tot ? [`${a} + ${b} = ${m} parts altogether`] : []), `${m} × ${f(U)} = ${f(v)}`],
+      ...ngW(v, [...(tot ? [[a * U, 'That is one share. Add both shares.'], [b * U, 'That is one share. Add both shares.']] : [[(a + b - m) * U, `That is the one with ${a + b - m} part${a + b - m > 1 ? 's' : ''}. You need the one with ${m}.`], [(a + b) * U, 'That is both together. You need one of them.']]), [U, `That is 1 part. You need ${m} parts.`], [D * m, d > 1 ? `${f(D)} is ${d} parts, not 1. Find 1 part first.` : ''], ewT(D / (a + b) * m, `${f(D)} is the difference, not the total: it is ${d} part${d > 1 ? 's' : ''}.`)])}; };
     if (r < .4) { const [x, y] = two(), m = pick([1, 1, 5]), first = Math.random() < .5, X = first ? x : y, Y = first ? y : x;
-      return q(`${x} and ${y} share some money in the ratio ${first ? a : b} : ${first ? b : a}. ${first ? y : x} gets £${(b - a) * u * m} more than ${first ? x : y}. How much money did they share?`, (a + b) * u * m, {pre: '£'}); }
+      return q(`${x} and ${y} share some money in the ratio ${first ? a : b} : ${first ? b : a}. ${first ? y : x} gets £${(b - a) * u * m} more than ${first ? x : y}. How much money did they share?`, (a + b) * u * m, {pre: '£', ...how(a + b, u * m, v => '£' + v)}); }
     const [x, y, where] = pick(RPAIRS), more = Math.random() < .5;      // more: there are more of x
     const ra = more ? `${b} : ${a}` : `${a} : ${b}`, lead = `${where}, the ratio of ${x} to ${y} is ${ra}. There are ${(b - a) * u} more ${more ? x : y} than ${more ? y : x}.`;
-    return pick([q(`${lead} How many ${y} are there?`, (more ? a : b) * u), q(`${lead} How many ${x} are there?`, (more ? b : a) * u)]);
+    return pick([q(`${lead} How many ${y} are there?`, (more ? a : b) * u, how(more ? a : b, u, String)), q(`${lead} How many ${x} are there?`, (more ? b : a) * u, how(more ? b : a, u, String))]);
   }, {pl: false});
 
 sk('R9', 'RA', 'Ratio and fractions', 'Add the parts to get the denominator. Boys : girls = 2 : 3 is 5 parts, so boys are 2/5 of the class, not 2/3. Going back: if 2/5 are boys, 3/5 are girls, so boys : girls = 2 : 3.',
   () => {
     const r = Math.random();
     if (r < .35) { const [x, y, where, all] = pick(RPAIRS), [a, b] = rord(pick(COPRIME.filter(([p, s]) => p + s <= 12))), s = Math.random() < .5, n = s ? a : b, g = gcd(n, a + b);
-      return q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b}. What fraction of the ${all} are ${s ? x : y}?`, `${n / g}/${(a + b) / g}`, {form: 'simplest', notes: {[`${n}/${s ? b : a}`]: `That is ${s ? x : y} over ${s ? y : x}. A fraction of all the ${all} is ${s ? x : y} over everyone: add the parts first.`}}); }
+      return q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b}. What fraction of the ${all} are ${s ? x : y}?`, `${n / g}/${(a + b) / g}`, {form: 'simplest', notes: {[`${n}/${s ? b : a}`]: `That is ${s ? x : y} over ${s ? y : x}. A fraction of all the ${all} is ${s ? x : y} over everyone: add the parts first.`}, show: [`${a} + ${b} = ${a + b} parts altogether`, `${n} of the ${a + b} parts are ${s ? x : y}: ${F(n, a + b)}${g > 1 ? ` = ${F(n / g, (a + b) / g)}` : ''}`], ...ewFW(n, a + b, [[a + b - n, a + b, `That is the ${s ? y : x}, not the ${s ? x : y}.`], [1, a + b, `That is 1 part. The ${s ? x : y} have ${n} parts.`]])}); }
     if (r < .5) { const t = shuf(pick(RTRIPLES)), i = ri(0, 2), s = t[0] + t[1] + t[2], g = gcd(t[i], s), col = ['red', 'blue', 'green'];
-      return q(`Red : blue : green = ${t.join(' : ')}. What fraction of the counters are ${col[i]}?`, `${t[i] / g}/${s / g}`, {form: 'simplest'}); }
+      return q(`Red : blue : green = ${t.join(' : ')}. What fraction of the counters are ${col[i]}?`, `${t[i] / g}/${s / g}`, {form: 'simplest', show: [`${t.join(' + ')} = ${s} parts altogether`, `${t[i]} of the ${s} parts are ${col[i]}: ${F(t[i], s)}${g > 1 ? ` = ${F(t[i] / g, s / g)}` : ''}`], ...ewFW(t[i], s, [[t[i], s - t[i], `That compares ${col[i]} with the other two. Put it over all ${s} parts.`], ...[0, 1, 2].filter(k => k !== i).map(k => [t[i], t[k], `That is ${col[i]} over ${col[k]}. Put it over all ${s} parts.`]), ...[0, 1, 2].filter(k => k !== i).map(k => [t[k], s, `That is the ${col[k]} counters, not the ${col[i]}.`])])}); }
     let n, d; do { d = ri(3, 12); n = ri(1, d - 1); } while (gcd(n, d) > 1);
     const [x, y] = pick([['red', 'blue'], ['boys', 'girls'], ['cats', 'dogs']]), noun = x === 'red' ? 'counters' : x === 'boys' ? 'students in a club' : 'pets in a survey';
-    const lead = `${F(n, d)} of the ${noun} are ${x}. The rest are ${y}.`, rev = Math.random() < .4;
-    return rev ? q(`${lead} Write the ratio of ${y} to ${x}.`, `${d - n}:${n}`, {notes: {[`${d - n}:${d}`]: `That compares the ${y} with all the ${noun.split(' ')[0]}. Compare ${y} with ${x}: the ${x} are ${n} parts out of ${d}.`}})
-      : q(`${lead} Write the ratio of ${x} to ${y}.`, `${n}:${d - n}`, {notes: {[`${n}:${d}`]: `That compares the ${x} with all the ${noun.split(' ')[0]}. Compare ${x} with ${y}: the ${y} are ${d - n} parts out of ${d}.`}});
+    const lead = `${F(n, d)} of the ${noun} are ${x}. The rest are ${y}.`, rev = Math.random() < .4, how = (p, m, r, k) => [`${d} parts in all: ${n} for ${x}, so ${d} − ${n} = ${d - n} for ${y}`, `${rcap(p)} to ${r} is ${m} : ${k}`];
+    return rev ? q(`${lead} Write the ratio of ${y} to ${x}.`, `${d - n}:${n}`, {show: how(y, d - n, x, n), notes: {[`${d - n}:${d}`]: `That compares the ${y} with all the ${noun.split(' ')[0]}. Compare ${y} with ${x}: the ${x} are ${n} parts out of ${d}.`}})
+      : q(`${lead} Write the ratio of ${x} to ${y}.`, `${n}:${d - n}`, {show: how(x, n, y, d - n), notes: {[`${n}:${d}`]: `That compares the ${x} with all the ${noun.split(' ')[0]}. Compare ${x} with ${y}: the ${y} are ${d - n} parts out of ${d}.`}});
   });
 
 sk('R10', 'RA', 'Ratio and percentages', 'Turn the ratio into a fraction of the whole, then into a percentage. 1 : 4 is 5 parts, so the smaller part is 1/5 = 20%.',
   () => {
     if (Math.random() < .6) { let s, a; do { s = pick([4, 5, 10, 20, 25, 50]); a = ri(1, s - 1); } while (a * 2 === s || gcd(a, s - a) > 1);
       const [x, y, ctx] = pick([['sand', 'cement', 'mixture'], ['boys', 'girls', 'class'], ['squash', 'water', 'drink'], ['red', 'white', 'paint']]), first = Math.random() < .5;
-      return q(`The ratio of ${x} to ${y} in a ${ctx} is ${a} : ${s - a}. What percentage of the ${ctx} is ${first ? x : y}?`, 100 * (first ? a : s - a) / s, {suf: '%'}); }
-    const p = 5 * ri(1, 19); if (p === 50) return q(`50% of a class are boys. The rest are girls. Write the ratio of boys to girls.`, '1:1');
+      return q(`The ratio of ${x} to ${y} in a ${ctx} is ${a} : ${s - a}. What percentage of the ${ctx} is ${first ? x : y}?`, 100 * (first ? a : s - a) / s, {suf: '%', ...(n => ({show: [`${a} + ${s - a} = ${s} parts, and ${n} of them ${n > 1 ? 'are' : 'is'} ${first ? x : y}: ${F(n, s)}`, `1 part is 100% ÷ ${s} = ${nstr(100 / s)}%, so ${n} × ${nstr(100 / s)}% = ${nstr(100 * n / s)}%`],
+        ...ngW(100 * n / s, [[100 - 100 * n / s, `That is the ${first ? y : x}.`], ewT(100 * n / (s - n), `That is ${first ? x : y} over ${first ? y : x}. Put it over all ${s} parts.`), [100 / s, n > 1 ? `That is 1 part. You need ${n} parts.` : ''], [n, `${n} is the number of parts. There are ${s} parts in 100%.`]])}))(first ? a : s - a)}); }
+    const p = 5 * ri(1, 19); if (p === 50) return q(`50% of a class are boys. The rest are girls. Write the ratio of boys to girls.`, '1:1', {show: ['100% − 50% = 50% are girls', '50 : 50. Divide both parts by 50: 1 : 1'], ...ewR('1:1', [[[50, 100], 'That compares the boys with the whole class. Compare them with the girls.']])});
     const [x, y, w] = pick([['boys', 'girls', 'a class'], ['adults', 'children', 'the people at a show'], ['cars', 'vans', 'the vehicles in a car park']]);
-    return q(`${p}% of ${w} are ${x}. The rest are ${y}. Write the ratio of ${x} to ${y} in its simplest form.`, rsimp(p, 100 - p));
+    return q(`${p}% of ${w} are ${x}. The rest are ${y}. Write the ratio of ${x} to ${y} in its simplest form.`, rsimp(p, 100 - p), {show: [`100% − ${p}% = ${100 - p}% are ${y}`, `${p} : ${100 - p}. ${ewSimp([p, 100 - p])}`], ...ewR(rsimp(p, 100 - p), [[[p, 100], `That compares the ${x} with everything. Compare them with the ${y}: ${100 - p}%.`]])});
   }, {pl: false, stretch: true});
 
 function rCombine(kind) {      // A : B = a : b and B : C = c : d. kind 0: B the same; 1: one B a multiple of the other; 2: needs the LCM
@@ -4283,9 +4420,10 @@ function rCombine(kind) {      // A : B = a : b and B : C = c : d. kind 0: B the
 const R11_CTX = [['cats', 'dogs', 'rabbits', 'At a vet'], ['red', 'blue', 'green', 'In a bag of counters'], ['apples', 'pears', 'plums', 'In a fruit bowl']];
 sk('R11', 'RA', 'Combining two ratios', 'Make the shared letter the same number in both ratios. A : B = 2 : 3 and B : C = 4 : 5. B is 3 in one and 4 in the other, so make both 12: A : B = 8 : 12 and B : C = 12 : 15, giving A : B : C = 8 : 12 : 15.',
   () => {
-    const {a, b, c, d, ans} = rCombine(pick([0, 1, 1, 2, 2, 2]));
-    if (Math.random() < .3) { const [x, y, z, where] = pick(R11_CTX); return q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b} and the ratio of ${y} to ${z} is ${c} : ${d}. Write the ratio of ${x} to ${y} to ${z}.`, ans); }
-    return q(`A : B = ${a} : ${b} and B : C = ${c} : ${d}. Find A : B : C.`, ans);
+    const {a, b, c, d, ans} = rCombine(pick([0, 1, 1, 2, 2, 2])), L = b * c / gcd(b, c), how = (A, B, C, S = B === 'B' ? 'B' : `The number for ${B}`) => ({show: [b === c ? `${S} is ${b} in both ratios, so they join up` : `${S} is ${b} in one ratio and ${c} in the other. Make both ${L}`, ...(b === c ? [] : [`${A} : ${B} = ${a * L / b} : ${L} and ${B} : ${C} = ${L} : ${d * L / c}`]), `${A} : ${B} : ${C} = ${ans.replace(/:/g, ' : ')}`],
+      ...ewR(ans, b === c ? [[[a, b + c, d], `${S} is the same in both ratios, so write it once. Don't add.`]] : [[[a, b, d], `${S} is ${b} in one ratio and ${c} in the other. Make them the same first.`], [[a, c, d], `${S} is ${b} in one ratio and ${c} in the other. Make them the same first.`], [[a, b + c, d], `Don't add the two numbers for ${B}. Make them the same.`], [[a, b * c, d], `When you multiply ${B}, multiply the other part of that ratio too.`], [[a, L, d], `When you multiply ${B}, multiply the other part of that ratio too.`]])});
+    if (Math.random() < .3) { const [x, y, z, where] = pick(R11_CTX); return q(`${where}, the ratio of ${x} to ${y} is ${a} : ${b} and the ratio of ${y} to ${z} is ${c} : ${d}. Write the ratio of ${x} to ${y} to ${z}.`, ans, how(rcap(x), y, z)); }
+    return q(`A : B = ${a} : ${b} and B : C = ${c} : ${d}. Find A : B : C.`, ans, how('A', 'B', 'C'));
   }, {pl: false, stretch: true, chain: () => { const r = [0, 1, 2, 2].map(rCombine), [x, y, z, where] = pick(R11_CTX), w = r[3];
     return r.slice(0, 3).map(({a, b, c, d, ans}) => q(`A : B = ${a} : ${b} and B : C = ${c} : ${d}. Find A : B : C.`, ans)).concat(q(`${where}, the ratio of ${x} to ${y} is ${w.a} : ${w.b} and the ratio of ${y} to ${z} is ${w.c} : ${w.d}. Write the ratio of ${x} to ${y} to ${z}.`, w.ans)); }});
 
@@ -4307,18 +4445,21 @@ const PPRATES = [
   [3, 12, 1, (n, v) => `A tap lets out ${v} litres of water in ${n} minutes.`, m => `At the same rate, how many litres does it let out in ${m} minutes?`, v => `At the same rate, how many minutes does it take to let out ${v} litres?`, ' litres', ' minutes'],
   [9, 18, 1, (n, v) => `A car travels ${v} km on ${n} litres of petrol.`, m => `At the same rate, how far does it travel on ${m} litres?`, v => `At the same rate, how many litres does it need to travel ${v} km?`, ' km', ' litres'],
   [20, 60, 5, (n, v, w) => `${w} types ${v} words in ${n} minutes.`, (m, w) => `At the same rate, how many words does ${w} type in ${m} minutes?`, (v, w) => `At the same rate, how many minutes does it take ${w} to type ${v} words?`, '', ' minutes']];
+// SEC-53: notes for a price. v is right, in pence; list is [wrong value in pence, note]. Pence typed for pounds, and pounds for pence, are caught too.
+const ewP = (v, list) => { const c = v < 100 ? 1 : 100; return ngW(v / c, [...list.map(([w, t]) => w > 0 && Math.abs(w - Math.round(w)) < 1e-9 ? [w / c, t] : [v / c, '']), v < 100 ? [v / 100, 'The question asks for pence.'] : [v, 'That is in pence. The answer is in pounds.']]); };
+const PPONE = [v => `${v} pages in 1 minute`, v => `${v} litres in 1 minute`, v => `${v} km on 1 litre`, v => `${v} words in 1 minute`];
 sk('P1', 'RP', 'The unitary method', 'Find the value of one, then multiply. 5 pens cost £3.50, so one pen costs £3.50 ÷ 5 = 70p, and 8 pens cost 8 × 70p = £5.60.',
   () => {
     const n = ri(2, 9), dir = Math.random(), m = dir < .67 || n === 2 ? ri(n + 1, 12) : ri(2, n - 1);
     if (Math.random() < .6) {
       const it = pick(PPITEMS), [one, many] = it; let u; do { u = ppPrice(it); } while (n * u > 6000 || m * u > 8000);
       const lead = `${n} ${many} cost ${ppm(n * u)}.`;
-      if (Math.random() < .25) { let k; do { k = ri(2, 15); } while (k === n || k * u > 8000); return q(`${lead} How many ${many} can you buy with ${ppm(k * u)}?`, k); }
-      return ppAns(`${lead} How much do ${m} ${many} cost?`, m * u);
+      if (Math.random() < .25) { let k; do { k = ri(2, 15); } while (k === n || k * u > 8000); return q(`${lead} How many ${many} can you buy with ${ppm(k * u)}?`, k, {show: [`1 ${one} costs ${ppm(n * u)} ÷ ${n} = ${ppm(u)}`, `${ppm(k * u)} ÷ ${ppm(u)} = ${k}`], ...ngW(k, [[u < 100 ? u : u / 100, `That is the cost of 1 ${one}. How many of those make ${ppm(k * u)}?`], [Math.abs(k - n), k > n ? `That is how many more than ${n}. Give the whole number.` : `That is how many fewer than ${n}.`]])}); }
+      return ppAns(`${lead} How much do ${m} ${many} cost?`, m * u, {show: [`1 ${one} costs ${ppm(n * u)} ÷ ${n} = ${ppm(u)}`, `${m} × ${ppm(u)} = ${ppm(m * u)}`], ...ewP(m * u, [[u, `That is the cost of 1 ${one}. Multiply by ${m}.`], [n * u * m, `${ppm(n * u)} is the cost of ${n}, not 1. Find the cost of 1 first.`], [n * u / m, `Divide by ${n}, the number that cost ${ppm(n * u)}. Then multiply by ${m}.`], [Math.abs(m - n) * u, `That is only the difference, ${Math.abs(m - n)} ${Math.abs(m - n) > 1 ? many : one}.`]])});
     }
-    const [lo, hi, st, given, more, back, u1, u2] = pick(PPRATES), u = lo + st * ri(0, (hi - lo) / st), w = nm();
-    if (Math.random() < .25) return q(`${given(n, n * u, w)} ${back(m * u, w)}`, m, {suf: u2});
-    return q(`${given(n, n * u, w)} ${more(m, w)}`, m * u, {suf: u1});
+    const rate = pick(PPRATES), [lo, hi, st, given, more, back, u1, u2] = rate, per = PPONE[PPRATES.indexOf(rate)], u = lo + st * ri(0, (hi - lo) / st), w = nm();
+    if (Math.random() < .25) return q(`${given(n, n * u, w)} ${back(m * u, w)}`, m, {suf: u2, show: [`${n * u} ÷ ${n} = ${per(u)}`, `${m * u} ÷ ${u} = ${m}${u2}`], ...ngW(m, [[u, `That is ${per(u)}. How many of those make ${m * u}?`], [m * u - n * u + n, `Don't add the difference. Find the amount for 1, then divide.`]])});
+    return q(`${given(n, n * u, w)} ${more(m, w)}`, m * u, {suf: u1, show: [`${n * u} ÷ ${n} = ${per(u)}`, `${m} × ${u} = ${m * u}${u1}`], ...ngW(m * u, [[u, `That is ${per(u)}. Multiply by ${m}.`], [n * u * m, `${n * u} goes with ${n}, not 1. Find the amount for 1 first.`], ewT(n * u + m - n, `Don't add the difference. Find the amount for 1, then multiply.`), [Math.abs(m - n) * u, `That is only the difference.`]])});
   }, {chain: () => { const u = pick([30, 45, 60, 75, 90]), [one, many] = pick([PPITEMS[0], PPITEMS[5], PPITEMS[6]]), lead = `4 ${many} cost ${ppm(4 * u)}.`;
     return [ppAns(`${lead} How much does 1 ${one} cost?`, u), ppAns(`${lead} How much do 3 ${many} cost?`, 3 * u), ppAns(`${lead} How much do 10 ${many} cost?`, 10 * u), ppAns(`6 ${many} cost ${ppm(4 * u)}. How much do 4 ${many} cost?`, 8 * u / 3)]; }});
 
@@ -4348,8 +4489,9 @@ function ppRecipe(all) {
 const ppList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
 sk('P2', 'RP', 'Recipes', 'Find the amount for a number of people that goes into both, then multiply. A recipe for 4 uses 300 g of flour. For 2 people it is 150 g, so for 6 people it is 3 × 150 g = 450 g.',
   () => {
-    const {N, M, dish, use: [x], rec: [a], ans: [b]} = ppRecipe(false);
-    return q(`A recipe for ${dish} for ${N} people uses ${ppAmt(x, a)}. How many ${x[1] ? `${PPUNIT[x[1]]} of ${x[0]}` : x[0]} are needed for ${M} people?`, b, {suf: x[1] ? ' ' + x[1] : ''});
+    const {N, M, dish, use: [x], rec: [a], ans: [b]} = ppRecipe(false), g = gcd(N, M), v = a * g / N, U = x[1] ? ' ' + x[1] : '', am = z => z + U;
+    const show = M % N === 0 ? [`${M} people is ${M / N} times as many as ${N}`, `${M / N} × ${am(a)} = ${am(b)}`] : N % M === 0 ? [`${M} people is ${N} people ÷ ${N / M}`, `${am(a)} ÷ ${N / M} = ${am(b)}`] : [`${g === 1 ? 'For 1 person' : `For ${g} people`}: ${am(a)} ÷ ${N / g} = ${am(v)}`, `For ${M} people: ${M / g} × ${am(v)} = ${am(b)}`];
+    return q(`A recipe for ${dish} for ${N} people uses ${ppAmt(x, a)}. How many ${x[1] ? `${PPUNIT[x[1]]} of ${x[0]}` : x[0]} are needed for ${M} people?`, b, {suf: U, show, ...ngW(b, [ewT(a + M - N, `${M > N ? 'Adding' : 'Taking away'} ${Math.abs(M - N)} doesn\'t work. Multiply or divide.`), [M % N && N % M ? v : b, `That is for ${g === 1 ? '1 person' : `${g} people`}. Multiply by ${M / g}.`], [a * M, `${am(a)} is for ${N} people, not 1.`], ewT(a / N, `That is for 1 person. Multiply by ${M}.`), ewT(a * N / M, `The recipe has to get ${M > N ? 'bigger' : 'smaller'}: it is for ${M} people, not ${N}.`)])});
   }, {pl: false, chain: () => { const [dish, ings] = pick(PPDISH.slice(0, 3)), x = pick(ings.filter(y => y[1])), v = pick(x[2]);
     return [8, 2, 6, 10].map(M => q(`A recipe for ${dish} for 4 people uses ${ppAmt(x, 2 * v)}. How many ${PPUNIT[x[1]]} of ${x[0]} are needed for ${M} people?`, v * M / 2, {suf: ' ' + x[1]})); },
     book: () => { if (Math.random() < 2 / 3) return BY.P2.gen();
@@ -4395,11 +4537,12 @@ const ppBestBook = b => q(`${b.lead}\nWhich is better value? Show the cost of th
 function ppUnitPrice() {
   const r = Math.random();
   if (r < .4) { const [l, one, many] = pick(PPPACK); let n, u; do { n = pick(ppNs); u = Math.random() < .7 ? 5 * ri(3, 19) : 10 * ri(11, 25); } while (n * u > 2000);
-    return ppAns(`A ${l.toLowerCase()} of ${n} ${many} costs ${ppm(n * u)}. How much is that for each ${one}?`, u); }
+    return ppAns(`A ${l.toLowerCase()} of ${n} ${many} costs ${ppm(n * u)}. How much is that for each ${one}?`, u, {show: [`Divide the cost by the number of ${many}`, `${ppm(n * u)} ÷ ${n} = ${ppm(u)}`], ...ewP(u, [[n * n * u, 'That multiplies. Divide.']])}); }
   if (r < .85) { const vol = r >= .7, [lab, what] = pick(vol ? PPVOL : PPWT); let h, u; do { h = ri(2, 10); u = ri(10, 90); } while (h * u > 2000);
-    return ppAns(`A ${(vol ? ppMl : ppG)(h)} ${lab.toLowerCase()} of ${what} costs ${ppm(h * u)}. What is the cost of 100 ${vol ? 'ml' : 'g'}?`, u); }
+    return ppAns(`A ${(vol ? ppMl : ppG)(h)} ${lab.toLowerCase()} of ${what} costs ${ppm(h * u)}. What is the cost of 100 ${vol ? 'ml' : 'g'}?`, u, {show: [`${(vol ? ppMl : ppG)(h)}${h % 10 ? '' : ` is ${h * 100} ${vol ? 'ml' : 'g'}, which`} is ${h} lots of 100 ${vol ? 'ml' : 'g'}`, `${ppm(h * u)} ÷ ${h} = ${ppm(u)}`], ...ewP(u, [[h * u, `That is for all ${(vol ? ppMl : ppG)(h)}.`], [h * h * u, 'That multiplies. Divide.'], [h * u / 10, h === 10 ? '' : `Divide by ${h}, because there are ${h} lots of 100 ${vol ? 'ml' : 'g'}.`]]), }); }
   const vol = Math.random() < .4, k = ri(2, 5), u = 10 * ri(vol ? 6 : 6, vol ? 20 : 40);
-  return ppAns(vol ? `A ${k} litre bottle of juice costs ${ppm(k * u)}. What is the cost of 1 litre?` : `A ${k} kg bag of potatoes costs ${ppm(k * u)}. What is the cost of 1 kg?`, u);
+  const how = {show: [`Divide the cost by the number of ${vol ? 'litres' : 'kilograms'}`, `${ppm(k * u)} ÷ ${k} = ${ppm(u)}`], ...ewP(u, [[k * k * u, 'That multiplies. Divide.'], [k * u - k * 100, `Divide by ${k}. Don't take away.`]])};
+  return ppAns(vol ? `A ${k} litre bottle of juice costs ${ppm(k * u)}. What is the cost of 1 litre?` : `A ${k} kg bag of potatoes costs ${ppm(k * u)}. What is the cost of 1 kg?`, u, how);
 }
 const ppKind = () => { const r = Math.random(); return r < 1 / 3 ? 'easy' : r < 7 / 9 ? 'unit' : 'mixed'; };
 sk('P3', 'RP', 'Best value', 'Compare the cost of the same amount. Work out the price of one item, or of 100 g, for each. 6 rolls for £1.80 is 30p a roll. 10 rolls for £2.50 is 25p a roll. The 10 rolls are better value.',
@@ -4436,7 +4579,7 @@ function ppTable() {
   const tbl = [[xl, ...cols], [yl, ...cols.map(x => x === xa ? '□' : yv(x))]];
   const right = money ? xa * u / 100 : xa * u, given = money ? x0 * u / 100 : x0 * u;
   return q(`${says} Find the missing value in the table.`, right,
-    {tbl, qw: words(x0, money ? ppm(x0 * u) : x0 * u, xa), ...(money ? {pre: '£'} : {suf: suf || ''}), ...ppAdd(right, given + (xa - x0), money)});
+    {tbl, qw: words(x0, money ? ppm(x0 * u) : x0 * u, xa), show: [`From ${x0} to ${xa} is × ${nstr(xa / x0)}`, `${money ? ppm(x0 * u) : x0 * u} × ${nstr(xa / x0)} = ${money ? rmoney(xa * u / 100) : xa * u}`], ...(money ? {pre: '£'} : {suf: suf || ''}), ...ppAdd(right, given + (xa - x0), money)});
 }
 // Through a common factor: a and c share a factor that goes into both (12 and 20 through 4).
 const PPPAIR = [
@@ -4448,13 +4591,14 @@ function ppFactor() {
   const [lead, ask, unit, [lo, hi]] = pick(PPPAIR); let f, p, r;
   do { f = ri(2, 6); p = ri(2, 7); r = ri(2, 7); } while (p === r || gcd(p, r) > 1 || f * Math.max(p, r) > 48);
   const w = ri(lo, hi), a = f * p, c = f * r, b = w * p, ans = w * r;
-  return q(`${lead(a, b)} ${ask(c)}`, ans, {...(unit === '£' ? {pre: '£'} : {suf: unit}), ...ppAdd(ans, b + c - a, false)});
+  return q(`${lead(a, b)} ${ask(c)}`, ans, {show: [`${f} divides into both ${a} and ${c}`, `For ${f}: ${unit === '£' ? '£' : ''}${b} ÷ ${p} = ${unit === '£' ? '£' : ''}${w * 1}${unit === '£' ? '' : unit}`, `For ${c}: ${r} × ${unit === '£' ? '£' : ''}${w} = ${unit === '£' ? '£' : ''}${ans}${unit === '£' ? '' : unit}`], ...ngW(ans, [[w, `That is for ${f}. Multiply by ${r} to get to ${c}.`], [b * r, `${b} is for ${a}, not ${f}. Divide by ${p} first.`]]), ...(unit === '£' ? {pre: '£'} : {suf: unit}), ...ppAdd(ans, b + c - a, false)});
 }
 function ppMultiplier() {
   const [m, d] = pick(PPMULT.filter(x => x[0] !== 2 && x[0] !== 3)), a = d * ri(2, Math.floor(24 / d)), c = a * m;
   const diff = Math.abs(c - a), note = {[nstr(diff)]: `That is how much it goes ${c > a ? 'up' : 'down'} by. What do you multiply ${a} by to get ${c}?`};
-  return Math.random() < .5 ? q(`A recipe uses ${a} g of butter. It is changed to use ${c} g, with everything else in direct proportion. What is the multiplier?`, m, {notes: note})
-    : q(`What do you multiply ${a} by to get ${c}?`, m, {notes: note});
+  const how = {show: [`□ × ${a} = ${c}, so work out ${c} ÷ ${a}`, `${c} ÷ ${a} = ${nstr(m)}`], ...ngW(m, [ewT(a / c, `That is ${a} ÷ ${c}, which takes you from ${c} back to ${a}.`)])};
+  return Math.random() < .5 ? q(`A recipe uses ${a} g of butter. It is changed to use ${c} g, with everything else in direct proportion. What is the multiplier?`, m, {notes: note, ...how})
+    : q(`What do you multiply ${a} by to get ${c}?`, m, {notes: note, ...how});
 }
 sk('P4', 'RP', 'Direct proportion: tables and multipliers', 'In direct proportion, both amounts are multiplied by the same number. 4 pens cost £3. 6 pens is 4 pens × 1.5, which is × 3/2: halve, then times 3. So 6 pens cost £3 × 1.5 = £4.50. Or go through an amount that divides both: 2 pens cost £1.50, and 6 pens is 3 lots of 2 pens.',
   () => { const r = Math.random(); return r < .4 ? ppTable() : r < .8 ? ppFactor() : ppMultiplier(); },
@@ -4972,17 +5116,26 @@ function agOne(a, L, o = {}) {
   const el = [{t: 'seg', a: O, b: agP(r0)}, {t: 'seg', a: O, b: agP(r0 + a)}, {t: 'arc', c: O, a1: r0, a2: r0 + a, lab: a === 90 ? '' : L, right: a === 90}];
   return {el, rot: 0, note: AG_ACC, far: false};
 }
+// SEC-53: how to judge an angle by eye. The nearest angle you can picture, then a bit less or more. The notes cover every wrong whole number.
+const AG_SEE = [[45, 'half a right angle (45°)'], [90, 'a right angle (90°)'], [135, 'a right angle and a half (135°)'], [180, 'a straight line (180°)'], [225, 'a straight line and half a right angle (225°)'], [270, 'three right angles (270°)'], [315, 'three and a half right angles (315°)'], [360, 'a full turn (360°)']];
+function agSee(a) {
+  const [b, t] = AG_SEE.reduce((x, y) => Math.abs(y[0] - a) < Math.abs(x[0] - a) ? y : x), d = a - b, side = d < 0 ? 'less' : 'more';
+  const W = []; for (let v = 1; v <= 360; v++) { if (Math.abs(v - a) <= 15) continue;
+    W.push([v, Math.abs(v - 360 + a) <= 15 ? 'That is the angle on the other side. Look at where the arc is drawn.' : a < 90 && v >= 90 ? 'It is smaller than a right angle, so it is less than 90°.' : a > 90 && a < 180 && v <= 90 ? 'It is bigger than a right angle, so it is more than 90°.' : a < 180 && v >= 180 ? 'It is less than a straight line, so it is less than 180°.' : a > 180 && v <= 180 ? 'It goes past a straight line, so it is more than 180°.' : '']); }
+  return {show: [`It is ${Math.abs(d) <= 4 ? 'about the same as' : Math.abs(d) <= 15 ? `a bit ${side} than` : `${side} than`} ${t}`, `So about ${a}°`], ...ngW(a, W)};
+}
 const AG_TYPES = ['Acute', 'Right angle', 'Obtuse', 'Reflex'];
 const agType = a => a < 90 ? 'Acute' : a === 90 ? 'Right angle' : a < 180 ? 'Obtuse' : 'Reflex';
 function agEstQ(o = {}) {
   let a = o.a; if (!a) do { a = Math.random() < .25 ? ri(190, 350) : ri(10, 170); } while ([90, 180, 270].some(x => Math.abs(a - x) < 6));
   const L = o.L || agLet();
-  return q(`Estimate the size of angle ${L}.`, a, {suf: '°', near: 15, close: 30, L, fig: agOne(a, L, o), qw: `Estimate the size of the angle marked ${L} in the diagram.`});
+  return q(`Estimate the size of angle ${L}.`, a, {suf: '°', near: 15, close: 30, L, ...agSee(a), fig: agOne(a, L, o), qw: `Estimate the size of the angle marked ${L} in the diagram.`});
 }
 function agTypeQ() {
   const a = Math.random() < .15 ? 90 : Math.random() < .3 ? ri(195, 345) : ri(15, 165), L = agLet();
   if ([90, 180].some(x => a !== 90 && Math.abs(a - x) < 8)) return agTypeQ();
-  return q(`What type of angle is ${a === 90 ? 'this' : L}?`, agType(a), {kind: 'choice', opts: AG_TYPES, fig: agOne(a, L), qw: 'What type of angle is shown in the diagram?'});
+  return q(`What type of angle is ${a === 90 ? 'this' : L}?`, agType(a), {kind: 'choice', opts: AG_TYPES, fig: agOne(a, L), qw: 'What type of angle is shown in the diagram?', show: [a < 90 ? 'It is smaller than a square corner (90°). Acute.' : a === 90 ? 'It is a square corner, 90°. Right angle.' : a < 180 ? 'It is bigger than a square corner (90°) but less than a straight line (180°). Obtuse.' : 'The arc goes past a straight line (180°). Reflex.'],
+    notes: Object.fromEntries(AG_TYPES.filter(t => t !== agType(a)).map(t => [t, t === 'Reflex' ? 'Reflex is more than a straight line, 180°. Look at where the arc is drawn.' : t === 'Acute' ? 'Acute is less than a square corner, 90°.' : t === 'Obtuse' ? 'Obtuse is between a square corner (90°) and a straight line (180°).' : 'A right angle is exactly a square corner, 90°.']))});
 }
 sk('AN1', 'GA', 'Estimating and naming angles', 'Compare with the angles you know. A right angle is a square corner, 90°. A straight line is 180°. Half a right angle is 45°. An angle a bit more than a right angle might be about 110°. Acute is less than 90°, obtuse is between 90° and 180°, reflex is more than 180°.',
   () => Math.random() < .6 ? agEstQ() : agTypeQ(),
@@ -5039,12 +5192,13 @@ function agRose(arrows) {      // a compass with arrows on the bearings given
   arrows.forEach(b => { const e = agP(90 - b, .8); el.push({t: 'seg', a: O, b: e}, {t: 'par', a: O, b: e, n: 1, at: .97}); });
   return {el, rot: 0, note: AG_ACC, far: false};
 }
+const agPtSay = i => i % 4 === 0 ? `${AG_PTS[i]} is straight ${['up', 'to the right', 'down', 'to the left'][i / 4]}` : `${AG_PTS[i]} is halfway between ${AG_PTS[i - (i % 2 ? 1 : 2)]} and ${AG_PTS[(i + (i % 2 ? 1 : 2)) % 16]}`;
 const agPtB = p => AG_PTS.indexOf(p) * 22.5;
 function agCompassQ(type, o = {}) {
   if (type === 'est') {
     const sixteen = o.sixteen ?? Math.random() < 1 / 3, step = sixteen ? 1 : 2, i = step * ri(0, 16 / step - 1), b = i * 22.5 + (Math.random() * 2 - 1) * (sixteen ? 5 : 8);
     const opts = [-step, 0, step].map(k => AG_PTS[(i + k + 16) % 16]);
-    return q('Which direction is the arrow closest to?', AG_PTS[i], {kind: 'choice', opts, fig: agRose([b]), qw: 'An arrow is drawn on a compass. Which direction is it closest to?'});
+    return q('Which direction is the arrow closest to?', AG_PTS[i], {kind: 'choice', opts, show: [agPtSay(i), `The arrow is closest to ${AG_PTS[i]}`], notes: Object.fromEntries([-step, step].map(k => (i + k + 16) % 16).map(j => [AG_PTS[j], `${agPtSay(j)}. The arrow is closer to ${AG_PTS[i]}.`])), fig: agRose([b]), qw: 'An arrow is drawn on a compass. Which direction is it closest to?'});
   }
   if (type === 'turn') {
     const s = pick(['N', 'E', 'S', 'W', 'NE', 'SE', 'SW', 'NW']), t = pick([90, 90, 180, 270, 45, 135]), cw = Math.random() < .5, who = nm();
@@ -5052,14 +5206,15 @@ function agCompassQ(type, o = {}) {
     // Wrong options are real turn mistakes only (MP-14, 22 Dec 2026): turning the wrong way, and counting each of the eight points as 90° (half the turn).
     // A 180° turn ends in the same place either way, so its mistakes are the quarter turns both ways. Two options when only one real mistake fits.
     const mis = t === 180 ? [to(90), to(-90)] : [to(cw ? -t : t), ...(t % 90 === 0 ? [to(cw ? t / 2 : -t / 2)] : [])];
-    const opts = shuf([...new Set([end, ...mis])]);
-    return q(`${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`, end, {kind: 'choice', opts, fig: agRose([agPtB(s)]), qw: `${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`});
+    const opts = shuf([...new Set([end, ...mis])]), path = Array.from({length: t / 45}, (_, k) => to((cw ? 1 : -1) * 45 * (k + 1))), dir = cw ? 'clockwise' : 'anticlockwise', back = to(cw ? -t : t);
+    const show = [`Each step (N, NE, E …) is 45°, so ${t}° is ${t / 45} step${t > 45 ? 's' : ''}`, `${rcap(dir)} from ${s}: ${path.join(', ')}`], notes = Object.fromEntries(opts.filter(x => x !== end).map(x => [x, t === 180 ? 'That is a quarter turn, 90°. 180° is a half turn.' : x === back ? `That turns ${cw ? 'anticlockwise' : 'clockwise'}. This turn is ${dir}.` : `That is only ${t / 2}°. Each step is 45°, not 90°.`]));
+    return q(`${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`, end, {kind: 'choice', opts, show, notes, fig: agRose([agPtB(s)]), qw: `${who} faces ${s} and turns ${t}° ${cw ? 'clockwise' : 'anticlockwise'}. Which way is ${who} facing now?`});
   }
   let a, b; do { a = pick(AG_PTS.filter((p, k) => k % 2 === 0)); b = pick(AG_PTS.filter((p, k) => k % 2 === 0)); } while (a === b);
   if (o.a) [a, b] = [o.a, o.b];
   const cwq = o.cw ?? Math.random() < .4, d = ((agPtB(b) - agPtB(a)) % 360 + 360) % 360, x = cwq ? d : Math.min(d, 360 - d);
   return q(cwq ? `How many degrees is a clockwise turn from ${a} to ${b}?` : `What is the smaller angle between ${a} and ${b}?`, x, {suf: '°', fig: agRose([agPtB(a), agPtB(b)]), qw: cwq ? `A clockwise turn from ${a} to ${b}: how many degrees?` : `What is the smaller angle between the directions ${a} and ${b}?`,
-    show: [`From one direction to the next of the eight (N, NE, E…) is 45°.`, `${cwq ? 'Clockwise from' : 'From'} ${a} to ${b} is ${x / 45} steps: ${x / 45} × 45° = ${x}°.`]});
+    show: [`From one direction to the next of the eight (N, NE, E…) is 45°.`, `${cwq ? 'Clockwise from' : 'From'} ${a} to ${b} is ${x / 45} step${x > 45 ? 's' : ''}: ${x / 45} × 45° = ${x}°.`], ...ngW(x, [[360 - x, cwq ? 'That is the anticlockwise turn.' : 'That is the bigger angle, the long way round.'], [2 * x, 'Each step, such as N to NE, is 45°, not 90°.'], [x / 45, `That counts the steps. Each step is 45°.`]])});
 }
 sk('AN5', 'GA', 'Compass directions and turns', 'The four main directions are N, E, S and W, clockwise. Halfway between them are NE, SE, SW and NW. Between those are NNE, ENE and so on: NNW is between N and NW. From one direction to the next main direction is a quarter turn, 90°. N to NE is 45°.',
   () => { const r = Math.random(); return agCompassQ(r < .4 ? 'est' : r < .7 ? 'turn' : 'between'); },
@@ -5777,6 +5932,9 @@ const GX_WRONG = {
   axisOff: 'The y-axis is not on a grid line', between: 'A point is between the grid lines, not on a crossing', scale: 'The numbers on the x-axis don’t go up evenly',
   stops: 'The line stops at the last point: it should go to the edges of the grid', zig: 'The points are joined dot to dot, not with one ruled line',
   swap: 'A point is plotted with x and y swapped', wrongy: 'A point is in the wrong place: check its y value in the table', none: 'Nothing is wrong'};
+const GX_WHY = {axisOff: 'The two axes should sit on grid lines, so that (0, 0) is on a crossing. Here the _y_-axis is between two lines.', between: 'Every point in this table is on a crossing of two grid lines. One here is between them.', scale: 'Each square along the _x_-axis should be worth the same. Here the numbers jump.',
+  stops: 'The line goes on for ever, so rule it right to the edges of the grid.', zig: 'The graph of this rule is one straight line. Put the ruler through all the points and draw it once.', swap: 'Go across for _x_ first, then up or down for _y_. One point went up for _x_.', wrongy: 'Check each point against the table. One is at the right _x_ but the wrong height.',
+  none: 'The axes are on grid lines, the scale is even, every point is on a crossing and the ruled line goes to the edges.'};
 function gxWrongQ(fault) {
   let R, pts, g, lines;
   for (let t = 0; t < 40; t++) {
@@ -5795,7 +5953,7 @@ function gxWrongQ(fault) {
   const near = {axisOff: ['scale', 'between'], scale: ['axisOff', 'wrongy'], between: ['wrongy', 'swap'], swap: ['wrongy', 'between'], wrongy: ['swap', 'between'], stops: ['zig', 'between'], zig: ['stops', 'between']};
   const a = GX_WRONG[fault], others = fault === 'none' ? shuf(Object.values(GX_WRONG).filter(x => x !== a)).slice(0, 3) : near[fault].map(f => GX_WRONG[f]), opts = shuf([a, ...others, ...(fault === 'none' ? [] : [GX_WRONG.none])]);
   return q(`What's wrong with this graph of ${gxEq(R.m, R.c)}?`, a, {kind: 'choice', opts, fig, tbl: ['swap', 'wrongy'].includes(fault) ? gxTbl(R) : undefined, qw: `What's wrong with this graph of ${gxEq(R.m, R.c)}? (a drawn graph)`,
-    show: fault === 'none' ? ['The axes are on grid lines, the scale is even, every point is on a crossing and the ruled line goes to the edges.'] : undefined});
+    show: [GX_WHY[fault]], notes: Object.fromEntries(opts.filter(x => x !== a).map(x => [x, x === GX_WRONG.none ? 'Check four things: the axes, the numbers on them, the points, then the line.' : ['swap', 'between'].includes(fault) && x === GX_WRONG.wrongy ? 'It is in the wrong place, but look at how it went wrong.' : fault === 'wrongy' && x === GX_WRONG.swap ? 'Its x value is right, so x and y are not swapped.' : 'That part is right here.']))});
 }
 function gxTableQ(type, o = {}) {
   const R = gxRule(o), eq = gxEq(R.m, R.c, R.swap), pts = R.xs.map((x, i) => [x, R.ys[i]]);
@@ -5805,15 +5963,17 @@ function gxTableQ(type, o = {}) {
   }
   const negs = R.xs.map((x, i) => i).filter(i => R.xs[i] < 0), gap = o.gap ?? (negs.length && Math.random() < 2 / 3 ? pick(negs) : ri(0, R.xs.length - 1)), x = R.xs[gap], y = R.ys[gap];
   const notes = {};
-  if (x < 0 && R.m > 1) { const w = R.m * -x + R.c; if (w !== y) notes[nstr(w)] = `${gxS(R.m)} × ${gxS(x)} is ${gxS(R.m * x)}. Then ${R.c < 0 ? 'take away ' + -R.c : 'add ' + R.c}: ${gxS(y)}.`; }
+  if (x < 0 && R.m > 1) { const w = R.m * -x + R.c; if (w !== y) notes[nstr(w)] = `${gxS(R.m)} × ${gxS(x)} is ${gxS(R.m * x)}. ${R.c ? `Then ${R.c < 0 ? 'take away ' + -R.c : 'add ' + R.c}: ${gxS(y)}.` : ''}`.trim(); }
   if (x < 0 && R.m === -1) { const w = R.c + x; if (w !== y) notes[nstr(w)] = `Take away a negative: ${R.c} − (${gxS(x)}) = ${gxS(y)}.`; }
+  if (R.c && x) { const k = nstr(R.m * x); if (k !== nstr(y) && !notes[k]) notes[k] = `Then ${R.c < 0 ? 'take away ' + -R.c : 'add ' + R.c} as well: ${gxS(y)}.`; }
   return q(`Complete the table for ${eq}. What goes in the gap?`, y, {tbl: gxTbl(R, gap), notes, show: [gxSub(R, x), `So the point is ${gxXY([x, y])}.`], qw: `Complete the table for ${eq} at _x_ = ${gxS(x)}.`});
 }
 function gxHVQ(o = {}) {
   const v = o.v ?? pick([-4, -3, -2, 2, 3, 4]), hor = o.hor ?? Math.random() < .5, g = gxGrid(-5, 5, -5, 5), L = hor ? {y: v} : {x: v}, nm = hor ? `_y_ = ${gxS(v)}` : `_x_ = ${gxS(v)}`;
   if (o.choose ?? Math.random() < .5) {
     const ls = shuf([L, hor ? {x: v} : {y: v}, hor ? {y: -v} : {x: -v}, hor ? {x: -v} : {y: -v}]), lab = ls.map((l, i) => ({...l, lab: LETS[i]}));
-    return q(`Which line is ${nm}?`, LETS[ls.indexOf(L)], {kind: 'choice', opts: LETS.slice(0, 4), fig: {...g, lines: lab}, show: [hor ? `Every point on ${nm} has _y_ = ${gxS(v)}: a horizontal line through ${gxS(v)} on the _y_-axis.` : `Every point on ${nm} has _x_ = ${gxS(v)}: a vertical line through ${gxS(v)} on the _x_-axis.`], qw: `Which line on the grid is ${nm}?`});
+    const say = l => { const h = l.y != null, w = h ? l.y : l.x; return h === hor ? `That is _${h ? 'y' : 'x'}_ = ${gxS(w)}. Check the sign.` : `That line is ${h ? 'horizontal: every point on it has _y_' : 'vertical: every point on it has _x_'} = ${gxS(w)}.`; };
+    return q(`Which line is ${nm}?`, LETS[ls.indexOf(L)], {kind: 'choice', notes: Object.fromEntries(ls.map((l, i) => [LETS[i], say(l)]).filter((_, i) => ls[i] !== L)), opts: LETS.slice(0, 4), fig: {...g, lines: lab}, show: [hor ? `Every point on ${nm} has _y_ = ${gxS(v)}: a horizontal line through ${gxS(v)} on the _y_-axis.` : `Every point on ${nm} has _x_ = ${gxS(v)}: a vertical line through ${gxS(v)} on the _x_-axis.`], qw: `Which line on the grid is ${nm}?`});
   }
   const eg = [-3, 0, 3].map(t => hor ? [t, v] : [v, t]);
   return q(`Plot three points on the line ${nm}.`, grSer(eg), {kind: 'plot', fig: g, on: L, n: 3, line: true, lineLab: nm.replace(/_/g, ''), aTxt: `any three points with ${nm}, such as ${eg.map(gxXY).join(', ')}`,
@@ -6627,25 +6787,25 @@ sk('AL0', 'LN', 'Invisible signs', 'Every number and every term has a sign. If y
 
 // AL1 Writing expressions
 function lgbWrite(type) {
-  const v = lgV(), X = lgI(v), k = ri(2, 9), m = ri(2, 6);
+  const v = lgV(), X = lgI(v), k = ri(2, 9), m = ri(2, 6), en = (...l) => ({enotes: l});
   if (type === 'one') {
     const t = pick(['more', 'more', 'inc', 'less', 'less', 'take', 'times', 'lots', 'ktimes', 'div']);
-    if (t === 'more') return lgbQ(`Write an expression for ${k} more than ${X}.`, `${v}+${k}`);
-    if (t === 'inc') return lgbQ(`Write an expression for ${X} increased by ${k}.`, `${v}+${k}`);
+    if (t === 'more') return lgbQ(`Write an expression for ${k} more than ${X}.`, `${v}+${k}`, {show: [`Start with ${X} and add ${k}: ${X} + ${k}`], ...en([`${k}${v}`, `${k}${v} is ${k} times ${v}. "More than" means add.`], [`${v}-${k}`, '"More than" means add.'])});
+    if (t === 'inc') return lgbQ(`Write an expression for ${X} increased by ${k}.`, `${v}+${k}`, {show: [`Increased by ${k} means add ${k}: ${X} + ${k}`], ...en([`${k}${v}`, `${k}${v} is ${k} times ${v}. "Increased by" means add.`], [`${v}-${k}`, '"Increased by" means add.'])});
     const lessNote = {[`${k}-${v}`]: `"${k} less than ${v}" starts with ${v} and takes ${k} away: ${v} − ${k}.`};
-    if (t === 'less') return lgbQ(`Write an expression for ${k} less than ${X}.`, `${v}-${k}`, {notes: lessNote});
-    if (t === 'take') return lgbQ(`Write an expression for ${X} with ${k} taken away.`, `${v}-${k}`, {notes: lessNote});
-    if (t === 'times') return lgbQ(`Write an expression for ${X} multiplied by ${k}.`, `${k}${v}`);
-    if (t === 'lots') return lgbQ(`Write an expression for ${X} lots of ${k}.`, `${k}${v}`);
-    if (t === 'ktimes') return lgbQ(`Write an expression for ${k} times ${X}.`, `${k}${v}`);
-    return lgbQ(`Write an expression for ${X} divided by ${k}.`, `${v}/${k}`, {notes: {[`${k}/${v}`]: `${v} is divided by ${k}, so ${v} goes on top: ${v}/${k}.`}});
+    if (t === 'less') return lgbQ(`Write an expression for ${k} less than ${X}.`, `${v}-${k}`, {notes: lessNote, show: [`Start with ${X}, then take ${k} away: ${X} − ${k}`], ...en([`${v}+${k}`, '"Less than" means take away.'])});
+    if (t === 'take') return lgbQ(`Write an expression for ${X} with ${k} taken away.`, `${v}-${k}`, {notes: {[`${k}-${v}`]: `Start with ${v}, then take ${k} away: ${v} − ${k}.`}, show: [`Start with ${X}, then take ${k} away: ${X} − ${k}`], ...en([`${v}+${k}`, 'Taken away means −.'])});
+    if (t === 'times') return lgbQ(`Write an expression for ${X} multiplied by ${k}.`, `${k}${v}`, {show: [`${X} × ${k} is written with the number first and no × sign: ${k}${X}`], ...en([`${v}+${k}`, 'That adds. This one multiplies.'], [`${v}^${k}`, `That is ${v} multiplied by itself. ${k} × ${v} is ${k}${v}.`])});
+    if (t === 'lots') return lgbQ(`Write an expression for ${X} lots of ${k}.`, `${k}${v}`, {show: [`${X} × ${k} is written with the number first and no × sign: ${k}${X}`], ...en([`${v}+${k}`, 'That adds. This one multiplies.'], [`${v}^${k}`, `That is ${v} multiplied by itself. ${k} × ${v} is ${k}${v}.`])});
+    if (t === 'ktimes') return lgbQ(`Write an expression for ${k} times ${X}.`, `${k}${v}`, {show: [`${X} × ${k} is written with the number first and no × sign: ${k}${X}`], ...en([`${v}+${k}`, 'That adds. This one multiplies.'], [`${v}^${k}`, `That is ${v} multiplied by itself. ${k} × ${v} is ${k}${v}.`])});
+    return lgbQ(`Write an expression for ${X} divided by ${k}.`, `${v}/${k}`, {notes: {[`${k}/${v}`]: `${v} is divided by ${k}, so ${v} goes on top: ${v}/${k}.`}, show: [`${X} ÷ ${k} is written as a fraction: {${X}/${k}}`], ...en([`${k}${v}`, 'That multiplies. This one divides.'], [`${v}-${k}`, 'That takes away. This one divides.'])});
   }
   const t = pick(['mulAdd', 'mulSub', 'addMul', 'addMul', 'subMul', 'divAdd']);
-  if (t === 'mulAdd') return lgbQ(`Write an expression. Start with ${X}, multiply by ${m}, then add ${k}.`, `${m}${v}+${k}`, {notes: {[`${m}(${v}+${k})`]: `The multiplying comes first, so only ${v} is multiplied: ${m}${v} + ${k}.`}});
-  if (t === 'mulSub') return lgbQ(`Write an expression. Start with ${X}, multiply by ${m}, then take away ${k}.`, `${m}${v}-${k}`);
-  if (t === 'addMul') return lgbQ(`Write an expression. Start with ${X}, add ${k}, then multiply by ${m}.`, `${m}${v}+${m * k}`, {alts: [`${m}(${v}+${k})`], notes: {[`${m}${v}+${k}`]: `The adding comes first, so all of ${v} + ${k} is multiplied by ${m}: ${m}(${v} + ${k}), which is ${m}${v} + ${m * k}.`}});
-  if (t === 'subMul') return lgbQ(`Write an expression. Start with ${X}, take away ${k}, then ${m === 2 ? 'double it' : `multiply by ${m}`}.`, `${m}${v}-${m * k}`, {alts: [`${m}(${v}-${k})`], notes: {[`${m}${v}-${k}`]: `The taking away comes first, so all of ${v} − ${k} is multiplied by ${m}: ${m}(${v} − ${k}), which is ${m}${v} − ${m * k}.`}});
-  return lgbQ(`Write an expression. Start with ${X}, divide by ${m}, then add ${k}.`, `${v}/${m}+${k}`);
+  if (t === 'mulAdd') return lgbQ(`Write an expression. Start with ${X}, multiply by ${m}, then add ${k}.`, `${m}${v}+${k}`, {notes: {[`${m}(${v}+${k})`]: `The multiplying comes first, so only ${v} is multiplied: ${m}${v} + ${k}.`}, show: [`Multiply by ${m}: ${m}${X}`, `Then add ${k}: ${m}${X} + ${k}`], ...en([`${m}(${v}+${k})`, `The multiplying comes first, so only ${v} is multiplied: ${m}${v} + ${k}.`], [`${v}+${m + k}`, `Multiply by ${m}: ${m}${v}, not ${v} + ${m}.`])});
+  if (t === 'mulSub') return lgbQ(`Write an expression. Start with ${X}, multiply by ${m}, then take away ${k}.`, `${m}${v}-${k}`, {show: [`Multiply by ${m}: ${m}${X}`, `Then take away ${k}: ${m}${X} − ${k}`], ...en([`${m}(${v}-${k})`, `The multiplying comes first, so only ${v} is multiplied: ${m}${v} − ${k}.`], [`${k}-${m}${v}`, `Start with ${m}${v}, then take ${k} away.`])});
+  if (t === 'addMul') return lgbQ(`Write an expression. Start with ${X}, add ${k}, then multiply by ${m}.`, `${m}${v}+${m * k}`, {alts: [`${m}(${v}+${k})`], notes: {[`${m}${v}+${k}`]: `The adding comes first, so all of ${v} + ${k} is multiplied by ${m}: ${m}(${v} + ${k}), which is ${m}${v} + ${m * k}.`}, show: [`Add ${k}: ${X} + ${k}`, `Then multiply all of it by ${m}: ${m}(${X} + ${k}) = ${m}${X} + ${m * k}`], ...en([`${v}+${m * k}`, `Multiply the ${v} by ${m} too.`])});
+  if (t === 'subMul') return lgbQ(`Write an expression. Start with ${X}, take away ${k}, then ${m === 2 ? 'double it' : `multiply by ${m}`}.`, `${m}${v}-${m * k}`, {alts: [`${m}(${v}-${k})`], notes: {[`${m}${v}-${k}`]: `The taking away comes first, so all of ${v} − ${k} is multiplied by ${m}: ${m}(${v} − ${k}), which is ${m}${v} − ${m * k}.`}, show: [`Take away ${k}: ${X} − ${k}`, `Then multiply all of it by ${m}: ${m}(${X} − ${k}) = ${m}${X} − ${m * k}`], ...en([`${v}-${m * k}`, `Multiply the ${v} by ${m} too.`])});
+  return lgbQ(`Write an expression. Start with ${X}, divide by ${m}, then add ${k}.`, `${v}/${m}+${k}`, {show: [`Divide by ${m}: {${X}/${m}}`, `Then add ${k}: {${X}/${m}} + ${k}`], ...en([`{${v}+${k}}/{${m}}`, `The dividing comes first, so only ${v} is divided by ${m}.`], [`${m}/${v}+${k}`, `${v} is divided by ${m}, so ${v} goes on top.`])});
 }
 sk('AL1', 'LN', 'Writing expressions', 'Write the steps with letters. 3 more than _n_ is _n_ + 3. _n_ lots of 4 is 4_n_: the number first, no × sign. _n_ divided by 2 is _n_/2. 5 less than _n_ is _n_ − 5, not 5 − _n_. When the adding comes before the multiplying, the whole thing is multiplied: add 1, then multiply by 4 is 4_n_ + 4, or 4(_n_ + 1).',
   () => lgbWrite(Math.random() < .6 ? 'one' : 'two'),
@@ -6720,8 +6880,8 @@ sk('AL4', 'LN', 'Collecting like terms', 'Only like terms collect: the same lett
 
 // AL5 Multiplying terms and the multiplication index law
 function lgbMul(type) {
-  if (type === 'num') { const v = lgV(), k = ri(2, 9), m = ri(2, 9), t = lgbT(k, [[v, 1]]); return lgbQ(`Simplify ${Math.random() < .5 ? `${t} × ${m}` : `${m} × ${t}`}`, lgbA(k * m, [[v, 1]]), {need: 'power'}); }
-  if (type === 'two') { const [u, w] = lgbPair(), k = pick([1, ri(2, 9)]), m = ri(2, 9); return lgbQ(`Simplify ${lgbT(k, [[u, 1]])} × ${lgbT(m, [[w, 1]])}`, lgbA(k * m, [[u, 1], [w, 1]]), {need: 'power', show: [`${k} × ${m} = ${k * m}, then the letters: ${lgbT(k * m, [[u, 1], [w, 1]])}`]}); }
+  if (type === 'num') { const v = lgV(), k = ri(2, 9), m = ri(2, 9), t = lgbT(k, [[v, 1]]); return lgbQ(`Simplify ${Math.random() < .5 ? `${t} × ${m}` : `${m} × ${t}`}`, lgbA(k * m, [[v, 1]]), {need: 'power', show: [`${k} × ${m} = ${k * m}, so the answer is ${lgbT(k * m, [[v, 1]])}`], enotes: [...(k + m !== k * m ? [[lgbA(k + m, [[v, 1]]), `Multiply the numbers: ${k} × ${m} = ${k * m}.`]] : []), [lgbA(k * m, [[v, m]]), `Only one ${v} is multiplied, so it stays as ${v}.`]]}); }
+  if (type === 'two') { const [u, w] = lgbPair(), k = pick([1, ri(2, 9)]), m = ri(2, 9); return lgbQ(`Simplify ${lgbT(k, [[u, 1]])} × ${lgbT(m, [[w, 1]])}`, lgbA(k * m, [[u, 1], [w, 1]]), {need: 'power', enotes: [...(k + m !== k * m ? [[lgbA(k + m, [[u, 1], [w, 1]]), `Multiply the numbers: ${k} × ${m} = ${k * m}.`]] : []), [`${lgbA(k, [[u, 1]])}+${lgbA(m, [[w, 1]])}`, `Multiply, don't add: ${u} × ${w} is ${u}${w}.`]], show: [`${k} × ${m} = ${k * m}, then the letters: ${lgbT(k * m, [[u, 1], [w, 1]])}`]}); }
   const v = pick(['x', 'x', 'y', 'a', 'n']), pure = Math.random() < .35, k = pure ? 1 : ri(1, 6), m = pure ? 1 : ri(2, 6);
   let p = ri(1, 5), r = ri(1, 5); if (pure && p + r < 4) { p = ri(2, 5); r = ri(2, 5); }
   const notes = {}; if (p * r !== p + r) notes[lgbA(k * m, [[v, p * r]])] = `Add the powers when you multiply: ${lgI(v)}${sup(p)} × ${lgI(v)}${sup(r)} = ${lgI(v)}${sup(p + r)}.`.replace(/_/g, '');
@@ -6735,8 +6895,8 @@ sk('AL5', 'LN', 'Multiplying terms', 'Multiply the numbers, then the letters. 3_
 // AL6 Dividing terms and the division index law
 function lgbDiv(type) {
   const fr = Math.random() < .5, Q = (top, bot, a, o) => lgbQ(fr ? `Simplify {${top}/${bot}}` : `Simplify ${top} ÷ ${bot}`, a, {need: 'simplify', ...o});
-  if (type === 'num') { const v = lgV(), c = ri(2, 9), m = ri(2, 6); return Q(lgbT(c * m, [[v, 1]]), String(m), lgbA(c, [[v, 1]])); }
-  if (type === 'two') { const [u, w] = lgbPair(), c = ri(2, 6), m = pick([1, ri(2, 5)]), keep = Math.random() < .5; return Q(lgbT(c * m, [[u, 1], [w, 1]]), lgbT(m, [[keep ? w : u, 1]]), lgbA(c, [[keep ? u : w, 1]])); }
+  if (type === 'num') { const v = lgV(), c = ri(2, 9), m = ri(2, 6); return Q(lgbT(c * m, [[v, 1]]), String(m), lgbA(c, [[v, 1]]), {show: [`${c * m} ÷ ${m} = ${c}, so the answer is ${lgbT(c, [[v, 1]])}`], enotes: [...(c * m - m !== c ? [[lgbA(c * m - m, [[v, 1]]), `Divide the numbers: ${c * m} ÷ ${m} = ${c}.`]] : []), [String(c), `Only the number is divided, so the ${v} stays.`]]}); }
+  if (type === 'two') { const [u, w] = lgbPair(), c = ri(2, 6), m = pick([1, ri(2, 5)]), keep = Math.random() < .5; const go = keep ? w : u, st = keep ? u : w; return Q(lgbT(c * m, [[u, 1], [w, 1]]), lgbT(m, [[go, 1]]), lgbA(c, [[st, 1]]), {show: [...(m > 1 ? [`${c * m} ÷ ${m} = ${c}`] : []), `${lgI(go)} ÷ ${lgI(go)} = 1, so the ${lgI(go)} goes: ${lgbT(c, [[st, 1]])}`], enotes: [[lgbA(c, [[u, 1], [w, 1]]), `${go} ÷ ${go} = 1, so the ${go} goes.`], [lgbA(c, [[go, 1]]), `The ${go} is divided away. The ${st} stays.`], ...(m > 1 && c * m - m !== c ? [[lgbA(c * m - m, [[st, 1]]), `Divide the numbers: ${c * m} ÷ ${m} = ${c}.`]] : [])]}); }
   const v = pick(['x', 'x', 'y', 'a', 'n']), c = ri(1, 6), m = pick([1, 1, ri(2, 5)]), p = ri(2, 8), r = ri(1, p - 1);
   const notes = {}; if (p % r === 0 && p / r !== p - r) notes[lgbA(c, [[v, p / r]])] = `Take away the powers when you divide: ${v}${sup(p)} ÷ ${v}${sup(r)} = ${v}${sup(p - r)}.`;
   return Q(lgbT(c * m, [[v, p]]), lgbT(m, [[v, r]]), lgbA(c, [[v, p - r]]), {notes, show: [`${c * m} ÷ ${m} = ${c}, and ${p} − ${r} = ${p - r}: ${lgbT(c, [[v, p - r]])}`]});
@@ -6747,32 +6907,34 @@ sk('AL6', 'LN', 'Dividing terms', 'Divide the numbers, then the letters. With th
 
 // AL7 Simple algebraic fractions
 const lgbLcm = (a, b) => a * b / gcd(a, b);
+const ewFr = (n, d, ls) => { const g = gcd(n, d); return d === g ? lgbT(n / g, ls) : lgbFrT(n / g, d / g, ls); };      // a fraction in its simplest form, as shown
 function lgbFrac(type) {
   if (type === 'simp') {
     const v = pick(['x', 'x', 'y', 'a']), p = ri(1, 4), r = ri(1, p), m = ri(2, 5);
     let n, d; do { n = ri(1, 6); d = pick([1, 1, ri(2, 5)]); } while (gcd(n, d) > 1 || (n === 1 && d === 1 && p === r));
-    return lgbQ(`Simplify {${lgbT(n * m, [[v, p]])}/${lgbT(d * m, [[v, r]])}}`, lgbFrA(n, d, p > r ? [[v, p - r]] : []), {need: 'simplify'});
+    return lgbQ(`Simplify {${lgbT(n * m, [[v, p]])}/${lgbT(d * m, [[v, r]])}}`, lgbFrA(n, d, p > r ? [[v, p - r]] : []), {need: 'simplify', show: [`Divide the top and the bottom by ${lgbT(m, [[v, r]])}`, `${ewFr(n, d, p > r ? [[v, p - r]] : [])}`],
+      enotes: [...(p > r && p % r === 0 && p / r !== p - r ? [[lgbFrA(n, d, [[v, p / r]]), `Take away the powers when you divide: ${p} − ${r} = ${p - r}.`]] : []), ...(p > r && p % r === 0 && p / r === p ? [] : [[lgbFrA(n, d, [[v, p]]), p > r ? `Divide the powers of ${v} as well.` : `The letters are the same on the top and the bottom, so they cancel to 1.`]]), ...(p > r ? [[lgbFrA(n, d, []), `The letters don't all cancel: ${p} − ${r} = ${p - r}.`]] : [])]});
   }
   if (type === 'add') { let c1, a, c2, b; do { c1 = ri(1, 3); a = pick([2, 3, 4, 5, 6]); c2 = ri(1, 3); b = pick([2, 3, 4, 5, 6]); } while (a === b || gcd(c1, a) > 1 || gcd(c2, b) > 1); return lgbAdd(c1, a, c2, b, Math.random() < .5 ? 1 : -1); }
   const v = 'x', X = lgI(v);
   if (type === 'div') {                       // build 6: dividing, flip the second and multiply
     const a = pick([2, 3, 4, 5]), m = a * pick([2, 3]), c = pick([1, 2, 3]);
-    if (Math.random() < .5) return lgbQ(`Simplify {${X}/${a}} ÷ {${lgbT(c, [[v, 1]])}/${m}}`, lgbFrA(m, a * c, []), {need: 'simplify', show: [`Flip the second and multiply: {${X}/${a}} × {${m}/${lgbT(c, [[v, 1]])}}, then cancel.`]});
+    if (Math.random() < .5) return lgbQ(`Simplify {${X}/${a}} ÷ {${lgbT(c, [[v, 1]])}/${m}}`, lgbFrA(m, a * c, []), {need: 'simplify', enotes: [[lgbFrA(c, a * m, [[v, 2]]), 'Flip the second fraction first, then multiply.'], ...(a * c !== m ? [[lgbFrA(a * c, m, []), 'Flip the second fraction, not the first.']] : [])], show: [`Flip the second and multiply: {${X}/${a}} × {${m}/${lgbT(c, [[v, 1]])}}, then cancel.`, `${ewFr(m, a * c, [])}`]});
     let n; do { n = ri(2, 5); } while (gcd(n, m) > 1);
-    return lgbQ(`Simplify {${X}/${a}} ÷ {${n}/${m}}`, lgbFrA(m, a * n, [[v, 1]]), {need: 'simplify', show: [`Flip the second and multiply: {${X}/${a}} × {${m}/${n}}, then cancel.`]});
+    return lgbQ(`Simplify {${X}/${a}} ÷ {${n}/${m}}`, lgbFrA(m, a * n, [[v, 1]]), {need: 'simplify', enotes: [[lgbFrA(n, a * m, [[v, 1]]), 'Flip the second fraction first, then multiply.']], show: [`Flip the second and multiply: {${X}/${a}} × {${m}/${n}}, then cancel.`, `${ewFr(m, a * n, [[v, 1]])}`]});
   }
   if (Math.random() < .6) {
     let p, qq, r, s, w; do { qq = ri(2, 5); s = ri(2, 5); w = ri(1, 6); p = pick([1, 2, 3, 4, 5, 6].filter(x => w * qq * s % x === 0)); r = w * qq * s / p; } while (r > 12 || gcd(p, qq) > 1 || gcd(r, s) > 1);
     return lgbQ(`Simplify {${lgbT(p, [[v, 1]])}/${qq}} × {${r}/${lgbT(s, [[v, 1]])}}`, String(w), {need: 'simplify', show: [`Tops: ${lgbT(p, [[v, 1]])} × ${r} = ${lgbT(p * r, [[v, 1]])}. Bottoms: ${qq} × ${lgbT(s, [[v, 1]])} = ${lgbT(qq * s, [[v, 1]])}.`, `{${lgbT(p * r, [[v, 1]])}/${lgbT(qq * s, [[v, 1]])}} = ${w}`]});
   }
   let p, qq, r, s; do { p = ri(1, 5); qq = ri(2, 6); r = ri(1, 5); s = ri(2, 6); } while (gcd(p, qq) > 1 || gcd(r, s) > 1 || (gcd(p * r, qq * s) === 1 && Math.random() < .5));
-  return lgbQ(`Simplify ${lgbFrT(p, qq, [[v, 1]])} × {${r}/${s}}`, lgbFrA(p * r, qq * s, [[v, 1]]), {need: 'simplify'});
+  return lgbQ(`Simplify ${lgbFrT(p, qq, [[v, 1]])} × {${r}/${s}}`, lgbFrA(p * r, qq * s, [[v, 1]]), {need: 'simplify', show: [`Tops: ${lgbT(p, [[v, 1]])} × ${r} = ${lgbT(p * r, [[v, 1]])}. Bottoms: ${qq} × ${s} = ${qq * s}.`, `${lgbFrT(p * r, qq * s, [[v, 1]])}${gcd(p * r, qq * s) > 1 ? ` = ${ewFr(p * r, qq * s, [[v, 1]])}` : ''}`], enotes: p * s * s === r * r * p || r === s ? [] : [[lgbFrA(p * s, qq * r, [[v, 1]]), 'Only flip the second fraction when you divide.']]});
 }
 function lgbAdd(c1, a, c2, b, sg) {
   if (b == null) do { b = pick([2, 3, 4, 5, 6]); } while (b === a);
   const L = lgbLcm(a, b), n = c1 * L / a + sg * c2 * L / b; if (!n) return lgbAdd(c1 + 1, a, c2, b, sg);
   const ls = [['x', 1]], ans = lgbFrA(n, L, ls);
-  return lgbQ(`Simplify ${lgbFrT(c1, a, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2, b, ls)}`, ans, {need: 'simplify', show: [`The common denominator is ${L}: ${lgbFrT(c1 * L / a, L, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2 * L / b, L, ls)} = ${lgbFrT(n, L, ls)}${gcd(Math.abs(n), L) > 1 ? ' = ' + exAnsT(ans) : ''}`]});
+  return lgbQ(`Simplify ${lgbFrT(c1, a, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2, b, ls)}`, ans, {need: 'simplify', enotes: [...(sg > 0 && (c1 + c2) * L !== n * (a + b) ? [[lgbFrA(c1 + c2, a + b, ls), `Don't add the bottoms. Change both to ${L} on the bottom first.`]] : []), ...(c1 + sg * c2 && c1 + sg * c2 !== n ? [[lgbFrA(c1 + sg * c2, L, ls), 'When you change the bottom, multiply the top by the same number.']] : [])], show: [`The common denominator is ${L}: ${lgbFrT(c1 * L / a, L, ls)} ${sg > 0 ? '+' : '−'} ${lgbFrT(c2 * L / b, L, ls)} = ${lgbFrT(n, L, ls)}${gcd(Math.abs(n), L) > 1 ? ' = ' + exAnsT(ans) : ''}`]});
 }
 const exAnsT = a => { const m = String(a).match(/^(-?)(\d*)([a-z])\/(\d+)$/); return m ? `${m[1] ? '−' : ''}{${m[2]}${lgI(m[3])}/${m[4]}}` : String(a).replace(/-/g, '−').replace(/([a-z])/g, '_$1_').replace(/\^(\d+)/g, (_, d) => sup(+d)); };
 sk('AL7', 'LN', 'Simple algebraic fractions', 'Simplify like a number fraction: 6_x_² over 3_x_ is 2_x_. To add or take away, use a common denominator: _x_/2 + _x_/3 = 3_x_/6 + 2_x_/6 = 5_x_/6. To multiply, multiply the tops and the bottoms, then simplify. To divide, flip the second fraction and multiply.',
@@ -6787,12 +6949,13 @@ function lgbPow(type) {
     if (p > 1 && p + n !== p * n) notes[lgbA(k ** n, [[v, p + n]])] = `Multiply the powers: (${v}${sup(p)})${sup(n)} = ${v}${sup(p * n)}.`;
     if (k > 1) notes[lgbA(k, [[v, p * n]])] = `Raise the number to the power too: ${k}${sup(n)} = ${k ** n}.`;
     if (k > 1 && k * n !== k ** n) notes[lgbA(k * n, [[v, p * n]])] = `${k}${sup(n)} means ${Array(n).fill(k).join(' × ')}, which is ${k ** n}.`;
-    return lgbQ(`Simplify (${lgbT(k, [[v, p]])})${sup(n)}`, a, {need: 'simplify', notes});
+    const V = lgI(v); return lgbQ(`Simplify (${lgbT(k, [[v, p]])})${sup(n)}`, a, {need: 'simplify', notes, show: [k === 1 ? `(${V}${sup(p)})${sup(n)} = ${Array(n).fill(V + sup(p)).join(' × ')}` : `The number: ${k}${sup(n)} = ${k ** n}`, `${k === 1 ? '' : 'The letter: '}${p} × ${n} = ${p * n}, so the answer is ${lgbT(k ** n, [[v, p * n]])}`]});
   }
-  if (type === 'two') { const [u, w] = lgbPair(), n = ri(2, 3), k = pick(n === 2 ? [2, 3, 4] : [2, 3]), p = ri(1, 3), r = ri(1, 2); return lgbQ(`Simplify (${lgbT(k, [[u, p], [w, r]])})${sup(n)}`, lgbA(k ** n, [[u, p * n], [w, r * n]]), {need: 'simplify'}); }
+  if (type === 'two') { const [u, w] = lgbPair(), n = ri(2, 3), k = pick(n === 2 ? [2, 3, 4] : [2, 3]), p = ri(1, 3), r = ri(1, 2); return lgbQ(`Simplify (${lgbT(k, [[u, p], [w, r]])})${sup(n)}`, lgbA(k ** n, [[u, p * n], [w, r * n]]), {need: 'simplify', show: [`The number: ${k}${sup(n)} = ${k ** n}`, `The powers: ${lgI(u)} has ${p} × ${n} = ${p * n}, ${lgI(w)} has ${r} × ${n} = ${r * n}`, `${lgbT(k ** n, [[u, p * n], [w, r * n]])}`],
+    enotes: [[lgbA(k, [[u, p * n], [w, r * n]]), `Raise the number to the power too: ${k}${sup(n)} = ${k ** n}.`], ...(k * n !== k ** n ? [[lgbA(k * n, [[u, p * n], [w, r * n]]), `${k}${sup(n)} means ${Array(n).fill(k).join(' × ')}, which is ${k ** n}.`]] : []), ...(p + n !== p * n || r + n !== r * n ? [[lgbA(k ** n, [[u, p + n], [w, r + n]]), `Multiply the powers. Don't add them.`]] : []), [lgbA(k ** n, [[u, p * n], [w, r]]), `Everything in the bracket is raised to the power, the ${w} too.`]]}); }
   const v = pick(['x', 'a', 'y']); let k1, k2, k3, c, p, r, s, e;
   for (;;) { k3 = ri(2, 6); c = ri(1, 5); const t = c * k3, ds = [2, 3, 4, 5, 6].filter(x => t % x === 0 && t / x <= 9 && t / x >= 2); if (!ds.length) continue; k1 = pick(ds); k2 = t / k1; p = ri(1, 6); r = ri(1, 5); s = ri(1, p + r - 1); e = p + r - s; break; }
-  return lgbQ(`Simplify ${lgbT(k1, [[v, p]])} × ${lgbT(k2, [[v, r]])} ÷ ${lgbT(k3, [[v, s]])}`, lgbA(c, [[v, e]]), {need: 'simplify', show: [`${k1} × ${k2} ÷ ${k3} = ${c}, and ${p} + ${r} − ${s} = ${e}: ${lgbT(c, [[v, e]])}`]});
+  return lgbQ(`Simplify ${lgbT(k1, [[v, p]])} × ${lgbT(k2, [[v, r]])} ÷ ${lgbT(k3, [[v, s]])}`, lgbA(c, [[v, e]]), {need: 'simplify', enotes: [...(p * r > s && p * r - s !== e ? [[lgbA(c, [[v, p * r - s]]), `Add the powers when you multiply: ${p} + ${r} = ${p + r}.`]] : []), [lgbA(c, [[v, p + r + s]]), `Take away the last power, because you divide by it.`]], show: [`${k1} × ${k2} ÷ ${k3} = ${c}, and ${p} + ${r} − ${s} = ${e}: ${lgbT(c, [[v, e]])}`]});
 }
 sk('AL8', 'LN', 'Powers of terms and mixed index laws', 'Raise every part of the term to the power: (2_x_³)² = 2² × (_x_³)² = 4_x_⁶. A power of a power: multiply the powers. Then use the rules together: multiply the numbers and add the powers, divide the numbers and take away the powers.',
   () => { const r = Math.random(); return lgbPow(r < .45 ? 'one' : r < .7 ? 'two' : 'mix'); },
@@ -6822,7 +6985,7 @@ function br1(type, v = brL()) {
   if (type === 'nums') { const t = pick([10, 20]), u = ri(3, 6), n = ri(2, 5); return q(`The grid works out ${n} × ${t + u}. What number goes in the empty box?`, n * u, {tbl: [['×', String(t), String(u)], [String(n), String(n * t), '□']], notes: {[String(n + u)]: `Multiply: ${n} × ${u}.`}, show: [`${n} × ${t + u} = ${n * t} + ${n * u} = ${n * (t + u)}`]}); }
   if (type === 'grid') {
     const sg = pick([1, 1, -1]), first = Math.random() < .4;
-    return lgbQ(`The grid expands ${k}(${lgbSumT([brK(1, v), brK(sg * c)])}). What goes in the empty box?`, first ? lgbA(k, [[v, 1]]) : String(sg * k * c), {need: 'expand', tbl: [['×', V, lgS(sg * c).trim()], [String(k), first ? '□' : lgbT(k, [[v, 1]]), first ? lgN(sg * k * c) : '□']], notes: first ? {[v]: `The box is ${k} × ${v}.`} : {[String(sg * c)]: `Multiply ${lgN(sg * c)} by the ${k} too.`}});
+    return lgbQ(`The grid expands ${k}(${lgbSumT([brK(1, v), brK(sg * c)])}). What goes in the empty box?`, first ? lgbA(k, [[v, 1]]) : String(sg * k * c), {need: 'expand', tbl: [['×', V, lgS(sg * c).trim()], [String(k), first ? '□' : lgbT(k, [[v, 1]]), first ? lgN(sg * k * c) : '□']], notes: first ? {[v]: `The box is ${k} × ${v}.`} : {[String(sg * c)]: `Multiply ${lgN(sg * c)} by the ${k} too.`, ...(k + c !== k * c ? {[String(sg * (k + c))]: `Multiply, don't add: ${k} × ${c} = ${k * c}.`} : {})}, show: [first ? `The box is ${k} × ${V} = ${lgbT(k, [[v, 1]])}` : `The box is ${k} × ${sg < 0 ? `(−${c})` : c} = ${lgN(sg * k * c)}`]});
   }
   if (type === 'num') {
     const sg = pick([1, -1]), m = pick([1, 1, 2, 3, 5]), inn = [brK(m, v), brK(sg * c)];
@@ -6830,8 +6993,8 @@ function br1(type, v = brL()) {
   }
   if (type === 'letter') {
     const w = pick(['a', 'b', 'm', 'x', 'y', 'p'].filter(x => x !== v)), m = pick([1, 1, 2, 3]), o = brK(pick([1, 1, 2, 3]), v), inn = [brK(m, v), Math.random() < .5 ? brK(pick([1, -1]) * c) : brK(pick([1, -1]), w)];
-    const x = brExpandQ([[o, inn]]);
-    if (o[0] === 1 && m === 1 && !inn[1][1].length) x.notes = {[lgbSumA([brK(2, v), brK(inn[1][0], v)])]: `${v} × ${v} is ${v}², not 2${v}.`};
+    const x = brExpandQ([[o, inn]], {notes: brNotes([[[brMul(o, inn[0]), inn[1]], 'Multiply the second term in the bracket too.']], lgbSumA(brCol(brOpen([[o, inn]]))))});
+    if (o[0] === 1 && m === 1 && !inn[1][1].length) x.notes = {...x.notes, [lgbSumA([brK(2, v), brK(inn[1][0], v)])]: `${v} × ${v} is ${v}², not 2${v}.`};
     return x;
   }
   if (type === 'neg') {
@@ -6839,7 +7002,8 @@ function br1(type, v = brL()) {
     return brExpandQ([[brK(-k), inn]], {notes: brNotes([[[brK(-k, v), brK(sg * k * c)], `The ${lgN(-k)} multiplies both terms: ${lgN(-k)} × ${lgN(sg * c)} = ${lgN(-k * sg * c)}.`]], lgbSumA([brK(-k, v), brK(-sg * k * c)]))});
   }
   const ls = shuf(['a', 'b', 'c', 'd', 'm', 'n', 'p', 'x', 'y', 'z']).slice(0, 3).sort(), o = brK(pick([2, 3, 4, 5]));
-  return brExpandQ([[o, [brK(ri(1, 4), ls[0]), brK(-ri(1, 4), ls[1]), Math.random() < .5 ? brK(1, ls[2]) : brK(pick([1, -1]) * ri(1, 6))]]]);
+  const in3 = [brK(ri(1, 4), ls[0]), brK(-ri(1, 4), ls[1]), Math.random() < .5 ? brK(1, ls[2]) : brK(pick([1, -1]) * ri(1, 6))];
+  return brExpandQ([[o, in3]], {notes: brNotes([[[brMul(o, in3[0]), in3[1], in3[2]], `Multiply all three terms by the ${o[0]}.`], [[brMul(o, in3[0]), brMul(o, in3[1]), in3[2]], `Multiply all three terms by the ${o[0]}.`]], lgbSumA(brCol(brOpen([[o, in3]]))))});
 }
 sk('BR1', 'LB', 'Expanding one bracket', '3(_x_ + 4) means 3 lots of _x_ + 4. To expand (multiply out), multiply every term inside by what is outside: 3_x_ + 12. In a grid, put 3 down the side and _x_ and + 4 along the top. A negative outside: −2(_x_ − 5) = −2_x_ + 10.',
   () => { const r = Math.random(); return br1(r < .06 ? 'nums' : r < .18 ? 'grid' : r < .48 ? 'num' : r < .68 ? 'letter' : r < .85 ? 'neg' : 'three'); },
@@ -6983,7 +7147,7 @@ function br8(type, v = brL()) {
   if (type === 'grid') {
     const x = ex(1, c, 1, d), cells = [lgI(v) + '²', lgbT(d, [[v, 1]]), lgbT(c, [[v, 1]]), String(c * d)], i = pick([0, 1, 2, 3]), vals = [`${v}^2`, lgbA(d, [[v, 1]]), lgbA(c, [[v, 1]]), String(c * d)];
     cells[i] = '□';
-    return lgbQ(`The grid expands (${V} + ${c})(${V} + ${d}). What goes in the empty box?`, vals[i], {need: 'expand', tbl: [['×', V, `+ ${d}`], [V, cells[0], cells[1]], [`+ ${c}`, cells[2], cells[3]]], notes: i === 3 && c + d !== c * d ? {[String(c + d)]: `Multiply in the grid: ${c} × ${d}.`} : undefined, qw: x.q});
+    return lgbQ(`The grid expands (${V} + ${c})(${V} + ${d}). What goes in the empty box?`, vals[i], {need: 'expand', tbl: [['×', V, `+ ${d}`], [V, cells[0], cells[1]], [`+ ${c}`, cells[2], cells[3]]], notes: i === 3 && c + d !== c * d ? {[String(c + d)]: `Multiply in the grid: ${c} × ${d}.`} : i === 0 ? {['2' + v]: `${v} × ${v} is ${v}², not 2${v}.`} : i === 1 || i === 2 ? {[String(i === 1 ? d : c)]: `Multiply by the ${v} at the ${i === 1 ? 'side' : 'top'} as well.`} : undefined, show: [`The box is ${[`${V} × ${V}`, `${V} × ${d}`, `${c} × ${V}`, `${c} × ${d}`][i]} = ${[V + '²', lgbT(d, [[v, 1]]), lgbT(c, [[v, 1]]), String(c * d)][i]}`], qw: x.q});
   }
   if (type === 'plus') return ex(1, c, 1, d);
   if (type === 'neg') { const s1 = pick([1, -1]), s2 = s1 > 0 ? -1 : pick([1, -1]); return ex(1, s1 * c, 1, s2 * (d === c && s1 !== s2 ? d + 1 : d)); }
@@ -7021,22 +7185,22 @@ sk('FO0', 'LF', 'Expression, equation or formula?', 'An expression has no = sign
 function fo1(type) {
   const a = ri(2, 6), b = ri(2, 9), n = ri(2, 9);
   if (type === 'money') { const f = ri(2, 6) * 5, h = pick([8, 9, 11, 12, 15]); return pick([
-    () => q(`Hiring a room costs _C_ = ${f} + ${h}_h_ pounds for _h_ hours. Find _C_ when _h_ = ${n}.`, f + h * n, {pre: '£', notes: {[String((f + h) * n)]: '× before +.'}}),
-    () => q(`A plumber charges _C_ = ${h}_h_ + ${f} pounds for _h_ hours. Find _C_ when _h_ = ${n}.`, h * n + f, {pre: '£', notes: {[String(h * (n + f))]: `Only the ${h} multiplies _h_.`.replace(/_/g, '')}}),
-    () => q(`Your change from £${f * 4} after buying _n_ books is _C_ = ${f * 4} − ${a}_n_. Find _C_ when _n_ = ${n}.`, f * 4 - a * n, {pre: '£', notes: {[String((f * 4 - a) * n)]: '× before −.'}})])(); }
+    () => q(`Hiring a room costs _C_ = ${f} + ${h}_h_ pounds for _h_ hours. Find _C_ when _h_ = ${n}.`, f + h * n, {pre: '£', show: [`${f} + ${h} × ${n} = ${f} + ${h * n} = ${f + h * n}`], notes: {[String((f + h) * n)]: '× before +.'}}),
+    () => q(`A plumber charges _C_ = ${h}_h_ + ${f} pounds for _h_ hours. Find _C_ when _h_ = ${n}.`, h * n + f, {pre: '£', show: [`${h} × ${n} + ${f} = ${h * n} + ${f} = ${h * n + f}`], notes: {[String(h * (n + f))]: `Only the ${h} multiplies _h_.`.replace(/_/g, '')}}),
+    () => q(`Your change from £${f * 4} after buying _n_ books is _C_ = ${f * 4} − ${a}_n_. Find _C_ when _n_ = ${n}.`, f * 4 - a * n, {pre: '£', show: [`${f * 4} − ${a} × ${n} = ${f * 4} − ${a * n} = ${f * 4 - a * n}`], notes: {[String((f * 4 - a) * n)]: '× before −.'}})])(); }
   if (type === 'shape') { const l = ri(6, 12), w = ri(2, 5), t = pick([3, 4, 5, 6]), s_ = pick([20, 25, 30, 40, 50]); return pick([
-    () => q(`_P_ = 2_l_ + 2_w_. Find _P_ when _l_ = ${l} and _w_ = ${w}.`, 2 * l + 2 * w, {show: [`2 × ${l} + 2 × ${w} = ${2 * l} + ${2 * w} = ${2 * l + 2 * w}`]}),
-    () => q(`Speed is _s_ = {_d_/_t_}. Find _s_ when _d_ = ${s_ * t} and _t_ = ${t}.`, s_),
-    () => q(`_v_ = _u_ + _at_. Find _v_ when _u_ = ${b}, _a_ = ${a} and _t_ = ${n}.`, b + a * n, {notes: {[String((b + a) * n)]: '× before +.'}}),
-    () => q(`The area of a triangle is _A_ = {1/2}_bh_. Find _A_ when _b_ = ${2 * a} and _h_ = ${b}.`, a * b)])(); }
+    () => q(`_P_ = 2_l_ + 2_w_. Find _P_ when _l_ = ${l} and _w_ = ${w}.`, 2 * l + 2 * w, {show: [`2 × ${l} + 2 × ${w} = ${2 * l} + ${2 * w} = ${2 * l + 2 * w}`], ...ngW(2 * l + 2 * w, [[l + w, `2l means 2 × ${l}, and 2w means 2 × ${w}.`], [2 * l + w, `Multiply the ${w} by 2 as well.`], [+`2${l}` + +`2${w}`, `2l means 2 × ${l}, not 2${l}.`]])}),
+    () => q(`Speed is _s_ = {_d_/_t_}. Find _s_ when _d_ = ${s_ * t} and _t_ = ${t}.`, s_, {show: [`${s_ * t} ÷ ${t} = ${s_}`], ...ngW(s_, [[s_ * t * t, 'The line in a fraction means divide.'], [s_ * t - t, 'The line in a fraction means divide.']])}),
+    () => q(`_v_ = _u_ + _at_. Find _v_ when _u_ = ${b}, _a_ = ${a} and _t_ = ${n}.`, b + a * n, {show: [`${b} + ${a} × ${n} = ${b} + ${a * n} = ${b + a * n}`], ...ngW(b + a * n, [[b + a + n, '_at_ means _a_ × _t_.']]), notes: {[String((b + a) * n)]: '× before +.'}}),
+    () => q(`The area of a triangle is _A_ = {1/2}_bh_. Find _A_ when _b_ = ${2 * a} and _h_ = ${b}.`, a * b, {show: [`{1/2} × ${2 * a} × ${b} = ${a} × ${b} = ${a * b}`], ...ngW(a * b, [[2 * a * b, 'Halve it: the formula starts with {1/2}.'], [a + b, '_bh_ means _b_ × _h_.']])})])(); }
   if (type === 'power') { const x = ri(3, 9); return pick([
-    () => q(`The area of a square is _A_ = _s_². Find _A_ when _s_ = ${x}.`, x * x, {notes: {[String(2 * x)]: '_s_² is _s_ × _s_.'.replace(/_/g, '')}}),
-    () => q(`_h_ = 5_t_². Find _h_ when _t_ = ${a}.`, 5 * a * a, {notes: {[String((5 * a) ** 2)]: 'Square first, then multiply by 5.', ...(a === 2 ? {} : {[String(10 * a)]: 't² is t × t.'})}}),
-    () => q(`_E_ = {1/2}_mv_². Find _E_ when _m_ = ${2 * a} and _v_ = ${b}.`, a * b * b)])(); }
+    () => q(`The area of a square is _A_ = _s_². Find _A_ when _s_ = ${x}.`, x * x, {show: [`${x}² = ${x} × ${x} = ${x * x}`], notes: {[String(2 * x)]: '_s_² is _s_ × _s_.'.replace(/_/g, '')}}),
+    () => q(`_h_ = 5_t_². Find _h_ when _t_ = ${a}.`, 5 * a * a, {show: [`Square first: ${a}² = ${a * a}`, `5 × ${a * a} = ${5 * a * a}`], notes: {[String((5 * a) ** 2)]: 'Square first, then multiply by 5.', ...(a === 2 ? {} : {[String(10 * a)]: 't² is t × t.'})}}),
+    () => q(`_E_ = {1/2}_mv_². Find _E_ when _m_ = ${2 * a} and _v_ = ${b}.`, a * b * b, {show: [`Square first: ${b}² = ${b * b}`, `{1/2} × ${2 * a} × ${b * b} = ${a} × ${b * b} = ${a * b * b}`], ...ngW(a * b * b, [[2 * a * b * b, 'Halve it: the formula starts with {1/2}.'], [2 * a * b, `v² is ${b} × ${b}, not 2 × ${b}.`], [a * b, `Square the ${b} first.`], [(a * b) ** 2 * 2, 'Only _v_ is squared.']])})])(); }
   return pick([
-    () => { const x = ri(2, 9); return q(`_y_ = ${b * 3} − ${a}_x_. Find _y_ when _x_ = −${x}.`, b * 3 + a * x, {notes: {[String(b * 3 - a * x)]: `${a} × (−${x}) is −${a * x}, and taking that away adds it.`}}); },
-    () => q(`_P_ = 4_s_. Find _P_ when _s_ = ${n}.5.`, 4 * n + 2),
-    () => q(`_C_ = ${a}_n_ + ${b}. Find _C_ when _n_ = {1/2}.`, (a + 2 * b) % 2 === 0 ? a / 2 + b : `${a + 2 * b}/2`)])();
+    () => { const x = ri(2, 9); return q(`_y_ = ${b * 3} − ${a}_x_. Find _y_ when _x_ = −${x}.`, b * 3 + a * x, {show: [`${b * 3} − ${a} × (−${x}) = ${b * 3} − (−${a * x})`, `${b * 3} + ${a * x} = ${b * 3 + a * x}`], notes: {[String(b * 3 - a * x)]: `${a} × (−${x}) is −${a * x}, and taking that away adds it.`}}); },
+    () => q(`_P_ = 4_s_. Find _P_ when _s_ = ${n}.5.`, 4 * n + 2, {show: [`4 × ${n}.5 = ${4 * n + 2}`], ...ngW(4 * n + 2, [[+`4${n}.5`, `4s means 4 × s, so 4 × ${n}.5.`], [4 * n + .5, `Multiply the .5 by 4 too: 4 × 0.5 = 2.`], [4 * n, `Multiply the .5 by 4 too: 4 × 0.5 = 2.`], [n + 4.5, '4_s_ means 4 × _s_.']])}),
+    () => q(`_C_ = ${a}_n_ + ${b}. Find _C_ when _n_ = {1/2}.`, (a + 2 * b) % 2 === 0 ? a / 2 + b : `${a + 2 * b}/2`, {show: [`${a} × {1/2} = ${a % 2 ? F(a, 2) : a / 2}`, `${a % 2 ? F(a, 2) : a / 2} + ${b} = ${a % 2 ? `${F(a + 2 * b, 2)} = ${nstr(a / 2 + b)}` : a / 2 + b}`], ...ngW(a / 2 + b, [[(a + b) / 2, `Only the ${a} is multiplied by {1/2}.`], [a + b, `Put {1/2} in for _n_: ${a} × {1/2}.`], [a + .5 + b, `${a}n means ${a} × n, so multiply.`], [2 * a + b, `${a} × {1/2} is half of ${a}, not double.`]])})])();
 }
 sk('FO1', 'LF', 'Using formulae', 'A formula is a rule for working one amount out from others. Put each number in place of its letter, then × and ÷ before + and −. _v_ = _u_ + _at_ with _u_ = 3, _a_ = 2, _t_ = 5: _v_ = 3 + 10 = 13.',
   () => { const r = Math.random(); return fo1(r < .4 ? 'money' : r < .75 ? 'shape' : r < .9 ? 'power' : 'other'); },
@@ -7050,8 +7214,14 @@ function fo2(type, two) {
     : type === 'fee' ? {t: `Tickets cost £${r} each, plus a booking fee of £1.50 for the order.`, v: 'n', num: `What do ${n} tickets cost?`, val: r * n + 1.5, a: `C=${r}n+1.5`, notes: [[`C=1.5n+${r}`, 'Which amount is paid for every ticket?'], [`C=${r + 1.5}n`, 'The booking fee is paid once.']], w: `the total cost, £_C_, of _n_ tickets`}
     : type === 'change' ? {t: `You have £50 and buy books that cost £${r} each.`, v: 'b', num: `How much is left after ${n} books?`, val: 50 - r * n, a: `C=50-${r}b`, notes: [[`C=${r}b-50`, 'Start with £50 and take away.']], w: `the money left, £_C_, after _b_ books`}
     : {t: `Pencils cost £${r} a box.`, v: 'n', num: `What do ${n} boxes cost?`, val: r * n, a: `C=${r}n`, notes: [[`C=n+${r}`, `Every box costs £${r}: multiply.`]], w: `the cost, £_C_, of _n_ boxes`};
-  const form = lgbQ(two ? `Now write a formula for ${S.w}.` : `${S.t} Write a formula for ${S.w}.`, S.a, {enotes: S.notes, stepAsk: 'write the formula.'}); form.alg = true;
-  return two ? q(`${S.t} ${S.num}`, S.val, {pre: '£', then: form}) : form;
+  // SEC-53: [what each one costs, what is paid once]: the working for the number question and for the formula
+  const rn = r * n, L = lgI(S.v), [N1, N2, F1, F2] = type === 'taxi' ? [`${n} km at £${r} a km: ${r} × ${n} = ${rn}`, `Add the £${f}, once: ${f} + ${rn} = ${S.val}`, `${L} km at £${r} a km is ${r}${L}`, `Add the £${f}, once: _C_ = ${f} + ${r}${L}`]
+    : type === 'fee' ? [`${n} tickets at £${r}: ${r} × ${n} = ${rn}`, `Add the £1.50, once: ${rn} + 1.50 = ${S.val.toFixed(2)}`, `${L} tickets at £${r} each is ${r}${L}`, `Add the £1.50, once: _C_ = ${r}${L} + 1.5`]
+    : type === 'change' ? [`${n} books at £${r}: ${r} × ${n} = ${rn}`, `Take it from £50: 50 − ${rn} = ${S.val}`, `${L} books at £${r} each is ${r}${L}`, `Take it from £50: _C_ = 50 − ${r}${L}`]
+    : [`Each box costs £${r}`, `${r} × ${n} = ${rn}`, `${L} boxes at £${r} each is ${r}${L}`, `_C_ = ${r}${L}`];
+  const nw = ngW(S.val, type === 'taxi' ? [[(f + r) * n, `The £${f} is paid once, not for every km.`], [f * n + r, 'Which amount is paid for every km?'], [rn, `Add the £${f} as well.`], [f + r + n, `Multiply ${r} by ${n} first.`]] : type === 'fee' ? [[(r + 1.5) * n, 'The booking fee is paid once.'], [rn, 'Add the £1.50 booking fee.'], [r + 1.5 * n, 'Which amount is paid for every ticket?']] : type === 'change' ? [[rn, 'That is what the books cost. How much is left from £50?'], [50 - r, `That is after 1 book, not ${n}.`], [(50 - r) * n, `Work out the cost of ${n} books first.`], [50 + rn, 'Take the cost away from £50.']] : [[r + n, `Every box costs £${r}: multiply.`]]);
+  const form = lgbQ(two ? `Now write a formula for ${S.w}.` : `${S.t} Write a formula for ${S.w}.`, S.a, {enotes: S.notes, show: [F1, F2], stepAsk: 'write the formula.'}); form.alg = true;
+  return two ? q(`${S.t} ${S.num}`, S.val, {pre: '£', show: [N1, N2], ...nw, then: form}) : form;
 }
 sk('FO2', 'LF', 'Writing formulae', 'Try a number first. A taxi is £3 plus £2 a km. 4 km costs 3 + 2 × 4, so _k_ km costs 3 + 2 × _k_: _C_ = 3 + 2_k_. The part paid for each one goes with the letter; the part paid once stands alone.',
   () => fo2(pick(['taxi', 'taxi', 'fee', 'change', 'one']), Math.random() < .5),
