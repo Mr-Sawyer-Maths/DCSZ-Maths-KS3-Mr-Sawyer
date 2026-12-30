@@ -158,7 +158,8 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 .sheet .qtbl.tw2{font-size:11px}
 .sheet .qtbl.tw2 th,.sheet .qtbl.tw2 td{padding:.5mm 1.2mm}.sheet .qfig .fignote{font-size:9px;margin:0}.sheet .sqt{font-size:13px;line-height:1.3}
 
-/* ---- iPads and computers (SEC-59, Matt, 30 Dec 2026). Nothing here applies below 700 px, so phones are untouched. layPage() (above render) adds the
+@media screen and (max-width:699px){.blist li.tight>span:nth-child(2),.blist li.tight>.a{min-width:0;max-width:100%;overflow-x:auto}.blist li.tight .qtbl{font-size:15px}.blist li.tight .qtbl th,.blist li.tight .qtbl td{padding:3px 5px}}
+/* ---- iPads and computers (SEC-59, Matt, 30 Dec 2026). Nothing in this block applies below 700 px. layPage() (above render) adds the
    classes. From 1000 px: the drawing or table on the left, the question and keypad on the right (.qw); upright iPads keep one column unless that can't fit. ---- */
 @media screen and (min-width:700px){
 main.qs .pad{gap:6px}main.qs .pad button{min-height:46px;padding:7px 0}main.qs .ansbox{min-height:56px;padding:4px 10px}main.qs .fb{min-height:0;margin:4px 0}main.qs .qbig{margin:10px 0 6px}
@@ -167,14 +168,18 @@ main.qs .pad{gap:6px}main.qs .pad button{min-height:46px;padding:7px 0}main.qs .
 .qr .qbig{text-align:left;margin:4px 0 8px}.qr>p{text-align:left;margin:6px 0}main.qs .qr>.fb{text-align:left}.qr>.wnote{text-align:left;margin:2px 0 8px}
 .qr .row[style*="center"]{justify-content:flex-start!important}.qr .grctl{justify-content:flex-start;margin-left:0}.qr>div[style*="max-width:420px"]{max-width:none!important;margin-left:0!important}.qr .pad{max-width:none}
 .qr .sol{margin:6px 0}.qr .wcheck{justify-content:flex-start;margin:6px 0}
+.btn.sm{min-height:44px;min-width:44px}.wf{min-height:44px}.top{padding-top:3px;padding-bottom:3px}
+.ql .wtw .qtbl,.askw .wtw .qtbl{margin-left:auto;margin-right:auto}
+.ql.words{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 22px 18px}.ql.words .qbig.wp,.ql.words .stem{font-size:25px;line-height:1.5}.ql.words.fit .qbig.wp,.ql.words.fit .stem{font-size:21px}.ql.words .qtbl{margin-left:0}.ql.fit .qtbl{font-size:18px!important}
 .gbox{background:var(--box);border-radius:18px;padding:12px 14px 14px;margin:16px 0}.gbox>.ghead{margin:2px 4px 10px}.gbox .card{margin:0 0 12px!important}.gbox .card:last-child{margin-bottom:0!important}
 .fcgrid+p{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin:0}
 }
 @media screen and (min-width:700px) and (max-width:999px){main.qs .why{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}main.qs .why p{grid-column:1/-1}main.qs .why .wf{margin:0}main.qs .ql .why{display:block}main.qs .ql .why .wf{margin:5px 0}}
 @media screen and (min-width:1000px){
 main.wide{max-width:1080px}.qw{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 36px}
-.ql.words{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 22px 18px}.ql.words .qbig.wp,.ql.words .stem{font-size:25px;line-height:1.5}.ql.words.fit .qbig.wp,.ql.words.fit .stem{font-size:21px}.ql.words .qtbl{margin-left:0}
+
 .wide .blist li.mkw{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) auto;gap:10px 20px;align-items:start}.wide .blist li.mkw>.a{margin-left:0;font-size:19px;order:0;flex-basis:auto}.wide .blist li.mkw>.mk{order:0;margin:0}.wide .blist li.mkw .gchk{columns:1}
+.ql .wpfig .qfig svg.grfig{max-height:none}.ql:not(.words) .qtbl{font-size:22px}.ql:not(.words) .qtbl.ts th,.ql:not(.words) .qtbl.ts td{padding:6px 12px}.ql .nls{max-width:500px}.ql .ptree{max-width:480px}
 .lw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 28px;align-items:start}.lw .sol{margin:0}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:12px 0}.gbox .cards{margin:0}.cards>.card,.gbox .cards>.card{margin:0!important}
 }
@@ -12655,18 +12660,20 @@ function shrinkBy(els, over, floor = svgFloor) {
   if (over > 0) rows.forEach(r => r.g.forEach(g => { g.style.maxHeight = Math.max(floor(g), tall(g) - over * r.h / sum) + 'px'; }));
 }
 const isFigEl = e => !e.matches('.sol,.sofar,.why,.pad') && (e.matches('.qfig,.wpfig,.ptree,.qpic,.patrow,.nls,.mgs,.patpad,.grkey') || !!e.querySelector('.qfig,.patrow,.patpad,.mgs,.nls,.chcap'));
+// From 1000 px there is room for shapes, angles, charts and patterns to be a third bigger than on a phone
+const growFigs = (els, most) => els.forEach(e => e.querySelectorAll('svg.agfig,svg.shfig,.patrow svg').forEach(g => { if (g.closest('button,.nl,.mgs')) return; const w = g.getBoundingClientRect().width, room = e.clientWidth || w; if (w) { g._h0 = tall(g); g.style.maxWidth = 'none'; g.style.height = 'auto'; g.style.width = Math.round(Math.max(w, Math.min(room, w * 1.33, w * most / g._h0))) + 'px'; } }));
 let laidAsk = null;
 function layPage(app) {
   const mid = onScreen(MID), wide = onScreen(WIDE), box = $('.askw');
   app.classList.toggle('qs', mid && !!box); app.classList.toggle('wide', wide && !!(box || $('.cards')));
-  if (!mid) return;
+  if (!mid) return V.view === 'sess' && ['book', 'mark'].includes(V.phase) ? layPhoneBook(app) : null;
   if (box) { layAsk(box, wide); if (laidAsk !== V.ask) window.scrollTo(0, 0); laidAsk = V.ask; }
   else if (V.view === 'sess' && V.phase === 'learn') layLearn(app, wide);
   else if (V.view === 'sess' && ['book', 'mark'].includes(V.phase)) layBook(app, wide);
 }
 function layAsk(box, wide) {
-  const A = V.ask, Q = A.q, body = [...box.children], figs = body.filter(isFigEl), tbl = body.some(e => e.matches('.qtbl,.wtw')), words = wide && !!Q.wp && !figs.length;
-  if (!wide) { shrinkBy(figs, docOver()); if (docOver() > 0) shrinkBy([...box.querySelectorAll('.sol')], docOver()); if (docOver() <= 0 || !figs.length) return; }
+  const A = V.ask, Q = A.q, body = [...box.children], figs = body.filter(isFigEl), tbl = body.some(e => e.matches('.qtbl,.wtw')), words = !!Q.wp && !figs.length;
+  if (!wide) { shrinkBy(figs, docOver()); if (docOver() > 0) shrinkBy([...box.querySelectorAll('.sol')], docOver()); if (docOver() <= 0) return; }
   const pad = box.querySelector('.pad'), long = !figs.length && !tbl && !words && !!pad && pad.getBoundingClientRect().bottom + scrollY > innerHeight;      // a question of several lines, with nothing to put beside it: its words go on the left
   if (!figs.length && !tbl && !words && !long) return;
   const w = document.createElement('div'), l = document.createElement('div'), r = document.createElement('div'), lab = body[0].matches('div.muted.small.center') ? body[0] : null;
@@ -12676,10 +12683,11 @@ function layAsk(box, wide) {
   if (A.state === 'open' && Q.wp) { const n = r.querySelector(':scope>.wnote'), c = r.querySelector(':scope>p.small'); if (n && c) { const t = document.createElement('span'); t.className = 'muted'; t.textContent = ' ' + n.textContent; n.remove(); c.append(t); } }
   const room = innerHeight - (w.getBoundingClientRect().top + scrollY) - 14;
   // a worked solution's own drawing takes the place of the question's when the page would be too long
-  const sf = r.querySelector('.sol>.wpfig'); if (sf && tall(r) > room) { figs.forEach(f => f.remove()); if (words) l.append(sf); else l.prepend(sf); figs.splice(0, figs.length, sf); }
-  if (words && tall(l) > room) l.classList.add('fit');
+  const sf = r.querySelector('.sol>.wpfig'); if (sf && tall(r) > room) { if (words) l.append(sf); else { figs[0].replaceWith(sf); figs.slice(1).forEach(f => f.remove()); } figs.splice(0, figs.length, sf); }
+  if (words && (!wide || tall(l) > room)) l.classList.add('fit');
+  if (wide) { growFigs(figs, room - 40); if (tall(l) > room && tbl) l.classList.add('fit'); }
   shrinkBy([...r.querySelectorAll('.sol')], tall(r) - room);
-  shrinkBy(figs, tall(l) - room, wide ? g => Math.min(svgFloor(g), Math.max(200, room)) : svgFloor);
+  shrinkBy(figs, tall(l) - room, wide ? g => Math.min(g._h0 || 1e4, svgFloor(g), Math.max(200, room)) : svgFloor);
 }
 // Study this first: from 1000 px, the tip and Start on the left and the example on the right, when it has a drawing or runs off the screen
 function layLearn(app, wide) {
@@ -12698,6 +12706,14 @@ function layBook(app, wide) {
     const cells = [...li.children].slice(1, mk ? 3 : 2);
     if (wide && mk && li.querySelector('svg,.qtbl')) { li.classList.remove('gq'); li.classList.add('mkw'); const t = cells[1].querySelector('.gchk'); if (t) cells[0].append(t.previousElementSibling, t); }
     if (li.classList.contains('mkw')) cells.forEach(e => shrinkBy([...e.children], tall(e) + 24 - room)); else shrinkBy(cells, tall(li) - room);
+  });
+}
+// On a phone, a marking row too wide for the screen puts its answer, then the tick and cross, on rows of their own
+function layPhoneBook(app) {
+  const wide = li => [...li.children].some(e => e.getBoundingClientRect().right > li.getBoundingClientRect().right + 1) || li.scrollWidth > li.clientWidth + 1;
+  app.querySelectorAll('.blist>li').forEach(li => {
+    if (V.phase === 'mark' && !li.classList.contains('gq') && wide(li)) li.classList.add('gq');
+    if (li.querySelector('.qtbl') && (wide(li) || [...li.querySelectorAll('.qtbl')].some(t => t.getBoundingClientRect().right > li.getBoundingClientRect().right + 1))) li.classList.add('tight');
   });
 }
 // Turning an iPad or changing the window lays the page out again (never while the PIN box is open)
@@ -13099,6 +13115,8 @@ function fcsQs(d, st, N) {
   items = shuf(items);
   P.next.forEach((f, i) => items.splice(Math.min(items.length, 10 + 15 * i), 0, mk(f, true)));     // early enough that the page keeps them
   for (let i = 1; i < items.length; i++) if (items[i].k === items[i - 1].k) { const j = items.findIndex((x, jj) => jj > i && x.k !== items[i].k && x.k !== items[i - 1].k && (!items[jj + 1] || items[jj + 1].k !== items[i].k)); if (j > 0) [items[i], items[j]] = [items[j], items[i]]; }
+  // near the end there may be nothing later to swap with, so look earlier (30 Dec 2026)
+  for (let i = items.length - 1; i > 0; i--) if (items[i].k === items[i - 1].k) { const K = items[i].k, j = items.findIndex((x, jj) => jj < i - 1 && !x.star && x.k !== K && items[i + 1]?.k !== x.k && items[jj - 1]?.k !== K && items[jj + 1].k !== K); if (j >= 0) [items[i], items[j]] = [items[j], items[i]]; }
   return {items, P};
 }
 function fcsSheet(d, m, i, n) {
