@@ -46,7 +46,7 @@ T({id: 'sh-1b', type: 1, needs: ['SH6'], areas: ['GS'], skel: 'order-of-rotation
 T({id: 'sh-2a', type: 2, needs: ['SH2'], areas: ['GS'], skel: 'name-a-triangle-by-sides-or-angles', ctx: 'building', style: 'aqa', cur: '', marks: 1,
   desc: 'a roof frame, sail or garden bed shaped like a triangle, given its sides or its angles: the type of triangle',
   gen: () => {
-    const what = pick(['A roof frame', 'A sail', 'A garden bed', 'A shelf bracket', 'A flag', 'A tent end']), cm = /frame|bracket|flag/.test(what) ? 'cm' : 'm';
+    const what = pick(['A roof frame', 'A sail', 'A garden bed', 'A shelf bracket', 'A flag', 'A tent end']), cm = /bracket|flag/.test(what) ? 'cm' : 'm';
     if (Math.random() < .55) {
       const k = ri(0, 2); let s_;
       if (k === 0) { for (;;) { const a = ri(3, 12), b = ri(2, 2 * a - 1); if (b !== a) { s_ = shuf([a, a, b]); break; } } }

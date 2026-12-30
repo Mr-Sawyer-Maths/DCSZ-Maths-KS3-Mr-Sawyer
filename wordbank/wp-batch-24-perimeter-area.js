@@ -33,7 +33,7 @@ T({id: 'pa-1b', type: 1, needs: ['PA5'], areas: ['GP'], skel: 'area-of-a-rectang
       const w = ri(3, 12), h = ri(2, 9);
       if (h >= w) continue;
       const [q, u] = pick([['A rectangular lawn is covered with turf. Work out the area of the lawn.', 'm'], ['A rectangular patio is covered with paving. Work out the area of the patio.', 'm'],
-        ['A rectangular classroom floor is covered with carpet. Work out the area of the floor.', 'm'], ['A rectangular poster is on a wall. Work out the area of the poster.', 'cm'],
+        ['A rectangular classroom floor is covered with carpet. Work out the area of the floor.', 'm'], ['A rectangular sticker is on a book. Work out the area of the sticker.', 'cm'],
         ['A rectangular tray is lined with paper. Work out the area of the tray.', 'cm']]);
       const A = w * h;
       return W(q, A, [`${w} × ${h} = ${A} ${u}²`], {suf: ` ${u}²`, fig: {shape: {k: 'rect', w, h, lab: {s0: `${w} ${u}`, s1: `${h} ${u}`}}},
