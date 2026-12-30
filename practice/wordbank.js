@@ -4111,7 +4111,7 @@ T({id: 'ci-3a', type: 3, needs: ['CI2', 'MO6'], areas: ['GC', 'FM'], skel: 'fenc
   desc: 'a circular pond, pen or flower bed (drawn): its circumference, fencing bought in whole metres, then the cost',
   gen: () => {
     for (;;) {
-      const r = ri(15, 60) / 10, C = 2 * Math.PI * r, m = Math.ceil(C), p = pick([4, 5, 6, 8, 9, 12, 15]), what = pick(['a circular pond', 'a circular sheep pen', 'a circular flower bed', 'a round paddling pool', 'a round fire pit']);
+      const [what, lo, hi] = pick([['a circular pond', 15, 60], ['a circular sheep pen', 30, 80], ['a circular flower bed', 15, 40], ['a round paddling pool', 12, 30], ['a round fire pit', 10, 20], ['a round vegetable patch', 15, 35]]), r = ri(lo, hi) / 10, C = 2 * Math.PI * r, m = Math.ceil(C), p = pick([4, 5, 6, 8, 9, 12, 15]);
       if (r * 10 % 10 === 0 || C - Math.floor(C) < .1 || Math.ceil(C) - C < .05) continue;
       return W(`A fence goes all the way round ${what} with a radius of ${nstr(r)} m. Fencing is sold in whole metres and costs $${p} a metre. Work out the cost of the fencing.`, m * p,
         [`Circumference: 2 × π × ${nstr(r)} = ${full(C)} m`, `Buy ${m} m (${m - 1} m is not enough)`, `${m} × ${p} = $${m * p}`], {pre: '$', fig: crCirc(r, 'r', 'm'),
@@ -4138,7 +4138,7 @@ T({id: 'ci-3c', type: 3, needs: ['CI4', 'UM2'], areas: ['GC', 'NU'], skel: 'radi
   gen: () => {
     for (;;) {
       if (Math.random() < .5) {
-        const what = pick(['A round rug', 'A round mat', 'A round table cloth', 'A circular pond', 'A round paddling pool']), A = ri(8, 60) / 10, r = Math.sqrt(A / Math.PI) * 100;
+        const [what, lo, hi] = pick([['A round rug', 10, 50], ['A round mat', 5, 20], ['A round table cloth', 10, 30], ['A circular pond', 30, 99], ['A round paddling pool', 20, 60]]), A = ri(lo, hi) / 10, r = Math.sqrt(A / Math.PI) * 100;
         if (A * 10 % 10 === 0 || !clear1dp(r)) continue;
         return W(`${what} has an area of ${nstr(A)} m². Work out its radius in centimetres. Give your answer correct to 1 decimal place.`, to1dp(r),
           [`π × r² = ${nstr(A)}`, `r² = ${nstr(A)} ÷ π = ${full(A / Math.PI)}`, `r = √${full(A / Math.PI)} = ${full(r / 100)} m`, `× 100 = ${full(r)} = ${to1dp(r)} cm`],
@@ -4171,9 +4171,10 @@ T({id: 'ci-4a', type: 4, needs: ['CI7', 'CI5', 'AN3'], areas: ['GC', 'GA'], skel
 T({id: 'ci-4b', type: 4, needs: ['CI8', 'CI5'], areas: ['GC'], skel: 'ring-shaped-path-area-exact', ctx: 'nature', style: 'edexcel', cur: '', marks: 3,
   desc: 'a circular pond or fountain with a path of the same width all round: the area of the path (a ring), in terms of π',
   gen: () => {
-    const r = ri(2, 12), w = ri(1, 4), R = r + w, A = R * R - r * r, [inner, outer] = pick([['circular pond', 'path'], ['round fountain', 'paved edge'], ['circular lawn', 'gravel path'], ['round flower bed', 'border of bark'], ['round swimming pool', 'tiled edge'], ['circular sandpit', 'grass strip'], ['round bandstand', 'brick path']]);
-    return W(`A ${inner} has a radius of ${r} m. A ${outer} ${w} m wide goes all the way round it. Work out the area of the ${outer}. Give your answer in terms of π.`, A,
-      [`Outer radius: ${r} + ${w} = ${R} m`, `Whole circle: π × ${R}² = ${crPi(R * R)}`, `${inner[0].toUpperCase() + inner.slice(1)}: π × ${r}² = ${crPi(r * r)}`, `${crPi(R * R)} − ${crPi(r * r)} = ${crPi(A)} m²`],
+    const [inner, outer, lo, hi, wmax] = pick([['circular pond', 'path', 2, 8, 2], ['round fountain', 'paved edge', 2, 6, 2], ['circular lawn', 'gravel path', 4, 12, 2], ['round flower bed', 'border of bark', 2, 6, 1], ['round swimming pool', 'tiled edge', 3, 8, 2], ['circular sandpit', 'grass strip', 2, 3, 1], ['round bandstand', 'brick path', 3, 6, 3]]), r = ri(lo, hi), w = ri(1, wmax), R = r + w, A = R * R - r * r;
+    const out = Math.random() < .4;
+    return W(out ? `A ${inner} has a ${outer} ${w} m wide all the way round it. The ${inner} and the ${outer} together make a circle with a diameter of ${2 * R} m. Work out the area of the ${outer}. Give your answer in terms of π.` : `A ${inner} has a radius of ${r} m. A ${outer} ${w} m wide goes all the way round it. Work out the area of the ${outer}. Give your answer in terms of π.`, A,
+      [out ? `Outer radius: ${2 * R} ÷ 2 = ${R} m, ${inner} radius: ${R} − ${w} = ${r} m` : `Outer radius: ${r} + ${w} = ${R} m`, `Whole circle: π × ${R}² = ${crPi(R * R)}`, `${inner[0].toUpperCase() + inner.slice(1)}: π × ${r}² = ${crPi(r * r)}`, `${crPi(R * R)} − ${crPi(r * r)} = ${crPi(A)} m²`],
       {suf: 'π m²', sol: {shape: {k: 'pm', words: `Two circles with the same centre: radii ${r} m and ${R} m`, it: [{t: 'area', d: [[['A', [0, 0], R, 0, 360]]], fill: false}, {t: 'area', d: [[['A', [0, 0], r, 0, 360]]], fill: false}, {t: 'dot', c: [0, 0]},
         {t: 'line', a: [0, 0], b: [r, 0]}, {t: 'line', a: [r, 0], b: [R, 0], s: 'dash'}, {t: 'text', at: [r / 2, 0], s: `${r} m`, dy: -12, anc: 'middle', of: [[0, 0], [r, 0]]}, {t: 'text', at: [(r + R) / 2, 0], s: `${w} m`, dy: -12, anc: 'middle', of: [[r, 0], [R, 0]]}]}}, wrongs: miss(A, [[String(w * w), `Take the ${inner} away from the whole circle, not the width squared.`], [String(R * R), `That is the ${inner} and the ${outer} together. Take the ${inner} away.`], [String((r + 2 * w) ** 2 - r * r), `The ${outer} is ${w} m wide, so the outer radius is ${r} + ${w}, not ${r} + ${2 * w}.`]])});
   }});
@@ -4207,10 +4208,9 @@ T({id: 'ci-5b', type: 5, needs: ['CI6', 'CI8', 'CI5'], areas: ['GC'], skel: 'sem
   desc: 'a logo: a large semicircle with two small semicircles cut out along its straight edge, side by side: the area left, in terms of π',
   gen: () => {
     for (;;) {
-      const a = 4 * ri(1, 6), b = 4 * ri(1, 6), D = a + b, big = D * D / 8, s1 = a * a / 8, s2 = b * b / 8, A = big - s1 - s2, who = nm();
-      if (a === b || D > 40) continue;
+      const [thing, verb, top] = pick([['logo', 'draws', 40], ['badge', 'designs', 12], ['card', 'cuts out', 24], ['sticker', 'designs', 16], ['window', 'designs', 30], ['logo', 'paints', 40]]), a = 2 * ri(2, 10), b = 2 * ri(2, 10), D = a + b, big = D * D / 8, s1 = a * a / 8, s2 = b * b / 8, A = big - s1 - s2, who = nm();
+      if (a === b || D > top || D < 8 || !Number.isInteger(big) && D % 4) continue;
       const half = (d) => `radius ${d / 2}, π × ${d / 2}² ÷ 2 = ${crPi(d * d / 8)}`;
-      const [thing, verb] = pick([['logo', 'draws'], ['badge', 'designs'], ['card', 'cuts out'], ['sticker', 'designs'], ['bookmark', 'cuts out']]);
       return W(`${who} ${verb} a ${thing}. It starts as a semicircle with a diameter of ${D} cm. Two smaller semicircles, with diameters ${a} cm and ${b} cm, are cut out side by side along the straight edge. Work out the area of the ${thing} that is left. Give your answer in terms of π.`, A,
         [`Large semicircle: ${half(D)}`, `Small ones: ${half(a)} and ${half(b)}`, `${big} − ${s1} − ${s2} = ${A}, so ${crPi(A)} cm²`],
         {suf: 'π cm²', sol: {shape: {k: 'pm', words: `The ${thing}: a semicircle of diameter ${D} cm with semicircles of diameter ${a} cm and ${b} cm cut out along its straight edge`, it: [{t: 'area', d: [[['A', [0, 0], D / 2, 0, 180], ['A', [-D / 2 + a / 2, 0], a / 2, 180, 360], ['A', [D / 2 - b / 2, 0], b / 2, 180, 360]]], fill: false}]}},
