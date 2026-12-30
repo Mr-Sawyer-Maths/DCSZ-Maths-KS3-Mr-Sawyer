@@ -1,6 +1,7 @@
-/* BATCH 25: Circles (set 25, question-sets.md). Twelve questions; level 4 is all calculator (ci-4a to ci-4d, and one-gc-3a moved up
-   to level 4 to join them), every other level none, so no level mixes the two (Matt, 30 Dec 2026). At level 4 calculator rounds then draw on circles and perimeter
-   and area (set 24) together; at level 3, four circle questions alone made calculator rounds of all circles, with repeats (a Practice test failed). Written by Claude Duet, 30 Dec 2026, on Matt's ask ("Do the next set of problems in the queue").
+/* BATCH 25: Circles (set 25, question-sets.md). Twelve questions; level 4 is all calculator (ci-4a to ci-4d), every other level
+   none, so no level mixes the two (Matt, 30 Dec 2026). At level 4 calculator rounds draw on circles and perimeter and area (set 24) together; at level 3, four
+   circle questions alone made calculator rounds of all circles, with repeats (a Practice test failed). one-gc-3a (the wheel) stays at level 3, now non-calculator
+   in terms of π: at level 4 it wasn't the same kind of question as the others (Matt, 31 Dec 2026). Written by Claude Duet, 30 Dec 2026, on Matt's ask ("Do the next set of problems in the queue").
    Levels of problem 2/2/2/4/2. Four join another area (money, best value, units, angles round a point). In parts: ci-3b (Core) and ci-5a (Extended).
    Types from the 0607 catalogue (Papers 2 and 4; skill "arcs", and circle parts of "area2d"; 40 parts once solids are left for set 27), commonest first:
    segments 11 (most need ½ab sin C, which no level teaches; the right-angle one does not), sectors and arcs 8, shaded or compound regions 8,
