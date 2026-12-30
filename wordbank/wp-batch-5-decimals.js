@@ -37,7 +37,7 @@ T({id: 'fd-2b', type: 2, needs: ['F15'], areas: ['FD'], skel: 'dec-compare-diffe
       q = `${A} ${d} in ${xa} seconds. ${B} ${d} in ${xb} seconds. Work out how much longer ${bigName} takes than ${smallName}.`; suf = ' seconds'; }
     return W(q, ans, [`${fdD(big)} − ${fdD(small)} = ${nstr(ans)}${suf}`], {suf});
   }});
-T({id: 'fd-2c', type: 2, needs: ['F16'], areas: ['FD'], skel: 'dec-multiply-or-divide-from-story', ctx: 'food', style: 'plain', cur: '', marks: 1,
+T({id: 'fd-2c', type: 2, needs: ['F16', 'F46'], areas: ['FD'], skel: 'dec-multiply-or-divide-from-story', ctx: 'food', style: 'plain', cur: '', marks: 1,
   desc: 'random direction: amount for each times a number of items, or a total shared equally to find the amount for one',
   gen: () => {
     const name = nm(), [one, pl, stuff] = pick([['cake', 'cakes', 'flour'], ['loaf', 'loaves', 'flour'], ['pie', 'pies', 'flour'], ['jar', 'jars of jam', 'sugar']]);
@@ -81,7 +81,7 @@ T({id: 'fd-3c', type: 3, needs: ['F15'], areas: ['FD'], skel: 'dec-perimeter-of-
     const a = fdTwo(210, 990), b = fdOne(21, 99), l = Math.max(a, b), w = Math.min(a, b), s = (l + w) / 100, p = 2 * s;
     return W(`${A} is ${fdD(l)} m long and ${fdD(w)} m wide. Work out the length of ${what} needed to go all the way round the ${place}.`, p, [`${fdD(l)} + ${fdD(w)} = ${nstr(s)}`, `${nstr(s)} + ${nstr(s)} = ${nstr(p)}`], {suf: ' m'});
   }});
-T({id: 'fd-4a', type: 4, needs: ['F16', 'F15', 'WD3'], areas: ['FD', 'NW'], skel: 'dec-total-cost-then-share', ctx: 'food', style: 'aqa', cur: '£', marks: 3,
+T({id: 'fd-4a', type: 4, needs: ['F16', 'F15', 'F46', 'WD3'], areas: ['FD', 'NW'], skel: 'dec-total-cost-then-share', ctx: 'food', style: 'aqa', cur: '£', marks: 3,
   desc: 'some of one item and some of another, total cost shared equally between 2, 4 or 5 friends',
   gen: () => {
     const MAIN = [['pizza', 'pizzas', 650, 1250], ['burger', 'burgers', 450, 850], ['portion of fish and chips', 'portions of fish and chips', 700, 1150], ['sandwich', 'sandwiches', 350, 600]];
@@ -96,7 +96,7 @@ T({id: 'fd-4a', type: 4, needs: ['F16', 'F15', 'WD3'], areas: ['FD', 'NW'], skel
         [`${a} × ${mon(p1 / 100)} = ${mon(c1 / 100)}`, `${b} × ${mon(p2 / 100)} = ${mon(c2 / 100)}`, `${mon(c1 / 100)} + ${mon(c2 / 100)} = ${mon(T / 100)}`, `${mon(T / 100)} ÷ ${n} = ${mon(sh / 100)}`], {pre: '£'});
     }
   }});
-T({id: 'fd-5a', type: 5, needs: ['F16', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3,
+T({id: 'fd-5a', type: 5, needs: ['F46', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3,
   desc: 'two pack sizes of the same item: which is better value, and how many pence cheaper is each one',
   gen: () => {
     const ITEMS = [['pens', 'pen', 30, 90], ['pencils', 'pencil', 10, 40], ['bottles of water', 'bottle', 30, 80], ['chocolate bars', 'bar', 40, 90], ['cans of cola', 'can', 40, 90], ['notebooks', 'notebook', 50, 95]];

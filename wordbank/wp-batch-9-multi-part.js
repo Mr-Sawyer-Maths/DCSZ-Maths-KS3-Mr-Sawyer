@@ -94,7 +94,7 @@ T({id: 'mp-frac-1', type: 3, needs: ['F4', 'F13', 'WM2'], areas: ['FF'], skel: '
         W('What fraction of all the people are children under 10? Give your answer in its simplest form.', ans, s3, {form: 'simplest', marks: 1})]);
     }
   }});
-T({id: 'mp-dec-1', type: 4, needs: ['F15', 'F16', 'WD3'], areas: ['FD', 'NW'], skel: 'cafe-menu-order-change-how-many', ctx: 'food', style: 'aqa', cur: '£', marks: 5, hub: 'core', tw: ['interpret'],
+T({id: 'mp-dec-1', type: 4, needs: ['F15', 'F16', 'F47', 'WD3'], areas: ['FD', 'NW'], skel: 'cafe-menu-order-change-how-many', ctx: 'food', style: 'aqa', cur: '£', marks: 5, hub: 'core', tw: ['interpret'],
   desc: 'café price list in a table: total for two of one item and one of another, change from £10 or £20, how many of one item a round amount buys (round down)',
   gen: () => {
     for (;;) {
