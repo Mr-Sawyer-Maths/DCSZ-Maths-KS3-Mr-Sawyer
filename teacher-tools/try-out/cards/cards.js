@@ -1054,6 +1054,34 @@ const BUILD10=[
  C3('xy − x − y = 11 and x = 4. What is y?',['3','4','5','6','12'],2,['(x − 1)(y − 1) = 12.'],'3(y − 1) = 12, so y − 1 = 4 and y = 5.')]}];
 
 BUILD.push(...BUILD10);
+/* ---- batch 11 (30 Dec, last before 3 AM NZT) ---- */
+const BUILD11=[
+{id:'pk1475',kind:'build',title:'The outside angle',blurb:'A proof card: two facts that both make 180°.',topics:['Problem solving'],credit:credit('06-1-parallel-lines-and-first-principles',20),levels:[
+ W3(1,'Straight line.','An angle inside a triangle is 70°. What is the angle outside it on the straight line, in degrees?',110,['They make 180°.'],'180° − 70° = 110°.'),
+ W3(2,'The triangle.','A triangle has angles a, b and c. What do they add to, in degrees?',180,['You proved this on another card.'],'180°.'),
+ PF('Side AC of triangle ABC is extended past C, making an outside angle d. Which argument proves that d = a + b, the two inside angles opposite it?','c + d = 180° (a straight line) and a + b + c = 180° (a triangle). Both equal 180°, so d = a + b.','The outside angle is always twice an inside angle.','Measure it in one triangle and it works.',['Write two equations that both equal 180°.'],'Taking c from both 180° facts leaves d = a + b, for every triangle.'),
+ H3(1,'Use it.','A triangle has inside angles of 40° and 75°. What is the outside angle at the third corner, in degrees?',115,['Add the two opposite inside angles.'],'40° + 75° = 115°.'),
+ C3('An outside angle of a triangle is 130°. One of the opposite inside angles is 55°. What is the other?',['50°','65°','75°','85°','125°'],2,['130 = 55 + ?'],'130° − 55° = 75°.')]},
+{id:'pk0191',kind:'build',title:'Numbers with letters',blurb:'Write any even, odd or multiple of 3 with a letter.',topics:['Expressions and equations'],credit:credit('01-summary-and-review',8),levels:[
+ W3(1,'Multiples.','When n is a whole number, 3n is always…',undefined,['Try n = 1, 2, 3.'],'A multiple of 3.',{mc:['a multiple of 3','odd','a square number'],ans:0}),
+ W3(2,'Odd numbers.','Which expression gives an odd number for every whole number n?',undefined,['Even plus 1.'],'2n + 1.',{mc:['2n + 1','2n','n + 1'],ans:0}),
+ M3('Put a number in and see what comes out.','Which expression always gives a number that is 1 less than a multiple of 4?',undefined,['Try n = 1, 2, 3: you want 3, 7, 11.'],'4n − 1 gives 3, 7, 11, …: always 1 less than a multiple of 4.',{mc:['4n − 1','4n + 1','n − 4'],ans:0}),
+ H3(1,'Use it.','What number does 4n − 1 give when n = 25?',99,['4 × 25 − 1.'],'99.'),
+ C3('Which expression gives the sum of any two odd numbers, with m and n whole numbers?',['2m + 2n','2m + 2n + 1','2m + 2n + 2','m + n + 1','4mn'],2,['(2m + 1) + (2n + 1).'],'(2m + 1) + (2n + 1) = 2m + 2n + 2 = 2(m + n + 1), which is even.')]},
+{id:'pk1608',kind:'build',title:'Not quite a parallelogram',blurb:'A proof card: one pair of sides and one pair of angles isn\'t enough.',topics:['Problem solving'],credit:credit('06-4-logic-and-geometry',47),levels:[
+ W3(1,'Congruence tests.','Which of these is NOT a test for congruent triangles?',undefined,['Two sides and an angle not between them.'],'SSA: two sides and an angle that isn\'t between them.',{mc:['SSA','SAS','SSS'],ans:0}),
+ W3(2,'Parallelograms.','A parallelogram has…',undefined,['Two pairs of something.'],'Both pairs of opposite sides parallel.',{mc:['both pairs of opposite sides parallel','four equal sides','one right angle'],ans:0}),
+ M3('A proof that needs SSA breaks down.','A quadrilateral has one pair of opposite sides equal and one pair of opposite angles equal. Must it be a parallelogram?',undefined,['Try to prove it with congruent triangles: which test would you need?'],'No. The proof would need SSA, which isn\'t a congruence test, and shapes can be drawn that meet both conditions without being parallelograms.',{mc:['No: the proof would need SSA, which doesn\'t work','Yes: equal sides and angles always make one','Yes, but only if the angles are right angles'],ans:0}),
+ H3(1,'What is enough?','Which of these is enough to be sure a quadrilateral is a parallelogram?',undefined,['You proved two of these on other cards.'],'Both pairs of opposite sides equal (proved on Two pairs of equal sides).',{mc:['Both pairs of opposite sides equal','One pair of sides equal','The diagonals are equal'],ans:0}),
+ C3('Which condition is enough to be sure a quadrilateral is a parallelogram?',['One pair of opposite angles equal','The diagonals are equal','Both pairs of opposite angles equal','Two sides next to each other are equal','It has one line of symmetry'],2,['You proved this on Equal opposite angles.'],'Both pairs of opposite angles equal makes a parallelogram.')]},
+{id:'pk1586',kind:'build',title:'Enough for a parallelogram?',blurb:'Sort conditions into enough and not enough.',topics:['Problem solving'],credit:credit('06-4-logic-and-geometry',25),levels:[
+ W3(1,'Diagonals.','In a parallelogram, the diagonals…',undefined,['Think of where they cross.'],'Cut each other in half.',{mc:['cut each other in half','are always equal','meet at right angles'],ans:0}),
+ W3(2,'A trapezium.','Does a trapezium have one pair of parallel sides?',undefined,['UK meaning.'],'Yes.',{mc:YN,ans:0}),
+ M3('A trapezium is a useful counterexample.','Is "one pair of opposite sides parallel" enough to be sure a quadrilateral is a parallelogram?',undefined,['Think of a trapezium.'],'No. A trapezium has one pair of parallel sides but isn\'t a parallelogram.',{mc:YN,ans:1}),
+ H3(1,'Diagonals again.','Is "the diagonals cut each other in half" enough to be sure a quadrilateral is a parallelogram?',undefined,['The two triangles at each end are congruent (SAS).'],'Yes: the triangles are congruent, which makes the opposite sides parallel.',{mc:YN,ans:0}),
+ C3('Which of these is NOT enough to be sure a quadrilateral is a parallelogram?',['Both pairs of opposite sides parallel','Both pairs of opposite sides equal','The diagonals cut each other in half','One pair of opposite sides parallel','Both pairs of opposite angles equal'],3,['Think of a trapezium.'],'One pair of parallel sides could be a trapezium.')]}];
+
+BUILD.push(...BUILD11);
 /* multiple choice on build-up cards: where the right option was written first, move it round in turn (first, second, third, …), so "always the first" isn't a pattern (30 Dec) */
 {let n=0;for(const c of [...BUILD].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach((l,i)=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
 
