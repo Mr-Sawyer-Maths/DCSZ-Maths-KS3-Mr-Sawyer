@@ -813,7 +813,7 @@ T({id: 'fd-2b', type: 2, needs: ['F15'], areas: ['FD'], skel: 'dec-compare-diffe
       q = `${A} ${d} in ${xa} seconds. ${B} ${d} in ${xb} seconds. Work out how much longer ${bigName} takes than ${smallName}.`; suf = ' seconds'; }
     return W(q, ans, [`${fdD(big)} − ${fdD(small)} = ${nstr(ans)}${suf}`], {suf});
   }});
-T({id: 'fd-2c', type: 2, needs: ['F16'], areas: ['FD'], skel: 'dec-multiply-or-divide-from-story', ctx: 'food', style: 'plain', cur: '', marks: 1,
+T({id: 'fd-2c', type: 2, needs: ['F16', 'F46'], areas: ['FD'], skel: 'dec-multiply-or-divide-from-story', ctx: 'food', style: 'plain', cur: '', marks: 1,
   desc: 'random direction: amount for each times a number of items, or a total shared equally to find the amount for one',
   gen: () => {
     const name = nm(), [one, pl, stuff] = pick([['cake', 'cakes', 'flour'], ['loaf', 'loaves', 'flour'], ['pie', 'pies', 'flour'], ['jar', 'jars of jam', 'sugar']]);
@@ -857,7 +857,7 @@ T({id: 'fd-3c', type: 3, needs: ['F15'], areas: ['FD'], skel: 'dec-perimeter-of-
     const a = fdTwo(210, 990), b = fdOne(21, 99), l = Math.max(a, b), w = Math.min(a, b), s = (l + w) / 100, p = 2 * s;
     return W(`${A} is ${fdD(l)} m long and ${fdD(w)} m wide. Work out the length of ${what} needed to go all the way round the ${place}.`, p, [`${fdD(l)} + ${fdD(w)} = ${nstr(s)}`, `${nstr(s)} + ${nstr(s)} = ${nstr(p)}`], {suf: ' m'});
   }});
-T({id: 'fd-4a', type: 4, needs: ['F16', 'F15', 'WD3'], areas: ['FD', 'NW'], skel: 'dec-total-cost-then-share', ctx: 'food', style: 'aqa', cur: '£', marks: 3,
+T({id: 'fd-4a', type: 4, needs: ['F16', 'F15', 'F46', 'WD3'], areas: ['FD', 'NW'], skel: 'dec-total-cost-then-share', ctx: 'food', style: 'aqa', cur: '£', marks: 3,
   desc: 'some of one item and some of another, total cost shared equally between 2, 4 or 5 friends',
   gen: () => {
     const MAIN = [['pizza', 'pizzas', 650, 1250], ['burger', 'burgers', 450, 850], ['portion of fish and chips', 'portions of fish and chips', 700, 1150], ['sandwich', 'sandwiches', 350, 600]];
@@ -872,7 +872,7 @@ T({id: 'fd-4a', type: 4, needs: ['F16', 'F15', 'WD3'], areas: ['FD', 'NW'], skel
         [`${a} × ${mon(p1 / 100)} = ${mon(c1 / 100)}`, `${b} × ${mon(p2 / 100)} = ${mon(c2 / 100)}`, `${mon(c1 / 100)} + ${mon(c2 / 100)} = ${mon(T / 100)}`, `${mon(T / 100)} ÷ ${n} = ${mon(sh / 100)}`], {pre: '£'});
     }
   }});
-T({id: 'fd-5a', type: 5, needs: ['F16', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3,
+T({id: 'fd-5a', type: 5, needs: ['F46', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3,
   desc: 'two pack sizes of the same item: which is better value, and how many pence cheaper is each one',
   gen: () => {
     const ITEMS = [['pens', 'pen', 30, 90], ['pencils', 'pencil', 10, 40], ['bottles of water', 'bottle', 30, 80], ['chocolate bars', 'bar', 40, 90], ['cans of cola', 'can', 40, 90], ['notebooks', 'notebook', 50, 95]];
@@ -1420,7 +1420,7 @@ T({id: 'mp-frac-1', type: 3, needs: ['F4', 'F13', 'WM2'], areas: ['FF'], skel: '
         W('What fraction of all the people are children under 10? Give your answer in its simplest form.', ans, s3, {form: 'simplest', marks: 1})]);
     }
   }});
-T({id: 'mp-dec-1', type: 4, needs: ['F15', 'F16', 'WD3'], areas: ['FD', 'NW'], skel: 'cafe-menu-order-change-how-many', ctx: 'food', style: 'aqa', cur: '£', marks: 5, hub: 'core', tw: ['interpret'],
+T({id: 'mp-dec-1', type: 4, needs: ['F15', 'F16', 'F47', 'WD3'], areas: ['FD', 'NW'], skel: 'cafe-menu-order-change-how-many', ctx: 'food', style: 'aqa', cur: '£', marks: 5, hub: 'core', tw: ['interpret'],
   desc: 'café price list in a table: total for two of one item and one of another, change from £10 or £20, how many of one item a round amount buys (round down)',
   gen: () => {
     for (;;) {
@@ -2066,7 +2066,7 @@ T({id: 'up-fd-2b-table', base: 'fd-2b', type: 3, needs: ['F15'], areas: ['FD'], 
         [`Fastest: ${nmn}, ${ubT(mn)}. Slowest: ${nmx}, ${ubT(mx)}`, `${ubT(mx)} − ${ubT(mn)} = ${nstr(diff)} seconds`], {suf: ' seconds', table: [['Name', 'Time (seconds)'], ...names.map((n, i) => [n, ubT(vals[i])])]});
     }
   }});
-T({id: 'up-fd-5a-convert', base: 'fd-5a', type: 5, needs: ['F16', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3, tw: ['convert'],
+T({id: 'up-fd-5a-convert', base: 'fd-5a', type: 5, needs: ['F46', 'WD3'], areas: ['FD', 'NW'], skel: 'best-buy-unit-price', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 3, tw: ['convert'],
   desc: 'two bags of the same food, one priced in grams and one in kilograms: which is better value, and how many pence cheaper per 100 g',
   gen: () => {
     const [food, lo, hi] = pick([['rice', 15, 35], ['pasta', 18, 35], ['flour', 10, 25], ['sugar', 12, 25], ['oats', 15, 30], ['lentils', 20, 40]]);
@@ -2383,7 +2383,7 @@ T({id: 'mx-whole-3', type: 5, needs: ['WM4', 'WD1', 'N5'], areas: ['NW', 'D'], s
         W(`${V.payer} paid ${mon(bill, '$')} for all the ${V.vehs} in part (b). Each ${V.veh} cost the same. Work out the price of one ${V.veh}.`, bp, [`${bill} ÷ ${k} = ${bp}`, `Check: ${k} × ${bp} = ${bill}`], {pre: '$', marks: 3})]);
     }
   }});
-T({id: 'mx-place-3', type: 4, needs: ['NE', 'N17', 'F16'], areas: ['NP', 'FD'], skel: 'estimate-division-of-decimals', ctx: 'science', style: 'edexcel', cur: '', marks: 5, hub: 'ext',
+T({id: 'mx-place-3', type: 4, needs: ['NE', 'N17', 'F16', 'F24'], areas: ['NP', 'FD'], skel: 'estimate-division-of-decimals', ctx: 'science', style: 'edexcel', cur: '', marks: 5, hub: 'ext',
   desc: 'estimate (a × b) ÷ c with decimals: round a to 1 significant figure, estimate the whole calculation, a student\'s estimate with one of three mistakes (varies): name it, give the right estimate',
   gen: () => {
     const O = {small: 'Made the number being divided by ten times too small', mult: 'Multiplied by the last number instead of dividing by it', first: 'Made the first number ten times too small'};
@@ -2482,7 +2482,7 @@ T({id: 'mx-frac-3', type: 4, needs: ['F12', 'F13', 'F14'], areas: ['FF'], skel: 
           [`${B} ÷ ${sn}/${sd} = ${B} × ${sd}/${sn} = ${tot}/${sn}`, `${tot}/${sn} = ${totW} ${rem / gg}/${sn / gg}`, `${full} full batches`], {marks: 2})]);
     }
   }});
-T({id: 'mx-dec-3', type: 5, needs: ['F16', 'WD3', 'N11'], areas: ['FD', 'NW', 'NP'], skel: 'three-sizes-best-buy-saving', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 6, hub: 'ext', tw: ['convert'],
+T({id: 'mx-dec-3', type: 5, needs: ['F46', 'WD3', 'N11'], areas: ['FD', 'NW', 'NP'], skel: 'three-sizes-best-buy-saving', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 6, hub: 'ext', tw: ['convert'],
   desc: 'three bag sizes (500 g, 1 kg, 2.5 kg) in a table: price per 100 g of the smallest in pence, the best value (and its price per 100 g), the saving on 5 kg in the best-value size instead of the worst',
   gen: () => {
     for (;;) {
@@ -2976,7 +2976,7 @@ T({id: 'mo-e1', type: 4, needs: ['MO5', 'MO6', 'F16'], areas: ['FM', 'FD'], skel
       return W(`A shop sells ${thing} at ${d6P(p)} each, or in packs of 4 for ${d6P(q)}. Singles also have an offer: 3 for the price of 2. ${nm()} needs 12. What is the cheapest way to buy 12, and how much does it cost?`, min / 100,
         [`12 singles: 12 × ${d6P(p)} = ${d6P(single)}`, `3 packs: 3 × ${d6P(q)} = ${d6P(pack)}`, `Offer: pay for 8, so 8 × ${d6P(p)} = ${d6P(offer)}`, `Cheapest: ${d6P(min)}`], {pre: '£', pick: {opts: Object.keys(costs), a: best}}); }
   }});
-T({id: 'mo-e2', type: 4, needs: ['MO4', 'F16'], areas: ['FM', 'FD'], skel: 'split-bill-rounding', ctx: 'food', style: 'cam', cur: '$', marks: 4, hub: 'ext', tw: ['interpret'],
+T({id: 'mo-e2', type: 4, needs: ['MO4', 'F16', 'F46', 'WD3'], areas: ['FM', 'FD'], skel: 'split-bill-rounding', ctx: 'food', style: 'cam', cur: '$', marks: 4, hub: 'ext', tw: ['interpret'],
   desc: 'a bill shared equally, each share rounded up to the next 10 cents: how much more than the bill is collected',
   gen: () => {
     for (;;) { const n = pick([3, 6, 7, 9]), bill = ri(4000, 15000); if (bill % 10 || bill % n === 0) continue; const share = bill / n, up = Math.ceil(share / 10) * 10, extra = up * n - bill; if (up === share) continue;
@@ -2995,7 +2995,7 @@ T({id: 'mo-e3', type: 5, needs: ['MO6'], areas: ['FM'], skel: 'trip-budget-parts
         W(`The school has a budget of £${B}. How many students can go on the trip?`, n, [`£${B} − £${c} = £${B - c} for tickets`, `£${B - c} ÷ £${mon(t, '£').slice(1)} = ${nstr(Math.floor((B - c) / t * 100) / 100)}…`, `So ${n} students (round down)`], {marks: 2}),
         W(`How much of the budget is left?`, left, [`${n} × £${mon(t, '£').slice(1)} = £${mon(n * t, '£').slice(1)}`, `£${B - c} − £${mon(n * t, '£').slice(1)} = £${mon(left, '£').slice(1)}`], {pre: '£', marks: 2})]); }
   }});
-T({id: 'mo-e4', type: 5, needs: ['MO2', 'MO6', 'F16'], areas: ['FM', 'FD'], skel: 'price-from-change-back', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 5, hub: 'ext', tw: ['back'],
+T({id: 'mo-e4', type: 5, needs: ['MO2', 'MO6', 'F46', 'WD3'], areas: ['FM', 'FD'], skel: 'price-from-change-back', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 5, hub: 'ext', tw: ['back'],
   desc: 'some identical items and one other item, paid with £20 and change given: the price of one identical item',
   gen: () => {
     for (;;) { const n = ri(2, 6), p = ri(21, 59) * 5, o = ri(50, 500), tot = n * p + o; if (tot >= 2000 || tot < 600) continue; const ch = 2000 - tot, [things, other] = pick([['cans of paint', 'a brush'], ['notebooks', 'a pencil case'], ['plants', 'a bag of compost'], ['birthday cards', 'a roll of wrapping paper']]);
