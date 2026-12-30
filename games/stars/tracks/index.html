@@ -9,7 +9,7 @@
 <meta name="claude:search" content="A small space strategy game for school maths students. Stars sit on a grid, joined by tracks; each star shows its ships and how many it makes a second. Send a share of a star's ships along a track, or set a standing stream, and capture every star to win. Levels go from neutral stars only to two rivals, with maps in shapes such as a rectangle, a diamond, a triangle and a constellation.">
 <style>
 :root{--bg:#050805;--panel:#0b120b;--ink:#d8f5cf;--muted:#8fb487;--line:#2f6b26;--glow:#7dff4f;--grid:#173317;
---you:#7dff4f;--neutral:#e4e6e2;--red:#ff4a3d;--blue:#4fb4ff;--yellow:#ffb81f;--track:#e9ecea;
+--you:#7dff4f;--neutral:#e4e6e2;--red:#ff4a3d;--blue:#4fb4ff;--yellow:#ffb81f;--purple:#b98cff;--pink:#ff6fc8;--orange:#ff8c2a;--track:#e9ecea;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -67,8 +67,8 @@ const C = {
   cap: Infinity,        // stars never stop making ships; past 999 the label shows 1000+ (Matt, 21 Dec)
   maxSpeed: 3           // speeds 1, 2, 3 = 1, 2, 3 ticks a second
 };
-const FN = ['You', 'Red', 'Blue', 'Yellow'];
-const MARK = ['●', '▲', '■', '◆'];   // Yellow is gold with its own mark, so it can't be mixed up with your green
+const FN = ['You', 'Red', 'Blue', 'Yellow', 'Purple', 'Pink', 'Orange'];
+const MARK = ['●', '▲', '■', '◆', '★', '✚', '⬟'];   // 4 to 6 are random rivals from the map maker   // Yellow is gold with its own mark, so it can't be mixed up with your green
 /* Each star: [grid x, grid y, owner (-1 grey, 0 you, 1 red, 2 blue, 3 yellow), ships, rate]. Tracks join star indexes.
    ai: the rule each rival follows (see RULES). think: a rival makes its moves every this many ticks.
    all: true only where every grey star must be taken too (the welcome level). The master list of maps, with what
@@ -226,7 +226,7 @@ function tick(g) {
   g.ticks++;
   for (const s of g.stars) if (s.owner >= 0) s.n = Math.min(C.cap, s.n + s.rate);
   g.stars.forEach((s, i) => { if (s.owner >= 0 && s.stream >= 0) launch(g, i, s.stream, s.n); });
-  for (const f of g.rivals) if ((g.ticks + f) % g.lv.think === 0) think(g, f);
+  for (const f of g.rivals) { const a = g.lv.ai[f], th = Math.max(2, g.lv.think + ((a && a.P && a.P.think) || 0)); if ((g.ticks + f) % th === 0) think(g, f); }
 }
 function step(g, dt) {                     // dt in game seconds
   if (g.over) return;
@@ -259,6 +259,7 @@ const lose = (g, o, n) => { if (o >= 0) g.lost[o] = (g.lost[o] || 0) + n; };   /
 function arrive(g, f, b) {
   if (b.owner === f.owner) { b.n += f.n; return; }
   const m = Math.min(f.n, Math.floor(b.n)); lose(g, f.owner, m); lose(g, b.owner, m);
+  if (b.owner >= 0) (g.hitBy || (g.hitBy = {}))[b.owner] = f.owner;   // who last attacked each side (random rivals can hold a grudge)
   b.n -= f.n;
   if (b.n < 0) { b.owner = f.owner; b.n = -b.n; b.stream = -1; }
 }
@@ -278,7 +279,7 @@ function sendNear(g, i, j, amount, atLeast, keep = 0, min = 1) {   // the share 
   return best ? sendShare(g, i, j, best.sh) : 0;
 }
 function think(g, f) {
-  const S = g.stars, style = g.lv.ai[f] || 'aggressive', R = RULES[style] || RULES.aggressive;
+  const S = g.stars, style = g.lv.ai[f] || 'aggressive', R = RULES[style] || RULES.aggressive, mixed = typeof style === 'object' ? style : null;
   const front = S.map(() => Infinity), q = [];
   S.forEach((s, i) => { if (s.owner !== f) { front[i] = 0; q.push(i); } });
   while (q.length) { const i = q.shift(); for (const j of g.nb[i]) if (front[j] > front[i] + 1) { front[j] = front[i] + 1; q.push(j); } }
@@ -292,6 +293,7 @@ function think(g, f) {
     const next = g.nb[i].filter(j => front[j] === front[i] - 1 && S[j].owner === f).sort((a, b) => S[a].n - S[b].n)[0];
     if (next !== undefined && S[i].n >= 2) sendShare(g, i, next, 1);
   };
+  if (mixed) return randomRival(g, f, mixed.P, mine, front, need, passOn);
   if (style === 'cautious') return cautious(g, f, R, mine, front, need, passOn);
   if (style === 'seizer') return seizer(g, f, R, mine, front, need);
   for (const i of mine) {                         // Red
@@ -377,13 +379,79 @@ function seizer(g, f, R, mine, front, need) {
     else if (S[i].stream >= 0 && S[S[i].stream].owner === f) S[i].stream = -1;   // a front star with work of its own banks its ships
   }
 }
+/* Random rivals (30 Dec, Matt: "randomized opponents who could have a number of different traits, and ... sub-traits so
+   that the random opponents are never really the exact same"). makeRival(rng) picks a main trait and two sub-traits,
+   then nudges every number, so each one plays a little differently. Like every colour, nothing tells the player how. */
+const TRAITS = {
+  main: {hothead: {skip: 0.2, edge: [-2, 4], guard: 0.2, minSend: 8},        // attacks a lot, sometimes a little short
+         turtle: {skip: 0.1, edge: [3, 7], guard: 1, stack: 10},              // guards, then gathers a stack when it's quiet
+         grabber: {skip: 0.1, edge: [1, 2], guard: 0.3, grey: 1.6, stream: true}},   // races for growth, streams forward
+  sub: {grudge: P => { P.grudge = 1.5; },                                     // goes after whoever last hit it
+        bully: P => { P.weak = 1; },                                          // picks on small stars
+        hunter: P => { P.player *= 1.8; },                                    // likes your stars best
+        hoarder: P => { P.skip += 0.25; P.minSend = Math.max(P.minSend, 12); },   // waits, then sends big
+        quick: P => { P.think = -1; },                                        // thinks more often
+        streamer: P => { P.stream = true; },                                  // streams its back stars forward
+        greedy: P => { P.grey *= 1.8; },                                      // grey stars first
+        wobbly: P => { P.edge = [P.edge[0] - 2, P.edge[1] + 4]; }}            // very uneven send sizes
+};
+function makeRival(R) {
+  const mains = Object.keys(TRAITS.main), subs = Object.keys(TRAITS.sub), main = mains[Math.floor(R() * mains.length)];
+  const P = Object.assign({skip: 0.15, edge: [2, 5], guard: 0.6, grey: 1, player: 1, weak: 0, grudge: 0, stream: false, stack: 0, minSend: 1, think: 0},
+    JSON.parse(JSON.stringify(TRAITS.main[main])));
+  const a = subs.splice(Math.floor(R() * subs.length), 1)[0], b = subs[Math.floor(R() * subs.length)];
+  TRAITS.sub[a](P); TRAITS.sub[b](P);
+  const nudge = v => v * (0.8 + 0.4 * R());                                   // every number moves up to 20% either way
+  for (const k of ['skip', 'guard', 'grey', 'player', 'weak', 'grudge']) P[k] = +nudge(P[k]).toFixed(2);
+  P.edge = P.edge.map(v => Math.round(v + (R() - 0.5) * 2)).sort((x, y) => x - y);
+  if (P.stack) P.stack = Math.round(nudge(P.stack));
+  if (P.minSend > 1) P.minSend = Math.max(RED_FLOOR, Math.round(nudge(P.minSend)));
+  return {style: 'random', main, subs: [a, b], P};
+}
+function randomRival(g, f, P, mine, front, need, passOn) {
+  const S = g.stars, mem = g.mem[f] || (g.mem[f] = {quiet: 0});
+  const coming = i => g.fleets.reduce((a, x) => a + (x.to === i && x.owner !== f ? x.n : 0), 0);
+  const threat = (i, but) => Math.max(0, ...g.nb[i].filter(j => j !== but && S[j].owner >= 0 && S[j].owner !== f).map(j => S[j].n)) + coming(i);
+  if (mine.some(i => coming(i) > 0)) mem.quiet = 0; else mem.quiet += g.lv.think;
+  const gathering = P.stack > 0 && mem.quiet >= P.stack, foe = g.hitBy ? g.hitBy[f] : undefined, sent = new Set();
+  let best = -1, bestV = -1;
+  for (const i of mine) {
+    const s = S[i]; if (s.n < 2) continue;
+    const tg = g.nb[i].filter(j => S[j].owner !== f);
+    if (!tg.length) { if (!P.stream && !gathering) passOn(i); continue; }
+    const opts = tg.map(j => {
+      const t = S[j], cost = need(i, j), want = Math.max(1, cost + P.edge[0] + Math.floor(Math.random() * (P.edge[1] - P.edge[0] + 1)));
+      let v = (t.rate + (t.owner >= 0 ? 0.5 : 0)) / Math.max(1, cost);
+      if (t.owner < 0) v *= P.grey; if (t.owner === 0) v *= P.player; if (foe !== undefined && t.owner === foe) v *= 1 + P.grudge;
+      if (P.weak) v *= 1 + P.weak * 10 / (t.n + 10);
+      return {j, cost, want, v, keep: Math.ceil(threat(i, j) * P.guard)};
+    }).sort((x, y) => y.v - x.v);
+    if (opts[0].v > bestV) { bestV = opts[0].v; best = i; }
+    if (Math.random() < P.skip) continue;
+    for (const o of opts) {
+      if (Math.floor(s.n) - o.keep < o.want) continue;
+      const takes = o.want >= o.cost;
+      if (!takes && gathering) continue;                                        // while gathering it only strikes to win
+      if (sendNear(g, i, o.j, o.want, takes, o.keep, takes ? 1 : P.minSend)) { s.stream = -1; sent.add(i); break; }
+    }
+  }
+  if ((P.stream || gathering) && best >= 0) {                                   // stream spare ships toward its best front
+    const way = S.map(() => -1); way[best] = best; const q = [best];
+    while (q.length) { const i = q.shift(); for (const j of g.nb[i]) if (way[j] < 0 && S[j].owner === f) { way[j] = i; q.push(j); } }
+    for (const i of mine) {
+      if (i === best || sent.has(i)) { if (i === best) S[i].stream = -1; continue; }
+      if ((front[i] > 1 || gathering) && way[i] >= 0 && way[i] !== i && linked(g, i, way[i])) S[i].stream = way[i];
+    }
+  }
+}
 const held = (g, o) => g.stars.filter(s => s.owner === o).length;
 const big = n => (n = Math.floor(n)) >= 1000 ? '1000+' : String(n);   // counts keep going; the label stops at 1000+
 /* ---------- random map maker (30 Dec 2026, Matt: "let's build a random map maker") ----------
-   makeMap(opts) builds a level from a seed. opts = {style: 'designed' | 'realistic', size: 'small' | 'medium' | 'large',
-   rivals: [owners], diff: 'easy' | 'normal' | 'hard', turn: true | false, seed}. The same opts and seed always give the
-   same map. Designed maps are clean shapes, the same for every seat (turned round the centre). Realistic maps are
-   scattered clusters, solar systems or binary stars, made fair by a "fair share" check. Every map is joined up, no two
+   makeMap(opts) builds a level from a seed. opts = {style: 'designed' | 'constellation' | 'scattered' | 'moving',
+   size: 'small' | 'medium' | 'large', rivals: [owners, 4 to 6 being random rivals], diff: 'easy' | 'normal' | 'hard', seed}. The same opts and seed always give the
+   same map. Designed maps are clean shapes, the same for every seat (turned round the centre). Constellation maps are
+   real figures with a field of stars; Scattered maps are clusters; Moving maps are suns with turning planets. Those three are
+   made fair by a "fair share" check. Every map is joined up, no two
    stars overlap and no fixed line passes through a star. checkMap() then plays it with the test player; the page tries
    new seeds until a map passes (see MAKER). */
 const MAKER = {
@@ -391,27 +459,56 @@ const MAKER = {
   games: 8, maxT: 420,            // test games per map, and the longest one (game seconds)
   bands: {easy: [5, 8], normal: [3, 5], hard: [1, 3]},   // test player wins (out of games) that fit each difficulty
   start: {easy: 12, normal: 8, hard: 6}, think: {easy: 4, normal: 3, hard: 3},
-  size: {small: [6, 9], medium: [10, 14], large: [15, 20]},
+  size: {small: [6, 9], medium: [15, 20], large: [24, 32]},   // Matt (30 Dec): medium is the old large; large is 1.5 to 2 times that
   share: 1.5                      // realistic maps: each side's nearby rate within this of the others
 };
 function rngOf(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const NAMES = ['Vega', 'Rigel', 'Deneb', 'Altair', 'Mira', 'Lyra', 'Kepler', 'Sirius', 'Polaris', 'Antares', 'Castor', 'Hadar',
   'Talitha', 'Zosma', 'Alcor', 'Mizar', 'Elnath', 'Izar', 'Merak', 'Naos', 'Sabik', 'Wezen', 'Algol', 'Capella'];
-const FAMILY = {ring: 'Ring', wheel: 'Wheel', double: 'Double ring', clusters: 'Clusters', drift: 'Drift', system: 'System', twins: 'Twins'};
+const FAMILY = {ring: 'Ring', wheel: 'Wheel', rings: 'Rings', clusters: 'Clusters', drift: 'Drift', system: 'System', twins: 'Twins', trio: 'Trio'};
+const CONSTELLATIONS = [   // grid points for each figure (16 by 12) and the lines of its usual drawing
+  {name: 'Orion', pts: [[8, 1.2], [5, 2.8], [10.6, 3.2], [6.3, 6.6], [8, 6.1], [9.7, 5.6], [6, 10.4], [11.2, 9.8], [8.1, 8.4]],
+   lines: [[0, 1], [0, 2], [1, 3], [2, 5], [3, 4], [4, 5], [3, 6], [5, 7], [4, 8]]},
+  {name: 'Cassiopeia', pts: [[1.5, 4.5], [4.8, 8.5], [8, 5.2], [11.2, 8.8], [14.5, 3.8]], lines: [[0, 1], [1, 2], [2, 3], [3, 4]]},
+  {name: 'Big Dipper', pts: [[1.3, 2.4], [4, 3.2], [6.3, 4.2], [8.6, 5.2], [9.2, 8.6], [13.4, 9.2], [13.8, 5.4]],
+   lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]},
+  {name: 'Cygnus', pts: [[8, 1.2], [8, 5], [8, 10.8], [4.6, 4.3], [11.4, 5.8], [1.8, 3.4], [14.2, 7.2], [8, 7.9]],
+   lines: [[0, 1], [1, 7], [7, 2], [1, 3], [3, 5], [1, 4], [4, 6]]},
+  {name: 'Scorpius', pts: [[12.2, 1.2], [14, 2.6], [13.2, 4.8], [10.5, 5.1], [9, 6.9], [8.2, 8.9], [6.8, 10.5], [4.6, 10.8], [2.6, 9.8], [1.6, 7.8], [2.8, 6.2]],
+   lines: [[0, 3], [1, 3], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10]]},
+  {name: 'Leo', pts: [[4, 8.6], [4.4, 6.4], [5.6, 4.6], [7.2, 3.2], [6, 1.6], [4.2, 2.4], [11, 4.6], [11.2, 7.8], [14.4, 6.6]],
+   lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [0, 7], [6, 8], [7, 8], [6, 7]]},
+  {name: 'Lyra', pts: [[6, 1.6], [3.4, 2.4], [7.6, 4.6], [10.4, 5], [10.8, 9.4], [8, 9]], lines: [[0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [5, 2]]},
+  {name: 'Pegasus', pts: [[3, 4], [8.5, 3.8], [8.8, 9], [3.4, 9.2], [11.2, 3], [13.4, 2.2], [15, 1.4], [1.4, 10.8]],
+   lines: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [4, 5], [5, 6], [3, 7]]}
+];
 function makeMap(o) {
   const R = rngOf(o.seed), ri = (a, b) => a + Math.floor(R() * (b - a + 1)), pk = a => a[Math.floor(R() * a.length)];
-  const k = 1 + o.rivals.length, [lo, hi] = MAKER.size[o.size] || MAKER.size.medium, want = ri(lo, hi);
-  const fam = o.style === 'realistic' ? pk(o.turn ? ['system', 'twins'] : ['drift', 'drift', 'system', 'twins'])
-    : pk(['ring', 'wheel', 'double', 'clusters']);
+  const style = o.style === 'realistic' ? (o.turn ? 'moving' : 'scattered') : o.style;   // kept maps from before the rename
+  const k = 1 + o.rivals.length, [lo, hi] = MAKER.size[o.size] || MAKER.size.medium;
+  let want = ri(lo, hi);
+  const caps = {ring: 1 + (k === 2 ? 20 : 16), wheel: 1 + 2 * k + k * ({2: 6, 3: 4, 4: 3}[k] || 3), rings: 38, clusters: 1 + 5 * k,
+    system: 40, twins: 2 + 2 * 7, trio: 3 + 3 * 7, drift: 32, constellation: 32};
+  const pool = {designed: ['ring', 'wheel', 'rings', 'clusters'], constellation: ['constellation'], scattered: ['drift'], moving: ['system', 'twins', 'trio']}[style] || ['ring'];
+  const fits = pool.filter(f => caps[f] >= want);
+  const fam = fits.length ? pk(fits) : pool.reduce((a, b) => caps[a] >= caps[b] ? a : b);
+  want = Math.min(want, caps[fam]);
   const st = [], tr = [], seats = [];
   const add = (x, y, rate, n) => { st.push([+x.toFixed(2), +y.toFixed(2), -1, n, rate]); return st.length - 1; };
   const val = () => { const rate = pk([1, 1, 2, 2, 2, 3]); return [rate, ri(3, 6) + rate * ri(1, 4)]; };
-  let lv = {orbits: null, reach: null};
+  const rr = rate => (26 + rate * 9) / C.cell;
+  let lv = {orbits: null, reach: null}, title = FAMILY[fam] || fam;
   const sx = k === 2 ? 1.3 : 1;                     // two sides can use the full width; more need a round map to stay fair
-  const pol = (r, deg) => [8 + r * sx * Math.cos(deg * Math.PI / 180), 6 + r * Math.sin(deg * Math.PI / 180)];
-  if (fam === 'ring' || fam === 'wheel' || fam === 'double' || fam === 'clusters') {
+  const pol = (r, deg, cx = 8, cy = 6, sxx = sx) => [cx + r * sxx * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+  const nearest = (from, list) => list.reduce((a, b) => dist2(st[b], st[from]) < dist2(st[a], st[from]) ? b : a);
+  const rings = (radii, total) => {                 // how many stars each ring gets: a multiple of k, roomy enough
+    const capOf = r => Math.max(k, Math.floor(2 * Math.PI * r * (1 + sx) / 2 / 1.8 / k) * k);
+    const w = radii.map(r => r / radii.reduce((a, b) => a + b, 0));
+    return radii.map((r, i) => Math.min(capOf(r), Math.max(k, Math.round(total * w[i] / k) * k)));
+  };
+  if (style === 'designed') {
     const per = Math.max(2, Math.round((want - 1) / k)), turn0 = R() * 360, sec = 360 / k;
-    const vals = Array.from({length: 24}, val);     // the same values in every seat's part of the map
+    const vals = Array.from({length: 64}, val);    // the same values in every seat's part of the map
     const hub = fam === 'clusters' || fam === 'wheel' || R() < 0.7 ? add(8, 6, 3, 10 + 2 * k) : -1;
     if (fam === 'ring') {
       const n = k * per, ids = [];
@@ -420,7 +517,7 @@ function makeMap(o) {
       if (hub >= 0) ids.forEach((id, i) => { if (per === 1 || i % per === Math.floor(per / 2)) tr.push([hub, id]); });
       for (let j = 0; j < k; j++) seats.push(ids[j * per]);
     } else if (fam === 'wheel') {
-      const inner = [], outer = [];
+      const inner = [], outer = [], ex = Math.min({2: 6, 3: 4, 4: 3}[k] || 3, Math.max(0, per - 2));
       for (let j = 0; j < k; j++) {
         const a = turn0 + j * sec, [x1, y1] = pol(2.3, a), [x2, y2] = pol(4.8, a);
         inner.push(add(x1, y1, vals[0][0], vals[0][1])); outer.push(add(x2, y2, 2, 8));
@@ -428,27 +525,29 @@ function makeMap(o) {
       }
       for (let j = 0; j < k; j++) {
         if (k > 2) tr.push([inner[j], inner[(j + 1) % k]]);   // with two sides that line would cross the hub
-        const ex = Math.max(0, per - 2), chain = [outer[j]];
+        const chain = [outer[j]];
         for (let e = 1; e <= ex; e++) { const [x, y] = pol(4.8, turn0 + j * sec + sec * e / (ex + 1)), [rt, sh] = vals[e]; chain.push(add(x, y, rt, sh)); }
         chain.push(outer[(j + 1) % k]);
         if (ex) for (let c = 0; c + 1 < chain.length; c++) tr.push([chain[c], chain[c + 1]]);
       }
       outer.forEach(id => seats.push(id));
-    } else if (fam === 'double') {
-      const a = Math.max(1, Math.round(per / 3)), b = Math.max(2, per - a), inn = [], out = [];
-      for (let i = 0; i < k * a; i++) { const [x, y] = pol(2.4, turn0 + (i + 0.5) * 360 / (k * a)), [rt, sh] = vals[i % a]; inn.push(add(x, y, rt, sh)); }
-      for (let i = 0; i < k * b; i++) { const [x, y] = pol(4.8, turn0 + i * 360 / (k * b)), [rt, sh] = vals[a + i % b]; out.push(add(x, y, rt, sh)); }
-      for (let i = 0; i < inn.length; i++) { if (inn.length > 2) tr.push([inn[i], inn[(i + 1) % inn.length]]); if (hub >= 0 && i % a === 0) tr.push([hub, inn[i]]); }
-      for (let i = 0; i < out.length; i++) tr.push([out[i], out[(i + 1) % out.length]]);
-      for (let j = 0; j < k; j++) for (const e of b > 3 ? [1, b - 1] : [1]) {   // spokes from the outer ring to the inner ring, the same in every seat
-        const i = j * b + e;
-        let best = inn[0]; for (const q of inn) if (dist2(st[q], st[out[i]]) < dist2(st[best], st[out[i]])) best = q;
-        tr.push([out[i], best]);
+    } else if (fam === 'rings') {                   // two or three rings joined by spokes, the same in every seat
+      const radii = want > 24 ? [1.9, 3.45, 5] : [2.4, 4.8], counts = rings(radii, want - (hub >= 0 ? 1 : 0)), R2 = [];
+      radii.forEach((r, L) => {
+        const n = counts[L], m = n / k, ids = [];
+        for (let i = 0; i < n; i++) { const [x, y] = pol(r, turn0 + (i + (L % 2 ? 0.5 : 0)) * 360 / n), [rt, sh] = vals[L * 16 + i % m]; ids.push(add(x, y, rt, sh)); }
+        if (n > 2) ids.forEach((id, i) => tr.push([id, ids[(i + 1) % n]]));
+        R2.push(ids);
+      });
+      if (hub >= 0) R2[0].forEach((id, i) => { if (i % (counts[0] / k) === 0) tr.push([hub, id]); });
+      for (let L = 1; L < radii.length; L++) {
+        const m = counts[L] / k;
+        for (let j = 0; j < k; j++) for (const e of m > 3 ? [1, m - 1] : [Math.min(1, m - 1)]) { const i = R2[L][j * m + e]; tr.push([i, nearest(i, R2[L - 1])]); }
       }
-      for (let j = 0; j < k; j++) seats.push(out[j * b]);
+      const out = R2[R2.length - 1], m = counts[counts.length - 1] / k;
+      for (let j = 0; j < k; j++) seats.push(out[j * m]);
     } else {                                        // clusters round the hub, with bridges
-      const c = Math.min(5, Math.max(2, per));
-      const cl = [];
+      const c = Math.min(5, Math.max(2, per)), cl = [];
       for (let j = 0; j < k; j++) {
         const [cx, cy] = pol(3.9, turn0 + j * sec), ids = [];
         for (let e = 0; e < c; e++) {
@@ -465,80 +564,100 @@ function makeMap(o) {
         if (k > 2 || j === 0) tr.push([best.p, best.q]);
       }
     }
-  } else if (fam === 'drift') {                     // realistic: scattered clusters joined by nearness
-    const nc = Math.max(k, Math.round(want / 3.5)), cs = [];
-    for (let t = 0; cs.length < nc && t < 400; t++) {
+  } else if (fam === 'drift' || fam === 'constellation') {   // scattered clusters, or a constellation with a field of stars round it
+    const fig = [];
+    if (fam === 'constellation') {
+      const c = pk(CONSTELLATIONS), flip = R() < 0.5; title = c.name;
+      c.pts.forEach(([x, y]) => { const [rt, sh] = val(); fig.push(add(flip ? 16 - x : x, y, Math.max(2, rt), sh)); });
+      c.lines.forEach(([a, b]) => tr.push([fig[a], fig[b]]));
+      if (want > c.pts.length) title += ' field';
+    }
+    const cs = [];
+    if (fam === 'drift') for (let t = 0; cs.length < Math.max(k, Math.round(want / 3.5)) && t < 400; t++) {
       const x = 1.8 + R() * 12.4, y = 1.6 + R() * 8.8;
       if (cs.every(([a, b]) => Math.hypot(a - x, b - y) > 3.6)) cs.push([x, y]);
     }
-    const cl = cs.map(() => []);
-    for (let t = 0; st.length < want && t < 2000; t++) {
-      const ci = st.length < cs.length ? st.length : Math.floor(R() * cs.length), [cx, cy] = cs[ci];
-      const ang = R() * 2 * Math.PI, r = st.length < cs.length ? 0 : 1.1 + R() * 0.9, x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
+    const cl = cs.map(() => []), loose = [];
+    for (let t = 0; st.length < want && t < 3000; t++) {
+      let x, y, ci = -1, centre = false;
+      if (fam === 'drift') {
+        ci = st.length < cs.length ? st.length : Math.floor(R() * cs.length); centre = st.length < cs.length;
+        const ang = R() * 2 * Math.PI, r = centre ? 0 : 1.1 + R() * 0.9; x = cs[ci][0] + r * Math.cos(ang); y = cs[ci][1] + r * Math.sin(ang);
+      } else { x = 0.9 + R() * 14.2; y = 0.9 + R() * 10.2; }
       if (x < 0.9 || x > 15.1 || y < 0.9 || y > 11.1) continue;
-      const [rt, sh] = r === 0 ? [pk([2, 3]), ri(8, 16)] : val(), rr = (26 + rt * 9) / C.cell;
-      if (st.some(q => Math.hypot(q[0] - x, q[1] - y) < rr + (26 + q[4] * 9) / C.cell + 0.35)) continue;
-      cl[ci].push(add(x, y, rt, sh));
+      const [rt, sh] = centre ? [pk([2, 3]), ri(8, 16)] : val();
+      if (st.some(q => Math.hypot(q[0] - x, q[1] - y) < rr(rt) + rr(q[4]) + 0.35)) continue;
+      if (tr.some(([a, b]) => segGap(st[a], st[b], [x, y]) < rr(rt) + 0.3)) continue;   // not on a line already drawn
+      const id = add(x, y, rt, sh); if (ci >= 0) cl[ci].push(id); else loose.push(id);
     }
     for (const ids of cl) for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++)
       if (Math.sqrt(dist2(st[ids[a]], st[ids[b]])) < 2.1) tr.push([ids[a], ids[b]]);
-    const inT = new Set([0]);                       // join the clusters by their closest stars (a spanning tree), plus one extra
-    while (inT.size < cl.length) {
-      let best = null;
-      for (const a of inT) for (let b = 0; b < cl.length; b++) if (!inT.has(b)) for (const p of cl[a]) for (const q of cl[b]) {
-        const d = dist2(st[p], st[q]); if (!best || d < best.d) best = {p, q, b, d};
+    if (fam === 'drift') {
+      const inT = new Set([0]);                     // join the clusters by their closest stars (a spanning tree)
+      while (inT.size < cl.length) {
+        let best = null;
+        for (const a of inT) for (let b = 0; b < cl.length; b++) if (!inT.has(b)) for (const p of cl[a]) for (const q of cl[b]) {
+          const d = dist2(st[p], st[q]); if (!best || d < best.d) best = {p, q, b, d};
+        }
+        if (!best) break; tr.push([best.p, best.q]); inT.add(best.b);
       }
-      if (!best) break; tr.push([best.p, best.q]); inT.add(best.b);
+      for (const ids of cl) for (let a = 1; a < ids.length; a++) if (!tr.some(([p, q]) => p === ids[a] || q === ids[a])) tr.push([ids[a], ids[0]]);
     }
-    for (const ids of cl) if (ids.length > 1) {     // keep every cluster joined inside
-      for (let a = 1; a < ids.length; a++) if (!tr.some(([p, q]) => (p === ids[a] || q === ids[a]))) tr.push([ids[a], ids[0]]);
+    for (const id of loose) {                       // field stars join the nearest one or two stars already joined in
+      const deg = i => tr.filter(([p, q]) => p === i || q === i).length;
+      const clear = j => st.every((S, c) => c === id || c === j || segGap(st[id], st[j], S) >= rr(S[4]) + 0.1);
+      const others = st.map((s, i) => i).filter(i => i !== id && deg(i) < 4 && (fig.includes(i) || deg(i) > 0) && clear(i));
+      others.sort((a, b) => dist2(st[a], st[id]) - dist2(st[b], st[id]));
+      if (others.length) tr.push([id, others[0]]); if (others.length > 1 && R() < 0.5) tr.push([id, others[1]]);
     }
-    const far = farthest(st, tr, k, R); far.forEach(i => seats.push(i));
-  } else if (fam === 'system') {                    // realistic: a sun with two rings of planets
-    const sun = add(8, 6, pk([3, 4]), ri(18, 30)), nIn = ri(3, 5), nOut = k * Math.max(2, Math.round((want - 1 - nIn) / k));
-    const inn = [], out = [], t0 = R() * 360;
-    for (let i = 0; i < nIn; i++) { const [x, y] = [8 + 2.6 * Math.cos((t0 + i * 360 / nIn) * Math.PI / 180), 6 + 2.6 * Math.sin((t0 + i * 360 / nIn) * Math.PI / 180)], [rt, sh] = val(); inn.push(add(x, y, Math.max(2, rt), sh)); }
-    for (let i = 0; i < nOut; i++) { const a = (t0 + 20 + i * 360 / nOut) * Math.PI / 180, [rt, sh] = val(); out.push(add(8 + 5 * Math.cos(a), 6 + 5 * Math.sin(a), rt, sh)); }
-    inn.forEach((id, i) => tr.push([sun, id], [id, inn[(i + 1) % nIn]]));
-    out.forEach((id, i) => tr.push([id, out[(i + 1) % nOut]]));
-    if (o.turn) {
-      const pIn = ri(120, 200), pOut = -ri(240, 360);
-      lv.orbits = [{c: [8, 6], stars: inn, period: pIn}, {c: [8, 6], stars: out, period: pOut}];
-      lv.reach = [{a: inn, b: out, max: 2.8, always: true}];
-    } else inn.forEach(id => { let best = out[0]; for (const q of out) if (dist2(st[q], st[id]) < dist2(st[best], st[id])) best = q; tr.push([id, best]); });
-    for (let j = 0; j < k; j++) seats.push(out[Math.round(j * nOut / k) % nOut]);
-  } else {                                          // realistic: twin suns (or three), each with planets
-    const ns = k >= 3 && R() < 0.5 ? 3 : 2, per = Math.min(7, Math.max(3, Math.round((want - ns) / ns))), cen = [], sys = [];
-    for (let i = 0; i < ns; i++) cen.push(ns === 2 ? [i ? 11.6 : 4.4, 6] : [[4.3, 3.8], [11.7, 3.8], [8, 9]][i]);
-    cen.forEach(([cx, cy], i) => {
+    farthest(st, tr, k, R).forEach(i => seats.push(i));
+  } else if (fam === 'system') {                    // moving: a sun with two or three rings of planets, turning opposite ways
+    const sun = add(8, 6, pk([3, 4]), ri(18, 30)), radii = want > 22 ? [2.2, 3.8, 5.4] : [2.6, 5];
+    const counts = radii.map((r, L) => L === radii.length - 1 ? 0 : Math.min(Math.floor(2 * Math.PI * r / 1.8), L === 0 ? ri(3, 5) : ri(7, 10)));
+    const last = radii.length - 1;
+    counts[last] = Math.min(k * Math.floor(2 * Math.PI * radii[last] / 1.8 / k), k * Math.max(2, Math.round((want - 1 - counts.reduce((a, b) => a + b, 0)) / k)));
+    const R2 = [], t0 = R() * 360;
+    radii.forEach((r, L) => {
+      const ids = [];
+      for (let i = 0; i < counts[L]; i++) { const [x, y] = pol(r, t0 + L * 20 + i * 360 / counts[L], 8, 6, 1), [rt, sh] = val(); ids.push(add(x, y, L === 0 ? Math.max(2, rt) : rt, sh)); }
+      ids.forEach((id, i) => tr.push([id, ids[(i + 1) % ids.length]])); R2.push(ids);
+    });
+    R2[0].forEach(id => tr.push([sun, id]));
+    lv.orbits = R2.map((ids, L) => ({c: [8, 6], stars: ids, period: (L % 2 ? -1 : 1) * ri(110 + 70 * L, 170 + 90 * L)}));
+    lv.reach = R2.slice(1).map((ids, L) => ({a: R2[L], b: ids, max: radii[L + 1] - radii[L] + 0.25, always: true}));
+    const out = R2[last]; for (let j = 0; j < k; j++) seats.push(out[Math.round(j * out.length / k) % out.length]);
+  } else {                                          // moving: two or three suns, each with planets turning round it
+    const ns = fam === 'trio' ? 3 : 2, per = Math.min(7, Math.max(3, Math.round((want - ns) / ns))), sys = [];
+    const cen = ns === 2 ? [[4.4, 6], [11.6, 6]] : [[4, 3.6], [12, 3.6], [8, 8.8]], pr = ns === 2 ? 2.4 : 2.25;
+    cen.forEach(([cx, cy]) => {
       const sun = add(cx, cy, 3, ri(12, 20)), ids = [], t0 = R() * 360;
-      for (let e = 0; e < per; e++) { const a = (t0 + e * 360 / per) * Math.PI / 180, [rt, sh] = val(); ids.push(add(cx + 2.4 * Math.cos(a), cy + 2.4 * Math.sin(a), rt, sh)); }
+      for (let e = 0; e < per; e++) { const a = (t0 + e * 360 / per) * Math.PI / 180, [rt, sh] = val(); ids.push(add(cx + pr * Math.cos(a), cy + pr * Math.sin(a), rt, sh)); }
       ids.forEach((id, e) => { if (e % 2 === 0) tr.push([sun, id]); tr.push([id, ids[(e + 1) % per]]); }); sys.push(ids);
     });
-    if (o.turn) {
-      lv.orbits = cen.map((c, i) => ({c, stars: sys[i], period: (i % 2 ? -1 : 1) * ri(90, 150)}));
-      lv.reach = []; for (let i = 0; i < ns; i++) for (let j = i + 1; j < ns; j++) lv.reach.push({a: sys[i], b: sys[j], max: 2.8, always: true});
-    } else for (let i = 0; i < ns; i++) for (let j = i + 1; j < ns; j++) {
-      let best = null; for (const p of sys[i]) for (const q of sys[j]) if (!best || dist2(st[p], st[q]) < best.d) best = {p, q, d: dist2(st[p], st[q])};
-      tr.push([best.p, best.q]);
-    }
+    lv.orbits = cen.map((c, i) => ({c, stars: sys[i], period: (i % 2 ? -1 : 1) * ri(90, 150)}));
+    lv.reach = []; for (let i = 0; i < ns; i++) for (let j = i + 1; j < ns; j++) lv.reach.push({a: sys[i], b: sys[j], max: 2.8, always: true});
     for (let j = 0; j < k; j++) { const s = sys[j % ns]; seats.push(s[Math.floor(j / ns) * Math.floor(per / 2) % per]); }
   }
   // seats: you, then the rivals in a shuffled order
   const cols = o.rivals.slice(); for (let i = cols.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
   const ai = {}, styleOf = {1: 'aggressive', 2: 'cautious', 3: 'seizer'};
-  seats.forEach((id, j) => { st[id][2] = j ? cols[j - 1] : 0; st[id][3] = j ? 8 : MAKER.start[o.diff] || 8; st[id][4] = 2; if (j) ai[cols[j - 1]] = styleOf[cols[j - 1]]; });
+  seats.forEach((id, j) => { st[id][2] = j ? cols[j - 1] : 0; st[id][3] = j ? 8 : MAKER.start[o.diff] || 8; st[id][4] = 2; if (j) ai[cols[j - 1]] = styleOf[cols[j - 1]] || makeRival(R); });
   const uniq = new Map(); for (const [a, b] of tr) if (a !== b) uniq.set(Math.min(a, b) + ',' + Math.max(a, b), [Math.min(a, b), Math.max(a, b)]);
-  if (o.style === 'realistic' && !lv.orbits) balance(st, [...uniq.values()], seats);
-  const name = NAMES[Math.floor(R() * NAMES.length)] + ' ' + FAMILY[fam].toLowerCase();
-  const out = {id: 'r' + o.style[0] + o.size[0] + o.diff[0] + (o.turn ? 't' : '') + o.rivals.join('') + '-' + o.seed, name: name[0].toUpperCase() + name.slice(1),
-    sub: 'Map ' + o.seed, intro: (o.turn && lv.orbits ? 'The planets turn. ' : '') + 'Map ' + o.seed + '.', stars: st, tracks: [...uniq.values()], ai,
-    think: MAKER.think[o.diff] || 3, made: Object.assign({}, o), family: fam};
+  if (style !== 'designed' && !lv.orbits) balance(st, [...uniq.values()], seats);
+  const name = (fam === 'constellation' ? '' : NAMES[Math.floor(R() * NAMES.length)] + ' ') + (fam === 'constellation' ? title : title.toLowerCase());
+  const out = {id: 'r' + style[0] + o.size[0] + o.diff[0] + o.rivals.join('') + '-' + o.seed, name: name[0].toUpperCase() + name.slice(1),
+    sub: 'Map ' + o.seed, intro: (lv.orbits ? 'The planets turn. ' : '') + 'Map ' + o.seed + '.', stars: st, tracks: [...uniq.values()], ai,
+    think: MAKER.think[o.diff] || 3, made: Object.assign({}, o, {style}), family: fam};
   if (lv.orbits) { out.orbits = lv.orbits; out.reach = lv.reach; }
   out.problems = mapProblems(out, k);
   return out;
 }
 const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+function segGap(A, B, S) {                          // how far point S is from the line A-B (Infinity past the ends)
+  const dx = B[0] - A[0], dy = B[1] - A[1], t = ((S[0] - A[0]) * dx + (S[1] - A[1]) * dy) / (dx * dx + dy * dy);
+  return t > 0 && t < 1 ? Math.hypot(A[0] + dx * t - S[0], A[1] + dy * t - S[1]) : Infinity;
+}
+const roomFor = (st, i, rate) => st.every((q, j) => j === i || Math.sqrt(dist2(q, st[i])) >= (26 + rate * 9) / C.cell + (26 + q[4] * 9) / C.cell + 0.25);
 function shares(st, tr, seats) {                    // each star's rate goes to the nearest start along the lines (shared when tied)
   const nb = st.map(() => []); for (const [a, b] of tr) { nb[a].push(b); nb[b].push(a); }
   const hop = seats.map(f => { const d = st.map(() => Infinity), q = [f]; d[f] = 0; while (q.length) { const i = q.shift(); for (const j of nb[i]) if (d[j] > d[i] + 1) { d[j] = d[i] + 1; q.push(j); } } return d; });
@@ -551,7 +670,7 @@ function balance(st, tr, seats) {                   // realistic maps: nudge gre
     const {sh, owner} = shares(st, tr, seats), hi = sh.indexOf(Math.max(...sh)), lo = sh.indexOf(Math.min(...sh));
     if (sh[hi] - sh[lo] <= MAKER.share) return;
     const down = st.findIndex((s, i) => s[2] < 0 && s[4] > 1 && owner[i].length === 1 && owner[i][0] === hi);
-    const up = st.findIndex((s, i) => s[2] < 0 && s[4] < 3 && owner[i].length === 1 && owner[i][0] === lo);
+    const up = st.findIndex((s, i) => s[2] < 0 && s[4] < 3 && owner[i].length === 1 && owner[i][0] === lo && roomFor(st, i, s[4] + 1));
     if (down >= 0 && (sh[hi] - sh[lo] > 2 || up < 0)) st[down][4]--; else if (up >= 0) st[up][4]++; else return;
   }
 }
@@ -625,6 +744,16 @@ function checkMap(lv) {                             // plays MAKER.games games; 
   const [a, b] = MAKER.bands[lv.made.diff] || MAKER.bands.normal;
   return {won, stall, ok: won >= a && won <= b && stall <= 1, miss: won < a ? a - won : won > b ? won - b : 0};
 }
+function todaysMap(d = new Date()) {                // one map a day: the same for everyone on that date (not test-played, so it's the same everywhere)
+  const ymd = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), R = rngOf(ymd);
+  const styles = ['designed', 'constellation', 'scattered', 'moving'], sets = [[1, 2], [2, 3], [1, 3], [1, 2, 3], [4, 5], [3, 4], [4, 5, 6]];
+  const o = {style: styles[Math.floor(R() * styles.length)], size: 'medium', rivals: sets[Math.floor(R() * sets.length)], diff: 'normal'};
+  let m = null;
+  for (let t = 0; t < 60; t++) { m = makeMap(Object.assign({seed: ymd * 100 + t}, o)); if (!m.problems.length) break; }
+  m.id = 'today-' + ymd; m.today = ymd; m.name = 'Today’s map: ' + m.name;
+  m.intro = (m.orbits ? 'The planets turn. ' : '') + 'Everyone gets this map today.';
+  return m;
+}
 /* ---------- end of the engine ---------- */
 
 if (typeof window !== 'undefined') {
@@ -667,7 +796,7 @@ function addRec(e) {
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const COL = {};
-const col = o => COL[o] || (COL[o] = css(o < 0 ? '--neutral' : ['--you', '--red', '--blue', '--yellow'][o]));
+const col = o => COL[o] || (COL[o] = css(o < 0 ? '--neutral' : ['--you', '--red', '--blue', '--yellow', '--purple', '--pink', '--orange'][o]));
 const app = document.getElementById('app');
 
 let G = null, LI = 0, sel = -1, share = 0.5, streamMode = false, speed = 1, paused = true, last = 0, raf = 0, logged = false;
@@ -692,23 +821,26 @@ function menu() {
 /* Make a map (30 Dec): choices are saved on the device (mathsStarTracks.maker.v1); kept maps are a list of their choices
    and map numbers (mathsStarTracks.maps.v1), so each one is made again exactly from its number. */
 const MKEY = 'mathsStarTracks.maker.v1', KKEY = 'mathsStarTracks.maps.v1';
-const RIVAL_SETS = {r: [1], b: [2], y: [3], rb: [1, 2], ry: [1, 3], by: [2, 3], all: [1, 2, 3]};
-const RIVAL_NAMES = {r: 'Red', b: 'Blue', y: 'Yellow', rb: 'Red and Blue', ry: 'Red and Yellow', by: 'Blue and Yellow', all: 'Red, Blue and Yellow', any: 'Surprise me'};
-let MO; try { MO = Object.assign({style: 'designed', size: 'medium', riv: 'any', diff: 'normal', turn: false}, JSON.parse(localStorage.getItem(MKEY) || '{}')); } catch (e) { MO = {style: 'designed', size: 'medium', riv: 'any', diff: 'normal', turn: false}; }
+const RIVAL_SETS = {r: [1], b: [2], y: [3], rb: [1, 2], ry: [1, 3], by: [2, 3], all: [1, 2, 3], x1: [4], x2: [4, 5], x3: [4, 5, 6]};
+const RIVAL_NAMES = {r: 'Red', b: 'Blue', y: 'Yellow', rb: 'Red and Blue', ry: 'Red and Yellow', by: 'Blue and Yellow', all: 'Red, Blue and Yellow',
+  x1: 'One random rival', x2: 'Two random rivals', x3: 'Three random rivals', any: 'Surprise me'};
+const STYLE_LABEL = {designed: 'designed', constellation: 'constellation', scattered: 'scattered', moving: 'moving', realistic: 'scattered'};
+let MO; try { MO = Object.assign({style: 'designed', size: 'medium', riv: 'any', diff: 'normal'}, JSON.parse(localStorage.getItem(MKEY) || '{}')); } catch (e) { MO = {style: 'designed', size: 'medium', riv: 'any', diff: 'normal'}; }
+if (MO.style === 'realistic') MO.style = 'scattered';
 const loadKept = () => { try { const k = JSON.parse(localStorage.getItem(KKEY) || '[]'); return Array.isArray(k) ? k : []; } catch (e) { return []; } };
 const saveKept = k => { try { localStorage.setItem(KKEY, JSON.stringify(k.slice(-30))); } catch (e) {} };
 function makerCard() {
   const chips = (key, opts) => opts.map(([v, t]) => `<button class="btn ${MO[key] === v ? 'on' : ''}" data-mo="${key}" data-v="${v}">${t}</button>`).join('');
   const kept = loadKept();
   return `<div class="card" id="maker"><h2>Make a map</h2>
-  <div class="bar"><span class="grp"><span class="lab">Style</span>${chips('style', [['designed', 'Designed'], ['realistic', 'Realistic']])}</span></div>
+  <div class="bar"><button class="btn pri" id="today">Play today’s map</button><span class="muted small">${SV.won[todaysMap().id] ? 'Won today ✓' : 'The same map for everyone today'}</span></div>
+  <div class="bar"><span class="grp"><span class="lab">Style</span>${chips('style', [['designed', 'Designed'], ['constellation', 'Constellation'], ['scattered', 'Scattered'], ['moving', 'Moving']])}</span></div>
   <div class="bar"><span class="grp"><span class="lab">Size</span>${chips('size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']])}</span></div>
   <div class="bar"><span class="grp"><span class="lab">Difficulty</span>${chips('diff', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']])}</span></div>
-  ${MO.style === 'realistic' ? `<div class="bar"><span class="grp"><span class="lab">Planets turn</span>${chips('turn', [[false, 'No'], [true, 'Yes']])}</span></div>` : ''}
   <div class="bar"><label class="lab" for="mriv">Rivals</label> <select id="mriv" class="btn">${Object.entries(RIVAL_NAMES).map(([v, t]) => `<option value="${v}" ${MO.riv === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
   <div class="bar"><label class="lab" for="mseed">Map number (blank for a new one)</label> <input id="mseed" class="btn" inputmode="numeric" pattern="[0-9]*" style="width:120px"></div>
   <div class="bar"><button class="btn pri" id="make">Make a map</button><span class="muted small" id="mstat"></span></div>
-  ${kept.length ? `<h2>Kept maps</h2>${kept.map((m, i) => `<div class="lv"><div class="sp"><b>${m.name}</b><span class="muted small">Map ${m.made.seed} · ${m.made.style}, ${m.made.size}, ${m.made.diff}${m.made.turn ? ', turning' : ''} · ${m.rivals}${SV.best[m.id] ? ' · best ' + mmss(SV.best[m.id]) : ''}</span></div>
+  ${kept.length ? `<h2>Kept maps</h2>${kept.map((m, i) => `<div class="lv"><div class="sp"><b>${m.name}</b><span class="muted small">Map ${m.made.seed} · ${STYLE_LABEL[m.made.style] || m.made.style}, ${m.made.size}, ${m.made.diff} · ${m.rivals}${SV.best[m.id] ? ' · best ' + mmss(SV.best[m.id]) : ''}</span></div>
   <button class="btn pri" data-kept="${i}">Play</button><button class="btn" data-unkeep="${i}" aria-label="Remove this map">✕</button></div>`).join('')}` : ''}</div>`;
 }
 function bindMaker() {
@@ -719,6 +851,7 @@ function bindMaker() {
   });
   const riv = document.getElementById('mriv'); if (riv) riv.onchange = () => { MO.riv = riv.value; try { localStorage.setItem(MKEY, JSON.stringify(MO)); } catch (e) {} };
   const mk = document.getElementById('make'); if (mk) mk.onclick = findMap;
+  const td = document.getElementById('today'); if (td) td.onclick = () => start(todaysMap());
   app.querySelectorAll('[data-kept]').forEach(b => b.onclick = () => { const m = loadKept()[+b.dataset.kept]; if (m) start(makeMap(m.made)); });
   app.querySelectorAll('[data-unkeep]').forEach(b => b.onclick = () => { const k = loadKept(); k.splice(+b.dataset.unkeep, 1); saveKept(k); const el = document.getElementById('maker'); el.outerHTML = makerCard(); bindMaker(); });
 }
@@ -726,7 +859,8 @@ function findMap() {                                 // tries seeds until a map 
   const stat = document.getElementById('mstat'), btn = document.getElementById('make');
   const typed = parseInt((document.getElementById('mseed').value || '').replace(/[^0-9]/g, ''), 10);
   const keys = Object.keys(RIVAL_SETS), rk = MO.riv === 'any' ? keys[Math.floor(Math.random() * keys.length)] : MO.riv;
-  const base = {style: MO.style, size: MO.size, rivals: RIVAL_SETS[rk], diff: MO.diff, turn: MO.style === 'realistic' && !!MO.turn};
+  if (!['designed', 'constellation', 'scattered', 'moving'].includes(MO.style)) MO.style = 'designed';
+  const base = {style: MO.style, size: MO.size, rivals: RIVAL_SETS[rk], diff: MO.diff};
   if (typed > 0) { const m = makeMap(Object.assign({seed: typed}, base)); m.note = 'Made from its number, so it was not checked again.'; start(m); return; }
   btn.disabled = true; let seed = 1 + Math.floor(Math.random() * 99999), checks = 0, tries = 0, best = null;
   const next = () => {

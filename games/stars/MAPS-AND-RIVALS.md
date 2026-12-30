@@ -306,3 +306,30 @@ A **Make a map** card under the levels (tracks version). Choices are kept on the
 - **Not built yet from the outline:** the Realistic to Designed slider, other win conditions, themes and star names on stars, constellation and pentagram families, a shared "Today's map", seat-swap checks (Designed maps are fair by their shape; Realistic ones by the share rule).
 
 In sims (normal difficulty, medium size) most choices find a fitting map within a few tries; one rival (Yellow) on hard sometimes falls back to the closest map.
+
+### Second round (30 Dec 2026, Matt's asks)
+
+- **Sizes:** small 6 to 9 stars, medium 15 to 20 (the old large), large 24 to 32 (about 1.5 to 2 times). Each shape has a most-stars limit; a size picks only shapes that can hold it.
+- **Styles are now four:** Designed (Ring, Wheel, Rings: two or three rings joined by spokes, Clusters), Constellation, Scattered (the old Drift), Moving (System with two or three rings, Twins, and the new **Trio**: three suns with planets). Moving maps always turn, with at least one line between rings or systems ("Realistic" was renamed, as Matt asked; maps kept before keep working, made as Scattered or Moving).
+- **Constellation maps:** Orion, Cassiopeia, the Big Dipper, Cygnus, Scorpius, Leo, Lyra and Pegasus, drawn with their usual lines (sometimes mirrored), with a field of extra stars round them for bigger sizes. Field stars never sit on a line and join their nearest one or two stars; starts are as far apart as the lines allow, then grey rates are nudged for a fair share.
+- **Random rivals** (colours Purple ★, Pink ✚, Orange ⬟; picked as "One/Two/Three random rivals"). `makeRival` gives each one a main trait and two different sub-traits, then moves every number up to 20% either way, so no two are the same. Like every colour, nothing in the game describes them.
+
+| Main trait | What it does |
+| --- | --- |
+| Hothead | Attacks a lot (sends can be 2 short to 4 over), guards little, never sends fewer than 8 unless that takes the star |
+| Turtle | Attacks with 3 to 7 spare, guards against a whole threat, gathers a stack after about 10 quiet seconds and only strikes to win |
+| Grabber | Takes stars with 1 or 2 spare, likes greys, streams its back stars forward (like Yellow) |
+
+| Sub-trait | What it adds |
+| --- | --- |
+| Grudge | Goes after whoever last attacked it |
+| Bully | Picks on stars with few ships |
+| Hunter | Likes your stars best |
+| Hoarder | Skips more turns, then sends at least 12 |
+| Quick | Thinks more often |
+| Streamer | Streams back stars toward its best front |
+| Greedy | Grey stars first |
+| Wobbly | Very uneven send sizes |
+
+- **Today's map:** a "Play today's map" button on the card. The date picks the style and rivals (medium, normal) and the map, so everyone gets the same one that day. It is not test-played (test games use chance, so that would change it from device to device); it still follows every map rule. The card shows "Won today ✓" once you've won it.
+- In sims (normal): most choices find a fitting map within a few tries in well under a second; some (Blue alone on medium or large designed maps, some constellations and scattered maps) fall back to the closest map and say so.
