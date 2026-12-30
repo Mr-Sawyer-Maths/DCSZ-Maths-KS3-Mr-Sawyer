@@ -70,6 +70,8 @@ Rounds with graphs in the book (Straight-line graphs, from 30 Nov 2026) also kee
 
 ## The grid drawing (for other pages)
 
+`practice/index.html` fits its pages to iPads and computers in `layPage` (just above `render`), which runs after every render from 700 px wide and moves what is already on the page: `layAsk` (a question: from 1000 px, the drawing or table on the left and the question and keypad on the right), `layLearn` (Study this first) and `layBook` (the book questions and marking). Drawings shrink only as far as their size on a phone. Below 700 px none of it runs. Home, a section and an area put their cards in `.gbox` boxes, two across from 1000 px. A new kind of drawing in a question must be known to `isFigEl`.
+
 `practice/index.html` draws coordinate grids with one self-contained block between the markers `grid drawing (gr…)` and `end of the grid drawing` (`grDraw`, `grClip`, `grBox`, `grHit`), and its CSS rules after the comment `grid drawing (Algebra build 2)`. It reads nothing else from the page except the colour variables `--ink`, `--line`, `--muted`, `--l`, `--panel` and `--warn`. To reuse it, copy both and set those variables. The Maths Games Gradient guesser does (7 Dec 2026): a copy of the block sits just after its header comment, the CSS rules after the comment `the Gradient guesser`, and `--l` is set on `.ggfig`. `nonum: true` (15 Dec 2026, Algebra build 4) draws a grid with no numbers on the axes, for sketches. If the Practice copy changes, copy it across again (last copied 15 Dec 2026; the Practice tests check that the two blocks match); `ggSvg` takes parts away from what `grDraw` draws (grid lines, axes, numbers), so keep its markup the same.
 
 ## The angle drawing (for other pages)
