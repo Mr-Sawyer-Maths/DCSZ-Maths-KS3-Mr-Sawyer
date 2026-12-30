@@ -9,7 +9,7 @@
 <meta name="claude:search" content="A small space strategy game for school maths students. Stars sit on a grid, joined by tracks; each star shows its ships and how many it makes a second. Send a share of a star's ships along a track, or set a standing stream, and capture every star to win. Levels go from neutral stars only to two rivals, with maps in shapes such as a rectangle, a diamond, a triangle and a constellation.">
 <style>
 :root{--bg:#050805;--panel:#0b120b;--ink:#d8f5cf;--muted:#8fb487;--line:#2f6b26;--glow:#7dff4f;--grid:#173317;
---you:#7dff4f;--neutral:#e4e6e2;--red:#ff4a3d;--blue:#4fb4ff;--track:#e9ecea;
+--you:#7dff4f;--neutral:#e4e6e2;--red:#ff4a3d;--blue:#4fb4ff;--yellow:#ffb81f;--track:#e9ecea;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -57,7 +57,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
    Tap your star then a star joined to it to send a share; drag from your star to a joined star (or use Stream) to set
    a standing stream, which passes on everything the star holds once a second. Ships are arrows; enemy ships meeting on a
    track cancel one for one. Wipe out every rival to win (in the welcome level, take every star).
-   Saved data: mathsStarTracks.v1 = {v, best: {levelId: secs}, won: {levelId: true}}. Each finished or stopped go adds
+   Saved data: mathsStarTracks.v1 = {v, best: {levelId: secs}, won: {levelId: true}, lost: {levelId: fewest ships lost in a win},
+   lostAll: every ship you have lost in every game} (lost added 30 Dec, Matt). Each finished or stopped go adds
    an entry to the Maths Games record (mathsGames.v1 -> log) with id 'tracks'. Every number to tune is in C. */
 const C = {
   W: 1200, H: 900,      // the map, world units; the grid cell is 75 (16 by 12 cells)
@@ -66,9 +67,9 @@ const C = {
   cap: Infinity,        // stars never stop making ships; past 999 the label shows 1000+ (Matt, 21 Dec)
   maxSpeed: 3           // speeds 1, 2, 3 = 1, 2, 3 ticks a second
 };
-const FN = ['You', 'Red', 'Blue'];
-const MARK = ['●', '▲', '■'];
-/* Each star: [grid x, grid y, owner (-1 grey, 0 you, 1 red, 2 blue), ships, rate]. Tracks join star indexes.
+const FN = ['You', 'Red', 'Blue', 'Yellow'];
+const MARK = ['●', '▲', '■', '◆'];   // Yellow is gold with its own mark, so it can't be mixed up with your green
+/* Each star: [grid x, grid y, owner (-1 grey, 0 you, 1 red, 2 blue, 3 yellow), ships, rate]. Tracks join star indexes.
    ai: the rule each rival follows (see RULES). think: a rival makes its moves every this many ticks.
    all: true only where every grey star must be taken too (the welcome level). The master list of maps, with what
    each one is for, is MAPS-AND-RIVALS.md beside this folder's README. */
@@ -77,13 +78,13 @@ const LEVELS = [
    intro: 'Grey stars are neutral. Tap your green star, then a star joined to it by a line, to send ships. Take every star.',
    stars: [[4, 4, 0, 8, 2], [9, 2, -1, 5, 1], [6, 8, -1, 5, 1], [12, 7, -1, 12, 1]],
    tracks: [[0, 2], [2, 1], [1, 3]], ai: {}, think: 3},
-  {id: 't1', name: 'Red', sub: 'One rival, 4 stars', intro: 'Meet Red. Red is aggressive.',
+  {id: 't1', name: 'Red', sub: 'One rival, 4 stars', intro: 'Meet Red.',
    stars: [[3, 6, 0, 4, 2], [13, 6, 1, 2, 1], [10, 2, -1, 12, 2], [6, 10, -1, 6, 1]],
    tracks: [[0, 2], [0, 3], [2, 3], [2, 1], [3, 1]], ai: {1: 'aggressive'}, think: 5},
   {id: 's1', name: 'Rectangle', sub: 'One rival, 6 stars', intro: 'Six stars.',
    stars: [[3, 8, 0, 5, 2], [13, 3, 1, 5, 2], [3, 3, -1, 8, 1], [8, 3, -1, 10, 1], [8, 8, -1, 6, 1], [13, 8, -1, 14, 2]],
    tracks: [[0, 2], [2, 3], [3, 1], [0, 4], [4, 5], [5, 1], [3, 4]], ai: {1: 'aggressive'}, think: 4},
-  {id: 's2', name: 'Neighbours', sub: 'Blue, 5 stars', intro: 'Meet Blue. Blue is cautious.',
+  {id: 's2', name: 'Neighbours', sub: 'Blue, 5 stars', intro: 'Meet Blue.',
    stars: [[3, 6, 0, 8, 2], [8, 1, 2, 8, 2], [13, 6, -1, 20, 2], [8, 11, -1, 20, 2], [8, 6, -1, 16, 3]],
    tracks: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [4, 3], [0, 4], [4, 2]], ai: {2: 'cautious'}, think: 5},
   {id: 't2', name: 'Three roads', sub: 'One rival, 8 stars', intro: 'Three roads.',
@@ -109,7 +110,17 @@ const LEVELS = [
    stars: [[2, 6, 0, 10, 2], [14, 2, 1, 6, 2], [14, 10, 2, 6, 2], [5, 3, -1, 5, 1], [5, 9, -1, 5, 1],
            [8, 6, -1, 18, 3], [9, 1, -1, 6, 1], [9, 11, -1, 6, 1], [11, 6, -1, 8, 1], [14, 6, -1, 8, 2]],
    tracks: [[0, 3], [0, 4], [3, 5], [4, 5], [3, 6], [6, 1], [4, 7], [7, 2], [5, 8], [8, 9], [9, 1], [9, 2], [6, 8], [7, 8]],
-   ai: {1: 'aggressive', 2: 'cautious'}, think: 3}
+   ai: {1: 'aggressive', 2: 'cautious'}, think: 3},
+  /* 30 Dec 2026 (Matt): Yellow joins, and every level from here has at least two colours or Yellow. 3 is Yellow.
+     Solar system and Binary stars move: see orbits and reach in the engine. */
+  {id: 'y1', name: 'Gold rush', sub: 'Yellow, 11 stars', intro: 'Meet Yellow.', stars: [[2, 6, 0, 8, 2], [14, 6, 3, 8, 2], [5, 3, -1, 6, 2], [5, 9, -1, 6, 2], [5, 6, -1, 3, 1], [11, 3, -1, 6, 2], [11, 9, -1, 6, 2], [11, 6, -1, 3, 1], [8, 1.5, -1, 10, 3], [8, 10.5, -1, 10, 3], [8, 6, -1, 16, 3]], tracks: [[0, 2], [0, 3], [0, 4], [1, 5], [1, 6], [1, 7], [2, 8], [3, 9], [5, 8], [6, 9], [4, 10], [7, 10], [2, 4], [3, 4], [5, 7], [6, 7]], ai: {3: 'seizer'}, think: 3},
+  {id: 'y2', name: 'Hourglass', sub: 'Yellow and Red, 11 stars', intro: 'Hourglass.', stars: [[3, 1.5, 0, 8, 2], [13, 1.5, 3, 8, 2], [8, 10.5, 1, 8, 2], [8, 1.5, -1, 5, 2], [5.5, 3.75, -1, 5, 1], [10.5, 3.75, -1, 5, 1], [8, 6, -1, 14, 3], [3, 10.5, -1, 6, 2], [13, 10.5, -1, 6, 2], [5.5, 8.25, -1, 5, 1], [10.5, 8.25, -1, 5, 1]], tracks: [[0, 3], [3, 1], [0, 4], [4, 6], [1, 5], [5, 6], [7, 2], [2, 8], [7, 9], [9, 6], [8, 10], [10, 6]], ai: {1: 'aggressive', 3: 'seizer'}, think: 3},
+  {id: 'y3', name: 'Pentagram', sub: 'Yellow and Blue, 10 stars', intro: 'Pentagram.', stars: [[8.0, 1.0, 0, 8, 2], [12.76, 4.45, -1, 8, 1], [10.94, 10.05, 3, 8, 2], [5.06, 10.05, 2, 8, 2], [3.24, 4.45, -1, 8, 1], [8.0, 7.91, -1, 10, 2], [6.18, 6.59, -1, 10, 2], [6.88, 4.45, -1, 10, 2], [9.12, 4.45, -1, 10, 2], [9.82, 6.59, -1, 10, 2]], tracks: [[0, 8], [8, 9], [9, 2], [1, 9], [9, 5], [5, 3], [2, 5], [5, 6], [6, 4], [3, 6], [6, 7], [7, 0], [4, 7], [7, 8], [8, 1]], ai: {2: 'cautious', 3: 'seizer'}, think: 3},
+  {id: 'y4', name: 'Four corners', sub: 'Red, Blue and Yellow, 8 stars', intro: 'Four corners.', stars: [[3, 6, 0, 8, 2], [8, 1, 1, 8, 2], [13, 6, 2, 8, 2], [8, 11, 3, 8, 2], [5.5, 6, -1, 8, 2], [8, 3.5, -1, 8, 2], [10.5, 6, -1, 8, 2], [8, 8.5, -1, 8, 2]], tracks: [[0, 4], [1, 5], [2, 6], [3, 7], [4, 5], [5, 6], [6, 7], [7, 4]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3},
+  {id: 'y5', name: 'Hexagon', sub: 'Red, Blue and Yellow, 7 stars', intro: 'Hexagon.', stars: [[3.8, 6.0, 0, 8, 2], [5.9, 2.36, -1, 8, 2], [10.1, 2.36, 1, 8, 2], [12.2, 6.0, 3, 8, 2], [10.1, 9.64, 2, 8, 2], [5.9, 9.64, -1, 8, 2], [8, 6, -1, 16, 3]], tracks: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3},
+  {id: 'y6', name: 'Solar system', sub: 'Everyone, planets that move', intro: 'The planets move. Lines come and go.', stars: [[8, 6, -1, 30, 4], [9.84, 7.84, -1, 10, 2], [6.16, 7.84, -1, 10, 2], [6.16, 4.16, -1, 10, 2], [9.84, 4.16, -1, 10, 2], [3.0, 6.0, 0, 8, 2], [4.46, 2.46, -1, 6, 1], [8.0, 1.0, 1, 8, 2], [11.54, 2.46, -1, 6, 1], [13.0, 6.0, 3, 8, 2], [11.54, 9.54, -1, 6, 1], [8.0, 11.0, 2, 8, 2], [4.46, 9.54, -1, 6, 1]], tracks: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 5]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3, orbits: [{c: [8, 6], stars: [1, 2, 3, 4], period: 150}, {c: [8, 6], stars: [5, 6, 7, 8, 9, 10, 11, 12], period: -300}], reach: [{a: [1, 2, 3, 4], b: [5, 6, 7, 8, 9, 10, 11, 12], max: 2.7}]},
+  {id: 'y7', name: 'Binary stars', sub: 'Everyone, two systems', intro: 'Two suns. The planets move.', stars: [[4.5, 6, -1, 14, 3], [1.9, 6.0, 0, 8, 2], [4.5, 3.4, -1, 6, 1], [7.1, 6.0, 3, 8, 2], [4.5, 8.6, -1, 6, 1], [11.5, 6, -1, 14, 3], [14.1, 6.0, 1, 8, 2], [11.5, 8.6, -1, 6, 1], [8.9, 6.0, 2, 8, 2], [11.5, 3.4, -1, 6, 1]], tracks: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [5, 7], [5, 8], [5, 9], [6, 7], [7, 8], [8, 9], [9, 6]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3, orbits: [{c: [4.5, 6], stars: [1, 2, 3, 4], period: 90}, {c: [11.5, 6], stars: [6, 7, 8, 9], period: -120}], reach: [{a: [1, 2, 3, 4], b: [6, 7, 8, 9], max: 2.8}]},
+  {id: 'y8', name: 'Spiral arm', sub: 'Everyone, a galaxy', intro: 'Spiral arm.', stars: [[8, 6, -1, 20, 3], [5.46, 5.32, -1, 8, 2], [5.7, 3.06, -1, 5, 1], [9.13, 1.27, 0, 8, 2], [8.92, 4.12, -1, 8, 2], [11.98, 4.3, -1, 5, 1], [14.38, 6.83, 1, 8, 2], [10.54, 6.68, -1, 8, 2], [10.29, 8.94, -1, 5, 1], [6.87, 10.73, 3, 8, 2], [7.08, 7.88, -1, 8, 2], [4.02, 7.7, -1, 5, 1], [1.62, 5.17, 2, 8, 2]], tracks: [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [0, 7], [7, 8], [8, 9], [0, 10], [10, 11], [11, 12], [2, 4], [5, 7], [8, 10], [11, 1]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3}
 ];
 /* Rival rules, every number tunable. The Rules panel on the teacher try-out page changes these on one device only
    (saved as mathsStarTracks.rules.v1). Rivals send only what you can: ¼, ½, ¾ or all of a star's ships. */
@@ -117,7 +128,7 @@ const RULES = {
   aggressive: {          // Red: attacks a lot, not cleverly, and never runs away
     skip: 0.2,           // chance a star does nothing this turn
     coloured: 0.75,      // chance it picks a coloured star over a grey one, when it has both to choose from
-    minSend: 10,         // won't send fewer than this, unless fewer is enough to take the star
+    minSend: 10,         // won't send fewer than this, unless fewer is enough to take the star (never below RED_FLOOR)
     under: 3,            // a send can be up to this many short of taking the star...
     over: 5,             // ...or up to this many over
     drain: 0.25          // when it can't take the star, sends this share at it anyway (if that's at least minSend)
@@ -130,31 +141,63 @@ const RULES = {
     notice: 0.5,         // chance it remembers the target grows while its ships are on the way
     quiet: 12,           // after this many seconds with nothing coming at it, gathers into one stack
     gather: 0.75         // share each star sends toward the stack while gathering
+  },
+  seizer: {              // Yellow (30 Dec, Matt): grabs growth fast, and streams its ships to the fronts that lead to value
+    edgeMin: 1,          // takes a star with this many spare...
+    edgeMax: 2,          // ...to this many (so it spreads fast, but each new star starts weak)
+    rich: 2,             // a star making at least this many a second is a prize it goes for first
+    hit: 1,              // a coloured star counts this much extra, so it attacks rivals too, not only greys
+    guard: 0.3,          // keeps this share of the biggest threat next to a star (it guards very little)
+    shift: 0.6           // a front star whose best target is worth less than this share of the best front's streams there
   }
 };
+const RED_FLOOR = 8;   // Matt (30 Dec): Red never sends fewer than 8 to 10 ships unless fewer takes the star; no wobble or slider goes below this
 const RULE_INFO = {     // for the Rules panel: [label, min, max, step]
   aggressive: {skip: ['Skips a turn (chance)', 0, 0.9, 0.05], coloured: ['Picks coloured over grey (chance)', 0, 1, 0.05],
-    minSend: ['Smallest send, unless fewer takes the star', 1, 30, 1],
+    minSend: ['Smallest send, unless fewer takes the star', RED_FLOOR, 30, 1],
     under: ['Can send this many too few', 0, 10, 1], over: ['Can send this many extra', 0, 15, 1],
     drain: ['When it can\'t take a star, sends this share anyway', 0, 1, 0.25]},
   cautious: {guard: ['Guards against this share of a threat', 0, 2, 0.1], greyGuard: ['...when taking a grey star', 0, 2, 0.1],
     edgeMin: ['Attacks with at least this many spare', 0, 10, 1], edgeMax: ['...and at most this many spare', 0, 15, 1],
     notice: ['Remembers the target grows on the way (chance)', 0, 1, 0.05],
-    quiet: ['Quiet seconds before it gathers', 3, 60, 1], gather: ['Share sent toward the stack', 0.25, 1, 0.25]}
+    quiet: ['Quiet seconds before it gathers', 3, 60, 1], gather: ['Share sent toward the stack', 0.25, 1, 0.25]},
+  seizer: {edgeMin: ['Takes a star with at least this many spare', 0, 10, 1], edgeMax: ['...and at most this many spare', 0, 10, 1],
+    rich: ['Goes first for stars making at least', 1, 4, 1], hit: ['Extra worth of a coloured star', 0, 3, 0.5],
+    guard: ['Guards against this share of a threat', 0, 2, 0.1], shift: ['Moves ships to a better front below this share', 0, 1, 0.1]}
 };
-const STYLE_NAME = {aggressive: 'Red (aggressive)', cautious: 'Blue (cautious)'};
+const STYLE_NAME = {aggressive: 'Red (aggressive)', cautious: 'Blue (cautious)', seizer: 'Yellow (seizer)'};
 
 /* ---------- engine (no page code below this line until "end of the engine") ---------- */
 const rad = s => 26 + s.rate * 9;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+/* Moving maps (30 Dec): lv.orbits = [{c: [grid x, grid y], stars: [indexes], period: seconds for one turn (minus = the
+   other way)}]. lv.reach = [{a: [indexes], b: [indexes], max: grid cells}]: a star in a and a star in b are joined
+   while they are no further apart than max, so lines come and go as the stars turn. A stream along a line that
+   breaks stops; ships already on it carry on. */
 function newGame(lv) {
   const stars = lv.stars.map(([gx, gy, owner, n, rate]) => ({x: gx * C.cell, y: gy * C.cell, owner, n, rate, stream: -1}));
-  const nb = stars.map(() => []);
-  for (const [a, b] of lv.tracks) { nb[a].push(b); nb[b].push(a); }
+  const orb = [];
+  for (const o of lv.orbits || []) for (const i of o.stars) {
+    const cx = o.c[0] * C.cell, cy = o.c[1] * C.cell, s = stars[i];
+    orb.push({i, cx, cy, r: Math.hypot(s.x - cx, s.y - cy), a: Math.atan2(s.y - cy, s.x - cx), w: 2 * Math.PI / o.period});
+  }
   const owners = new Set(lv.stars.map(s => s[2]).filter(o => o > 0));
-  return {lv, stars, nb, fleets: [], t: 0, acc: 0, ticks: 0, over: null, rivals: [...owners], mem: {}};
+  const g = {lv, stars, nb: [], tracks: [], orb, fleets: [], t: 0, acc: 0, ticks: 0, over: null, rivals: [...owners].sort(), mem: {}, lost: {}};
+  relink(g);
+  return g;
+}
+function relink(g) {                       // the lines in play now: the fixed ones plus any that are in reach
+  const S = g.stars, tr = g.lv.tracks.slice();
+  for (const r of g.lv.reach || []) for (const a of r.a) for (const b of r.b) if (dist(S[a], S[b]) <= r.max * C.cell) tr.push([a, b]);
+  g.tracks = tr; g.nb = S.map(() => []);
+  for (const [a, b] of tr) { g.nb[a].push(b); g.nb[b].push(a); }
+  S.forEach((s, i) => { if (s.stream >= 0 && !g.nb[i].includes(s.stream)) s.stream = -1; });
+}
+function turn(g, dt) {                     // stars on an orbit move round it
+  for (const o of g.orb) { o.a += o.w * dt; const s = g.stars[o.i]; s.x = o.cx + o.r * Math.cos(o.a); s.y = o.cy + o.r * Math.sin(o.a); }
+  relink(g);
 }
 const linked = (g, a, b) => g.nb[a].includes(b);
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function launch(g, from, to, n) {
   const a = g.stars[from];
   if (!a || !linked(g, from, to)) return 0;
@@ -175,6 +218,7 @@ function tick(g) {
 function step(g, dt) {                     // dt in game seconds
   if (g.over) return;
   g.t += dt; g.acc += dt;
+  if (g.orb.length) turn(g, dt);
   while (g.acc >= 1) { g.acc -= 1; tick(g); }
   for (const f of g.fleets) f.d += C.speed * dt;
   collide(g);
@@ -192,14 +236,16 @@ function collide(g) {
     const a = F[i]; if (a.done) continue;
     for (let j = i + 1; j < F.length && !a.done; j++) {
       const b = F[j]; if (b.done || b.owner === a.owner || b.from !== a.to || b.to !== a.from) continue;
-      if (a.d + b.d < a.len) continue;                 // not met yet
-      const m = Math.min(a.n, b.n); a.n -= m; b.n -= m;
+      if (a.d / a.len + b.d / b.len < 1) continue;     // not met yet
+      const m = Math.min(a.n, b.n); a.n -= m; b.n -= m; lose(g, a.owner, m); lose(g, b.owner, m);
       if (!a.n) a.done = true; if (!b.n) b.done = true;
     }
   }
 }
+const lose = (g, o, n) => { if (o >= 0) g.lost[o] = (g.lost[o] || 0) + n; };   // ships each side has lost, for the records
 function arrive(g, f, b) {
   if (b.owner === f.owner) { b.n += f.n; return; }
+  const m = Math.min(f.n, Math.floor(b.n)); lose(g, f.owner, m); lose(g, b.owner, m);
   b.n -= f.n;
   if (b.n < 0) { b.owner = f.owner; b.n = -b.n; b.stream = -1; }
 }
@@ -234,17 +280,18 @@ function think(g, f) {
     if (next !== undefined && S[i].n >= 2) sendShare(g, i, next, 1);
   };
   if (style === 'cautious') return cautious(g, f, R, mine, front, need, passOn);
+  if (style === 'seizer') return seizer(g, f, R, mine, front, need);
   for (const i of mine) {                         // Red
     const s = S[i]; if (s.n < 2 || Math.random() < R.skip) continue;
     const targets = g.nb[i].filter(j => S[j].owner !== f);
     if (!targets.length) { passOn(i); continue; }
     const col = targets.filter(j => S[j].owner >= 0), grey = targets.filter(j => S[j].owner < 0);
     const j = col.length && grey.length ? pick(Math.random() < R.coloured ? col : grey) : pick(targets);
-    const nd = need(i, j), n = Math.floor(s.n);
+    const nd = need(i, j), n = Math.floor(s.n), min = Math.max(RED_FLOOR, R.minSend);   // the wobble never takes a send below min
     if (n >= nd) {
-      if (nd < R.minSend) sendNear(g, i, j, nd, true);                 // a weak star: send just enough to take it
-      else sendNear(g, i, j, nd - R.under + Math.floor(Math.random() * (R.under + R.over + 1)), false, 0, R.minSend);
-    } else if (R.drain > 0 && shareOf(n, Math.max(0.25, Math.round(R.drain * 4) / 4)) >= R.minSend)
+      if (nd < min) sendNear(g, i, j, nd, true);                       // a weak star: send just enough to take it
+      else sendNear(g, i, j, nd - R.under + Math.floor(Math.random() * (R.under + R.over + 1)), false, 0, min);
+    } else if (R.drain > 0 && shareOf(n, Math.max(0.25, Math.round(R.drain * 4) / 4)) >= min)
       sendShare(g, i, j, Math.min(1, Math.max(0.25, Math.round(R.drain * 4) / 4)));   // wear it down
   }
 }
@@ -285,19 +332,55 @@ function cautious(g, f, R, mine, front, need, passOn) {   // Blue
     }
   }
 }
+/* Yellow: takes the richest star it can reach with only a little to spare, then streams every spare ship toward the
+   front that leads to the most value, so its ships are always on the move (it shows what streams are for). */
+function seizer(g, f, R, mine, front, need) {
+  const S = g.stars;
+  const coming = i => g.fleets.reduce((a, x) => a + (x.to === i && x.owner !== f ? x.n : 0), 0);
+  const threat = (i, but) => Math.max(0, ...g.nb[i].filter(j => j !== but && S[j].owner >= 0 && S[j].owner !== f).map(j => S[j].n)) + coming(i);
+  const worth = j => S[j].rate + (S[j].owner >= 0 ? R.hit : 0);
+  const val = {};                                 // how much value each front star looks out on
+  for (const i of mine) val[i] = Math.max(0, ...g.nb[i].filter(j => S[j].owner !== f).map(j => worth(j) * 10 / (need(i, j) + 5)));
+  const took = new Set();
+  for (const i of mine) {                         // 1. grab: the richest star it can take, cheapest first
+    const s = S[i]; if (s.n < 2) continue;
+    const opts = g.nb[i].filter(j => S[j].owner !== f).map(j => {
+      const want = need(i, j) + R.edgeMin + Math.floor(Math.random() * (Math.max(0, R.edgeMax - R.edgeMin) + 1));
+      return {j, want, keep: Math.ceil(threat(i, j) * R.guard), score: (worth(j) >= R.rich ? 100 : 0) + worth(j) / want};
+    }).filter(o => Math.floor(s.n) - o.keep >= o.want).sort((a, b) => b.score - a.score);
+    for (const o of opts) if (sendNear(g, i, o.j, o.want, true, o.keep)) { s.stream = -1; took.add(i); break; }
+  }
+  let best = -1;                                  // 2. the front with the most value
+  for (const i of mine) if (front[i] === 1 && (best < 0 || val[i] > val[best])) best = i;
+  if (best < 0) return;
+  const way = S.map(() => -1); way[best] = best;  // the way to it through Yellow's own stars
+  const q = [best];
+  while (q.length) { const i = q.shift(); for (const j of g.nb[i]) if (way[j] < 0 && S[j].owner === f) { way[j] = i; q.push(j); } }
+  for (const i of mine) {                         // 3. stream spare ships toward it
+    if (took.has(i) || i === best) { if (i === best) S[i].stream = -1; continue; }
+    const back = front[i] > 1, weak = val[i] < R.shift * val[best] && threat(i, -1) * R.guard < S[i].n;
+    const to = way[i];
+    if ((back || weak) && to >= 0 && to !== i && linked(g, i, to)) S[i].stream = to;
+    else if (S[i].stream >= 0 && S[S[i].stream].owner === f) S[i].stream = -1;   // a front star with work of its own banks its ships
+  }
+}
 const held = (g, o) => g.stars.filter(s => s.owner === o).length;
 const big = n => (n = Math.floor(n)) >= 1000 ? '1000+' : String(n);   // counts keep going; the label stops at 1000+
 /* ---------- end of the engine ---------- */
 
 if (typeof window !== 'undefined') {
 const KEY = 'mathsStarTracks.v1', GKEY = 'mathsGames.v1';
-let SV; try { SV = Object.assign({v: 1, best: {}, won: {}}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { SV = {v: 1, best: {}, won: {}}; }
+let SV; try { SV = Object.assign({v: 1, best: {}, won: {}, lost: {}, lostAll: 0}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { SV = {v: 1, best: {}, won: {}, lost: {}, lostAll: 0}; }
+if (!SV.lost || typeof SV.lost !== 'object') SV.lost = {}; if (typeof SV.lostAll !== 'number') SV.lostAll = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
 /* Rules panel (teacher pages only): changes to RULES are saved on this device and used by every game on it. */
 const RKEY = 'mathsStarTracks.rules.v1', DEFAULT_RULES = JSON.parse(JSON.stringify(RULES));
 const TEACHER = /\/teacher-tools\//.test(location.pathname) || location.hash === '#rules';
 try { const saved = TEACHER ? JSON.parse(localStorage.getItem(RKEY) || '{}') : {};
-  for (const k in saved) if (RULES[k]) for (const r in saved[k]) if (r in RULES[k] && typeof saved[k][r] === 'number') RULES[k][r] = saved[k][r]; } catch (e) {}
+  for (const k in saved) if (RULES[k]) for (const r in saved[k]) if (r in RULES[k] && typeof saved[k][r] === 'number') {
+    const [, mn, mx] = (RULE_INFO[k] || {})[r] || [0, -Infinity, Infinity];
+    RULES[k][r] = Math.min(mx, Math.max(mn, saved[k][r]));   // an old saved value outside the slider's range comes back inside it
+  } } catch (e) {}
 const saveRules = () => { try { localStorage.setItem(RKEY, JSON.stringify(RULES)); } catch (e) {} };
 function rulesCard() {
   if (!TEACHER) return '';
@@ -325,7 +408,7 @@ function addRec(e) {
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const COL = {};
-const col = o => COL[o] || (COL[o] = css(o < 0 ? '--neutral' : ['--you', '--red', '--blue'][o]));
+const col = o => COL[o] || (COL[o] = css(o < 0 ? '--neutral' : ['--you', '--red', '--blue', '--yellow'][o]));
 const app = document.getElementById('app');
 
 let G = null, LI = 0, sel = -1, share = 0.5, streamMode = false, speed = 1, paused = true, last = 0, raf = 0, logged = false;
@@ -341,8 +424,8 @@ function menu() {
   <p>2. Tap one of your green stars, then a star joined to it. Your star lets go once the ships leave.</p>
   <p>3. More ships than a star holds takes it. Grey stars never grow; coloured ones do.</p>
   <p>4. To set up a <b>stream</b>, drag from your star to a joined star, or tap <b>Stream</b> first. A streaming star passes on all its ships every second, so a chain of streams moves ships across the map. <b>Stop all streams</b> ends every one; sending ships from a streaming star ends its stream.</p></div>
-  <div class="card">${LEVELS.map((l, i) => `<div class="lv"><div class="sp"><b>${i}. ${l.name}${SV.won[l.id] ? ' ✓' : ''}</b>
-  <span class="muted small">${l.sub}${SV.best[l.id] ? ' · best ' + mmss(SV.best[l.id]) : ''}</span></div>
+  <div class="card"><p class="muted small">Ships lost, all time: ${SV.lostAll}</p>${LEVELS.map((l, i) => `<div class="lv"><div class="sp"><b>${i}. ${l.name}${SV.won[l.id] ? ' ✓' : ''}</b>
+  <span class="muted small">${l.sub}${SV.best[l.id] ? ' · best ' + mmss(SV.best[l.id]) : ''}${l.id in SV.lost ? ' · fewest lost ' + SV.lost[l.id] : ''}</span></div>
   <button class="btn pri" data-lv="${i}">Play</button></div>`).join('')}</div>${rulesCard()}`;
   app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => start(+b.dataset.lv));
   bindRules();
@@ -472,18 +555,21 @@ function tap(hit) {
   if (s.owner !== 0 && sel < 0 && hit >= 0) say(s.owner < 0 ? 'Grey stars are neutral. Send ships from a joined green star to take it.' : `That's ${FN[s.owner]}'s star.`);
   bars();
 }
+const lostNow = () => Math.floor((G && G.lost[0]) || 0);
 function logGo(ok, res) {
   if (logged) return; logged = true;
+  SV.lostAll += lostNow(); save();
   addRec({id: 'tracks', nm: 'Star Tracks: ' + G.lv.name, ok, res, secs: Math.round(G.t), sc: held(G, 0), n: G.stars.length});
 }
 function finish() {
-  const won = G.over === 'won', k = G.lv.id, secs = Math.round(G.t);
-  if (won) { SV.won[k] = true; if (!SV.best[k] || secs < SV.best[k]) SV.best[k] = secs; save(); }
+  const won = G.over === 'won', k = G.lv.id, secs = Math.round(G.t), lost = lostNow();
+  if (won) { SV.won[k] = true; if (!SV.best[k] || secs < SV.best[k]) SV.best[k] = secs; if (!(k in SV.lost) || lost < SV.lost[k]) SV.lost[k] = lost; save(); }
   logGo(won, won ? 'Took every star in ' + mmss(secs) : 'Lost after ' + mmss(secs));
   sel = -1; bars();
   const m = document.getElementById('msg'), next = won && LI + 1 < LEVELS.length;
   m.innerHTML = `<b>${won ? 'You took every star!' : 'Your last star has fallen.'}</b>
   <p>${won ? 'Time: ' + mmss(G.t) + (SV.best[k] === secs ? ' (your best)' : '') : 'You held out for ' + mmss(G.t) + '.'}</p>
+  <p>Ships lost: ${lost}${won && SV.lost[k] === lost ? ' (your fewest)' : ''}</p>
   <div class="row">${next ? '<button class="btn pri" id="next">Next level</button>' : ''}<button class="btn ${next ? '' : 'pri'}" id="again">Play again</button><button class="btn" id="back">Levels</button></div>`;
   m.hidden = false;
   if (next) document.getElementById('next').onclick = () => start(LI + 1);
@@ -530,7 +616,7 @@ function draw(now) {
   c.stroke();
   const S = G.stars, mine = sel >= 0 ? G.nb[sel] : [];
   // tracks
-  for (const [a, b] of G.lv.tracks) {
+  for (const [a, b] of G.tracks) {
     const [x1, y1] = P(S[a]), [x2, y2] = P(S[b]), lit = sel >= 0 && (a === sel || b === sel);
     c.strokeStyle = lit ? col(0) : css('--track'); c.globalAlpha = lit ? 1 : 0.75; c.lineWidth = lit ? 6 : 4; c.setLineDash([16, 12]);
     c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
@@ -577,7 +663,7 @@ function draw(now) {
   const lg = document.getElementById('legend');
   if (lg) lg.innerHTML = [0, ...G.rivals].map(o => `<span style="color:${col(o)}">${FN[o]}: ${held(G, o)}</span>`).join('') +
     `<span style="color:${col(-1)}">Grey: ${held(G, -1)}</span>`;
-  const ck = document.getElementById('clock'); if (ck) ck.textContent = mmss(G.t) + (paused && !G.over ? ' · paused' : '');
+  const ck = document.getElementById('clock'); if (ck) ck.textContent = mmss(G.t) + ' · lost ' + lostNow() + (paused && !G.over ? ' · paused' : '');
 }
 menu();
 }
