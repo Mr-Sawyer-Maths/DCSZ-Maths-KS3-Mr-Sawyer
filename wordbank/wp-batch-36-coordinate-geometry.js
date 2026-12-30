@@ -32,7 +32,7 @@ var lcNotes = (right, list) => { const o = {}; for (const [p, why] of list) { co
 var lcWrong = (m, c, list) => { const got = new Set([lcTyped(m, c)]), out = []; for (const [g, P_, why] of list) { const k = lcCut(g, P_); if (!Number.isInteger(k)) continue; const t = lcTyped(g, k); if (!got.has(t)) { got.add(t); out.push([t, why]); } } return out; };
 
 // Level 1: halfway between two places on a map.
-T({id: 'lc-1a', type: 1, needs: ['CG2'], areas: ['LC'], skel: 'midpoint-of-two-places', ctx: 'travel', style: 'cam', cur: '', marks: 1,
+T({id: 'lc-1a', type: 1, needs: ['CG2'], areas: ['LC'], skel: 'midpoint-of-two-places', ctx: 'travel', style: 'cam', cur: '', marks: 2,
   desc: 'two places marked on a map: the coordinates of the place halfway between them',
   gen: () => {
     const [a, b, mid] = pick([['a school', 'a library', 'bus stop'], ['a café', 'a museum', 'fountain'], ['a campsite', 'a lake', 'water tap'], ['a harbour', 'an island', 'buoy'], ['a castle', 'a bridge', 'signpost'], ['a hotel', 'a beach', 'kiosk'], ['a farm', 'a windmill', 'gate']]);
@@ -46,7 +46,7 @@ T({id: 'lc-1a', type: 1, needs: ['CG2'], areas: ['LC'], skel: 'midpoint-of-two-p
   }});
 
 // Level 1: the last corner of a shape, tapped on the grid.
-T({id: 'lc-1b', type: 1, needs: ['CG1'], areas: ['LC'], skel: 'fourth-corner-of-a-shape', ctx: 'building', style: 'aqa', cur: '', marks: 1,
+T({id: 'lc-1b', type: 1, needs: ['CG1'], areas: ['LC'], skel: 'fourth-corner-of-a-shape', ctx: 'building', style: 'aqa', cur: '', marks: 2,
   desc: 'three corners of a rectangle, square or kite are marked: tap the fourth',
   gen: () => {
     const kind = pick(['rectangle', 'rectangle', 'square', 'kite', 'kite']);
