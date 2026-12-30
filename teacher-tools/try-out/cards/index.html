@@ -51,7 +51,7 @@ input{font:inherit;font-size:18px;width:120px;min-height:44px;padding:6px 10px;b
 .opts button.pick{border-color:var(--accent);border-width:3px}
 .step{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
 .credit{font-size:13px;color:var(--muted);margin-top:14px}
-.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 </style>
 </head>
 <body>
@@ -128,14 +128,16 @@ function draw(){const lv=C.levels[L];let w='';
  else if(cur.play)w+=`<div class="dctl"><span class="small muted" id="pcount"></span><button id="pundo">Undo</button><button id="pclr">Start again</button></div>`;
  else if(cur.trace)w+=`<div class="dctl"><span class="small muted" id="tcount"></span><button id="tundo">Undo</button><button id="tclr">Clear</button></div>`;
  else w+=`<div class="row">${(cur.ask||[['Answer','a']]).map(([lab,k])=>`<label for="in-${k}">${esc(lab)}</label><input id="in-${k}" inputmode="${TOUCH?'none':'decimal'}" autocomplete="off" enterkeyhint="done">`).join('')}</div>${TOUCH?`<div class="pad" aria-label="Number pad">${['1','2','3','⌫','4','5','6','−','7','8','9','.','0','/'].map(k=>`<button data-k="${k}" aria-label="${k=='⌫'?'Delete':k=='−'?'Minus':k=='/'?'Fraction bar':k}">${k}</button>`).join('')}</div>`:''}<div class="dctl"><button id="calc" aria-expanded="${calcOpen}">${calcOpen?'Hide calculator':'Calculator'}</button></div>${calcOpen?calcHTML():''}`;
- $('app').innerHTML=`<p class="small"><a href="#" data-home="1">← All cards</a></p><div class="top"><h1>${esc(C.title)}</h1><span class="kind">${C.kind=='puzzle'?'Puzzle card':'Build-up card'}</span></div>${strip()}
+ $('app').innerHTML=`${navBar()}<div class="top"><h1>${esc(C.title)}</h1><span class="kind">${C.kind=='puzzle'?'Puzzle card':'Build-up card'}</span></div>${strip()}
  <div class="box"><h2>${(lv.contest?'':(C.kind=='puzzle'?'Level '+(L+1)+': ':''))+esc(lv.name)}</h2><p class="muted">${esc(lv.idea||'')}</p><p class="book">Work it out in your book.</p>${Q.play?'<div id="playpic"></div>':''}${Q.pic?(Q.trace?Q.pic.replace('<svg ','<svg data-trace="1" ').replace(/(<svg[^>]*>)/,'$1<g class="traced"></g>'):Q.pic):''}${Q.draw?'<div class="dctl"><span class="small muted">Tap dots to draw your own lines.</span><button id="dnew">New line</button><button id="dundo">Undo</button><button id="dclr">Clear</button></div>':''}<p class="q">${esc(Q.q)}</p>${w}
  <div class="row"><button class="main" id="check">Check</button>${Q.steps&&!Q.stepping?'<button id="steps">Step through it</button>':''}${!st&&!Q.answered&&hintsOf().length>hintAt?`<button id="hint">${hintAt==hintsOf().length-1?'Show full working':hintAt?'Another hint':'Hint'}</button>`:''}${C.kind=='puzzle'&&!lv.contest&&done(C,L)?'<button id="next">New question</button>':''}${Q.steps&&!st?'':''}${Q.steps&&stepAt==0&&C.kind=='build'?'':''}</div>
  <div id="hints">${hintsOf().slice(0,hintAt).map((h,i,a)=>`<div class="hint"><b>${!Q.steps&&i==hintsOf().length-1?'Full working.':'Hint '+(i+1)+'.'}</b>${!Q.steps&&i==hintsOf().length-1?'\n':' '}${esc(h)}</div>`).join('')}${hintAt?'<p class="small muted">Hint used: a right answer now won\'t count towards passing this level.</p>':''}</div><p class="fb" id="fb" aria-live="polite"></p><div id="why"></div>${C.kind=='puzzle'?`<p class="streak">${lv.contest?'Get it right to finish the card.':'Right in a row: '+'●'.repeat(streak)+'○'.repeat(Math.max(0,3-streak))+' (3 to pass)'}</p>`:''}</div>
- ${nextCardBtn()}${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
+ ${C.levels.every((l,i)=>done(C,i))?nextCardBtn():''}${C.credit?`<p class="credit">${C.credit}</p>`:''}${C.src?`<p class="credit">${esc(C.src)}</p>`:''}`;
  paintDraw();if(Q.trace)paintTrace();if(Q.play)paintPlay();const f=document.querySelector('input');lastIn=f;if(f&&!TOUCH&&!calcOpen)f.focus({preventScroll:true})}
-function nextCard(){const same=CARDS.filter(c=>c.kind==C.kind);return same[(same.indexOf(C)+1)%same.length]}
-function nextCardBtn(){const n=nextCard();return n&&n!==C?`<p><button id="nextcard" data-n="${n.id}">Next ${C.kind=='puzzle'?'puzzle':'card'}: ${esc(n.title)} →</button></p>`:''}
+function nextCard(d=1){const same=CARDS.filter(c=>c.kind==C.kind);return same[(same.indexOf(C)+d+same.length)%same.length]}
+/* top of every card: All cards, Previous, Next (Matt, 30 Dec); the big Next button at the bottom shows once the whole card, contests too, is done */
+function navBar(){const w=C.kind=='puzzle'?'puzzle':'card',p=nextCard(-1),n=nextCard(1);return`<div class="nav"><button data-home="1">← All cards</button>${p&&p!==C?`<button data-go="${p.id}" aria-label="Previous ${w}: ${esc(p.title)}">← Previous</button>`:''}${n&&n!==C?`<button id="nextcard" data-go="${n.id}" aria-label="Next ${w}: ${esc(n.title)}">Next ${w} →</button>`:''}</div>`}
+function nextCardBtn(){const n=nextCard();return n&&n!==C?`<p class="small muted">Card finished, contests and all.</p><p><button id="nextcard2" data-go="${n.id}">Next ${C.kind=='puzzle'?'puzzle':'card'}: ${esc(n.title)} →</button></p>`:''}
 function hintsOf(){const h=(Q&&Q.hints)||C.levels[L].hints||[];return Q&&Q.why&&!Q.steps?[...h,Q.why]:h}
 const helped=()=>hintAt>0||!!Q.stepping;
 function val(cur){if(cur.mc)return cur.pick===null?null:cur.pick===cur.ans;
@@ -167,7 +169,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(t.id=='hint'){hintAt++;return redraw()}
  if(t.dataset.k!=null){const f=lastIn||document.querySelector('input');if(!f)return;const k=t.dataset.k;f.value=k=='⌫'?f.value.slice(0,-1):f.value+k;return}
  if(t.id=='next'){streak=0;return newQ()}
- if(t.id=='nextcard'){streak=0;window.scrollTo(0,0);return open(t.dataset.n)}
+ if(t.dataset.go){streak=0;window.scrollTo(0,0);return open(t.dataset.go)}
  if(t.id=='calc'){calcOpen=!calcOpen;return redraw()}
  if(t.dataset.ck!=null)return calcKey(t.dataset.ck);
  if(t.id=='cuse'){const f=lastIn||document.querySelector('input');if(f&&typeof calcOut=='number')f.value=nice(calcOut);return}
