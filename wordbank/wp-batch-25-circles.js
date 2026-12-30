@@ -115,7 +115,7 @@ T({id: 'ci-4a', type: 4, needs: ['CI7', 'CI5', 'AN3'], areas: ['GC', 'GA'], skel
       if (!Number.isInteger(k)) continue;
       const e1 = 5 * ri(8, 24), e2 = 5 * ri(8, 24), e3 = 360 - ang - e1 - e2;
       if (e3 < 30 || e3 > 140 || e3 % 5 || new Set([e1, e2, e3, ang]).size < 4) continue;
-      const [food, u] = pick([['pizza', 'cm'], ['cake', 'cm'], ['pie', 'cm'], ['round cheese', 'cm']]), who = nm();
+      const [food, u] = pick([['pizza', 'cm'], ['cake', 'cm'], ['pie', 'cm'], ['cheese', 'cm']]), who = nm();
       return W(`A round ${food} has a radius of ${r} ${u}. It is cut into slices from the centre. ${who} eats three slices with angles ${e1}°, ${e2}° and ${e3}°. The rest of the ${food} is left in one piece. Work out ${area ? 'the area of the top of the piece that is left' : 'the length of the curved edge of the piece that is left'}. Give your answer in terms of π.`, k,
         [`Angles round the centre add to 360°: 360 − ${e1} − ${e2} − ${e3} = ${ang}°`, `${ang}° is 1/${n} of 360°`, ...(area ? [`Whole top: π × ${r}² = ${crPi(r * r)}`, `${r * r} ÷ ${n} = ${k}, so ${crPi(k)} ${u}²`] : [`Whole edge: 2 × π × ${r} = ${crPi(2 * r)}`, `${2 * r} ÷ ${n} = ${k}, so ${crPi(k)} ${u}`])],
         {suf: area ? `π ${u}²` : `π ${u}`, sol: crSector(r, ang, u, `The piece that is left: radius ${r} ${u}, angle ${ang}°`),
@@ -167,7 +167,7 @@ T({id: 'ci-5b', type: 5, needs: ['CI6', 'CI8', 'CI5'], areas: ['GC'], skel: 'sem
   desc: 'a logo: a large semicircle with two small semicircles cut out along its straight edge, side by side: the area left, in terms of π',
   gen: () => {
     for (;;) {
-      const [thing, verb, top] = pick([['logo', 'draws', 40], ['badge', 'designs', 12], ['card', 'cuts out', 24], ['sticker', 'designs', 16], ['window', 'designs', 30], ['logo', 'paints', 40]]), a = 2 * ri(2, 10), b = 2 * ri(2, 10), D = a + b, big = D * D / 8, s1 = a * a / 8, s2 = b * b / 8, A = big - s1 - s2, who = nm();
+      const [thing, verb, top] = pick([['logo', 'draws', 40], ['badge', 'designs', 12], ['card', 'cuts out', 24], ['sticker', 'designs', 16], ['stencil', 'cuts out', 30], ['logo', 'paints', 40]]), a = 2 * ri(2, 10), b = 2 * ri(2, 10), D = a + b, big = D * D / 8, s1 = a * a / 8, s2 = b * b / 8, A = big - s1 - s2, who = nm();
       if (a === b || D > top || D < 8 || !Number.isInteger(big) && D % 4) continue;
       const half = (d) => `radius ${d / 2}, π × ${d / 2}² ÷ 2 = ${crPi(d * d / 8)}`;
       return W(`${who} ${verb} a ${thing}. It starts as a semicircle with a diameter of ${D} cm. Two smaller semicircles, with diameters ${a} cm and ${b} cm, are cut out side by side along the straight edge. Work out the area of the ${thing} that is left. Give your answer in terms of π.`, A,
