@@ -1464,7 +1464,9 @@ function s14Fl(tidy) {
    'per' means divide, the units say which way to calculate, minutes are a fraction of 60, total ÷ total, and change the top and
    bottom units of a rate separately. No formula triangles (Matt, 22 Dec). ---- */
 const s13Sp = n => n >= 10000 ? n.toLocaleString('en-GB').replace(/,/g, ' ') : String(n);
-const s13Who = s => s <= 16 ? 'runner' : s <= 36 ? 'cyclist' : pick(['bus', 'train', 'boat']);
+// Each mover with its own slowest and fastest believable average speed, km/h (MP-20, 31 Dec 2026: a boat once went 96 km/h).
+const RC_KMH = [['runner', 9, 15], ['cyclist', 12, 36], ['boat', 15, 42], ['bus', 24, 80], ['lorry', 40, 88], ['car', 36, 112], ['train', 60, 200]];
+const s13Who = s => pick(RC_KMH.filter(m => s >= m[1] && s <= m[2]))[0];
 const s13HT = m => m === 20 ? '⅓ of an hour' : m === 40 ? '⅔ of an hour' : `${s13H(m)} hours`;
 const s13H = m => ({15: '0.25', 30: '0.5', 45: '0.75', 20: '⅓', 40: '⅔', 90: '1.5', 12: '0.2', 6: '0.1'}[m]);
 sk('RC0', 'RC', 'Speed in an hour, half an hour and 20 minutes', 'Start with one hour. 18 km in 1 hour is 18 km per hour: 18 km/h. In 30 minutes, half an hour, a speed of 18 km/h only goes half as far, 9 km. So 9 km in 30 minutes is 9 × 2 = 18 km/h. 20 minutes is a third of an hour: 6 km in 20 minutes is 6 × 3 = 18 km/h.', () => {
@@ -1486,8 +1488,8 @@ sk('RC1', 'RC', 'Speed, distance and time', 'The units say what to do. km/h mean
 sk('RC2', 'RC', 'Speed with minutes', 'Change the minutes into hours first. Minutes are a fraction of 60: 30 minutes is 0.5 hours, 15 minutes is 0.25 hours, and 20 minutes is ⅓ of an hour, not 0.2. 12 km in 30 minutes is 12 ÷ 0.5 = 24 km/h. Check: 24 km in an hour is 12 km in half an hour.', () => {
   const r = Math.random();
   if (r < .4) { for (;;) { const m = pick([15, 30, 45, 20, 40, 90]), s = ri(4, 24) * (m % 20 === 0 && m !== 90 ? 3 : 4), d = s * m / 60; if (!Number.isInteger(d) || s > 96) continue; const w = m === 20 ? d / .2 : null; return q(`A ${s13Who(s)} goes ${d} km in ${m === 90 ? '1 hour 30 minutes' : m + ' minutes'}. What is its average speed in km/h?`, s, {suf: ' km/h', show: [`${m === 90 ? '1 hour 30 minutes' : m + ' minutes'} = ${s13HT(m)}`, m % 20 === 0 && m !== 90 ? `In 1 hour it goes ${60 / m === 3 ? '3' : '1.5'} times as far: ${d} × ${nstr(60 / m)} = ${s} km/h` : `${d} ÷ ${s13H(m)} = ${s} km/h`], notes: {[nstr(d / m)]: `That is km per minute. Change ${m} minutes into hours first: ${s13HT(m)}.`, ...(w && w !== s ? {[nstr(w)]: `20 minutes is ⅓ of an hour, not 0.2: there are 60 minutes in an hour.`} : {})}}); } }
-  if (r < .7) { for (;;) { const m = pick([15, 30, 45, 20, 40]), s = ri(3, 20) * 6, d = s * m / 60; if (!Number.isInteger(d)) continue; return q(`A car travels at ${s} km/h for ${m} minutes. How far does it go?`, d, {suf: ' km', show: [`${m} minutes = ${s13HT(m)}`, `${s} × ${s13H(m)} = ${d} km`], notes: {[String(s * m)]: `${s} km/h is per hour, not per minute: change ${m} minutes into ${s13HT(m)} first.`}}); } }
-  for (;;) { const s = pick([12, 15, 20, 24, 30, 36, 40, 45, 48, 60, 72, 80, 90]), m = pick([10, 15, 20, 30, 40, 45, 50]), d = s * m / 60; if (!Number.isInteger(d)) continue; return q(`A train travels ${d} km at ${s} km/h. How many minutes does it take?`, m, {suf: ' minutes', show: [`${d} ÷ ${s} = ${F(...s14Fr(d, s))} of an hour`, `${F(...s14Fr(d, s))} × 60 = ${m} minutes`], notes: {[nstr(d / s)]: `That is in hours. × 60 for minutes.`}}); }
+  if (r < .7) { for (;;) { const m = pick([15, 30, 45, 20, 40]), s = ri(3, 20) * 6, d = s * m / 60; if (!Number.isInteger(d)) continue; return q(`A ${s13Who(s)} travels at ${s} km/h for ${m} minutes. How far does it go?`, d, {suf: ' km', show: [`${m} minutes = ${s13HT(m)}`, `${s} × ${s13H(m)} = ${d} km`], notes: {[String(s * m)]: `${s} km/h is per hour, not per minute: change ${m} minutes into ${s13HT(m)} first.`}}); } }
+  for (;;) { const s = pick([12, 15, 20, 24, 30, 36, 40, 45, 48, 60, 72, 80, 90]), m = pick([10, 15, 20, 30, 40, 45, 50]), d = s * m / 60; if (!Number.isInteger(d)) continue; return q(`A ${s13Who(s)} travels ${d} km at ${s} km/h. How many minutes does it take?`, m, {suf: ' minutes', show: [`${d} ÷ ${s} = ${F(...s14Fr(d, s))} of an hour`, `${F(...s14Fr(d, s))} × 60 = ${m} minutes`], notes: {[nstr(d / s)]: `That is in hours. × 60 for minutes.`}}); }
 }, {pl: false, chain: () => { const s = ri(2, 8) * 12; return [q(`A bus goes ${s / 2} km in 30 minutes. What is its speed in km/h?`, s, {suf: ' km/h'}), q(`A bus goes ${s / 4} km in 15 minutes. What is its speed in km/h?`, s, {suf: ' km/h'}), q(`A bus goes ${s * 3 / 4} km in 45 minutes. What is its speed in km/h?`, s, {suf: ' km/h'}), q(`A bus goes ${s / 3} km in 20 minutes. What is its speed in km/h?`, s, {suf: ' km/h'})]; }});
 sk('RC3', 'RC', 'Converting speeds', 'Change the top unit and the bottom unit separately. 72 km/h is 72 km in 1 hour, which is 72 000 m in 3 600 seconds, so 72 000 ÷ 3 600 = 20 m/s. Going back, 20 m/s is 20 × 3 600 = 72 000 m in an hour, which is 72 km/h. (Shortcut: km/h ÷ 3.6 = m/s.)', () => {
   const r = Math.random(), k = ri(1, 17), ms = 5 * k, kmh = 18 * k, who = kmh <= 36 ? pick(['', 'A cyclist goes at ']) : kmh <= 108 ? pick(['', 'A car travels at ', 'A coach travels at ']) : kmh <= 126 ? pick(['', 'A car travels at ']) : pick(['', 'A train travels at ']);
@@ -2634,13 +2636,13 @@ sk('CS2', 'N', 'Brackets on a calculator', 'Type the brackets in where the quest
   if (r < .55) { const c = pick([1.2, 1.5, 2.5, 0.4, 0.8, 1.6]), s10 = Math.round(c * ri(2, 9) * 10), a = ri(1, s10 - 1) / 10, b = cs2(s10 / 10 - a), A = cs2(s10 / 10 / c); return q(`(${a} + ${b}) ÷ ${c}`, A, csN({a: A, opt: {show: [`Brackets first: ${a} + ${b} = ${nstr(s10 / 10)}`, `${nstr(s10 / 10)} ÷ ${c} = ${A}`]}}, a + b / c, `That is ${a} + (${b} ÷ ${c}). Type the brackets.`)); }
   if (r < .8) { const a = csD(1.1, 9.9), b = csD(3, 9.9), c = csD(0.5, 2.9); if (b <= c) return q(`${a} × (${c} + ${b})`, cs2(a * (c + b)), {show: [`Brackets first: ${c} + ${b} = ${nstr(cs2(c + b))}`, `${a} × ${nstr(cs2(c + b))} = ${nstr(cs2(a * (c + b)))}`]}); const A = cs2(a * (b - c)); return q(`${a} × (${b} − ${c})`, A, csN({a: A, opt: {show: [`Brackets first: ${b} − ${c} = ${nstr(cs2(b - c))}`, `${a} × ${nstr(cs2(b - c))} = ${nstr(A)}`]}}, a * b - c, `That is (${a} × ${b}) − ${c}. Type the brackets.`)); }
   const a = csD(1.1, 6), b = csD(1.1, 6), c = csD(4, 9), d = csD(0.5, 3.9), A = cs2((a + b) * (c - d)); return q(`(${a} + ${b}) × (${c} − ${d})`, A, csN({a: A, opt: {show: [`${a} + ${b} = ${nstr(cs2(a + b))}`, `${c} − ${d} = ${nstr(cs2(c - d))}`, `${nstr(cs2(a + b))} × ${nstr(cs2(c - d))} = ${nstr(A)}`]}}, a + b * c - d, 'Type a bracket round each part.'));
-}, {pl: false, calc: true, chain: () => [q('(12 + 8) ÷ 4', 5, {notes: {'14': 'That is 12 + (8 ÷ 4). Type the brackets.'}}), q('(4.5 + 1.5) ÷ 2', 3), q('(4.6 + 3.8) ÷ 1.2', 7), q('2.4 × (7.5 − 3.9)', 8.64)]});
+}, {calc: true, chain: () => [q('(12 + 8) ÷ 4', 5, {notes: {'14': 'That is 12 + (8 ÷ 4). Type the brackets.'}}), q('(4.5 + 1.5) ÷ 2', 3), q('(4.6 + 3.8) ÷ 1.2', 7), q('2.4 × (7.5 − 3.9)', 8.64)]});
 sk('CS3', 'N', 'Fraction lines on a calculator', 'Put a bracket round the whole top and a bracket round the whole bottom: {7.2+4.8/1.6×2.5} is ( 7.2 + 4.8 ) ÷ ( 1.6 × 2.5 ) = 3. Or use the fraction key and type the top and bottom in their own boxes.', () => {
   const r = Math.random(), bots = [1.2, 1.5, 2.5, 0.4, 0.8, 1.6, 2.4, 3.2];
   if (r < .35) { const c = pick(bots), k = ri(2, 9), s10 = Math.round(c * k * 10), a = ri(1, s10 - 1) / 10, b = cs2(s10 / 10 - a); return q(`Work out ${csFr(`${a} + ${b}`, String(c))}`, k, csN({a: k, opt: {show: [`Top: ${a} + ${b} = ${nstr(s10 / 10)}`, `${nstr(s10 / 10)} ÷ ${c} = ${k}`]}}, a + b / c, `That divides only ${b} by ${c}. Bracket the top.`)); }
   if (r < .65) { const c = pick([2, 4, 5, 8]), d = pick([0.5, 1.5, 2.5, 1.2, 0.4]), k = ri(2, 12), top = cs2(c * d * k); return q(`Work out ${csFr(nstr(top), `${c} × ${d}`)}`, k, csN({a: k, opt: {show: [`Bottom: ${c} × ${d} = ${nstr(cs2(c * d))}`, `${nstr(top)} ÷ ${nstr(cs2(c * d))} = ${k}`]}}, top / c * d, `That divides by ${c}, then multiplies by ${d}. Bracket the bottom.`)); }
   for (;;) { const bot = pick(bots), k = ri(2, 9), s10 = Math.round(bot * k * 10), a = ri(1, s10 - 1) / 10, b = cs2(s10 / 10 - a), c = cs2(bot + csD(0.5, 4)), d = cs2(c - bot); if (d <= 0) continue; return q(`Work out ${csFr(`${a} + ${b}`, `${nstr(c)} − ${nstr(d)}`)}`, k, csN({a: k, opt: {show: [`Top: ${a} + ${b} = ${nstr(s10 / 10)}`, `Bottom: ${nstr(c)} − ${nstr(d)} = ${nstr(bot)}`, `${nstr(s10 / 10)} ÷ ${nstr(bot)} = ${k}`]}}, a + b / c - d, 'Bracket the top and the bottom.')); }
-}, {pl: false, calc: true, chain: () => [q(`Work out ${csFr('9 + 6', '3')}`, 5, {notes: {'11': 'That divides only 6 by 3. Bracket the top.'}}), q(`Work out ${csFr('20', '2 × 5')}`, 2, {notes: {'50': 'That divides by 2, then multiplies by 5. Bracket the bottom.'}}), q(`Work out ${csFr('4.5 + 1.5', '1.2')}`, 5), q(`Work out ${csFr('7.2 + 4.8', '1.6 × 2.5')}`, 3)]});
+}, {calc: true, chain: () => [q(`Work out ${csFr('9 + 6', '3')}`, 5, {notes: {'11': 'That divides only 6 by 3. Bracket the top.'}}), q(`Work out ${csFr('20', '2 × 5')}`, 2, {notes: {'50': 'That divides by 2, then multiplies by 5. Bracket the bottom.'}}), q(`Work out ${csFr('4.5 + 1.5', '1.2')}`, 5), q(`Work out ${csFr('7.2 + 4.8', '1.6 × 2.5')}`, 3)]});
 sk('CS4', 'N', 'Powers and roots on a calculator', 'Use x² for squares, xʸ (or ^) for other powers and √ for roots. Squaring is not doubling: 2.5² = 2.5 × 2.5 = 6.25. Put a negative in brackets before you square it, and put a bracket round everything under a root.', () => {
   const r = Math.random();
   if (r < .25) { const a = csD(1.1, 9.9), A = cs2(a * a); return q(`${a}²`, A, {show: [`${a} × ${a} = ${nstr(A)}`], ...(cs2(a * 2) !== A ? {notes: {[nstr(cs2(a * 2))]: `That is ${a} × 2. Squaring means ${a} × ${a}.`}} : {})}); }
@@ -2649,7 +2651,7 @@ sk('CS4', 'N', 'Powers and roots on a calculator', 'Use x² for squares, xʸ (or
   if (r < .8) { const [x, y, z] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10]]), k = pick([0.3, 0.5, 1.2, 1.5, 2.5, 0.6]), a = cs2(x * k), b = cs2(y * k), A = cs2(z * k); return q(`√(${nstr(a)}² + ${nstr(b)}²)`, A, csN({a: A, opt: {show: [`${nstr(a)}² + ${nstr(b)}² = ${nstr(cs2(a * a))} + ${nstr(cs2(b * b))} = ${nstr(cs2(a * a + b * b))}`, `√${nstr(cs2(a * a + b * b))} = ${nstr(A)}`]}}, Math.sqrt(a * a) + b * b, 'The root covers the whole sum. Bracket it.')); }
   const [b, p] = pick([[1.5, 4], [1.2, 3], [2.5, 3], [1.1, 5], [0.8, 3], [1.3, 4], [2, 10], [3, 6], [1.4, 3]]), v = b ** p, A = cs2(v), ex = Math.abs(v - A) > 1e-9;
   return q(`Work out ${b}${sup(p)}.${ex ? ' Give your answer to 2 decimal places.' : ''}`, A, {show: [`${b} xʸ ${p} = ${nstr(v)}`, ...(ex ? [`To 2 decimal places: ${nstr(A)}`] : [])], ...(ex ? {notes: {[nstr(v)]: 'Round to 2 decimal places.'}} : nstr(b * p) !== nstr(A) ? {notes: {[nstr(b * p)]: `That is ${b} × ${p}. The power means ${p} lots of ${b} multiplied.`}} : {})});
-}, {pl: false, calc: true, chain: () => [q('3²', 9, {notes: {'6': 'That is 3 × 2. Squaring means 3 × 3.'}}), q('2.5²', 6.25), q('√57.76', 7.6), q('√(3.6² + 4.8²)', 6)]});
+}, {pgen: () => { for (;;) { const x = BY.CS4.gen(); if (x.q.startsWith('√(')) return x; } }, calc: true, chain: () => [q('3²', 9, {notes: {'6': 'That is 3 × 2. Squaring means 3 × 3.'}}), q('2.5²', 6.25), q('√57.76', 7.6), q('√(3.6² + 4.8²)', 6)]});
 sk('CS5', 'N', 'Rounding the display', 'Write down the whole display first, then round. For 2 decimal places look at the third digit after the point: 2.4285… is 2.43. For significant figures, start counting at the first digit that isn\'t 0.', () => {
   const r = Math.random();
   if (r < .4) { for (;;) { const a = ri(10, 99), b = pick([3, 6, 7, 9, 11, 13]), v = a / b, A = cs2(v); if (Math.abs(v * 100 - Math.round(v * 100)) < 1e-9) continue; const t = Math.floor(v * 100) / 100; return q(`Work out ${a} ÷ ${b}. Give your answer to 2 decimal places.`, A, {show: [`The display shows ${nstr(v)}`, `The third decimal place decides: ${nstr(A)}`], ...(nstr(t) !== nstr(A) ? {notes: {[nstr(t)]: 'That cuts the number off. Round: look at the next digit.'}} : {})}); } }
@@ -2713,7 +2715,7 @@ sk('SR1', 'N', 'Simplifying surds', 'Find the biggest square number that goes in
   if (r0 < .5) return q(`√${n} = □√${b}`, a, {notes: {[String(a * a)]: `${a * a} is the square number. Its square root, ${a}, comes out in front.`}, show: [`√${n} = √${a * a} × √${b}`, `√${a * a} = ${a}, so √${n} = ${srS(a, b)}`]});
   const big = [9, 8, 7, 6, 5, 4, 3, 2].find(k => n % (k * k) === 0 && k < a && a % k === 0 && k > 1), o = {show: [`The biggest square number in ${n} is ${a * a}`, `√${n} = √${a * a} × √${b} = ${srS(a, b)}`], notes: {[srK(srS(a * a, b))]: `${a * a} is the square number. Its square root, ${a}, comes out in front.`}};
   return srQ(`Simplify √${n}`, srS(a, b), big ? {...o, notes: {...o.notes, [srK(srS(big, n / (big * big)))]: `That isn't the biggest square number. ${n / (big * big)} still has a square number in it.`}} : o);
-}, {pl: false, stretch: true, chain: () => [q('√12 = √4 × √3 = □√3', 2), q('√50 = □√2', 5), srQ('Simplify √18', '3√2'), srQ('Simplify √72', '6√2', {notes: {'2√18': 'That isn\'t the biggest square number. 18 still has 9 in it.', '3√8': 'That isn\'t the biggest square number. 8 still has 4 in it.'}})]});
+}, {pgen: () => { for (;;) { const x = BY.SR1.gen(); if (x.q.startsWith('Simplify')) return x; } }, stretch: true, chain: () => [q('√12 = √4 × √3 = □√3', 2), q('√50 = □√2', 5), srQ('Simplify √18', '3√2'), srQ('Simplify √72', '6√2', {notes: {'2√18': 'That isn\'t the biggest square number. 18 still has 9 in it.', '3√8': 'That isn\'t the biggest square number. 8 still has 4 in it.'}})]});
 sk('SR2', 'N', 'Multiplying and dividing surds', 'Multiply the numbers in front, and multiply the numbers under the √: 2√3 × 4√5 = 8√15. √a × √a = a, so (√7)² = 7. Then simplify: √3 × √12 = √36 = 6.', () => {
   const r = Math.random();
   if (r < .2) { const n = pick(SQF.concat([13, 15])); if (Math.random() < .5) return q(`(√${n})²`, n, {notes: {[String(2 * n)]: `Squaring isn't doubling: √${n} × √${n} = ${n}.`}, show: [`√${n} × √${n} = ${n}`]}); const k = ri(2, 5); return q(`(${k}√${n})²`, k * k * n, {notes: {[String(k * n)]: `Square the ${k} too: ${k}² × ${n}.`}, show: [`${k}² × (√${n})² = ${k * k} × ${n} = ${k * k * n}`]}); }
@@ -2721,7 +2723,7 @@ sk('SR2', 'N', 'Multiplying and dividing surds', 'Multiply the numbers in front,
   if (r < .7) { for (;;) { const a = ri(1, 5), b = ri(2, 6), x = pick(SQF), y = pick(SQF); if (x === y) continue; const p = x * y; if (!srSqf(p)) continue; return srQ(`${srS(a, x)} × ${srS(b, y)}`, srS(a * b, p), {show: [`Numbers in front: ${a} × ${b} = ${a * b}`, `Under the √: ${x} × ${y} = ${p}`], notes: {[srK(srS(a * b, x + y))]: `Multiply under the √: ${x} × ${y}, not ${x} + ${y}.`}}); } }
   if (r < .85) { const b = pick(SQF), k = ri(2, 6); return q(`√${b * k * k} ÷ √${b}`, k, {show: [`√${b * k * k} ÷ √${b} = √${k * k}`, `= ${k}`]}); }
   for (;;) { const x = pick([2, 3, 5]), y = pick([6, 10, 15, 2, 3, 5]), p = x * y, s = Math.round(Math.sqrt(p)); let o = 1, inn = p; for (let k = 9; k > 1; k--) if (inn % (k * k) === 0) { o *= k; inn /= k * k; } if (o === 1 || inn === 1 || s * s === p) continue; return srQ(`√${x} × √${y}`, srS(o, inn), {show: [`√${x} × √${y} = √${p}`, `√${p} = √${o * o} × √${inn} = ${srS(o, inn)}`], notes: {[srK('√' + p)]: `Right so far. Now simplify √${p}: ${o * o} is a square number.`}}); }
-}, {pl: false, stretch: true, chain: () => [q('(√5)²', 5, {notes: {'10': 'Squaring isn\'t doubling: √5 × √5 = 5.'}}), q('√2 × √8', 4), srQ('√3 × √5', '√15'), srQ('2√3 × 4√5', '8√15')]});
+}, {pgen: () => { for (;;) { const x = BY.SR2.gen(); if (x.form === 'surd') return x; } }, stretch: true, chain: () => [q('(√5)²', 5, {notes: {'10': 'Squaring isn\'t doubling: √5 × √5 = 5.'}}), q('√2 × √8', 4), srQ('√3 × √5', '√15'), srQ('2√3 × 4√5', '8√15')]});
 sk('SR3', 'N', 'Adding and subtracting surds', 'Like terms: 3√2 + 5√2 = 8√2, the same as 3x + 5x. You can\'t add under the √: √8 + √18 isn\'t √26. Simplify each surd first, then collect: 2√2 + 3√2 = 5√2.', () => {
   const r = Math.random(), n = pick(SQF);
   if (r < .35) { const a = ri(1, 9), b = ri(1, 9), sub = Math.random() < .4 && a > b, c = sub ? a - b : a + b; return srQ(`${srS(a, n)} ${sub ? '−' : '+'} ${srS(b, n)}`, c === 0 ? 0 : srS(c, n), {show: [`Like terms: ${a} ${sub ? '−' : '+'} ${b} = ${c}`, `So ${c === 0 ? 0 : srS(c, n)}`], notes: {[srK(srS(sub ? a - b : a + b, 2 * n))]: 'The number under the √ stays the same, like x + x = 2x.'}}); }
@@ -2735,7 +2737,7 @@ sk('SR4', 'N', 'Expanding brackets with surds', 'Multiply out as you would with 
   if (r < .7) { const a = ri(2, 9); return q(`(${a} + √${n})(${a} − √${n})`, a * a - n, {notes: {[String(a * a + n)]: `The last term is √${n} × −√${n} = −${n}.`}, show: [`${a * a} − ${srS(a, n)} + ${srS(a, n)} − ${n}`, `The middle terms cancel: ${a * a - n}`]}); }
   if (r < .88) { const a = ri(1, 6); return srQ(`(${a} + √${n})²`, srA(a * a + n, 2 * a, n), {show: [`(${a} + √${n})(${a} + √${n}) = ${a * a} + ${srS(a, n)} + ${srS(a, n)} + ${n}`, `= ${srA(a * a + n, 2 * a, n)}`], notes: {[String(a * a + n)]: `Don't forget the middle terms: ${srS(a, n)} twice.`}}); }
   const a = ri(1, 6), c = ri(1, 6); return srQ(`(${a} + √${n})(${c} + √${n})`, srA(a * c + n, a + c, n), {show: [`${a * c} + ${srS(a, n)} + ${srS(c, n)} + ${n}`, `= ${srA(a * c + n, a + c, n)}`]});
-}, {pl: false, stretch: true, chain: () => [srQ('2(3 + √5)', '6 + 2√5'), srQ('√3(2 + √3)', '3 + 2√3'), q('(3 + √2)(3 − √2)', 7, {notes: {'11': 'The last term is √2 × −√2 = −2.'}}), srQ('(1 + √2)²', '3 + 2√2', {notes: {'3': 'Don\'t forget the middle terms: √2 twice.'}})]});
+}, {pgen: () => { for (;;) { const x = BY.SR4.gen(); if (x.q.startsWith('(')) return x; } }, stretch: true, chain: () => [srQ('2(3 + √5)', '6 + 2√5'), srQ('√3(2 + √3)', '3 + 2√3'), q('(3 + √2)(3 − √2)', 7, {notes: {'11': 'The last term is √2 × −√2 = −2.'}}), srQ('(1 + √2)²', '3 + 2√2', {notes: {'3': 'Don\'t forget the middle terms: √2 twice.'}})]});
 sk('SR5', 'N', 'Rationalising the denominator', 'Get rid of the √ on the bottom. For a single surd, multiply top and bottom by it: {6/√3} = {6√3/3} = 2√3. For a bottom like √5 − 1, multiply by √5 + 1 (change the sign): the bottom becomes 5 − 1 = 4.', () => {
   const r = Math.random(), n = pick(SQF);
   if (r < .2) { for (;;) { const a = pick(SQF), b = pick(SQF), k = ri(1, 4) * b; if (a === b || !srSqf(a * b)) continue; return srQ(`Rationalise the denominator: ${F(`${k}√${a}`, '√' + b)}`, srS(k / b, a * b), {show: [`Multiply top and bottom by √${b}: ${F(`${k}√${a * b}`, b)}`, `= ${srS(k / b, a * b)}`]}); } }
@@ -6600,8 +6602,38 @@ function sqPatBook(o = {}) {
   }
 }
 
-// SQ1 Patterns: the next one
-function sq1(type) { return type === 'kind' ? sqKindQ(2) : sqPatQ(type); }
+// SQ1 Patterns: the next one. More shapes, for this level only (MP-20, 31 Dec 2026): the word bank and SQ2 to SQ4 use SQ_FAM.
+const sqTiles = (id, a, b, f, w = ['tiles', 'tile']) => ({id, pk: 't', w, a, b, f: n => ({t: f(n), d: [], l: []})});
+const sqDots = (id, a, b, f, w = ['dots', 'dot']) => ({id, pk: 'd', w, a, b, f: n => ({t: [], d: f(n), l: []})});
+const sqSticks = (id, a, b, f, w = ['matchsticks', 'matchstick']) => ({id, pk: 'l', w, a, b, f: n => ({t: [], d: [], l: f(n)})});
+const sqBlock = (w, h) => sqR(0, w - 1).flatMap(i => sqR(0, h - 1).map(j => `${i},${j}`));
+const SQ_FAM1 = [...SQ_FAM,
+  sqTiles('rect3', 3, 3, n => sqBlock(n + 1, 3)), sqTiles('rect2', 2, 4, n => sqBlock(n + 2, 2)), sqTiles('wall4', 4, 0, n => sqBlock(n, 4), ['bricks', 'brick']),
+  sqTiles('L3', 2, 3, n => [...sqR(0, n + 2).map(j => `0,${j}`), ...sqR(1, n).map(i => `${i},${n + 2}`)]),
+  sqTiles('U3', 2, 3, n => [...sqR(0, 2).map(i => `${i},${n}`), ...sqR(0, n - 1).flatMap(j => [`0,${j}`, `2,${j}`])]),
+  sqTiles('U5', 2, 5, n => [...sqR(0, 4).map(i => `${i},${n}`), ...sqR(0, n - 1).flatMap(j => [`0,${j}`, `4,${j}`])]),
+  sqTiles('E', 3, 5, n => [...sqR(0, 4).map(j => `0,${j}`), ...sqR(1, n).flatMap(i => [`${i},0`, `${i},2`, `${i},4`])]),
+  sqTiles('F', 2, 5, n => [...sqR(0, 4).map(j => `0,${j}`), ...sqR(1, n).flatMap(i => [`${i},0`, `${i},2`])]),
+  sqTiles('castle', 3, 2, n => [...sqR(0, 2 * n).map(i => `${i},1`), ...sqR(0, n).map(i => `${2 * i},0`)], ['bricks', 'brick']),
+  sqTiles('post', 1, 3, n => [...sqR(0, 2).map(i => `${i},${n}`), ...sqR(0, n - 1).map(j => `1,${j}`)]),
+  sqDots('dots3', 3, 3, n => sqBlock(n + 1, 3), ['counters', 'counter']), sqDots('dots4', 4, 0, n => sqBlock(n, 4)),
+  sqDots('dotsup', 2, 1, n => ['0,0', ...sqR(0, n - 1).flatMap(i => [`${i},1`, `${i},2`])], ['counters', 'counter']),
+  sqDots('dotsU', 2, 3, n => [...sqR(0, 2).map(i => `${i},${n}`), ...sqR(0, n - 1).flatMap(j => [`0,${j}`, `2,${j}`])]),
+  sqSticks('squares2', 3, 4, n => [...sqR(0, n).flatMap(i => [patSeg(i, 0, i + 1, 0), patSeg(i, 1, i + 1, 1)]), ...sqR(0, n + 1).map(i => patSeg(i, 0, i, 1))]),
+  sqSticks('rail', 2, 1, n => [...sqR(0, n - 1).map(i => patSeg(i, 1, i + 1, 1)), ...sqR(0, n).map(i => patSeg(i, 0, i, 1))], ['pieces of fence', 'piece of fence']),
+  sqSticks('stairs', 2, 0, n => sqR(0, n - 1).flatMap(i => [patSeg(i, n - i, i, n - i - 1), patSeg(i, n - i - 1, i + 1, n - i - 1)]), ['lolly sticks', 'lolly stick'])];
+/* draw, count: as sqPatQ. adds: how many each pattern adds. which: the pattern with this many. back: patterns 2 to 4 shown, how many in pattern 1. */
+function sq1(type, o = {}) {
+  const F = o.F || pick(SQ_FAM1.filter(f => type !== 'draw' || sqFits(f, 4))), [W, w1] = F.w, n = k => sqCount(F, k), more = `Each pattern has ${F.a} more ${F.a === 1 ? w1 : W} than the one before.`;
+  if (type === 'draw' || type === 'count') return {...sqPatQ(type, {F, k: type === 'draw' ? 4 : o.k ?? pick([4, 5, 5, 6])}), kq: true};
+  const said = ks => ks.map(k => `pattern ${k} has ${n(k)}`).join(', ');
+  if (type === 'back') { const c = n(1), t = `How many ${W} are in pattern 1?`; return q(t, c, {kq: true, pats: [2, 3, 4].map(F.f), patLab: ['Pattern 2', 'Pattern 3', 'Pattern 4'], qw: `Patterns of ${W}: ${said([2, 3, 4])}. ${t}`,
+    notes: {[String(n(3))]: 'Go back a pattern, not on.', [String(n(2))]: `That's pattern 2. Take away ${F.a} for pattern 1.`}, show: [more, `Pattern 1 has ${n(2)} − ${F.a} = ${c}.`]}); }
+  const pats = [1, 2, 3].map(F.f), qw = `Patterns of ${W}: ${said([1, 2, 3])}. `;
+  if (type === 'adds') { const t = `How many ${W} are added each time?`; return q(t, F.a, {kq: true, pats, qw: qw + t, notes: n(1) === F.a ? {} : {[String(n(1))]: "That's how many are in pattern 1. Count what pattern 2 has that pattern 1 doesn't."}, show: [`Pattern 1 has ${n(1)} and pattern 2 has ${n(2)}.`, `${n(2)} − ${n(1)} = ${F.a}`]}); }
+  const k = o.k ?? ri(4, 7), t = `Which pattern has ${n(k)} ${W}? Pattern □`;
+  return q(t, k, {kq: true, pats, qw: qw + t, notes: {[String(k - 1)]: `Pattern ${k - 1} has ${n(k - 1)}. Keep going.`, [String(k + 1)]: `Pattern ${k + 1} has ${n(k + 1)}. That's one too far.`}, show: [more, `Count on from pattern 3: ${sqR(3, k).map(n).join(', ')}.`, `So it's pattern ${k}.`]});
+}
 // SQ2 Adds the same each time
 function sq2(type, o = {}) {
   const d = o.d ?? (Math.random() < .6 ? ri(2, 12) : -ri(2, 9)), s0 = o.s0 ?? (d > 0 ? ri(-3, 40) : ri(25, 60)), xs = sqR(0, 5).map(i => s0 + d * i);
@@ -6691,8 +6723,8 @@ const sqBookIn = () => { const a = ri(3, 7), b = ri(-3, 9), inn = Math.random() 
   return q(`Is ${N} in the sequence ${sqLin(a, b)}? Show why, and say which term it is if it is.`, `${sqLin(a, b)} = ${N} gives ${a}_n_ = ${N - b}, _n_ = ${nstr((N - b) / a)}: ${inn ? `whole, so yes, term ${k}` : 'not whole, so no'}.`, {self: true}); };
 
 sk('SQ1', 'LQ', 'Patterns: the next one', 'Look at what changes from one pattern to the next, and do it again. Count what each pattern adds: if each pattern has 2 more tiles than the one before, the next has 2 more again.',
-  () => { const r = Math.random(); return sq1(r < .45 ? 'draw' : r < .7 ? 'count' : 'count'); },
-  {pl: false, book: () => Math.random() < .6 ? sqPatBook() : sqPatQ('count', {k: 6}),
+  () => { const r = Math.random(); return sq1(r < .35 ? 'draw' : r < .6 ? 'count' : r < .72 ? 'adds' : r < .86 ? 'which' : 'back'); },
+  {pl: false, book: () => { const r = Math.random(); return r < .55 ? sqPatBook({F: pick(SQ_FAM1.filter(f => sqFits(f, 5)))}) : r < .75 ? sq1('count', {k: 6}) : sq1(r < .9 ? 'which' : 'back'); },
    chain: () => { const F = SQ_FAM[0]; return [sqPatQ('draw', {F, k: 4}), sqPatQ('count', {F, k: 4}), sqPatQ('count', {F, k: 5}), sqPatQ('count', {F: {...F, b: 2, f: n => { const P = F.f(n); return {...P, t: [...P.t, '1,0']}; }}, k: 5})]; }});
 sk('SQ2', 'LQ', 'Adds the same each time', 'Some sequences add the same each time. 5, 8, 11, 14 adds 3, so the next term is 17. Going down, it adds a negative: 20, 16, 12 adds −4, so 8 is next. For a gap, check it fits both neighbours.',
   () => { const r = Math.random(); return sq2(r < .3 ? 'next' : r < .5 ? 'adds' : r < .65 ? 'gap' : r < .8 ? 'draw5' : 'kind'); },
@@ -7162,24 +7194,77 @@ sk('BR8', 'LB', 'Expanding two brackets', 'Each term in the first bracket multip
 
 /* Formulae (LF) */
 const FO_KINDS = ['An expression', 'An equation', 'A formula'];
-function fo0(type) {
-  const v = pick(['n', 'x', 'y', 'm', 'k']), V = lgI(v), k = ri(2, 6), c = ri(1, 9), x = ri(2, 8);
-  const F = pick([['_P_ = 2_l_ + 2_w_', '_l_ = 5 and _w_ = 3', 'P', 16], ['_A_ = _lw_', '_l_ = 6 and _w_ = 4', 'A', 24], [`_C_ = ${k}_n_ + ${c}`, `_n_ = ${x}`, 'C', k * x + c], ['_d_ = _st_', `_s_ = ${k * 10} and _t_ = 3`, 'd', k * 30]]);
-  if (type === 'which') {
-    const opts = shuf([F[0], `${k}${V} + ${c}`, `${k}${V} + ${c} = ${k * x + c}`, `${V}² − ${c}`]);
-    return q('Which one is a formula?', F[0], {kind: 'choice', opts, show: ['A formula has = and links amounts that can change.']});
+/* FO0, more kinds and settings (MP-20, 31 Dec 2026). A formula: [how it is written, its subject, the numbers put in, the answer]. */
+const FO_BANK = [
+  () => { const l = ri(4, 12), w = ri(2, 9); return ['_P_ = 2_l_ + 2_w_', 'P', `_l_ = ${l} and _w_ = ${w}`, 2 * l + 2 * w]; },
+  () => { const l = ri(4, 12), w = ri(2, 9); return ['_A_ = _lw_', 'A', `_l_ = ${l} and _w_ = ${w}`, l * w]; },
+  () => { const b = ri(3, 12), h = ri(2, 9); return ['_A_ = _bh_', 'A', `_b_ = ${b} and _h_ = ${h}`, b * h]; },
+  () => { const x = ri(2, 5), y = ri(2, 4), z = ri(2, 5); return ['_V_ = _lwh_', 'V', `_l_ = ${x}, _w_ = ${y} and _h_ = ${z}`, x * y * z]; },
+  () => { const x = ri(3, 12), k = pick([3, 4, 5]); return [`_P_ = ${k}_s_`, 'P', `_s_ = ${x}`, k * x]; },
+  () => { const x = ri(3, 15); return ['_d_ = 2_r_', 'd', `_r_ = ${x}`, 2 * x]; },
+  () => { const x = ri(2, 9) * 10, t = ri(2, 5); return ['_d_ = _st_', 'd', `_s_ = ${x} and _t_ = ${t}`, x * t]; },
+  () => { const x = ri(2, 6); return ['_m_ = 60_h_', 'm', `_h_ = ${x}`, 60 * x]; },
+  () => { const x = ri(2, 5), k = pick([30, 40]); return [`_T_ = ${k}_w_ + 20`, 'T', `_w_ = ${x}`, k * x + 20]; },
+  () => { const c = ri(3, 20), p = ri(2, 15); return ['_P_ = _s_ − _c_', 'P', `_s_ = ${c + p} and _c_ = ${c}`, p]; },
+  () => { const x = ri(4, 16) * 10; return ['_b_ = 180 − _a_', 'b', `_a_ = ${x}`, 180 - x]; },
+  () => { const u = ri(1, 9), a = ri(2, 5), t = ri(2, 6); return ['_v_ = _u_ + _at_', 'v', `_u_ = ${u}, _a_ = ${a} and _t_ = ${t}`, u + a * t]; },
+  () => { const k = ri(2, 9), c = ri(1, 9), x = ri(2, 8); return [`_C_ = ${k}_n_ + ${c}`, 'C', `_n_ = ${x}`, k * x + c]; },
+  () => { const k = ri(2, 9), x = ri(2, 9); return [`_C_ = ${k}_n_`, 'C', `_n_ = ${x}`, k * x]; }];
+// Written in the book: sort six of them, or write one of each about a story.
+function foBook() {
+  if (Math.random() < .5) {
+    const got = []; for (const p of shuf([0, 0, 1, 1, 2, 2])) { let x; do { x = foThing(p); } while (got.some(g => g.t === x.t)); got.push(x); }
+    return q(`Sort these into expressions, equations and formulae: ${got.map(g => g.t).join('; ')}.`, ['Expressions', 'Equations', 'Formulae'].map((n, p) => `${n}: ${got.filter(g => g.kind === p).map(g => g.t).join('; ')}.`).join(' '), {self: true});
   }
+  const R = pick(FO_STORY), k = ri(...R.k), n = ri(3, 9);
+  return q(`${R.s(k)} Write one expression, one equation and one formula about this.`, `For example: the expression ${k}_n_; the equation ${k}_n_ = ${k * n}; the formula _${R.L}_ = ${k}_n_. Yours can use other letters.`, {self: true});
+}
+const foLet = () => pick(['n', 'x', 'y', 'm', 'k', 'a', 't']);
+// One thing of a kind (0, 1, 2): {t: how it is written, next: the second step, use it or solve it}.
+function foThing(kind) {
+  if (kind === 2) { const [t, out, when, val] = pick(FO_BANK)(); return {t, kind, next: () => q(`${t}. Find _${out}_ when ${when}.`, val, {stepAsk: 'use it.'})}; }
+  const v = foLet(), V = lgI(v), k = ri(2, 9), x = ri(2, 9), form = ri(0, 3), c = form === 1 ? ri(1, Math.min(9, k * x - 1)) : ri(1, 9);
+  const [t, val] = [[`${k}${V} + ${c}`, k * x + c], [`${k}${V} − ${c}`, k * x - c], [`${V} + ${c}`, x + c], kind ? [`${k}${V}`, k * x] : [`${c} + ${k}${V}`, c + k * x]][form];
+  if (!kind) return {t, kind, next: () => q(`Work out ${t} when ${V} = ${x}.`, val, {stepAsk: 'use it.'})};
+  const e = Math.random() < .25 ? `${val} = ${t}` : `${t} = ${val}`;
+  return {t: e, kind, v, next: () => q(`Solve ${e}`, x, {stepAsk: 'solve it.'})};
+}
+const FO_WHY = ['There is no = sign, so it is an expression.', 'There is an = sign, and only one number works for the letter: an equation.', 'It has an = sign and links amounts that can change: a formula.'];
+// The note for picking kind p when it is kind r.
+const foNote = (p, r) => r === 0 ? `${FO_KINDS[p]} has an = sign. This has none.` : p === 0 ? 'An expression has no = sign. This has one.' : r === 1 ? 'Only one number works for the letter. A formula links amounts that can change.' : 'More than one letter can change here. An equation is true for only some values of its letter.';
+const foT = t => t.replace(/ /g, '\u00a0');      // keeps a formula on one line
+const foName = (text, r, o = {}) => q(text, FO_KINDS[r], {kind: 'choice', opts: FO_KINDS.slice(), cnotes: Object.fromEntries([0, 1, 2].filter(p => p !== r).map(p => [FO_KINDS[p], foNote(p, r)])), show: [FO_WHY[r]], ...o});
+// Stories: what one is, how many in one (smallest, largest), the letter for the total, then the three lines.
+const FO_STORY = [
+  {s: k => `Cinema tickets cost £${k} each.`, k: [6, 12], L: 'C', ex: 'The cost of _n_ tickets, in pounds, is', eq: (N, T) => `${N} pays £${T} for some tickets, so`, fo: 'The cost of _n_ tickets is £_C_, where'},
+  {s: k => `Pens cost £${k} each.`, k: [2, 4], L: 'C', ex: 'The cost of _n_ pens, in pounds, is', eq: (N, T) => `${N} spends £${T} on pens, so`, fo: 'The cost of _n_ pens is £_C_, where'},
+  {s: k => `A box holds ${k} cakes.`, k: [4, 12], L: 'T', ex: 'The number of cakes in _n_ boxes is', eq: (N, T) => `${N} needs ${T} cakes, so`, fo: 'There are _T_ cakes in _n_ boxes, where'},
+  {s: k => `A minibus seats ${k} people.`, k: [12, 16], L: 'P', ex: 'The number of people that _n_ minibuses seat is', eq: (N, T) => `${N} books enough minibuses to seat ${T} people, so`, fo: '_n_ minibuses seat _P_ people, where'},
+  {s: k => `Each shelf holds ${k} books.`, k: [15, 30], L: 'B', ex: 'The number of books on _n_ full shelves is', eq: (N, T) => `${N} fills some shelves with ${T} books, so`, fo: '_n_ full shelves hold _B_ books, where'},
+  {s: k => `A cyclist rides ${k} km every hour.`, k: [12, 25], L: 'D', ex: 'The distance in _n_ hours, in km, is', eq: (N, T) => `The cyclist has ridden ${T} km, so`, fo: 'In _n_ hours the cyclist rides _D_ km, where'},
+  {s: k => `A plant grows ${k} cm every week.`, k: [2, 6], L: 'G', ex: 'The number of cm it grows in _n_ weeks is', eq: (N, T) => `The plant has grown ${T} cm, so`, fo: 'In _n_ weeks it grows _G_ cm, where'},
+  {s: k => `${k} players make a team.`, k: [5, 11], L: 'P', ex: 'The number of players in _n_ teams is', eq: (N, T) => `${N} counts ${T} players, all in teams, so`, fo: 'There are _P_ players in _n_ teams, where'}];
+function fo0(type) {
   const kind = pick([0, 1, 2]);
-  const why = ['There is no = sign, so it is an expression.', `There is =, and only one number works for ${V}: an equation.`, 'It has = and links amounts that can change: a formula.'];
-  const shown = [`${k}${V} + ${c}`, `${k}${V} + ${c} = ${k * x + c}`, F[0]][kind];
-  const next = [q(`Work out ${k}${V} + ${c} when ${V} = ${x}.`, k * x + c, {stepAsk: 'use it.'}), q(`Solve ${k}${V} + ${c} = ${k * x + c}`, x, {stepAsk: 'solve it.'}), q(`${F[0]}. Find _${F[2]}_ when ${F[1]}.`, F[3], {stepAsk: 'use it.'})][kind];
-  next.show = [why[kind]]; next.alg = true;
-  return q(`Is ${shown} an expression, an equation or a formula?`, FO_KINDS[kind], {kind: 'choice', opts: FO_KINDS.slice(), show: [why[kind]], then: next});
+  if (type === 'story') {
+    const R = pick(FO_STORY), k = ri(...R.k), n = ri(3, 9), t = [`${k}_n_`, `${k}_n_ = ${k * n}`, `_${R.L}_ = ${k}_n_`][kind];
+    return foName(`${R.s(k)} ${[R.ex, R.eq(nm(), k * n), R.fo][kind]} ${foT(t)}.\nWhat is ${foT(t)}?`, kind);
+  }
+  if (type === 'which' || type === 'count') {
+    const others = [0, 1, 2].filter(p => p !== kind), want = type === 'which' ? [kind, ...others, pick(others)] : [kind, ...others, pick([0, 1, 2]), pick([0, 1, 2])], got = [];
+    for (const p of want) { let x; do { x = foThing(p); } while (got.some(g => g.t === x.t)); got.push(x); }
+    if (type === 'which') return q(`Which one is ${FO_KINDS[kind].toLowerCase()}?`, got[0].t, {kq: true, kind: 'choice', opts: shuf(got.map(g => g.t)), cnotes: Object.fromEntries(got.slice(1).map(g => [g.t, `That is ${FO_KINDS[g.kind].toLowerCase()}. ${foNote(kind, g.kind)}`])), show: [`${got[0].t}: ${FO_WHY[kind][0].toLowerCase()}${FO_WHY[kind].slice(1)}`]});
+    const name = ['expressions', 'equations', 'formulae'], num = p => got.filter(g => g.kind === p).length, a = num(kind), both = num(1) + num(2);
+    return q(`How many of these are ${name[kind]}?\n${shuf(got).map(g => foT(g.t)).join(', ')}`, a, {notes: kind && both !== a ? {[String(both)]: `${both} have an = sign, but they aren't all ${name[kind]}. An equation has one letter to find. A formula links amounts that can change.`} : {},
+      show: [0, 1, 2].map(p => `${name[p][0].toUpperCase()}${name[p].slice(1)}: ${got.filter(g => g.kind === p).map(g => g.t).join(', ')}`)});
+  }
+  const x = foThing(kind), next = x.next(); next.show = [FO_WHY[kind]]; next.alg = true;
+  return foName(`Is ${foT(x.t)} an expression, an equation or a formula?`, kind, {then: next});
 }
 sk('FO0', 'LF', 'Expression, equation or formula?', 'An expression has no = sign: 3_x_ + 2. An equation has =, and you can find the number the letter stands for: 3_x_ + 2 = 11. A formula has = and links amounts that can change: _A_ = _lw_.',
-  () => fo0(Math.random() < .65 ? 'name' : 'which'),
+  () => { const r = Math.random(); return fo0(r < .4 ? 'name' : r < .62 ? 'which' : r < .87 ? 'story' : 'count'); },
   {pl: false, chain: () => [['5_n_ + 3', 0], ['5_n_ + 3 = 18', 1], ['_C_ = 5_n_ + 3', 2], ['18 = 5_n_ + 3', 1]].map(([t, i]) => q(`Is ${t} an expression, an equation or a formula?`, FO_KINDS[i], {kind: 'choice', opts: FO_KINDS.slice()})),
-   book: () => { const p = pick([['Cinema tickets cost £5 each', 't'], ['Pens cost £2 each', 'p'], ['A bus fare is £3', 'b']]); return Math.random() < .5 ? q(`${p[0]}. Write one expression, one equation and one formula about this.`, 'For example: an expression such as 5_n_; an equation such as 5_n_ = 20; a formula such as _C_ = 5_n_, with your own price.', {self: true}) : q(`Sort these into expressions, equations and formulae: 4_y_ − 1, _A_ = _bh_, 2_x_ = 10, _a_² + 3, _v_ = _u_ + _at_, _m_ + 4 = 9.`, 'Expressions: 4_y_ − 1, _a_² + 3. Equations: 2_x_ = 10, _m_ + 4 = 9. Formulae: _A_ = _bh_, _v_ = _u_ + _at_.', {self: true}); }});
+   book: foBook});
 
 // FO1 Using formulae
 function fo1(type) {
@@ -11754,7 +11839,7 @@ function wpCalcTurn(type) {      // as often as its share of the questions, half
 }
 function wpSet(type, calc = wpCalcTurn(type)) {
   const items = wpPick(wpAtLevel(type, calc), 3).map(wpMake), extra = calc ? [] : packs().filter(p => packType(p) === type && !S.wpSeen.includes(p.id) && wpFit({needs: (p.needs || []).filter(id => BY[id])}).f === 0);
-  if (extra.length) { const p = pick(extra); items[Math.min(2, items.length)] = {id: p.id, pack: true, f: 0, t: null, style: 'plain', type, x: {q: p.q, a: p.a, pre: p.pre || '', suf: p.suf || '', steps: p.steps || []}}; }
+  if (extra.length) { const p = pick(extra); items[Math.min(2, items.length)] = {id: p.id, pack: true, needs: (p.needs || []).filter(id => BY[id]), f: 0, t: null, style: 'plain', type, x: {q: p.q, a: p.a, pre: p.pre || '', suf: p.suf || '', steps: p.steps || []}}; }
   return items;
 }
 // A question as the list of things to ask: one, or one for each part. Each part keeps the stem, the table and the answers so far.
@@ -11767,7 +11852,7 @@ function wpAsks(it) {
 /* Runs a list of questions. Each part scores 1 on the first try, a half on the second, 0 after that; a question's score is the average
    of its parts. An answer marked in the book (kind 'self') scores the share of its marks the student ticked. V.wq keeps, for each question, its parts' scores and marks. */
 function runWords(items, end) {
-  V.wq = items.map(it => ({id: it.id, f: it.f, t: it.t, areas: it.e?.areas || [], sc: [], mk: []}));
+  V.wq = items.map(it => ({id: it.id, f: it.f, t: it.t, areas: it.e?.areas || [], needs: it.e?.needs || it.needs || [], sc: [], mk: []}));
   if (!items.some(i => i.pack && S.wpSeen.includes(i.id))) items.filter(i => i.pack).forEach(i => S.wpSeen.push(i.id));
   S.wpLast = [items.map(i => i.id), ...(S.wpLast || [])].slice(0, 4); save();
   const asks = items.flatMap((it, i) => wpAsks(it).map((Q, j, all) => ({q: Q, wi: i, m: it.x.parts ? it.x.parts[j].marks : it.marks || 2, tries: 2, steps: true, tick: true, label: `${it.hub ? 'Question' : 'Problem'} ${i + 1} of ${items.length}${all.length > 1 ? `, part (${Q.part})` : ''}`})));
@@ -11777,14 +11862,27 @@ function runWords(items, end) {
   });
 }
 const wqSum = () => V.wq.reduce((a, w) => a + w.s, 0);
-// The areas behind missed problems that weren't ready (each once), and behind right ones from areas not checked yet.
+// The areas behind right answers from areas not checked yet, each once.
 const wqAreas = ok => [...new Set((V.wq || []).filter(w => w.t && ok(w)).map(w => w.t))];
+/* The level a missed question needs most (WP-27, Matt, 31 Dec 2026). A question lists its main skill first. If any level it needs isn't done,
+   take the first of those and go to the earliest one missing in that area; if they are all done, the hardest one in the main skill's area. */
+function wqLevel(w) {
+  const ks = w.needs.map(id => BY[id]).filter(k => k && !k.easy && k.st !== 'W'), miss = ks.filter(k => !done(k)), use = miss.length ? miss : ks;
+  if (!use.length) return w.areas.length && w.areas[0] !== 'W' ? rec(w.areas[0]) : null;
+  return use.filter(k => k.st === use[0].st).reduce((a, k) => (miss.length ? k.idx < a.idx : k.idx > a.idx) ? k : a);
+}
+const wqMissed = w => w.sc.some(s => s < .5);      // a part with no marks after two tries, or under half its marks when marked in the book
 const inName = t => STR[t].name.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase());
 function wqNotes(praise) {
-  const row = (txt, t, un) => `<div class="row" style="margin:8px 0"><span style="flex:1;min-width:190px">${txt}</span><button class="btn" data-act="${un ? 'tcheck' : 'ladder'}" data-st="${t}">${un ? 'Find my level' : 'Practise it'}</button></div>`;
-  const miss = wqAreas(w => w.sc.includes(0)), good = praise ? wqAreas(w => w.f === 1 && w.s === 1).filter(t => !miss.includes(t)).slice(0, Math.max(0, 2 - miss.length)) : [];      // at most two things to do next, unless more were missed
-  const num = t => V.wq.map((w, i) => w.t === t && w.sc.includes(0) ? i + 1 : 0).filter(Boolean), pn = a => `${praise ? 'Question' : 'Problem'}${a.length > 1 ? 's' : ''} ${a.join(' and ')}`;
-  return !miss.length && !good.length ? '' : `<div class="card"><b>Worth doing next</b>${miss.map(t => row(`${pn(num(t))} used <b>${esc(inName(t))}</b>, which you ${areaKnown(t) ? "haven't reached yet" : "haven't checked yet"}.`, t, !areaKnown(t))).join('')}${good.map(t => row(`Your <b>${esc(inName(t))}</b> question went well. A short check there could move you up.`, t, true)).join('')}</div>`;
+  const row = (txt, btn) => `<div class="row" style="margin:12px 0"><span style="flex:1;min-width:190px">${txt}</span>${btn}</div>`, by = new Map();
+  (V.wq || []).forEach((w, i) => { const k = wqMissed(w) && wqLevel(w); if (k) by.set(k, [...(by.get(k) || []), i + 1]); });      // questions that need the same level share a line
+  const areas = [...by.keys()].map(k => k.st), list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const good = praise ? wqAreas(w => w.f === 1 && w.s === 1).filter(t => !areas.includes(t)).slice(0, Math.max(0, 2 - by.size)) : [];      // at most two things to do next, unless more were missed
+  const had = k => S.skills[k.id]?.rounds, why = k => had(k) ? 'Worth practising again.' : done(k) ? 'Worth practising.' : "You haven't practised this yet.";
+  const lines = [...by].map(([k, n]) => row(`${praise ? 'Question' : 'Problem'}${n.length > 1 ? 's' : ''} ${list(n)} used <b>${esc(k.name)}</b>. ${why(k)}<br><span class="muted small">${esc(STR[k.st].name)}, level ${lvNum(k)} of ${real(k.st).length}</span>`,
+    `<button class="btn" data-act="go" data-id="${k.id}">Practise it</button>`));
+  good.forEach(t => lines.push(row(`Your <b>${esc(inName(t))}</b> question went well. A short check there could move you up.`, `<button class="btn" data-act="tcheck" data-st="${t}">Find my level</button>`)));
+  return lines.length ? `<div class="card"><b>Worth doing next</b>${lines.join('')}</div>` : '';
 }
 // The "Word and exam questions" door on an area's list. '' = no questions yet, 'shut' = all of them are ahead of this student.
 const areaWords = (t, calc) => ofKind(WBANK.filter(e => e.areas.includes(t)), calc);
@@ -12509,6 +12607,10 @@ function beginArea() {
   if (V.single || V.mode === 'area') V.inter = {t: (V.single ? 'Recheck: ' : 'Find your level: ') + STR[st].name, b: fx ? `<span class="chip">⏱ Timed</span> Goal: each answer straight away, in under ${CONFIG.autoSecs} seconds for small numbers, without counting.` : `<span class="chip">No time goal</span> Take your time, and use your book for working if you need it.`};
   else if (st === 'D' && V.mode === 'fluency') V.inter = {t: 'Now division', b: 'Your multiplication went well, so here are some division facts. <span class="chip">⏱ Timed</span> Think of the multiplication: 56 ÷ 7 asks "7 times what makes 56?"'};
   else V.inter = null;
+  // Calculator skills is the only area with a calculator (RQ-12, 31 Dec 2026): say so before it, and again after it in a check of several areas.
+  const calc = list.length > 0 && list.every(k => k.calc), was = V.calcOut; V.calcOut = calc;
+  if (calc) V.inter = {t: V.inter ? V.inter.t : 'Now ' + inName(st), b: '<span class="chip calc">Calculator</span> Get your calculator: these questions need one. <span class="chip">No time goal</span>'};
+  else if (was) V.inter = {t: 'Calculator away', b: 'The rest of this check is done without a calculator.'};
   if (V.inter) return render();
   nextProbe();
 }
@@ -12617,7 +12719,7 @@ function placeHTML() {
 const factsStrong = () => ['A', 'S', 'M'].every(t => pos(t) >= L[t].length - 1);
 /* MP-15 (Matt, 9 Dec 2026): an area that is new (never checked, never practised, still at its first level) starts with Find my level.
    Number facts has the Fluency challenge instead; word problems have their own check (startWordCheck, 22 Dec 2026). */
-const hasCheck = t => !['GP', 'GC', 'GV'].includes(t) || plList(t).length > 0;
+const hasCheck = t => plList(t).length > 0;      // no level marked for the check: no button (RQ-12)
 const newArea = t => STR[t].g.id !== 'K' && hasCheck(t) && !S.chk[t] && pos(t) === 0 && !L[t].some(k => S.skills[k.id]?.rounds);
 const newIn = g => { const r = recTrack(g); return newArea(r) ? r : g.t.find(newArea); };
 // The check offered when number facts are strong covers Number skills and FDP; every other area starts with its own check (Matt, 9 Dec 2026).
