@@ -106,10 +106,16 @@ function launch(g, from, to, n) {
   if (!a || !b || from === to || n < 1) return;
   n = Math.min(Math.floor(n), Math.floor(a.n)); if (n < 1) return;
   a.n -= n;
-  g.fleets.push({owner: a.owner, n, x: a.x, y: a.y, to: aim(g, from, to)});
+  const hit = aim(g, from, to), h = g.stars[hit];
+  if (h.owner === a.owner && h.stream === from) h.stream = -1;   // ships sent back to a star that streams here end its stream (Matt, 30 Dec)
+  g.fleets.push({owner: a.owner, n, x: a.x, y: a.y, to: hit});
 }
 function sendShare(g, from, to, share) { const a = g.stars[from]; if (a) launch(g, from, to, Math.max(1, Math.floor(a.n * share))); }
-function setStream(g, from, to) { const a = g.stars[from]; if (a) a.stream = (to === from ? -1 : to); }
+function setStream(g, from, to) {
+  const a = g.stars[from]; if (!a) return;
+  a.stream = (to === from ? -1 : to);
+  if (a.stream >= 0) { const h = g.stars[aim(g, from, to)]; if (h.owner === a.owner && h.stream === from) h.stream = -1; }   // two stars never stream at each other
+}
 function step(g, dt) {
   if (g.over) return;
   g.t += dt;
