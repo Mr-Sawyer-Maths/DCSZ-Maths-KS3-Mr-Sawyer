@@ -78,13 +78,13 @@ const LEVELS = [
    intro: 'Grey stars are neutral. Tap your green star, then a star joined to it by a line, to send ships. Take every star.',
    stars: [[4, 4, 0, 8, 2], [9, 2, -1, 5, 1], [6, 8, -1, 5, 1], [12, 7, -1, 12, 1]],
    tracks: [[0, 2], [2, 1], [1, 3]], ai: {}, think: 3},
-  {id: 't1', name: 'Red', sub: 'One rival, 4 stars', intro: 'Meet Red.',
+  {id: 't1', name: 'Red', sub: 'One rival, 4 stars', intro: 'Meet Red, they’re aggressive.',
    stars: [[3, 6, 0, 4, 2], [13, 6, 1, 2, 1], [10, 2, -1, 12, 2], [6, 10, -1, 6, 1]],
    tracks: [[0, 2], [0, 3], [2, 3], [2, 1], [3, 1]], ai: {1: 'aggressive'}, think: 5},
   {id: 's1', name: 'Rectangle', sub: 'One rival, 6 stars', intro: 'Six stars.',
    stars: [[3, 8, 0, 5, 2], [13, 3, 1, 5, 2], [3, 3, -1, 8, 1], [8, 3, -1, 10, 1], [8, 8, -1, 6, 1], [13, 8, -1, 14, 2]],
    tracks: [[0, 2], [2, 3], [3, 1], [0, 4], [4, 5], [5, 1], [3, 4]], ai: {1: 'aggressive'}, think: 4},
-  {id: 's2', name: 'Neighbours', sub: 'Blue, 5 stars', intro: 'Meet Blue.',
+  {id: 's2', name: 'Neighbours', sub: 'Blue, 5 stars', intro: 'Meet Blue, they’re cautious.',
    stars: [[3, 6, 0, 8, 2], [8, 1, 2, 8, 2], [13, 6, -1, 20, 2], [8, 11, -1, 20, 2], [8, 6, -1, 16, 3]],
    tracks: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [4, 3], [0, 4], [4, 2]], ai: {2: 'cautious'}, think: 5},
   {id: 't2', name: 'Three roads', sub: 'One rival, 8 stars', intro: 'Three roads.',
@@ -113,14 +113,14 @@ const LEVELS = [
    ai: {1: 'aggressive', 2: 'cautious'}, think: 3},
   /* 30 Dec 2026 (Matt): Yellow joins, and every level from here has at least two colours or Yellow. 3 is Yellow.
      Solar system and Binary stars move: see orbits and reach in the engine. */
-  {id: 'y1', name: 'Gold rush', sub: 'Yellow, 11 stars', intro: 'Meet Yellow.', stars: [[2, 6, 0, 8, 2], [14, 6, 3, 8, 2], [5, 3, -1, 6, 2], [5, 9, -1, 6, 2], [5, 6, -1, 3, 1], [11, 3, -1, 6, 2], [11, 9, -1, 6, 2], [11, 6, -1, 3, 1], [8, 1.5, -1, 10, 3], [8, 10.5, -1, 10, 3], [8, 6, -1, 16, 3]], tracks: [[0, 2], [0, 3], [0, 4], [1, 5], [1, 6], [1, 7], [2, 8], [3, 9], [5, 8], [6, 9], [4, 10], [7, 10], [2, 4], [3, 4], [5, 7], [6, 7]], ai: {3: 'seizer'}, think: 3},
-  {id: 'y2', name: 'Hourglass', sub: 'Yellow and Red, 11 stars', intro: 'Hourglass.', stars: [[3, 1.5, 0, 8, 2], [13, 1.5, 3, 8, 2], [8, 10.5, 1, 8, 2], [8, 1.5, -1, 5, 2], [5.5, 3.75, -1, 5, 1], [10.5, 3.75, -1, 5, 1], [8, 6, -1, 14, 3], [3, 10.5, -1, 6, 2], [13, 10.5, -1, 6, 2], [5.5, 8.25, -1, 5, 1], [10.5, 8.25, -1, 5, 1]], tracks: [[0, 3], [3, 1], [0, 4], [4, 6], [1, 5], [5, 6], [7, 2], [2, 8], [7, 9], [9, 6], [8, 10], [10, 6]], ai: {1: 'aggressive', 3: 'seizer'}, think: 3},
+  {id: 'y1', name: 'Gold rush', sub: 'Yellow, 11 stars', intro: 'Meet Yellow, they\u2019re yellow.', stars: [[2, 6, 0, 8, 2], [14, 6, 3, 8, 2], [5, 3, -1, 6, 2], [5, 9, -1, 6, 2], [5, 6, -1, 3, 1], [11, 3, -1, 6, 2], [11, 9, -1, 6, 2], [11, 6, -1, 3, 1], [8, 1.5, -1, 10, 3], [8, 10.5, -1, 10, 3], [8, 6, -1, 16, 3]], tracks: [[0, 2], [0, 3], [0, 4], [1, 5], [1, 6], [1, 7], [2, 8], [3, 9], [5, 8], [6, 9], [4, 10], [7, 10], [2, 4], [3, 4], [5, 7], [6, 7]], ai: {3: 'seizer'}, think: 3},
+  {id: 'y2', name: 'Hourglass', sub: 'Yellow and Red, 11 stars', intro: 'Hourglass.', stars: [[3, 1.5, 0, 8, 2], [13, 1.5, 3, 8, 2], [8, 10.5, 1, 8, 1], [8, 1.5, -1, 5, 1], [5.5, 3.75, -1, 5, 1], [10.5, 3.75, -1, 5, 1], [8, 6, -1, 14, 3], [3, 10.5, -1, 6, 1], [13, 10.5, -1, 6, 1], [5.5, 8.25, -1, 5, 1], [10.5, 8.25, -1, 5, 1]], tracks: [[0, 3], [3, 1], [0, 4], [4, 6], [1, 5], [5, 6], [7, 2], [2, 8], [7, 9], [9, 6], [8, 10], [10, 6]], ai: {1: 'aggressive', 3: 'seizer'}, think: 3},
   {id: 'y3', name: 'Pentagram', sub: 'Yellow and Blue, 10 stars', intro: 'Pentagram.', stars: [[8.0, 1.0, 0, 8, 2], [12.76, 4.45, -1, 8, 1], [10.94, 10.05, 3, 8, 2], [5.06, 10.05, 2, 8, 2], [3.24, 4.45, -1, 8, 1], [8.0, 7.91, -1, 10, 2], [6.18, 6.59, -1, 10, 2], [6.88, 4.45, -1, 10, 2], [9.12, 4.45, -1, 10, 2], [9.82, 6.59, -1, 10, 2]], tracks: [[0, 8], [8, 9], [9, 2], [1, 9], [9, 5], [5, 3], [2, 5], [5, 6], [6, 4], [3, 6], [6, 7], [7, 0], [4, 7], [7, 8], [8, 1]], ai: {2: 'cautious', 3: 'seizer'}, think: 3},
   {id: 'y4', name: 'Four corners', sub: 'Red, Blue and Yellow, 8 stars', intro: 'Four corners.', stars: [[3, 6, 0, 8, 2], [8, 1, 1, 8, 2], [13, 6, 2, 8, 2], [8, 11, 3, 8, 2], [5.5, 6, -1, 8, 2], [8, 3.5, -1, 8, 2], [10.5, 6, -1, 8, 2], [8, 8.5, -1, 8, 2]], tracks: [[0, 4], [1, 5], [2, 6], [3, 7], [4, 5], [5, 6], [6, 7], [7, 4]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3},
   {id: 'y5', name: 'Hexagon', sub: 'Red, Blue and Yellow, 7 stars', intro: 'Hexagon.', stars: [[3.8, 6.0, 0, 8, 2], [5.9, 2.36, -1, 8, 2], [10.1, 2.36, 1, 8, 2], [12.2, 6.0, 3, 8, 2], [10.1, 9.64, 2, 8, 2], [5.9, 9.64, -1, 8, 2], [8, 6, -1, 16, 3]], tracks: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3},
-  {id: 'y6', name: 'Solar system', sub: 'Everyone, planets that move', intro: 'The planets move. Lines come and go.', stars: [[8, 6, -1, 30, 4], [9.84, 7.84, -1, 10, 2], [6.16, 7.84, -1, 10, 2], [6.16, 4.16, -1, 10, 2], [9.84, 4.16, -1, 10, 2], [3.0, 6.0, 0, 8, 2], [4.46, 2.46, -1, 6, 1], [8.0, 1.0, 1, 8, 2], [11.54, 2.46, -1, 6, 1], [13.0, 6.0, 3, 8, 2], [11.54, 9.54, -1, 6, 1], [8.0, 11.0, 2, 8, 2], [4.46, 9.54, -1, 6, 1]], tracks: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 5]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3, orbits: [{c: [8, 6], stars: [1, 2, 3, 4], period: 150}, {c: [8, 6], stars: [5, 6, 7, 8, 9, 10, 11, 12], period: -300}], reach: [{a: [1, 2, 3, 4], b: [5, 6, 7, 8, 9, 10, 11, 12], max: 2.7}]},
-  {id: 'y7', name: 'Binary stars', sub: 'Everyone, two systems', intro: 'Two suns. The planets move.', stars: [[4.5, 6, -1, 14, 3], [1.9, 6.0, 0, 8, 2], [4.5, 3.4, -1, 6, 1], [7.1, 6.0, 3, 8, 2], [4.5, 8.6, -1, 6, 1], [11.5, 6, -1, 14, 3], [14.1, 6.0, 1, 8, 2], [11.5, 8.6, -1, 6, 1], [8.9, 6.0, 2, 8, 2], [11.5, 3.4, -1, 6, 1]], tracks: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [5, 7], [5, 8], [5, 9], [6, 7], [7, 8], [8, 9], [9, 6]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3, orbits: [{c: [4.5, 6], stars: [1, 2, 3, 4], period: 90}, {c: [11.5, 6], stars: [6, 7, 8, 9], period: -120}], reach: [{a: [1, 2, 3, 4], b: [6, 7, 8, 9], max: 2.8}]},
-  {id: 'y8', name: 'Spiral arm', sub: 'Everyone, a galaxy', intro: 'Spiral arm.', stars: [[8, 6, -1, 20, 3], [5.46, 5.32, -1, 8, 2], [5.7, 3.06, -1, 5, 1], [9.13, 1.27, 0, 8, 2], [8.92, 4.12, -1, 8, 2], [11.98, 4.3, -1, 5, 1], [14.38, 6.83, 1, 8, 2], [10.54, 6.68, -1, 8, 2], [10.29, 8.94, -1, 5, 1], [6.87, 10.73, 3, 8, 2], [7.08, 7.88, -1, 8, 2], [4.02, 7.7, -1, 5, 1], [1.62, 5.17, 2, 8, 2]], tracks: [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [0, 7], [7, 8], [8, 9], [0, 10], [10, 11], [11, 12], [2, 4], [5, 7], [8, 10], [11, 1]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3}
+  {id: 'y6', name: 'Spinning', sub: 'Everyone, planets that turn', intro: 'The planets turn. Lines come and go.', stars: [[8, 6, -1, 30, 4], [9.84, 7.84, -1, 10, 2], [6.16, 7.84, -1, 10, 2], [6.16, 4.16, -1, 10, 2], [9.84, 4.16, -1, 10, 2], [3.0, 6.0, 0, 8, 2], [4.46, 2.46, -1, 6, 1], [8.0, 1.0, 1, 8, 2], [11.54, 2.46, -1, 6, 1], [13.0, 6.0, 3, 8, 2], [11.54, 9.54, -1, 6, 1], [8.0, 11.0, 2, 8, 2], [4.46, 9.54, -1, 6, 1]], tracks: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 5]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3, orbits: [{c: [8, 6], stars: [1, 2, 3, 4], period: 150}, {c: [8, 6], stars: [5, 6, 7, 8, 9, 10, 11, 12], period: -300}], reach: [{a: [1, 2, 3, 4], b: [5, 6, 7, 8, 9, 10, 11, 12], max: 2.7}]},
+  {id: 'y7', name: 'Binary stars', sub: 'Everyone, two systems', intro: 'Two suns. The planets move.', stars: [[4.5, 6, -1, 14, 3], [1.9, 6.0, 0, 8, 2], [4.5, 3.4, -1, 6, 1], [7.1, 6.0, 3, 8, 2], [4.5, 8.6, -1, 6, 1], [11.5, 6, -1, 14, 3], [14.1, 6.0, 1, 8, 2], [11.5, 8.6, -1, 6, 1], [8.9, 6.0, 2, 8, 2], [11.5, 3.4, -1, 6, 1]], tracks: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [5, 7], [5, 8], [5, 9], [6, 7], [7, 8], [8, 9], [9, 6]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3, orbits: [{c: [4.5, 6], stars: [1, 2, 3, 4], period: 90}, {c: [11.5, 6], stars: [6, 7, 8, 9], period: -120}], reach: [{a: [1, 2, 3, 4], b: [6, 7, 8, 9], max: 2.8, always: true}]},
+  {id: 'y8', name: 'Spiral arm', sub: 'Everyone, a galaxy', intro: 'Spiral arm.', stars: [[8, 6, -1, 20, 3], [5.8, 5.42, -1, 8, 2], [6.07, 3.58, -1, 5, 1], [9.12, 2.19, -1, 5, 1], [13.65, 3.13, 0, 8, 2], [8.8, 4.4, -1, 8, 2], [11.35, 4.6, -1, 5, 1], [13.26, 6.81, -1, 5, 1], [11.96, 10.1, 1, 8, 2], [10.2, 6.58, -1, 8, 2], [9.93, 8.42, -1, 5, 1], [6.88, 9.81, -1, 5, 1], [2.35, 8.87, 3, 8, 2], [7.2, 7.6, -1, 8, 2], [4.65, 7.4, -1, 5, 1], [2.74, 5.19, -1, 5, 1], [4.04, 1.9, 2, 8, 2]], tracks: [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [0, 9], [9, 10], [10, 11], [11, 12], [0, 13], [13, 14], [14, 15], [15, 16], [3, 6], [7, 10], [11, 14], [15, 2]], ai: {1: 'aggressive', 2: 'cautious', 3: 'seizer'}, think: 3}
 ];
 /* Rival rules, every number tunable. The Rules panel on the teacher try-out page changes these on one device only
    (saved as mathsStarTracks.rules.v1). Rivals send only what you can: ¼, ½, ¾ or all of a star's ships. */
@@ -172,7 +172,7 @@ const rad = s => 26 + s.rate * 9;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /* Moving maps (30 Dec): lv.orbits = [{c: [grid x, grid y], stars: [indexes], period: seconds for one turn (minus = the
    other way)}]. lv.reach = [{a: [indexes], b: [indexes], max: grid cells}]: a star in a and a star in b are joined
-   while they are no further apart than max, so lines come and go as the stars turn. A stream along a line that
+   while they are no further apart than max, so lines come and go as the stars turn (always: true keeps at least one). A stream along a line that
    breaks stops; ships already on it carry on. */
 function newGame(lv) {
   const stars = lv.stars.map(([gx, gy, owner, n, rate]) => ({x: gx * C.cell, y: gy * C.cell, owner, n, rate, stream: -1}));
@@ -188,7 +188,15 @@ function newGame(lv) {
 }
 function relink(g) {                       // the lines in play now: the fixed ones plus any that are in reach
   const S = g.stars, tr = g.lv.tracks.slice();
-  for (const r of g.lv.reach || []) for (const a of r.a) for (const b of r.b) if (dist(S[a], S[b]) <= r.max * C.cell) tr.push([a, b]);
+  for (const r of g.lv.reach || []) {
+    let n = 0, near = null;
+    for (const a of r.a) for (const b of r.b) {
+      const d = dist(S[a], S[b]);
+      if (d <= r.max * C.cell) { tr.push([a, b]); n++; }
+      if (!near || d < near.d) near = {a, b, d};
+    }
+    if (r.always && !n && near) tr.push([near.a, near.b]);   // always: keep at least the closest pair joined
+  }
   g.tracks = tr; g.nb = S.map(() => []);
   for (const [a, b] of tr) { g.nb[a].push(b); g.nb[b].push(a); }
   S.forEach((s, i) => { if (s.stream >= 0 && !g.nb[i].includes(s.stream)) s.stream = -1; });
@@ -203,12 +211,17 @@ function launch(g, from, to, n) {
   if (!a || !linked(g, from, to)) return 0;
   n = Math.min(Math.floor(n), Math.floor(a.n)); if (n < 1) return 0;
   a.n -= n;
-  g.fleets.push({owner: a.owner, n, from, to, d: 0, len: dist(a, g.stars[to])});
+  const b = g.stars[to]; if (b.owner === a.owner && b.stream === from) b.stream = -1;   // ships sent back to a star that streams here end its stream (Matt, 30 Dec)
+  g.fleets.push({owner: a.owner, n, from, to, d: 0, len: dist(a, b)});
   return n;
 }
 const shareOf = (n, share) => share >= 1 ? Math.floor(n) : Math.max(1, Math.floor(n * share));
 function sendShare(g, from, to, share) { const a = g.stars[from]; return a ? launch(g, from, to, shareOf(a.n, share)) : 0; }
-function setStream(g, from, to) { const a = g.stars[from]; if (a) a.stream = (to === from || !linked(g, from, to)) ? -1 : to; }
+function setStream(g, from, to) {
+  const a = g.stars[from]; if (!a) return;
+  a.stream = (to === from || !linked(g, from, to)) ? -1 : to;
+  const b = g.stars[to]; if (a.stream >= 0 && b.owner === a.owner && b.stream === from) b.stream = -1;   // two stars never stream at each other
+}
 function tick(g) {
   g.ticks++;
   for (const s of g.stars) if (s.owner >= 0) s.n = Math.min(C.cap, s.n + s.rate);

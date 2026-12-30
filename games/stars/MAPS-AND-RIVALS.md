@@ -6,7 +6,7 @@ The numbers in `RULES` are the starting values. Matt can change them on one devi
 
 ## Rules every rival follows (Matt, 21 Dec)
 
-- No colour's behaviour is ever described to the player (Matt, 30 Dec): intros say only "Meet Red.", "Meet Blue.", "Meet Yellow." Players work out how each one plays.
+- Intros (Matt, 30 Dec, later): "Meet Red, they're aggressive." and "Meet Blue, they're cautious." are a small tutorial on their habits; "Meet Yellow, they're yellow." gives nothing away. No other text describes how a colour plays.
 
 - Rivals send only what a player can: ¼, ½, ¾ or all of a star's ships. Where a rule wants an amount, it picks the share closest to it.
 - Ships move only along lines. Enemy ships that meet head-on on a line cancel one for one.
@@ -89,13 +89,13 @@ Stars are [grid x, grid y, owner, ships, rate]. The grid is 16 by 12. Shape maps
 | 7 | k1 | Knife fight | Red, Blue | A small triangle with a star at the middle of each side and one in the centre; short lines, fast fighting | 4 of 12 |
 | 8 | t4 | Crossfire | Red, Blue | Red and Blue start near each other; let them fight. Matt: "really good design" (21 Dec). Was Three-way | 5 of 12 |
 | 9 | y1 | Gold rush | Yellow | Fair mirror, 1 against 1, a field of +2 and +3 greys between. Challenge: Yellow grabs the rich greys faster. Win: take your nearest greys, then hit Yellow's new stars and its emptied home | 22 of 24 |
-| 10 | y2 | Hourglass | Yellow, Red | Two triangles meeting at a +3 centre; you and Yellow share the top, Red has the bottom. Challenge: Yellow and you race for the top, Red keeps hitting the centre. Win: when Yellow turns on Red, take its corner | 9 of 24 |
+| 10 | y2 | Hourglass | Yellow, Red | Two triangles meeting at a +3 centre; you and Yellow share the top, Red has the bottom. Matt (30 Dec): too hard, so everything on Red's side makes +1 and the star between you and Yellow is +1 (now 13 of 24). Challenge: Yellow and you race for the top, Red keeps hitting the centre. Win: when Yellow turns on Red, take its corner | 9 of 24 |
 | 11 | y3 | Pentagram | Yellow, Blue | Five points joined across, five +2 inner stars. Challenge: no safe back stars. Win: hold the inner pentagon; the points are worth less | 11 of 24 |
 | 12 | y4 | Four corners | Red, Blue, Yellow | Matt's design: a ring of 4 stars, each joined to its 2 neighbours, each with one outer start star; fully symmetrical. Blue faces you across the ring, Red and Yellow are your neighbours. Challenge: every ring star touches two rivals. Win: let your neighbours wear each other down, take the weaker one, and get big before Blue's stack comes | 9 of 24 |
 | 13 | y5 | Hexagon | Red, Blue, Yellow | Six round a +3 hub. You have a grey on each side; Yellow sits between Red and Blue. Challenge: the hub touches everyone. Win: take your greys, then use the hub to hit whoever is weakest | 11 of 24 |
-| 14 | y6 | Solar system | Red, Blue, Yellow | A +4 sun, 4 inner planets turning one way (150 s a turn), 8 outer planets turning the other way (300 s). Sun to inner and round each ring are fixed lines; an inner and an outer planet are joined only while they pass close (a line in play 88% of the time, about 10 changes a minute). Challenge: the way in keeps moving. Win: time your sends for when a line to the inner ring opens, and take the sun last | 8 of 24 |
-| 15 | y7 | Binary stars | Red, Blue, Yellow | Two systems, each a +3 sun with 4 planets turning opposite ways; you and Yellow in one, Red and Blue in the other. The systems are joined only while two planets face each other (60% of the time). Challenge: win your own system before the other side reaches you. Win: let Yellow overreach, take its planets, then guard the planets that face the other system | 7 of 24 |
-| 16 | y8 | Spiral arm | Red, Blue, Yellow | A +3 core with four curved arms, a colour at each tip; each arm's middle star joins the next arm's first star, so the arms connect. Challenge: the core is everyone's road. Win: grow your arm, then go into the core from the side away from the strongest rival | 10 of 24 |
+| 14 | y6 | Spinning (was Solar system; Matt, 30 Dec) | Red, Blue, Yellow | A +4 sun, 4 inner planets turning one way (150 s a turn), 8 outer planets turning the other way (300 s). Sun to inner and round each ring are fixed lines; an inner and an outer planet are joined only while they pass close (a line in play 88% of the time, about 10 changes a minute). Challenge: the way in keeps moving. Win: time your sends for when a line to the inner ring opens, and take the sun last | 8 of 24 |
+| 15 | y7 | Binary stars | Red, Blue, Yellow | Two systems, each a +3 sun with 4 planets turning opposite ways; you and Yellow in one, Red and Blue in the other. The systems are joined while two planets face each other, and otherwise by the closest pair, so there is always at least one line (Matt, 30 Dec). Now 11 of 24. Challenge: win your own system before the other side reaches you. Win: let Yellow overreach, take its planets, then guard the planets that face the other system | 7 of 24 |
+| 16 | y8 | Spiral arm | Red, Blue, Yellow | A +3 core with four arms that curl round towards the edge (Matt, 30 Dec: more planets per arm): a link star by the core, then 3 planets, with a colour on each tip. Each arm's third star joins the next arm's second star, so the arms connect and the curl carries on round the edge. Now 6 of 24. Challenge: the core is everyone's road. Win: grow your arm, then go into the core from the side away from the strongest rival | 10 of 24 |
 
 Levels 0 to 8 above show the 21 Dec test player out of 12. From 30 Dec a new test player is used (out of 24): the same rules, but it keeps only 0.7 of the biggest rival star next to it (not counting the star it attacks), and helps a joined star that's more threatened. Its results for the old levels: Welcome 24, Red 24, Rectangle 20, Neighbours 23, Three roads 14, Lepus 16, Triangle 16, Knife fight 11, Crossfire 11.
 
@@ -245,3 +245,49 @@ Each line says the challenge the level sets and how a player can win it. Levels 
 - **Goals on each level**, like the sequel's: a time to beat and a "few ships lost" goal, shown as two marks on the level list. Gives a reason to replay a level already won.
 - **Team game:** 2 against 2 (you and a friendly colour) as a later option.
 - **Random maps** use the same families as the chapters above (ring, grid, ladder, plus sign, systems joined by lanes), with the fairness checks described earlier.
+
+## Random map maker: outline (30 Dec 2026, not built; for Matt to check)
+
+Matt, 30 Dec: "Make up an outline of principles for a random generated map maker. I think it would be nice to have options between realistic and not and having a lot more things" that can vary.
+
+### Two styles
+
+- **Realistic (space):** stars sit where real skies put them: clusters, systems with planets on orbits, arms of a galaxy, empty space between. Lines follow nearness. Rates follow size (a sun is rich, a moon is poor). Things can turn.
+- **Designed (puzzle):** clean shapes on the grid: rings, grids, polygons, stars and constellations, exact symmetry. Lines are drawn on purpose, with choke points and shortcuts. Nothing has to look like real space.
+- A slider between them could mix the two: a designed skeleton with realistic scatter, or a real-looking galaxy with a few deliberate choke points.
+
+### What can vary (the menu)
+
+1. **Size:** 6 to 20 stars; small and fast, or big and slow.
+2. **Shape family:** ring, grid, polygon with spokes, pentagram or other star polygon, tree, chain, two or more clusters joined by lanes, a solar system, binary stars, a spiral galaxy, a known constellation.
+3. **Symmetry:** none, mirror (left and right), turn by a half, a third or a quarter, or a fair-but-not-mirrored map checked by sims.
+4. **Rivals:** which colours (Red, Blue, Yellow, later ones) and how many (1 to 3), where they start (next to you, opposite, in a corner, already fighting each other).
+5. **Your start:** equal to the rivals, a little behind (a comeback map), a little ahead (a learning map), or in the middle of everyone.
+6. **Star values:** rates +1 to +4, how many rich stars, whether the rich ones are in the middle, at the edge or behind you (quiet asymmetry).
+7. **Grey stars:** how many, how many ships they hold, whether they're cheap grabs or tough nuts.
+8. **Lines:** how many per star (1 to 5), long or short (slow or fast fights), choke points, loops, shortcuts across the middle.
+9. **Movement:** none, one ring turning, rings turning opposite ways, systems turning so lanes between them come and go, with "always at least one line" as an option.
+10. **Speed of rivals:** how often they think, and their rule numbers (the Rival rules panel values).
+11. **Win condition:** wipe out every rival (now), take every star, hold a star for a time, or last the longest.
+12. **Look:** grid or no grid, star names from a list, a theme (space, trains, Star Trek-style), background stars.
+13. **Seed and day:** a number so a map can be replayed, shared and kept; a "Today's map" that is the same for everyone that day.
+
+### Rules the maker always follows (from the designed levels)
+
+- Joined up: every star can be reached.
+- Readable: no two stars overlap, no line passes through a star, lines cross as little as possible.
+- Every star has 1 to 5 lines; a send lands in about 2 to 8 seconds.
+- Each side's fair share: split the map by who is nearest; each side's share of rate is within +1, unless "a little behind/ahead" was picked.
+- At least one interesting choice: a rich star that is further away than the nearest grey, or a shared prize two sides can reach.
+- Starts at least 2 lines apart, unless "already fighting" was picked.
+
+### Checks before a map is shown
+
+- **Seat swap:** the test player plays from each start; wins from each seat are within 2 of 24 of each other (for a fair map).
+- **Difficulty:** the test player wins inside the chosen band (easy 16 to 22 of 24, normal 8 to 15, hard 3 to 7).
+- **Length:** most games end within 1 to 5 minutes; none stall for 15 minutes.
+- If a map fails, the maker tries again with a new seed (up to a set number of tries).
+
+### How it could appear
+
+A "Make a map" card under the levels: pick Realistic or Designed (or the slider), size, rivals and difficulty, with "Surprise me" for the rest. It shows the seed, and "Keep this map" saves it to a short list on the device.
