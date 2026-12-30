@@ -8,7 +8,7 @@ Owner: the star-game channel in Duet. Hub notes: `student-site/docs/games/stars/
 
 | Path | What it is | State |
 | --- | --- | --- |
-| `index.html` | **Star Tracks, streams version** (first called Star Streams): free movement, stars anywhere, ¼ ½ ¾ All shares, streams, 4 levels plus a daily map, up to 3 rivals | First draft 21 Dec. A star now lets go after it sends (21 Dec) |
+| `index.html` | **Star Tracks, streams version** (first called Star Streams): free movement, stars anywhere, ¼ ½ ¾ All shares, streams, 4 levels plus a daily map, up to 3 rivals | First draft 21 Dec. A star now lets go after it sends (21 Dec). Ships stop at the first star in their way (30 Dec) |
 | `MAPS-AND-RIVALS.md` | Master list: every rival type (rules as tunable numbers) and every map (shape, rivals, intent, test results), plus ideas and a level plan | Kept in step with `tracks/index.html` |
 | `tracks/index.html` | **Star Tracks, tracks version** (the name is settled: Matt, 21 Dec): stars on a grid joined by tracks, ships only travel along tracks, "ships+rate" labels, 1 tick a second at speed 1, speeds 1 2 3, 9 levels (Welcome, Red, Rectangle, Neighbours, Three roads, Lepus, Triangle, Knife fight, Crossfire); master list of rivals and maps in `MAPS-AND-RIVALS.md` | First draft 21 Dec |
 
@@ -33,3 +33,4 @@ Saved progress: `mathsStars.v1` (Star Streams) and `mathsStarTracks.v1` (Star Tr
 - 21 Dec 2026: sending from a streaming star ends its stream; side panel reordered (title, Play and Restart, timer and counts, Speed, Send, Stream and Stop stream side by side); plainer hint; Blue joins deleted from the master list (Knife fight replaced it).
 - 21 Dec 2026: Stop all streams; Red never runs away and sends at least 10 unless fewer takes the star; Blue grabs greys even when threatened, guards less against far threats, attacks with an edge of 2 to 5 and sometimes forgets growth on the way; Neighbours (fair mirror start), Three roads and Crossfire renamed; Lepus numbers; Red starts as +1 on level 1.
 - 30 Dec 2026: Red's smallest send can't go below 8 in the Rules panel (the wobble already never went under 10 unless fewer took the star). Checked Star Streams: enemy ships cancel where they meet, but ships still fly through stars (Matt's thought dump note, not built). MAPS-AND-RIVALS.md: principles of fun, 8 planned maps, random map plan, mixed-mode idea, open questions from RQ-27.
+- 30 Dec 2026 (later): Star Streams ships stop at the first star in their way (Matt's thought dump; live on the try-out page). Level plan version 2 in MAPS-AND-RIVALS.md: Yellow the seizer, levels 9 to 23 in five chapters (shapes, Yellow, everyone at once, star systems and the galaxy), each with its challenge and how to win. Nothing in it built yet.

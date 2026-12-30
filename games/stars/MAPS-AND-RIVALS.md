@@ -104,7 +104,7 @@ Taken from the nine levels and the careful test player's wins (out of 12, from t
 
 **Difficulty target:** the test player wins 9 to 12 of 12 on a level that teaches one idea, and 4 to 7 of 12 on a climax level. A rival level it wins 12 of 12 (after level 1) or 0 of 12 needs changing.
 
-### Designed maps after level 8 (proposed)
+### Designed maps after level 8 (first proposal, 30 Dec; the fuller level plan further down replaces it)
 
 Each map teaches one idea. Two short chapters, so a student meets each new shape with one rival before two.
 
@@ -145,8 +145,74 @@ Main stars joined by set lines, as in the tracks version. Around each main star,
 
 ### Open questions from Matt's thought dump (27 Dec; hub request RQ-27), all to discuss
 
-- **Star Streams:** "collision between planets and ships (can't just send them through) (retreat thought of and disallowed as default, maybe later power?)". Not built. Today ships fly straight through any star on their path. A proposed rule: a fleet stops at the first star on its path; it joins it if it's yours and attacks it if not. Fleets still can't turn back.
+- **Star Streams:** "collision between planets and ships (can't just send them through) (retreat thought of and disallowed as default, maybe later power?)". **Built 30 Dec (Matt: "Build the collision"):** a fleet stops at the first star on its straight path, joining it if it's yours and attacking it if not; streams stop there too, and the dashed stream line shows where. Fleets still can't turn back (retreat as a later power is still open). Rivals only aim at stars they can reach without hitting another first. Bot-against-rivals runs: level 2 games got longer and some stalled, because nobody can snipe across the map now; a person needs to judge how it feels.
 - "idea from tentacles game for space game- modifiers with virtious loops for feeding within etc - can cut things and have things develop"
 - "sins of a solar empire rpg - setting mix in star tracks and other things but allow seperated???"
 - "maths useage vs none - ?? who cares? - for fun while using logic to do well required"
 - "star tracks - do some train and or star trek adjacent theming while keeping things simple?"
+
+## Level plan, version 2 (30 Dec 2026, not built; for Matt to check)
+
+Matt, 30 Dec: "a few more geometric ones, to introduce a 4th colour yellow we could do a 1v1 map, yellow needs a new idea from the others ... Then multi event maps like the center of 4 stars each linked to 2 neighbours and each one has an outer star where all of the colours start on one of those, all symmetrical ... I like the idea of a star system, and some galactic map style places. We should have a good idea of the challenge we have in mind for each of these and how players could win."
+
+From the Little Stars games (ideas only, no maps copied): the sequel gives every level a time goal and an efficiency goal, and lets a star be set up for defence or for making ships; players on Kongregate asked for team games (2 against 2), and a colour-blind player found green and yellow hard to tell apart. Little else about its levels is written up online.
+
+### Yellow: the seizer (new rival, not built)
+
+Yellow's new idea: **it races for growth, then pushes on one front only.** Red pokes everywhere at random and Blue guards everywhere; Yellow does neither.
+
+| Number | Start idea | What it does |
+| --- | --- | --- |
+| `grabRate` | 2 | Goes for stars that make 2 or more ships a tick first, grey or weakly held |
+| `grabEdge` | 1 to 2 | Takes them with only 1 or 2 spare, so it spreads fast but each new star starts weak |
+| `focus` | 15 s | Every so often picks one front (the enemy it is strongest against) and feeds only that front |
+| `homeGuard` | 0.3 | Keeps little at home and on its quiet side, because everything goes to the focus |
+
+**How to beat it:** let it grab, then hit a star it has only just taken while it still holds a few ships, or hit its quiet side, which it leaves thin. Matching it grab for grab loses, because it is faster.
+
+**Look:** gold, not lemon yellow, with its own mark (◆) on every star and count, so it can't be mixed up with your green.
+
+### The levels
+
+Each line says the challenge the level sets and how a player can win it. Levels 0 to 8 stay as they are (Neighbours may move to after Lepus).
+
+**Chapter 2: shapes with one rival**
+
+| Lvl | Name | Rivals | Map | The challenge | How to win |
+| --- | --- | --- | --- | --- | --- |
+| 9 | Square of nine | Red | 3 by 3 grid, Red in the far corner, +3 centre | Many routes, and Red attacks down all of them | Take the centre early, then stream down one edge; Red spreads thin and can't hold every lane |
+| 10 | Two islands | Red | Two clusters of 4 joined by one long bridge | Ships take a long time to cross, so attacks are slow and easy to see coming | Finish your own island first, then stack at your end of the bridge; never send half-sized waves across |
+| 11 | Ladder | Blue | Two long rows joined by rungs; you and Blue at opposite ends | A long front where Blue can shift its guard along the rungs | Feint on one row to pull Blue's guard, then send your stack down the other |
+| 12 | Big Dipper | Blue | The cup and its long handle; you at the tip of the handle | Your only way in is a long supply line while Blue waits in the cup | Stream along the handle so the front never runs dry, and only strike the cup when the stack is big |
+| 13 | Tree | Blue | A trunk splitting into branches; you at one leaf, Blue at the root | Blue holds the only way through | Take the side branches first for growth; Blue gathers a stack when it's quiet, so keep it busy with small pushes until you're bigger |
+
+**Chapter 3: Yellow**
+
+| Lvl | Name | Rivals | Map | The challenge | How to win |
+| --- | --- | --- | --- | --- | --- |
+| 14 | Gold rush | Yellow | Fair mirror, 1 against 1: you and Yellow at either end, a field of +2 and +3 greys between, guarded by few ships | Yellow takes the rich greys faster than you can | Take the two greys nearest you, then hit Yellow's new stars while they still hold only a few ships |
+| 15 | Hourglass | Yellow, Red | Two triangles meeting at one centre star; you and Yellow share the top, Red has the bottom | Yellow pushes on one front at a time, and Red attacks the centre over and over | Watch which way Yellow is facing; when it turns on Red, take its quiet corner |
+| 16 | Pentagram | Yellow, Blue | Five points joined across, five inner stars | No safe back stars: every star touches two far ones | Hold the inner pentagon; the points are worth less than they look |
+
+**Chapter 4: everyone at once (multi-event maps)**
+
+| Lvl | Name | Rivals | Map | The challenge | How to win |
+| --- | --- | --- | --- | --- | --- |
+| 17 | Four corners (Matt's design) | Red, Blue, Yellow | A centre ring of 4 stars, each joined to its 2 neighbours; each ring star has one outer star, and each colour starts on one of them. Fully symmetrical | Everyone is one step from the ring, and every ring star touches two rivals | Don't race into the ring first: Red will, and loses ships to its neighbours. Take your ring star when its neighbours are busy, then pick off the first colour to weaken. Each colour that falls changes the map, so it plays as a few short games in a row |
+| 18 | Crossroads | Red, Blue, Yellow | A plus sign: a big centre star with four arms, one colour at each tip | The centre touches everyone, and whoever holds it is everyone's target | Leave the centre alone while the others fight over it; grow your arm, then take the centre once it has changed hands a few times |
+| 19 | Hexagon | Red, Blue | Six stars in a ring with spokes to a +3 hub; Red and Blue opposite, you between them | Caught in the middle with rivals on both sides | Use the hub as a shortcut to whichever side is weaker, but don't leave your ring stars empty |
+
+**Chapter 5: star systems and the galaxy**
+
+| Lvl | Name | Rivals | Map | The challenge | How to win |
+| --- | --- | --- | --- | --- | --- |
+| 20 | Solar system | Red, Blue | A sun (the biggest star on any map) with an inner ring of 4 planets and an outer ring of 8, joined round each ring, with only a few spokes between rings | Going round a ring is slow; the spokes are the only shortcuts | Hold a pair of spokes and you control who reaches the sun; take the sun last, when no one can hit it back |
+| 21 | Binary stars | Yellow, Blue | Two small systems, each round its own sun, joined by one lane; you share a system with Yellow | You have to win your own system before the long fight across the lane | Let Yellow overreach toward the lane, then take its home planets behind it |
+| 22 | Spiral arm | Red, Blue, Yellow | A galaxy: a rich core with four curving arms; each colour starts at an arm tip | The core is the richest place, but every arm leads to it | Grow your arm first; enter the core from the side away from the strongest rival |
+| 23 | Frontier | Red, Blue, Yellow | Four systems of 3 or 4 stars, joined by long lanes in a ring, with one lane across the middle | Lanes are long, so an attack can be seen a long way off, and the middle lane is the shortcut | Hold both ends of the middle lane; the rivals then have to go the long way round |
+
+### Other ideas from this round
+
+- **Goals on each level**, like the sequel's: a time to beat and a "few ships lost" goal, shown as two marks on the level list. Gives a reason to replay a level already won.
+- **Team game:** 2 against 2 (you and a friendly colour) as a later option.
+- **Random maps** use the same families as the chapters above (ring, grid, ladder, plus sign, systems joined by lanes), with the fairness checks described earlier.
