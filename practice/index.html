@@ -7,10 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Maths Practice</title>
 <style>
-:root{--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
+:root{--box:#e4dfd2;--bg:#f4f2ec;--panel:#fff;--ink:#1c2230;--muted:#646c7a;--line:#dedad0;--accent:#274c77;--accent-ink:#fff;
 --k:#3d7a5a;--n:#2f6f8f;--f:#8a5a9e;--w:#b4682a;--s:#9b4d7a;--r:#1f7a78;--g:#2a7fc4;--gt:#eef6fd;--l:#4c55b5;--ok:#2f8a53;--warn:#b97a14;--bad:#c2482f;--soft:#eef2f7;--gold:#c99a1d;
 --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--s:#d98bb8;--r:#6cc6c0;--g:#a6d8ff;--gt:#1b2633;--l:#b0b6f5;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--box:#0b0d11;--bg:#15181e;--panel:#1f242d;--ink:#eceef2;--muted:#9aa3b2;--line:#343b48;--accent:#7fb0e6;--accent-ink:#0f1620;--soft:#262d39;--k:#7cc79c;--n:#6bb3d6;--f:#c29ad6;--w:#e3a063;--s:#d98bb8;--r:#6cc6c0;--g:#a6d8ff;--gt:#1b2633;--l:#b0b6f5;--ok:#5cc487;--warn:#e6b455;--bad:#ef8a73}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -157,6 +157,27 @@ table.fg td.sel{outline:3px solid var(--accent);outline-offset:-3px}
 .qtbl.tw2 th,.qtbl.tw2 td{padding:5px 8px;white-space:nowrap}
 .sheet .qtbl.tw2{font-size:11px}
 .sheet .qtbl.tw2 th,.sheet .qtbl.tw2 td{padding:.5mm 1.2mm}.sheet .qfig .fignote{font-size:9px;margin:0}.sheet .sqt{font-size:13px;line-height:1.3}
+
+/* ---- iPads and computers (SEC-59, Matt, 30 Dec 2026). Nothing here applies below 700 px, so phones are untouched. layPage() (above render) adds the
+   classes. From 1000 px: the drawing or table on the left, the question and keypad on the right (.qw); upright iPads keep one column unless that can't fit. ---- */
+@media screen and (min-width:700px){
+main.qs .pad{gap:6px}main.qs .pad button{min-height:46px;padding:7px 0}main.qs .ansbox{min-height:56px;padding:4px 10px}main.qs .fb{min-height:0;margin:4px 0}main.qs .qbig{margin:10px 0 6px}
+.qw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start;margin-top:4px}
+.ql .qfig,.ql .wpfig,.ql .ptree{margin-top:0}.qw .qr>.qbig:first-child,.ql>.qbig:first-child{margin-top:4px}.ql .qtbl{margin-left:auto;margin-right:auto}.ql>.why,.ql>.wpk{margin-top:12px}
+.qr .qbig{text-align:left;margin:4px 0 8px}.qr>p{text-align:left;margin:6px 0}main.qs .qr>.fb{text-align:left}.qr>.wnote{text-align:left;margin:2px 0 8px}
+.qr .row[style*="center"]{justify-content:flex-start!important}.qr .grctl{justify-content:flex-start;margin-left:0}.qr>div[style*="max-width:420px"]{max-width:none!important;margin-left:0!important}.qr .pad{max-width:none}
+.qr .sol{margin:6px 0}.qr .wcheck{justify-content:flex-start;margin:6px 0}
+.gbox{background:var(--box);border-radius:18px;padding:12px 14px 14px;margin:16px 0}.gbox>.ghead{margin:2px 4px 10px}.gbox .card{margin:0 0 12px!important}.gbox .card:last-child{margin-bottom:0!important}
+.fcgrid+p{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin:0}
+}
+@media screen and (min-width:700px) and (max-width:999px){main.qs .why{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}main.qs .why p{grid-column:1/-1}main.qs .why .wf{margin:0}main.qs .ql .why{display:block}main.qs .ql .why .wf{margin:5px 0}}
+@media screen and (min-width:1000px){
+main.wide{max-width:1080px}.qw{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 36px}
+.ql.words{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 22px 18px}.ql.words .qbig.wp,.ql.words .stem{font-size:25px;line-height:1.5}.ql.words.fit .qbig.wp,.ql.words.fit .stem{font-size:21px}.ql.words .qtbl{margin-left:0}
+.wide .blist li.mkw{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) auto;gap:10px 20px;align-items:start}.wide .blist li.mkw>.a{margin-left:0;font-size:19px;order:0;flex-basis:auto}.wide .blist li.mkw>.mk{order:0;margin:0}.wide .blist li.mkw .gchk{columns:1}
+.lw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 28px;align-items:start}.lw .sol{margin:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:12px 0}.gbox .cards{margin:0}.cards>.card,.gbox .cards>.card{margin:0!important}
+}
 </style>
 </head>
 <body>
@@ -11663,7 +11684,7 @@ function selfDone() { const A = V.ask; if (!A || A.state !== 'self') return; con
 function nextAsk() { const A = V.ask; if (!A) return; A.onDone(A.first === true, A.state === 'right', A.auto); }
 function askHTML() {
   const A = V.ask, Q = A.q, wp = !!Q.steps;
-  let h = `${A.label ? `<div class="muted small center">${esc(A.label)}</div>` : ''}${qHTML(Q, wp)}${A.hint && A.state === 'open' ? `<p class="muted small center">${esc(A.hint)}</p>` : ''}${A.state === 'open' ? (A.lim ? `<p class="center small"><span class="chip">⏱ Timed</span> <span id="qt" class="chip timer">${secsTxt(Date.now() - A.t0)}</span> <span class="muted">Automatic goal: under ${A.lim} s</span></p>` : wp ? `<p class="center small"><span class="chip">Not timed</span> <span class="chip${Q.calc ? ' calc' : ''}">${Q.calc ? 'Calculator' : 'Non-calculator'}</span>${Q.sty ? ` <span class="chip">${Q.sty}</span>` : ''}</p>` : `<p class="center small"><span class="chip">No time goal</span> <span class="muted">Take your time</span></p>`) : ''}`;
+  let h = `<div class="askw">${A.label ? `<div class="muted small center">${esc(A.label)}</div>` : ''}${qHTML(Q, wp)}${A.hint && A.state === 'open' ? `<p class="muted small center">${esc(A.hint)}</p>` : ''}${A.state === 'open' ? (A.lim ? `<p class="center small"><span class="chip">⏱ Timed</span> <span id="qt" class="chip timer">${secsTxt(Date.now() - A.t0)}</span> <span class="muted">Automatic goal: under ${A.lim} s</span></p>` : wp ? `<p class="center small"><span class="chip">Not timed</span> <span class="chip${Q.calc ? ' calc' : ''}">${Q.calc ? 'Calculator' : 'Non-calculator'}</span>${Q.sty ? ` <span class="chip">${Q.sty}</span>` : ''}</p>` : `<p class="center small"><span class="chip">No time goal</span> <span class="muted">Take your time</span></p>`) : ''}`;
   if (A.state === 'open') {
     h += `<div class="fb ${A.cls}">${itl(frs(esc(A.fb)))}</div>${Q.work && !A.quiet ? '<p class="wnote">Work it out in your book first. After you answer, you check your working against the model working.</p>' : wp ? `<p class="wnote">${Q.kind === 'self' ? 'Write your answer in your book, in words. Then mark it yourself.' : Q.kind === 'plot' ? 'Write any working in your book, then tap your answer on the grid.' : Q.kind === 'choice' ? 'Work it out in your book, then choose your answer.' : 'Write your working in your book, then type your final answer.'}</p>` : ''}`;
     if (Q.pick) h += `<div class="row wpk" role="group" aria-label="Your choice">${Q.pick.opts.map((o, i) => `<button class="btn ${A.pk === o ? 'pri' : ''}" data-act="wpk" data-i="${i}" aria-pressed="${A.pk === o}">${fmt(String(o))}</button>`).join('')}</div>`;
@@ -11699,7 +11720,7 @@ function askHTML() {
     if (Q.work && !A.quiet) h += `<label class="wcheck"><input type="checkbox" data-act="wchk" ${A.wok ? 'checked' : ''}> I've checked my working against this</label>`;
     if (A.state === 'wrong' || A.steps || A.snote || (Q.work && !A.quiet) || A.wres === false || (Q.fig?.far && !A.quiet)) h += `<p class="center"><button class="btn pri big" data-act="next" ${needsCheck(A) ? 'disabled' : ''}>Next</button></p>`;
   }
-  return h;
+  return h + '</div>';
 }
 
 const FRAC_IC = '<span class="fr"><span><i class="sq"></i></span><span><i class="sq"></i></span></span>';
@@ -12618,13 +12639,78 @@ function keepHistory() {
 addEventListener('popstate', () => { if (TEACH || V.view === 'home' || V.view === 'welcome') return; backBtn(); });
 
 // ---------- screens ----------
+/* ---- The layout on iPads and computers (SEC-59, Matt, 30 Dec 2026) ----
+   Runs after every render, from 700 px wide. The aim: a question, its drawing and its Check button all on screen without scrolling.
+   - From 1000 px (iPads on their side, computers): drawings and tables on the left, the question and keypad on the right; "Which fact did you use?" goes under
+     the drawing. Word questions with no drawing: the words, bigger, in a white box on the left. Other questions with neither stay in one column if they fit.
+   - Upright iPads: one column, with the drawing a little smaller if that makes it all fit. If it still can't, side by side as above.
+   - Drawings shrink only as far as their size on a phone (svgFloor), so grids can always be tapped and labels read. Question text never shrinks below its old size. */
+const MID = '(min-width:700px)', WIDE = '(min-width:1000px)', onScreen = q => matchMedia(q).matches;
+const docOver = () => document.documentElement.scrollHeight - innerHeight, tall = e => e.getBoundingClientRect().height;
+const svgFloor = g => { const v = g.viewBox?.baseVal; return v?.width ? Math.min(tall(g), 343 * v.height / v.width) : tall(g); };
+const bigSvgs = e => [...e.querySelectorAll('svg')].filter(g => g.viewBox?.baseVal?.width && !g.closest('button,.patrow,.nl') && tall(g) >= 90);
+// Takes `over` px off the drawings in these elements, shared out by height
+function shrinkBy(els, over, floor = svgFloor) {
+  const rows = els.map(e => ({g: bigSvgs(e), h: Math.max(0, ...bigSvgs(e).map(tall))})).filter(r => r.g.length), sum = rows.reduce((a, r) => a + r.h, 0);
+  if (over > 0) rows.forEach(r => r.g.forEach(g => { g.style.maxHeight = Math.max(floor(g), tall(g) - over * r.h / sum) + 'px'; }));
+}
+const isFigEl = e => !e.matches('.sol,.sofar,.why,.pad') && (e.matches('.qfig,.wpfig,.ptree,.qpic,.patrow,.nls,.mgs,.patpad,.grkey') || !!e.querySelector('.qfig,.patrow,.patpad,.mgs,.nls,.chcap'));
+let laidAsk = null;
+function layPage(app) {
+  const mid = onScreen(MID), wide = onScreen(WIDE), box = $('.askw');
+  app.classList.toggle('qs', mid && !!box); app.classList.toggle('wide', wide && !!(box || $('.cards')));
+  if (!mid) return;
+  if (box) { layAsk(box, wide); if (laidAsk !== V.ask) window.scrollTo(0, 0); laidAsk = V.ask; }
+  else if (V.view === 'sess' && V.phase === 'learn') layLearn(app, wide);
+  else if (V.view === 'sess' && ['book', 'mark'].includes(V.phase)) layBook(app, wide);
+}
+function layAsk(box, wide) {
+  const A = V.ask, Q = A.q, body = [...box.children], figs = body.filter(isFigEl), tbl = body.some(e => e.matches('.qtbl,.wtw')), words = wide && !!Q.wp && !figs.length;
+  if (!wide) { shrinkBy(figs, docOver()); if (docOver() > 0) shrinkBy([...box.querySelectorAll('.sol')], docOver()); if (docOver() <= 0 || !figs.length) return; }
+  const pad = box.querySelector('.pad'), long = !figs.length && !tbl && !words && !!pad && pad.getBoundingClientRect().bottom + scrollY > innerHeight;      // a question of several lines, with nothing to put beside it: its words go on the left
+  if (!figs.length && !tbl && !words && !long) return;
+  const w = document.createElement('div'), l = document.createElement('div'), r = document.createElement('div'), lab = body[0].matches('div.muted.small.center') ? body[0] : null;
+  w.className = 'qw'; l.className = 'ql' + (words ? ' words' : ''); r.className = 'qr'; w.append(l, r);
+  body.forEach(e => { if (e !== lab) (figs.includes(e) || e.matches('.qtbl,.wtw,.stem,.sofar') || ((words || long) && e.matches('.qbig')) || (A.state === 'open' && e.matches('.why,.wpk')) ? l : r).append(e); });
+  box.append(w);
+  if (A.state === 'open' && Q.wp) { const n = r.querySelector(':scope>.wnote'), c = r.querySelector(':scope>p.small'); if (n && c) { const t = document.createElement('span'); t.className = 'muted'; t.textContent = ' ' + n.textContent; n.remove(); c.append(t); } }
+  const room = innerHeight - (w.getBoundingClientRect().top + scrollY) - 14;
+  // a worked solution's own drawing takes the place of the question's when the page would be too long
+  const sf = r.querySelector('.sol>.wpfig'); if (sf && tall(r) > room) { figs.forEach(f => f.remove()); if (words) l.append(sf); else l.prepend(sf); figs.splice(0, figs.length, sf); }
+  if (words && tall(l) > room) l.classList.add('fit');
+  shrinkBy([...r.querySelectorAll('.sol')], tall(r) - room);
+  shrinkBy(figs, tall(l) - room, wide ? g => Math.min(svgFloor(g), Math.max(200, room)) : svgFloor);
+}
+// Study this first: from 1000 px, the tip and Start on the left and the example on the right, when it has a drawing or runs off the screen
+function layLearn(app, wide) {
+  const c = app.querySelector('.card'), sol = c?.querySelector(':scope>.sol'); if (!sol) return;
+  const small = g => Math.min(svgFloor(g), 285 * g.viewBox.baseVal.height / g.viewBox.baseVal.width, 300);
+  if (!wide) return shrinkBy([sol], docOver(), small);
+  if (docOver() <= 0 && !bigSvgs(sol).length) return;
+  app.classList.add('wide');
+  const h2 = c.querySelector('h2'), g = document.createElement('div'), a = document.createElement('div'); g.className = 'lw';
+  [...c.children].forEach(e => { if (e !== h2 && e !== sol) a.append(e); }); g.append(a, sol); c.append(g); shrinkBy([sol], docOver(), small);
+}
+// The book questions, and marking them: from 1000 px a question with a drawing or table has its answer beside it. One question never needs more than a screen, if it can.
+function layBook(app, wide) {
+  const room = innerHeight - 40, mk = V.phase === 'mark'; if (wide && mk) app.classList.add('wide');
+  app.querySelectorAll('.blist>li').forEach(li => {
+    const cells = [...li.children].slice(1, mk ? 3 : 2);
+    if (wide && mk && li.querySelector('svg,.qtbl')) { li.classList.remove('gq'); li.classList.add('mkw'); const t = cells[1].querySelector('.gchk'); if (t) cells[0].append(t.previousElementSibling, t); }
+    if (li.classList.contains('mkw')) cells.forEach(e => shrinkBy([...e.children], tall(e) + 24 - room)); else shrinkBy(cells, tall(li) - room);
+  });
+}
+// Turning an iPad or changing the window lays the page out again (never while the PIN box is open)
+let layT = 0; addEventListener('resize', () => { clearTimeout(layT); layT = setTimeout(() => { if (!V.modal && ($('.askw') || (V.view === 'sess' && ['learn', 'book', 'mark'].includes(V.phase)))) render(); }, 150); });
+
 function render() {
   const app = $('#app');
   const views = {tools: toolsHTML, home: homeHTML, welcome: welcomeHTML, placed: placedHTML, place: placeHTML, placeintro: placeIntroHTML, wcheck: wcheckHTML, hub: hubHTML, sess: sessHTML, ladder: ladderHTML, me: meHTML, teacher: teacherHTML, game: gameHTML, group: groupHTML, fc: fcMenuHTML, fcdeck: fcDeckHTML, fcstudy: fcStudyHTML, fcs: fcSessHTML, fcdone: fcDoneHTML, fcsheet: fcSheetHTML, speed: speedHTML, speeddone: speedDoneHTML, gameover: () => head('Time is up') + `<div class="card center"><div style="font-size:48px">🎯</div><h2>${V.n} solved</h2><p class="muted">Your best is ${S.best}.</p><button class="btn pri big" data-act="up">Back to practice</button></div>`};
   if (!S.name && V.view === 'home') V.view = 'welcome';
   const m = V.modal;
   app.innerHTML = (views[V.view] || homeHTML)() + (m ? `<div class="modal"><div class="card"><p><b>${esc(m.msg)}</b></p>${m.pin ? `<label class="f"><span>Teacher PIN</span><input type="password" id="mpin" inputmode="numeric" autocomplete="off"></label>` : ''}<div class="fb no">${esc(m.err)}</div><div class="row"><button class="btn pri" data-act="myes">${m.pin ? 'Confirm' : 'Yes'}</button><button class="btn" data-act="mno">Cancel</button></div></div></div>` : '');
-  const a = $('#mpin') || $('#ans'); if (a) { a.focus(); const at = a.id === 'ans' && V.ask?.q.unit && !V.ask.ub ? uSplit(a.value)[0].length : a.value.length; try { a.setSelectionRange(at, at); } catch (e) {} }
+  layPage(app);
+  const a = $('#mpin') || $('#ans'); if (a) { a.focus({preventScroll: onScreen(MID)}); const at = a.id === 'ans' && V.ask?.q.unit && !V.ask.ub ? uSplit(a.value)[0].length : a.value.length; try { a.setSelectionRange(at, at); } catch (e) {} }
   if (!TEACH) keepHistory();
 }
 const head = (t, back = true) => `<div class="top">${back ? '<button class="btn sm ghost" data-act="up" aria-label="Back">✕</button>' : ''}<h1 style="margin:0">${esc(t)}</h1></div>`;
@@ -12641,7 +12727,7 @@ function homeHTML() {
   // Two headings (Matt, 30 Nov 2026): Number over the number cards, Topics over the one-card sections.
   const heads = true; let lastHead = '';
   for (const g of shownGroups()) {
-    if (heads && g.head && g.head !== lastHead) { h += `<h2 class="ghead">${esc(g.head)}</h2>`; lastHead = g.head; }
+    if (heads && g.head && g.head !== lastHead) { h += `${lastHead ? '</div></div>' : ''}<div class="gbox"><h2 class="ghead">${esc(g.head)}</h2><div class="cards">`; lastHead = g.head; }
     const t = recTrack(g), k = rec(t), tot = gTot(g), got = gGot(g), multi = g.t.length > 1, all = got >= tot;
     const unchecked = S.placed && g.id !== 'K' && g.t.some(x => hasCheck(x) && !S.chk[x] && pos(x) < L[x].length), nw = newIn(g);
     h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${g.name}</b><span class="sp"></span><span class="lvl">${multi ? `${got} of ${tot} levels` : all ? '🏆 Trophy earned' : `Level ${Math.min(got + 1, tot)} of ${tot}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / tot)}%"></i></div>
@@ -12650,6 +12736,7 @@ function homeHTML() {
     if (g.id === 'K') h += fcHomeCard();
     if (g.id === 'W') h += hubCard();
   }
+  if (lastHead) h += '</div></div>';
   if (wob.length) h += `<div class="card"><b>Worth another look</b><p class="muted small">These slipped in your warm-ups.</p>${wob.map(k => `<div class="row" style="margin:6px 0"><span>${esc(k.name)}</span><span class="sp"></span><button class="btn sm" data-act="go" data-id="${k.id}">Practise</button></div>`).join('')}</div>`;
   if (newT) h += `<p class="muted small center">${newT} new troph${newT === 1 ? 'y' : 'ies'} to show your teacher.</p>`;
   return h;
@@ -12660,13 +12747,14 @@ function groupHTML() {
   let h = head(g.name) + `<p class="muted small">${g.seq ? 'Each area has its own trophy. If you are still building your facts, start with addition and work down the list.' : 'Pick any area. The app suggests the one you have done least of.'}</p>`;
   // Number facts (Matt, 9 Dec 2026): fact cards from the start, and the Fluency challenge can be taken again (it never moves anyone down).
   if (g.id === 'K') h += `<div class="card"><div class="row"><span><b>Fluency challenge</b> <span class="muted small">${S.chk.M ? 'Too easy or too hard? Take it again. It never moves you down.' : 'A timed check to find where you start.'}</span></span><span class="sp"></span><button class="btn" data-act="place">${S.chk.M ? 'Take it again' : 'Start the challenge'}</button></div></div>` + fcHomeCard();
+  h += '<div class="gbox"><div class="cards">';
   g.t.forEach(t => {
     const p = pos(t), n = real(t).length, k = rec(t), fin = p >= L[t].length, got = realBefore(t, p), nw = newArea(t);
     h += `<div class="card strand" style="--c:var(${g.col})${g.tint ? `;background:var(${g.tint})` : ''}"><div class="row"><b>${STR[t].name}</b>${t === r && !fin ? '<span class="chip learning">Suggested</span>' : ''}<span class="sp"></span><span class="lvl">${fin ? '🏆 Trophy earned' : `Level ${lvNum(k)} of ${n}`}</span></div><div class="pbar"><i style="width:${Math.round(100 * got / n)}%"></i></div>
     <p>${fin ? 'Keep it fresh:' : 'Next up:'} <b>${esc(k.name)}</b>${strChip(k)}${k.eg ? `<span class="eg">${fmt(k.eg)}</span>` : ''}</p>${fin || !g.seq ? '' : `<p class="muted small">You haven't earned your ${STR[t].name.toLowerCase()} trophy yet.</p>`}${nw ? `<p class="small">Start with <b>Find my level</b>: a short check so you don't start too low. <span class="chip">No time goal</span></p>` : ''}
     <div class="row">${nw ? `<button class="btn pri" data-act="tcheck" data-st="${t}">Find my level</button>` : ''}<button class="btn ${t === r && !nw ? 'pri' : ''}" data-act="go" data-id="${k.id}">Practise</button><button class="btn" data-act="ladder" data-st="${t}">All levels</button>${hasCheck(t) && !S.chk[t] && !fin && !nw ? `<button class="btn ghost" data-act="tcheck" data-st="${t}">Find my level</button>` : ''}</div></div>`;
   });
-  return h;
+  return h + '</div></div>';
 }
 function ladderHTML() {
   const st = V.st, p = pos(st), door = doorOf(st), W_ = st === 'W';
@@ -12676,11 +12764,11 @@ function ladderHTML() {
   if (!S.chk[st] && !W_ && hasCheck(st) && p < L[st].length) h += `<div class="card"><div class="row"><span><b>${nwL ? 'New here? Start with a check.' : 'Not sure where to start?'}</b> <span class="muted small">A short check of this area.</span> <span class="chip">${isFluencyArea(st) ? '⏱ Timed' : 'No time goal'}</span></span><span class="sp"></span><button class="btn ${nwL ? 'pri' : ''}" data-act="tcheck" data-st="${st}">Find my level</button></div></div>`;
   if (FC_OF_TRACK[st]) h += `<div class="card"><div class="row"><span><b>Learn with fact cards</b> <span class="muted small">for the ones you don't know by heart yet</span></span><span class="sp"></span><button class="btn" data-act="fcdeck" data-d="${FC_OF_TRACK[st]}">${FCD[FC_OF_TRACK[st]].name} cards</button></div></div>`;
   if (door) h += `<div class="card strand" style="--c:var(--w)${door === 'shut' ? ';opacity:.72' : ''}"><div class="row"><b>Word and exam questions</b><span class="sp"></span><span class="muted small">${doorKinds(st).reduce((n, c) => n + areaWords(st, c).length, 0)} kinds of question</span></div><p class="muted small">${door === 'shut' ? "Opens when you've secured a few more levels here." : "Using a skill in a problem is how it sticks. A bonus: it doesn't change your levels."}</p><div class="row">${doorBtns(st, rec(st).id)}</div></div>`;
-  return h + L[st].map(k => {
+  return h + '<div class="gbox"><div class="cards">' + L[st].map(k => {
     const s = status(k), r = S.skills[k.id], nx = k.idx === p;
     if (k.easy) return `<div class="card" style="margin:8px 0"><div class="row"><span class="muted small">·</span><b>${esc(k.name)}</b><span class="sp"></span><span class="chip mixed">${STLAB.mixed}</span></div><div class="muted small" style="margin-top:4px">Not practised on its own: these come up inside the other levels.</div></div>`;
     return `<div class="card" style="margin:8px 0;${nx ? `border-color:var(${STR[st].col});border-width:2px` : ''}"><div class="row"><span class="muted small">${lvNum(k)}</span><b>${esc(k.name)}</b>${strChip(k)}<span class="sp"></span><span class="chip ${s}">${nx ? 'Next up' : STLAB[s]}</span></div>${k.eg ? `<div class="muted" style="margin:4px 0">${fmt(k.eg)}</div>` : ''}${k.about ? `<div class="muted small" style="margin:4px 0">${esc(k.about)}</div>` : ''}<div class="row"><button class="btn sm ${nx && !nwL ? 'pri' : ''}" data-act="go" data-id="${k.id}">Practise</button>${st !== 'W' && (nx || ['learning', 'support'].includes(s)) ? `<button class="btn sm ghost" data-act="quiz" data-id="${k.id}">I did a sheet: quick quiz</button>` : ''}${r?.last ? `<span class="muted small">Last time ${Math.round(r.last.acc * 100)}%</span>` : ''}</div>${k.speedOK && (r?.rounds || done(k)) ? speedRow(k) : ''}</div>`;
-  }).join('') + (W_ ? hubCard() : '');
+  }).join('') + '</div></div>' + (W_ ? hubCard() : '');
 }
 function sessHTML() {
   const k = V.sk, wp = k.st === 'W', order = V.quiz ? ['qintro', 'typed', 'done'] : wp ? ['learn', 'typed', 'rate', 'done'] : PH, at = order.indexOf(V.phase);
