@@ -1,6 +1,7 @@
-/* BATCH 25: Circles (set 25, question-sets.md). Twelve questions; level 3 is all calculator (ci-3a, ci-3b, ci-3c, with one-gc-3a already there), every other level
-   none, so no level mixes the two (Matt, 30 Dec 2026). Written by Claude Duet, 30 Dec 2026, on Matt's ask ("Do the next set of problems in the queue").
-   Levels of problem 2/2/3/3/2. Four join another area (money 2, proportion 1, angles 1). In parts: ci-4c (Core) and ci-5a (Extended).
+/* BATCH 25: Circles (set 25, question-sets.md). Twelve questions; level 4 is all calculator (ci-4a to ci-4d, and one-gc-3a moved up
+   to level 4 to join them), every other level none, so no level mixes the two (Matt, 30 Dec 2026). At level 4 calculator rounds then draw on circles and perimeter
+   and area (set 24) together; at level 3, four circle questions alone made calculator rounds of all circles, with repeats (a Practice test failed). Written by Claude Duet, 30 Dec 2026, on Matt's ask ("Do the next set of problems in the queue").
+   Levels of problem 2/2/2/4/2. Four join another area (money, best value, units, angles round a point). In parts: ci-3b (Core) and ci-5a (Extended).
    Types from the 0607 catalogue (Papers 2 and 4; skill "arcs", and circle parts of "area2d"; 40 parts once solids are left for set 27), commonest first:
    segments 11 (most need ½ab sin C, which no level teaches; the right-angle one does not), sectors and arcs 8, shaded or compound regions 8,
    perimeters with arcs 7, working back to a radius or angle 6, a circle's area or circumference 2. The Core steps are the word goals': wheels, tracks, pizzas.
@@ -56,85 +57,19 @@ T({id: 'ci-2b', type: 2, needs: ['CI6', 'CI5'], areas: ['GC'], skel: 'semicircle
       {suf: `π ${u}²`, fig, wrongs: miss(AA, [[String(R * R), `That is the whole circle. Divide by ${n}.`], ...(q ? [[nstr(R * R / 2), 'A quarter circle: divide by 4, not 2.']] : [[String(2 * R * R), 'Halve the diameter first, then halve the circle.']]), [nstr(2 * R / n), 'That uses the circumference. Area is πr².']])});
   }});
 
-/* ---- Level 3: all calculator ---- */
-T({id: 'ci-3a', type: 3, needs: ['CI2', 'MO6'], areas: ['GC', 'FM'], skel: 'fence-round-a-circle-whole-metres-cost', ctx: 'building', style: 'cam', cur: '$', marks: 3, calc: true, tw: ['interpret'],
-  desc: 'a circular pond, pen or flower bed (drawn): its circumference, fencing bought in whole metres, then the cost',
-  gen: () => {
-    for (;;) {
-      const [what, lo, hi] = pick([['a circular pond', 15, 60], ['a circular sheep pen', 30, 80], ['a circular flower bed', 15, 40], ['a round paddling pool', 12, 30], ['a round fire pit', 10, 20], ['a round vegetable patch', 15, 35]]), r = ri(lo, hi) / 10, C = 2 * Math.PI * r, m = Math.ceil(C), p = pick([4, 5, 6, 8, 9, 12, 15]);
-      if (r * 10 % 10 === 0 || C - Math.floor(C) < .1 || Math.ceil(C) - C < .05) continue;
-      return W(`A fence goes all the way round ${what} with a radius of ${nstr(r)} m. Fencing is sold in whole metres and costs $${p} a metre. Work out the cost of the fencing.`, m * p,
-        [`Circumference: 2 × π × ${nstr(r)} = ${full(C)} m`, `Buy ${m} m (${m - 1} m is not enough)`, `${m} × ${p} = $${m * p}`], {pre: '$', fig: crCirc(r, 'r', 'm'),
-          wrongs: miss(m * p, [[String((m - 1) * p), `${m - 1} m is not enough to go all the way round. Round up.`], [String(Math.ceil(Math.PI * r) * p), 'The circumference is 2 × π × radius, or π × diameter.'], [String(Math.ceil(Math.PI * r * r) * p), 'That uses the area. A fence goes round the edge.']])});
-    }
-  }});
-
-T({id: 'ci-3b', type: 3, needs: ['CI3', 'P3'], areas: ['GC', 'RP'], skel: 'pizza-areas-better-value-calculator', ctx: 'food', style: 'aqa', cur: '£', marks: 3, calc: true,
-  desc: 'two round pizzas (or cakes, or pies) of different sizes and prices (drawn): the area of the larger to 1 decimal place, and which is better value',
-  gen: () => {
-    for (;;) {
-      const d1 = pick([20, 22, 24, 25, 26]), d2 = pick([30, 32, 35, 36, 40]), p1 = pick([5, 6, 7, 8]), p2 = pick([9, 10, 11, 12, 13, 14]), A1 = Math.PI * (d1 / 2) ** 2, A2 = Math.PI * (d2 / 2) ** 2;
-      const u1 = A1 / p1, u2 = A2 / p2;
-      if (Math.abs(u1 - u2) / Math.min(u1, u2) < .08 || !clear1dp(A2)) continue;
-      const [food, s, L] = pick([['pizza', 'A small pizza', 'A large pizza'], ['cake', 'A small cake', 'A large cake'], ['pie', 'A small pie', 'A large pie'], ['tart', 'A small tart', 'A large tart'], ['quiche', 'A small quiche', 'A large quiche']]), best = u2 > u1 ? 'The large one' : 'The small one';
-      const ask = pick([`Work out the area of the large ${food}, to 1 decimal place. Which is better value?`, `Find the area of the large ${food}, to 1 decimal place. Which gives more for each £1?`, `Work out the area of the large one, to 1 decimal place. Which ${food} is better value?`]);
-      return W(`${s}: diameter ${d1} cm, £${p1}. ${L}: diameter ${d2} cm, £${p2}. ${ask}`, to1dp(A2),
-        [`Radii: ${d2} ÷ 2 = ${nstr(d2 / 2)} cm and ${d1} ÷ 2 = ${nstr(d1 / 2)} cm`, `Large: π × ${nstr(d2 / 2)}² = ${full(A2)} = ${to1dp(A2)} cm²`, `Small: π × ${nstr(d1 / 2)}² = ${full(A1)} cm²`, `For each £1: large ${full(u2)} cm², small ${full(u1)} cm²`, `${best} gives more for each £1`],
-        {suf: ' cm²', dp1: A2, pick: {opts: ['The small one', 'The large one'], a: best}, fig: crCirc(d2 / 2, 'd', 'cm'),
-          wrongs: miss(to1dp(A2), [[to1dp(Math.PI * d2 * d2), 'Halve the diameter first: area is π × radius².'], [to1dp(Math.PI * d2), 'That is the circumference. Area is πr².']])});
-    }
-  }});
-
-T({id: 'ci-3c', type: 3, needs: ['CI4', 'UM2'], areas: ['GC', 'NU'], skel: 'radius-back-from-area-or-distance-in-cm-calculator', ctx: 'nature', style: 'edexcel', cur: '', marks: 3, calc: true, tw: ['back', 'convert'],
-  desc: 'a round rug, mat or pond with its area in m² (or a wheel that travels a distance in m in a number of turns): the radius in centimetres, to 1 decimal place',
-  gen: () => {
-    for (;;) {
-      if (Math.random() < .5) {
-        const [what, lo, hi] = pick([['A round rug', 10, 50], ['A round mat', 5, 20], ['A round table cloth', 10, 30], ['A circular pond', 30, 99], ['A round paddling pool', 20, 60]]), A = ri(lo, hi) / 10, r = Math.sqrt(A / Math.PI) * 100;
-        if (A * 10 % 10 === 0 || !clear1dp(r)) continue;
-        return W(`${what} has an area of ${nstr(A)} m². Work out its radius in centimetres. Give your answer correct to 1 decimal place.`, to1dp(r),
-          [`π × r² = ${nstr(A)}`, `r² = ${nstr(A)} ÷ π = ${full(A / Math.PI)}`, `r = √${full(A / Math.PI)} = ${full(r / 100)} m`, `× 100 = ${full(r)} = ${to1dp(r)} cm`],
-          {suf: ' cm', dp1: r, fig: {shape: {k: 'circle', r: 1, show: 'r', lab: {r: 'r'}}},
-            wrongs: miss(to1dp(r), [[to1dp(r / 100), 'That is in metres. There are 100 cm in a metre.'], [to1dp(A / Math.PI * 100), 'That is r². Take the square root before changing to cm.'], [to1dp(Math.sqrt(A * 10000 / Math.PI) / 10), 'An area in m² changes to cm² by × 10 000, not × 100. Find r in metres first.']])});
-      }
-      const [what, lo, hi] = pick([['The wheel of a bike', 25, 35], ['The wheel of a scooter', 8, 12], ['The wheel of a pram', 9, 15], ['The wheel of a wheelchair', 27, 33]]), n = ri(10, 60), r0 = ri(lo * 10, hi * 10) / 10, d = Math.round(2 * Math.PI * r0 * n / 100 * 10) / 10, r = d * 100 / (2 * Math.PI * n);
-      if (!clear1dp(r) || d * 10 % 10 === 0) continue;
-      return W(`${what} turns ${n} times and travels ${nstr(d)} m. It does not slip. Work out the radius of the wheel in centimetres. Give your answer correct to 1 decimal place.`, to1dp(r),
-        [`One turn: ${nstr(d)} ÷ ${n} = ${full(d / n)} m`, `× 100 = ${full(d * 100 / n)} cm, the circumference`, `r = ${full(d * 100 / n)} ÷ (2 × π) = ${full(r)} = ${to1dp(r)} cm`],
-        {suf: ' cm', dp1: r, fig: {shape: {k: 'circle', r: 1, show: 'r', lab: {r: 'r'}}},
-          wrongs: miss(to1dp(r), [[to1dp(r * 2), 'That is the diameter. Halve it.'], [to1dp(r / 100), 'That is in metres. There are 100 cm in a metre.'], [to1dp(d * 100 / n), 'That is the circumference of the wheel. Divide by 2 × π.']])});
-    }
-  }});
-
-/* ---- Level 4 ---- */
-T({id: 'ci-4a', type: 4, needs: ['CI7', 'CI5', 'AN3'], areas: ['GC', 'GA'], skel: 'last-slice-angle-round-centre-then-sector-exact', ctx: 'food', style: 'cam', cur: '', marks: 3,
-  desc: 'a round pizza, cake or pie cut from the centre: three slices with given angles are eaten; the angle of what is left, then its area or curved edge in terms of π',
-  gen: () => {
-    for (;;) {
-      const n = pick([3, 4, 5, 6, 8, 9, 10, 12]), ang = 360 / n, r = ri(4, 12), area = Math.random() < .55, k = area ? r * r / n : 2 * r / n;
-      if (!Number.isInteger(k)) continue;
-      const e1 = 5 * ri(8, 24), e2 = 5 * ri(8, 24), e3 = 360 - ang - e1 - e2;
-      if (e3 < 30 || e3 > 140 || e3 % 5 || new Set([e1, e2, e3, ang]).size < 4) continue;
-      const [food, u] = pick([['pizza', 'cm'], ['cake', 'cm'], ['pie', 'cm'], ['cheese', 'cm']]), who = nm();
-      return W(`A round ${food} has a radius of ${r} ${u}. It is cut into slices from the centre. ${who} eats three slices with angles ${e1}°, ${e2}° and ${e3}°. The rest of the ${food} is left in one piece. Work out ${area ? 'the area of the top of the piece that is left' : 'the length of the curved edge of the piece that is left'}. Give your answer in terms of π.`, k,
-        [`Angles round the centre add to 360°: 360 − ${e1} − ${e2} − ${e3} = ${ang}°`, `${ang}° is 1/${n} of 360°`, ...(area ? [`Whole top: π × ${r}² = ${crPi(r * r)}`, `${r * r} ÷ ${n} = ${k}, so ${crPi(k)} ${u}²`] : [`Whole edge: 2 × π × ${r} = ${crPi(2 * r)}`, `${2 * r} ÷ ${n} = ${k}, so ${crPi(k)} ${u}`])],
-        {suf: area ? `π ${u}²` : `π ${u}`, sol: crSector(r, ang, u, `The piece that is left: radius ${r} ${u}, angle ${ang}°`),
-          wrongs: miss(k, area ? [[String(r * r), 'That is the whole top. Find the fraction that is left.'], [nstr(2 * r / n), 'That is the curved edge. The area uses π × r².'], [nstr(r * r - r * r / n), 'That is the part that was eaten.']] : [[String(2 * r), 'That is the whole edge. Find the fraction that is left.'], [nstr(r * r / n), 'That is the area. The curved edge uses 2 × π × r.']])});
-    }
-  }});
-
-T({id: 'ci-4b', type: 4, needs: ['CI8', 'CI5'], areas: ['GC'], skel: 'ring-shaped-path-area-exact', ctx: 'nature', style: 'edexcel', cur: '', marks: 3,
+/* ---- Level 3 ---- */
+T({id: 'ci-3a', type: 3, needs: ['CI8', 'CI5'], areas: ['GC'], skel: 'ring-shaped-path-area-exact', ctx: 'nature', style: 'edexcel', cur: '', marks: 3,
   desc: 'a circular pond or fountain with a path of the same width all round: the area of the path (a ring), in terms of π',
   gen: () => {
     const [inner, outer, lo, hi, wmax] = pick([['circular pond', 'path', 2, 8, 2], ['round fountain', 'paved edge', 2, 6, 2], ['circular lawn', 'gravel path', 4, 12, 2], ['round flower bed', 'border of bark', 2, 6, 1], ['round swimming pool', 'tiled edge', 3, 8, 2], ['circular sandpit', 'grass strip', 2, 3, 1], ['round bandstand', 'brick path', 3, 6, 3]]), r = ri(lo, hi), w = ri(1, wmax), R = r + w, A = R * R - r * r;
     const out = Math.random() < .4;
     return W(out ? `A ${inner} has a ${outer} ${w} m wide all the way round it. The ${inner} and the ${outer} together make a circle with a diameter of ${2 * R} m. Work out the area of the ${outer}. Give your answer in terms of π.` : `A ${inner} has a radius of ${r} m. A ${outer} ${w} m wide goes all the way round it. Work out the area of the ${outer}. Give your answer in terms of π.`, A,
       [out ? `Outer radius: ${2 * R} ÷ 2 = ${R} m, ${inner} radius: ${R} − ${w} = ${r} m` : `Outer radius: ${r} + ${w} = ${R} m`, `Whole circle: π × ${R}² = ${crPi(R * R)}`, `${inner[0].toUpperCase() + inner.slice(1)}: π × ${r}² = ${crPi(r * r)}`, `${crPi(R * R)} − ${crPi(r * r)} = ${crPi(A)} m²`],
-      {suf: 'π m²', sol: {shape: {k: 'pm', words: `Two circles with the same centre: radii ${r} m and ${R} m`, it: [{t: 'area', d: [[['A', [0, 0], R, 0, 360]]], fill: false}, {t: 'area', d: [[['A', [0, 0], r, 0, 360]]], fill: false}, {t: 'dot', c: [0, 0]},
+      {suf: 'π m²', fig: {shape: {k: 'pm', words: `Two circles with the same centre: radii ${r} m and ${R} m`, it: [{t: 'area', d: [[['A', [0, 0], R, 0, 360]]], fill: false}, {t: 'area', d: [[['A', [0, 0], r, 0, 360]]], fill: false}, {t: 'dot', c: [0, 0]},
         {t: 'line', a: [0, 0], b: [r, 0]}, {t: 'line', a: [r, 0], b: [R, 0], s: 'dash'}, {t: 'text', at: [r / 2, 0], s: `${r} m`, dy: -12, anc: 'middle', of: [[0, 0], [r, 0]]}, {t: 'text', at: [(r + R) / 2, 0], s: `${w} m`, dy: -12, anc: 'middle', of: [[r, 0], [R, 0]]}]}}, wrongs: miss(A, [[String(w * w), `Take the ${inner} away from the whole circle, not the width squared.`], [String(R * R), `That is the ${inner} and the ${outer} together. Take the ${inner} away.`], [String((r + 2 * w) ** 2 - r * r), `The ${outer} is ${w} m wide, so the outer radius is ${r} + ${w}, not ${r} + ${2 * w}.`]])});
   }});
 
-T({id: 'ci-4c', type: 4, needs: ['CI1', 'CI5', 'CI6'], areas: ['GC'], skel: 'round-table-radius-circumference-area-half-exact', ctx: 'leisure', style: 'cam', cur: '', marks: 4, hub: 'core',
+T({id: 'ci-3b', type: 3, needs: ['CI1', 'CI5', 'CI6'], areas: ['GC'], skel: 'round-table-radius-circumference-area-half-exact', ctx: 'leisure', style: 'cam', cur: '', marks: 4, hub: 'core',
   desc: 'in parts: a round table top or trampoline: its radius, its circumference and its area in terms of π, then half of it',
   gen: () => {
     const [what, lo, hi, u] = pick([['round table top', 30, 60, 'cm'], ['round trampoline', 2, 5, 'm'], ['circular pond', 2, 8, 'm'], ['round rug', 2, 3, 'm']]), r = ri(lo, hi), name = nm();
@@ -143,6 +78,72 @@ T({id: 'ci-4c', type: 4, needs: ['CI1', 'CI5', 'CI6'], areas: ['GC'], skel: 'rou
       W('Work out its circumference. Give your answer in terms of π.', 2 * r, [`π × ${2 * r} = ${crPi(2 * r)} ${u}`], {suf: `π ${u}`, marks: 1, wrongs: miss(2 * r, [[String(r * r), 'That is the area. Circumference is π × diameter.']])}),
       W(`${name} covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π.`, r * r / 2, [`Whole area: π × ${r}² = ${crPi(r * r)}`, `Half: ${crPi(r * r / 2)} ${u}²`], {suf: `π ${u}²`, marks: 2,
         wrongs: miss(r * r / 2, [[String(r * r), 'That is the whole circle. The cloth covers half.'], [String(2 * r * r), 'Use the radius, not the diameter, and then halve.']])})]);
+  }});
+
+/* ---- Level 4: all calculator ---- */
+T({id: 'ci-4a', type: 4, needs: ['CI2', 'MO6'], areas: ['GC', 'FM'], skel: 'fence-round-a-circle-whole-metres-cost', ctx: 'building', style: 'cam', cur: '$', marks: 3, calc: true, tw: ['interpret'],
+  desc: 'a circular pond, pen or flower bed: its circumference, fencing bought in whole metres, then the cost',
+  gen: () => {
+    for (;;) {
+      const [what, lo, hi] = pick([['a circular pond', 15, 60], ['a circular sheep pen', 30, 80], ['a circular flower bed', 15, 40], ['a round paddling pool', 12, 30], ['a round fire pit', 10, 20], ['a round vegetable patch', 15, 35]]), r = ri(lo, hi) / 10, C = 2 * Math.PI * r, m = Math.ceil(C), p = pick([4, 5, 6, 8, 9, 12, 15]);
+      if (r * 10 % 10 === 0 || C - Math.floor(C) < .1 || Math.ceil(C) - C < .05) continue;
+      return W(`A fence goes all the way round ${what} with a radius of ${nstr(r)} m. Fencing is sold in whole metres and costs $${p} a metre. Work out the cost of the fencing.`, m * p,
+        [`Circumference: 2 × π × ${nstr(r)} = ${full(C)} m`, `Buy ${m} m (${m - 1} m is not enough)`, `${m} × ${p} = $${m * p}`], {pre: '$', sol: crCirc(r, 'r', 'm'),
+          wrongs: miss(m * p, [[String((m - 1) * p), `${m - 1} m is not enough to go all the way round. Round up.`], [String(Math.ceil(Math.PI * r) * p), 'The circumference is 2 × π × radius, or π × diameter.'], [String(Math.ceil(Math.PI * r * r) * p), 'That uses the area. A fence goes round the edge.']])});
+    }
+  }});
+
+T({id: 'ci-4b', type: 4, needs: ['CI3', 'P3'], areas: ['GC', 'RP'], skel: 'pizza-areas-better-value-calculator', ctx: 'food', style: 'aqa', cur: '£', marks: 3, calc: true,
+  desc: 'two round pizzas (or cakes, or pies) of different sizes and prices: the area of the larger to 3 significant figures, and which is better value',
+  gen: () => {
+    for (;;) {
+      const d1 = pick([20, 22, 24, 25, 26]), d2 = pick([30, 32, 35, 36, 40]), p1 = pick([5, 6, 7, 8]), p2 = pick([9, 10, 11, 12, 13, 14]), A1 = Math.PI * (d1 / 2) ** 2, A2 = Math.PI * (d2 / 2) ** 2;
+      const u1 = A1 / p1, u2 = A2 / p2;
+      if (Math.abs(u1 - u2) / Math.min(u1, u2) < .08 || !clear3sf(A2)) continue;
+      const [food, s, L] = pick([['pizza', 'A small pizza', 'A large pizza'], ['cake', 'A small cake', 'A large cake'], ['pie', 'A small pie', 'A large pie'], ['tart', 'A small tart', 'A large tart'], ['quiche', 'A small quiche', 'A large quiche']]), best = u2 > u1 ? 'The large one' : 'The small one';
+      const ask = pick([`Work out the area of the large ${food}, to 3 significant figures. Which is better value?`, `Find the area of the large ${food}, to 3 significant figures. Which gives more for each £1?`, `Work out the area of the large one, to 3 significant figures. Which ${food} is better value?`]);
+      return W(`${s}: diameter ${d1} cm, £${p1}. ${L}: diameter ${d2} cm, £${p2}. ${ask}`, to3sf(A2),
+        [`Radii: ${d2} ÷ 2 = ${nstr(d2 / 2)} cm and ${d1} ÷ 2 = ${nstr(d1 / 2)} cm`, `Large: π × ${nstr(d2 / 2)}² = ${full(A2)} = ${to3sf(A2)} cm²`, `Small: π × ${nstr(d1 / 2)}² = ${full(A1)} cm²`, `For each £1: large ${full(u2)} cm², small ${full(u1)} cm²`, `${best} gives more for each £1`],
+        {suf: ' cm²', sf3: A2, pick: {opts: ['The small one', 'The large one'], a: best}, sol: crCirc(d2 / 2, 'd', 'cm'),
+          wrongs: miss(to3sf(A2), [[to3sf(Math.PI * d2 * d2), 'Halve the diameter first: area is π × radius².'], [to3sf(Math.PI * d2), 'That is the circumference. Area is πr².']])});
+    }
+  }});
+
+T({id: 'ci-4c', type: 4, needs: ['CI4', 'UM2'], areas: ['GC', 'NU'], skel: 'radius-back-from-area-or-distance-in-cm-calculator', ctx: 'nature', style: 'edexcel', cur: '', marks: 3, calc: true, tw: ['back', 'convert'],
+  desc: 'a round rug, mat or pond with its area in m² (or a wheel that travels a distance in m in a number of turns): the radius in centimetres, to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      if (Math.random() < .5) {
+        const [what, lo, hi] = pick([['A round rug', 10, 50], ['A round mat', 5, 20], ['A round table cloth', 10, 30], ['A circular pond', 30, 99], ['A round paddling pool', 20, 60]]), A = ri(lo, hi) / 10, r = Math.sqrt(A / Math.PI) * 100;
+        if (A * 10 % 10 === 0 || !clear3sf(r)) continue;
+        return W(`${what} has an area of ${nstr(A)} m². Work out its radius in centimetres. Give your answer correct to 3 significant figures.`, to3sf(r),
+          [`π × r² = ${nstr(A)}`, `r² = ${nstr(A)} ÷ π = ${full(A / Math.PI)}`, `r = √${full(A / Math.PI)} = ${full(r / 100)} m`, `× 100 = ${full(r)} = ${to3sf(r)} cm`],
+          {suf: ' cm', sf3: r, sol: {shape: {k: 'circle', r: 1, show: 'r', lab: {r: 'r'}}},
+            wrongs: miss(to3sf(r), [[to3sf(r / 100), 'That is in metres. There are 100 cm in a metre.'], [to3sf(A / Math.PI * 100), 'That is r². Take the square root before changing to cm.'], [to3sf(Math.sqrt(A * 10000 / Math.PI) / 10), 'An area in m² changes to cm² by × 10 000, not × 100. Find r in metres first.']])});
+      }
+      const [what, lo, hi] = pick([['The wheel of a bike', 25, 35], ['The wheel of a scooter', 8, 12], ['The wheel of a pram', 9, 15], ['The wheel of a wheelchair', 27, 33]]), n = ri(10, 60), r0 = ri(lo * 10, hi * 10) / 10, d = Math.round(2 * Math.PI * r0 * n / 100 * 10) / 10, r = d * 100 / (2 * Math.PI * n);
+      if (!clear3sf(r) || d * 10 % 10 === 0) continue;
+      return W(`${what} turns ${n} times and travels ${nstr(d)} m. It does not slip. Work out the radius of the wheel in centimetres. Give your answer correct to 3 significant figures.`, to3sf(r),
+        [`One turn: ${nstr(d)} ÷ ${n} = ${full(d / n)} m`, `× 100 = ${full(d * 100 / n)} cm, the circumference`, `r = ${full(d * 100 / n)} ÷ (2 × π) = ${full(r)} = ${to3sf(r)} cm`],
+        {suf: ' cm', sf3: r, sol: {shape: {k: 'circle', r: 1, show: 'r', lab: {r: 'r'}}},
+          wrongs: miss(to3sf(r), [[to3sf(r * 2), 'That is the diameter. Halve it.'], [to3sf(r / 100), 'That is in metres. There are 100 cm in a metre.'], [to3sf(d * 100 / n), 'That is the circumference of the wheel. Divide by 2 × π.']])});
+    }
+  }});
+
+T({id: 'ci-4d', type: 4, needs: ['CI7', 'AN3'], areas: ['GC', 'GA'], skel: 'last-slice-angle-round-centre-then-sector', ctx: 'food', style: 'cam', cur: '', marks: 4, calc: true,
+  desc: 'a round pizza, cake or pie cut from the centre: three slices with given angles are eaten; the angle of what is left, then its area or curved edge, to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      const ang = 5 * ri(5, 30), r = ri(4, 15), area = Math.random() < .55, v = area ? ang / 360 * Math.PI * r * r : ang / 360 * 2 * Math.PI * r;
+      const e1 = 5 * ri(8, 24), e2 = 5 * ri(8, 24), e3 = 360 - ang - e1 - e2;
+      if (e3 < 30 || e3 > 140 || new Set([e1, e2, e3, ang]).size < 4 || !clear3sf(v)) continue;
+      const [food, u] = pick([['pizza', 'cm'], ['cake', 'cm'], ['pie', 'cm'], ['cheese', 'cm'], ['tart', 'cm']]), who = nm();
+      return W(`A round ${food} has a radius of ${r} ${u}. It is cut into slices from the centre. ${who} eats three slices with angles ${e1}°, ${e2}° and ${e3}°. The rest of the ${food} is left in one piece. Work out ${area ? 'the area of the top of the piece that is left' : 'the length of the curved edge of the piece that is left'}. Give your answer correct to 3 significant figures.`, to3sf(v),
+        [`Angles round the centre add to 360°: 360 − ${e1} − ${e2} − ${e3} = ${ang}°`, area ? `${ang}/360 × π × ${r}² = ${full(v)}` : `${ang}/360 × 2 × π × ${r} = ${full(v)}`, `= ${to3sf(v)} ${area ? u + '²' : u} (3 s.f.)`],
+        {suf: area ? ` ${u}²` : ' ' + u, sf3: v, sol: crSector(r, ang, u, `The piece that is left: radius ${r} ${u}, angle ${ang}°`),
+          wrongs: miss(to3sf(v), area ? [[to3sf(Math.PI * r * r), 'That is the whole top. Take the fraction that is left.'], [to3sf(ang / 360 * 2 * Math.PI * r), 'That is the curved edge. The area uses π × r².'], [to3sf((360 - ang) / 360 * Math.PI * r * r), 'That is the part that was eaten.']]
+            : [[to3sf(2 * Math.PI * r), 'That is the whole edge. Take the fraction that is left.'], [to3sf(ang / 360 * Math.PI * r * r), 'That is the area. The curved edge uses 2 × π × r.']])});
+    }
   }});
 
 /* ---- Level 5 ---- */
