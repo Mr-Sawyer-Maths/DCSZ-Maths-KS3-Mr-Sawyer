@@ -3670,15 +3670,15 @@ T({id: 'al-4a', type: 4, needs: ['AL4', 'AN7', 'EQ2'], areas: ['LN', 'GA'], skel
         wrongs: miss(ans, [...(ans !== x ? [[String(x), `That is ${X}. Put it into each angle to find the ${big ? 'largest' : 'smallest'}.`]] : []), [String(big ? Math.min(...angs) : Math.max(...angs)), `That is the ${big ? 'smallest' : 'largest'} angle.`]])});
     }
   }});
-T({id: 'br-4a', type: 4, needs: ['BR8', 'AL2', 'PA5'], areas: ['LB', 'GP'], skel: 'path-round-a-square-pond-area-in-algebra', ctx: 'building', style: 'cam', cur: '', marks: 5, hub: 'core',
-  desc: 'in parts: a square pond (or photo, or lawn) with a path (or frame, or border) of the same width all round: the outer side, the area of the path without brackets, then its area for one size',
+T({id: 'br-4a', type: 4, needs: ['BR2', 'AL2', 'PA5'], areas: ['LB', 'GP'], skel: 'path-round-a-square-pond-area-in-algebra', ctx: 'building', style: 'cam', cur: '', marks: 5, hub: 'core',
+  desc: 'in parts: a square pond (or photo, or lawn) with a path (or frame, or border) of the same width all round: the outer side, the area of the path as four strips without brackets (one bracket each, so Core), then its area for one size',
   gen: () => {
     const [inner, outer, u] = pick([['pond', 'path', 'm'], ['lawn', 'path', 'm'], ['photo', 'frame', 'cm'], ['painting', 'frame', 'cm'], ['patio', 'border', 'm'], ['picture', 'card mount', 'cm'], ['sandpit', 'path', 'm']]), w = ri(1, 3), n = ri(3, 12), x = abV('x');
     const A = 4 * w, B = 4 * w * w, val = A * n + B, outerArea = (n + 2 * w) * (n + 2 * w);
     return P(`A square ${inner} has sides ${x} ${u} long. A ${outer === 'border' && inner === 'patio' ? 'gravel border' : outer} ${w} ${u} wide goes all the way round it.`, [
       W(`Write an expression for the length of one side of the ${inner} and ${outer} together.`, `x+${2 * w}`, [`${w} ${u} on each side: ${x} + ${w} + ${w} = ${x} + ${2 * w}`], {ex: true, marks: 1}),
       W(`Write an expression for the area of the ${outer}. Do not use brackets.`, `${A}x+${B}`,
-        [`Whole square: (${x} + ${2 * w})² = ${x}² + ${4 * w}${x} + ${4 * w * w}`, `Take away the ${inner}: ${x}² + ${4 * w}${x} + ${4 * w * w} − ${x}²`, `= ${A}${x} + ${B}`], {ex: true, need: 'expand', marks: 3}),
+        [w === 1 ? `Top and bottom strips: 2(${x} + 2) = 2${x} + 4` : `Top and bottom strips: 2 × ${w}(${x} + ${2 * w}) = ${2 * w}${x} + ${4 * w * w}`, w === 1 ? `Two side strips: ${x} + ${x} = 2${x}` : `Two side strips: 2 × ${w}${x} = ${2 * w}${x}`, `${2 * w}${x} + ${4 * w * w} + ${2 * w}${x} = ${A}${x} + ${B}`], {ex: true, need: 'expand', marks: 3}),
       W(`Work out the area of the ${outer} when ${x} = ${n}.`, val, [`${A} × ${n} + ${B} = ${A * n} + ${B} = ${val} ${u}²`], {suf: ` ${u}²`, marks: 1,
         wrongs: miss(val, [[String(outerArea), `That is the ${inner} and the ${outer} together. Take away the ${inner}.`], [String(n * n), `That is the ${inner} only.`]])})]);
   }});
