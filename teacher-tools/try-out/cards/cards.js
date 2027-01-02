@@ -1333,8 +1333,132 @@ KB('pk1232','Powers of 2 in a fraction','Take out the smallest power.','N','05-2
  C3('What is (2²⁰ − 2¹⁹) ÷ (2¹⁹ + 2¹⁸)?',['1/3','1/2','2/3','1','2'],2,['Top 2¹⁹, bottom 2¹⁸ × 3.'],'2 ÷ 3 = 2/3.')],OUT)];
 
 BUILD.push(...BUILD13);
+/* ---- batch 14 ---- */
+const BUILD14=[
+KB('pk1255','Which power is bigger?','Rewrite both with the same power.','N','05-2-primes-products-and-exponents',82,[
+ W3(1,'Small ones.','Which is bigger, 2⁶ or 3⁴?',undefined,['64 and 81.'],'3⁴ = 81.',{mc:['3⁴','2⁶','They are equal'],ans:0}),
+ W3(2,'Regroup.','5³⁰⁰ = (5²) to the power of what?',150,['2 × ? = 300.'],'150.'),
+ M3('Make the outside powers match.','Which is bigger, 5³⁰⁰ or 3⁴⁵⁰?',undefined,['5³⁰⁰ = 25¹⁵⁰ and 3⁴⁵⁰ = 27¹⁵⁰.'],'27¹⁵⁰ is bigger than 25¹⁵⁰, so 3⁴⁵⁰.',{mc:['3⁴⁵⁰','5³⁰⁰','They are equal'],ans:0}),
+ H3(1,'Another pair.','Which is bigger, 2⁵⁰⁰ or 5²⁰⁰?',undefined,['32¹⁰⁰ and 25¹⁰⁰.'],'2⁵⁰⁰.',{mc:['2⁵⁰⁰','5²⁰⁰','They are equal'],ans:0}),
+ C3('Which is the largest?',['2⁶⁰','3⁴⁰','4³⁰','5²⁰','10²⁰'],4,['Write each as something to the power 20.'],'8²⁰, 9²⁰, 8²⁰, 5²⁰ and 10²⁰: 10²⁰ is largest.')],OUT),
+KB('pk1256','One power from a fraction','Split the bigger base into smaller ones.','N','05-2-primes-products-and-exponents',83,[
+ W3(1,'Split.','12¹⁰ equals…',undefined,['12 = 6 × 2.'],'6¹⁰ × 2¹⁰.',{mc:['6¹⁰ × 2¹⁰','6⁵ × 2⁵','6¹⁰ + 2¹⁰'],ans:0}),
+ W3(2,'Small numbers.','What is 6³ ÷ 2³?',27,['216 ÷ 8.'],'27 = 3³.'),
+ M3('Cancel 6¹⁰ top and bottom.','Write 6²⁰ ÷ 12¹⁰ as one power.',undefined,['6²⁰ ÷ (6¹⁰ × 2¹⁰) = 6¹⁰ ÷ 2¹⁰.'],'6¹⁰ ÷ 2¹⁰ = 3¹⁰.',{mc:['3¹⁰','3²⁰','6¹⁰','2¹⁰'],ans:0}),
+ H3(1,'Another.','10¹² ÷ 20⁶ is 5 to the power of what?',6,['20⁶ = 10⁶ × 2⁶.'],'10⁶ ÷ 2⁶ = 5⁶.'),
+ C3('What is 4¹⁰ ÷ 8⁵?',['1','2','16','32','64'],3,['Use powers of 2.'],'2²⁰ ÷ 2¹⁵ = 2⁵ = 32.')],OUT),
+KB('pk1260','Pairs that make a power of 2','The power must split evenly.','N','05-2-primes-products-and-exponents',87,[
+ W3(1,'Sixteen.','How many pairs of positive whole numbers (m, n) have mⁿ = 16?',3,['16¹, 4², 2⁴.'],'3.'),
+ W3(2,'Factors.','How many factors does 24 have?',8,['1, 2, 3, 4, 6, 8, 12, 24.'],'8.'),
+ M3('m must be a power of 2, and n divides the total power.','How many pairs of positive whole numbers (m, n) have mⁿ = 2²⁴?',8,['n can be any factor of 24.'],'One pair for each factor of 24, so 8.'),
+ H3(1,'Another base.','How many pairs (m, n) have mⁿ = 6¹²?',6,['Factors of 12.'],'1, 2, 3, 4, 6 and 12, so 6 pairs.'),
+ C3('How many pairs of positive whole numbers (m, n) have mⁿ = 2¹²?',['4','5','6','8','12'],2,['Factors of 12.'],'6.')],OUT),
+KB('pk1261','An odd number of factors','Factors come in pairs, except for squares.','N','05-2-primes-products-and-exponents',88,[
+ W3(1,'Count.','How many factors does 9 have?',3,['1, 3, 9.'],'3.'),
+ W3(2,'Another.','How many factors does 12 have?',6,['Pairs: 1 × 12, 2 × 6, 3 × 4.'],'6.'),
+ M3('Only square numbers have an unpaired factor.','How many whole numbers from 1 to 89 have an odd number of factors?',9,['List the squares.'],'1, 4, 9, … up to 81, so 9 numbers.'),
+ H3(1,'Bigger.','How many from 1 to 200?',14,['14² = 196.'],'14.'),
+ C3('How many whole numbers from 1 to 50 have exactly 3 factors?',['3','4','5','7','10'],1,['Squares of primes.'],'4, 9, 25 and 49.')],OUT),
+KB('pk1266','HCF times LCM','A proof card: prime factors explain it.','N','05-2-primes-products-and-exponents',93,[
+ W3(1,'Test it.','HCF(12, 18) = 6. What is LCM(12, 18)?',36,['Multiples of 18.'],'36.'),
+ W3(2,'Compare.','Is 6 × 36 the same as 12 × 18?',undefined,['Both are 216.'],'Yes.',{mc:YN,ans:0}),
+ PF('Which argument proves that HCF × LCM equals the product of two numbers?','For each prime, the HCF takes the lower power and the LCM the higher, so together they hold every prime factor of both numbers once.','It worked for 12 and 18, so it always works.','The HCF and LCM are always factors of each other.',['Think about 12 = 2² × 3 and 18 = 2 × 3².'],'Lower power plus higher power is each number\'s power added, which is what the product has.'),
+ H3(1,'Use it.','Two numbers have HCF 4 and product 240. What is their LCM?',60,['240 ÷ 4.'],'60.'),
+ C3('Two numbers have HCF 6 and LCM 90. One of them is 18. What is the other?',['15','24','30','45','540'],2,['6 × 90 ÷ 18.'],'540 ÷ 18 = 30.')]),
+KB('pk1287','Split the fraction','Write the top as the bottom plus a bit.','E','05-3-number-games-and-algebra',16,[
+ W3(1,'Itself.','What is (x + 2) ÷ (x + 2)?',1,['Anything over itself.'],'1.'),
+ W3(2,'The bit left.','x + 9 = (x + 2) + what?',7,['9 − 2.'],'7.'),
+ M3('(x + 9) ÷ (x + 2) = (x + 2)/(x + 2) + 7/(x + 2).','Find M so that (x + 9)/(x + 2) = 1 + M/(x + 2).',7,['Use warm-up 2.'],'M = 7.'),
+ H3(1,'Two lots.','Find M so that (2x + 7)/(x + 3) = 2 + M/(x + 3).',1,['2x + 7 = 2(x + 3) + ?'],'M = 1.'),
+ C3('Find M so that (3x + 4)/(x + 1) = 3 + M/(x + 1).',['−1','1','3','4','7'],1,['3x + 4 = 3(x + 1) + 1.'],'M = 1.')],OUT),
+KB('pk1292','Match the brackets','Compare the numbers at the end first.','E','05-3-number-games-and-algebra',21,[
+ W3(1,'Expand.','(x + 2)(x + 3) equals…',undefined,['x² + 3x + 2x + 6.'],'x² + 5x + 6.',{mc:['x² + 5x + 6','x² + 6x + 5','x² + 5x + 5'],ans:0}),
+ W3(2,'The last number.','In (x + 4)(x + b), what is the number term?',undefined,['Multiply the two numbers.'],'4b.',{mc:['4b','4 + b','b'],ans:0}),
+ M3('4b must be 20.','(x + 4)(x + b) = x² + cx + 20 for every x. What is c?',9,['b = 5, then c = 4 + b.'],'b = 5, so c = 9.'),
+ H3(1,'A minus.','(x − 3)(x + b) = x² + cx − 21 for every x. What is c?',4,['−3b = −21.'],'b = 7, so c = −3 + 7 = 4.'),
+ C3('(2x + 1)(x + b) = 2x² + cx + 5 for every x. What is c?',['5','7','10','11','12'],3,['b = 5, c = 2b + 1.'],'c = 11.')],OUT),
+KB('pk1295','x is y squared','Rewrite everything with one letter.','E','05-3-number-games-and-algebra',24,[
+ W3(1,'Power of a power.','(y²)³ = y to the power of what?',6,['2 × 3.'],'y⁶.'),
+ W3(2,'Swap.','If x = y², then x⁵⁰ equals…',undefined,['(y²)⁵⁰.'],'y¹⁰⁰.',{mc:['y¹⁰⁰','y⁵²','y²⁵'],ans:0}),
+ M3('Put y² in place of x.','If x = y², work out y¹⁰⁰ − x⁵⁰ + 37.',37,['y¹⁰⁰ and x⁵⁰ are equal.'],'They cancel, leaving 37.'),
+ H3(1,'Cubes.','If x = y³, work out y⁶⁰ − x²⁰ + 5.',5,['x²⁰ = y⁶⁰.'],'5.'),
+ C3('If x = y² and y is not 0, what is x¹⁰ ÷ y¹⁸?',['y','y²','y⁸','y²⁸','1'],1,['x¹⁰ = y²⁰.'],'y²⁰ ÷ y¹⁸ = y².')],OUT),
+KB('pk1297','Even squares','A proof card: write an even number as 2k.','E','05-3-number-games-and-algebra',26,[
+ W3(1,'Try one.','Is 6² even?',undefined,['36.'],'Yes.',{mc:YN,ans:0}),
+ W3(2,'Write it.','Any even number can be written as…',undefined,['Even means a multiple of 2.'],'2k, for a whole number k.',{mc:['2k','k + 2','k²'],ans:0}),
+ PF('Which argument proves the square of any even number is even?','An even number is 2k, and (2k)² = 4k² = 2 × 2k², which is a multiple of 2.','6² = 36 and 8² = 64 are both even.','Squaring a number makes it bigger, so it stays even.',['Square 2k.'],'(2k)² = 2(2k²) is even for every k. Examples don\'t cover every case.'),
+ H3(1,'Odd squares.','Is the square of any odd number odd? ((2k + 1)² = 4k² + 4k + 1.)',undefined,['4k² + 4k is even.'],'Yes: even plus 1 is odd.',{mc:YN,ans:0}),
+ C3('n is a whole number and n² is even. Which must be true?',['n is odd','n is even','n is prime','n is a square','n is 2'],1,['An odd n has an odd square.'],'n must be even.')]),
+KB('pk1298','Odd squares apart','A proof card: the difference always divides by 4.','E','05-3-number-games-and-algebra',27,[
+ W3(1,'Try one.','What is 7² − 3²?',40,['49 − 9.'],'40.'),
+ W3(2,'Check it.','Is 40 a multiple of 4?',undefined,['40 ÷ 4.'],'Yes: 10 fours.',{mc:YN,ans:0}),
+ PF('Which argument proves that the difference of the squares of two odd numbers is a multiple of 4?','(2a + 1)² − (2b + 1)² = 4a² + 4a − 4b² − 4b = 4(a² + a − b² − b).','7² − 3² = 40 and 40 divides by 4.','Odd minus odd is even, so it divides by 4.',['Write the odd numbers as 2a + 1 and 2b + 1.'],'The algebra shows a factor of 4 for every pair. Even isn\'t enough: 6 is even but not a multiple of 4.'),
+ H3(1,'Better still.','Is the difference always a multiple of 8? (a² + a = a(a + 1).)',undefined,['a(a + 1) is two numbers in a row.'],'Yes: a² + a and b² + b are both even.',{mc:YN,ans:0}),
+ C3('Which is the largest number that always divides the difference of the squares of two odd numbers?',['2','4','6','8','16'],3,['Try 3² − 1² = 8.'],'8: it always works, and 3² − 1² = 8 shows nothing bigger does.')]),
+KB('pk1302','a + b = 0','Opposite numbers and their powers.','E','05-3-number-games-and-algebra',31,[
+ W3(1,'Numbers.','a = 3 and b = −3. What is a ÷ b?',-1,['3 ÷ −3.'],'−1.'),
+ W3(2,'Powers of −1.','What is (−1)²?',1,['−1 × −1.'],'1.'),
+ M3('a ÷ b = −1, so aⁿ ÷ bⁿ = (−1)ⁿ.','a + b = 0 and a is not 0. What is a¹⁰¹ ÷ b¹⁰¹?',-1,['An odd power of −1.'],'(−1)¹⁰¹ = −1.'),
+ H3(1,'Even power.','Same a and b: what is a¹⁰⁰ ÷ b¹⁰⁰?',1,['An even power of −1.'],'1.'),
+ C3('a + b = 0 and a is not 0. What is a⁷ + b⁷?',['−2','−1','0','1','2a⁷'],2,['b⁷ = −a⁷.'],'0.')],OUT),
+KB('pk1303','Diagonal equals volume','Set the two expressions equal.','A','05-3-number-games-and-algebra',32,[
+ W3(1,'Unit cube.','To 2 decimal places, how long is the space diagonal of a cube with side 1?',1.73,['√(1 + 1 + 1).'],'√3 ≈ 1.73.',{tol:0.005}),
+ W3(2,'Side 2.','A cube has side 2. Is its space diagonal (2√3 ≈ 3.46) more or less than its volume?',undefined,['The volume is 8.'],'Less.',{mc:['Less','More','Equal'],ans:0}),
+ M3('s√3 = s³, so s² = √3.','A cube\'s space diagonal equals its volume in number. What is its surface area, to 2 decimal places?',10.39,['Surface area is 6s².'],'6 × √3 ≈ 10.39.',{tol:0.01}),
+ H3(1,'The side.','To 2 decimal places, what is the side of that cube?',1.32,['s = √(√3).'],'About 1.32.',{tol:0.005}),
+ C3('A cube\'s surface area equals its volume in number. What is its side?',['1','2','3','4','6'],4,['6s² = s³.'],'s = 6.')]),
+KB('pk1314','Three equal digits','A number like 555 is 111 times a digit.','N','05-3-number-games-and-algebra',43,[
+ W3(1,'Try it.','What is 555 ÷ 15?',37,['15 is 5 + 5 + 5.'],'37.'),
+ W3(2,'Another.','What is 888 ÷ 24?',37,['24 is 8 + 8 + 8.'],'37.'),
+ M3('Write the number as 111 × a.','A three-digit number with all digits equal is divided by the sum of its digits. Why is the answer always 37?',undefined,['The digit sum is 3a.'],'111a ÷ 3a = 37 whatever the digit a is.',{mc:['111a ÷ 3a = 37 for every digit a','37 is a prime number','It only works for odd digits'],ans:0}),
+ H3(1,'Six digits.','A number like 274274 repeats a 3-digit block. What is it divided by the block (274274 ÷ 274)?',1001,['274 × 1000 + 274.'],'1001.'),
+ C3('What is 777 ÷ 21?',['21','33','37','41','111'],2,['21 = 7 + 7 + 7.'],'37.')]),
+KB('pk1317','The digit test for 3','A proof card: 10, 100, 1000 are each 1 more than a multiple of 9.','N','05-3-number-games-and-algebra',46,[
+ W3(1,'Digit sum.','What is the digit sum of 471?',12,['4 + 7 + 1.'],'12.'),
+ W3(2,'Check it.','What is 471 ÷ 3?',157,['12 is a multiple of 3, so it should divide.'],'157.'),
+ PF('A three-digit number has digits a, b and c. Which argument proves it divides by 3 exactly when a + b + c does?','100a + 10b + c = 99a + 9b + (a + b + c), and 99a + 9b always divides by 3.','It worked for 471 and for 123, so it always works.','Numbers with small digits divide by 3 more often.',['Split 100 as 99 + 1 and 10 as 9 + 1.'],'The rest is always a multiple of 3, so everything rests on a + b + c.'),
+ H3(1,'For 9 too?','Does the same argument prove a digit-sum test for 9?',undefined,['99a + 9b divides by 9.'],'Yes.',{mc:YN,ans:0}),
+ C3('Which number divides by 3?',['1234','5672','4815','7001','2020'],2,['Add the digits.'],'4 + 8 + 1 + 5 = 18.')]),
+KB('pk1318','A number minus its reverse','A proof card: the middle digit cancels.','N','05-3-number-games-and-algebra',47,[
+ W3(1,'Try one.','What is 743 − 347?',396,['Subtract carefully.'],'396.'),
+ W3(2,'Check.','What is 396 ÷ 99?',4,['99 × 4.'],'4, which is 7 − 3.'),
+ PF('A three-digit number has digits a, b and c. Which argument proves that it minus its reverse is always a multiple of 9?','(100a + 10b + c) − (100c + 10b + a) = 99a − 99c = 99(a − c).','743 − 347 = 396 = 9 × 44.','Reversing a number keeps its digit sum, so it stays the same.',['Write both numbers with a, b and c.'],'99(a − c) is a multiple of 99, so of 9, for every number.'),
+ H3(1,'Use it.','A three-digit number minus its reverse is 594. How much bigger is its first digit than its last?',6,['594 ÷ 99.'],'6.'),
+ C3('A three-digit number minus its reverse is 495. Which could the number be?',['253','627','712','842','961'],2,['The first digit is 5 more than the last.'],'712 − 217 = 495.')]),
+KB('pk1323','Sums in a row','Write the numbers with one letter and factorise.','E','05-3-number-games-and-algebra',52,[
+ W3(1,'Three.','What is 7 + 8 + 9?',24,['Three times the middle.'],'24.'),
+ W3(2,'Four.','What is 1 + 2 + 3 + 4?',10,['Add them.'],'10, which isn\'t a multiple of 4.'),
+ M3('n + (n + 1) + (n + 2) = 3n + 3, and four in a row make 4n + 6.','Which is true for whole numbers in a row?',undefined,['Five in a row make 5n + 10.'],'3n + 3 and 5n + 10 always divide; 4n + 6 never divides by 4.',{mc:['Sums of 3 and of 5 always divide by 3 and 5; sums of 4 never divide by 4','All three always divide','Only sums of 3 divide'],ans:0}),
+ H3(1,'Six.','The sum of six whole numbers in a row is 6n + 15. Which always divides it?',undefined,['6n + 15 = 3(2n + 5).'],'3 (but never 6, since it is odd).',{mc:['3','6','5'],ans:0}),
+ C3('Seven whole numbers in a row add to 105. What is the middle one?',['12','14','15','16','21'],2,['Seven times the middle.'],'105 ÷ 7 = 15.')]),
+KB('pk1325','Odd squares and 8','A proof card: two numbers in a row always include an even one.','E','05-3-number-games-and-algebra',54,[
+ W3(1,'Try one.','7² = 49. What is (49 − 1) ÷ 8?',6,['48 ÷ 8.'],'6.'),
+ W3(2,'In a row.','Is the product of two whole numbers in a row always even?',undefined,['One of them is even.'],'Yes.',{mc:YN,ans:0}),
+ PF('Which argument proves the square of any odd number is 1 more than a multiple of 8?','(2k + 1)² = 4k(k + 1) + 1, and k(k + 1) is even, so 4k(k + 1) is a multiple of 8.','7² = 49 = 48 + 1 and 48 = 6 × 8.','Odd squares are odd, so they are 1 more than an even number.',['Use warm-up 2 on k(k + 1).'],'4 × an even number is a multiple of 8, for every k.'),
+ H3(1,'Use it.','What is the remainder when 101² is divided by 8?',1,['101 is odd.'],'1.'),
+ C3('What is the remainder when 2027² is divided by 8?',['0','1','3','5','7'],1,['2027 is odd.'],'1.')]),
+KB('pk1327','A quick multiplication','A proof card: why 43 × 47 = 2021 so fast.','E','05-3-number-games-and-algebra',56,[
+ W3(1,'Check it.','What is 43 × 47?',2021,['43 × 47 = 43 × 50 − 43 × 3.'],'2021, from 4 × 5 = 20 and 3 × 7 = 21.'),
+ W3(2,'The rule.','For 62 × 68, what is 6 × 7?',42,['Tens digit times one more.'],'42, so 62 × 68 starts 42…'),
+ PF('Two two-digit numbers have the same tens digit a and units b and c with b + c = 10. Which argument proves their product is a(a + 1) hundreds plus bc?','(10a + b)(10a + c) = 100a² + 10a(b + c) + bc = 100a² + 100a + bc = 100a(a + 1) + bc.','43 × 47 = 2021 matches the rule.','The units add to 10, so the product ends in 0.',['Expand the brackets and use b + c = 10.'],'The algebra works for every such pair.'),
+ H3(1,'Use it.','What is 64 × 66?',4224,['6 × 7, then 4 × 6.'],'4224.'),
+ C3('Using the same trick, what is 85 × 85?',['6425','7025','7225','7250','8525'],2,['8 × 9, then 5 × 5.'],'7225.')]),
+KB('pk1328','Added three at a time','Add all the totals: each number is counted three times.','E','05-3-number-games-and-algebra',57,[
+ W3(1,'Three numbers.','Three numbers added in pairs give 10, 12 and 14. What do all three add to?',18,['Each number is in two pairs.'],'36 ÷ 2 = 18.'),
+ W3(2,'The smallest.','Same three numbers: what is the smallest?',4,['18 − 14.'],'4.'),
+ M3('Add the four totals and divide by 3.','Four numbers added three at a time give 188, 199, 212 and 220. Find the largest and the smallest.',undefined,['819 ÷ 3 = 273.','Take each total from 273.'],'The total is 273, so the numbers are 85, 74, 61 and 53.',{ask:[['Largest','l'],['Smallest','s']],ans:{l:85,s:53}}),
+ H3(1,'Pairs again.','Three numbers added in pairs give 20, 25 and 27. What is the largest?',16,['Half of 72 is 36.'],'36 − 20 = 16.'),
+ C3('Four numbers added three at a time give 21, 22, 24 and 26. What is the largest number?',['5','7','9','10','31'],3,['93 ÷ 3 = 31.'],'31 − 21 = 10.')]),
+KB('pk1415','Square of a difference','Expand (x − y)² and use what you know.','E','05-summary-and-review',34,[
+ W3(1,'Expand.','(x − y)² equals…',undefined,['(x − y)(x − y).'],'x² − 2xy + y².',{mc:['x² − 2xy + y²','x² − y²','x² + y²'],ans:0}),
+ W3(2,'The sum.','x² + y² = 25 and xy = 12. What is (x + y)²?',49,['x² + 2xy + y².'],'25 + 24 = 49.'),
+ M3('Put the two facts into the expansion.','x² + y² = 25 and xy = 12. What is (x − y)²?',1,['25 − 2 × 12.'],'25 − 24 = 1.'),
+ H3(1,'Find the sum.','With x and y positive, what is x + y?',7,['√49.'],'7 (x and y are 3 and 4).'),
+ C3('x + y = 10 and xy = 21. What is x² + y²?',['42','58','79','100','121'],1,['(x + y)² − 2xy.'],'100 − 42 = 58.')])];
+
+BUILD.push(...BUILD14);
 /* rotate right-answer positions in batches 10 onwards (the earlier loop ran before them) */
-const LATE=[...BUILD10,...BUILD11,...BUILD12,...BUILD13];
+const LATE=[...BUILD10,...BUILD11,...BUILD12,...BUILD13,...BUILD14];
 {let n=0;for(const c of [...LATE].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach(l=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
 /* multiple choice on build-up cards: where the right option was written first, move it round in turn (first, second, third, …), so "always the first" isn't a pattern (30 Dec) */
 {let n=0;for(const c of [...BUILD].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach((l,i)=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
