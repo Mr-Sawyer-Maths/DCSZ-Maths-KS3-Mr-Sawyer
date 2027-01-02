@@ -1457,8 +1457,132 @@ KB('pk1415','Square of a difference','Expand (x − y)² and use what you know.'
  C3('x + y = 10 and xy = 21. What is x² + y²?',['42','58','79','100','121'],1,['(x + y)² − 2xy.'],'100 − 42 = 58.')])];
 
 BUILD.push(...BUILD14);
+/* ---- batch 15 ---- */
+const BUILD15=[
+KB('pk0473','The midpoint segment','A proof card: it is always half the third side.','E','02-4-coordinate-geometry',35,[
+ W3(1,'Numbers.','A triangle has corners (0, 0), (8, 0) and (4, 6). The midpoints of the two sloping sides are (2, 3) and (6, 3). How far apart are they?',4,['Both have y = 3.'],'4.'),
+ W3(2,'Compare.','How long is the base from (0, 0) to (8, 0)?',8,['Along the x-axis.'],'8, twice the segment.'),
+ PF('A triangle has corners (0, 0), (2a, 0) and (2b, 2c). Which argument proves the segment joining the midpoints of the two sides from (2b, 2c) is half the base?','The midpoints are (b, c) and (a + b, c), so the segment is a long, and the base is 2a.','With the numbers above, 4 is half of 8.','Midpoints are in the middle, so the segment is in the middle too.',['Find both midpoints with letters.'],'The segment is a and the base is 2a for every triangle.'),
+ H3(1,'Use it.','A triangle has a side of 14. How long is the segment joining the midpoints of the other two sides?',7,['Half.'],'7.'),
+ C3('A triangle has sides 6, 8 and 10. Join the midpoints of all three sides. What is the perimeter of the new triangle?',['6','10','12','24','48'],2,['Each side is half of one of the originals.'],'3 + 4 + 5 = 12.')]),
+KB('pk0483','Diagonals that bisect each other','Each diagonal cuts the other in half.','A','02-4-coordinate-geometry',45,[
+ W3(1,'A rectangle.','A rectangle has corners (0, 0), (6, 0), (6, 4) and (0, 4). Both diagonals have the same midpoint. What is its x value?',3,['Halfway from (0, 0) to (6, 4).'],'(3, 2).'),
+ W3(2,'A kite.','A kite has corners (0, 0), (2, 3), (0, 8) and (−2, 3). Do its diagonals cut each other in half?',undefined,['Midpoints (0, 4) and (0, 3).'],'No: the midpoints differ.',{mc:YN,ans:1}),
+ M3('Matching midpoints means a parallelogram.','Which quadrilaterals always have diagonals that cut each other in half?',undefined,['Think of the rectangle and the kite.'],'Parallelograms, which include rectangles, rhombuses and squares.',{mc:['Parallelograms, including rectangles, rhombuses and squares','Only squares','Kites'],ans:0}),
+ H3(1,'A parallelogram.','A parallelogram has corners (0, 0), (5, 0), (7, 3) and (2, 3). What is the y value of the midpoint of its diagonals?',1.5,['Halfway from (0, 0) to (7, 3).'],'(3.5, 1.5).'),
+ C3('Which shape always has diagonals that cut each other in half?',['Kite','Trapezium','Rhombus','Isosceles trapezium','Arrowhead'],2,['A rhombus is a parallelogram.'],'The rhombus.')]),
+KB('pk0484','Equal diagonals','Check lengths with Pythagoras.','A','02-4-coordinate-geometry',46,[
+ W3(1,'A trapezium.','An isosceles trapezium has corners (0, 0), (8, 0), (6, 4) and (2, 4). Are its diagonals equal?',undefined,['Both are √52.'],'Yes.',{mc:YN,ans:0}),
+ W3(2,'A rhombus.','A rhombus has corners (0, 0), (5, 0), (8, 4) and (3, 4). Are its diagonals equal?',undefined,['√80 and √20.'],'No.',{mc:YN,ans:1}),
+ M3('Test each special shape.','Which of the special quadrilaterals always have equal diagonals?',undefined,['Think of the warm-ups and a rectangle.'],'Rectangles (squares too) and isosceles trapeziums.',{mc:['Rectangles, squares and isosceles trapeziums','Only rectangles','Rhombuses and kites'],ans:0}),
+ H3(1,'Use it.','A rectangle has a diagonal of 10 and a side of 6. How long is the other side?',8,['10² − 6².'],'8.'),
+ C3('Which quadrilateral always has equal diagonals that cross at right angles?',['Rectangle','Rhombus','Kite','Square','Trapezium'],3,['It must be both a rectangle and a rhombus.'],'The square.')]),
+KB('pk0485','Perpendicular diagonals','Gradients that multiply to −1.','A','02-4-coordinate-geometry',47,[
+ W3(1,'Gradients.','Two diagonals have gradients 2 and −½. Are they perpendicular?',undefined,['2 × −½.'],'Yes: the product is −1.',{mc:YN,ans:0}),
+ W3(2,'A rectangle.','A 6 by 4 rectangle has diagonals with gradients ⅔ and −⅔. Are they perpendicular?',undefined,['⅔ × −⅔.'],'No.',{mc:YN,ans:1}),
+ M3('Test each special shape.','Which of the special quadrilaterals always have perpendicular diagonals?',undefined,['Think of shapes with two pairs of equal sides next to each other.'],'Kites, rhombuses and squares.',{mc:['Kites, rhombuses and squares','Rectangles and squares','Parallelograms'],ans:0}),
+ H3(1,'Use it.','A rhombus has diagonals 6 and 8. How long is each side?',5,['Half-diagonals 3 and 4.'],'5.'),
+ C3('A rhombus has diagonals 10 and 24. What is its perimeter?',['26','34','48','52','68'],3,['Sides of √(5² + 12²).'],'4 × 13 = 52.')]),
+KB('pk0602','Stretching an isosceles triangle','One counterexample is enough.','A','02-6-transformations',60,[
+ W3(1,'Stretch a point.','A horizontal stretch with factor 2 moves (3, 4) to…',undefined,['Double x only.'],'(6, 4).',{mc:['(6, 4)','(6, 8)','(3, 8)'],ans:0}),
+ W3(2,'A friendly one.','Stretch (−2, 0), (2, 0), (0, 3) horizontally by 2. Is the new triangle isosceles?',undefined,['(−4, 0), (4, 0), (0, 3).'],'Yes.',{mc:YN,ans:0}),
+ M3('Try a triangle whose equal sides aren\'t mirror images across the y-axis.','Triangle (0, 0), (3, 4), (4, 3) has two sides of 5. Stretch it horizontally by 2. Is it still isosceles?',undefined,['The sides become √52 and √73.'],'No: (6, 4) and (8, 3) are different distances from (0, 0).',{mc:YN,ans:1}),
+ H3(1,'What always works?','Which transformation always keeps an isosceles triangle isosceles?',undefined,['Which keeps every length?'],'A rotation.',{mc:['A rotation','A horizontal stretch','A vertical stretch'],ans:0}),
+ C3('The unit square is stretched horizontally by factor 3. What is its new area?',['1','2','3','6','9'],2,['It becomes a 3 by 1 rectangle.'],'3.')]),
+KB('pk0703','Two angles are enough','The third angle comes for free.','A','03-1-similar-triangles',9,[
+ W3(1,'The third angle.','A triangle has angles 50° and 60°. What is the third, in degrees?',70,['180 − 110.'],'70°.'),
+ W3(2,'Same angles.','Two triangles have all three angles equal. Are they similar?',undefined,['Scaled copies.'],'Yes.',{mc:YN,ans:0}),
+ M3('Two matching angles force the third to match.','Is it enough for two angles of one triangle to match two angles of another for them to be similar?',undefined,['The third is 180° minus the other two.'],'Yes: the third angles must match too.',{mc:YN,ans:0}),
+ H3(1,'Check.','One triangle has angles 40° and 65°; another has 75° and 40°. Are they similar?',undefined,['Find both third angles.'],'Yes: both are 40°, 65°, 75°.',{mc:YN,ans:0}),
+ C3('A triangle has angles 35° and 85°. Which pair of angles gives a similar triangle?',['35° and 65°','60° and 85°','35° and 95°','50° and 85°','40° and 60°'],1,['The third angle is 60°.'],'60° and 85° (the third is 35°).')]),
+KB('pk0741','Similarity tests','SSS and SAS work; SSA does not.','R','03-1-similar-triangles',47,[
+ W3(1,'Three sides.','Are triangles with sides 3, 4, 5 and 6, 8, 10 similar?',undefined,['Every side doubles.'],'Yes.',{mc:YN,ans:0}),
+ W3(2,'Two sides and the angle between.','Sides 2 and 3 with 40° between them, and sides 4 and 6 with 40° between them. Similar?',undefined,['Sides double, angle the same.'],'Yes.',{mc:YN,ans:0}),
+ M3('Try drawing two different triangles from the same facts.','Which of these is NOT a test for similar triangles?',undefined,['Two sides with an angle that isn\'t between them can make two shapes.'],'Side, side, angle not between them (SSA).',{mc:['SSA: two sides and an angle not between them','SSS: all three sides in the same ratio','SAS: two sides in ratio and the angle between equal'],ans:0}),
+ H3(1,'Which ratio?','Sides 5, 7, 9 and 15, 21, 27: what is the scale factor?',3,['15 ÷ 5.'],'3.'),
+ C3('Which triangle is similar to one with sides 4, 6 and 8?',['5, 7, 9','6, 9, 12','8, 10, 12','4, 6, 9','2, 4, 6'],1,['Multiply by 1.5.'],'6, 9, 12.')]),
+KB('pk0795','The sine rule','Sides are in proportion to the sines of their opposite angles.','A','03-2-intro-to-trigonometry',48,[
+ W3(1,'A value.','What is sin 30°?',0.5,['Half.'],'0.5.'),
+ W3(2,'The rule.','In a triangle, a ÷ sin A = b ÷ sin B. If a = 10, A = 30° and B = 90°, what is b?',20,['10 ÷ 0.5 = b ÷ 1.'],'20.'),
+ M3('side ÷ sin(opposite angle) is the same for each side.','A triangle has angles of 60° and 45°. The side opposite the 45° angle is 240 mm. How long is the side opposite the 60° angle, to the nearest mm?',294,['240 × sin 60° ÷ sin 45°.'],'240 × 0.8660 ÷ 0.7071 ≈ 294 mm.',{tol:0.5}),
+ H3(1,'The third side.','Same triangle: how long is the side opposite the third angle, to the nearest mm?',328,['The third angle is 75°.'],'240 × sin 75° ÷ sin 45° ≈ 328 mm.',{tol:0.5}),
+ C3('A right triangle has a 30° angle, and the side opposite it is 7 cm. How long is the hypotenuse?',['3.5 cm','7 cm','12.1 cm','14 cm','21 cm'],3,['7 ÷ sin 30°.'],'14 cm.')]),
+KB('pk0865','Whole-number areas','Only one regular polygon with side 1 has a whole-number area.','A','03-3-trig-and-shapes',66,[
+ W3(1,'A square.','What is the area of a square with side 1?',1,['1 × 1.'],'1.'),
+ W3(2,'A triangle.','To 2 decimal places, what is the area of an equilateral triangle with side 1?',0.43,['√3 ÷ 4.'],'About 0.43.',{tol:0.005}),
+ M3('Work out a few and look at the pattern.','Which regular polygons with side 1 have a whole-number area?',undefined,['The hexagon is about 2.60.'],'Only the square: the others involve square roots or trig values that aren\'t whole.',{mc:['Only the square','The square and the hexagon','Every polygon with an even number of sides'],ans:0}),
+ H3(1,'A hexagon.','To 2 decimal places, what is the area of a regular hexagon with side 1?',2.6,['Six equilateral triangles.'],'6 × 0.433 ≈ 2.60.',{tol:0.005}),
+ C3('What is the area of a regular hexagon with side 2, to 1 decimal place?',['5.2','6.9','10.4','12.0','20.8'],2,['Four times the side-1 area.'],'4 × 2.598 ≈ 10.4.')]),
+KB('pk0879','Inverse sine of 2','The sine of an angle is never more than 1.','A','03-summary-and-review',14,[
+ W3(1,'The biggest.','What is sin 90°?',1,['The largest sine.'],'1.'),
+ W3(2,'Tangent.','Can tan θ equal 2?',undefined,['tan 63.4° ≈ 2.'],'Yes.',{mc:YN,ans:0}),
+ M3('Think of opposite ÷ hypotenuse.','Why does a calculator give an error for sin⁻¹(2) but not for tan⁻¹(2)?',undefined,['Can the opposite side be longer than the hypotenuse?'],'Sine is at most 1, so no angle has sine 2; tangent can be any number.',{mc:['Sine is never more than 1, but tangent can be any number','The calculator is in the wrong mode','2 is too big for any inverse'],ans:0}),
+ H3(1,'A cosine.','What is cos⁻¹(−0.5), in degrees?',120,['cos 60° = 0.5.'],'120°.'),
+ C3('Which of these has no answer?',['sin⁻¹(0.9)','cos⁻¹(−1)','tan⁻¹(50)','sin⁻¹(1.2)','cos⁻¹(0)'],3,['Sine stays between −1 and 1.'],'sin⁻¹(1.2).')]),
+KB('pk0909','Orders in a line','Fix the first person, then order the rest.','P','04-0-describe',8,[
+ W3(1,'Three people.','In how many orders can 3 people stand in a line?',6,['3 × 2 × 1.'],'6.'),
+ W3(2,'First fixed.','Four people stand in a line with Ana first. In how many orders can the other three stand?',6,['Warm-up 1.'],'6.'),
+ M3('Each choice of first person gives 6 orders.','In how many orders can 4 people stand in a line?',24,['4 choices for first, then 6 each.'],'4 × 6 = 24.'),
+ H3(1,'Five people.','In how many orders can 5 people stand in a line?',120,['5 × 24.'],'120.'),
+ C3('Six runners finish a race with no ties. In how many orders can the first three places go?',['18','20','60','120','720'],3,['6 × 5 × 4.'],'120.')]),
+KB('pk1163','Same degrees, different graphs','Matching degrees isn\'t enough.','P','05-1-graph-theory',51,[
+ W3(1,'A ring.','Six nodes are joined in a ring. What is the degree of each node?',2,['Two neighbours.'],'2.'),
+ W3(2,'Two triangles.','Two separate triangles have 6 nodes. What is the degree of each node?',2,['Each node joins two others.'],'2.'),
+ M3('Compare the ring and the two triangles.','If the nodes of two graphs can be matched up with equal degrees, must the graphs be the same shape?',undefined,['Can you travel round the two triangles in one trip?'],'No: the ring is connected and the two triangles are not, though every degree is 2.',{mc:YN,ans:1}),
+ H3(1,'Edges.','How many edges do the two triangles have together?',6,['3 + 3.'],'6, the same as the ring.'),
+ C3('A graph has 6 nodes, each of degree 3. How many edges does it have?',['6','9','12','18','36'],1,['Total degree ÷ 2.'],'18 ÷ 2 = 9.')]),
+KB('pk1181','Testing for a prime','Only try primes up to the square root.','N','05-2-primes-products-and-exponents',8,[
+ W3(1,'Try one.','Is 91 prime?',undefined,['Try 7.'],'No: 91 = 7 × 13.',{mc:YN,ans:1}),
+ W3(2,'Pairs.','If a number has a factor bigger than its square root, its partner factor is…',undefined,['Think of 91 = 7 × 13 and √91 ≈ 9.5.'],'Smaller than the square root.',{mc:['smaller than the square root','also bigger','equal to it'],ans:0}),
+ M3('Every factor pair has one factor at most √n.','To test whether 221 is prime, what is the largest prime you need to try?',13,['√221 ≈ 14.9.'],'13, the largest prime below 14.9.'),
+ H3(1,'Finish it.','Is 221 prime?',undefined,['Try 13.'],'No: 221 = 13 × 17.',{mc:YN,ans:1}),
+ C3('Which of these is prime?',['187','197','209','221','231'],1,['Try primes up to 14.'],'197. The others are 11 × 17, 11 × 19, 13 × 17 and 3 × 7 × 11.')]),
+KB('pk1239','Not divisible by 5','Only one power decides it.','S','05-2-primes-products-and-exponents',66,[
+ W3(1,'Check.','Is 2³ × 3² divisible by 5?',undefined,['It has no factor 5.'],'No.',{mc:YN,ans:1}),
+ W3(2,'The choices.','n is picked at random from 0, 1, 2, 3, 4, 5. What is the probability that n = 0?',undefined,['Six choices.'],'1/6.',{mc:['1/6','1/5','1/2'],ans:0}),
+ M3('Only n matters.','k, m and n are each picked at random from 0 to 5. What is the probability that 2ᵏ × 3ᵐ × 5ⁿ is NOT divisible by 5?',undefined,['It needs n = 0.'],'1/6.',{mc:['1/6','1/216','5/6','1/3'],ans:0}),
+ H3(1,'Not by 10.','Same k, m, n: what is the probability the number is not divisible by 10?',undefined,['Divisible by 10 needs k ≥ 1 and n ≥ 1.'],'1 − (5/6)(5/6) = 11/36.',{mc:['11/36','25/36','1/36','1/6'],ans:0}),
+ C3('Same k, m, n: what is the probability the number is divisible by 6?',['1/36','1/6','11/36','25/36','5/6'],3,['k ≥ 1 and m ≥ 1.'],'(5/6)(5/6) = 25/36.')]),
+KB('pk1244','√17 is not a terminating decimal','A proof card: look at the last digit.','N','05-2-primes-products-and-exponents',71,[
+ W3(1,'Try one.','What is 4.1²?',16.81,['41² = 1681.'],'16.81.',{tol:0.0001}),
+ W3(2,'Another.','What is 4.12²?',16.9744,['412² = 169 744.'],'16.9744.',{tol:0.00001}),
+ PF('Which argument proves that √17 is not a terminating decimal?','A terminating decimal whose last digit (after the point) is not 0 squares to one whose last digit is not 0, so it is never a whole number like 17; and no whole number squares to 17.','4.1² and 4.12² are not 17, so nothing works.','17 is prime, so its root has no decimals.',['Use the warm-ups: what happens to the last digit?'],'1 to 9 squared never end in 0, so the square always has digits after the point. Trying some decimals proves nothing.'),
+ H3(1,'Another root.','Can √10 be a terminating decimal?',undefined,['The same argument.'],'No.',{mc:YN,ans:1}),
+ C3('What is the last digit of 1.23²?',['1','3','6','9','0'],3,['3 × 3 = 9.'],'1.5129 ends in 9.')]),
+KB('pk1271','Infinitely many primes','A proof card: Euclid\'s idea.','N','05-2-primes-products-and-exponents',98,[
+ W3(1,'Build one.','What is 2 × 3 × 5 + 1?',31,['30 + 1.'],'31.'),
+ W3(2,'Remainders.','What is the remainder when 31 is divided by 2, by 3 or by 5?',1,['30 divides by each.'],'1 each time.'),
+ PF('Suppose 2, 3, 5, …, p were all the primes. Which argument shows there must be another?','Multiply them all and add 1. The result leaves remainder 1 when divided by each of them, so its prime factors are new primes.','31 is prime, so there is always another prime.','Numbers go on forever, so primes must too.',['Use warm-up 2.'],'The new number has a prime factor, and it can\'t be on the list.'),
+ H3(1,'Careful.','2 × 3 × 5 × 7 × 11 × 13 + 1 = 30 031 = 59 × 509. Is 30 031 prime?',undefined,['It has factors.'],'No, but its factors 59 and 509 are new primes, as the proof says.',{mc:YN,ans:1}),
+ C3('What is the remainder when 2 × 3 × 5 × 7 + 1 is divided by 7?',['0','1','2','6','30'],1,['2 × 3 × 5 × 7 divides by 7.'],'1.')]),
+KB('pk1361','Triangles from sticks','The two short sides must add to more than the long one.','A','05-4-combinatorics-indistinguishable-orderings',33,[
+ W3(1,'Test one.','Can sticks of 2, 3 and 6 make a triangle?',undefined,['2 + 3 and 6.'],'No: 5 is less than 6.',{mc:YN,ans:1}),
+ W3(2,'Another.','Can sticks of 3, 4 and 6 make a triangle?',undefined,['3 + 4 and 6.'],'Yes.',{mc:YN,ans:0}),
+ M3('List by the longest stick.','You have one stick of each length 1, 2, 3, 4, 5 and 6 cm. How many different triangles can you make from three of them?',7,['Longest 4: one. Longest 5: two. Longest 6: four.'],'2-3-4, 2-4-5, 3-4-5, 2-5-6, 3-4-6, 3-5-6 and 4-5-6, so 7.'),
+ H3(1,'Add a 7.','With sticks of 1 to 7 cm, how many triangles?',13,['Longest 7 adds six.'],'7 + 6 = 13.'),
+ C3('A triangle has sides 3 and 8 and a third side that is a whole number. How many lengths are possible?',['3','4','5','6','11'],2,['It must be more than 5 and less than 11.'],'6, 7, 8, 9 or 10.')]),
+KB('pk1371','Pairs of partners','Pick a partner for the first person, then repeat.','P','05-4-combinatorics-indistinguishable-orderings',43,[
+ W3(1,'Four people.','In how many ways can 4 people be split into 2 pairs?',3,['Who partners person 1?'],'3.'),
+ W3(2,'Six people.','In how many ways can 6 people be split into 3 pairs?',15,['5 × 3.'],'15.'),
+ M3('5 × 3 × 1 for six; keep going.','In how many ways can 12 people be split into six pairs?',10395,['11 × 9 × 7 × 5 × 3 × 1.'],'10 395.'),
+ H3(1,'Eight.','In how many ways can 8 people be split into 4 pairs?',105,['7 × 5 × 3.'],'105.'),
+ C3('In how many ways can 10 people be split into 5 pairs?',['25','120','384','945','3628800'],3,['9 × 7 × 5 × 3.'],'945.')]),
+KB('pk1376','Hexagon corners','Count the good choices and all the choices.','S','05-4-combinatorics-indistinguishable-orderings',48,[
+ W3(1,'All choices.','How many ways are there to choose 3 of the 6 corners of a hexagon?',20,['6 × 5 × 4 ÷ 6.'],'20.'),
+ W3(2,'Equilateral.','How many equilateral triangles have their corners at corners of a regular hexagon?',2,['Every other corner.'],'2.'),
+ M3('Good choices over all choices.','Three corners of a regular hexagon are picked at random. What is the probability they make an equilateral triangle, as a decimal?',0.1,['2 out of 20.'],'2 ÷ 20 = 0.1.'),
+ H3(1,'Rectangles.','Four corners are picked at random. What is the probability they make a rectangle, as a decimal?',0.2,['3 rectangles out of 15 choices.'],'3 ÷ 15 = 0.2.'),
+ C3('Three corners of a square are picked at random. What is the probability they make a right-angled triangle?',['1/4','1/2','3/4','1','0'],3,['Every choice has a right angle.'],'1.')]),
+KB('pk1378','Adding all the numbers','Count how often each digit lands in each place.','N','05-4-combinatorics-indistinguishable-orderings',50,[
+ W3(1,'How many?','How many three-digit numbers use three different digits from 1, 3, 5, 7, 9?',60,['5 × 4 × 3.'],'60.'),
+ W3(2,'In one place.','In those 60 numbers, how many have 1 as the units digit?',12,['4 × 3 for the other places.'],'12.'),
+ M3('Each digit is in each place 12 times.','What is the sum of all those 60 numbers?',33300,['Each place adds 12 × (1 + 3 + 5 + 7 + 9) = 300.'],'300 × 111 = 33 300.'),
+ H3(1,'Small.','What is the sum of all six numbers made from 1, 2 and 3, each used once?',1332,['Each place adds 2 × 6.'],'12 × 111 = 1332.'),
+ C3('What is the sum of all six numbers made from 2, 4 and 6, each used once?',['1332','2664','2886','3996','4440'],1,['Each place adds 2 × 12.'],'24 × 111 = 2664.')])];
+
+BUILD.push(...BUILD15);
 /* rotate right-answer positions in batches 10 onwards (the earlier loop ran before them) */
-const LATE=[...BUILD10,...BUILD11,...BUILD12,...BUILD13,...BUILD14];
+const LATE=[...BUILD10,...BUILD11,...BUILD12,...BUILD13,...BUILD14,...BUILD15];
 {let n=0;for(const c of [...LATE].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach(l=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
 /* multiple choice on build-up cards: where the right option was written first, move it round in turn (first, second, third, …), so "always the first" isn't a pattern (30 Dec) */
 {let n=0;for(const c of [...BUILD].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach((l,i)=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
