@@ -10802,7 +10802,7 @@ sk('VO13', 'GV', 'Which solid, which method? (mixed)', 'Ask two things. Inside o
   {pl: false, calc: true, stretch: true, egen: voJob13, book: () => Math.random() < .6 ? voStages() : pmBook(vo13Gen)()});
 
 // VO10 and VO18: pyramids, cones and spheres. The formula is given, as in the exam
-const VF = {pyr: 'Volume of a pyramid = ⅓ × area of the base × height.', cone: 'Volume of a cone = ⅓ × π × r² × h.', sph: 'Volume of a sphere = 4/3 × π × r³.', cS: 'Curved surface of a cone = π × r × l.', sS: 'Surface area of a sphere = 4 × π × r².'};
+const VF = {pyr: 'Volume of a pyramid = ⅓ × area of the base × height.', cone: 'Volume of a cone = ⅓\u00a0×\u00a0π\u00a0×\u00a0r²\u00a0×\u00a0h.', sph: 'Volume of a sphere = 4/3\u00a0×\u00a0π\u00a0×\u00a0r³.', cS: 'Curved surface of a cone = π\u00a0×\u00a0r\u00a0×\u00a0l.', sS: 'Surface area of a sphere = 4\u00a0×\u00a0π\u00a0×\u00a0r².'};
 function voThird() {
   const u = pmU(), A = ri(4, 40), back = Math.random() < .35, cone = Math.random() < .5, [big, small] = cone ? ['cylinder', 'cone'] : ['cube', 'pyramid'].map((x, i) => i ? 'pyramid' : 'prism'), base = cone ? 'the same radius and the same height' : 'the same base and the same height';
   return back ? q(`A ${small} has a volume of ${A} ${u}³. A ${big} has ${base}. Work out the volume of the ${big}.`, 3 * A, {suf: ` ${u}³`, show: [`The ${big} is 3 times the ${small}: 3 × ${A} = ${3 * A} ${u}³`], ...pmNotes(3 * A, [[A / 3, `The ${big} is the larger one, so multiply by 3.`], [2 * A, 'It is 3 times as large, not 2.'], [A, `They don't hold the same: the ${small} comes to a point.`]])})
