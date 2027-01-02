@@ -51,7 +51,7 @@ T({id: 'ci-2b', type: 2, needs: ['CI6', 'CI5'], areas: ['GC'], skel: 'semicircle
     const q = Math.random() < .4, n = q ? 4 : 2;
     const [what, u, lo, hi] = q ? pick([['A lawn', 'm', 2, 12], ['A corner shelf', 'cm', 20, 40], ['A patio', 'm', 2, 6], ['A flower bed', 'm', 2, 8], ['A sandpit', 'm', 2, 4]])
       : pick([['A rug', 'cm', 40, 80], ['A window', 'cm', 40, 80], ['A flower bed', 'm', 2, 6], ['A stage', 'm', 2, 8], ['A table top', 'cm', 40, 70], ['A sticker', 'cm', 2, 8], ['A badge', 'cm', 2, 6], ['A mirror', 'cm', 30, 60], ['A garden pond', 'm', 2, 6], ['A doormat', 'cm', 30, 50]]);
-    const R = 2 * ri(lo / 2, hi / 2), AA = R * R / n, byR = !q && Math.random() < .3;
+    const R = 2 * ri((q ? Math.max(lo, 4) : lo) / 2, hi / 2), AA = R * R / n, byR = !q && Math.random() < .3;
     const fig = q ? {shape: {k: 'pm', words: 'A quarter circle', it: [{t: 'area', d: [[['L', [0, 0]], ['A', [0, 0], R, 0, 90]]], fill: false}, {t: 'text', at: [R / 2, 0], s: `${R} ${u}`, dy: 14, anc: 'middle', of: [[0, 0], [R, 0]]}]}} : byR ? {shape: {k: 'pm', words: 'A semicircle', it: [{t: 'arc', c: [0, 0], r: R, a0: 0, a1: 180}, {t: 'line', a: [-R, 0], b: [R, 0]}, {t: 'dot', c: [0, 0]}, {t: 'line', a: [0, 0], b: [0, R], s: 'dash'}, {t: 'text', at: [0, R / 2], s: `${R} ${u}`, dx: 8, anc: 'start', of: [[0, 0], [0, R]]}]}} : crSemi(R, u);
     return W(q ? `${what} is a quarter of a circle with a radius of ${R} ${u}. Work out its area. Give your answer in terms of π.` : `${what} is a semicircle with a ${byR ? 'radius' : 'diameter'} of ${byR ? R : 2 * R} ${u}. Work out its area. Give your answer in terms of π.`, AA,
       [...(q || byR ? [] : [`Radius: ${2 * R} ÷ 2 = ${R} ${u}`]), `Whole circle: π × ${R}² = ${crPi(R * R)}`, `${q ? 'A quarter' : 'Half'} of it: ${R * R} ÷ ${n} = ${AA}, so ${crPi(AA)} ${u}²`],
@@ -138,8 +138,8 @@ T({id: 'ci-4d', type: 4, needs: ['CI7', 'AN3'], areas: ['GC', 'GA'], skel: 'last
       const ang = 5 * ri(5, 30), r = ri(4, 15), area = Math.random() < .55, v = area ? ang / 360 * Math.PI * r * r : ang / 360 * 2 * Math.PI * r;
       const e1 = 5 * ri(8, 24), e2 = 5 * ri(8, 24), e3 = 360 - ang - e1 - e2;
       if (e3 < 30 || e3 > 140 || new Set([e1, e2, e3, ang]).size < 4 || !clear3sf(v)) continue;
-      const [food, u] = pick([['pizza', 'cm'], ['cake', 'cm'], ['pie', 'cm'], ['cheese', 'cm'], ['tart', 'cm']]), who = nm();
-      return W(`A round ${food} has a radius of ${r} ${u}. It is cut into slices from the centre. ${who} eats three slices with angles ${e1}°, ${e2}° and ${e3}°. The rest of the ${food} is left in one piece. Work out ${area ? 'the area of the top of the piece that is left' : 'the length of the curved edge of the piece that is left'}. Give your answer correct to 3 significant figures.`, to3sf(v),
+      const [food, u] = pick([['pizza', 'cm'], ['cake', 'cm'], ['pie', 'cm'], ['cheese', 'cm'], ['tart', 'cm']]);
+      return W(`A round ${food} has a radius of ${r} ${u}. It is cut into slices from the centre. Three slices, with angles ${e1}°, ${e2}° and ${e3}°, are eaten. The rest of the ${food} is left in one piece. Work out ${area ? 'the area of the top of the piece that is left' : 'the length of the curved edge of the piece that is left'}. Give your answer correct to 3 significant figures.`, to3sf(v),
         [`Angles round the centre add to 360°: 360 − ${e1} − ${e2} − ${e3} = ${ang}°`, area ? `${ang}/360 × π × ${r}² = ${full(v)}` : `${ang}/360 × 2 × π × ${r} = ${full(v)}`, `= ${to3sf(v)} ${area ? u + '²' : u} (3 s.f.)`],
         {suf: area ? ` ${u}²` : ' ' + u, sf3: v, sol: crSector(r, ang, u, `The piece that is left: radius ${r} ${u}, angle ${ang}°`),
           wrongs: miss(to3sf(v), area ? [[to3sf(Math.PI * r * r), 'That is the whole top. Take the fraction that is left.'], [to3sf(ang / 360 * 2 * Math.PI * r), 'That is the curved edge. The area uses π × r².'], [to3sf((360 - ang) / 360 * Math.PI * r * r), 'That is the part that was eaten.']]

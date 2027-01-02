@@ -39,7 +39,7 @@ T({id: 'iq-2a', type: 2, needs: ['IQ4', 'MO6'], areas: ['LI', 'FM'], skel: 'most
       const p = ri(2, 9), f = ri(1, 6), M = ri(15, 60), n = Math.floor((M - f) / p);
       if ((M - f) % p === 0 || n < 2 || n > 12) continue;
       const [item, fee] = pick([['cinema tickets', 'a booking fee'], ['rides at a fair', 'an entry fee'], ['swimming sessions', 'a joining fee'], ['games at a bowling alley', 'a shoe hire charge']]), who = nm();
-      return W(`${who} has £${M} to spend. ${iqCap(item)} cost £${p} each, and there is ${fee} of £${f}. What is the most ${item} ${who} can pay for?`, n,
+      return W(`${who} has £${M} to spend. ${iqCap(item)} cost £${p} each, and there is ${fee} of £${f}. What is the most ${item.split(' at ')[0]} ${who} can pay for?`, n,
         [`${p}n + ${f} ≤ ${M}`, `${p}n ≤ ${M - f}`, `n ≤ ${iqF(M - f, p)}, so the most is ${n}`], {wrongs: miss(n, [[String(n + 1), `${n + 1} would cost £${p * (n + 1) + f}, more than £${M}. Round down.`], [String(Math.floor(M / p)), `Don't forget the £${f} ${fee.replace(/^an? /, '')}.`]])});
     }
   }});
@@ -50,7 +50,7 @@ T({id: 'iq-2b', type: 2, needs: ['IQ4'], areas: ['LI'], skel: 'fewest-to-reach-a
     for (;;) {
       const per = ri(3, 9), T_ = 5 * ri(8, 30), have = ri(5, T_ / 2), need = Math.ceil((T_ - have) / per);
       if ((T_ - have) % per === 0 || need < 2 || need > 12) continue;
-      const [ctx, each, unit] = pick([[`To pass, ${'{w}'} needs at least ${T_} marks. ${'{w}'} has ${have} marks from part A. Each question in part B is worth ${per} marks.`, 'questions in part B', ''], [`A reading challenge needs at least ${T_} pages. {w} has read ${have} pages. Every book left on the list has ${per} pages.`, 'more books', ''], [`A charity walk needs at least ${T_} km of walking. {w} has walked ${have} km. Each walk on the list is ${per} km.`, 'more walks', '']]);
+      const [ctx, each, unit] = pick([[`To pass, ${'{w}'} needs at least ${T_} marks. ${'{w}'} has ${have} marks from part A. Each question in part B is worth ${per} marks.`, 'questions in part B', ''], [`A reading challenge needs at least ${T_} pages. {w} has read ${have} pages, and will now read ${per} pages a day.`, 'more days', ''], [`A charity walk needs at least ${T_} km of walking. {w} has walked ${have} km. Each walk on the list is ${per} km.`, 'more walks', '']]);
       const w = nm();
       return W(`${ctx.replace(/\{w\}/g, w)} What is the fewest ${each} ${w} needs?`, need, [`${have} + ${per}n ≥ ${T_}`, `${per}n ≥ ${T_ - have}`, `n ≥ ${iqF(T_ - have, per)}, so at least ${need}`],
         {wrongs: miss(need, [[String(need - 1), `${need - 1} gives ${have + per * (need - 1)}, which is not enough. Round up.`], [String(Math.ceil(T_ / per)), `${w} already has ${have}. Take that off first.`]])});
@@ -80,8 +80,8 @@ T({id: 'iq-3b', type: 3, needs: ['IQ5'], areas: ['LI'], skel: 'think-of-a-number
       const lhsA = br ? k : a, x = (d - B) / (lhsA - c); if (lhsA <= c || Number.isInteger(x) || x < 1) continue;
       const big = Math.random() < .5, ans = big ? Math.ceil(x) : Math.floor(x), who = nm();
       if (!big && ans < 1) continue;
-      const lhs = br ? `${k} lots of (the number + ${b})` : `${a} times the number, add ${b}`, rhs = `${c === 1 ? 'the number' : c + ' times the number'}, add ${d}`;
-      return W(`${who} thinks of a whole number. ${iqCap(lhs)} is ${big ? 'more than' : 'less than'} ${rhs}. What is the ${big ? 'smallest' : 'largest'} number ${who} could be thinking of?`, ans,
+      const lhs = br ? `adding ${b} to it, then multiplying by ${k}, gives` : `multiplying it by ${a} and adding ${b} gives`, rhs = c === 1 ? `adding ${d} to it` : `multiplying it by ${c} and adding ${d}`;
+      return W(`${who} thinks of a whole number. ${iqCap(lhs)} ${big ? 'more than' : 'less than'} ${rhs}. What is the ${big ? 'smallest' : 'largest'} number ${who} could be thinking of?`, ans,
         [`${br ? `${k}(n + ${b})` : `${a}n + ${b}`} ${big ? '>' : '<'} ${c === 1 ? '' : c}n + ${d}`, ...(br ? [`${k}n + ${k * b} ${big ? '>' : '<'} ${c === 1 ? '' : c}n + ${d}`] : []), `${lhsA - c}n ${big ? '>' : '<'} ${d - B}`, `n ${big ? '>' : '<'} ${iqF(d - B, lhsA - c)}, so ${ans}`],
         {wrongs: miss(ans, [[String(big ? ans - 1 : ans + 1), `n must be ${big ? 'more' : 'less'} than ${iqF(d - B, lhsA - c)}.`], [String(Math.round((d - B) / (lhsA + c))), `Take ${c === 1 ? 'n' : c + 'n'} from both sides; don't add it.`]])});
     }
@@ -119,7 +119,7 @@ T({id: 'iq-4b', type: 4, needs: ['IQ4', 'PA3', 'AL4'], areas: ['LI', 'GP'], skel
     for (;;) {
       const two = Math.random() < .4, a = ri(1, 6), P_ = 2 * ri(10, 40), k = two ? 6 : 4, c = two ? -2 * a : 2 * a, x = (P_ - c) / k, ans = Math.floor(x);
       if (Number.isInteger(x) || ans < 3 || two && 2 * ans - a < 1) continue;
-      const [what, u] = pick([['A rectangular sheep pen', 'm of fencing'], ['A rectangular picture frame', 'cm of wood'], ['A rectangular vegetable bed', 'm of edging'], ['A rectangular rabbit run', 'm of mesh']]), w = two ? `(2x − ${a})` : `(x + ${a})`, uu = u.split(' ')[0];
+      const [what, u] = pick([['A rectangular sheep pen', 'm of fencing'], ...(P_ >= 50 ? [['A rectangular picture frame', 'cm of wood']] : []), ['A rectangular vegetable bed', 'm of edging'], ['A rectangular rabbit run', 'm of mesh']]), w = two ? `(2x − ${a})` : `(x + ${a})`, uu = u.split(' ')[0];
       return W(`${what} is x ${uu} long and ${w} ${uu} wide. It is made with no more than ${P_} ${u}, all the way round. x is a whole number. What is the largest x can be?`, ans,
         [`Perimeter: 2x + 2${w} = ${k}x ${c < 0 ? '−' : '+'} ${Math.abs(c)}`, `${k}x ${c < 0 ? '−' : '+'} ${Math.abs(c)} ≤ ${P_}`, `${k}x ≤ ${P_ - c}, x ≤ ${iqF(P_ - c, k)}`, `So x = ${ans}`],
         {sol: {shape: {k: 'rect', w: 6, h: 3.5, lab: {s0: 'x', s1: two ? '?' : '?'}}}, wrongs: miss(ans, [[String(ans + 1), `x = ${ans + 1} needs ${k * (ans + 1) + c} ${u}. Round down.`], [String(Math.floor((P_ - c) / (k / 2))), 'The perimeter goes all the way round: two lengths and two widths.']])});

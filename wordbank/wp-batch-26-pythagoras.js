@@ -72,7 +72,8 @@ T({id: 'py-2b', type: 2, needs: ['PY6'], areas: ['GY'], skel: 'is-the-corner-squ
       let [a, b, c] = pick(pyTri.slice(0, 4)); const k = pick([1, 2, 10, 20, 50]), ok = Math.random() < .5; a *= k; b *= k; c *= k;
       const C = ok ? c : c + pick([-1, 1]) * pick(k >= 10 ? [k / 5, k / 2] : [1]);
       if (Math.max(a, b, C) > 400 || Math.min(a, b) < 3) continue;
-      const u = k >= 10 ? 'cm' : 'm', [who, thing] = pick([['A builder', 'the corner of a wall'], ['A gardener', 'the corner of a vegetable bed'], ['A carpenter', 'the corner of a table top'], ['A painter', 'the corner of a mural'], ['A teacher', 'the corner of a display board']]);
+      const u = k >= 10 ? 'cm' : 'm', long = Math.max(a, b) / (u === 'cm' ? 100 : 1);      // the longer side in metres: each thing has its own sizes
+      const [who, thing] = pick([['A builder', 'the corner of a wall', 0, 50], ['A gardener', 'the corner of a vegetable bed', .8, 16], ['A carpenter', 'the corner of a table top', .6, 3], ['A painter', 'the corner of a mural', .8, 12], ['A teacher', 'the corner of a display board', .6, 3]].filter(t => long >= t[2] && long <= t[3]));
       const opts = ['Yes, it is a right angle', 'No, it is not a right angle'], ans = ok ? opts[0] : opts[1], s = a * a + b * b, cs = (a * a + b * b - C * C) / (2 * a * b);
       return W(`${who} measures ${thing}. The two sides are ${a} ${u} and ${b} ${u}, and the diagonal between their ends is ${C} ${u}. Is the corner a right angle?`, ans,
         [`${a}² + ${b}² = ${a * a} + ${b * b} = ${s}`, `${C}² = ${C * C}`, ok ? `They are the same, so it is a right angle` : `${s} is not ${C * C}, so it is not a right angle`],
@@ -137,7 +138,7 @@ T({id: 'py-4a', type: 4, needs: ['CG6', 'PY2'], areas: ['GY', 'LC'], skel: 'dist
       if (!dx || !dy || A.concat(B).includes(0) || Number.isInteger(d) || !A.concat(B).some(v => v < 0) || Math.abs(dx) < 2 || Math.abs(dy) < 2 || !clear3sf(d)) continue;
       const [p, q, what] = pick([['A lighthouse', 'a buoy', 'a boat sails straight'], ['A drone base', 'a farm', 'a drone flies straight'], ['A hut', 'a summit', 'a walker goes straight'], ['A helipad', 'a hospital', 'a helicopter flies straight']]);
       return W(`On a map with a grid in km, ${p.toLowerCase()} is at (${A[0]}, ${A[1]}) and ${q} is at (${B[0]}, ${B[1]}). ${what[0].toUpperCase() + what.slice(1)} from one to the other. How far does it go? Give your answer correct to 3 significant figures.`, to3sf(d),
-        [`Across: ${B[0]} − ${A[0] < 0 ? `(${A[0]})` : A[0]} = ${dx}, up: ${B[1]} − ${A[1] < 0 ? `(${A[1]})` : A[1]} = ${dy}`, `√(${dx}² + ${dy}²) = √${dx * dx + dy * dy} = ${full(d)}`, `= ${to3sf(d)} km (3 s.f.)`],
+        [`Across: from ${A[0]} to ${B[0]} is ${Math.abs(dx)}; up or down: from ${A[1]} to ${B[1]} is ${Math.abs(dy)}`, `√(${Math.abs(dx)}² + ${Math.abs(dy)}²) = √${dx * dx + dy * dy} = ${full(d)}`, `= ${to3sf(d)} km (3 s.f.)`],
         {suf: ' km', sf3: d, sol: {grid: {pts: [{p: A, lab: 'A'}, {p: B, lab: 'B'}], lines: [{a: A, b: B, seg: true}], x: [-7, 7], y: [-7, 7]}},
           wrongs: miss(to3sf(d), [[String(Math.abs(dx) + Math.abs(dy)), 'That adds the across and the up. The straight line is the long side of a right-angled triangle.'], [to3sf(Math.hypot(B[0] + A[0], B[1] + A[1])), 'Take one coordinate from the other to get the across and the up.']])});
     }
