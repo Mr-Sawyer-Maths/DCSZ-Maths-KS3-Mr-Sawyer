@@ -732,11 +732,12 @@ function menuHTML() {
     <p class="small muted">The companies and numbers are made up. The patterns aren't: over long periods most single companies do worse than the whole market, and a few do far better. Two things are left out of your first game to keep it simple: real companies can go bust, and prices rise over time, so $100 buys less in ten years than it does now. It's a game, not financial advice.</p></details>
   ${storageOK ? '' : '<p class="fb warn">This browser is not saving progress.</p>'}</div>`;
 }
-// Outside links once Ten years is beaten (S.go 2). Jones in the Fast Lane waits until Build Your Stax is ticked as finished.
+// Outside links once Ten years is beaten (S.go 2). Jones in the Fast Lane waits until Build Your Stax is ticked as finished,
+// and shows only At home: it's a game for fun (Matt, 2 Jan 2027).
 function outsideHTML() {
   return `<div class="outside"><p class="small" style="margin:8px 0 4px">Want more? <a class="olink" href="https://buildyourstax.com/" target="_blank" rel="noopener" data-away="stax">Build Your Stax ↗</a>: 20 years of investing in 20 minutes, on another site.</p>
     <button class="btn sm${S.stax ? '' : ' pri'}" data-act="stax" aria-pressed="${!!S.stax}">${S.stax ? '✓ I\'ve finished a game of Build Your Stax' : 'Tick when you\'ve finished a game of Build Your Stax'}</button>
-    ${S.stax ? `<p class="small" style="margin:8px 0 0">Next: <a class="olink" href="https://jonesinthefastlane.com/" target="_blank" rel="noopener" data-away="jones">Jones in the Fast Lane ↗</a>: an old computer game (1990) about a whole life. Choose your goals for money, happiness, education and career, then work, study and spend to reach them. On another site.</p>` : ''}</div>`;
+    ${S.stax && atHome() ? `<p class="small" style="margin:8px 0 0">Next: <a class="olink" href="https://jonesinthefastlane.com/" target="_blank" rel="noopener" data-away="jones">Jones in the Fast Lane ↗</a>: an old computer game (1990) about a whole life. Choose your goals for money, happiness, education and career, then work, study and spend to reach them. On another site.</p>` : ''}</div>`;
 }
 function potRow(R, k) {
   const have = potVal(R, k), dead = closed(R, k), c = k[0] === 'c' ? mkt(R).offer[+k[1]] : null, l = R.log[R.log.length - 1], sl = (R.sell || {})[k] || 0, nm = esc(potName(R, k).replace(/^\S+ /, '')), out = k === 'bank' ? 'Take out' : 'Sell';
