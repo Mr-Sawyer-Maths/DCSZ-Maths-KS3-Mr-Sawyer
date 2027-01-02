@@ -15,17 +15,17 @@ T({id: 'one-gp-4a', type: 4, needs: ['PA7'], areas: ['GP'], skel: 'l-shape-area-
   }});
 
 // Circles: a calculator question at level 3, so it is drawn and asks for 1 decimal place.
-T({id: 'one-gc-3a', type: 3, needs: ['CI2', 'N11'], areas: ['GC'], skel: 'wheel-turns-distance', ctx: 'travel', style: 'edexcel', cur: '', marks: 3, calc: true, tw: ['convert'],
-  desc: 'a wheel of known diameter (or radius) turns a number of times: how far it travels, in metres',
+T({id: 'one-gc-3a', type: 3, needs: ['CI5', 'N11'], areas: ['GC'], skel: 'wheel-turns-distance', ctx: 'travel', style: 'edexcel', cur: '', marks: 3, tw: ['convert'],
+  desc: 'a wheel of known diameter (or radius) turns a number of times: how far it travels, in metres, in terms of π (non-calculator since 31 Dec 2026, Matt: at level 4 with a calculator it was not the same kind of question as the others there)',
   gen: () => {
     for (;;) {
       const [w, lo, hi] = pick([['The wheel of a bike', 50, 70], ['The wheel of a wheelchair', 55, 65], ['The wheel of a scooter', 16, 24], ['The wheel of a pram', 18, 30], ['The wheel of a shopping trolley', 10, 16], ['The wheel of a wheelbarrow', 30, 42]]);
-      const d = 2 * ri(lo / 2, hi / 2), r = d / 2, byR = Math.random() < .35, n = ri(6, 60), v = Math.PI * d * n / 100, at = k => to1dp(v * k);
-      if (n % 10 === 0 && Math.random() < .5 || !clear1dp(v) || to1dp(3.142 * d * n / 100) !== to1dp(v)) continue;
-      return W(`${w} has a ${byR ? 'radius' : 'diameter'} of ${byR ? r : d} cm. The wheel makes ${n} complete turns without slipping. Work out how far it travels. Give your answer in metres, correct to 1 decimal place.`, to1dp(v),
-        [...(byR ? [`Diameter: 2 × ${r} = ${d} cm`] : []), `One turn is the circumference: π × ${d} = ${full(Math.PI * d)} cm`, `${n} turns: ${full(Math.PI * d)} × ${n} = ${full(Math.PI * d * n)} cm`, `÷ 100 = ${full(v)} m`, `= ${to1dp(v)} m (1 d.p.)`],
-        {suf: ' m', dp1: v, fig: {shape: {k: 'circle', r, show: byR ? 'r' : 'd', lab: byR ? {r: `${r} cm`} : {d: `${d} cm`}}},
-          wrongs: miss(to1dp(v), [[byR ? at(.5) : at(2), byR ? 'Circumference is π × diameter. You were given the radius.' : 'You were given the diameter, so don\'t double it: circumference is π × diameter.'], [to1dp(v * 100), 'That is in centimetres. Change it to metres.'], [to1dp(v * 10), 'There are 100 cm in a metre.'], [to1dp(Math.PI * r * r * n / 100), 'That uses the area. The wheel rolls along its edge, so use the circumference.']])});
+      const d = 2 * ri(Math.ceil(lo / 2), Math.floor(hi / 2)), r = d / 2, byR = Math.random() < .35, n = pick([10, 20, 25, 50, 100, 200]), k = d * n / 100;
+      if (!Number.isInteger(k) || byR && k % 2) continue;
+      return W(`${w} has a ${byR ? 'radius' : 'diameter'} of ${byR ? r : d} cm. The wheel makes ${n} complete turns without slipping. Work out how far it travels. Give your answer in metres, in terms of π.`, k,
+        [...(byR ? [`Diameter: 2 × ${r} = ${d} cm`] : []), `One turn is the circumference: π × ${d} = ${d}π cm`, `${n} turns: ${d} × ${n} = ${d * n}, so ${d * n}π cm`, `÷ 100 = ${nstr(k)}π m`],
+        {suf: 'π m', fig: {shape: {k: 'circle', r, show: byR ? 'r' : 'd', lab: byR ? {r: `${r} cm`} : {d: `${d} cm`}}},
+          wrongs: miss(k, [[nstr(byR ? k / 2 : 2 * k), byR ? 'Circumference is π × diameter. You were given the radius.' : 'You were given the diameter, so don\'t double it: circumference is π × diameter.'], [String(d * n), 'That is in centimetres. Change it to metres.'], [nstr(d * n / 10), 'There are 100 cm in a metre.'], [nstr(r * r * n / 100), 'That uses the area. The wheel rolls along its edge, so use the circumference.']])});
     }
   }});
 
