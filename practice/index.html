@@ -10845,7 +10845,8 @@ sk('VO10', 'GV', 'Volume of pyramids, cones and spheres', 'A solid that comes to
 // VO18: surface area. r, upright height, slant height
 const VO_CONE = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [2.5, 6, 6.5], [4.5, 6, 7.5], [1.5, 2, 2.5], [6, 4.5, 7.5], [4, 3, 5], [8, 6, 10], [12, 9, 15], [7.5, 10, 12.5], [7, 24, 25], [10, 24, 26]];
 function voPyrS() {
-  let b, l; do { b = ri(3, 12); l = ri(3, 15); } while (l < .7 * b || l > 2.5 * b); const u = pick(l > 9 ? ['cm', 'm'] : ['cm', 'm', 'mm']), S = b * b + 2 * b * l, net = Math.random() < .4, w = `A pyramid has a square base with sides of ${b} ${u}. Each sloping face is a triangle with a height of ${l} ${u}. Work out its surface area.`, B = voL(b, u), H = voL(l, u);
+  let b, l; do { b = ri(3, 12); l = ri(3, 15); } while (l < .7 * b || l > 2.5 * b); const u = pick(l > 9 ? ['cm', 'm'] : ['cm', 'm', 'mm']), S = b * b + 2 * b * l, net = l <= 1.4 * b && Math.random() < .7,      // a net only when its base has room for a label
+    w = `A pyramid has a square base with sides of ${b} ${u}. Each sloping face is a triangle with a height of ${l} ${u}. Work out its surface area.`, B = voL(b, u), H = voL(l, u);
   return q(net ? 'This is the net of a square-based pyramid. Work out its surface area.' : 'The base of the pyramid is a square. Work out its surface area.', S, {suf: ` ${u}²`, qw: w, solid: net ? {k: 'netp', polys: [netRect(0, 0, b, b), [[0, b], [b, b], [b / 2, b + l]], [[0, 0], [b, 0], [b / 2, -l]], [[0, 0], [0, b], [-l, b / 2]], [[b, 0], [b, b], [b + l, b / 2]]], segs: [[b, b / 2, b + l, b / 2]], txt: [[b / 2, 0, B, 0, -12], [b + l / 2, 0, H, 8, 4, 'start']], aria: 'The net of a square-based pyramid'} : voPyrPic(b, b, {w: B, l: H}, u).solid,
     show: [`Base: ${b} × ${b} = ${b * b}`, `Four triangles: 4 × ½ × ${b} × ${l} = ${2 * b * l}`, `${b * b} + ${2 * b * l} = ${S} ${u}²`], ...pmNotes(S, [[2 * b * l, 'Those are the four triangles. Add the square base.'], [b * b + 4 * b * l, 'Each triangle is half of base × height.'], [b * b + b * l / 2, 'There are four triangles, one for each side of the base.'], [b * b + 3 * b * l / 2, 'There are four triangles, one for each side of the base.'], [b * b * l / 3, 'That is a volume. Surface area adds the areas of the faces.']])});
 }
@@ -10884,7 +10885,7 @@ const stkIn = (P, [x, y]) => P.every((p, i) => { const k = P[(i + 1) % P.length]
 const stkClear = H => H.every((c, x) => c.every((h, y) => !h || [[.5, .5], [.3, .3], [.7, .7], [.3, .7], [.7, .3]].filter(([i, j]) => { const P = [x + i + .42 * (y + j), h + .3 * (y + j)]; return !H.some((c2, x2) => c2.some((h2, y2) => h2 && (y2 < y || y2 === y && x2 > x) && stkIn(stkHull(x2, y2, h2), P))); }).length >= 3));      // the top of every stack can be seen
 function stkNew(drawn = true) {
   for (;;) { const w = ri(2, 3), d = ri(2, 3), H = Array.from({length: w}, () => { const c = Array.from({length: d}, () => ri(0, 3)); if (drawn) c.sort((a, b) => a - b); return c; }), n = H.flat().reduce((a, b) => a + b, 0);
-    if (n < 4 || n > 12 || H.some(c => !c[d - 1]) || H.every(c => !c[0]) || (drawn ? !stkClear(H) : H.flat().filter(h => h).length < 3)) continue;
+    if (n < 4 || n > 12 || H.some(c => !c[d - 1]) || H.every(c => !c[0]) || (drawn ? !stkClear(H) : H.flat().filter(h => h).length < 3 || H[0].some((_, y) => H.every(c => !c[y])))) continue;
     const S = ['plan', 'front', 'side'].map(v => JSON.stringify(stkView(H, v).sort((a, b) => a[0] - b[0] || a[1] - b[1]))); if (new Set(S).size < 3) continue; return H; }
 }
 const SH_VIEW = {plan: 'plan', front: 'front elevation', side: 'side elevation'}, stkCols = (H, v) => v === 'front' ? H.map(c => Math.max(...c)) : H[0].map((_, y) => Math.max(...H.map(c => c[y])));
