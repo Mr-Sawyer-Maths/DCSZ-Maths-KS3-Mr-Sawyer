@@ -1082,6 +1082,136 @@ const BUILD11=[
  C3('Which of these is NOT enough to be sure a quadrilateral is a parallelogram?',['Both pairs of opposite sides parallel','Both pairs of opposite sides equal','The diagonals cut each other in half','One pair of opposite sides parallel','Both pairs of opposite angles equal'],3,['Think of a trapezium.'],'One pair of parallel sides could be a trapezium.')]}];
 
 BUILD.push(...BUILD11);
+/* ---- batch 12 (Matt, 2 Jan: "Do another set of challenge cards. About 100") ---- */
+const TP={P:'Problem solving',N:'Number and calculation',E:'Expressions and equations',A:'Area perimeter and volume',S:'Statistics',R:'Ratio and proportion'};
+const OUT='a competition (this card uses new numbers)';
+const KB=(id,title,blurb,t,page,n,lv,orig)=>({id,kind:'build',title,blurb,topics:t.split('').map(c=>TP[c]),credit:credit(page,n,orig),levels:lv});
+const BUILD12=[
+KB('pk0196','Shared birthdays','More people than possible birthdays means two must match.','P','01-summary-and-review',13,[
+ W3(1,'Count the days.','How many days are there in a leap year?',366,['February has 29 days.'],'366.'),
+ W3(2,'All different?','Could 366 people all have different birthdays, counting 29 February?',undefined,['One person for each day.'],'Yes: one for each day of a leap year.',{mc:YN,ans:0}),
+ M3('Count the possible birthdays first.','What is the fewest people you need to be sure two share a birthday (29 February counts)?',367,['366 people could all differ.'],'366 birthdays are possible, so 367 people make a shared birthday certain.'),
+ H3(1,'Three the same.','What is the fewest people needed to be sure three share a birthday?',733,['366 × 2 could have exactly two per day.'],'2 × 366 + 1 = 733.'),
+ C3('A school has 400 students. At least how many must share the busiest birth month?',['12','33','34','35','40'],2,['Share 400 between 12 months as evenly as possible.'],'400 ÷ 12 = 33.3…, so some month has at least 34.')]),
+KB('pk0218','Four heads in a row','A coin has no memory.','S','01-summary-and-review',35,[
+ W3(1,'One toss.','What is the probability of a head with a fair coin, as a decimal?',0.5,['Two equally likely sides.'],'0.5.'),
+ W3(2,'Memory?','Does a coin "remember" what it landed on before?',undefined,['Each toss is a fresh toss.'],'No: each toss is independent.',{mc:YN,ans:1}),
+ M3('Each toss starts fresh.','A fair coin has landed heads four times in a row. What is the probability that the next toss is a head, as a decimal?',0.5,['Does the past change the coin?'],'Still 0.5: the earlier tosses don\'t change the next one.'),
+ H3(1,'Before you start.','Before any tosses, what is the probability of five heads in a row?',undefined,['½ five times.'],'(½)⁵ = 1/32.',{mc:['1/5','1/16','1/32','1/2'],ans:2}),
+ C3('A fair dice shows a 6 three times running. What is the probability that the next roll is a 6?',['1/6','1/36','1/216','0','5/6'],0,['The dice has no memory.'],'Still 1/6.')]),
+KB('pk0236','The train riddle','Read each clue as carefully as a lawyer would.','P','02-0-1-visualize',6,[
+ W3(1,'Two cars.','Two train cars are in a line. How many cars have a car in front of them?',1,['Only the back one.'],'1.'),
+ W3(2,'Three cars.','In a line of 3 cars, which car has two cars behind it?',undefined,['Count from the front.'],'The first car.',{mc:['The first car','The middle car','The last car'],ans:0}),
+ M3('One car can count for more than one clue.','A train has two cars in front of a car, two cars behind a car, and a car between two cars. What is the fewest cars it can have?',3,['Try 3 cars in a line.'],'3: the last car has two in front, the first has two behind, and the middle one is between two.'),
+ H3(1,'Check it.','In a line of 3 cars, how many cars have at least one car behind them?',2,['All but the last.'],'2.'),
+ C3('In a queue, one person has 4 people behind them and another has 4 people in front. What is the fewest people in the queue?',['4','5','8','9','10'],1,['The first and last person could be those two.'],'5: the first has 4 behind, the last has 4 in front.')]),
+KB('pk0247','Cutting the cheese','Cuts in different directions multiply the pieces.','P','02-0-1-visualize',17,[
+ W3(1,'Two cuts.','Two straight cuts through the centre of a round cake, at right angles, make how many equal pieces?',4,['Picture a plus sign.'],'4.'),
+ W3(2,'A flat cut.','One flat cut through a cylinder of cheese, halfway up, makes how many pieces?',2,['Top and bottom.'],'2.'),
+ M3('Use a cut in the third direction.','What is the fewest straight cuts that split a cylinder of cheese into 8 identical pieces (without moving the pieces)?',3,['Two upright cuts make 4 wedges. What does a flat cut do to each?'],'Two upright cuts at right angles make 4 wedges, and one flat cut halfway up halves each: 3 cuts, 8 pieces.'),
+ H3(1,'A cube.','With 3 straight cuts, how many identical smaller cubes can you cut from a cube?',8,['One cut in each direction through the middle.'],'2 × 2 × 2 = 8.'),
+ C3('What is the fewest straight cuts that split a cube into 27 identical small cubes, without moving the pieces?',['3','6','9','18','26'],1,['Each direction needs 2 cuts.'],'2 cuts in each of 3 directions: 6.')]),
+KB('pk0250','Eeny meeny','The remainder tells you who is out.','N','02-0-1-visualize',20,[
+ W3(1,'A small circle.','4 children stand in a circle. A chant of 6 beats starts on child 1 and goes round. Who gets the last beat?',2,['Beats 1 to 4 go round once, then 5 and 6.'],'Beat 5 is child 1 and beat 6 is child 2.'),
+ W3(2,'Remainders.','What is the remainder when 13 is divided by 5?',3,['5 × 2 = 10.'],'3.'),
+ M3('Divide the beats by the number of children.','5 children stand in a circle and a chant of 12 beats starts on child 1. Which child gets the last beat?',2,['12 ÷ 5 leaves remainder 2.'],'The remainder is 2, so child 2 gets the last beat.'),
+ H3(1,'Bigger numbers.','7 children and a chant of 20 beats, starting on child 1. Who gets the last beat?',6,['20 ÷ 7 leaves what?'],'20 = 2 × 7 + 6, so child 6.'),
+ C3('6 children and a chant of 18 beats, starting on child 1. Which child gets the last beat?',['1','3','5','6','None'],3,['Remainder 0 means the last child.'],'18 ÷ 6 leaves 0, so the last beat lands on child 6.')]),
+KB('pk0261','The coin trick','Letters show why the trick always works.','E','02-0-2-represent-symbolically',6,[
+ W3(1,'Try it.','A friend has F = 120p. Work out F + 50 + (235 − F).',285,['120 + 50 + 115.'],'285.'),
+ W3(2,'Simplify.','F + 50 + 235 − F simplifies to…',undefined,['The F\'s cancel.'],'285.',{mc:['285','2F + 285','F + 285'],ans:0}),
+ M3('Let the letter do the work.','A trick adds 50p to a friend\'s secret amount F, then adds (235 − F) pence. Why is the total always 285p?',undefined,['Simplify F + 50 + (235 − F).'],'F and −F cancel, leaving 50 + 235 = 285, whatever F is.',{mc:['F and −F cancel, leaving 50 + 235','It only works when F = 120','Because 285 is a special number'],ans:0}),
+ H3(1,'Change it.','If the trick used (300 − F) instead of (235 − F), what would the total be?',350,['50 + 300.'],'350p.'),
+ C3('Think of a number, add 9, double it, take away 4, halve it, then take away your number. What do you get?',['4','5','7','9','14'],2,['(2(x + 9) − 4) ÷ 2 = x + 7.'],'x + 7 − x = 7.')]),
+KB('pk0269','A number plus its reciprocal','Try numbers, then think about what is possible.','E','02-0-2-represent-symbolically',14,[
+ W3(1,'Try one.','What is 2 + 1/2?',2.5,['Half is 0.5.'],'2.5.'),
+ W3(2,'Another.','What is 4 + 1/4?',4.25,['A quarter is 0.25.'],'4.25.'),
+ M3('Warm-up 1 is a big clue.','x + 1/x = 2.5, with x positive. What is the larger value of x?',2,['Try x = 2 and x = 0.5.'],'Both 2 and 0.5 work; the larger is 2.'),
+ H3(1,'Below 2?','For positive x, can x + 1/x be less than 2?',undefined,['Try values near 1.'],'No. It is smallest at x = 1, where it equals 2.',{mc:YN,ans:1}),
+ C3('For positive x, what is the smallest value of x + 1/x?',['0','1','2','2.5','There is none'],2,['Try x = 1.'],'2, when x = 1.')]),
+KB('pk0931','Zero product','If a product is 0, one part must be 0.','E','04-1-quadratic-models-and-algebra',8,[
+ W3(1,'Times zero.','5 × ? = 0. What is the missing number?',0,['Only one number works.'],'0.'),
+ W3(2,'The rule.','If A × B = 0, then…',undefined,['Try A = 3.'],'At least one of A and B is 0.',{mc:['at least one of A and B is 0','both are 0','A = B'],ans:0}),
+ M3('Make each bracket 0 in turn.','(x − 3)(x + 5) = 0. What is the larger solution?',3,['x − 3 = 0 or x + 5 = 0.'],'x = 3 or x = −5; the larger is 3.'),
+ H3(1,'Not for 8.','If A × B = 8, must one of them be 8?',undefined,['Try 2 × 4.'],'No: 2 × 4 = 8. The rule only works for 0.',{mc:YN,ans:1}),
+ C3('(2x − 6)(x + 1) = 0. What is the sum of the solutions?',['−2','2','3','4','5'],1,['x = 3 or x = −1.'],'3 + (−1) = 2.')]),
+KB('pk0966','Sign of π² − 7π + 12','Factorise, then think about where π sits.','E','04-1-quadratic-models-and-algebra',43,[
+ W3(1,'Factorise.','x² − 7x + 12 factorises as…',undefined,['Two numbers that multiply to 12 and add to 7.'],'(x − 3)(x − 4).',{mc:['(x − 3)(x − 4)','(x + 3)(x + 4)','(x − 2)(x − 6)'],ans:0}),
+ W3(2,'Signs.','When x is between 3 and 4, (x − 3) is positive and (x − 4) is…',undefined,['Try x = 3.5.'],'Negative.',{mc:['negative','positive','zero'],ans:0}),
+ M3('π is between 3 and 4.','Without a calculator, is π² − 7π + 12 positive, negative or zero?',undefined,['It is (π − 3)(π − 4).'],'Negative: (π − 3) is positive and (π − 4) is negative.',{mc:['Negative','Positive','Zero'],ans:0}),
+ H3(1,'Another value.','What is x² − 7x + 12 when x = 5?',2,['(5 − 3)(5 − 4).'],'2 × 1 = 2.'),
+ C3('For which of these x is x² − 5x + 6 negative?',['1','2','2.5','3','4'],2,['(x − 2)(x − 3) is negative between 2 and 3.'],'Only 2.5 is between 2 and 3.')]),
+KB('pk0976','Factorise x² + bx + 71','A prime constant leaves few choices.','E','04-1-quadratic-models-and-algebra',53,[
+ W3(1,'Factor pairs.','How many pairs of positive whole numbers multiply to 12?',3,['1 × 12, …'],'1 × 12, 2 × 6 and 3 × 4, so 3 pairs.'),
+ W3(2,'Check one.','Does x² + 7x + 12 = (x + 3)(x + 4)?',undefined,['Multiply out.'],'Yes: 3 + 4 = 7 and 3 × 4 = 12.',{mc:YN,ans:0}),
+ M3('71 is prime.','Which positive whole number b makes x² + bx + 71 factorise into whole-number brackets?',72,['71 = 1 × 71 only.'],'(x + 1)(x + 71) = x² + 72x + 71, so b = 72.'),
+ H3(1,'Negative b.','Which negative b also works?',-72,['(x − 1)(x − 71).'],'b = −72.'),
+ C3('How many whole numbers b make x² + bx + 12 factorise into whole-number brackets?',['3','4','6','8','12'],2,['Pairs 1 × 12, 2 × 6, 3 × 4, positive or negative.'],'b can be ±13, ±8 or ±7, which is 6 values.')]),
+KB('pk1032','Points 5 from the centre','Pythagoras gives the circle\'s equation.','E','04-2-transformations',55,[
+ W3(1,'A distance.','How far is (3, 4) from (0, 0)?',5,['Pythagoras.'],'√(9 + 16) = 5.'),
+ W3(2,'Another point.','Is (0, −5) 5 from the origin?',undefined,['It is straight down.'],'Yes.',{mc:YN,ans:0}),
+ M3('A point (x, y) is √(x² + y²) from the origin.','Which equation describes every point 5 from the origin?',undefined,['Distance 5 means √(x² + y²) = 5.'],'Squaring: x² + y² = 25.',{mc:['x² + y² = 25','x + y = 5','x² + y² = 5'],ans:0}),
+ H3(1,'Read it.','What is the radius of the circle x² + y² = 49?',7,['√49.'],'7.'),
+ C3('Which point lies on x² + y² = 100?',['(6, 8)','(5, 5)','(10, 10)','(7, 7)','(9, 2)'],0,['36 + 64.'],'6² + 8² = 100.')]),
+KB('pk1036','Not exactly √50','The last digit of a square gives it away.','N','04-3-competing-the-square',4,[
+ W3(1,'Last digit.','What is the last digit of 1 × 1?',1,['Easy one.'],'1.'),
+ W3(2,'Decimals.','A decimal ending in 1 is squared. Its last digit is…',undefined,['Only the last digits matter.'],'1.',{mc:['1','0','2'],ans:0}),
+ M3('Look at the last decimal digit.','Can 7.07106781² be exactly 50?',undefined,['Its square ends in the digit 1, far after the point.'],'No: the square ends in 1 many places after the point, so it isn\'t a whole number.',{mc:YN,ans:1}),
+ H3(1,'Another.','Can 5.656854249² be exactly 32?',undefined,['9 × 9 ends in 1.'],'No: its square ends in 1 after the point.',{mc:YN,ans:1}),
+ C3('What is the last digit of 2.2360679775²?',['0','1','5','6','9'],2,['5 × 5 = 25.'],'It ends in 5 (…25).')]),
+KB('pk1137','1000 edges','Count the most edges a set of nodes can have.','P','05-1-graph-theory',25,[
+ W3(1,'Four nodes.','A simple graph joins each pair of nodes at most once. With 4 nodes, how many edges can it have at most?',6,['Every pair joined.'],'4 × 3 ÷ 2 = 6.'),
+ W3(2,'Ten nodes.','At most how many edges with 10 nodes?',45,['10 × 9 ÷ 2.'],'45.'),
+ M3('n nodes give at most n(n − 1) ÷ 2 edges.','What is the fewest nodes a simple graph with 1000 edges can have?',46,['45 × 44 ÷ 2 = 990.','46 × 45 ÷ 2 = 1035.'],'45 nodes allow only 990 edges; 46 allow 1035. So 46.'),
+ H3(1,'The most.','At most how many edges can a simple graph with 46 nodes have?',1035,['46 × 45 ÷ 2.'],'1035.'),
+ C3('What is the fewest nodes for a simple graph with 100 edges?',['10','14','15','20','50'],2,['14 × 13 ÷ 2 = 91.'],'14 nodes allow 91 edges; 15 allow 105.')]),
+KB('pk1131','An odd total degree','Each edge adds 2 to the total.','P','05-1-graph-theory',19,[
+ W3(1,'One edge.','A graph has one edge joining two nodes. What is its total degree (the degrees added)?',2,['Each end counts.'],'1 + 1 = 2.'),
+ W3(2,'Each edge.','How much does each edge add to the total degree?',2,['It has two ends.'],'2.'),
+ M3('Every edge adds 2.','Can a graph have an odd total degree?',undefined,['The total is 2 × the number of edges.'],'No: the total is always twice the number of edges, so even.',{mc:YN,ans:1}),
+ H3(1,'Count.','A graph has 7 edges. What is its total degree?',14,['2 × 7.'],'14.'),
+ C3('A graph has nodes with degrees 3, 3, 2, 2 and 2. How many edges does it have?',['5','6','7','12','24'],1,['Total degree ÷ 2.'],'12 ÷ 2 = 6.')]),
+KB('pk1191','What should 3⁰ be?','Follow the pattern down.','N','05-2-primes-products-and-exponents',18,[
+ W3(1,'Divide by 3.','What is 3² ÷ 3?',3,['9 ÷ 3.'],'3 = 3¹.'),
+ W3(2,'Again.','What is 3¹ ÷ 3?',1,['3 ÷ 3.'],'1.'),
+ M3('Each step down the powers divides by 3.','Following the pattern 3³, 3², 3¹, …, what should 3⁰ be?',undefined,['3¹ ÷ 3.'],'1: each step divides by 3, and 3 ÷ 3 = 1.',{mc:['1','0','3'],ans:0}),
+ H3(1,'Use it.','What is 7⁰ + 7¹?',8,['1 + 7.'],'8.'),
+ C3('What is 5⁰ × 5² ÷ 5¹?',['0','1','5','25','125'],2,['1 × 25 ÷ 5.'],'5.')]),
+KB('pk1228','Three in a row divide by 6','A proof card: one is even, one is a multiple of 3.','N','05-2-primes-products-and-exponents',55,[
+ W3(1,'Try one.','What is 4 × 5 × 6?',120,['20 × 6.'],'120, which divides by 6.'),
+ W3(2,'What is always there?','Among three whole numbers in a row there is always…',undefined,['Think about every second and every third number.'],'At least one even number and one multiple of 3.',{mc:['an even number and a multiple of 3','a prime number','a square number'],ans:0}),
+ PF('Which argument proves that the product of three whole numbers in a row always divides by 6?','One of them is even and one is a multiple of 3, so the product has factors 2 and 3.','4 × 5 × 6 = 120 divides by 6, so it always works.','Three numbers multiplied always make a multiple of 6.',['Use warm-up 2.'],'Every run of three has an even number and a multiple of 3, so 2 × 3 divides the product. One example proves nothing, and 1 × 1 × 5 shows the last option is false.'),
+ H3(1,'Four in a row.','Is the product of four whole numbers in a row always divisible by 24?',undefined,['Two evens (one a multiple of 4) and a multiple of 3.'],'Yes: 8 × 3 = 24 always divides it.',{mc:YN,ans:0}),
+ C3('Which of these must divide the product of any three whole numbers in a row?',['4','5','6','9','12'],2,['Try 1 × 2 × 3.'],'6. (1 × 2 × 3 = 6 shows the bigger ones needn\'t.)')]),
+KB('pk1229','Box of 2002','Split the prime factors as evenly as you can.','N','05-2-primes-products-and-exponents',56,[
+ W3(1,'Prime factors.','2002 = 2 × 7 × 11 × 13. What is its largest prime factor?',13,['Read it off.'],'13.'),
+ W3(2,'One box.','A box is 2 × 7 × 143. What do its sides add to?',152,['2 + 7 + 143.'],'152.'),
+ M3('Keep the three sides close together.','A box has whole-number sides and volume 2002 cm³. What is the least possible sum of its three sides?',38,['Group the primes into three numbers close in size.'],'11 × 13 × 14 (14 = 2 × 7) gives 11 + 13 + 14 = 38.'),
+ H3(1,'A smaller box.','A box has whole-number sides and volume 30. What is the least sum of its sides?',10,['2 × 3 × 5.'],'2 + 3 + 5 = 10.'),
+ C3('A box has whole-number sides and volume 24. What is the least sum of its sides?',['8','9','10','11','26'],1,['2 × 3 × 4.'],'2 + 3 + 4 = 9.')]),
+KB('pk1230','Not a factor','Which small numbers can\'t divide it?','N','05-2-primes-products-and-exponents',57,[
+ W3(1,'Multiply.','What is 1 × 2 × 3 × 4 × 5 × 6?',720,['Step by step.'],'720.'),
+ W3(2,'Check one.','Is 8 a factor of 720?',undefined,['720 ÷ 8.'],'Yes: 720 ÷ 8 = 90.',{mc:YN,ans:0}),
+ M3('Check 1, 2, 3, … until one fails.','What is the smallest positive whole number that is NOT a factor of 720?',7,['1 to 6 all work.'],'720 ÷ 7 isn\'t whole, so 7.'),
+ H3(1,'Bigger.','What is the smallest positive whole number that is not a factor of 1 × 2 × … × 12?',13,['Every number up to 12 divides it.'],'13, a prime that isn\'t in the product.'),
+ C3('What is the smallest whole number that is not a factor of 1 × 2 × 3 × 4?',['5','6','7','9','10'],0,['1 × 2 × 3 × 4 = 24.'],'24\'s factors are 1, 2, 3, 4, 6, 8, 12, 24; 5 isn\'t one.')],OUT),
+KB('pk1233','An odd divisor','Odd into even leaves an even answer.','N','05-2-primes-products-and-exponents',60,[
+ W3(1,'Prime factors.','150 = 2 × 3 × 5 × 5. How many 5s are in it?',2,['Count them.'],'2.'),
+ W3(2,'Odd into even.','150 divided by an odd number (exactly) gives…',undefined,['The 2 stays in the answer.'],'An even number.',{mc:['an even number','an odd number','a fraction'],ans:0}),
+ M3('The answer is even, and the only even prime is 2.','150 ÷ X is a prime number, and X is odd. What is X?',75,['150 ÷ X must be 2.'],'The answer is even and prime, so it is 2. X = 75.'),
+ H3(1,'Is it possible?','420 ÷ X is prime, with X odd. Is there such an X?',undefined,['420 = 4 × 105.'],'No: dividing by an odd X leaves a multiple of 4, which can\'t be prime.',{mc:YN,ans:1}),
+ C3('90 ÷ X is prime and X is odd. What is X?',['9','15','30','45','90'],3,['90 ÷ X = 2.'],'X = 45.')],OUT),
+KB('pk1237','Composite but not even','Build the smallest one from the right primes.','N','05-2-primes-products-and-exponents',64,[
+ W3(1,'Composite?','Is 9 composite (not prime, bigger than 1)?',undefined,['9 = 3 × 3.'],'Yes.',{mc:YN,ans:0}),
+ W3(2,'Not even.','What is the smallest composite number that is not divisible by 2?',9,['Check 4, 6, 8, 9.'],'9.'),
+ M3('Use the smallest prime that is allowed, twice.','What is the smallest composite number not divisible by 2 or 3?',25,['It must be made of primes 5 and up.'],'5 × 5 = 25.'),
+ H3(1,'One more prime.','What is the smallest composite number not divisible by 2, 3 or 5?',49,['7 × 7.'],'49.'),
+ C3('What is the smallest composite number not divisible by 2, 3, 5 or 7?',['49','77','91','121','143'],3,['11 × 11.'],'121.')])];
+
+BUILD.push(...BUILD12);
+/* rotate right-answer positions in batches 10 onwards (the earlier loop ran before them) */
+const LATE=[...BUILD10,...BUILD11,...BUILD12];
+{let n=0;for(const c of [...LATE].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach(l=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
 /* multiple choice on build-up cards: where the right option was written first, move it round in turn (first, second, third, …), so "always the first" isn't a pattern (30 Dec) */
 {let n=0;for(const c of [...BUILD].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach((l,i)=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
 
