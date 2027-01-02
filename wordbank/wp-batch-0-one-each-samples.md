@@ -1,119 +1,119 @@
 # Samples: wp-batch-0-one-each.js
 
-Made by `word-problems-check.js` on 2026-12-26. 10 written, 0 still to do, 0 errors, 0 warnings.
+Made by `word-problems-check.js` on 2026-12-30. 10 written, 0 still to do, 0 errors, 0 warnings.
 
 Three runs of each template. The checks cannot tell whether a problem reads well, whether the working is right, or whether it needs a skill the student has not met. Read for those.
 
 **one-gp-4a** · level 4 · l-shape-area-then-cost · needs PA7 · Cambridge · 4 marks
 
-- The diagram shows the plan of a classroom floor. Carpet costs $20 for each square metre. Work out the total cost of covering it. [diagram: An L-shape, marked 10 m, 6 m, 5 m, 11 m]  
-  *Split it into two rectangles → Bottom: 10 × 6 = 60 m² → The top part is 11 − 6 = 5 m high → Top: 5 × 5 = 25 m² → 60 + 25 = 85 m² → 85 × 20 = $1700* · **Answer: $1700**
-- The diagram shows the plan of a play area. Rubber matting costs $25 for each square metre. Work out the total cost of covering it. [diagram: An L-shape, marked 10 m, 4 m, 6 m, 7 m]  
-  *Split it into two rectangles → Bottom: 10 × 4 = 40 m² → The top part is 7 − 4 = 3 m high → Top: 6 × 3 = 18 m² → 40 + 18 = 58 m² → 58 × 25 = $1450* · **Answer: $1450**
-- The diagram shows the plan of a classroom floor. Carpet costs $12 for each square metre. Work out the total cost of covering it. [diagram: An L-shape, marked 6 m, 5 m, 4 m, 7 m]  
-  *Split it into two rectangles → Bottom: 6 × 5 = 30 m² → The top part is 7 − 5 = 2 m high → Top: 4 × 2 = 8 m² → 30 + 8 = 38 m² → 38 × 12 = $456* · **Answer: $456**
+- The diagram shows the plan of a play area. Rubber matting costs $25 for each square metre. Work out the total cost of covering it. [diagram: An L-shape, marked 12 m, 3 m, 8 m, 7 m]  
+  *Split it into two rectangles → Bottom: 12 × 3 = 36 m² → The top part is 7 − 3 = 4 m high → Top: 8 × 4 = 32 m² → 36 + 32 = 68 m² → 68 × 25 = $1700* · **Answer: $1700**
+- The diagram shows the plan of a garage floor. Floor paint costs $6 for each square metre. Work out the total cost of covering it. [diagram: An L-shape, marked 10 m, 6 m, 2 m, 8 m]  
+  *Split it into two rectangles → Bottom: 10 × 6 = 60 m² → The top part is 8 − 6 = 2 m high → Top: 2 × 2 = 4 m² → 60 + 4 = 64 m² → 64 × 6 = $384* · **Answer: $384**
+- The diagram shows the plan of a classroom floor. Carpet costs $12 for each square metre. Work out the total cost of covering it. [diagram: An L-shape, marked 11 m, 3 m, 5 m, 9 m]  
+  *Split it into two rectangles → Bottom: 11 × 3 = 33 m² → The top part is 9 − 3 = 6 m high → Top: 5 × 6 = 30 m² → 33 + 30 = 63 m² → 63 × 12 = $756* · **Answer: $756**
 
-**one-gc-3a** · level 3 · wheel-turns-distance · needs CI2, N11 · Edexcel · 3 marks · twists: convert, mix · **calculator**
+**one-gc-3a** · level 3 · wheel-turns-distance · needs CI5, N11 · Edexcel · 3 marks · twists: convert, mix
 
-- The wheel of a shopping trolley has a radius of 5 cm. The wheel makes 52 complete turns without slipping. Work out how far it travels. Give your answer in metres, correct to 1 decimal place. [diagram: A circle, marked radius 5 cm]  
-  *Diameter: 2 × 5 = 10 cm → One turn is the circumference: π × 10 = 31.415… cm → 52 turns: 31.415… × 52 = 1633.628… cm → ÷ 100 = 16.336… m → = 16.3 m (1 d.p.)* · **Answer: 16.3 m**
-- The wheel of a wheelchair has a diameter of 59 cm. The wheel makes 8 complete turns without slipping. Work out how far it travels. Give your answer in metres, correct to 1 decimal place. [diagram: A circle, marked diameter 59 cm]  
-  *One turn is the circumference: π × 59 = 185.353… cm → 8 turns: 185.353… × 8 = 1482.831… cm → ÷ 100 = 14.828… m → = 14.8 m (1 d.p.)* · **Answer: 14.8 m**
-- The wheel of a scooter has a diameter of 20 cm. The wheel makes 29 complete turns without slipping. Work out how far it travels. Give your answer in metres, correct to 1 decimal place. [diagram: A circle, marked diameter 20 cm]  
-  *One turn is the circumference: π × 20 = 62.831… cm → 29 turns: 62.831… × 29 = 1822.123… cm → ÷ 100 = 18.221… m → = 18.2 m (1 d.p.)* · **Answer: 18.2 m**
+- The wheel of a shopping trolley has a diameter of 14 cm. The wheel makes 50 complete turns without slipping. Work out how far it travels. Give your answer in metres, in terms of π. [diagram: A circle, marked diameter 14 cm]  
+  *One turn is the circumference: π × 14 = 14π cm → 50 turns: 14 × 50 = 700, so 700π cm → ÷ 100 = 7π m* · **Answer: 7π m**
+- The wheel of a wheelchair has a radius of 32 cm. The wheel makes 50 complete turns without slipping. Work out how far it travels. Give your answer in metres, in terms of π. [diagram: A circle, marked radius 32 cm]  
+  *Diameter: 2 × 32 = 64 cm → One turn is the circumference: π × 64 = 64π cm → 50 turns: 64 × 50 = 3200, so 3200π cm → ÷ 100 = 32π m* · **Answer: 32π m**
+- The wheel of a wheelchair has a diameter of 64 cm. The wheel makes 50 complete turns without slipping. Work out how far it travels. Give your answer in metres, in terms of π. [diagram: A circle, marked diameter 64 cm]  
+  *One turn is the circumference: π × 64 = 64π cm → 50 turns: 64 × 50 = 3200, so 3200π cm → ÷ 100 = 32π m* · **Answer: 32π m**
 
 **one-gy-4a** · level 4 · two-legs-then-straight-back-total · needs PY2 · Cambridge · 4 marks · **calculator**
 
-- A helicopter leaves an airfield, flies 48 km due west, then 34 km due south, then goes straight back to the airfield. Work out the total length of the journey. Give your answer correct to 3 significant figures.  
-  *The last part is the hypotenuse of a right-angled triangle → x² = 48² + 34² = 3460 → x = √3460 = 58.821… → 48 + 34 + 58.821… = 140.821… → = 141 km (3 s.f.)* [diagram in the solution: A right-angled triangle, marked 48 km, x, 34 km] · **Answer: 141 km**
-- A boat leaves a harbour, sails 15.5 km due south, then 11.5 km due west, then goes straight back to the harbour. Work out the total length of the journey. Give your answer correct to 3 significant figures.  
-  *The last part is the hypotenuse of a right-angled triangle → x² = 11.5² + 15.5² = 372.5 → x = √372.5 = 19.300… → 11.5 + 15.5 + 19.300… = 46.300… → = 46.3 km (3 s.f.)* [diagram in the solution: A right-angled triangle, marked 11.5 km, x, 15.5 km] · **Answer: 46.3 km**
-- A drone leaves its base, flies 620 m due north, then 900 m due west, then goes straight back to the base. Work out the total length of the journey. Give your answer correct to 3 significant figures.  
-  *The last part is the hypotenuse of a right-angled triangle → x² = 900² + 620² = 1194400 → x = √1194400 = 1092.886… → 900 + 620 + 1092.886… = 2612.886… → = 2610 m (3 s.f.)* [diagram in the solution: A right-angled triangle, marked 900 m, x, 620 m] · **Answer: 2610 m**
+- A walker leaves a campsite, walks 3 km due south, then 6 km due east, then goes straight back to the campsite. Work out the total length of the journey. Give your answer correct to 3 significant figures.  
+  *The last part is the hypotenuse of a right-angled triangle → x² = 6² + 3² = 45 → x = √45 = 6.708… → 6 + 3 + 6.708… = 15.708… → = 15.7 km (3 s.f.)* [diagram in the solution: A right-angled triangle, marked 6 km, x, 3 km] · **Answer: 15.7 km**
+- A helicopter leaves an airfield, flies 71 km due west, then 61 km due south, then goes straight back to the airfield. Work out the total length of the journey. Give your answer correct to 3 significant figures.  
+  *The last part is the hypotenuse of a right-angled triangle → x² = 71² + 61² = 8762 → x = √8762 = 93.605… → 71 + 61 + 93.605… = 225.605… → = 226 km (3 s.f.)* [diagram in the solution: A right-angled triangle, marked 71 km, x, 61 km] · **Answer: 226 km**
+- A robot lawnmower leaves its charging point, drives 37 m due west, then 18 m due south, then goes straight back to the charging point. Work out the total length of the journey. Give your answer correct to 3 significant figures.  
+  *The last part is the hypotenuse of a right-angled triangle → x² = 37² + 18² = 1693 → x = √1693 = 41.146… → 37 + 18 + 41.146… = 96.146… → = 96.1 m (3 s.f.)* [diagram in the solution: A right-angled triangle, marked 37 m, x, 18 m] · **Answer: 96.1 m**
 
 **one-gs-2a** · level 2 · name-the-quadrilateral-from-clues · needs SH3, SH4, SH5, SH6 · AQA · 1 mark
 
-- Dev is designing a garden pond with four straight sides. It has rotational symmetry of order 2, but no lines of symmetry. What is the best name for the shape? (A parallelogram / A kite / A square / A rectangle)  
+- Noah is designing a garden pond with four straight sides. It has rotational symmetry of order 2, but no lines of symmetry. What is the best name for the shape? (A square / A kite / A parallelogram / A rectangle)  
   *A rectangle and a rhombus also have order 2, but they have two lines of symmetry → So it is a parallelogram* [diagram in the solution: A parallelogram] · **Answer: A parallelogram**
-- Ravi is designing a stained glass window with four straight sides. Its opposite sides are parallel, but it has no lines of symmetry. What is the best name for the shape? (A square / A rhombus / A kite / A parallelogram)  
+- Dev is designing a tile with four straight sides. Its opposite sides are parallel, but it has no lines of symmetry. What is the best name for the shape? (A square / A kite / A rhombus / A parallelogram)  
   *Opposite sides parallel: a parallelogram, rhombus, rectangle or square → No lines of symmetry leaves only the parallelogram* [diagram in the solution: A parallelogram] · **Answer: A parallelogram**
-- Maya is designing a logo with four straight sides. It has rotational symmetry of order 2, but no lines of symmetry. What is the best name for the shape? (A rectangle / A square / A kite / A parallelogram)  
-  *A rectangle and a rhombus also have order 2, but they have two lines of symmetry → So it is a parallelogram* [diagram in the solution: A parallelogram] · **Answer: A parallelogram**
+- Kai is designing a flower bed with four straight sides. It has four lines of symmetry. What is the best name for the shape? (A rhombus / A trapezium / A kite / A square)  
+  *A rectangle and a rhombus have two lines of symmetry, and a kite has one → Four lines of symmetry, so it is a square* [diagram in the solution: A square] · **Answer: A square**
 
 **one-gt-4a** · level 4 · reflect-a-corner-then-describe-fully · needs TF3, TF10 · Cambridge · 5 marks · twists: parts
 
-- Triangle ABC and triangle DEF are drawn on the grid. [diagram: A grid. A shape with corners A(-1, 3), B(1, 3), C(-1, 4). A dashed shape with corners D(0, -2), E(0, 0), F(-1, -2)]
-  - (a) Triangle ABC is reflected in the line y = −1. Write down the coordinates of the image of A. [2]  
-    *y = −1 is a horizontal line → A (−1, 3) is 4 squares from the line, so its image is 4 squares from it on the other side → A goes to (−1, −5)* · **(−1, −5)**
-  - (b) Describe fully the single transformation that maps triangle ABC onto triangle DEF. [3]  
-    *Marks: It is a rotation, and no other transformation is mentioned · 90° anticlockwise (270° clockwise is the same) · The centre is (2, 1)* [diagram in the solution: A grid. A shape with corners A(-1, 3), B(1, 3), C(-1, 4). A dashed shape with corners D(0, -2), E(0, 0), F(-1, -2). A point at (2, 1)] · **A rotation of 90° anticlockwise, centre (2, 1).**
-- Triangle ABC and triangle DEF are drawn on the grid. [diagram: A grid. A shape with corners A(-1, -2), B(0, -2), C(-1, -5). A dashed shape with corners D(-2, 1), E(-2, 0), F(-5, 1)]
+- Triangle ABC and triangle DEF are drawn on the grid. [diagram: A grid. A shape with corners A(1, 2), B(3, 2), C(1, 1). A dashed shape with corners D(3, -2), E(3, -4), F(2, -2)]
   - (a) Triangle ABC is reflected in the line y = 1. Write down the coordinates of the image of A. [2]  
-    *y = 1 is a horizontal line → A (−1, −2) is 3 squares from the line, so its image is 3 squares from it on the other side → A goes to (−1, 4)* · **(−1, 4)**
+    *y = 1 is a horizontal line → A (1, 2) is 1 square from the line, so its image is 1 square from it on the other side → A goes to (1, 0)* [diagram in the solution: A grid. A shape with corners A(1, 2), B(3, 2), C(1, 1). A dashed shape with corners (1, 0), (3, 0), (1, 1). the line y = 1] · **(1, 0)**
   - (b) Describe fully the single transformation that maps triangle ABC onto triangle DEF. [3]  
-    *Marks: It is a rotation, and no other transformation is mentioned · 90° clockwise (270° anticlockwise is the same) · The centre is (0, 0)* [diagram in the solution: A grid. A shape with corners A(-1, -2), B(0, -2), C(-1, -5). A dashed shape with corners D(-2, 1), E(-2, 0), F(-5, 1). A point at (0, 0)] · **A rotation of 90° clockwise, centre (0, 0).**
-- Triangle ABC and triangle DEF are drawn on the grid. [diagram: A grid. A shape with corners A(-1, 2), B(2, 2), C(-1, 3). A dashed shape with corners D(0, -3), E(0, 0), F(-1, -3)]
-  - (a) Triangle ABC is reflected in the line x = 2. Write down the coordinates of the image of A. [2]  
-    *x = 2 is a vertical line → A (−1, 2) is 3 squares from the line, so its image is 3 squares from it on the other side → A goes to (5, 2)* [diagram in the solution: A grid. A shape with corners A(-1, 2), B(2, 2), C(-1, 3). A dashed shape with corners (5, 2), (2, 2), (5, 3). the line x = 2] · **(5, 2)**
+    *Marks: It is a rotation, and no other transformation is mentioned · 90° clockwise (270° anticlockwise is the same) · The centre is (0, −1)* [diagram in the solution: A grid. A shape with corners A(1, 2), B(3, 2), C(1, 1). A dashed shape with corners D(3, -2), E(3, -4), F(2, -2). A point at (0, -1)] · **A rotation of 90° clockwise, centre (0, −1).**
+- Triangle ABC and triangle DEF are drawn on the grid. [diagram: A grid. A shape with corners A(0, -2), B(3, -2), C(0, -3). A dashed shape with corners D(-3, 1), E(-3, -2), F(-4, 1)]
+  - (a) Triangle ABC is reflected in the line x = 1. Write down the coordinates of the image of A. [2]  
+    *x = 1 is a vertical line → A (0, −2) is 1 square from the line, so its image is 1 square from it on the other side → A goes to (2, −2)* [diagram in the solution: A grid. A shape with corners A(0, -2), B(3, -2), C(0, -3). A dashed shape with corners (2, -2), (-1, -2), (2, -3). the line x = 1] · **(2, −2)**
   - (b) Describe fully the single transformation that maps triangle ABC onto triangle DEF. [3]  
-    *Marks: It is a rotation, and no other transformation is mentioned · 90° anticlockwise (270° clockwise is the same) · The centre is (2, 0)* [diagram in the solution: A grid. A shape with corners A(-1, 2), B(2, 2), C(-1, 3). A dashed shape with corners D(0, -3), E(0, 0), F(-1, -3). A point at (2, 0)] · **A rotation of 90° anticlockwise, centre (2, 0).**
+    *Marks: It is a rotation, and no other transformation is mentioned · 90° clockwise (270° anticlockwise is the same) · The centre is (0, 1)* [diagram in the solution: A grid. A shape with corners A(0, -2), B(3, -2), C(0, -3). A dashed shape with corners D(-3, 1), E(-3, -2), F(-4, 1). A point at (0, 1)] · **A rotation of 90° clockwise, centre (0, 1).**
+- Triangle ABC and triangle DEF are drawn on the grid. [diagram: A grid. A shape with corners A(0, 0), B(1, 0), C(0, -3). A dashed shape with corners D(-5, 1), E(-5, 2), F(-2, 1)]
+  - (a) Triangle ABC is reflected in the line x = −2. Write down the coordinates of the image of A. [2]  
+    *x = −2 is a vertical line → A (0, 0) is 2 squares from the line, so its image is 2 squares from it on the other side → A goes to (−4, 0)* [diagram in the solution: A grid. A shape with corners A(0, 0), B(1, 0), C(0, -3). A dashed shape with corners (-4, 0), (-5, 0), (-4, -3). the line x = -2] · **(−4, 0)**
+  - (b) Describe fully the single transformation that maps triangle ABC onto triangle DEF. [3]  
+    *Marks: It is a rotation, and no other transformation is mentioned · 90° anticlockwise (270° clockwise is the same) · The centre is (−3, −2)* [diagram in the solution: A grid. A shape with corners A(0, 0), B(1, 0), C(0, -3). A dashed shape with corners D(-5, 1), E(-5, 2), F(-2, 1). A point at (-3, -2)] · **A rotation of 90° anticlockwise, centre (−3, −2).**
 
 **one-nu-3a** · level 3 · rate-times-time-then-convert · needs UM5 · Edexcel · 3 marks · twists: convert, time
 
-- A tap drips 8 ml of water every minute. Work out how much water drips from the tap in 5 hours. Give your answer in litres.  
-  *There are 60 minutes in an hour: 8 × 60 = 480 ml → 480 × 5 = 2400 ml → 2400 ÷ 1000 = 2.4 litres* · **Answer: 2.4 litres**
-- A conveyor belt moves 40 cm every second. Work out how far it moves in 5 minutes. Give your answer in metres.  
-  *There are 60 seconds in a minute: 40 × 60 = 2400 cm → 2400 × 5 = 12000 cm → 12000 ÷ 100 = 120 m* · **Answer: 120 m**
-- A snail crawls 4 cm every minute. Work out how far it crawls in 4 hours. Give your answer in metres.  
-  *There are 60 minutes in an hour: 4 × 60 = 240 cm → 240 × 4 = 960 cm → 960 ÷ 100 = 9.6 m* · **Answer: 9.6 m**
+- A water cooler leaks 7 ml every minute. Work out how much water leaks in 8 hours. Give your answer in litres.  
+  *There are 60 minutes in an hour: 7 × 60 = 420 ml → 420 × 8 = 3360 ml → 3360 ÷ 1000 = 3.36 litres* · **Answer: 3.36 litres**
+- A water cooler leaks 7 ml every minute. Work out how much water leaks in 9 hours. Give your answer in litres.  
+  *There are 60 minutes in an hour: 7 × 60 = 420 ml → 420 × 9 = 3780 ml → 3780 ÷ 1000 = 3.78 litres* · **Answer: 3.78 litres**
+- A snail crawls 8 cm every minute. Work out how far it crawls in 9 hours. Give your answer in metres.  
+  *There are 60 minutes in an hour: 8 × 60 = 480 cm → 480 × 9 = 4320 cm → 4320 ÷ 100 = 43.2 m* · **Answer: 43.2 m**
 
 **one-sa-4a** · level 4 · median-range-then-compare · needs AV2, AV10 · Cambridge · 5 marks · twists: parts, time
 
-- Here are the marks of some students in Class A: 26, 24, 34, 36, 35, 31, 23. For Class B, the median is 36 and the range is 21.
-  - (a) Work out the median for Class A. [2]  
-    *In order: 23, 24, 26, 31, 34, 35, 36 → 7 values, so the middle one is number 4: 31* · **31**
-  - (b) Work out the range for Class A. [1]  
-    *Largest − smallest: 36 − 23 = 13* · **13**
-  - (c) Compare Class A with Class B. Write two comparisons. [2]  
-    *Marks: Compared the medians and said what it means: on average, Class A did worse · Compared the ranges and said what it means: Class A's marks vary less* · **On average, Class A did worse: its median is lower, 31 compared with 36. Class A's marks vary less: its range is smaller, 13 compared with 21.**
-- Here are the masses, in grams, of some eggs from Farm A: 48, 72, 69, 57, 63, 60, 52. For Farm B, the median is 67 g and the range is 16 g.
+- Here are the masses, in grams, of some eggs from Farm A: 54, 60, 68, 55, 65, 59, 49, 67, 51. For Farm B, the median is 55 g and the range is 26 g.
   - (a) Work out the median for Farm A. [2]  
-    *In order: 48, 52, 57, 60, 63, 69, 72 → 7 values, so the middle one is number 4: 60 g* · **60 g**
+    *In order: 49, 51, 54, 55, 59, 60, 65, 67, 68 → 9 values, so the middle one is number 5: 59 g* · **59 g**
   - (b) Work out the range for Farm A. [1]  
-    *Largest − smallest: 72 − 48 = 24 g* · **24 g**
+    *Largest − smallest: 68 − 49 = 19 g* · **19 g**
   - (c) Compare Farm A with Farm B. Write two comparisons. [2]  
-    *Marks: Compared the medians and said what it means: on average, Farm A has lighter eggs · Compared the ranges and said what it means: Farm A's masses vary more* · **On average, Farm A has lighter eggs: its median is lower, 60 compared with 67. Farm A's masses vary more: its range is bigger, 24 compared with 16.**
-- Here are the marks of some students in Class A: 45, 44, 46, 49, 48, 24, 30, 29, 23. For Class B, the median is 48 and the range is 20.
+    *Marks: Compared the medians and said what it means: on average, Farm A has heavier eggs · Compared the ranges and said what it means: Farm A's masses vary less* · **On average, Farm A has heavier eggs: its median is higher, 59 compared with 55. Farm A's masses vary less: its range is smaller, 19 compared with 26.**
+- Here are the numbers of minutes that Bus A was late on some days: 11, 6, 3, 24, 17, 15, 14, 1, 16. For Bus B, the median is 19 minutes and the range is 15 minutes.
+  - (a) Work out the median for Bus A. [2]  
+    *In order: 1, 3, 6, 11, 14, 15, 16, 17, 24 → 9 values, so the middle one is number 5: 14 minutes* · **14 minutes**
+  - (b) Work out the range for Bus A. [1]  
+    *Largest − smallest: 24 − 1 = 23 minutes* · **23 minutes**
+  - (c) Compare Bus A with Bus B. Write two comparisons. [2]  
+    *Marks: Compared the medians and said what it means: on average, Bus A is less late · Compared the ranges and said what it means: Bus A's times vary more* · **On average, Bus A is less late: its median is lower, 14 compared with 19. Bus A's times vary more: its range is bigger, 23 compared with 15.**
+- Here are the marks of some students in Class A: 47, 30, 39, 32, 44, 38, 34, 23, 35. For Class B, the median is 39 and the range is 28.
   - (a) Work out the median for Class A. [2]  
-    *In order: 23, 24, 29, 30, 44, 45, 46, 48, 49 → 9 values, so the middle one is number 5: 44* · **44**
+    *In order: 23, 30, 32, 34, 35, 38, 39, 44, 47 → 9 values, so the middle one is number 5: 35* · **35**
   - (b) Work out the range for Class A. [1]  
-    *Largest − smallest: 49 − 23 = 26* · **26**
+    *Largest − smallest: 47 − 23 = 24* · **24**
   - (c) Compare Class A with Class B. Write two comparisons. [2]  
-    *Marks: Compared the medians and said what it means: on average, Class A did worse · Compared the ranges and said what it means: Class A's marks vary more* · **On average, Class A did worse: its median is lower, 44 compared with 48. Class A's marks vary more: its range is bigger, 26 compared with 20.**
+    *Marks: Compared the medians and said what it means: on average, Class A did worse · Compared the ranges and said what it means: Class A's marks vary less* · **On average, Class A did worse: its median is lower, 35 compared with 39. Class A's marks vary less: its range is smaller, 24 compared with 28.**
 
 **one-sp-4a** · level 4 · two-without-replacement-same-or-different · needs PB11 · Cambridge · 4 marks
 
-- A drawer contains 4 yellow socks and 2 white socks. Two are taken at random, one after the other, and not put back. The tree diagram is not finished. Work out the probability that they are the same colour. [diagram: A tree diagram. Yellow (4/6), then Yellow or White; White (2/6), then Yellow or White]  
-  *After the first is taken, 5 are left → Both yellow: {4/6} × {3/5} = {12/30} → Both white: {2/6} × {1/5} = {2/30} → Add the two ends: {12/30} + {2/30} = {14/30} = {7/15}* [diagram in the solution: A tree diagram. Yellow (4/6), then Yellow (3/5) or White (2/5); White (2/6), then Yellow (4/5) or White (1/5)] · **Answer: 7/15**
-- A box contains 3 black pens and 6 white pens. Two are taken at random, one after the other, and not put back. The tree diagram is not finished. Work out the probability that they are different colours. [diagram: A tree diagram. Black (3/9), then Black or White; White (6/9), then Black or White]  
-  *After the first is taken, 8 are left → Black, then white: {3/9} × {6/8} = {18/72} → White, then black: {6/9} × {3/8} = {18/72} → Add the two ends: {18/72} + {18/72} = {36/72} = {1/2}* [diagram in the solution: A tree diagram. Black (3/9), then Black (2/8) or White (6/8); White (6/9), then Black (3/8) or White (5/8)] · **Answer: 1/2**
-- A bag contains 4 yellow counters and 2 red counters. Two are taken at random, one after the other, and not put back. The tree diagram is not finished. Work out the probability that they are different colours. [diagram: A tree diagram. Yellow (4/6), then Yellow or Red; Red (2/6), then Yellow or Red]  
-  *After the first is taken, 5 are left → Yellow, then red: {4/6} × {2/5} = {8/30} → Red, then yellow: {2/6} × {4/5} = {8/30} → Add the two ends: {8/30} + {8/30} = {16/30} = {8/15}* [diagram in the solution: A tree diagram. Yellow (4/6), then Yellow (3/5) or Red (2/5); Red (2/6), then Yellow (4/5) or Red (1/5)] · **Answer: 8/15**
+- A tin contains 8 blue badges and 2 white badges. Two are taken at random, one after the other, and not put back. The tree diagram is not finished. Work out the probability that they are different colours. [diagram: A tree diagram. Blue (8/10), then Blue or White; White (2/10), then Blue or White]  
+  *After the first is taken, 9 are left → Blue, then white: {8/10} × {2/9} = {16/90} → White, then blue: {2/10} × {8/9} = {16/90} → Add the two ends: {16/90} + {16/90} = {32/90} = {16/45}* [diagram in the solution: A tree diagram. Blue (8/10), then Blue (7/9) or White (2/9); White (2/10), then Blue (8/9) or White (1/9)] · **Answer: 16/45**
+- A bag contains 4 yellow marbles and 8 blue marbles. Two are taken at random, one after the other, and not put back. The tree diagram is not finished. Work out the probability that they are the same colour. [diagram: A tree diagram. Yellow (4/12), then Yellow or Blue; Blue (8/12), then Yellow or Blue]  
+  *After the first is taken, 11 are left → Both yellow: {4/12} × {3/11} = {12/132} → Both blue: {8/12} × {7/11} = {56/132} → Add the two ends: {12/132} + {56/132} = {68/132} = {17/33}* [diagram in the solution: A tree diagram. Yellow (4/12), then Yellow (3/11) or Blue (8/11); Blue (8/12), then Yellow (4/11) or Blue (7/11)] · **Answer: 17/33**
+- A jar contains 5 green sweets and 6 black sweets. Two are taken at random, one after the other, and not put back. The tree diagram is not finished. Work out the probability that they are the same colour. [diagram: A tree diagram. Green (5/11), then Green or Black; Black (6/11), then Green or Black]  
+  *After the first is taken, 10 are left → Both green: {5/11} × {4/10} = {20/110} → Both black: {6/11} × {5/10} = {30/110} → Add the two ends: {20/110} + {30/110} = {50/110} = {5/11}* [diagram in the solution: A tree diagram. Green (5/11), then Green (4/10) or Black (6/10); Black (6/11), then Green (5/10) or Black (5/10)] · **Answer: 5/11**
 
 **one-sg-3a** · level 3 · dual-bar-biggest-difference · needs DG6 · Edexcel · 3 marks · twists: decide
 
-- The bar chart shows how many adults and children visited a pool. For which day was the difference between the two bars the greatest? Work out this difference. [diagram: A bar chart of visitors. Adults: Mon 10, Tue 16, Wed 10, Thu 17, Fri 14. Children: Mon 17, Tue 14, Wed 5, Thu 16, Fri 3]  
-  *Mon: 17 − 10 = 7 → Tue: 16 − 14 = 2 → Wed: 10 − 5 = 5 → Thu: 17 − 16 = 1 → Fri: 14 − 3 = 11 → The greatest is Fri: 11* · **Answer: Fri, 11**
-- The bar chart shows how many boys and girls joined some clubs. For which club was the difference between the two bars the greatest? Work out this difference. [diagram: A bar chart of students. Boys: Chess 45, Art 25, Drama 15, Coding 50. Girls: Chess 30, Art 30, Drama 45, Coding 30]  
-  *Chess: 45 − 30 = 15 → Art: 30 − 25 = 5 → Drama: 45 − 15 = 30 → Coding: 50 − 30 = 20 → The greatest is Drama: 30* · **Answer: Drama, 30**
-- The bar chart shows how many books two classes borrowed. For which month was the difference between the two bars the greatest? Work out this difference. [diagram: A bar chart of books. Class 7A: Sep 50, Oct 50, Nov 95, Dec 35. Class 7B: Sep 70, Oct 25, Nov 25, Dec 15]  
-  *Sep: 70 − 50 = 20 → Oct: 50 − 25 = 25 → Nov: 95 − 25 = 70 → Dec: 35 − 15 = 20 → The greatest is Nov: 70* · **Answer: Nov, 70**
+- The bar chart shows how many students in Year 7 and Year 8 walked to school. For which day was the difference between the two bars the greatest? Work out this difference. [diagram: A bar chart of students. Year 7: Mon 75, Tue 85, Wed 80, Thu 90, Fri 75. Year 8: Mon 65, Tue 15, Wed 90, Thu 40, Fri 35]  
+  *Mon: 75 − 65 = 10 → Tue: 85 − 15 = 70 → Wed: 90 − 80 = 10 → Thu: 90 − 40 = 50 → Fri: 75 − 35 = 40 → The greatest is Tue: 70* · **Answer: Tue, 70**
+- The bar chart shows how many boys and girls joined some clubs. For which club was the difference between the two bars the greatest? Work out this difference. [diagram: A bar chart of students. Boys: Chess 40, Art 45, Drama 35, Coding 15. Girls: Chess 50, Art 40, Drama 25, Coding 30]  
+  *Chess: 50 − 40 = 10 → Art: 45 − 40 = 5 → Drama: 35 − 25 = 10 → Coding: 30 − 15 = 15 → The greatest is Coding: 15* · **Answer: Coding, 15**
+- The bar chart shows how many books two classes borrowed. For which month was the difference between the two bars the greatest? Work out this difference. [diagram: A bar chart of books. Class 7A: Sep 5, Oct 13, Nov 15, Dec 12. Class 7B: Sep 9, Oct 8, Nov 14, Dec 13]  
+  *Sep: 9 − 5 = 4 → Oct: 13 − 8 = 5 → Nov: 15 − 14 = 1 → Dec: 13 − 12 = 1 → The greatest is Oct: 5* · **Answer: Oct, 5**
 
 **one-sk-4a** · level 4 · pie-missing-angle-then-frequency · needs DC1, DC2 · AQA · 4 marks
 
-- The pie chart shows the drinks sold by a café one morning. 7 of the drinks were juice. Work out how many of the drinks were tea. [diagram: A pie chart: Coffee 54°, Juice 63°, Water 135°, Tea ?]  
-  *Missing angle: 360 − 54 − 63 − 135 = 108° → Juice: 63° is 7 drinks, so 63 ÷ 7 = 9° for each → Tea: 108 ÷ 9 = 12* · **Answer: 12**
-- The pie chart shows the pets seen at a vet one week. 15 of the pets were rabbits. Work out how many of the pets were birds. [diagram: A pie chart: Rabbits 120°, Cats 88°, Dogs 104°, Birds ?]  
-  *Missing angle: 360 − 120 − 88 − 104 = 48° → Rabbits: 120° is 15 pets, so 120 ÷ 15 = 8° for each → Birds: 48 ÷ 8 = 6* · **Answer: 6**
-- The pie chart shows the favourite fruit of some children. 24 of the children chose apple. Work out how many of the children chose mango. [diagram: A pie chart: Apple 144°, Banana 108°, Grapes 60°, Mango ?]  
-  *Missing angle: 360 − 144 − 108 − 60 = 48° → Apple: 144° is 24 children, so 144 ÷ 24 = 6° for each → Mango: 48 ÷ 6 = 8* · **Answer: 8**
+- The pie chart shows the drinks sold by a café one morning. 16 of the drinks were tea. Work out how many of the drinks were juice. [diagram: A pie chart: Tea 96°, Coffee 66°, Juice ?, Water 120°]  
+  *Missing angle: 360 − 96 − 66 − 120 = 78° → Tea: 96° is 16 drinks, so 96 ÷ 16 = 6° for each → Juice: 78 ÷ 6 = 13* · **Answer: 13**
+- The pie chart shows the favourite fruit of some children. 16 of the children chose banana. Work out how many of the children chose mango. [diagram: A pie chart: Grapes 116°, Apple 96°, Mango ?, Banana 64°]  
+  *Missing angle: 360 − 116 − 96 − 64 = 84° → Banana: 64° is 16 children, so 64 ÷ 16 = 4° for each → Mango: 84 ÷ 4 = 21* · **Answer: 21**
+- The pie chart shows the pets seen at a vet one week. 34 of the pets were cats. Work out how many of the pets were dogs. [diagram: A pie chart: Birds 55°, Rabbits 75°, Cats 170°, Dogs ?]  
+  *Missing angle: 360 − 55 − 75 − 170 = 60° → Cats: 170° is 34 pets, so 170 ÷ 34 = 5° for each → Dogs: 60 ÷ 5 = 12* · **Answer: 12**

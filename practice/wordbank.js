@@ -228,17 +228,17 @@ T({id: 'one-gp-4a', type: 4, needs: ['PA7'], areas: ['GP'], skel: 'l-shape-area-
       {pre: '$', fig: {shape: {k: 'L', W: L_, H, a, b, lab: {s0: `${L_} m`, s1: `${b} m`, s4: `${a} m`, s5: `${H} m`}}},
         wrongs: miss(A * c, [[(base + a * H) * c, `The top part isn't ${H} m high: take away the ${b} m below it.`], [L_ * H * c, 'That is the whole rectangle. One corner is missing.'], [2 * (L_ + H) * c, 'That uses the perimeter. Covering it needs the area.'], [A, 'That is the area. Now work out the cost.']])});
   }});
-T({id: 'one-gc-3a', type: 3, needs: ['CI2', 'N11'], areas: ['GC'], skel: 'wheel-turns-distance', ctx: 'travel', style: 'edexcel', cur: '', marks: 3, calc: true, tw: ['convert'],
-  desc: 'a wheel of known diameter (or radius) turns a number of times: how far it travels, in metres',
+T({id: 'one-gc-3a', type: 3, needs: ['CI5', 'N11'], areas: ['GC'], skel: 'wheel-turns-distance', ctx: 'travel', style: 'edexcel', cur: '', marks: 3, tw: ['convert'],
+  desc: 'a wheel of known diameter (or radius) turns a number of times: how far it travels, in metres, in terms of π (non-calculator since 31 Dec 2026, Matt: at level 4 with a calculator it was not the same kind of question as the others there)',
   gen: () => {
     for (;;) {
       const [w, lo, hi] = pick([['The wheel of a bike', 50, 70], ['The wheel of a wheelchair', 55, 65], ['The wheel of a scooter', 16, 24], ['The wheel of a pram', 18, 30], ['The wheel of a shopping trolley', 10, 16], ['The wheel of a wheelbarrow', 30, 42]]);
-      const d = 2 * ri(lo / 2, hi / 2), r = d / 2, byR = Math.random() < .35, n = ri(6, 60), v = Math.PI * d * n / 100, at = k => to1dp(v * k);
-      if (n % 10 === 0 && Math.random() < .5 || !clear1dp(v) || to1dp(3.142 * d * n / 100) !== to1dp(v)) continue;
-      return W(`${w} has a ${byR ? 'radius' : 'diameter'} of ${byR ? r : d} cm. The wheel makes ${n} complete turns without slipping. Work out how far it travels. Give your answer in metres, correct to 1 decimal place.`, to1dp(v),
-        [...(byR ? [`Diameter: 2 × ${r} = ${d} cm`] : []), `One turn is the circumference: π × ${d} = ${full(Math.PI * d)} cm`, `${n} turns: ${full(Math.PI * d)} × ${n} = ${full(Math.PI * d * n)} cm`, `÷ 100 = ${full(v)} m`, `= ${to1dp(v)} m (1 d.p.)`],
-        {suf: ' m', dp1: v, fig: {shape: {k: 'circle', r, show: byR ? 'r' : 'd', lab: byR ? {r: `${r} cm`} : {d: `${d} cm`}}},
-          wrongs: miss(to1dp(v), [[byR ? at(.5) : at(2), byR ? 'Circumference is π × diameter. You were given the radius.' : 'You were given the diameter, so don\'t double it: circumference is π × diameter.'], [to1dp(v * 100), 'That is in centimetres. Change it to metres.'], [to1dp(v * 10), 'There are 100 cm in a metre.'], [to1dp(Math.PI * r * r * n / 100), 'That uses the area. The wheel rolls along its edge, so use the circumference.']])});
+      const d = 2 * ri(Math.ceil(lo / 2), Math.floor(hi / 2)), r = d / 2, byR = Math.random() < .35, n = pick([10, 20, 25, 50, 100, 200]), k = d * n / 100;
+      if (!Number.isInteger(k) || byR && k % 2) continue;
+      return W(`${w} has a ${byR ? 'radius' : 'diameter'} of ${byR ? r : d} cm. The wheel makes ${n} complete turns without slipping. Work out how far it travels. Give your answer in metres, in terms of π.`, k,
+        [...(byR ? [`Diameter: 2 × ${r} = ${d} cm`] : []), `One turn is the circumference: π × ${d} = ${d}π cm`, `${n} turns: ${d} × ${n} = ${d * n}, so ${d * n}π cm`, `÷ 100 = ${nstr(k)}π m`],
+        {suf: 'π m', fig: {shape: {k: 'circle', r, show: byR ? 'r' : 'd', lab: byR ? {r: `${r} cm`} : {d: `${d} cm`}}},
+          wrongs: miss(k, [[nstr(byR ? k / 2 : 2 * k), byR ? 'Circumference is π × diameter. You were given the radius.' : 'You were given the diameter, so don\'t double it: circumference is π × diameter.'], [String(d * n), 'That is in centimetres. Change it to metres.'], [nstr(d * n / 10), 'There are 100 cm in a metre.'], [nstr(r * r * n / 100), 'That uses the area. The wheel rolls along its edge, so use the circumference.']])});
     }
   }});
 T({id: 'one-gy-4a', type: 4, needs: ['PY2'], areas: ['GY'], skel: 'two-legs-then-straight-back-total', ctx: 'travel', style: 'cam', cur: '', marks: 4, calc: true,
@@ -4079,6 +4079,336 @@ T({id: 'pa-5b', type: 5, needs: ['PA3', 'PA5', 'EQ7'], areas: ['GP', 'LE'], skel
     }
   }});
 })();
+// wp-batch-25-circles.js
+(() => {
+var crCirc = (r, show, u) => ({shape: {k: 'circle', r, show, lab: show === 'r' ? {r: `${r} ${u}`} : {d: `${2 * r} ${u}`}}});
+var crSemi = (r, u) => ({shape: {k: 'pm', words: 'A semicircle', it: [{t: 'arc', c: [0, 0], r, a0: 0, a1: 180}, {t: 'line', a: [-r, 0], b: [r, 0]}, {t: 'dot', c: [0, 0]}, {t: 'text', at: [0, 0], s: `${2 * r} ${u}`, dy: 16, anc: 'middle', of: [[-r, 0], [r, 0]]}]}});
+var crSector = (r, ang, u, words) => ({shape: {k: 'pm', words, it: [{t: 'area', d: [[['L', [0, 0]], ['A', [0, 0], r, 0, ang]]], fill: false}, {t: 'dot', c: [0, 0]},
+  {t: 'text', at: [r / 2, 0], s: `${r} ${u}`, dy: 14, anc: 'middle', of: [[0, 0], [r, 0]]}]}});
+var crPi = k => k === 1 ? 'π' : `${nstr(k)}π`;
+T({id: 'ci-1a', type: 1, needs: ['CI1'], areas: ['GC'], skel: 'radius-to-diameter-and-back', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'a round table, pond, clock or trampoline with its radius or diameter given (drawn): the other one',
+  gen: () => {
+    const [what, lo, hi, u] = pick([['A round table', 30, 70, 'cm'], ['A circular pond', 2, 9, 'm'], ['A clock face', 10, 25, 'cm'], ['A round trampoline', 2, 5, 'm'], ['A round rug', 50, 90, 'cm'], ['A circular flower bed', 2, 8, 'm']]);
+    const r = ri(lo, hi), toD = Math.random() < .5;
+    return W(toD ? `${what} has a radius of ${r} ${u}. Work out its diameter.` : `${what} has a diameter of ${2 * r} ${u}. Work out its radius.`, toD ? 2 * r : r,
+      [toD ? `Diameter = 2 × radius = 2 × ${r} = ${2 * r} ${u}` : `Radius = diameter ÷ 2 = ${2 * r} ÷ 2 = ${r} ${u}`], {suf: ' ' + u, fig: crCirc(r, toD ? 'r' : 'd', u),
+        wrongs: miss(toD ? 2 * r : r, toD ? [[String(r / 2), 'The diameter goes right across: it is twice the radius.']] : [[String(4 * r), 'The radius is half the diameter: divide by 2.']])});
+  }});
+T({id: 'ci-1b', type: 1, needs: ['CI5'], areas: ['GC'], skel: 'circumference-in-terms-of-pi', ctx: 'travel', style: 'plain', cur: '', marks: 1,
+  desc: 'a wheel, hoop, plate or track with its diameter or radius given (drawn): the circumference in terms of π',
+  gen: () => {
+    const [what, lo, hi, u] = pick([['A bike wheel', 25, 35, 'cm'], ['A hula hoop', 35, 50, 'cm'], ['A dinner plate', 10, 14, 'cm'], ['A round mirror', 15, 30, 'cm'], ['A circular running track', 30, 60, 'm'], ['A round clock', 10, 25, 'cm'],
+      ['A circular pond', 2, 9, 'm'], ['A round table', 30, 60, 'cm'], ['A round badge', 2, 4, 'cm'], ['A circular flower bed', 2, 8, 'm']]), r = ri(lo, hi), byR = Math.random() < .4;
+    return W(`${what} has a ${byR ? 'radius' : 'diameter'} of ${byR ? r : 2 * r} ${u}. Write its circumference in terms of π.`, 2 * r,
+      byR ? [`Circumference = 2 × π × radius = 2 × π × ${r} = ${crPi(2 * r)} ${u}`] : [`Circumference = π × diameter = π × ${2 * r} = ${crPi(2 * r)} ${u}`], {suf: `π ${u}`, fig: crCirc(r, byR ? 'r' : 'd', u),
+      wrongs: miss(2 * r, byR ? [[String(r), 'Circumference is 2 × π × radius: double the radius.'], [String(r * r), 'That is the area, πr². Circumference is 2πr.']] : [[String(r), 'Circumference is π × diameter, not π × radius.'], [String(4 * r), `π × ${2 * r}: don't double the diameter.`]])});
+  }});
+T({id: 'ci-2a', type: 2, needs: ['CI5', 'CI1'], areas: ['GC'], skel: 'area-from-diameter-in-terms-of-pi', ctx: 'food', style: 'aqa', cur: '', marks: 2,
+  desc: 'a pizza, round rug, cake, pond or lawn with its diameter (or radius) given (drawn): the area in terms of π',
+  gen: () => {
+    const [what, lo, hi, u, verb] = pick([['A pizza', 8, 20, 'cm', 'the top of the pizza'], ['A round cake', 8, 15, 'cm', 'the top of the cake'], ['A round rug', 2, 4, 'm', 'the rug'], ['A circular pond', 2, 10, 'm', 'the surface of the pond'],
+      ['A round table', 30, 70, 'cm', 'the table top'], ['A circular lawn', 3, 15, 'm', 'the lawn'], ['A round coaster', 4, 6, 'cm', 'the coaster'], ['A round mirror', 10, 35, 'cm', 'the mirror'], ['A round trampoline', 2, 5, 'm', 'the trampoline'], ['A circular play mat', 2, 3, 'm', 'the mat']]), r = ri(lo, hi), A = r * r, byR = Math.random() < .3;
+    return W(`${what} has a ${byR ? 'radius' : 'diameter'} of ${byR ? r : 2 * r} ${u}. Work out the area of ${verb}. Give your answer in terms of π.`, A, [...(byR ? [] : [`Radius: ${2 * r} ÷ 2 = ${r} ${u}`]), `Area = π × ${r}² = ${crPi(A)} ${u}²`], {suf: `π ${u}²`, fig: crCirc(r, byR ? 'r' : 'd', u),
+      wrongs: miss(A, [[String(4 * A), `Halve the diameter first: the radius is ${r} ${u}.`], [String(2 * r), 'That is the circumference. Area is πr².'], [String(r), `Square the radius: ${r}² = ${r} × ${r} = ${A}.`]])});
+  }});
+T({id: 'ci-2b', type: 2, needs: ['CI6', 'CI5'], areas: ['GC'], skel: 'semicircle-or-quarter-area-in-terms-of-pi', ctx: 'building', style: 'cam', cur: '', marks: 2,
+  desc: 'a semicircular rug, window or stage (diameter given), or a quarter-circle lawn or shelf (radius given), drawn: its area in terms of π',
+  gen: () => {
+    const q = Math.random() < .4, n = q ? 4 : 2;
+    const [what, u, lo, hi] = q ? pick([['A lawn', 'm', 2, 12], ['A corner shelf', 'cm', 20, 40], ['A patio', 'm', 2, 6], ['A flower bed', 'm', 2, 8], ['A sandpit', 'm', 2, 4]])
+      : pick([['A rug', 'cm', 40, 80], ['A window', 'cm', 40, 80], ['A flower bed', 'm', 2, 6], ['A stage', 'm', 2, 8], ['A table top', 'cm', 40, 70], ['A sticker', 'cm', 2, 8], ['A badge', 'cm', 2, 6], ['A mirror', 'cm', 30, 60], ['A garden pond', 'm', 2, 6], ['A doormat', 'cm', 30, 50]]);
+    const R = 2 * ri((q ? Math.max(lo, 4) : lo) / 2, hi / 2), AA = R * R / n, byR = !q && Math.random() < .3;
+    const fig = q ? {shape: {k: 'pm', words: 'A quarter circle', it: [{t: 'area', d: [[['L', [0, 0]], ['A', [0, 0], R, 0, 90]]], fill: false}, {t: 'text', at: [R / 2, 0], s: `${R} ${u}`, dy: 14, anc: 'middle', of: [[0, 0], [R, 0]]}]}} : byR ? {shape: {k: 'pm', words: 'A semicircle', it: [{t: 'arc', c: [0, 0], r: R, a0: 0, a1: 180}, {t: 'line', a: [-R, 0], b: [R, 0]}, {t: 'dot', c: [0, 0]}, {t: 'line', a: [0, 0], b: [0, R], s: 'dash'}, {t: 'text', at: [0, R / 2], s: `${R} ${u}`, dx: 8, anc: 'start', of: [[0, 0], [0, R]]}]}} : crSemi(R, u);
+    return W(q ? `${what} is a quarter of a circle with a radius of ${R} ${u}. Work out its area. Give your answer in terms of π.` : `${what} is a semicircle with a ${byR ? 'radius' : 'diameter'} of ${byR ? R : 2 * R} ${u}. Work out its area. Give your answer in terms of π.`, AA,
+      [...(q || byR ? [] : [`Radius: ${2 * R} ÷ 2 = ${R} ${u}`]), `Whole circle: π × ${R}² = ${crPi(R * R)}`, `${q ? 'A quarter' : 'Half'} of it: ${R * R} ÷ ${n} = ${AA}, so ${crPi(AA)} ${u}²`],
+      {suf: `π ${u}²`, fig, wrongs: miss(AA, [[String(R * R), `That is the whole circle. Divide by ${n}.`], ...(q ? [[nstr(R * R / 2), 'A quarter circle: divide by 4, not 2.']] : [[String(2 * R * R), 'Halve the diameter first, then halve the circle.']]), [nstr(2 * R / n), 'That uses the circumference. Area is πr².']])});
+  }});
+T({id: 'ci-3a', type: 3, needs: ['CI8', 'CI5'], areas: ['GC'], skel: 'ring-shaped-path-area-exact', ctx: 'nature', style: 'edexcel', cur: '', marks: 3,
+  desc: 'a circular pond or fountain with a path of the same width all round: the area of the path (a ring), in terms of π',
+  gen: () => {
+    const [inner, outer, lo, hi, wmax] = pick([['circular pond', 'path', 2, 8, 2], ['round fountain', 'paved edge', 2, 6, 2], ['circular lawn', 'gravel path', 4, 12, 2], ['round flower bed', 'border of bark', 2, 6, 1], ['round swimming pool', 'tiled edge', 3, 8, 2], ['circular sandpit', 'grass strip', 2, 3, 1], ['round bandstand', 'brick path', 3, 6, 3]]), r = ri(lo, hi), w = ri(1, wmax), R = r + w, A = R * R - r * r;
+    const out = Math.random() < .4;
+    return W(out ? `A ${inner} has a ${outer} ${w} m wide all the way round it. The ${inner} and the ${outer} together make a circle with a diameter of ${2 * R} m. Work out the area of the ${outer}. Give your answer in terms of π.` : `A ${inner} has a radius of ${r} m. A ${outer} ${w} m wide goes all the way round it. Work out the area of the ${outer}. Give your answer in terms of π.`, A,
+      [out ? `Outer radius: ${2 * R} ÷ 2 = ${R} m, ${inner} radius: ${R} − ${w} = ${r} m` : `Outer radius: ${r} + ${w} = ${R} m`, `Whole circle: π × ${R}² = ${crPi(R * R)}`, `${inner[0].toUpperCase() + inner.slice(1)}: π × ${r}² = ${crPi(r * r)}`, `${crPi(R * R)} − ${crPi(r * r)} = ${crPi(A)} m²`],
+      {suf: 'π m²', fig: {shape: {k: 'pm', words: `Two circles with the same centre: radii ${r} m and ${R} m`, it: [{t: 'area', d: [[['A', [0, 0], R, 0, 360]]], fill: false}, {t: 'area', d: [[['A', [0, 0], r, 0, 360]]], fill: false}, {t: 'dot', c: [0, 0]},
+        {t: 'line', a: [0, 0], b: [r, 0]}, {t: 'line', a: [r, 0], b: [R, 0], s: 'dash'}, {t: 'text', at: [r / 2, 0], s: `${r} m`, dy: -12, anc: 'middle', of: [[0, 0], [r, 0]]}, {t: 'text', at: [(r + R) / 2, 0], s: `${w} m`, dy: -12, anc: 'middle', of: [[r, 0], [R, 0]]}]}}, wrongs: miss(A, [[String(w * w), `Take the ${inner} away from the whole circle, not the width squared.`], [String(R * R), `That is the ${inner} and the ${outer} together. Take the ${inner} away.`], [String((r + 2 * w) ** 2 - r * r), `The ${outer} is ${w} m wide, so the outer radius is ${r} + ${w}, not ${r} + ${2 * w}.`]])});
+  }});
+T({id: 'ci-3b', type: 3, needs: ['CI1', 'CI5', 'CI6'], areas: ['GC'], skel: 'round-table-radius-circumference-area-half-exact', ctx: 'leisure', style: 'cam', cur: '', marks: 4, hub: 'core',
+  desc: 'in parts: a round table top or trampoline: its radius, its circumference and its area in terms of π, then half of it',
+  gen: () => {
+    const [what, lo, hi, u] = pick([['round table top', 30, 60, 'cm'], ['round trampoline', 2, 5, 'm'], ['circular pond', 2, 8, 'm'], ['round rug', 2, 3, 'm']]), r = ri(lo, hi), name = nm();
+    return P(`${name}'s ${what} has a diameter of ${2 * r} ${u}.`, [
+      W('Write down its radius.', r, [`${2 * r} ÷ 2 = ${r} ${u}`], {suf: ' ' + u, marks: 1, wrongs: miss(r, [[String(4 * r), 'The radius is half the diameter.']])}),
+      W('Work out its circumference. Give your answer in terms of π.', 2 * r, [`π × ${2 * r} = ${crPi(2 * r)} ${u}`], {suf: `π ${u}`, marks: 1, wrongs: miss(2 * r, [[String(r * r), 'That is the area. Circumference is π × diameter.']])}),
+      W(`${name} covers half of it with a cloth. Work out the area of the cloth. Give your answer in terms of π.`, r * r / 2, [`Whole area: π × ${r}² = ${crPi(r * r)}`, `Half: ${crPi(r * r / 2)} ${u}²`], {suf: `π ${u}²`, marks: 2,
+        wrongs: miss(r * r / 2, [[String(r * r), 'That is the whole circle. The cloth covers half.'], [String(2 * r * r), 'Use the radius, not the diameter, and then halve.']])})]);
+  }});
+T({id: 'ci-4a', type: 4, needs: ['CI2', 'MO6'], areas: ['GC', 'FM'], skel: 'fence-round-a-circle-whole-metres-cost', ctx: 'building', style: 'cam', cur: '$', marks: 3, calc: true, tw: ['interpret'],
+  desc: 'a circular pond, pen or flower bed: its circumference, fencing bought in whole metres, then the cost',
+  gen: () => {
+    for (;;) {
+      const [what, lo, hi] = pick([['a circular pond', 15, 60], ['a circular sheep pen', 30, 80], ['a circular flower bed', 15, 40], ['a round paddling pool', 12, 30], ['a round fire pit', 10, 20], ['a round vegetable patch', 15, 35]]), r = ri(lo, hi) / 10, C = 2 * Math.PI * r, m = Math.ceil(C), p = pick([4, 5, 6, 8, 9, 12, 15]);
+      if (r * 10 % 10 === 0 || C - Math.floor(C) < .1 || Math.ceil(C) - C < .05) continue;
+      return W(`A fence goes all the way round ${what} with a radius of ${nstr(r)} m. Fencing is sold in whole metres and costs $${p} a metre. Work out the cost of the fencing.`, m * p,
+        [`Circumference: 2 × π × ${nstr(r)} = ${full(C)} m`, `Buy ${m} m (${m - 1} m is not enough)`, `${m} × ${p} = $${m * p}`], {pre: '$', sol: crCirc(r, 'r', 'm'),
+          wrongs: miss(m * p, [[String((m - 1) * p), `${m - 1} m is not enough to go all the way round. Round up.`], [String(Math.ceil(Math.PI * r) * p), 'The circumference is 2 × π × radius, or π × diameter.'], [String(Math.ceil(Math.PI * r * r) * p), 'That uses the area. A fence goes round the edge.']])});
+    }
+  }});
+T({id: 'ci-4b', type: 4, needs: ['CI3', 'P3'], areas: ['GC', 'RP'], skel: 'pizza-areas-better-value-calculator', ctx: 'food', style: 'aqa', cur: '£', marks: 3, calc: true,
+  desc: 'two round pizzas (or cakes, or pies) of different sizes and prices: the area of the larger to 3 significant figures, and which is better value',
+  gen: () => {
+    for (;;) {
+      const d1 = pick([20, 22, 24, 25, 26]), d2 = pick([30, 32, 35, 36, 40]), p1 = pick([5, 6, 7, 8]), p2 = pick([9, 10, 11, 12, 13, 14]), A1 = Math.PI * (d1 / 2) ** 2, A2 = Math.PI * (d2 / 2) ** 2;
+      const u1 = A1 / p1, u2 = A2 / p2;
+      if (Math.abs(u1 - u2) / Math.min(u1, u2) < .08 || !clear3sf(A2)) continue;
+      const [food, s, L] = pick([['pizza', 'A small pizza', 'A large pizza'], ['cake', 'A small cake', 'A large cake'], ['pie', 'A small pie', 'A large pie'], ['tart', 'A small tart', 'A large tart'], ['quiche', 'A small quiche', 'A large quiche']]), best = u2 > u1 ? 'The large one' : 'The small one';
+      const ask = pick([`Work out the area of the large ${food}, to 3 significant figures. Which is better value?`, `Find the area of the large ${food}, to 3 significant figures. Which gives more for each £1?`, `Work out the area of the large one, to 3 significant figures. Which ${food} is better value?`]);
+      return W(`${s}: diameter ${d1} cm, £${p1}. ${L}: diameter ${d2} cm, £${p2}. ${ask}`, to3sf(A2),
+        [`Radii: ${d2} ÷ 2 = ${nstr(d2 / 2)} cm and ${d1} ÷ 2 = ${nstr(d1 / 2)} cm`, `Large: π × ${nstr(d2 / 2)}² = ${full(A2)} = ${to3sf(A2)} cm²`, `Small: π × ${nstr(d1 / 2)}² = ${full(A1)} cm²`, `For each £1: large ${full(u2)} cm², small ${full(u1)} cm²`, `${best} gives more for each £1`],
+        {suf: ' cm²', sf3: A2, pick: {opts: ['The small one', 'The large one'], a: best}, sol: crCirc(d2 / 2, 'd', 'cm'),
+          wrongs: miss(to3sf(A2), [[to3sf(Math.PI * d2 * d2), 'Halve the diameter first: area is π × radius².'], [to3sf(Math.PI * d2), 'That is the circumference. Area is πr².']])});
+    }
+  }});
+T({id: 'ci-4c', type: 4, needs: ['CI4', 'UM2'], areas: ['GC', 'NU'], skel: 'radius-back-from-area-or-distance-in-cm-calculator', ctx: 'nature', style: 'edexcel', cur: '', marks: 3, calc: true, tw: ['back', 'convert'],
+  desc: 'a round rug, mat or pond with its area in m² (or a wheel that travels a distance in m in a number of turns): the radius in centimetres, to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      if (Math.random() < .5) {
+        const [what, lo, hi] = pick([['A round rug', 10, 50], ['A round mat', 5, 20], ['A round table cloth', 10, 30], ['A circular pond', 30, 99], ['A round paddling pool', 20, 60]]), A = ri(lo, hi) / 10, r = Math.sqrt(A / Math.PI) * 100;
+        if (A * 10 % 10 === 0 || !clear3sf(r)) continue;
+        return W(`${what} has an area of ${nstr(A)} m². Work out its radius in centimetres. Give your answer correct to 3 significant figures.`, to3sf(r),
+          [`π × r² = ${nstr(A)}`, `r² = ${nstr(A)} ÷ π = ${full(A / Math.PI)}`, `r = √${full(A / Math.PI)} = ${full(r / 100)} m`, `× 100 = ${full(r)} = ${to3sf(r)} cm`],
+          {suf: ' cm', sf3: r, sol: {shape: {k: 'circle', r: 1, show: 'r', lab: {r: 'r'}}},
+            wrongs: miss(to3sf(r), [[to3sf(r / 100), 'That is in metres. There are 100 cm in a metre.'], [to3sf(A / Math.PI * 100), 'That is r². Take the square root before changing to cm.'], [to3sf(Math.sqrt(A * 10000 / Math.PI) / 10), 'An area in m² changes to cm² by × 10 000, not × 100. Find r in metres first.']])});
+      }
+      const [what, lo, hi] = pick([['The wheel of a bike', 25, 35], ['The wheel of a scooter', 8, 12], ['The wheel of a pram', 9, 15], ['The wheel of a wheelchair', 27, 33]]), n = ri(10, 60), r0 = ri(lo * 10, hi * 10) / 10, d = Math.round(2 * Math.PI * r0 * n / 100 * 10) / 10, r = d * 100 / (2 * Math.PI * n);
+      if (!clear3sf(r) || d * 10 % 10 === 0) continue;
+      return W(`${what} turns ${n} times and travels ${nstr(d)} m. It does not slip. Work out the radius of the wheel in centimetres. Give your answer correct to 3 significant figures.`, to3sf(r),
+        [`One turn: ${nstr(d)} ÷ ${n} = ${full(d / n)} m`, `× 100 = ${full(d * 100 / n)} cm, the circumference`, `r = ${full(d * 100 / n)} ÷ (2 × π) = ${full(r)} = ${to3sf(r)} cm`],
+        {suf: ' cm', sf3: r, sol: {shape: {k: 'circle', r: 1, show: 'r', lab: {r: 'r'}}},
+          wrongs: miss(to3sf(r), [[to3sf(r * 2), 'That is the diameter. Halve it.'], [to3sf(r / 100), 'That is in metres. There are 100 cm in a metre.'], [to3sf(d * 100 / n), 'That is the circumference of the wheel. Divide by 2 × π.']])});
+    }
+  }});
+T({id: 'ci-4d', type: 4, needs: ['CI7', 'AN3'], areas: ['GC', 'GA'], skel: 'last-slice-angle-round-centre-then-sector', ctx: 'food', style: 'cam', cur: '', marks: 4, calc: true,
+  desc: 'a round pizza, cake or pie cut from the centre: three slices with given angles are eaten; the angle of what is left, then its area or curved edge, to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      const ang = 5 * ri(5, 30), r = ri(4, 15), area = Math.random() < .55, v = area ? ang / 360 * Math.PI * r * r : ang / 360 * 2 * Math.PI * r;
+      const e1 = 5 * ri(8, 24), e2 = 5 * ri(8, 24), e3 = 360 - ang - e1 - e2;
+      if (e3 < 30 || e3 > 140 || new Set([e1, e2, e3, ang]).size < 4 || !clear3sf(v)) continue;
+      const [food, u] = pick([['pizza', 'cm'], ['cake', 'cm'], ['pie', 'cm'], ['cheese', 'cm'], ['tart', 'cm']]);
+      return W(`A round ${food} has a radius of ${r} ${u}. It is cut into slices from the centre. Three slices, with angles ${e1}°, ${e2}° and ${e3}°, are eaten. The rest of the ${food} is left in one piece. Work out ${area ? 'the area of the top of the piece that is left' : 'the length of the curved edge of the piece that is left'}. Give your answer correct to 3 significant figures.`, to3sf(v),
+        [`Angles round the centre add to 360°: 360 − ${e1} − ${e2} − ${e3} = ${ang}°`, area ? `${ang}/360 × π × ${r}² = ${full(v)}` : `${ang}/360 × 2 × π × ${r} = ${full(v)}`, `= ${to3sf(v)} ${area ? u + '²' : u} (3 s.f.)`],
+        {suf: area ? ` ${u}²` : ' ' + u, sf3: v, sol: crSector(r, ang, u, `The piece that is left: radius ${r} ${u}, angle ${ang}°`),
+          wrongs: miss(to3sf(v), area ? [[to3sf(Math.PI * r * r), 'That is the whole top. Take the fraction that is left.'], [to3sf(ang / 360 * 2 * Math.PI * r), 'That is the curved edge. The area uses π × r².'], [to3sf((360 - ang) / 360 * Math.PI * r * r), 'That is the part that was eaten.']]
+            : [[to3sf(2 * Math.PI * r), 'That is the whole edge. Take the fraction that is left.'], [to3sf(ang / 360 * Math.PI * r * r), 'That is the area. The curved edge uses 2 × π × r.']])});
+    }
+  }});
+T({id: 'ci-5a', type: 5, needs: ['CI7', 'CI5', 'CI4'], areas: ['GC'], skel: 'sector-area-then-angle-back-then-radius-back', ctx: 'food', style: 'cam', cur: '', marks: 6, hub: 'ext', tw: ['back'],
+  desc: 'in parts: slices of a round cake or pizza: a slice\'s area in terms of π, the angle of another slice from its area, then the radius of another cake from a slice\'s area and angle',
+  gen: () => {
+    for (;;) {
+      const r = ri(6, 12), N = [3, 4, 5, 6, 8, 9, 10, 12], n1 = pick(N), n2 = pick(N), n3 = pick(N), R = ri(4, 12), k1 = r * r / n1, k2 = r * r / n2, k3 = R * R / n3;
+      if (!Number.isInteger(k1) || !Number.isInteger(k2) || !Number.isInteger(k3) || n1 === n2 || R === r) continue;
+      const a1 = 360 / n1, a2 = 360 / n2, a3 = 360 / n3, food = pick(['cake', 'pizza', 'pie', 'cheese']);
+      return P(`A round ${food} has a radius of ${r} cm. It is cut into slices from the centre.`, [
+        W(`One slice has an angle of ${a1}° at the centre. Work out the area of its top. Give your answer in terms of π.`, k1, [`${a1}° is 1/${n1} of 360°`, `Whole top: π × ${r}² = ${crPi(r * r)}`, `${r * r} ÷ ${n1} = ${k1}, so ${crPi(k1)} cm²`], {suf: 'π cm²', marks: 2,
+          wrongs: miss(k1, [[nstr(2 * r / n1), 'That uses 2 × π × r, the circumference. Area uses π × r².'], [String(r * r), 'That is the whole top. Take the fraction of it.']])}),
+        W(`Another slice has a top with an area of ${crPi(k2)} cm². Work out its angle at the centre.`, a2, [`Whole top: π × ${r}² = ${crPi(r * r)}`, `${r * r} ÷ ${k2} = ${n2}, so the slice is 1/${n2} of the ${food}`, `360 ÷ ${n2} = ${a2}°`], {suf: '°', marks: 2,
+          wrongs: miss(a2, [[String(n2), `The slice is 1/${n2} of the ${food}. Find 1/${n2} of 360°.`], [nstr(360 * k2 / 100), 'Compare it with the whole top, π × r², not with 100.']])}),
+        W(`A slice of a different round ${food} has an angle of ${a3}° and a top with an area of ${crPi(k3)} cm². Work out the radius of that ${food}.`, R, [`${a3}° is 1/${n3} of 360°`, `Whole top: ${k3} × ${n3} = ${R * R}, so ${crPi(R * R)}`, `r² = ${R * R}, r = ${R} cm`], {suf: ' cm', marks: 2,
+          wrongs: miss(R, [[String(R * R), 'That is r². Take the square root.']])})]);
+    }
+  }});
+T({id: 'ci-5b', type: 5, needs: ['CI6', 'CI8', 'CI5'], areas: ['GC'], skel: 'semicircle-logo-two-small-semicircles-cut-out-exact', ctx: 'school', style: 'aqa', cur: '', marks: 4,
+  desc: 'a logo: a large semicircle with two small semicircles cut out along its straight edge, side by side: the area left, in terms of π',
+  gen: () => {
+    for (;;) {
+      const [thing, verb, top] = pick([['logo', 'draws', 40], ['badge', 'designs', 12], ['card', 'cuts out', 24], ['sticker', 'designs', 16], ['stencil', 'cuts out', 30], ['logo', 'paints', 40]]), a = 2 * ri(2, 10), b = 2 * ri(2, 10), D = a + b, big = D * D / 8, s1 = a * a / 8, s2 = b * b / 8, A = big - s1 - s2, who = nm();
+      if (a === b || D > top || D < 8 || !Number.isInteger(big) && D % 4) continue;
+      const half = (d) => `radius ${d / 2}, π × ${d / 2}² ÷ 2 = ${crPi(d * d / 8)}`;
+      return W(`${who} ${verb} a ${thing}. It starts as a semicircle with a diameter of ${D} cm. Two smaller semicircles, with diameters ${a} cm and ${b} cm, are cut out side by side along the straight edge. Work out the area of the ${thing} that is left. Give your answer in terms of π.`, A,
+        [`Large semicircle: ${half(D)}`, `Small ones: ${half(a)} and ${half(b)}`, `${big} − ${s1} − ${s2} = ${A}, so ${crPi(A)} cm²`],
+        {suf: 'π cm²', sol: {shape: {k: 'pm', words: `The ${thing}: a semicircle of diameter ${D} cm with semicircles of diameter ${a} cm and ${b} cm cut out along its straight edge`, it: [{t: 'area', d: [[['A', [0, 0], D / 2, 0, 180], ['A', [-D / 2 + a / 2, 0], a / 2, 180, 360], ['A', [D / 2 - b / 2, 0], b / 2, 180, 360]]], fill: false}]}},
+          wrongs: miss(A, [[String(big - s1), 'There are two small semicircles to take away.'], [String(4 * A), 'Use the radius: half of each diameter.'], [String(big), 'Take the two small semicircles away.'], [String(2 * A), 'Each piece is a semicircle: halve each whole circle.']])});
+    }
+  }});
+})();
+// wp-batch-26-pythagoras.js
+(() => {
+var pyTri = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
+var pySurd = n => { let k = 1, m = n; for (let f = Math.floor(Math.sqrt(m)); f >= 2; f--) if (m % (f * f) === 0) { k = f; m = m / (f * f); break; } return [k, m]; };
+var pyS = n => { const [k, m] = pySurd(n); return m === 1 ? String(k) : `${k === 1 ? '' : k}√${m}`; };
+var pyEasy = (x, y) => { const z = n => { while (n % 10 === 0) n /= 10; return n; }; return Math.min(z(x), z(y)) < 10 && Math.max(z(x), z(y)) < 100; };
+var pyShow = n => pyS(n) === '√' + n ? '√' + n : `√${n} = ${pyS(n)}`;
+var pyRt = (a, b, labs) => ({shape: {k: 'rt', a, b, lab: labs}});
+T({id: 'py-1a', type: 1, needs: ['PY1'], areas: ['GY'], skel: 'squares-on-the-sides-areas', ctx: 'building', style: 'plain', cur: '', marks: 1,
+  desc: 'three square tiles, rugs or flower beds whose sides make a right-angled triangle between them: the area of the third square from the other two (drawn)',
+  gen: () => {
+    const [what, UU, kk] = pick([['square tiles', 'cm', [1, 2]], ['square flower beds', 'm', [1, 2]], ['square stickers', 'cm', [1]], ['square ponds', 'm', [1, 2]], ['square photos', 'cm', [1, 2]], ['square mats', 'dm', [1]]].filter(r => r[1] !== 'dm')), [a, b, c] = pick(pyTri.slice(0, 4)), k = pick(kk), A = (a * k) ** 2, B = (b * k) ** 2, C = (c * k) ** 2, big = Math.random() < .6;
+    const start = pick([`Three ${what} touch at their corners around a right-angled triangle.`, `The sides of three ${what} make a right-angled triangle.`]), q = big ? `${start} The two smaller squares have areas ${A} ${UU}² and ${B} ${UU}². Work out the area of the largest square.`
+      : `${start} The largest square has an area of ${C} ${UU}². Another has an area of ${A} ${UU}². Work out the area of the third square.`;
+    const P = a * k, Q = b * k;
+    return W(q, big ? C : B, [big ? `The two smaller squares add up to the largest: ${A} + ${B} = ${C} ${UU}²` : `The largest square is the other two added: ${C} − ${A} = ${B} ${UU}²`],
+      {suf: ` ${UU}²`, fig: {shape: {k: 'pm', words: 'A right-angled triangle with a square on each side', nonote: true, it: [{t: 'poly', p: [[0, 0], [P, 0], [0, Q]]}, {t: 'poly', p: [[0, 0], [P, 0], [P, -P], [0, -P]]}, {t: 'poly', p: [[0, 0], [0, Q], [-Q, Q], [-Q, 0]]}, {t: 'poly', p: [[P, 0], [0, Q], [Q, Q + P], [P + Q, P]]}]}},
+        wrongs: miss(big ? C : B, big ? [[String(P + Q), 'That adds the sides. Add the areas of the squares.'], [String(Math.abs(B - A)), 'The largest square is the two smaller ones added, not taken away.']] : [[String(C + A), 'The largest square is the two smaller ones added, so take away.']])});
+  }});
+T({id: 'py-1b', type: 1, needs: ['PY7'], areas: ['GY'], skel: 'longest-side-in-a-story-triples', ctx: 'leisure', style: 'plain', cur: '', marks: 2,
+  desc: 'a zip wire, a guy rope, a path across a field or a ramp: the two shorter sides (a whole-number triple) are given, drawn: the longest side',
+  gen: () => {
+    const [what, u, kl, ask] = pick([
+      ['A zip wire goes from the top of a tower {b} m tall to the ground, {a} m from the tower.', 'm', [1, 2, 3], 'How long is the zip wire?'],
+      ['A guy rope goes from the top of a pole {b} m tall to a peg {a} m from the pole.', 'm', [1], 'How long is the guy rope?'],
+      ['A rectangular field is {a} m long and {b} m wide. A straight path crosses it from corner to corner.', 'm', [10, 20], 'How long is the path?'],
+      ['A ramp goes up {b} cm over a flat distance of {a} cm.', 'cm', [10, 20], 'How long is its sloping top?'],
+      ['A kite is {b} m up, straight above a point {a} m from where its string is held at ground level.', 'm', [2, 3, 4], 'How long is the string?']]);
+    for (;;) {
+      let [a, b, c] = pick(pyTri); const k = pick(kl);
+      if (Math.random() < .5) [a, b] = [b, a];
+      a *= k; b *= k; c *= k;
+      if (/ramp/.test(what) && b > a / 3) continue;
+      if (/tower/.test(what) && (b > 40 || a > 80) || /pole/.test(what) && (b > 12 || a > 15) || /field/.test(what) && a * b > 200000 || /kite/.test(what) && b > 80) continue;
+      return W(`${what.replace('{a}', a).replace('{b}', b)} ${ask}`, c, [`It is the longest side: ${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}`, `√${c * c} = ${c} ${u}`],
+        {suf: ' ' + u, fig: pyRt(a, b, {s0: `${a} ${u}`, s1: '?', s2: `${b} ${u}`}), wrongs: miss(c, [[String(a + b), 'Square the two sides, add, then take the square root.'], [String(c * c), `That is the length squared. Take the square root of ${c * c}.`]])});
+    }
+  }});
+T({id: 'py-2a', type: 2, needs: ['PY7'], areas: ['GY'], skel: 'shorter-side-from-diagonal-triples', ctx: 'building', style: 'aqa', cur: '', marks: 2,
+  desc: 'a gate with a diagonal brace, a wardrobe door, a picture frame or a field: the diagonal and one side given (a triple), drawn: the other side',
+  gen: () => {
+    for (;;) {
+      const [what, u, k, part, the, dim] = pick([['A gate', 'cm', pick([10, 20, 30, 40]), 'A diagonal bar on the gate', 'the gate', 'height'], ['A rectangular picture frame', 'cm', pick([2, 3, 4, 5]), 'A diagonal wire across the back of the frame', 'the frame', 'height'], ['A rectangular field', 'm', pick([5, 10, 20]), 'A diagonal path across the field', 'the field', 'length'], ['A tablet screen', 'cm', pick([1, 2]), 'The diagonal of the screen', 'the screen', 'height'], ['A rectangular window', 'cm', pick([10, 20, 30]), 'The diagonal of the window', 'the window', 'height']]);
+      let [a, b, c] = pick(pyTri.slice(0, 5)); if (Math.random() < .5) [a, b] = [b, a]; a *= k; b *= k; c *= k;
+      if (what === 'A gate' && (a > 400 || b > 200 || b < 60)) continue;
+      if (/window|frame/.test(what) && (a > 300 || b > 300)) continue;
+      if (/tablet/.test(what) && (a > 30 || b > 30 || Math.min(a, b) < 10)) continue;
+      return W(`${what} is ${a} ${u} wide. ${part} is ${c} ${u} long. Work out the ${dim} of ${the}.`, b,
+        [`The diagonal is the longest side, so take away: ${c}² − ${a}² = ${c * c} − ${a * a} = ${b * b}`, `√${b * b} = ${b} ${u}`],
+        {suf: ' ' + u, fig: pyRt(a, b, {s0: `${a} ${u}`, s1: `${c} ${u}`, s2: '?'}), wrongs: miss(b, [[nstr(Math.round(Math.sqrt(a * a + c * c) * 10) / 10), 'The diagonal is the longest side, so take the squares away, not add them.'], [String(c - a), 'Square both, take away, then take the square root.']])});
+    }
+  }});
+T({id: 'py-2b', type: 2, needs: ['PY6'], areas: ['GY'], skel: 'is-the-corner-square-decide', ctx: 'building', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a builder, gardener or carpenter measures two sides and the diagonal of a corner (drawn): is the corner a right angle? Decide by the squares',
+  gen: () => {
+    for (;;) {
+      let [a, b, c] = pick(pyTri.slice(0, 4)); const k = pick([1, 2, 10, 20, 50]), ok = Math.random() < .5; a *= k; b *= k; c *= k;
+      const C = ok ? c : c + pick([-1, 1]) * pick(k >= 10 ? [k / 5, k / 2] : [1]);
+      if (Math.max(a, b, C) > 400 || Math.min(a, b) < 3) continue;
+      const u = k >= 10 ? 'cm' : 'm', long = Math.max(a, b) / (u === 'cm' ? 100 : 1);
+      const [who, thing] = pick([['A builder', 'the corner of a wall', 0, 50], ['A gardener', 'the corner of a vegetable bed', .8, 16], ['A carpenter', 'the corner of a table top', .6, 3], ['A painter', 'the corner of a mural', .8, 12], ['A teacher', 'the corner of a display board', .6, 3]].filter(t => long >= t[2] && long <= t[3]));
+      const opts = ['Yes, it is a right angle', 'No, it is not a right angle'], ans = ok ? opts[0] : opts[1], s = a * a + b * b, cs = (a * a + b * b - C * C) / (2 * a * b);
+      return W(`${who} measures ${thing}. The two sides are ${a} ${u} and ${b} ${u}, and the diagonal between their ends is ${C} ${u}. Is the corner a right angle?`, ans,
+        [`${a}² + ${b}² = ${a * a} + ${b * b} = ${s}`, `${C}² = ${C * C}`, ok ? `They are the same, so it is a right angle` : `${s} is not ${C * C}, so it is not a right angle`],
+        {kind: 'choice', opts, notes: {[opts[ok ? 1 : 0]]: ok ? `${a}² + ${b}² = ${s} and ${C}² = ${C * C}: they match.` : `${a}² + ${b}² = ${s} but ${C}² = ${C * C}: they don't match.`},
+          fig: {shape: {k: 'pm', words: `Two sides of ${a} ${u} and ${b} ${u}, with a diagonal of ${C} ${u}`, it: [{t: 'poly', p: [[0, 0], [a, 0], [b * cs, b * Math.sqrt(1 - cs * cs)]], lab: [`${a} ${u}`, `${C} ${u}`, `${b} ${u}`]}]}}});
+    }
+  }});
+T({id: 'py-3a', type: 3, needs: ['CG6', 'PY7'], areas: ['GY', 'LC'], skel: 'which-point-is-nearer-distance', ctx: 'travel', style: 'cam', cur: '', marks: 3,
+  desc: 'a map grid in km: a start and two places with coordinates (differences make whole-number triples): which place is nearer, and how far it is',
+  gen: () => {
+    for (;;) {
+      const sx = ri(-4, 4), sy = ri(-4, 4), TT = [[3, 4, 5, 1], [3, 4, 5, 2], [5, 12, 13, 1]], [t1, t2] = [pick(TT), pick(TT)], T1 = t1.slice(0, 3), T2 = t2.slice(0, 3), k1 = t1[3], k2 = t2[3];
+      const sg = () => pick([-1, 1]), sw = (t) => Math.random() < .5 ? [t[0], t[1]] : [t[1], t[0]];
+      const [p1, q1] = sw(T1), [p2, q2] = sw(T2), A = [sx + sg() * p1 * k1, sy + sg() * q1 * k1], B = [sx + sg() * p2 * k2, sy + sg() * q2 * k2], dA = T1[2] * k1, dB = T2[2] * k2;
+      const xs = [sx, A[0], B[0]], ys = [sy, A[1], B[1]], X0 = Math.min(...xs) - 1, X1 = Math.max(...xs) + 1, Y0 = Math.min(...ys) - 1, Y1 = Math.max(...ys) + 1;
+      if (dA === dB || X1 - X0 > 14 || Y1 - Y0 > 14 || X0 > 0 || X1 < 0 || Y0 > 0 || Y1 < 0) continue;
+      const [place, a1, b1] = pick([['the campsite', 'the lake', 'the waterfall'], ['the school', 'the library', 'the sports centre'], ['the harbour', 'the lighthouse', 'the island'], ['the farm', 'the village', 'the station'], ['the hotel', 'the beach', 'the museum']]), near = dA < dB ? a1 : b1, Cap = w => w[0].toUpperCase() + w.slice(1);
+      const opts = [a1[0].toUpperCase() + a1.slice(1), b1[0].toUpperCase() + b1.slice(1)], ans = dA < dB ? opts[0] : opts[1];
+      return W(`On a map with a grid in km, ${place} is at S (${sx}, ${sy}), ${a1} is at P (${A[0]}, ${A[1]}) and ${b1} is at Q (${B[0]}, ${B[1]}). Which is nearer to ${place} in a straight line, and how far away is it?`, Math.min(dA, dB),
+        [`${opts[0]}: across ${Math.abs(A[0] - sx)}, up or down ${Math.abs(A[1] - sy)}, so √(${(A[0] - sx) ** 2} + ${(A[1] - sy) ** 2}) = √${dA * dA} = ${dA} km`, `${opts[1]}: across ${Math.abs(B[0] - sx)}, up or down ${Math.abs(B[1] - sy)}, so √(${(B[0] - sx) ** 2} + ${(B[1] - sy) ** 2}) = √${dB * dB} = ${dB} km`, `${near[0].toUpperCase() + near.slice(1)} is nearer`],
+        {suf: ' km', pick: {opts, a: ans}, fig: {grid: {pts: [{p: [sx, sy], lab: 'S'}, {p: A, lab: 'P'}, {p: B, lab: 'Q'}], x: [X0, X1], y: [Y0, Y1]}}, wrongs: miss(Math.min(dA, dB), [[String(Math.max(dA, dB)), 'That is the place further away.'], [String(dA < dB ? Math.abs(A[0] - sx) + Math.abs(A[1] - sy) : Math.abs(B[0] - sx) + Math.abs(B[1] - sy)), 'That adds the across and the up. The straight line is the long side of a right-angled triangle.']])});
+    }
+  }});
+T({id: 'py-3b', type: 3, needs: ['PY8', 'PA8'], areas: ['GY', 'GP'], skel: 'isosceles-end-height-then-area', ctx: 'leisure', style: 'cam', cur: '', marks: 4, hub: 'core',
+  desc: 'in parts: the end of a tent, a roof or a ramp is an isosceles triangle (drawn): its height, then its area',
+  gen: () => {
+    for (;;) {
+      let [a, b, c] = pick(pyTri.slice(0, 5)); const k = pick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20]); a *= k; b *= k; c *= k;
+      if (Math.random() < .5) [a, b] = [b, a];
+      const [what, u, bmin, bmax, hmax] = pick([['The end of a tent', 'cm', 100, 300, 200], ['The end of a garden shed roof', 'cm', 150, 300, 120], ['A triangular sail', 'cm', 100, 400, 600], ['The front of a dog kennel roof', 'cm', 50, 120, 60], ['A triangular banner', 'cm', 30, 120, 200], ['A triangular road sign', 'cm', 60, 120, 110], ['The gable end of a playhouse', 'cm', 100, 200, 100]]);
+      if (2 * a < bmin || 2 * a > bmax || b > hmax || b < a / 3 || !pyEasy(a, b)) continue;
+      return P(`${what} is an isosceles triangle. Its base is ${2 * a} ${u} and its two sloping sides are each ${c} ${u}.`, [
+        W('Work out its height.', b, [`The height cuts the base in half: ${a} ${u}`, `${c}² − ${a}² = ${c * c} − ${a * a} = ${b * b}`, `√${b * b} = ${b} ${u}`], {suf: ' ' + u, marks: 2,
+          wrongs: miss(b, [[nstr(Math.round(Math.sqrt(c * c - 4 * a * a) * 10) / 10 || c), 'The height cuts the base in half. Use half of the base.']])}),
+        W('Work out its area.', a * b, [`½ × base × height: ${2 * a} ÷ 2 = ${a}, then ${a} × ${b} = ${a * b} ${u}²`], {suf: ` ${u}²`, marks: 2, wrongs: miss(a * b, [[String(2 * a * b), 'A triangle is half of base × height.'], [String(a * c), 'Use the height, not the sloping side.']])})],
+        {fig: {shape: {k: 'iso', b: 2 * a, h: b, noh: true, lab: {s0: `${2 * a} ${u}`, s1: `${c} ${u}`, s2: `${c} ${u}`}}}});
+    }
+  }});
+T({id: 'py-3c', type: 3, needs: ['PY7', 'PA5'], areas: ['GY', 'GP'], skel: 'rectangle-side-from-diagonal-then-area', ctx: 'building', style: 'edexcel', cur: '', marks: 3,
+  desc: 'a rectangular phone, field, lawn or table top: the diagonal and one side given (a triple), drawn: its area',
+  gen: () => {
+    for (;;) {
+      const [what, u, ks] = pick([['A rectangular lawn', 'm', [1, 2, 3]], ['A rectangular field', 'm', [5, 10, 20]], ['A rectangular table top', 'cm', [5, 10, 20]], ['A rectangular rug', 'cm', [10, 20, 30, 40]], ['A rectangular photo', 'cm', [1, 2]], ['A rectangular car park', 'm', [2, 5, 10]], ['A rectangular playground', 'm', [1, 2, 4]], ['A rectangular noticeboard', 'cm', [5, 10, 20]]]);
+      let [a, b, c] = pick(pyTri.slice(0, 6)); const k = pick(ks); if (Math.random() < .5) [a, b] = [b, a]; a *= k; b *= k; c *= k;
+      if (u === 'cm' && Math.max(a, b) > 400 || /photo/.test(what) && Math.max(a, b) > 40 || !pyEasy(a, b)) continue;
+      return W(pick([`${what} is ${a} ${u} long. Its diagonal is ${c} ${u}. Work out its area.`, `${what} has a diagonal of ${c} ${u}. One side is ${a} ${u}. What is its area?`]), a * b, [`Width: ${c}² − ${a}² = ${c * c} − ${a * a} = ${b * b}, √${b * b} = ${b} ${u}`, `Area: ${a} × ${b} = ${a * b} ${u}²`],
+        {suf: ` ${u}²`, fig: {shape: {k: 'pm', words: `A rectangle ${a} ${u} long with a diagonal of ${c} ${u}`, it: [{t: 'poly', p: [[0, 0], [a, 0], [a, b], [0, b]], lab: [`${a} ${u}`, null, null, null]}, {t: 'line', a: [0, 0], b: [a, b]}, {t: 'text', at: [a / 2, b / 2], s: `${c} ${u}`, dx: -10, dy: -10, anc: 'end', of: [[0, 0], [a, b]]}]}},
+          wrongs: miss(a * b, [[String(a * c), 'Find the width first: the diagonal is not a side.'], [String(2 * (a + b)), 'That is the perimeter. Area is length × width.']])});
+    }
+  }});
+T({id: 'py-4a', type: 4, needs: ['CG6', 'PY2'], areas: ['GY', 'LC'], skel: 'distance-between-two-points-decimals', ctx: 'travel', style: 'cam', cur: '', marks: 3, calc: true,
+  desc: 'two places on a map grid in km, one coordinate negative: the straight-line distance between them, to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      const A = [ri(-6, 6), ri(-6, 6)], B = [ri(-6, 6), ri(-6, 6)], dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy);
+      if (!dx || !dy || A.concat(B).includes(0) || Number.isInteger(d) || !A.concat(B).some(v => v < 0) || Math.abs(dx) < 2 || Math.abs(dy) < 2 || !clear3sf(d)) continue;
+      const [p, q, what] = pick([['A lighthouse', 'a buoy', 'a boat sails straight'], ['A drone base', 'a farm', 'a drone flies straight'], ['A hut', 'a summit', 'a walker goes straight'], ['A helipad', 'a hospital', 'a helicopter flies straight']]);
+      return W(`On a map with a grid in km, ${p.toLowerCase()} is at (${A[0]}, ${A[1]}) and ${q} is at (${B[0]}, ${B[1]}). ${what[0].toUpperCase() + what.slice(1)} from one to the other. How far does it go? Give your answer correct to 3 significant figures.`, to3sf(d),
+        [`Across: from ${A[0]} to ${B[0]} is ${Math.abs(dx)}; up or down: from ${A[1]} to ${B[1]} is ${Math.abs(dy)}`, `√(${Math.abs(dx)}² + ${Math.abs(dy)}²) = √${dx * dx + dy * dy} = ${full(d)}`, `= ${to3sf(d)} km (3 s.f.)`],
+        {suf: ' km', sf3: d, sol: {grid: {pts: [{p: A, lab: 'A'}, {p: B, lab: 'B'}], lines: [{a: A, b: B, seg: true}], x: [-7, 7], y: [-7, 7]}},
+          wrongs: miss(to3sf(d), [[String(Math.abs(dx) + Math.abs(dy)), 'That adds the across and the up. The straight line is the long side of a right-angled triangle.'], [to3sf(Math.hypot(B[0] + A[0], B[1] + A[1])), 'Take one coordinate from the other to get the across and the up.']])});
+    }
+  }});
+T({id: 'py-4b', type: 4, needs: ['PY9'], areas: ['GY'], skel: 'longest-rod-in-a-box', ctx: 'shopping', style: 'aqa', cur: '', marks: 4, calc: true,
+  desc: 'a cuboid box: the longest straight stick that fits inside, to 3 significant figures, and whether a given umbrella, pole or bat fits',
+  gen: () => {
+    for (;;) {
+      const l = ri(30, 90), w = ri(15, 45), h = ri(10, 40), d = Math.hypot(l, w, h);
+      if (w >= l || h >= l || !clear3sf(d) || Number.isInteger(d)) continue;
+      const [obj, box] = pick([['an umbrella', 'a box'], ['a snooker cue', 'a crate'], ['a cricket bat', 'a storage box'], ['a walking stick', 'a parcel box'], ['a curtain pole', 'a packing box']]), L = Math.round(d) + pick([-3, -2, 2, 3]), fits = L <= d;
+      const opts = ['Yes, it fits', 'No, it does not fit'], ans = fits ? opts[0] : opts[1];
+      return W(`${box[0].toUpperCase() + box.slice(1)} is a cuboid ${l} cm long, ${w} cm wide and ${h} cm high. Work out the length of the longest straight stick that fits inside it, correct to 3 significant figures. Will ${obj} ${L} cm long fit?`, to3sf(d),
+        [`Diagonal of the base: √(${l}² + ${w}²) = √${l * l + w * w} = ${full(Math.hypot(l, w))}`, `Through the box: √(${l * l + w * w} + ${h}²) = √${l * l + w * w + h * h} = ${full(d)} = ${to3sf(d)} cm`, `${L} cm ${fits ? 'is shorter' : 'is longer'}, so ${fits ? 'it fits' : 'it does not fit'}`],
+        {suf: ' cm', sf3: d, pick: {opts, a: ans}, sol: {solid: {k: 'cuboid', w: l, h, d: w, lab: {w: `${l} cm`, h: `${h} cm`, d: `${w} cm`}}}, wrongs: miss(to3sf(d), [[to3sf(Math.hypot(l, w)), 'That is across the bottom. The longest stick goes from a bottom corner to the opposite top corner: use the height too.'], [String(l + w + h), 'Square the three lengths, add, then take the square root.']])});
+    }
+  }});
+T({id: 'py-4c', type: 4, needs: ['PY7', 'PA5'], areas: ['GY', 'GP'], skel: 'screen-height-from-diagonal-then-area-calculator', ctx: 'shopping', style: 'edexcel', cur: '', marks: 4, calc: true,
+  desc: 'a TV, laptop, tablet or phone screen: its diagonal and width given: its area, to 3 significant figures',
+  gen: () => {
+    for (;;) {
+      const [what, lo, hi, r0, r1] = pick([['A TV screen', 60, 160, .5, .6], ['A laptop screen', 28, 40, .55, .65], ['A tablet screen', 18, 30, .65, .78], ['A phone screen', 13, 18, .44, .5], ['A computer monitor', 50, 80, .52, .6]]);
+      const dg = ri(lo, hi), wd = Math.round(dg * Math.cos(Math.atan(r0 + Math.random() * (r1 - r0))) * 10) / 10, ht = Math.sqrt(dg * dg - wd * wd), A = wd * ht;
+      if (Number.isInteger(wd) || !clear3sf(A)) continue;
+      return W(`${what} is a rectangle. Its diagonal is ${dg} cm and its width is ${nstr(wd)} cm. Work out the area of the screen, correct to 3 significant figures.`, to3sf(A),
+        [`Height: √(${dg}² − ${nstr(wd)}²) = ${full(ht)} cm`, `Area: ${nstr(wd)} × ${full(ht)} = ${full(A)} = ${to3sf(A)} cm²`],
+        {suf: ' cm²', sf3: A, sol: {shape: {k: 'pm', words: `A rectangle ${nstr(wd)} cm wide with a diagonal of ${dg} cm`, it: [{t: 'poly', p: [[0, 0], [wd, 0], [wd, ht], [0, ht]], lab: [`${nstr(wd)} cm`, null, null, null]}, {t: 'line', a: [0, 0], b: [wd, ht]}, {t: 'text', at: [wd / 2, ht / 2], s: `${dg} cm`, dx: -10, dy: -10, anc: 'end', of: [[0, 0], [wd, ht]]}]}},
+          wrongs: miss(to3sf(A), [[to3sf(wd * dg), 'Find the height first: the diagonal is not a side.'], [to3sf(wd * Math.hypot(dg, wd)), 'The diagonal is the longest side, so take the squares away to find the height.']])});
+    }
+  }});
+T({id: 'py-5a', type: 5, needs: ['PY9', 'SR1'], areas: ['GY', 'NR'], skel: 'exact-diagonal-simplest-surd', ctx: 'building', style: 'cam', cur: '', marks: 3,
+  desc: 'a patio, a garden or a sheet of card: a straight cut or path from corner to corner; its exact length as a surd in its simplest form',
+  gen: () => {
+    for (;;) {
+      const a = ri(2, 12), b = ri(2, 12), s = a * a + b * b, [k, m] = pySurd(s);
+      if (a >= b || k === 1 || m === 1) continue;
+      const [what, u, act] = pick([['A rectangular patio', 'm', 'A straight line of tiles goes'], ['A rectangular vegetable garden', 'm', 'A straight path goes'], ['A rectangular sheet of card', 'cm', 'A straight cut goes'], ['A rectangular play area', 'm', 'A straight fence goes'], ['A rectangular rug', 'm', 'A straight stripe goes']]);
+      return W(`${what} is ${a} ${u} by ${b} ${u}. ${act} from one corner to the opposite corner. Work out its exact length. Give your answer as a surd in its simplest form.`, `√${s} = ${k}√${m} ${u}`,
+        [], {kind: 'self', ticks: [`${a}² + ${b}² = ${s}`, `√${s} = √(${k * k} × ${m})`, `= ${k}√${m} ${u}, in its simplest form`], sol: {shape: {k: 'pm', words: `A rectangle ${a} ${u} by ${b} ${u} with a diagonal`, it: [{t: 'poly', p: [[0, 0], [b, 0], [b, a], [0, a]], lab: [`${b} ${u}`, `${a} ${u}`, null, null]}, {t: 'line', a: [0, 0], b: [b, a]}]}}});
+    }
+  }});
+T({id: 'py-5b', type: 5, needs: ['PY9', 'SR1'], areas: ['GY'], skel: 'two-sides-both-possible-third-sides', ctx: 'school', style: 'cam', cur: '', marks: 4, hub: 'ext',
+  desc: 'in parts: two sides of a right-angled triangle are given but not which is the longest: the third side if both are the shorter sides, then if the longer one is the hypotenuse, as surds',
+  gen: () => {
+    for (;;) {
+      const a = ri(2, 11), b = ri(a + 1, 12), s1 = a * a + b * b, s2 = b * b - a * a, who = nm();
+      if (pySurd(s1)[1] === 1 && pySurd(s2)[1] === 1) continue;
+      const [what] = pick([['frame'], ['sail'], ['shelf bracket'], ['ramp'], ['kite']]);
+      return P(`${who} is making a ${what} in the shape of a right-angled triangle. Two of its sides are ${a} cm and ${b} cm.`, [
+        W(`Work out the third side if ${a} cm and ${b} cm are the two shorter sides. Give your answer as an exact value, in its simplest form.`, `${pyShow(s1)} cm`, [], {kind: 'self', marks: 2, ticks: [`${a}² + ${b}² = ${s1}`, `${pyShow(s1)} cm`]}),
+        W(`Work out the third side if ${b} cm is the longest side. Give your answer as an exact value, in its simplest form.`, `${pyShow(s2)} cm`, [], {kind: 'self', marks: 2, ticks: [`${b}² − ${a}² = ${s2} (the longest side squared, take away)`, `${pyShow(s2)} cm`]})]);
+    }
+  }});
+})();
 // wp-batch-31-units-measures.js
 (() => {
 var nuR = v => Math.round(v * 1e6) / 1e6;
@@ -4779,6 +5109,156 @@ T({id: 'sh-5b', type: 5, needs: ['SH10', 'SH3', 'CG1'], areas: ['GS'], skel: 'na
     }
   }});
 })();
+// wp-batch-34-data-graphs.js
+(() => {
+var sgPart = (T, n, step) => { for (;;) { const c = Array.from({length: n - 1}, () => step * ri(1, Math.floor(T / step / n) + 1)), last = T - c.reduce((a, b) => a + b, 0); if (last >= step && last % step === 0 && new Set([...c, last]).size === n) return [...c, last]; } };
+var sgCap = w => w[0].toUpperCase() + w.slice(1);
+T({id: 'sg-1a', type: 1, needs: ['DG7'], areas: ['SG'], skel: 'pie-chart-number-or-total', ctx: 'school', style: 'plain', cur: '', marks: 2,
+  desc: 'a pie chart of how pupils travel, their favourite fruit or pets (drawn, angles shown): the number in one sector from the total, or the total from one sector',
+  gen: () => {
+    const T_ = pick([18, 24, 30, 36, 40, 45, 60, 72, 90]), per = 360 / T_, [topic, cats] = pick([['how a class travels to school', ['Walk', 'Bus', 'Car', 'Bike']], ['the favourite fruit of a group', ['Apple', 'Banana', 'Grapes', 'Mango']], ['the pets owned by a group', ['Dog', 'Cat', 'Fish', 'Rabbit']], ['the sport a club likes best', ['Football', 'Netball', 'Tennis', 'Swimming']]]);
+    const n = sgPart(T_, 4, 1), ang = n.map(v => v * per), i = ri(0, 3), back = [10, 20].includes(per) && Math.random() < .6;
+    const q = back ? `The pie chart shows ${topic}. ${n[i]} chose ${cats[i]}. How many are in the group altogether?` : `The pie chart shows ${topic}. There are ${T_} altogether. How many chose ${cats[i]}?`;
+    return W(q, back ? T_ : n[i], back ? [`${cats[i]}: ${ang[i]}° for ${n[i]}, so ${nstr(per)}° for each one`, `360 ÷ ${nstr(per)} = ${T_}`] : [`${ang[i]}° out of 360° is ${fs(ang[i], 360)}`, `${fs(ang[i], 360)} of ${T_} = ${n[i]}`],
+      {fig: {chart: {type: 'pie', show: 'angles', sectors: cats.map((c, j) => [c, ang[j]])}}, wrongs: miss(back ? T_ : n[i], back ? [[String(n[i] * 4), 'The sectors are not all the same size. Use the angle out of 360°.']] : [[String(ang[i]), 'That is the angle. Find that fraction of the total.']])});
+  }});
+T({id: 'sg-1b', type: 1, needs: ['DG8'], areas: ['SG'], skel: 'line-graph-change-between-two-times', ctx: 'nature', style: 'plain', cur: '', marks: 1,
+  desc: 'a line graph of temperature through a day, a plant\'s height over weeks or a dog\'s weight over months (drawn): how much it changed between two times',
+  gen: () => {
+    for (;;) {
+      const [title, cats, step, u, lo] = pick([['the temperature in a garden', ['8 am', '10 am', '12 pm', '2 pm', '4 pm', '6 pm'], 2, '°C', 4], ['the height of a plant', ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'], 2, 'cm', 0], ['the weight of a puppy', ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'], 1, 'kg', 0], ['the number of people in a café', ['9 am', '10 am', '11 am', '12 pm', '1 pm', '2 pm'], 5, 'people', 0]]);
+      const vals = [lo + step * ri(0, 2)]; for (let k = 1; k < 6; k++) vals.push(vals[k - 1] + step * ri(/plant|puppy/.test(title) ? 0 : -2, 3));
+      const ymax = step * 10; if (vals.some(v => v < 0 || v > ymax)) continue;
+      const a = ri(0, 3), b = ri(a + 2, 5), d = vals[b] - vals[a]; if (d <= 0 || vals[a] === 0) continue;
+      return W(`The line graph shows ${title}. How much did it go up from ${cats[a]} to ${cats[b]}?`, d, [`${cats[a]}: ${vals[a]}, ${cats[b]}: ${vals[b]}`, `${vals[b]} − ${vals[a]} = ${d}`],
+        {...(u === 'people' ? {} : {suf: ' ' + u}), fig: {chart: {type: 'line', cats, vals, ymax, step, yl: u === 'people' ? 'People' : `${title.includes('temperature') ? 'Temperature' : title.includes('height') ? 'Height' : 'Weight'} (${u})`}},
+          wrongs: miss(d, [[String(vals[b]), `That is the value at ${cats[b]}. Take away the value at ${cats[a]}.`], [String(vals[b] + vals[a]), 'Take one from the other to find how much it went up.']])});
+    }
+  }});
+T({id: 'sg-2a', type: 2, needs: ['DG6'], areas: ['SG'], skel: 'stacked-bar-read-the-top-part', ctx: 'school', style: 'aqa', cur: '', marks: 2,
+  desc: 'a stacked bar chart of boys and girls in each class, or lunches and packed lunches each day (drawn): the size of the top part of one bar',
+  gen: () => {
+    const [cats, s1, s2, yl, unit] = pick([[['7A', '7B', '7C', '7D'], 'Boys', 'Girls', 'Pupils', 'girls'], [['Mon', 'Tue', 'Wed', 'Thu'], 'School lunch', 'Packed lunch', 'Pupils', 'packed lunches'], [['Sat', 'Sun', 'Mon', 'Tue'], 'Adults', 'Children', 'Visitors', 'children']]);
+    const step = pick([2, 5]), A = cats.map(() => step * ri(2, 5)), B = cats.map(() => step * ri(2, 5)), i = ri(0, 3), ymax = step * 12;
+    const what = unit === 'girls' ? `girls are in class ${cats[i]}` : unit === 'children' ? `children came on ${cats[i]}` : `packed lunches were there on ${cats[i]}`;
+    return W(`The stacked bar chart shows ${s1.toLowerCase()} and ${s2.toLowerCase()} for each ${unit === 'girls' ? 'class' : 'day'}. How many ${what}?`, B[i],
+      [`The whole bar for ${cats[i]} reaches ${A[i] + B[i]}`, `The ${s1.toLowerCase()} part reaches ${A[i]}`, `${A[i] + B[i]} − ${A[i]} = ${B[i]}`],
+      {fig: {chart: {type: 'bar', stack: true, cats, series: [{name: s1, vals: A}, {name: s2, vals: B}], ymax, step, yl}}, wrongs: miss(B[i], [[String(A[i] + B[i]), `That is the top of the whole bar. Take away the ${s1.toLowerCase()} part.`], [String(A[i]), `That is the ${s1.toLowerCase()} part.`]])});
+  }});
+T({id: 'sg-2b', type: 2, needs: ['DG3'], areas: ['SG'], skel: 'two-way-table-missing-cell', ctx: 'school', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a two-way table (Year 7 and Year 8 by club, or boys and girls by lunch) with totals and some cells missing: one missing number',
+  gen: () => {
+    const [r1, r2, cols, who] = pick([['Year 7', 'Year 8', ['Art', 'Music', 'Sport'], 'pupils'], ['Boys', 'Girls', ['Hot lunch', 'Sandwich', 'Home'], 'pupils'], ['Adults', 'Children', ['Film', 'Bowling', 'Swimming'], 'people']]);
+    const a = cols.map(() => ri(4, 25)), b = cols.map(() => ri(4, 25)), ta = a.reduce((x, y) => x + y), tb = b.reduce((x, y) => x + y), tc = a.map((v, i) => v + b[i]);
+    const j = ri(0, 2), k = (j + 1) % 3;
+    const table = [['', ...cols, 'Total'], [r1, ...a.map((v, i) => i === k ? '' : v), ta], [r2, ...b.map((v, i) => i === j ? '?' : v), ''], ['Total', ...tc, ta + tb]];
+    return W(`The two-way table shows the choices of some ${who}. Work out the missing number marked ?.`, b[j], [`The ${cols[j]} column adds up to ${tc[j]}`, `${tc[j]} − ${a[j]} = ${b[j]}`],
+      {table, wrongs: miss(b[j], [[String(tc[j] + a[j]), 'The column adds up to its total, so take away.'], [String(a[j]), `That is the ${r1} number. Use the column total.`]])});
+  }});
+T({id: 'sg-3a', type: 3, needs: ['DC1'], areas: ['SK'], skel: 'pie-chart-angle-from-a-table', ctx: 'school', style: 'cam', cur: '', marks: 2,
+  desc: 'a frequency table (how pupils travel, favourite colour, holiday choice): the angle for one sector of a pie chart',
+  gen: () => {
+    const T_ = pick([30, 36, 40, 45, 60, 72, 90]), per = 360 / T_, [topic, cats] = pick([['How pupils travel', ['Walk', 'Bus', 'Car', 'Bike']], ['Favourite colour', ['Red', 'Blue', 'Green', 'Yellow']], ['Holiday choice', ['Beach', 'City', 'Camping', 'Skiing']], ['Favourite lesson', ['Maths', 'Art', 'PE', 'Music']]]);
+    const n = sgPart(T_, 4, 1), big = [0, 1, 2, 3].filter(j => n[j] > 1), i = pick(big);
+    return W(`The table shows ${topic.toLowerCase()} for ${T_} people. They are shown in a pie chart. Work out the angle for ${cats[i]}.`, n[i] * per, [`360° ÷ ${T_} = ${nstr(per)}° for each person`, `${n[i]} × ${nstr(per)} = ${n[i] * per}°`],
+      {suf: '°', table: [[topic, 'Frequency'], ...cats.map((c, j) => [c, n[j]])], wrongs: miss(n[i] * per, [[String(n[i]), 'That is the number of people. Each person gets 360 ÷ the total degrees.'], [nstr(Math.round(n[i] * 100 / T_)), 'That is a percentage. A pie chart shares 360°.']])});
+  }});
+T({id: 'sg-3b', type: 3, needs: ['DG3', 'F17'], areas: ['SG', 'FP'], skel: 'two-way-table-then-percentage', ctx: 'school', style: 'aqa', cur: '', marks: 4, hub: 'core',
+  desc: 'in parts: a two-way table of 50, 100 or 200 people (who own a pet, by year group or age): fill in one number, then write a group as a percentage of everyone',
+  gen: () => {
+    for (;;) {
+      const T_ = pick([50, 100, 200]), [r1, r2, c1, c2, who, did] = pick([['Year 7', 'Year 8', 'Has a pet', 'No pet', 'pupils', 'have a pet'], ['Under 16', '16 and over', 'Cinema', 'Theatre', 'people', 'chose the cinema'], ['Boys', 'Girls', 'Walks', 'Does not walk', 'pupils', 'walk to school']]);
+      const a = ri(5, T_ / 4), b = ri(5, T_ / 4), c = ri(5, T_ / 4), d = T_ - a - b - c; if (d < 5) continue;
+      const pct = (a + c) * 100 / T_; if (!Number.isInteger(pct)) continue;
+      return P(`${T_} ${who} were asked a question. The table shows the results.`, [
+        W(`Work out the number missing from the table, marked ?.`, d, [`Everyone: ${T_}`, `${T_} − ${a} − ${b} − ${c} = ${d}`], {marks: 2, wrongs: miss(d, [[String(a + b + c), 'That is everyone else. Take them from the total.']])}),
+        W(`What percentage of the ${who} ${did}?`, pct, [`${c1}: ${a} + ${c} = ${a + c}`, `${a + c} out of ${T_} = ${pct}%`], {suf: '%', marks: 2, wrongs: miss(pct, [[String(a + c), `That is how many. Write it out of ${T_}, then as a percentage.`]])})],
+        {table: [['', c1, c2], [r1, a, b], [r2, c, '?']]});
+    }
+  }});
+T({id: 'sg-4a', type: 4, needs: ['DC4', 'DG7'], areas: ['SK', 'SG'], skel: 'two-pie-charts-different-totals-who-has-more', ctx: 'school', style: 'cam', cur: '', marks: 3, tw: ['interpret'],
+  desc: 'two schools\' pie charts of how pupils travel, with different totals: the walk sector angle on each; which school has more walkers, and how many more',
+  gen: () => {
+    for (;;) {
+      const [T1, T2] = shuf([pick([120, 180, 240, 360]), pick([480, 600, 720, 900])]), a1 = pick([30, 45, 60, 90, 120, 150]), a2 = pick([30, 45, 60, 90, 120, 150]), n1 = a1 * T1 / 360, n2 = a2 * T2 / 360;
+      if (n1 === n2 || a1 === a2 || (a1 > a2) === (n1 > n2) && Math.random() < .7) continue;
+      const [g, A, B] = pick([['walk', 'Hill School', 'Park School'], ['cycle', 'North Academy', 'South Academy'], ['come by bus', 'Lake School', 'River School']]), more = n1 > n2 ? A : B;
+      return W(`${A} has ${T1} pupils and ${B} has ${T2} pupils. On each school's pie chart of how pupils travel, the sector for pupils who ${g} is ${a1}° at ${A} and ${a2}° at ${B}. Which school has more pupils who ${g}, and how many more?`, Math.abs(n1 - n2),
+        [`${A}: ${a1}/360 of ${T1} = ${n1}`, `${B}: ${a2}/360 of ${T2} = ${n2}`, `${more} has ${Math.abs(n1 - n2)} more`],
+        {pick: {opts: [A, B], a: more}, wrongs: miss(Math.abs(n1 - n2), [[String(Math.abs(a1 - a2)), 'That compares the angles. The totals are different, so find each number first.']])});
+    }
+  }});
+T({id: 'sg-4b', type: 4, needs: ['DG11'], areas: ['SG'], skel: 'correlation-in-words-from-a-table', ctx: 'science', style: 'edexcel', cur: '', marks: 2,
+  desc: 'a table of pairs (temperature and ice creams, age and value of a car, hours of revision and score, shoe size and phone number digit): the correlation, described in words about the context',
+  gen: () => {
+    const [x, y, kind, pos, neg, back] = pick([['Temperature (°C)', 'Ice creams sold', 'pos', 'the hotter it is, the more ice creams are sold', '', 'selling more ice creams makes it hotter'], ['Hours of exercise a week', 'Resting heart rate', 'neg', '', 'the more exercise, the lower the heart rate'], ['Hours of revision', 'Test score', 'pos', 'the more revision, the higher the score', '', 'a high score makes people revise more'], ['Hours of TV', 'Minutes spent reading', 'neg', '', 'the more TV, the less reading'], ['Height (cm)', 'Last digit of phone number', 'none', '', '']]);
+    const xs = Array.from({length: 5}, (_, i) => [12, 2, 1, 1, 150][['Temperature (°C)', 'Hours of exercise a week', 'Hours of revision', 'Hours of TV', 'Height (cm)'].indexOf(x)] + i * [3, 1, 1, 1, 4][['Temperature (°C)', 'Hours of exercise a week', 'Hours of revision', 'Hours of TV', 'Height (cm)'].indexOf(x)]);
+    let ys; for (;;) { ys = kind === 'none' ? xs.map(() => ri(0, 9)) : null; if (!ys) break; const n = 5, mx = xs.reduce((p, q) => p + q) / n, my = ys.reduce((p, q) => p + q) / n, sxy = xs.reduce((p, x, i) => p + (x - mx) * (ys[i] - my), 0), sxx = xs.reduce((p, x) => p + (x - mx) ** 2, 0), syy = ys.reduce((p, y) => p + (y - my) ** 2, 0); if (syy && Math.abs(sxy / Math.sqrt(sxx * syy)) < .4) break; }
+    if (!ys) ys = xs.map((_, i) => kind === 'pos' ? 20 + 6 * i + ri(-3, 3) : (/heart/.test(y) ? 80 - 4 * i + ri(-2, 2) : 30 - 3 * i + ri(-1, 1)));
+    const O = {pos: `Positive correlation: ${pos || 'as one goes up, so does the other'}`, neg: `Negative correlation: ${neg || 'as one goes up, the other goes down'}`, none: 'No correlation: there is no link between them', cause: kind === 'pos' ? `Positive correlation: ${back}` : kind === 'neg' ? `Positive correlation: ${neg}` : 'Positive correlation: taller people have bigger digits'};
+    const wrongNeg = kind === 'pos' ? `Negative correlation: ${pos}` : kind === 'neg' ? `Negative correlation: as one goes up, so does the other` : 'Negative correlation: taller people have smaller digits';
+    const ans = O[kind], opts = shuf([...new Set([ans, kind === 'none' ? O.cause : O.none, wrongNeg, kind === 'none' ? 'Positive correlation: as one goes up, so does the other' : O.cause])]);
+    const lc = w => w.replace(/ \(.*\)/, '').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase());
+    return W(`The table shows ${lc(x)} and ${lc(y)}. Which describes the correlation?`, ans,
+      [kind === 'none' ? 'The values go up and down with no pattern' : `As ${lc(x)} goes up, ${lc(y)} ${kind === 'pos' ? 'mostly goes up' : 'mostly goes down'}`, `So: ${ans}`],
+      {kind: 'choice', opts, table: [[x, ...xs], [y, ...ys]], notes: Object.fromEntries(opts.filter(o => o !== ans).map(o => [o, /makes|bigger digits|smaller digits/.test(o) ? 'Describe the pattern; a scatter graph cannot show that one thing causes the other.' : 'Look again at whether the second row goes up, goes down, or neither, as the first row goes up.']))});
+  }});
+T({id: 'sg-4c', type: 4, needs: ['DC5', 'DG5'], areas: ['SK', 'SG'], skel: 'misleading-bar-chart-scale-not-from-zero', ctx: 'shopping', style: 'aqa', cur: '', marks: 2,
+  desc: 'a bar chart whose scale starts well above zero (drawn), and someone\'s claim that one bar is "two (or three) times" another: is the claim right, and why',
+  gen: () => {
+    for (;;) {
+      const step = pick([2, 5, 10]), lo = step * ri(4, 8), cats = pick([['Jan', 'Feb', 'Mar', 'Apr'], ['Shop A', 'Shop B', 'Shop C', 'Shop D'], ['2023', '2024', '2025', '2026']]), vals = cats.map(() => lo + step * ri(1, 6));
+      const i = vals.indexOf(Math.min(...vals)), j = vals.indexOf(Math.max(...vals)), r = Math.round((vals[j] - lo) / (vals[i] - lo)); if (i === j || r < 2 || r > 4) continue;
+      const who = nm(), what = pick(['sales', 'visitors', 'cakes sold']);
+      const ans = `No: the scale starts at ${lo}, so the bars look further apart than the numbers are`;
+      const opts = shuf([ans, `Yes: the bar for ${cats[j]} is ${r} times as tall`, `No: ${cats[j]} is ${vals[j] - vals[i]} more, so it is ${vals[j] - vals[i]} times as many`, 'Yes: the bars are the same width, so the heights can be compared']);
+      return W(`The bar chart shows ${what}. ${who} says ${cats[j]} had ${what === 'sales' ? `${r} times the sales of` : what === 'visitors' ? `${r} times as many visitors as` : `${r} times as many cakes sold as`} ${cats[i]}. Is ${who} right?`, ans,
+        [`The scale starts at ${lo}, not 0`, `${cats[j]}: ${vals[j]}, ${cats[i]}: ${vals[i]}; ${vals[j]} is not ${r} × ${vals[i]}`],
+        {kind: 'choice', opts, notes: Object.fromEntries(opts.filter(o => o !== ans).map(o => [o, `Read the numbers on the scale: ${vals[j]} and ${vals[i]}. Where does the scale start?`])),
+          fig: {chart: {type: 'bar', cats, vals, ymin: lo, ymax: lo + step * 8, step, yl: sgCap(what)}}});
+    }
+  }});
+T({id: 'sg-5a', type: 5, needs: ['DC3'], areas: ['SK'], skel: 'estimate-from-line-of-best-fit-and-is-it-safe', ctx: 'science', style: 'cam', cur: '', marks: 3, tw: ['interpret'],
+  desc: 'a line of best fit drawn for data from x = a to x = b (hours of practice and score, temperature and drinks sold): an estimate inside the data, and whether an estimate far outside it is safe',
+  gen: () => {
+    for (;;) {
+      const [xl, yl, sx, sy, xmax, ymax, c, m, from, to, ux] = pick([['Hours of practice', 'Score', 1, 10, 10, 100, 20, 7, 2, 8, 'hours'], ['Temperature (°C)', 'Drinks sold', 5, 20, 40, 200, 20, 4, 10, 30, '°C'], ['Age of car (years)', 'Value (£1000s)', 1, 2, 10, 20, 18, -1.6, 1, 8, 'years']]);
+      const xa = ri(from, to), ya = c + m * xa; if (!Number.isInteger(ya * 2) || xa === from || xa === to) continue;
+      const far = to + Math.round((xmax - to) * .7) || xmax, opts = ['Yes: it is on the line', `No: it is outside the data, which only goes up to ${to} ${ux}`], who = nm();
+      return W(`The graph shows the line of best fit for some data. The data went from ${from} to ${to} ${ux}. Use the line to estimate the ${yl.replace(/ \(.*\)/, '').toLowerCase()} for ${xa} ${ux}. ${who} uses the line for ${far} ${ux} too. Is that safe?`, ya,
+        [`Go up from ${xa} to the line, then across: ${nstr(ya)}`, `${far} ${ux} is outside the data, so the trend may not carry on`],
+        {pick: {opts, a: opts[1]}, fig: {graph: {x: [0, xmax], y: [0, ymax], sx, sy, xl, yl, lines: [{pts: [[0, c], [xmax, c + m * xmax]]}]}},
+          wrongs: miss(ya, [[nstr(c + m * (xa + 1)), 'Go straight up from the value on the bottom axis to the line, then straight across.']])});
+    }
+  }});
+T({id: 'sg-5b', type: 5, needs: ['DC1', 'DC4', 'DG7'], areas: ['SK', 'SG'], skel: 'pie-angle-then-second-year-different-total', ctx: 'school', style: 'cam', cur: '', marks: 4, hub: 'ext',
+  desc: 'in parts: a club\'s members by activity, as a pie chart: the angle for one activity; then next year\'s chart, with a different total, shows that activity at a given angle: how many more or fewer chose it',
+  gen: () => {
+    for (;;) {
+      const T1 = pick([30, 36, 40, 45, 60]), T2 = pick([40, 45, 60, 72, 90, 120]), n1 = ri(3, T1 / 3), a2 = pick([30, 40, 45, 60, 72, 90, 120]), n2 = a2 * T2 / 360;
+      if (T1 === T2 || !Number.isInteger(n2) || n1 === n2) continue;
+      const [club, act] = pick([['A sports club', 'tennis'], ['A youth club', 'drama'], ['A swimming club', 'diving'], ['A music club', 'the guitar']]);
+      return P(`${club} has ${T1} members this year. ${n1} of them chose ${act}.`, [
+        W(`The club shows its members in a pie chart. Work out the angle for ${act}.`, n1 * 360 / T1, [`360 ÷ ${T1} = ${nstr(360 / T1)}° each`, `${n1} × ${nstr(360 / T1)} = ${n1 * 360 / T1}°`], {suf: '°', marks: 2, wrongs: miss(n1 * 360 / T1, [[String(n1), 'Each member gets 360 ÷ the total degrees.']])}),
+        W(`Next year the club has ${T2} members, and the angle for ${act} is ${a2}°. How many ${n2 > n1 ? 'more' : 'fewer'} members chose ${act} next year?`, Math.abs(n2 - n1), [`${a2}/360 of ${T2} = ${n2}`, `${Math.max(n1, n2)} − ${Math.min(n1, n2)} = ${Math.abs(n2 - n1)}`], {marks: 2,
+          wrongs: miss(Math.abs(n2 - n1), [[String(Math.abs(a2 - n1 * 360 / T1)), 'That compares the angles. The totals are different, so find the number first.']])})]);
+    }
+  }});
+T({id: 'sg-5c', type: 5, needs: ['DG9', 'AV2'], areas: ['SG', 'SA'], skel: 'back-to-back-stem-and-leaf-compare-medians', ctx: 'sport', style: 'edexcel', cur: '', marks: 3, tw: ['interpret'],
+  desc: 'a back-to-back stem-and-leaf diagram of two groups\' times or scores (drawn, 9 or 11 values each): the difference between the medians, and which group is more consistent',
+  gen: () => {
+    for (;;) {
+      const n = pick([9, 11]), base = ri(12, 30), A = Array.from({length: n}, () => base + ri(0, 30)).sort((a, b) => a - b), B = Array.from({length: n}, () => base + ri(5, 45)).sort((a, b) => a - b);
+      if ([...A, ...B].some(v => v > 99)) continue;
+      const mA = A[(n - 1) / 2], mB = B[(n - 1) / 2], rA = A[n - 1] - A[0], rB = B[n - 1] - B[0]; if (mA === mB || rA === rB) continue;
+      const [g1, g2, u, what] = pick([['Class A', 'Class B', 'seconds', 'times to run 100 m'], ['Team Red', 'Team Blue', 'points', 'scores in a quiz'], ['Year 7', 'Year 8', 'seconds', 'times to solve a puzzle']]), cons = rA < rB ? g1 : g2;
+      return W(`The back-to-back stem-and-leaf diagram shows the ${what} for ${g1} (left) and ${g2} (right). Work out the difference between the two medians. Which group is more consistent?`, Math.abs(mA - mB),
+        [`${n} values each, so the median is the ${(n + 1) / 2}th`, `${g1}: ${mA}; ${g2}: ${mB}; difference ${Math.abs(mA - mB)}`, `Ranges: ${g1} ${A[n - 1]} − ${A[0]} = ${rA}, ${g2} ${B[n - 1]} − ${B[0]} = ${rB}`, `${cons} has the smaller range, so is more consistent`],
+        {...(u === 'points' ? {} : {suf: ' ' + u}), pick: {opts: [g1, g2], a: cons}, fig: {chart: {type: 'stem', unit: u, left: A, right: B, names: [g1, g2]}},
+          wrongs: miss(Math.abs(mA - mB), [[String(Math.abs(rA - rB)), 'That compares the ranges. The median is the middle value of each group.']])});
+    }
+  }});
+})();
 // wp-batch-36-coordinate-geometry.js
 (() => {
 var lcM = v => String(v).replace('-', '−'), lcP = p => `(${lcM(p[0])},\u00a0${lcM(p[1])})`, lcA = p => `(${p[0]},${p[1]})`;
@@ -5201,6 +5681,151 @@ T({id: 'rg-5b', type: 5, needs: ['RG2', 'RG3', 'RC2'], areas: ['LR', 'RC'], skel
       const sol = slGraph('Time (minutes)', `Distance from ${from} (km)`, sx, nx, sy, ny, [{pts: [[0, 0], [nx * sx, ny * sy]]}, {pts: [[d * sx, 0], [(d + k) * sx, b * k * sy]]}]), fig = slGraph('Time (minutes)', `Distance from ${from} (km)`, sx, nx, sy, ny, [{pts: [[0, 0], [nx * sx, ny * sy]]}]); if (d + k < t) continue;
       return where ? W(`${say} How far from ${from} does ${B} catch up with ${A}?`, y, steps, {suf: ' km', fig, sol, wrongs: miss(y, [[a * d * sy, `That is how far ahead ${A} is when ${B} sets off. ${A} keeps moving.`]])})
         : W(`${say} How many minutes after ${A} sets off does ${B} catch up?`, t * sx, steps, {suf: ' minutes', fig, sol, wrongs: miss(t * sx, [[(t - d) * sx, `That is the time since ${B} set off. Count from when ${A} set off.`], [d * sx, `That is when ${B} sets off.`]])});
+    }
+  }});
+})();
+// wp-batch-46-inequalities.js
+(() => {
+var iqF = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = gcd(Math.abs(n), d); n /= g; d /= g; if (d === 1 || [2, 4, 5, 8, 10].includes(d)) return nstr(n / d); const w = Math.trunc(n / d), r = Math.abs(n - w * d); return `${n < 0 ? '−' : ''}${Math.abs(w) ? Math.abs(w) + ' ' : ''}${r}/${d}`; };
+var iqCap = w => w[0].toUpperCase() + w.slice(1);
+T({id: 'iq-1a', type: 1, needs: ['IQ1'], areas: ['LI'], skel: 'at-least-who-can-go-count', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'a ride, a team or a film with an "at least" or "no more than" rule, and a table of five people: how many of them are allowed',
+  gen: () => {
+    for (;;) {
+      const [rule, sign, lo, hi, u, col] = pick([['To go on a ride you must be at least {n} cm tall', 'ge', 110, 150, 'cm', 'Height (cm)'], ['A zip wire is for people who weigh no more than {n} kg', 'le', 60, 100, 'kg', 'Mass (kg)'], ['A junior club is for ages {n} and under', 'le', 10, 14, '', 'Age'], ['A film is for ages {n} and over', 'ge', 12, 15, '', 'Age']]);
+      const n = ri(lo, hi), names = shuf(NAMES).slice(0, 5), vals = names.map(() => n + ri(-6, 6) * (u === 'cm' ? 2 : u === 'kg' ? 3 : 1)), ok = vals.filter(v => sign === 'ge' ? v >= n : v <= n).length;
+      if (!vals.includes(n) || ok === 0 || ok === 5 || vals.some(v => v < 5)) continue;
+      return W(`${rule.replace('{n}', n)}. The table shows five people. How many of them are allowed?`, ok, [`${sign === 'ge' ? 'At least' : 'No more than'} ${n} means ${n} is allowed too`, `Allowed: ${names.filter((_, i) => sign === 'ge' ? vals[i] >= n : vals[i] <= n).join(', ')}`, `${ok} people`],
+        {table: [['Name', col], ...names.map((x, i) => [x, vals[i]])], wrongs: miss(ok, [[String(ok - 1), `${sign === 'ge' ? 'At least' : 'No more than'} ${n} includes exactly ${n}.`], [String(5 - ok), 'That counts the people who are not allowed.']])});
+    }
+  }});
+T({id: 'iq-1b', type: 1, needs: ['IQ3'], areas: ['LI'], skel: 'between-two-numbers-count-whole-numbers', ctx: 'leisure', style: 'plain', cur: '', marks: 1,
+  desc: 'a club for ages from a to b (one end kept, one left out), or a number of guests more than a and at most b: how many whole numbers fit',
+  gen: () => {
+    const kind = pick(['age', 'guests', 'marks']), a = kind === 'marks' ? ri(20, 60) : ri(2, 12), b = a + ri(3, 8);
+    const q = kind === 'age' ? `A holiday club is for children aged at least ${a} and under ${b}. How many different whole-number ages can go?` : kind === 'guests' ? `A table for a party must have more than ${a} guests and at most ${b} guests. How many different numbers of guests are possible?` : `A grade C is for at least ${a} marks and fewer than ${b} marks. How many different whole-number marks get a grade C?`;
+    const [first, last] = kind === 'guests' ? [a + 1, b] : [a, b - 1], n = last - first + 1;
+    return W(q, n, [`The whole numbers that fit go from ${first} to ${last}`, `${last} − ${first} + 1 = ${n}`], {wrongs: miss(n, [[String(b - a + 1), `One end is left out: ${kind === 'guests' ? `more than ${a} does not include ${a}` : `under ${b} does not include ${b}`}.`], [String(b - a - 1), 'One end is kept in. Count it.']])});
+  }});
+T({id: 'iq-2a', type: 2, needs: ['IQ4', 'MO6'], areas: ['LI', 'FM'], skel: 'most-you-can-buy-with-a-fixed-fee', ctx: 'shopping', style: 'edexcel', cur: '£', marks: 2,
+  desc: 'tickets, rides or downloads at a price each plus a booking fee, with no more than a given amount to spend: the most you can buy',
+  gen: () => {
+    for (;;) {
+      const p = ri(2, 9), f = ri(1, 6), M = ri(15, 60), n = Math.floor((M - f) / p);
+      if ((M - f) % p === 0 || n < 2 || n > 12) continue;
+      const [item, fee] = pick([['cinema tickets', 'a booking fee'], ['rides at a fair', 'an entry fee'], ['swimming sessions', 'a joining fee'], ['games at a bowling alley', 'a shoe hire charge']]), who = nm();
+      return W(`${who} has £${M} to spend. ${iqCap(item)} cost £${p} each, and there is ${fee} of £${f}. What is the most ${item.split(' at ')[0]} ${who} can pay for?`, n,
+        [`${p}n + ${f} ≤ ${M}`, `${p}n ≤ ${M - f}`, `n ≤ ${iqF(M - f, p)}, so the most is ${n}`], {wrongs: miss(n, [[String(n + 1), `${n + 1} would cost £${p * (n + 1) + f}, more than £${M}. Round down.`], [String(Math.floor(M / p)), `Don't forget the £${f} ${fee.replace(/^an? /, '')}.`]])});
+    }
+  }});
+T({id: 'iq-2b', type: 2, needs: ['IQ4'], areas: ['LI'], skel: 'fewest-to-reach-at-least', ctx: 'school', style: 'aqa', cur: '', marks: 2,
+  desc: 'a target of at least T points or pages with some already done and so many for each extra one: the fewest more needed (round up)',
+  gen: () => {
+    for (;;) {
+      const per = ri(3, 9), T_ = 5 * ri(8, 30), have = ri(5, T_ / 2), need = Math.ceil((T_ - have) / per);
+      if ((T_ - have) % per === 0 || need < 2 || need > 12) continue;
+      const [ctx, each, unit] = pick([[`To pass, ${'{w}'} needs at least ${T_} marks. ${'{w}'} has ${have} marks from part A. Each question in part B is worth ${per} marks.`, 'questions in part B', ''], [`A reading challenge needs at least ${T_} pages. {w} has read ${have} pages, and will now read ${per} pages a day.`, 'more days', ''], [`A charity walk needs at least ${T_} km of walking. {w} has walked ${have} km. Each walk on the list is ${per} km.`, 'more walks', '']]);
+      const w = nm();
+      return W(`${ctx.replace(/\{w\}/g, w)} What is the fewest ${each} ${w} needs?`, need, [`${have} + ${per}n ≥ ${T_}`, `${per}n ≥ ${T_ - have}`, `n ≥ ${iqF(T_ - have, per)}, so at least ${need}`],
+        {wrongs: miss(need, [[String(need - 1), `${need - 1} gives ${have + per * (need - 1)}, which is not enough. Round up.`], [String(Math.ceil(T_ / per)), `${w} already has ${have}. Take that off first.`]])});
+    }
+  }});
+T({id: 'iq-3a', type: 3, needs: ['IQ4', 'AL1'], areas: ['LI', 'LN'], skel: 'hire-cost-expression-then-most-hours', ctx: 'leisure', style: 'cam', cur: '$', marks: 4, hub: 'core',
+  desc: 'in parts: hiring a bike, kayak or bouncy castle costs a fixed fee plus so much an hour: the cost of h hours as an expression, then the most whole hours for a budget',
+  gen: () => {
+    for (;;) {
+      const f = ri(3, 15), r = ri(2, 9), B = ri(25, 80), h = Math.floor((B - f) / r);
+      if ((B - f) % r === 0 || h < 2 || h > 12) continue;
+      const thing = pick(['a bike', 'a kayak', 'a paddle board', 'a bouncy castle', 'a boat']), who = nm();
+      return P(`Hiring ${thing} costs $${f} plus $${r} for each hour.`, [
+        W('Write an expression for the cost, in dollars, of hiring it for h hours.', `${r}h+${f}`, [`$${r} for each of h hours, plus $${f}`, `${r}h + ${f}`], {ex: true, need: 'collect', marks: 2, alts: [`${f}+${r}h`]}),
+        W(`${who} can spend no more than $${B}. What is the most whole hours ${who} can hire it for?`, h, [`${r}h + ${f} ≤ ${B}`, `${r}h ≤ ${B - f}`, `h ≤ ${iqF(B - f, r)}, so ${h} hours`], {marks: 2,
+          wrongs: miss(h, [[String(h + 1), `${h + 1} hours would cost $${r * (h + 1) + f}. Round down.`], [String(Math.floor(B / r)), `Don't forget the $${f} fee.`]])})]);
+    }
+  }});
+T({id: 'iq-3b', type: 3, needs: ['IQ5'], areas: ['LI'], skel: 'think-of-a-number-letter-both-sides', ctx: 'people', style: 'aqa', cur: '', marks: 3,
+  desc: 'think of a whole number: a times it plus b is more than c times it plus d (letter on both sides, sometimes a bracket): the smallest (or largest) it can be',
+  gen: () => {
+    for (;;) {
+      const a = ri(3, 7), c = ri(1, a - 1), b = ri(1, 9), d = ri(b + 1, 30), br = Math.random() < .4, k = br ? ri(2, 4) : 1, A = br ? k : a, B = br ? k * b : b;
+      const lhsA = br ? k : a, x = (d - B) / (lhsA - c); if (lhsA <= c || Number.isInteger(x) || x < 1) continue;
+      const big = Math.random() < .5, ans = big ? Math.ceil(x) : Math.floor(x), who = nm();
+      if (!big && ans < 1) continue;
+      const lhs = br ? `adding ${b} to it, then multiplying by ${k}, gives` : `multiplying it by ${a} and adding ${b} gives`, rhs = c === 1 ? `adding ${d} to it` : `multiplying it by ${c} and adding ${d}`;
+      return W(`${who} thinks of a whole number. ${iqCap(lhs)} ${big ? 'more than' : 'less than'} ${rhs}. What is the ${big ? 'smallest' : 'largest'} number ${who} could be thinking of?`, ans,
+        [`${br ? `${k}(n + ${b})` : `${a}n + ${b}`} ${big ? '>' : '<'} ${c === 1 ? '' : c}n + ${d}`, ...(br ? [`${k}n + ${k * b} ${big ? '>' : '<'} ${c === 1 ? '' : c}n + ${d}`] : []), `${lhsA - c}n ${big ? '>' : '<'} ${d - B}`, `n ${big ? '>' : '<'} ${iqF(d - B, lhsA - c)}, so ${ans}`],
+        {wrongs: miss(ans, [[String(big ? ans - 1 : ans + 1), `n must be ${big ? 'more' : 'less'} than ${iqF(d - B, lhsA - c)}.`], [String(Math.round((d - B) / (lhsA + c))), `Take ${c === 1 ? 'n' : c + 'n'} from both sides; don't add it.`]])});
+    }
+  }});
+T({id: 'iq-3c', type: 3, needs: ['IQ7'], areas: ['LI'], skel: 'two-sided-inequality-count-whole-numbers', ctx: 'school', style: 'edexcel', cur: '', marks: 3,
+  desc: 'a whole number n with a < kn + b ≤ c (two-sided): how many whole numbers fit, and the largest',
+  gen: () => {
+    for (;;) {
+      const k = ri(2, 5), b = ri(-6, 6), lo = ri(-15, 5), hi = lo + ri(8, 25), L = (lo - b) / k, H = (hi - b) / k, first = Math.floor(L) + 1, last = Math.floor(H), n = last - first + 1;
+      if (n < 2 || n > 9 || Number.isInteger(L) && Math.random() < .5) continue;
+      const bb = b < 0 ? `− ${-b}` : `+ ${b}`;
+      return W(`n is a whole number and ${lo} < ${k}n ${bb} ≤ ${hi}. How many whole numbers could n be?`, n,
+        [`${b < 0 ? 'Add' : 'Take'} ${Math.abs(b)} ${b < 0 ? 'to' : 'from'} all three: ${lo - b} < ${k}n ≤ ${hi - b}`, `Divide all three by ${k}: ${iqF(lo - b, k)} < n ≤ ${iqF(hi - b, k)}`, `n is ${first} to ${last}: ${n} whole numbers`],
+        {wrongs: miss(n, [[String(n + 1), `n must be more than ${iqF(lo - b, k)}, so ${Math.floor(L)} is left out.`], [String(hi - lo), 'Solve for n first: do the same to all three parts.']])});
+    }
+  }});
+T({id: 'iq-4a', type: 4, needs: ['IQ6'], areas: ['LI'], skel: 'something-goes-down-at-least-must-stay', ctx: 'nature', style: 'cam', cur: '', marks: 3,
+  desc: 'a tank, a phone battery or a pond losing so much each minute, hour or day, with at least so much that must stay: the most whole minutes (an inequality where the sign turns round)',
+  gen: () => {
+    for (;;) {
+      const [what, u, t, lo, hi] = pick([['A water tank holds {s} litres. It loses {r} litres a minute. At least {m} litres must stay in it.', 'L', 'minutes', 40, 200], ['A phone battery is at {s}%. It goes down {r}% an hour. It must not go below {m}%.', '%', 'hours', 60, 100], ['A pond has {s} cm of water. It loses {r} cm a day in hot weather. It must keep at least {m} cm for the fish.', 'cm', 'days', 40, 120]]);
+      const s = ri(lo, hi), r = ri(2, 9), m = ri(5, s / 2), x = (s - m) / r, ans = Math.floor(x); if (Number.isInteger(x) || ans < 2 || ans > 15 || (t === 'hours' && s > 100)) continue;
+      return W(`${what.replace('{s}', s).replace('{r}', r).replace('{m}', m)} For how many whole ${t} can it go on?`, ans,
+        [`${s} − ${r}t ≥ ${m}`, `−${r}t ≥ ${m - s}`, `Divide by −${r} and turn the sign round: t ≤ ${iqF(s - m, r)}`, `So ${ans} ${t}`],
+        {wrongs: miss(ans, [[String(ans + 1), `After ${ans + 1} ${t} there would be ${s - r * (ans + 1)}, less than ${m}. Round down.`], [String(Math.floor(s / r)), `At least ${m} must stay. Take it off first.`]])});
+    }
+  }});
+T({id: 'iq-4b', type: 4, needs: ['IQ4', 'PA3', 'AL4'], areas: ['LI', 'GP'], skel: 'perimeter-less-than-largest-whole-side', ctx: 'building', style: 'edexcel', cur: '', marks: 3,
+  desc: 'a rectangular pen or frame x long and x + a (or 2x − a) wide, made from no more than P metres of fencing or wood: the largest whole x',
+  gen: () => {
+    for (;;) {
+      const two = Math.random() < .4, a = ri(1, 6), P_ = 2 * ri(10, 40), k = two ? 6 : 4, c = two ? -2 * a : 2 * a, x = (P_ - c) / k, ans = Math.floor(x);
+      if (Number.isInteger(x) || ans < 3 || two && 2 * ans - a < 1) continue;
+      const [what, u] = pick([['A rectangular sheep pen', 'm of fencing'], ...(P_ >= 50 ? [['A rectangular picture frame', 'cm of wood']] : []), ['A rectangular vegetable bed', 'm of edging'], ['A rectangular rabbit run', 'm of mesh']]), w = two ? `(2x − ${a})` : `(x + ${a})`, uu = u.split(' ')[0];
+      return W(`${what} is x ${uu} long and ${w} ${uu} wide. It is made with no more than ${P_} ${u}, all the way round. x is a whole number. What is the largest x can be?`, ans,
+        [`Perimeter: 2x + 2${w} = ${k}x ${c < 0 ? '−' : '+'} ${Math.abs(c)}`, `${k}x ${c < 0 ? '−' : '+'} ${Math.abs(c)} ≤ ${P_}`, `${k}x ≤ ${P_ - c}, x ≤ ${iqF(P_ - c, k)}`, `So x = ${ans}`],
+        {sol: {shape: {k: 'rect', w: 6, h: 3.5, lab: {s0: 'x', s1: two ? '?' : '?'}}}, wrongs: miss(ans, [[String(ans + 1), `x = ${ans + 1} needs ${k * (ans + 1) + c} ${u}. Round down.`], [String(Math.floor((P_ - c) / (k / 2))), 'The perimeter goes all the way round: two lengths and two widths.']])});
+    }
+  }});
+T({id: 'iq-5a', type: 5, needs: ['IQ7', 'MO6'], areas: ['LI', 'FM'], skel: 'taxi-fare-between-two-amounts-shortest-and-longest', ctx: 'travel', style: 'cam', cur: '$', marks: 4, hub: 'ext',
+  desc: 'in parts: a taxi or delivery charges a fixed amount plus so much a km; a trip cost more than one amount and at most another: the shortest, then the longest whole number of km',
+  gen: () => {
+    for (;;) {
+      const f = ri(2, 8), r = ri(2, 6), lo = ri(10, 30), hi = lo + ri(8, 30), L = (lo - f) / r, H = (hi - f) / r, first = Math.floor(L) + 1, last = Math.floor(H);
+      if (L < 1 || last - first < 2) continue;
+      const [what, a] = pick([['A taxi charges', 'trip'], ['A delivery company charges', 'delivery'], ['A minibus hire charges', 'trip']]);
+      return P(`${what} $${f} plus $${r} for each km. A ${a} cost more than $${lo} and no more than $${hi}. The distance was a whole number of km.`, [
+        W('What is the shortest the distance could be?', first, [`${lo} < ${r}d + ${f} ≤ ${hi}`, `${lo - f} < ${r}d ≤ ${hi - f}`, `${iqF(lo - f, r)} < d ≤ ${iqF(hi - f, r)}`, `Shortest: ${first} km`], {suf: ' km', marks: 2, wrongs: miss(first, [[String(Math.ceil(L) === first ? first - 1 : Math.floor(L)), `It cost more than $${lo}, so d must be more than ${iqF(lo - f, r)}.`]])}),
+        W('What is the longest the distance could be?', last, [`d ≤ ${iqF(hi - f, r)}, so ${last} km`], {suf: ' km', marks: 2, wrongs: miss(last, [[String(last + 1), `${last + 1} km would cost $${r * (last + 1) + f}, more than $${hi}.`]])})]);
+    }
+  }});
+T({id: 'iq-5b', type: 5, needs: ['IQ5', 'MO6'], areas: ['LI', 'FM'], skel: 'one-saves-one-spends-when-is-one-ahead', ctx: 'money', style: 'aqa', cur: '£', marks: 3,
+  desc: 'one person has more money and spends so much a week, another has less and saves so much a week: after how many whole weeks does the second have more',
+  gen: () => {
+    for (;;) {
+      const A = 10 * ri(6, 20), s = ri(3, 12), B = 5 * ri(1, 10), v = ri(3, 12), x = (A - B) / (s + v), ans = Math.floor(x) + 1;
+      if (A <= B + 20 || Number.isInteger(x) || ans < 3 || ans > 15) continue;
+      const [p, q] = [nm(), nm()]; if (p === q) continue;
+      return W(`${p} has £${A} and spends £${s} each week. ${q} has £${B} and saves £${v} each week. After how many whole weeks will ${q} have more money than ${p}?`, ans,
+        [`${B} + ${v}w > ${A} − ${s}w`, `${v + s}w > ${A - B}`, `w > ${iqF(A - B, s + v)}, so after ${ans} weeks`],
+        {wrongs: miss(ans, [[String(ans - 1), `After ${ans - 1} weeks ${q} has £${B + v * (ans - 1)} and ${p} has £${A - s * (ans - 1)}: not more yet.`], [String(Math.ceil((A - B) / v)), `${p} is spending too, so the gap closes by £${v + s} a week.`]])});
+    }
+  }});
+T({id: 'iq-5c', type: 5, needs: ['IQ5', 'IQ3'], areas: ['LI'], skel: 'two-inequalities-together-how-many-whole-numbers', ctx: 'people', style: 'edexcel', cur: '', marks: 4,
+  desc: 'a whole number fits two rules at once (each a linear inequality, one with the letter on both sides): how many whole numbers fit both',
+  gen: () => {
+    for (;;) {
+      const a = ri(2, 6), b = ri(1, 9), c = ri(b + 2, 40), L = (c - b) / a, p = ri(3, 6), q = ri(1, p - 1), d = ri(2, 30), H = d / (p - q), first = Math.floor(L) + 1, last = Number.isInteger(H) ? H : Math.floor(H), n = last - first + 1;
+      if (n < 2 || n > 8 || Number.isInteger(L)) continue;
+      const who = nm();
+      return W(`${who} is thinking of a whole number n. Rule 1: ${a}n + ${b} > ${c}. Rule 2: ${p}n ≤ ${q === 1 ? '' : q}n + ${d}. How many whole numbers fit both rules?`, n,
+        [`Rule 1: ${a}n > ${c - b}, n > ${iqF(c - b, a)}`, `Rule 2: ${p - q === 1 ? '' : p - q}n ≤ ${d}, n ≤ ${iqF(d, p - q)}`, `n is ${first} to ${last}: ${n} numbers`],
+        {wrongs: miss(n, [[String(n + 1), `n must be more than ${iqF(c - b, a)}, so ${Math.floor(L)} does not fit.`], [String(n - 1), `n can equal ${last}: Rule 2 says "≤".`]])});
     }
   }});
 })();
