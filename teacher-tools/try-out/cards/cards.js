@@ -1581,8 +1581,132 @@ KB('pk1378','Adding all the numbers','Count how often each digit lands in each p
  C3('What is the sum of all six numbers made from 2, 4 and 6, each used once?',['1332','2664','2886','3996','4440'],1,['Each place adds 2 × 12.'],'24 × 111 = 2664.')])];
 
 BUILD.push(...BUILD15);
+/* ---- batch 16 ---- */
+const BUILD16=[
+KB('pk1379','Balls in boxes','Line up the balls and the dividers.','P','05-4-combinatorics-indistinguishable-orderings',51,[
+ W3(1,'Two boxes.','In how many ways can 2 identical balls go into 2 numbered boxes?',3,['2-0, 1-1, 0-2.'],'3.'),
+ W3(2,'Three balls.','In how many ways can 3 identical balls go into 2 numbered boxes?',4,['3-0, 2-1, 1-2, 0-3.'],'4.'),
+ M3('8 balls and 3 dividers make 11 places; choose where the dividers go.','In how many ways can 8 identical balls go into 4 numbered boxes?',165,['Choose 3 of 11 places.','11 × 10 × 9 ÷ 6.'],'165.'),
+ H3(1,'None empty.','In how many ways if every box gets at least one ball?',35,['Put one in each, then share out 4.'],'Choose 3 of 7 places: 35.'),
+ C3('In how many ways can 5 identical sweets be shared among 3 children (some may get none)?',['10','15','21','35','243'],2,['Choose 2 of 7 places.'],'21.')]),
+KB('pk1385','Even and odd degrees','The number of odd-degree nodes is always even.','P','05-summary-and-review',4,[
+ W3(1,'Total degree.','Is the total degree of every graph even?',undefined,['Each edge adds 2.'],'Yes.',{mc:YN,ans:0}),
+ W3(2,'Three odd.','Can a graph have exactly three nodes, each of degree 1?',undefined,['The total would be 3.'],'No.',{mc:YN,ans:1}),
+ M3('Count the nodes with odd degree.','Can a graph with 1001 nodes have exactly 500 nodes of even degree?',undefined,['That leaves 501 of odd degree.'],'No: 501 odd degrees would make the total odd.',{mc:YN,ans:1}),
+ H3(1,'Swap it.','Can a graph with 1001 nodes have exactly 501 nodes of even degree?',undefined,['500 odd ones.'],'Yes: an even number of odd degrees is fine.',{mc:YN,ans:0}),
+ C3('A simple graph has 4 nodes with degrees 3, 3, 3 and x. What is x?',['0','1','2','3','4'],3,['A degree-3 node joins all the others.'],'Each of those joins the fourth node, so x = 3.')]),
+KB('pk1452','Round the roundabout','Fix one person, then arrange the rest.','S','05-summary-and-review',71,[
+ W3(1,'All seatings.','Fix one girl\'s seat on a roundabout with 8 seats. In how many ways can the other 7 children sit?',5040,['7 × 6 × … × 1.'],'5040.'),
+ W3(2,'Alternating.','With one girl fixed, in how many ways can the other 3 girls and 4 boys sit so boys and girls alternate?',144,['Girls fill 3 seats, boys 4.'],'3! × 4! = 6 × 24 = 144.'),
+ M3('Good seatings over all seatings.','Four girls and four boys sit at random round a roundabout. What is the probability that girls and boys alternate?',undefined,['144 ÷ 5040.'],'1/35.',{mc:['1/35','1/70','1/2','1/8'],ans:0}),
+ H3(1,'Smaller.','Two girls and two boys sit at random in a circle. What is the probability they alternate?',undefined,['Fix a girl: 6 seatings, 2 alternate.'],'1/3.',{mc:['1/3','1/2','1/6','1/4'],ans:0}),
+ C3('Three girls and three boys sit at random in a circle. What is the probability they alternate?',['1/20','1/10','1/6','1/5','1/2'],1,['12 good out of 120.'],'2! × 3! ÷ 5! = 12 ÷ 120 = 1/10.')]),
+KB('pk1477','Whole-number angles','The outside angle is 360 ÷ n.','A','06-1-parallel-lines-and-first-principles',22,[
+ W3(1,'A hexagon.','What is the inside angle of a regular hexagon, in degrees?',120,['180 − 360 ÷ 6.'],'120°.'),
+ W3(2,'A heptagon.','Is the outside angle of a regular 7-sided shape a whole number of degrees?',undefined,['360 ÷ 7.'],'No: about 51.4°.',{mc:YN,ans:1}),
+ M3('The inside angle is whole exactly when 360 ÷ n is.','How many regular polygons have inside angles that are a whole number of degrees?',22,['360 has 24 factors, but n is at least 3.'],'24 − 2 = 22.'),
+ H3(1,'The most sides.','What is the inside angle of the one with the most sides, in degrees?',179,['n = 360.'],'180 − 1 = 179°.'),
+ C3('A regular polygon has inside angles of 162°. How many sides does it have?',['9','10','12','18','20'],4,['Outside angle 18°.'],'360 ÷ 18 = 20.')]),
+KB('pk1480','Outside angles of a quadrilateral','A proof card: four straight lines minus the inside.','A','06-1-parallel-lines-and-first-principles',25,[
+ W3(1,'Inside.','What do the inside angles of a quadrilateral add to, in degrees?',360,['Two triangles.'],'360°.'),
+ W3(2,'One corner.','At each corner, an inside angle and its outside angle add to…',180,['A straight line.'],'180°.'),
+ PF('Which argument proves the outside angles of any quadrilateral add to 360°?','The four straight lines give 4 × 180° = 720°; take away the inside angles, 360°, leaving 360°.','A square has four outside angles of 90°, which add to 360°.','Outside angles are always 90°.',['Use both warm-ups.'],'720° − 360° = 360° for every quadrilateral.'),
+ H3(1,'A pentagon.','What do the outside angles of a pentagon add to, in degrees?',360,['5 × 180 − 540.'],'360°.'),
+ C3('Three outside angles of a quadrilateral are 80°, 95° and 100°. What is the fourth?',['65°','75°','85°','95°','105°'],2,['They add to 360°.'],'360 − 275 = 85°.')]),
+KB('pk1483','Two lines that cross a third','One counterexample disproves a claim.','A','06-1-parallel-lines-and-first-principles',28,[
+ W3(1,'Parallel?','Do y = 2x + 1 and y = 2x + 5 ever meet?',undefined,['Same gradient.'],'No: they are parallel.',{mc:YN,ans:1}),
+ W3(2,'The y-axis.','Do both lines cross the y-axis?',undefined,['At 1 and 5.'],'Yes.',{mc:YN,ans:0}),
+ M3('Your warm-ups are a counterexample.','Prove or disprove: if two lines both cross the same line, they must cross each other.',undefined,['Parallel lines.'],'Disproved: two parallel lines both cross the y-axis but never meet.',{mc:['It is false: parallel lines are a counterexample','It is true for every pair','It is true only for horizontal lines'],ans:0}),
+ H3(1,'In space.','In 3D, can two lines that never meet also not be parallel?',undefined,['Think of a road and a bridge over it at an angle.'],'Yes.',{mc:YN,ans:0}),
+ C3('At most how many times can two different straight lines cross?',['0','1','2','3','Infinitely many'],1,['Two points fix a line.'],'Once.')]),
+KB('pk1501','Doubling a parallelogram','Both base and height double.','A','06-1-parallel-lines-and-first-principles',46,[
+ W3(1,'An area.','A parallelogram has base 5 cm and height 3 cm. What is its area, in cm²?',15,['Base × height.'],'15 cm².'),
+ W3(2,'Double both.','Its base and height double to 10 and 6. What is the new area?',60,['10 × 6.'],'60 cm².'),
+ M3('Doubling the sides, with the same angles, doubles the height too.','A parallelogram\'s sides are doubled and its angles stay the same. How many times bigger is the area?',4,['2 × 2.'],'4 times.'),
+ H3(1,'Triple.','If the sides are tripled, with the same angles, how many times bigger is the area?',9,['3 × 3.'],'9.'),
+ C3('A parallelogram has area 12 cm². Its sides are doubled and the angles stay the same. What is the new area?',['24 cm²','36 cm²','48 cm²','96 cm²','144 cm²'],2,['Four times.'],'48 cm².')]),
+KB('pk1509','A point inside an equilateral triangle','A proof card: split the triangle into three.','A','06-1-parallel-lines-and-first-principles',54,[
+ W3(1,'A height.','To 2 decimal places, how tall is an equilateral triangle with side 2?',1.73,['√(2² − 1²).'],'√3 ≈ 1.73.',{tol:0.005}),
+ W3(2,'An area.','A triangle has base s and its third corner is d from that base. What is its area?',undefined,['Half base times height.'],'½ × s × d.',{mc:['½ × s × d','s × d','s + d'],ans:0}),
+ PF('P is inside an equilateral triangle with side s and height h. Which argument proves the three perpendiculars from P to the sides add to h?','Joining P to the corners makes three triangles of base s; their areas add to ½s(d₁ + d₂ + d₃), which equals the whole area ½sh.','For the point in the middle, each perpendicular is a third of the height.','The perpendiculars are all equal, so they add to h.',['Use warm-up 2 three times.'],'Cancelling ½s leaves d₁ + d₂ + d₃ = h, wherever P is.'),
+ H3(1,'Use it.','An equilateral triangle has height 12. Two perpendiculars from a point inside are 3 and 4. What is the third?',5,['They add to 12.'],'5.'),
+ C3('An equilateral triangle has side 10. To 1 decimal place, what do the three perpendiculars from any point inside add to?',['5.0','7.1','8.7','10.0','15.0'],2,['The height is √75.'],'About 8.7.')]),
+KB('pk1575','Sufficient for divisibility','Look at the prime factors.','N','06-4-logic-and-geometry',14,[
+ W3(1,'Check 6.','What is 108 ÷ 6?',18,['It divides exactly.'],'18.'),
+ W3(2,'Check 8.','Does 8 divide 108 exactly?',undefined,['108 ÷ 8 = 13.5.'],'No.',{mc:YN,ans:1}),
+ M3('108 = 2² × 3³.','If a number divides by 108, which of these must it divide by?',undefined,['8 needs 2³.'],'6 and 54, but not 8 (108 itself fails).',{mc:['6 and 54, but not 8','6, 8 and 54','Only 6'],ans:0}),
+ H3(1,'Necessary.','Must a number that divides by 24 also divide by 8?',undefined,['24 = 8 × 3.'],'Yes: dividing by 8 is necessary.',{mc:YN,ans:0}),
+ C3('A number divides by 12 and by 18. What is the largest of these it must divide by?',['24','30','36','72','216'],2,['The LCM of 12 and 18.'],'36.')]),
+KB('pk1590','Which shape must it be?','Perpendicular diagonals, and one cuts the other in half.','A','06-4-logic-and-geometry',29,[
+ W3(1,'A rhombus.','Are a rhombus\'s diagonals perpendicular, and do they cut each other in half?',undefined,['Both are true.'],'Yes.',{mc:YN,ans:0}),
+ W3(2,'A kite.','Are a kite\'s diagonals perpendicular?',undefined,['Think of a kite\'s cross pieces.'],'Yes.',{mc:YN,ans:0}),
+ M3('Only one diagonal is cut in half.','A quadrilateral\'s diagonals are perpendicular, and one cuts the other in half. What must it be?',undefined,['Each end of the cut diagonal is the same distance from the other diagonal\'s ends.'],'A kite (a rhombus if both are cut in half).',{mc:['A kite','A rectangle','A trapezium'],ans:0}),
+ H3(1,'More.','The diagonals are perpendicular, equal, and cut each other in half. What is it?',undefined,['A rhombus and a rectangle at once.'],'A square.',{mc:['A square','A kite','A parallelogram'],ans:0}),
+ C3('A quadrilateral\'s diagonals are equal and cut each other in half. What must it be?',['Kite','Rhombus','Rectangle','Trapezium','Square'],2,['A parallelogram with equal diagonals.'],'A rectangle.')]),
+KB('pk1642','Crossing chords','Pieces of crossing chords multiply to the same number.','A','06-5-building-theorems',33,[
+ W3(1,'The rule.','Two chords cross. One is cut into 2 and 6, and one piece of the other is 3. How long is the last piece?',4,['2 × 6 = 3 × ?'],'4.'),
+ W3(2,'Compare.','Are 4 × 7 and 5 × 6 equal?',undefined,['28 and 30.'],'No.',{mc:YN,ans:1}),
+ M3('Try each way of pairing n, n + 1, n + 2, n + 3.','Can two crossing chords be cut into four pieces that are whole numbers in a row?',undefined,['n(n + 3) and (n + 1)(n + 2) differ by 2.'],'No: no pairing of four numbers in a row gives equal products.',{mc:YN,ans:1}),
+ H3(1,'Equal pieces.','One chord is cut into 4 and 9. The other is cut into two equal pieces. How long is each?',6,['x² = 36.'],'6.'),
+ C3('One chord is cut into 3 and 8, and the other into 4 and x. What is x?',['5','6','7','8','12'],1,['3 × 8 = 4x.'],'6.')]),
+KB('pk1765','1 + tan² = sec²','Divide a known identity by cos².','A','07-1-circular-functions',36,[
+ W3(1,'Check 45°.','tan 45° = 1. What is 1 + tan²45°?',2,['1 + 1.'],'2, and sec²45° = 1 ÷ cos²45° = 2 too.'),
+ W3(2,'Divide.','Dividing sin²θ + cos²θ = 1 by cos²θ gives…',undefined,['sin ÷ cos = tan.'],'tan²θ + 1 = sec²θ.',{mc:['tan²θ + 1 = sec²θ','tan²θ = sec²θ','tan²θ + 1 = 1'],ans:0}),
+ M3('The division fails only where cos θ = 0.','Is 1 + tan²θ = sec²θ true for every θ?',undefined,['What happens at 90°?'],'Yes, wherever tan and sec exist; at 90° neither is defined.',{mc:['Yes, wherever tan θ and sec θ exist','No, only for acute angles','Only at 45°'],ans:0}),
+ H3(1,'Use it.','cos θ = 0.5. What is tan²θ?',3,['sec²θ = 4.'],'4 − 1 = 3.'),
+ C3('tan θ = 3. What is sec²θ?',['3','4','9','10','12'],3,['1 + 9.'],'10.')]),
+KB('pk1766','cos(a + b)','One counterexample is enough.','A','07-1-circular-functions',37,[
+ W3(1,'Zero.','What is cos 0°?',1,['Start of the circle.'],'1.'),
+ W3(2,'Two values.','cos 60° = 0.5. What is cos 120°?',-0.5,['On the other side of the circle.'],'−0.5.'),
+ M3('Try a = b = 60°.','Is cos(a + b) = cos a + cos b for every a and b?',undefined,['cos 120° and cos 60° + cos 60°.'],'No: cos 120° = −0.5 but cos 60° + cos 60° = 1.',{mc:YN,ans:1}),
+ H3(1,'Another.','What is cos(30° + 60°)?',0,['cos 90°.'],'0, but cos 30° + cos 60° ≈ 1.37.'),
+ C3('What is cos(90° + 90°)?',['−2','−1','0','1','2'],1,['cos 180°.'],'−1.')]),
+KB('pk1814','A suspicious triangle','Check the sides can make a triangle at all.','A','07-2-law-of-sines-and-law-of-cosines',36,[
+ W3(1,'Test.','Can sides of 3, 4 and 8 make a triangle?',undefined,['3 + 4 and 8.'],'No.',{mc:YN,ans:1}),
+ W3(2,'Add.','What is 7.3 + 15.7?',23,['Add carefully.'],'23.0.'),
+ M3('The two shorter sides must add to more than the longest.','Someone asks for the angles of a triangle with sides 7.3, 23.1 and 15.7. What is wrong?',undefined,['Use warm-up 2.'],'7.3 + 15.7 = 23.0, less than 23.1, so no such triangle exists.',{mc:['No such triangle exists','The angles are too small to find','Nothing is wrong'],ans:0}),
+ H3(1,'The limit.','With sides 7.3 and 15.7, the third side must be less than what?',23,['Their sum.'],'23.'),
+ C3('Which of these cannot be the sides of a triangle?',['2, 3, 4','5, 5, 9','4, 6, 11','7, 8, 14','6, 6, 6'],2,['4 + 6 and 11.'],'4 + 6 = 10, less than 11.')]),
+KB('pk1886','Whose portrait?','Replace each phrase with who it means.','P','08-0-reexamine-the-problem',4,[
+ W3(1,'My father\'s son.','A man has no brothers. Who is "my father\'s son" to him?',undefined,['No brothers.'],'Himself.',{mc:['Himself','His uncle','His son'],ans:0}),
+ W3(2,'Swap in.','So "that man\'s father is my father\'s son" means "that man\'s father is…"',undefined,['Use warm-up 1.'],'Me.',{mc:['me','my brother','my father'],ans:0}),
+ M3('Work from the inside out.','A man with no brothers or sisters points at a portrait and says: "That man\'s father is my father\'s son." Whose portrait is it?',undefined,['The man in the portrait has me as his father.'],'His son\'s.',{mc:['His son','Himself','His father'],ans:0}),
+ H3(1,'Change it.','What if he said "That man\'s son is my father\'s son"?',undefined,['That man\'s son is me.'],'His father.',{mc:['His father','His son','Himself'],ans:0}),
+ C3('A woman with no sisters says: "That woman\'s mother is my mother\'s daughter." Who is "that woman"?',['Herself','Her mother','Her daughter','Her sister','Her aunt'],2,['"My mother\'s daughter" is herself.'],'Her daughter.')]),
+KB('pk1900','The largest angle','Simplify first, then think about the triangle.','A','08-0-reexamine-the-problem',18,[
+ W3(1,'Known.','What is sin²A + cos²A?',1,['The identity.'],'1.'),
+ W3(2,'Solve.','tan²A = 1, and A is an angle in a triangle. What can A be?',undefined,['tan A = 1 or −1.'],'45° or 135°.',{mc:['45° or 135°','Only 45°','90°'],ans:0}),
+ M3('If A were 45° and the largest, B + C = 135° would need an angle over 45°.','A is the largest angle of triangle ABC and sin²A + tan²A + cos²A = 2. What is B + C, in degrees?',45,['A must be 135°.'],'A = 135°, so B + C = 45°.'),
+ H3(1,'A itself.','What is A, in degrees?',135,['Use the main level.'],'135°.'),
+ C3('A triangle has A = 135° and B = C. What is B?',['15°','22.5°','30°','45°','67.5°'],1,['B + C = 45°.'],'22.5°.')]),
+KB('pk1924','Arithmetic and geometric','Can one sequence be both?','E','08-1-geometric-sequences-and-series',20,[
+ W3(1,'Arithmetic?','Is 5, 5, 5, … arithmetic (adding the same number each time)?',undefined,['Add 0.'],'Yes.',{mc:YN,ans:0}),
+ W3(2,'Geometric?','Is 5, 5, 5, … geometric (multiplying by the same number each time)?',undefined,['Multiply by 1.'],'Yes.',{mc:YN,ans:0}),
+ M3('Adding d and multiplying by r must give the same terms.','Can a sequence be both arithmetic and geometric?',undefined,['Use the warm-ups.'],'Yes: any constant sequence (not all zeros), like 5, 5, 5, ….',{mc:['Yes: a constant sequence like 5, 5, 5, …','No, never','Yes: 2, 4, 8, …'],ans:0}),
+ H3(1,'Check.','Is 2, 4, 8, … arithmetic?',undefined,['Differences 2 and 4.'],'No.',{mc:YN,ans:1}),
+ C3('x, 12, y is both arithmetic and geometric. What is x + y?',['12','18','24','36','144'],2,['It must be constant.'],'12 + 12 = 24.')]),
+KB('pk1944','Can the sum be 4920?','Find a formula for the running totals.','E','08-1-geometric-sequences-and-series',40,[
+ W3(1,'Add.','A sequence starts 2, 6, 18. What do the first three terms add to?',26,['2 + 6 + 18.'],'26.'),
+ W3(2,'Next.','What do the first four terms add to?',80,['Add 54.'],'80.'),
+ M3('The totals 2, 8, 26, 80, … are each 1 less than a power of 3.','A sequence starts at 2 and multiplies by 3 each time. Can the sum of its first few terms be 4920?',undefined,['4921 would have to be a power of 3.'],'No: 3⁷ = 2187 and 3⁸ = 6561, so 4921 isn\'t a power of 3.',{mc:YN,ans:1}),
+ H3(1,'Another.','Can the sum be 6560? If so, how many terms?',8,['3⁸ − 1.'],'Yes: 8 terms.'),
+ C3('A sequence starts 1, 2, 4, 8, …. Which of these is the sum of its first few terms?',['50','63','100','120','200'],1,['The totals are 1 less than powers of 2.'],'63 = 64 − 1.')]),
+KB('pk1948','Doubling pay','Doubling beats a big steady amount surprisingly fast.','N','08-1-geometric-sequences-and-series',44,[
+ W3(1,'Day 10.','Pay starts at 1p on day 1 and doubles each day. What is the pay on day 10, in pence?',512,['2⁹.'],'512p.'),
+ W3(2,'Ten days.','What is the total for the first 10 days, in pence?',1023,['2¹⁰ − 1.'],'1023p.'),
+ M3('30 days of doubling give 2³⁰ − 1 pence.','For a 30-day month, which is better: £10 000 for the month, or 1p on day 1 doubling each day?',undefined,['2³⁰ − 1 is about 1.07 billion pence.'],'Doubling: about £10.7 million.',{mc:['The doubling pay','£10 000','They are about equal'],ans:0}),
+ H3(1,'Day 30.','To the nearest pound, what is the pay on day 30 alone?',5368709,['2²⁹ pence.'],'536 870 912p ≈ £5 368 709.',{tol:1}),
+ C3('On which day does the doubling pay alone first pass £10 000?',['Day 14','Day 18','Day 20','Day 21','Day 30'],3,['2²⁰ = 1 048 576 pence.'],'Day 21 pays 2²⁰p ≈ £10 486.')]),
+KB('pk2185','Two logs multiplied','Swapping the base and the number flips a log.','N','09-2-logarithms',72,[
+ W3(1,'Base 10.','What is log₁₀ 100?',2,['10 to what gives 100?'],'2.'),
+ W3(2,'Base 2.','What is log₂ 8?',3,['2 to what gives 8?'],'3.'),
+ M3('log₂ 10 = 1 ÷ log₁₀ 2.','What is log₁₀ 2 × log₂ 10?',1,['Try it on a calculator: 0.301 × 3.32.'],'1: each undoes the other.'),
+ H3(1,'Another pair.','What is log₃ 81 × log₈₁ 3?',1,['4 × ¼.'],'1.'),
+ C3('What is log₂ 9 × log₃ 2?',['1','1.5','2','3','9'],2,['log₂ 9 = 2 × log₂ 3.'],'2 × log₂ 3 × log₃ 2 = 2.')])];
+
+BUILD.push(...BUILD16);
 /* rotate right-answer positions in batches 10 onwards (the earlier loop ran before them) */
-const LATE=[...BUILD10,...BUILD11,...BUILD12,...BUILD13,...BUILD14,...BUILD15];
+const LATE=[...BUILD10,...BUILD11,...BUILD12,...BUILD13,...BUILD14,...BUILD15,...BUILD16];
 {let n=0;for(const c of [...LATE].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach(l=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
 /* multiple choice on build-up cards: where the right option was written first, move it round in turn (first, second, third, …), so "always the first" isn't a pattern (30 Dec) */
 {let n=0;for(const c of [...BUILD].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach((l,i)=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
