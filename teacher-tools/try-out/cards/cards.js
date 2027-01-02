@@ -1209,8 +1209,132 @@ KB('pk1237','Composite but not even','Build the smallest one from the right prim
  C3('What is the smallest composite number not divisible by 2, 3, 5 or 7?',['49','77','91','121','143'],3,['11 × 11.'],'121.')])];
 
 BUILD.push(...BUILD12);
+/* ---- batch 13 ---- */
+const BUILD13=[
+KB('pk0119','Counting friends','A proof card: five people, but only four possible counts.','P','01-2-combinatorics-introduction',30,[
+ W3(1,'The range.','In a group of 5 people, what is the most friends one person can have in the group?',4,['Everyone else.'],'4.'),
+ W3(2,'Both at once?','Could one person be friends with all the others while someone else has no friends in the group?',undefined,['The popular one is friends with them too.'],'No: the first person would be friends with the second.',{mc:YN,ans:1}),
+ PF('Which argument proves that in any group of five, two people have the same number of friends in the group?','Counts run from 0 to 4, but 0 and 4 can\'t both happen, so five people share at most four counts.','In a group you tried, two matched, so it always happens.','Friendships go both ways, so everyone has the same number.',['Use warm-up 2.'],'Only four counts are possible for five people, so two must match. One example proves nothing, and counts don\'t have to be equal.'),
+ H3(1,'Ten people.','In a group of 10, how many different friend counts are actually possible at once?',9,['0 to 9, but not both 0 and 9.'],'9 counts for 10 people, so two still match.'),
+ C3('Sixty people each pick a whole number from 1 to 12. At least how many must pick the most popular number?',['4','5','6','7','12'],1,['60 ÷ 12.'],'60 ÷ 12 = 5, so some number is picked at least 5 times.')]),
+KB('pk0211','Matching initials','Count the possibilities, then add one.','P','01-summary-and-review',28,[
+ W3(1,'Two letters.','How many different 2-letter initials are there (letters may repeat)?',676,['26 × 26.'],'676.'),
+ W3(2,'Three letters.','How many different 3-letter initials are there?',17576,['26 × 26 × 26.'],'17 576.'),
+ M3('Everyone has 2 or 3 initials.','Everyone has either 2 or 3 initials. What is the smallest group that must contain two people with the same initials?',18253,['676 + 17 576 are possible.'],'676 + 17 576 = 18 252 possible, so 18 253 people.'),
+ H3(1,'No repeats.','How many 2-letter initials have two different letters?',650,['26 × 25.'],'650.'),
+ C3('Codes are one letter followed by one digit (0 to 9). What is the smallest group sure to contain two with the same code?',['36','260','261','262','2600'],2,['26 × 10 codes.'],'260 codes, so 261 people.')]),
+KB('pk0231','Round manhole covers','Shape decides whether a lid can fall in.','A','02-0-1-visualize',1,[
+ W3(1,'A square.','A square has side 60 cm. Its diagonal is about 85 cm. Which is longer?',undefined,['Compare the numbers.'],'The diagonal.',{mc:['The diagonal','The side','They are equal'],ans:0}),
+ W3(2,'A circle.','How wide is a circle of diameter 60 cm, measured in any direction through the centre?',60,['Every diameter is the same.'],'60 cm.'),
+ M3('Think about turning the lid on its edge.','Why are manhole covers usually round rather than square?',undefined,['Can a square lid fit through its own hole somehow?'],'A square lid turned on its edge fits through the hole along the diagonal; a circle is the same width every way, so it can\'t fall in.',{mc:['A square lid can drop through along the diagonal; a circle can\'t','Circles use less metal','Square lids are harder to paint'],ans:0}),
+ H3(1,'A rectangle.','A rectangular lid is 30 cm by 40 cm. How long is its diagonal?',50,['Pythagoras.'],'50 cm, so it could fall through the 40 cm way.'),
+ C3('A square hole has side 50 cm. About how long is the longest straight thing that can lie flat across it?',['50 cm','60 cm','71 cm','100 cm','250 cm'],2,['√(50² + 50²).'],'About 71 cm.')]),
+KB('pk0351','Points between points','Between any two points on a line there is always another.','E','02-2-solutions-of-linear-equations',21,[
+ W3(1,'A midpoint.','What number is exactly halfway between 1 and 1.1?',1.05,['Add and halve.'],'1.05.',{tol:0.0001}),
+ W3(2,'Again.','What is halfway between 1 and 1.05?',1.025,['Add and halve.'],'1.025.',{tol:0.0001}),
+ M3('You can always halve again.','How many points on y = 2x lie between (1, 2) and (1.1, 2.2)?',undefined,['Take any x between 1 and 1.1.'],'Infinitely many: every x between 1 and 1.1 gives a point, and you can always find another.',{mc:['Infinitely many','None','9'],ans:0}),
+ H3(1,'Check one.','Is (1.05, 2.1) on y = 2x?',undefined,['2 × 1.05.'],'Yes.',{mc:YN,ans:0}),
+ C3('How many fractions lie between 1/3 and 1/2?',['None','1','5','12','Infinitely many'],4,['Halve the gap again and again.'],'Infinitely many.')]),
+KB('pk0361','Random point in a square','Probability as a fraction of area.','S','02-2-solutions-of-linear-equations',31,[
+ W3(1,'Half.','A point is picked at random in the square from (0, 0) to (10, 10). What is the probability that x < 5, as a decimal?',0.5,['Half the square.'],'0.5.'),
+ W3(2,'A triangle.','What is the area of the triangle with corners (0, 0), (5, 0) and (0, 3)?',7.5,['½ × 5 × 3.'],'7.5.'),
+ M3('The line 3x + 5y = 15 cuts off a triangle.','A point is picked at random in the square from (0, 0) to (10, 10). What is the probability that 3x + 5y < 15, as a decimal?',0.075,['The line meets the axes at (5, 0) and (0, 3).','Triangle area ÷ 100.'],'7.5 ÷ 100 = 0.075.',{tol:0.0005}),
+ H3(1,'Bigger triangle.','Same square: what is the probability that 3x + 5y < 30, as a decimal?',0.3,['Intercepts (10, 0) and (0, 6).'],'½ × 10 × 6 = 30, and 30 ÷ 100 = 0.3.',{tol:0.0005}),
+ C3('A point is picked at random in the square from (0, 0) to (4, 4). What is the probability that x + y < 2?',['1/16','1/8','1/4','1/2','3/4'],1,['Triangle area 2 out of 16.'],'2 ÷ 16 = 1/8.')]),
+KB('pk0402','Right angle from coordinates','Gradients or Pythagoras can prove it.','E','02-3-geometry-of-lines',30,[
+ W3(1,'A gradient.','What is the gradient from (0, 0) to (4, 2)?',0.5,['Up 2, across 4.'],'0.5.'),
+ W3(2,'Perpendicular.','Two lines are perpendicular when their gradients multiply to…',-1,['Try 2 and −½.'],'−1.'),
+ M3('Check the gradients of the sides from each corner.','Triangle ABC has A(0, 0), B(4, 2) and C(−1, 2). At which corner is the right angle?',undefined,['AB has gradient ½ and AC has gradient −2.'],'½ × −2 = −1, so AB and AC are perpendicular: the right angle is at A.',{mc:['A','B','C'],ans:0}),
+ H3(1,'Pythagoras.','Check with lengths. What is BC²?',25,['Across 5, up 0.'],'25 = AB² + AC² = 20 + 5.'),
+ C3('Which point makes a right angle at (0, 0) with (3, 1)?',['(1, 3)','(−1, 3)','(3, −1)','(−3, −1)','(−3, 1)'],1,['Gradient ⅓ needs −3.'],'(−1, 3) has gradient −3, and ⅓ × −3 = −1.')]),
+KB('pk0456','Rectangle diagonals','A proof card: letters cover every rectangle at once.','E','02-4-coordinate-geometry',18,[
+ W3(1,'Numbers first.','A rectangle has corners (0, 0), (6, 0), (6, 8) and (0, 8). How long is the diagonal from (0, 0) to (6, 8)?',10,['Pythagoras.'],'10.'),
+ W3(2,'The other one.','How long is the diagonal from (6, 0) to (0, 8)?',10,['Across 6, up 8.'],'10.'),
+ PF('A rectangle has corners (0, 0), (a, 0), (a, b) and (0, b). Which argument proves its diagonals are always equal?','Both diagonals go a across and b up (or down), so both are √(a² + b²).','The 6 by 8 rectangle has equal diagonals, so all do.','Diagonals always cross in the middle, so they are equal.',['Work out each length with letters.'],'With letters, both lengths are √(a² + b²) for any a and b. One example proves nothing, and crossing in the middle doesn\'t make them equal.'),
+ H3(1,'A parallelogram?','Does the same proof work for every parallelogram?',undefined,['Try (0, 0), (4, 0), (5, 2), (1, 2).'],'No: that one has diagonals √29 and √13.',{mc:YN,ans:1}),
+ C3('A rectangle\'s diagonal is 13 and one side is 5. What is the other side?',['8','10','12','14','18'],2,['13² − 5².'],'√144 = 12.')]),
+KB('pk0463','Parallelogram diagonals','One counterexample settles it.','A','02-4-coordinate-geometry',25,[
+ W3(1,'Diagonal one.','A parallelogram has corners (0, 0), (4, 0), (5, 2) and (1, 2). What is the square of the diagonal from (0, 0) to (5, 2)?',29,['25 + 4.'],'29.'),
+ W3(2,'Diagonal two.','What is the square of the diagonal from (4, 0) to (1, 2)?',13,['9 + 4.'],'13.'),
+ M3('Your warm-ups are a counterexample.','Are a parallelogram\'s diagonals always equal?',undefined,['Compare 29 and 13.'],'No: the warm-up parallelogram has diagonals √29 and √13.',{mc:YN,ans:1}),
+ H3(1,'When are they?','Which parallelograms always have equal diagonals?',undefined,['Think of the rectangle card.'],'Rectangles (squares included).',{mc:['Rectangles','Rhombuses','None'],ans:0}),
+ C3('A parallelogram has corners (0, 0), (6, 0), (8, 3) and (2, 3). What is the difference between the squares of its diagonals?',['0','12','24','48','64'],3,['(8² + 3²) − (4² + 3²).'],'73 − 25 = 48.')]),
+KB('pk0474','Midpoints of a rectangle','A proof card: join the midpoints and check the four sides.','E','02-4-coordinate-geometry',36,[
+ W3(1,'Midpoints.','A rectangle has corners (0, 0), (8, 0), (8, 6) and (0, 6). What is the midpoint of the bottom side? Give the x value.',4,['Halfway along.'],'(4, 0).'),
+ W3(2,'One side.','How far is (4, 0) from (8, 3)?',5,['Across 4, up 3.'],'5.'),
+ PF('A rectangle has corners (0, 0), (2a, 0), (2a, 2b) and (0, 2b). Which argument proves the midpoints of its sides make a rhombus?','The midpoints are (a, 0), (2a, b), (a, 2b) and (0, b); each side goes a across and b up or down, so all four are √(a² + b²).','The 8 by 6 rectangle gives sides of 5, so it is always a rhombus.','The shape is inside a rectangle, so it must be a rhombus.',['Find each side with letters.'],'All four sides are √(a² + b²), so it is a rhombus for every rectangle.'),
+ H3(1,'A square?','Is it a square when the rectangle is 8 by 6?',undefined,['Are the sides perpendicular?'],'No: gradients ¾ and −¾ don\'t multiply to −1.',{mc:YN,ans:1}),
+ C3('The midpoints of the sides of a 10 by 24 rectangle are joined. What is the perimeter of the new shape?',['26','34','52','68','120'],2,['Each side is √(5² + 12²).'],'Each side is 13, so 52.')]),
+KB('pk0475','To the middle of the hypotenuse','The midpoint of the hypotenuse is the same distance from all three corners.','E','02-4-coordinate-geometry',37,[
+ W3(1,'Numbers.','A right triangle has corners (0, 0), (8, 0) and (0, 6). What is the midpoint of the hypotenuse? Give the x value.',4,['Halfway from (8, 0) to (0, 6).'],'(4, 3).'),
+ W3(2,'Distance.','How far is (4, 3) from (0, 0)?',5,['Pythagoras.'],'5, which is half the hypotenuse of 10.'),
+ M3('Use letters: corners (0, 0), (2a, 0), (0, 2b).','In any right triangle, is the line from the right angle to the middle of the hypotenuse half as long as the hypotenuse?',undefined,['The midpoint is (a, b).','Hypotenuse √(4a² + 4b²) = 2√(a² + b²).'],'Yes: the line is √(a² + b²), exactly half the hypotenuse.',{mc:YN,ans:0}),
+ H3(1,'Use it.','A right triangle has hypotenuse 26. How long is the line from the right angle to its midpoint?',13,['Half.'],'13.'),
+ C3('A right triangle has shorter sides 9 and 12. How far is the midpoint of the hypotenuse from the right angle?',['6','7.5','10.5','15','21'],1,['The hypotenuse is 15.'],'Half of 15 is 7.5.')]),
+KB('pk0481','Lines and whole-number points','Once a line hits two grid points, it hits infinitely many.','E','02-4-coordinate-geometry',43,[
+ W3(1,'None?','Does y = x + ½ pass through any point with whole-number coordinates?',undefined,['Whole x gives y ending in .5.'],'No.',{mc:YN,ans:1}),
+ W3(2,'Keep going.','y = 2x passes through (1, 2) and (2, 4). Which point comes next?',undefined,['Add 1 to x.'],'(3, 6).',{mc:['(3, 6)','(3, 5)','(4, 6)'],ans:0}),
+ M3('Two grid points give a whole-number step you can repeat.','Can a straight line pass through exactly two points with whole-number coordinates?',undefined,['From one to the other is a whole step across and up.'],'No: repeat that step forever and you get infinitely many.',{mc:YN,ans:1}),
+ H3(1,'Exactly one.','How many whole-number points does y = √2 × x pass through?',1,['Only x = 0 gives a whole y.'],'1: just (0, 0).'),
+ C3('How many points with whole-number coordinates are on y = 3x between x = 0 and x = 10, including both ends?',['3','10','11','30','Infinitely many'],2,['x = 0, 1, …, 10.'],'11.')]),
+KB('pk0486','Midpoints of any quadrilateral','A proof card: the midpoint shape is always a parallelogram.','A','02-4-coordinate-geometry',48,[
+ W3(1,'The midpoint rule.','In a triangle, the segment joining the midpoints of two sides is parallel to the third side and…',undefined,['Think of a triangle with base 10.'],'Half as long.',{mc:['half as long','the same length','twice as long'],ans:0}),
+ W3(2,'A diagonal.','A diagonal splits a quadrilateral into how many triangles?',2,['Draw one.'],'2.'),
+ PF('Join the midpoints of the sides of any quadrilateral. Which argument proves the new shape is a parallelogram?','A diagonal splits it into two triangles; in each, the midpoint segment is parallel to that diagonal and half as long. So two opposite sides are equal and parallel.','In the quadrilaterals you drew, it looked like a parallelogram.','A parallelogram has four sides and so does a quadrilateral.',['Use both warm-ups together.'],'The midpoint rule in both triangles gives one pair of opposite sides equal and parallel, which makes a parallelogram.'),
+ H3(1,'Its perimeter.','A quadrilateral has diagonals of 10 and 14. What is the perimeter of its midpoint parallelogram?',24,['Each side is half a diagonal.'],'5 + 7 + 5 + 7 = 24.'),
+ C3('A kite has diagonals of 8 and 12. What shape is its midpoint quadrilateral?',['Square','Rhombus','Rectangle','Kite','Trapezium'],2,['Kite diagonals are perpendicular.'],'Sides parallel to perpendicular diagonals meet at right angles: a rectangle (4 by 6).')]),
+KB('pk0489','Triangles with the same area','Same base and height, same area.','E','02-4-coordinate-geometry',51,[
+ W3(1,'An area.','A triangle has base 4 and height 3. What is its area?',6,['½ × base × height.'],'6.'),
+ W3(2,'The height.','A triangle has base 4 and area 8. What is its height?',4,['½ × 4 × h = 8.'],'4.'),
+ M3('The height is fixed, so C is on a line.','A is (0, 0) and B is (4, 0). Where can C be so triangle ABC has area 8?',undefined,['The height above or below AB is 4.'],'C is on the line y = 4 or the line y = −4.',{mc:['On y = 4 or y = −4','Only at (2, 4)','On the circle x² + y² = 16'],ans:0}),
+ H3(1,'Upright base.','A is (0, 0) and B is (0, 8). Where can C be for area 12?',undefined,['The base is 8, so the height is 3.'],'On x = 3 or x = −3.',{mc:['On x = 3 or x = −3','On y = 3 or y = −3','On x = 6 or x = −6'],ans:0}),
+ C3('A is (1, 1) and B is (7, 1). C is on y = 6. What is the area of triangle ABC?',['12','15','18','30','36'],1,['Base 6, height 5.'],'½ × 6 × 5 = 15.')]),
+KB('pk0718','Perimeters of similar triangles','Every length scales by the same factor.','R','03-1-similar-triangles',24,[
+ W3(1,'Scale a side.','A side of 4 cm is enlarged by a scale factor of 3. How long is it now, in cm?',12,['4 × 3.'],'12 cm.'),
+ W3(2,'All three.','A triangle with sides 3, 4 and 5 is enlarged by scale factor 3. What is the new perimeter?',36,['9 + 12 + 15.'],'36, which is 3 × 12.'),
+ M3('Each side scales, so the total does too.','Two triangles are similar with scale factor 2.5. The small one has perimeter 14 cm. What is the large one\'s perimeter, in cm?',35,['Multiply the perimeter by the scale factor.'],'14 × 2.5 = 35 cm.'),
+ H3(1,'Area.','Two similar triangles have scale factor 3. How many times bigger is the area?',9,['Both base and height scale.'],'3 × 3 = 9.'),
+ C3('Two similar triangles have perimeters 12 cm and 30 cm. The small one has area 8 cm². What is the large one\'s area?',['20 cm²','32 cm²','40 cm²','50 cm²','64 cm²'],3,['Scale factor 2.5, area factor 6.25.'],'8 × 6.25 = 50 cm².')]),
+KB('pk0783','Half the hypotenuse','If a side is half the hypotenuse, the angle is fixed.','A','03-2-intro-to-trigonometry',36,[
+ W3(1,'The 30° triangle.','A right triangle has angles 30°, 60° and 90° and hypotenuse 10. How long is the shortest side?',5,['Half the hypotenuse.'],'5.'),
+ W3(2,'Which side?','Can a side other than the hypotenuse be longer than the hypotenuse?',undefined,['The hypotenuse faces the biggest angle.'],'No.',{mc:YN,ans:1}),
+ M3('sin θ = opposite ÷ hypotenuse = ½ has one answer under 90°.','Is there a right triangle other than the 30-60-90 one with a side exactly half the hypotenuse?',undefined,['That side must be opposite an angle with sine ½.'],'No: that angle is 30°, so the triangle is always 30-60-90 (in some size).',{mc:YN,ans:1}),
+ H3(1,'A third.','A right triangle has a side a third of the hypotenuse. To the nearest degree, what is the angle opposite it?',19,['sin⁻¹(⅓).'],'About 19°.',{tol:0.5}),
+ C3('A right triangle has hypotenuse 12 and one angle of 60°. How long is the side opposite the 30° angle?',['3','4','6','6√3','8'],2,['Half the hypotenuse.'],'6.')]),
+KB('pk0799','sin² + cos² = 1','A proof card: Pythagoras in disguise.','A','03-2-intro-to-trigonometry',52,[
+ W3(1,'A 3-4-5 triangle.','In a 3-4-5 right triangle, sin θ = 3/5. What is sin θ as a decimal?',0.6,['3 ÷ 5.'],'0.6.'),
+ W3(2,'Add the squares.','With sin θ = 0.6 and cos θ = 0.8, what is sin²θ + cos²θ?',1,['0.36 + 0.64.'],'1.'),
+ PF('A right triangle has sides o and a and hypotenuse h. Which argument proves sin²θ + cos²θ = 1?','sin θ = o/h and cos θ = a/h, so sin²θ + cos²θ = (o² + a²)/h², and o² + a² = h².','It worked for the 3-4-5 triangle, so it is always true.','Sine and cosine are both less than 1, so they add to 1.',['Write each with o, a and h.'],'Pythagoras gives o² + a² = h², so the fraction is 1 for every right triangle.'),
+ H3(1,'Use it.','sin θ = 0.28 and θ is acute. What is cos θ?',0.96,['cos²θ = 1 − 0.0784.'],'√0.9216 = 0.96.',{tol:0.005}),
+ C3('θ is acute and cos θ = 5/13. What is sin θ?',['5/12','8/13','12/13','13/12','1'],2,['A 5-12-13 triangle.'],'12/13.')]),
+KB('pk0898','Is 5, 8, 10 right-angled?','Test Pythagoras before you believe it.','A','03-summary-and-review',33,[
+ W3(1,'A known one.','Is a triangle with sides 6, 8 and 10 right-angled?',undefined,['36 + 64.'],'Yes: 100 = 10².',{mc:YN,ans:0}),
+ W3(2,'Add squares.','What is 5² + 8²?',89,['25 + 64.'],'89.'),
+ M3('Compare with 10².','Someone claims a triangle with sides 5, 8 and 10 is right-angled. Are they right?',undefined,['Is 5² + 8² = 10²?'],'No: 89 is not 100.',{mc:YN,ans:1}),
+ H3(1,'Which kind?','Is the largest angle of the 5, 8, 10 triangle acute or obtuse?',undefined,['89 is less than 100.'],'Obtuse: the longest side squared is more than the other two squares added.',{mc:['Obtuse','Acute','A right angle'],ans:0}),
+ C3('Which triangle is right-angled?',['4, 5, 6','5, 6, 8','7, 24, 25','8, 9, 12','9, 10, 14'],2,['49 + 576.'],'49 + 576 = 625 = 25².')]),
+KB('pk0902','Handshakes','Each person shakes with everyone else once.','P','04-0-describe',1,[
+ W3(1,'Three people.','Three people each shake hands once with each of the others. How many handshakes?',3,['List them.'],'3.'),
+ W3(2,'Four people.','How many handshakes for four people?',6,['Each shakes 3, but each handshake counts twice.'],'4 × 3 ÷ 2 = 6.'),
+ M3('n people make n(n − 1) ÷ 2 handshakes.','Ten people each shake hands once with each of the others. How many handshakes?',45,['10 × 9 ÷ 2.'],'45.'),
+ H3(1,'Backwards.','A room has 190 handshakes, everyone with everyone once. How many people are there?',20,['n(n − 1) = 380.'],'20 × 19 ÷ 2 = 190.'),
+ C3('At a party there were 28 handshakes, everyone with everyone once. How many people came?',['7','8','9','14','28'],1,['8 × 7 ÷ 2.'],'8.')]),
+KB('pk0920','Opposite in a circle','Half the circle is the gap between opposite numbers.','N','04-0-describe',19,[
+ W3(1,'Ten people.','10 people stand evenly round a circle, numbered 1 to 10. Who is opposite number 1?',6,['Half of 10 is 5.'],'1 + 5 = 6.'),
+ W3(2,'The gap.','In a circle of 20, how far apart in numbers are two opposite people?',10,['Half the circle.'],'10.'),
+ M3('The gap between opposite numbers is half the total.','People stand evenly round a circle, numbered in order. Number 7 is opposite number 25. How many people are there?',36,['25 − 7 = 18 is half.'],'18 × 2 = 36.'),
+ H3(1,'Another.','Number 4 is opposite number 40. How many people?',72,['36 is half.'],'72.'),
+ C3('Number 12 is opposite number 31 in an evenly spaced circle. How many people are there?',['19','31','38','43','62'],2,['31 − 12 = 19.'],'19 × 2 = 38.')]),
+KB('pk1232','Powers of 2 in a fraction','Take out the smallest power.','N','05-2-primes-products-and-exponents',59,[
+ W3(1,'Doubling.','2⁵ + 2⁵ = 2 to the power of what?',6,['Two lots of 2⁵.'],'2 × 2⁵ = 2⁶.'),
+ W3(2,'Factorise.','2¹⁰ + 2⁹ equals…',undefined,['2¹⁰ = 2 × 2⁹.'],'2⁹ × 3.',{mc:['2⁹ × 3','2¹⁹','4¹⁹'],ans:0}),
+ M3('Take out a common power on top and bottom.','Work out (2¹² + 2¹¹) ÷ (2¹¹ − 2¹⁰).',6,['Top: 2¹¹ × 3. Bottom: 2¹⁰ × 1.'],'2¹¹ × 3 ÷ 2¹⁰ = 2 × 3 = 6.'),
+ H3(1,'Powers of 3.','Work out (3⁸ + 3⁷) ÷ 3⁷.',4,['3⁸ = 3 × 3⁷.'],'3 + 1 = 4.'),
+ C3('What is (2²⁰ − 2¹⁹) ÷ (2¹⁹ + 2¹⁸)?',['1/3','1/2','2/3','1','2'],2,['Top 2¹⁹, bottom 2¹⁸ × 3.'],'2 ÷ 3 = 2/3.')],OUT)];
+
+BUILD.push(...BUILD13);
 /* rotate right-answer positions in batches 10 onwards (the earlier loop ran before them) */
-const LATE=[...BUILD10,...BUILD11,...BUILD12];
+const LATE=[...BUILD10,...BUILD11,...BUILD12,...BUILD13];
 {let n=0;for(const c of [...LATE].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach(l=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
 /* multiple choice on build-up cards: where the right option was written first, move it round in turn (first, second, third, …), so "always the first" isn't a pattern (30 Dec) */
 {let n=0;for(const c of [...BUILD].sort((a,b)=>a.id<b.id?-1:1))c.levels.forEach((l,i)=>{if(l.mc&&!l.contest&&l.ans===0&&l.mc.length>=3){const k=(n++)%l.mc.length,m=l.mc.slice();const r=m.shift();m.splice(k,0,r);l.mc=m;l.ans=k}})}
